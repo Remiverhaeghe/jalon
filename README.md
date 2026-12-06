@@ -2,13 +2,13 @@
 
 [![CI](https://github.com/Remiverhaeghe/jalon/actions/workflows/ci.yml/badge.svg)](https://github.com/Remiverhaeghe/jalon/actions/workflows/ci.yml)
 
-Application Android qui tient les échéances de la vie courante : abonnements et contrats, entretien qui revient (maison, voiture), garanties. Tout reste sur le téléphone : pas de compte, pas de serveur, aucune autorisation réseau.
+Application Android qui tient les échéances de la vie courante : abonnements et contrats, entretien qui revient (maison, voiture), garanties. Tout reste sur le téléphone : pas de compte, pas de serveur, aucune autorisation réseau (seules les notifications sont demandées).
 
 Un même écran « à venir » réunit les trois familles, trié par temps restant. Les 60 prochains jours se lisent sur un cadran : le haut est aujourd'hui, chaque échéance se pose sur l'anneau à sa date.
 
 ## État
 
-Lot 0 : le squelette tourne (thème, textes français et anglais, cadran vide, CI, APK). Les abonnements arrivent au lot 1, voir [ROADMAP.md](ROADMAP.md).
+Lot 1 : les abonnements. On les saisit (montant, rythme, prochain renouvellement, préavis), ils se posent sur le cadran et dans la liste, les totaux par mois et par an se calculent, et des notifications locales préviennent 14 et 3 jours avant (réglables dans le modèle). Un abonnement se résilie, se reprend ou se supprime. Les données tiennent dans un fichier JSON du dossier de l'appli. L'entretien et les garanties suivent, voir [ROADMAP.md](ROADMAP.md).
 
 ## Stack
 

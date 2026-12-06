@@ -1,0 +1,66 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/agenda.dart';
+import 'package:jalon/logic/due.dart';
+import 'package:jalon/logic/item.dart';
+import 'package:jalon/logic/reminders.dart';
+
+DueEvent _event(DateTime pDate, {List<int> pRemind = const [14, 3], String pName = 'Fibre'}) =>
+    DueEvent(
+      item: JalonItem(id: pName, family: DueFamily.subscription, name: pName, remindDays: pRemind),
+      kind: DueKind.renewal,
+      date: pDate,
+    );
+
+void main() {
+  final vNow = DateTime(2026, 12, 6, 19, 30);
+
+  test('un rappel par délai choisi, à neuf heures', () {
+    final vList = plannedReminders([_event(DateTime(2027, 1, 20))], vNow);
+
+    expect(vList.map((pItem) => pItem.at), [DateTime(2027, 1, 6, 9), DateTime(2027, 1, 17, 9)]);
+    expect(vList.map((pItem) => pItem.days), [14, 3]);
+  });
+
+  test('un rappel déjà passé n\'est pas posé', () {
+    final vList = plannedReminders([_event(DateTime(2026, 12, 12))], vNow);
+
+    expect(vList.map((pItem) => pItem.days), [3]);
+    expect(vList.single.at, DateTime(2026, 12, 9, 9));
+  });
+
+  test('le jour même, plus rien à annoncer', () {
+    expect(plannedReminders([_event(DateTime(2026, 12, 6))], vNow), isEmpty);
+  });
+
+  test('un délai répété ne donne qu\'un rappel', () {
+    final vList = plannedReminders([
+      _event(DateTime(2027, 1, 20), pRemind: const [3, 3]),
+    ], vNow);
+
+    expect(vList, hasLength(1));
+  });
+
+  test('les rappels de plusieurs échéances sont classés par heure', () {
+    final vList = plannedReminders([
+      _event(DateTime(2027, 2, 1), pRemind: const [3], pName: 'Tard'),
+      _event(DateTime(2027, 1, 10), pRemind: const [3], pName: 'Tôt'),
+    ], vNow);
+
+    expect(vList.map((pItem) => pItem.event.item.name), ['Tôt', 'Tard']);
+  });
+
+  test('la liste est coupée au maximum demandé', () {
+    final vList = plannedReminders([
+      _event(DateTime(2027, 1, 10), pRemind: const [3, 5, 7]),
+    ], vNow, pMax: 2);
+
+    expect(vList, hasLength(2));
+    expect(vList.first.days, 7);
+  });
+
+  test('l\'heure se règle', () {
+    final vList = plannedReminders([_event(DateTime(2027, 1, 20))], vNow, pHour: 18);
+
+    expect(vList.first.at.hour, 18);
+  });
+}
