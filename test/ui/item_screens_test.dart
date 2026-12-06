@@ -22,8 +22,9 @@ Future<(ItemsController, MemoryItemStore)> open(
 }
 
 Future<void> tapText(WidgetTester pTester, String pText) async {
-  await pTester.ensureVisible(find.text(pText));
-  await pTester.tap(find.text(pText));
+  // Un abonnement avec préavis occupe deux lignes : on prend la première
+  await pTester.ensureVisible(find.text(pText).first);
+  await pTester.tap(find.text(pText).first);
   await pTester.pumpAndSettle();
 }
 
@@ -64,7 +65,8 @@ void main() {
     expect(vSaved.amountCents, 2990);
     expect(vSaved.noticeDays, 30);
     expect(vSaved.renewal, DateTime(2027, 1, 5));
-    expect(find.text('Salle de sport test'), findsOneWidget);
+    // Une ligne pour le renouvellement, une pour la fin du préavis
+    expect(find.text('Salle de sport test'), findsNWidgets(2));
     expect(find.text('Nouvel abonnement'), findsNothing);
   });
 

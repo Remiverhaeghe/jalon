@@ -41,9 +41,10 @@ void main() {
   });
 
   test('la fenêtre se règle', () {
-    final vDots = wheelDots([_event(DateTime(2027, 1, 5))], vNow, pSpan: 30);
+    final vDots = wheelDots([_event(DateTime(2027, 1, 6))], vNow, pSpan: 30);
 
     expect(vDots, isEmpty);
+    expect(wheelDots([_event(DateTime(2027, 1, 5))], vNow, pSpan: 30), hasLength(1));
   });
 
   test('deux points identiques sont égaux, pour que le cadran ne se redessine pas pour rien', () {
