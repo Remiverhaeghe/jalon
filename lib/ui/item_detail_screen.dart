@@ -46,7 +46,12 @@ class ItemDetailScreen extends StatelessWidget {
   }
 
   /// Faits de la fiche, selon la famille.
-  List<Widget> _facts(AppLocalizations pTexts, DateFormat pDate, String pLanguage, JalonItem pItem) {
+  List<Widget> _facts(
+    AppLocalizations pTexts,
+    DateFormat pDate,
+    String pLanguage,
+    JalonItem pItem,
+  ) {
     final vNow = items.now;
     final vActive = !pItem.stopped;
 
@@ -101,10 +106,16 @@ class ItemDetailScreen extends StatelessWidget {
     };
   }
 
-  static String _km(int pKm, String pLanguage) => NumberFormat.decimalPattern(pLanguage).format(pKm);
+  static String _km(int pKm, String pLanguage) =>
+      NumberFormat.decimalPattern(pLanguage).format(pKm);
 
   /// Passages faits, le plus récent d'abord : date, coût et kilométrage quand ils sont notés.
-  List<Widget> _history(AppLocalizations pTexts, DateFormat pDate, String pLanguage, JalonItem pItem) => [
+  List<Widget> _history(
+    AppLocalizations pTexts,
+    DateFormat pDate,
+    String pLanguage,
+    JalonItem pItem,
+  ) => [
     const SizedBox(height: 16),
     Text(pTexts.factHistory, style: const TextStyle(fontWeight: FontWeight.w600)),
     for (final vEntry in pItem.history.reversed)
@@ -225,13 +236,17 @@ class ItemDetailScreen extends StatelessWidget {
             if (pItem.history.isNotEmpty) ..._history(vTexts, vDate, vLanguage, pItem),
             const SizedBox(height: 24),
             if (pItem.family == DueFamily.upkeep && !pItem.stopped) ...[
-              FilledButton(onPressed: () => _markDone(pContext, pItem), child: Text(vTexts.markDone)),
+              FilledButton(
+                onPressed: () => _markDone(pContext, pItem),
+                child: Text(vTexts.markDone),
+              ),
               const SizedBox(height: 8),
             ],
             FilledButton.tonal(
               onPressed: () => Navigator.of(pContext).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => ItemFormScreen(items: items, family: pItem.family, existing: pItem),
+                  builder: (_) =>
+                      ItemFormScreen(items: items, family: pItem.family, existing: pItem),
                 ),
               ),
               child: Text(vTexts.editItem),

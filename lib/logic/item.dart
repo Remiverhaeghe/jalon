@@ -198,7 +198,9 @@ class JalonItem {
       noticeDays: vNotice is int ? vNotice : null,
       everyMonths: vEveryMonths is int ? vEveryMonths : null,
       everyKm: vEveryKm is int ? vEveryKm : null,
-      history: vHistory is List ? vHistory.map(DoneEntry.fromJson).whereType<DoneEntry>().toList() : const [],
+      history: vHistory is List
+          ? vHistory.map(DoneEntry.fromJson).whereType<DoneEntry>().toList()
+          : const [],
       purchased: dateFromJson(pJson['purchased']),
       warrantyMonths: vWarranty is int ? vWarranty : null,
     );
