@@ -173,7 +173,7 @@ void main() {
     });
 
     test('copyWith garde le reste quand on change l\'historique', () {
-      final vItem = JalonItem(id: 'u', family: DueFamily.upkeep, name: 'Vidange', everyMonths: 12);
+      const vItem = JalonItem(id: 'u', family: DueFamily.upkeep, name: 'Vidange', everyMonths: 12);
 
       final vNext = vItem.copyWith(history: [DoneEntry(date: DateTime(2026, 1, 1))]);
 

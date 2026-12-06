@@ -236,7 +236,7 @@ void main() {
     expect(vSaved.purchased, DateTime(2026, 12, 6));
     expect(vSaved.warrantyMonths, 24);
     expect(vSaved.remindDays, JalonItem.warrantyRemindDays);
-    expect(find.text('J-730'), findsOneWidget);
+    expect(find.text('J-731'), findsOneWidget);
     expect(find.text('Garantie · fin de garantie'), findsOneWidget);
   });
 

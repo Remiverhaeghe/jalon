@@ -133,51 +133,10 @@ class ItemDetailScreen extends StatelessWidget {
 
   /// Note un passage fait aujourd'hui, avec son coût et son kilométrage s'ils sont connus.
   Future<void> _markDone(BuildContext pContext, JalonItem pItem) async {
-    final vTexts = AppLocalizations.of(pContext);
-    final vCost = TextEditingController();
-    final vKm = TextEditingController();
     final vEntry = await showDialog<DoneEntry>(
       context: pContext,
-      builder: (pDialogContext) => AlertDialog(
-        title: Text(vTexts.doneTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: vCost,
-              decoration: InputDecoration(labelText: vTexts.doneCost),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            ),
-            TextField(
-              controller: vKm,
-              decoration: InputDecoration(labelText: vTexts.doneKm),
-              keyboardType: TextInputType.number,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(pDialogContext).pop(),
-            child: Text(vTexts.cancel),
-          ),
-          FilledButton(
-            onPressed: () {
-              final vNow = items.now;
-              Navigator.of(pDialogContext).pop(
-                DoneEntry(
-                  date: DateTime(vNow.year, vNow.month, vNow.day),
-                  costCents: parseCents(vCost.text),
-                  km: int.tryParse(vKm.text.trim()),
-                ),
-              );
-            },
-            child: Text(vTexts.save),
-          ),
-        ],
-      ),
+      builder: (_) => _DoneDialog(today: items.now),
     );
-    vCost.dispose();
-    vKm.dispose();
     if (vEntry != null) {
       await items.save(pItem.copyWith(history: [...pItem.history, vEntry]));
     }
@@ -291,6 +250,66 @@ class _Fact extends StatelessWidget {
           Flexible(child: Text(value, textAlign: TextAlign.end)),
         ],
       ),
+    );
+  }
+}
+
+/// Fenêtre « Passage fait » : coût et kilométrage facultatifs. Elle garde ses propres champs, pour
+/// qu'ils ne soient libérés qu'une fois la fenêtre refermée.
+class _DoneDialog extends StatefulWidget {
+  const _DoneDialog({required this.today});
+
+  final DateTime today;
+
+  @override
+  State<_DoneDialog> createState() => _DoneDialogState();
+}
+
+class _DoneDialogState extends State<_DoneDialog> {
+  final _cost = TextEditingController();
+  final _km = TextEditingController();
+
+  @override
+  void dispose() {
+    _cost.dispose();
+    _km.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.doneTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _cost,
+            decoration: InputDecoration(labelText: vTexts.doneCost),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          ),
+          TextField(
+            controller: _km,
+            decoration: InputDecoration(labelText: vTexts.doneKm),
+            keyboardType: TextInputType.number,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          onPressed: () => Navigator.of(pContext).pop(
+            DoneEntry(
+              date: DateTime(widget.today.year, widget.today.month, widget.today.day),
+              costCents: parseCents(_cost.text),
+              km: int.tryParse(_km.text.trim()),
+            ),
+          ),
+          child: Text(vTexts.save),
+        ),
+      ],
     );
   }
 }
