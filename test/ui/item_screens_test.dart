@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/item_store.dart';
@@ -26,11 +27,20 @@ Future<void> tapText(WidgetTester pTester, String pText) async {
   await pTester.pumpAndSettle();
 }
 
+/// Ouvre le choix de famille avec « Ajouter » puis prend la famille donnée.
+Future<void> startAdd(WidgetTester pTester, String pFamily) async {
+  await tapText(pTester, 'Ajouter');
+  expect(find.text('Que veux-tu suivre ?'), findsOneWidget);
+  final vChoice = find.descendant(of: find.byType(BottomSheet), matching: find.text(pFamily));
+  await pTester.tap(vChoice);
+  await pTester.pumpAndSettle();
+}
+
 void main() {
   testWidgets('le formulaire refuse un nom vide et un montant invalide', (pTester) async {
     final (_, vStore) = await open(pTester);
 
-    await tapText(pTester, 'Ajouter');
+    await startAdd(pTester, 'Abonnement');
     await tapText(pTester, 'Enregistrer');
 
     expect(find.text('Donne un nom'), findsOneWidget);
@@ -41,7 +51,7 @@ void main() {
   testWidgets('créer un abonnement l\'enregistre et le montre sur l\'accueil', (pTester) async {
     final (_, vStore) = await open(pTester);
 
-    await tapText(pTester, 'Ajouter');
+    await startAdd(pTester, 'Abonnement');
     expect(find.text('Nouvel abonnement'), findsOneWidget);
     await pTester.enterText(find.byType(TextFormField).at(0), 'Salle de sport test');
     await pTester.enterText(find.byType(TextFormField).at(1), '29,90');
@@ -61,7 +71,7 @@ void main() {
   testWidgets('un nombre de jours de préavis absurde est refusé', (pTester) async {
     final (_, vStore) = await open(pTester);
 
-    await tapText(pTester, 'Ajouter');
+    await startAdd(pTester, 'Abonnement');
     await pTester.enterText(find.byType(TextFormField).at(0), 'Test');
     await pTester.enterText(find.byType(TextFormField).at(1), '5');
     await pTester.enterText(find.byType(TextFormField).at(2), '999');
@@ -125,5 +135,115 @@ void main() {
 
     expect(vItems.items, isEmpty);
     expect(find.text('Rien à venir'), findsOneWidget);
+  });
+
+  testWidgets('créer un entretien note le dernier passage et donne la prochaine échéance', (
+    pTester,
+  ) async {
+    final (_, vStore) = await open(pTester);
+
+    await startAdd(pTester, 'Entretien');
+    expect(find.text('Nouvel entretien'), findsOneWidget);
+    await pTester.enterText(find.byType(TextFormField).at(0), 'Vidange test');
+    await pTester.enterText(find.byType(TextFormField).at(1), '12');
+    await pTester.enterText(find.byType(TextFormField).at(2), '15000');
+    await pTester.enterText(find.byType(TextFormField).at(3), '42000');
+    await tapText(pTester, 'Enregistrer');
+
+    final vSaved = vStore.saved.single;
+    expect(vSaved.family, DueFamily.upkeep);
+    expect(vSaved.everyMonths, 12);
+    expect(vSaved.everyKm, 15000);
+    expect(vSaved.history.single.date, DateTime(2026, 12, 6));
+    expect(vSaved.history.single.km, 42000);
+    expect(find.text('J-365'), findsOneWidget);
+    expect(find.text('Entretien · tous les 12 mois'), findsOneWidget);
+  });
+
+  testWidgets('un entretien sans rythme est refusé', (pTester) async {
+    final (_, vStore) = await open(pTester);
+
+    await startAdd(pTester, 'Entretien');
+    await pTester.enterText(find.byType(TextFormField).at(0), 'Test');
+    await tapText(pTester, 'Enregistrer');
+
+    expect(find.text('Nombre de mois invalide'), findsOneWidget);
+    expect(vStore.saved, isEmpty);
+  });
+
+  testWidgets('un entretien en retard reste affiché, et le marquer fait le reporte', (
+    pTester,
+  ) async {
+    final (vItems, _) = await open(pTester, [sampleUpkeep(pEveryKm: 15000)]);
+    expect(find.text('J+5'), findsOneWidget);
+
+    await tapText(pTester, 'Chaudière test');
+    expect(find.text('Historique'), findsOneWidget);
+    expect(find.text('Prochain passage'), findsOneWidget);
+    await tapText(pTester, 'Marquer fait');
+    await pTester.enterText(find.byType(TextField).at(0), '89,50');
+    await pTester.enterText(find.byType(TextField).at(1), '55000');
+    await pTester.tap(find.widgetWithText(FilledButton, 'Enregistrer'));
+    await pTester.pumpAndSettle();
+
+    final vItem = vItems.byId('u')!;
+    expect(vItem.history, hasLength(2));
+    expect(vItem.history.last.date, DateTime(2026, 12, 6));
+    expect(vItem.history.last.costCents, 8950);
+    expect(vItem.history.last.km, 55000);
+    expect(vItem.lastKm, 55000);
+    expect(find.text('Prochain à'), findsOneWidget);
+  });
+
+  testWidgets('annuler « Marquer fait » ne change rien', (pTester) async {
+    final (vItems, _) = await open(pTester, [sampleUpkeep()]);
+
+    await tapText(pTester, 'Chaudière test');
+    await tapText(pTester, 'Marquer fait');
+    await tapText(pTester, 'Annuler');
+
+    expect(vItems.byId('u')!.history, hasLength(1));
+  });
+
+  testWidgets('un entretien mis de côté parle de « mis de côté » et n\'a plus de bouton fait', (
+    pTester,
+  ) async {
+    await open(pTester, [sampleUpkeep()]);
+
+    await tapText(pTester, 'Chaudière test');
+    await tapText(pTester, 'Mettre de côté');
+
+    expect(find.text('Mis de côté'), findsOneWidget);
+    expect(find.text('Marquer fait'), findsNothing);
+    expect(find.text('Reprendre'), findsOneWidget);
+  });
+
+  testWidgets('créer une garantie calcule sa fin', (pTester) async {
+    final (_, vStore) = await open(pTester);
+
+    await startAdd(pTester, 'Garantie');
+    expect(find.text('Nouvelle garantie'), findsOneWidget);
+    await pTester.enterText(find.byType(TextFormField).at(0), 'Four test');
+    await pTester.enterText(find.byType(TextFormField).at(1), '24');
+    await tapText(pTester, 'Enregistrer');
+
+    final vSaved = vStore.saved.single;
+    expect(vSaved.family, DueFamily.warranty);
+    expect(vSaved.purchased, DateTime(2026, 12, 6));
+    expect(vSaved.warrantyMonths, 24);
+    expect(vSaved.remindDays, JalonItem.warrantyRemindDays);
+    expect(find.text('J-730'), findsOneWidget);
+    expect(find.text('Garantie · fin de garantie'), findsOneWidget);
+  });
+
+  testWidgets('la fiche d\'une garantie montre l\'achat et la fin', (pTester) async {
+    await open(pTester, [sampleWarranty()]);
+    expect(find.text('J-14'), findsOneWidget);
+
+    await tapText(pTester, 'Lave-linge test');
+
+    expect(find.text('Achat'), findsOneWidget);
+    expect(find.text('Fin de garantie'), findsOneWidget);
+    expect(find.text('30 j, 7 j avant'), findsOneWidget);
   });
 }

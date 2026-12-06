@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
+import '../logic/due.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
 import '../state/items_controller.dart';
@@ -44,6 +45,133 @@ class ItemDetailScreen extends StatelessWidget {
     }
   }
 
+  /// Faits de la fiche, selon la famille.
+  List<Widget> _facts(AppLocalizations pTexts, DateFormat pDate, String pLanguage, JalonItem pItem) {
+    final vNow = items.now;
+    final vActive = !pItem.stopped;
+
+    return switch (pItem.family) {
+      DueFamily.subscription => [
+        if (pItem.amountCents != null)
+          _Fact(
+            label: pTexts.factAmount,
+            value:
+                '${formatMoney(pItem.amountCents!, pLanguage: pLanguage)}'
+                '${pItem.period == null ? '' : ' · ${periodLabel(pTexts, pItem.period!)}'}',
+          ),
+        if (yearlyCents([pItem]) > 0)
+          _Fact(
+            label: pTexts.factYearly,
+            value: formatMoney(yearlyCents([pItem]), pLanguage: pLanguage),
+          ),
+        if (nextRenewal(pItem, vNow) case final DateTime vNext when vActive) ...[
+          _Fact(label: pTexts.factRenewal, value: pDate.format(vNext)),
+          if (pItem.noticeDays case final int vDays)
+            _Fact(
+              label: pTexts.factNotice,
+              value: pDate.format(DateTime(vNext.year, vNext.month, vNext.day - vDays)),
+            ),
+        ],
+      ],
+      DueFamily.upkeep => [
+        if (pItem.everyMonths != null || pItem.everyKm != null)
+          _Fact(
+            label: pTexts.factEvery,
+            value: [
+              if (pItem.everyMonths != null) pTexts.everyMonthsValue(pItem.everyMonths!),
+              if (pItem.everyKm != null) pTexts.everyKmValue(_km(pItem.everyKm!, pLanguage)),
+            ].join(' · '),
+          ),
+        if (pItem.lastDone != null)
+          _Fact(label: pTexts.factLastDone, value: pDate.format(pItem.lastDone!)),
+        if (nextMaintenance(pItem) case final DateTime vNext when vActive)
+          _Fact(label: pTexts.factNextDone, value: pDate.format(vNext)),
+        if (pItem.lastKm != null && pItem.everyKm != null)
+          _Fact(
+            label: pTexts.factNextKm,
+            value: pTexts.everyKmValue(_km(pItem.lastKm! + pItem.everyKm!, pLanguage)),
+          ),
+      ],
+      DueFamily.warranty => [
+        if (pItem.purchased != null)
+          _Fact(label: pTexts.factPurchased, value: pDate.format(pItem.purchased!)),
+        if (warrantyEnd(pItem) case final DateTime vEnd)
+          _Fact(label: pTexts.factWarrantyEnd, value: pDate.format(vEnd)),
+      ],
+    };
+  }
+
+  static String _km(int pKm, String pLanguage) => NumberFormat.decimalPattern(pLanguage).format(pKm);
+
+  /// Passages faits, le plus récent d'abord : date, coût et kilométrage quand ils sont notés.
+  List<Widget> _history(AppLocalizations pTexts, DateFormat pDate, String pLanguage, JalonItem pItem) => [
+    const SizedBox(height: 16),
+    Text(pTexts.factHistory, style: const TextStyle(fontWeight: FontWeight.w600)),
+    for (final vEntry in pItem.history.reversed)
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(
+          [
+            pDate.format(vEntry.date),
+            if (vEntry.costCents != null) formatMoney(vEntry.costCents!, pLanguage: pLanguage),
+            if (vEntry.km != null) pTexts.everyKmValue(_km(vEntry.km!, pLanguage)),
+          ].join(' · '),
+        ),
+      ),
+  ];
+
+  /// Note un passage fait aujourd'hui, avec son coût et son kilométrage s'ils sont connus.
+  Future<void> _markDone(BuildContext pContext, JalonItem pItem) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vCost = TextEditingController();
+    final vKm = TextEditingController();
+    final vEntry = await showDialog<DoneEntry>(
+      context: pContext,
+      builder: (pDialogContext) => AlertDialog(
+        title: Text(vTexts.doneTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: vCost,
+              decoration: InputDecoration(labelText: vTexts.doneCost),
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            ),
+            TextField(
+              controller: vKm,
+              decoration: InputDecoration(labelText: vTexts.doneKm),
+              keyboardType: TextInputType.number,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(pDialogContext).pop(),
+            child: Text(vTexts.cancel),
+          ),
+          FilledButton(
+            onPressed: () {
+              final vNow = items.now;
+              Navigator.of(pDialogContext).pop(
+                DoneEntry(
+                  date: DateTime(vNow.year, vNow.month, vNow.day),
+                  costCents: parseCents(vCost.text),
+                  km: int.tryParse(vKm.text.trim()),
+                ),
+              );
+            },
+            child: Text(vTexts.save),
+          ),
+        ],
+      ),
+    );
+    vCost.dispose();
+    vKm.dispose();
+    if (vEntry != null) {
+      await items.save(pItem.copyWith(history: [...pItem.history, vEntry]));
+    }
+  }
+
   @override
   Widget build(BuildContext pContext) {
     return ListenableBuilder(
@@ -65,11 +193,6 @@ class ItemDetailScreen extends StatelessWidget {
     final vLocale = Localizations.localeOf(pContext);
     final vLanguage = vLocale.languageCode;
     final vDate = DateFormat.yMMMMd(vLocale.toString());
-    final vNext = nextRenewal(pItem, items.now);
-    final vEnd = vNext == null || pItem.noticeDays == null
-        ? null
-        : DateTime(vNext.year, vNext.month, vNext.day - pItem.noticeDays!);
-
     return Scaffold(
       appBar: AppBar(title: Text(pItem.name)),
       body: SafeArea(
@@ -83,27 +206,12 @@ class ItemDetailScreen extends StatelessWidget {
                 Text(familyLabel(vTexts, pItem.family)),
                 if (pItem.stopped) ...[
                   const SizedBox(width: 12),
-                  Text(vTexts.stoppedBadge, style: TextStyle(color: vColors.muted)),
+                  Text(stoppedLabel(vTexts, pItem.family), style: TextStyle(color: vColors.muted)),
                 ],
               ],
             ),
             const SizedBox(height: 16),
-            if (pItem.amountCents != null)
-              _Fact(
-                label: vTexts.factAmount,
-                value:
-                    '${formatMoney(pItem.amountCents!, pLanguage: vLanguage)}'
-                    '${pItem.period == null ? '' : ' · ${periodLabel(vTexts, pItem.period!)}'}',
-              ),
-            if (yearlyCents([pItem]) > 0)
-              _Fact(
-                label: vTexts.factYearly,
-                value: formatMoney(yearlyCents([pItem]), pLanguage: vLanguage),
-              ),
-            if (vNext != null && !pItem.stopped)
-              _Fact(label: vTexts.factRenewal, value: vDate.format(vNext)),
-            if (vEnd != null && !pItem.stopped)
-              _Fact(label: vTexts.factNotice, value: vDate.format(vEnd)),
+            ..._facts(vTexts, vDate, vLanguage, pItem),
             _Fact(
               label: vTexts.factReminders,
               value: vTexts.remindersBefore(
@@ -114,11 +222,16 @@ class ItemDetailScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Text(pItem.note, style: TextStyle(color: vColors.muted)),
             ],
+            if (pItem.history.isNotEmpty) ..._history(vTexts, vDate, vLanguage, pItem),
             const SizedBox(height: 24),
+            if (pItem.family == DueFamily.upkeep && !pItem.stopped) ...[
+              FilledButton(onPressed: () => _markDone(pContext, pItem), child: Text(vTexts.markDone)),
+              const SizedBox(height: 8),
+            ],
             FilledButton.tonal(
               onPressed: () => Navigator.of(pContext).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => ItemFormScreen(items: items, existing: pItem),
+                  builder: (_) => ItemFormScreen(items: items, family: pItem.family, existing: pItem),
                 ),
               ),
               child: Text(vTexts.editItem),
@@ -126,7 +239,9 @@ class ItemDetailScreen extends StatelessWidget {
             const SizedBox(height: 8),
             OutlinedButton(
               onPressed: () => items.setStopped(pItem, pStopped: !pItem.stopped),
-              child: Text(pItem.stopped ? vTexts.resumeItem : vTexts.stopItem),
+              child: Text(
+                pItem.stopped ? vTexts.resumeItem : stopActionLabel(vTexts, pItem.family),
+              ),
             ),
             const SizedBox(height: 8),
             TextButton(

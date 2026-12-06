@@ -122,4 +122,87 @@ void main() {
       ]);
     });
   });
+
+  group('entretien', () {
+    JalonItem upkeep({List<DoneEntry>? pHistory, int? pMonths = 12, bool pStopped = false}) =>
+        JalonItem(
+          id: 'u',
+          family: DueFamily.upkeep,
+          name: 'Chaudière',
+          everyMonths: pMonths,
+          history: pHistory ?? [DoneEntry(date: DateTime(2026, 3, 31))],
+          stopped: pStopped,
+        );
+
+    test('le prochain passage est le dernier plus la périodicité', () {
+      expect(nextMaintenance(upkeep()), DateTime(2027, 3, 31));
+      expect(nextMaintenance(upkeep(pMonths: 6)), DateTime(2026, 9, 30));
+    });
+
+    test('sans passage noté ou sans rythme, rien n\'est dû', () {
+      expect(nextMaintenance(upkeep(pHistory: const [])), isNull);
+      expect(nextMaintenance(upkeep(pMonths: null)), isNull);
+      expect(dueEvents([upkeep(pHistory: const [])], vNow), isEmpty);
+    });
+
+    test('le dernier passage est le plus récent de l\'historique', () {
+      final vItem = upkeep(
+        pHistory: [
+          DoneEntry(date: DateTime(2025, 1, 1), km: 10000),
+          DoneEntry(date: DateTime(2026, 1, 1)),
+        ],
+      );
+
+      expect(vItem.lastDone, DateTime(2026, 1, 1));
+      expect(vItem.lastKm, 10000);
+      expect(upkeep(pHistory: const []).lastKm, isNull);
+    });
+
+    test('un entretien en retard reste dans les échéances et passe en tête', () {
+      final vLate = upkeep(pHistory: [DoneEntry(date: DateTime(2025, 11, 1))]);
+      final vEvents = dueEvents([_sub('Abo', DateTime(2026, 12, 10)), vLate], vNow);
+
+      expect(vEvents.first.kind, DueKind.maintenance);
+      expect(vEvents.first.date, DateTime(2026, 11, 1));
+    });
+
+    test('un entretien mis de côté ne donne rien', () {
+      expect(dueEvents([upkeep(pStopped: true)], vNow), isEmpty);
+    });
+  });
+
+  group('garantie', () {
+    JalonItem warranty({int? pMonths = 24, DateTime? pBought, bool pStopped = false}) => JalonItem(
+      id: 'w',
+      family: DueFamily.warranty,
+      name: 'Four',
+      purchased: pBought ?? DateTime(2025, 1, 31),
+      warrantyMonths: pMonths,
+      stopped: pStopped,
+    );
+
+    test('la fin de garantie est l\'achat plus la durée, ramenée à la fin du mois', () {
+      expect(warrantyEnd(warranty()), DateTime(2027, 1, 31));
+      expect(warrantyEnd(warranty(pMonths: 1)), DateTime(2025, 2, 28));
+      expect(warrantyEnd(warranty(pMonths: null)), isNull);
+    });
+
+    test('une garantie en cours donne sa fin, une garantie finie ne donne plus rien', () {
+      final vEvents = dueEvents([warranty()], vNow);
+
+      expect(vEvents.single.kind, DueKind.expiry);
+      expect(vEvents.single.date, DateTime(2027, 1, 31));
+      expect(dueEvents([warranty(pMonths: 12)], vNow), isEmpty);
+    });
+
+    test('la garantie qui finit aujourd\'hui compte encore', () {
+      final vEnds = warranty(pBought: DateTime(2024, 12, 6));
+
+      expect(dueEvents([vEnds], vNow).single.date, DateTime(2026, 12, 6));
+    });
+
+    test('une garantie mise de côté ne donne rien', () {
+      expect(dueEvents([warranty(pStopped: true)], vNow), isEmpty);
+    });
+  });
 }

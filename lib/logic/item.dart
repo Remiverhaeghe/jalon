@@ -12,6 +12,40 @@ enum BillingPeriod {
   final int months;
 }
 
+/// Un passage d'entretien fait : sa date, ce qu'il a coûté et le kilométrage relevé, quand on les
+/// a notés.
+class DoneEntry {
+  const DoneEntry({required this.date, this.costCents, this.km});
+
+  final DateTime date;
+  final int? costCents;
+  final int? km;
+
+  Map<String, Object?> toJson() => {
+    'date': dateToJson(date),
+    if (costCents != null) 'cost': costCents,
+    if (km != null) 'km': km,
+  };
+
+  static DoneEntry? fromJson(Object? pJson) {
+    if (pJson is! Map<String, Object?>) {
+      return null;
+    }
+    final vDate = dateFromJson(pJson['date']);
+    if (vDate == null) {
+      return null;
+    }
+    final vCost = pJson['cost'];
+    final vKm = pJson['km'];
+
+    return DoneEntry(
+      date: vDate,
+      costCents: vCost is int ? vCost : null,
+      km: vKm is int ? vKm : null,
+    );
+  }
+}
+
 /// Un abonnement, un contrat, un entretien ou une garantie. Les champs propres à une famille
 /// restent vides pour les autres.
 class JalonItem {
@@ -26,10 +60,22 @@ class JalonItem {
     this.period,
     this.renewal,
     this.noticeDays,
+    this.everyMonths,
+    this.everyKm,
+    this.history = const [],
+    this.purchased,
+    this.warrantyMonths,
   });
 
   /// Rappels de départ : 14 jours et 3 jours avant l'échéance.
   static const defaultRemindDays = [14, 3];
+
+  /// Rappels de départ d'une garantie, qu'on veut voir venir plus tôt : 30 et 7 jours.
+  static const warrantyRemindDays = [30, 7];
+
+  /// Rappels de départ selon la famille.
+  static List<int> remindDaysFor(DueFamily pFamily) =>
+      pFamily == DueFamily.warranty ? warrantyRemindDays : defaultRemindDays;
 
   final String id;
   final DueFamily family;
@@ -54,7 +100,36 @@ class JalonItem {
   /// Abonnement : nombre de jours de préavis avant le renouvellement.
   final int? noticeDays;
 
-  JalonItem copyWith({bool? stopped}) => JalonItem(
+  /// Entretien : nombre de mois entre deux passages.
+  final int? everyMonths;
+
+  /// Entretien : kilomètres entre deux passages, quand le rythme se compte aussi en route.
+  final int? everyKm;
+
+  /// Entretien : passages faits, du plus ancien au plus récent.
+  final List<DoneEntry> history;
+
+  /// Garantie : jour de l'achat.
+  final DateTime? purchased;
+
+  /// Garantie : durée en mois à partir de l'achat.
+  final int? warrantyMonths;
+
+  /// Entretien : dernier passage, d'après l'historique.
+  DateTime? get lastDone => history.isEmpty ? null : history.last.date;
+
+  /// Entretien : dernier kilométrage relevé.
+  int? get lastKm {
+    for (final vEntry in history.reversed) {
+      if (vEntry.km != null) {
+        return vEntry.km;
+      }
+    }
+
+    return null;
+  }
+
+  JalonItem copyWith({bool? stopped, List<DoneEntry>? history}) => JalonItem(
     id: id,
     family: family,
     name: name,
@@ -65,6 +140,11 @@ class JalonItem {
     period: period,
     renewal: renewal,
     noticeDays: noticeDays,
+    everyMonths: everyMonths,
+    everyKm: everyKm,
+    history: history ?? this.history,
+    purchased: purchased,
+    warrantyMonths: warrantyMonths,
   );
 
   Map<String, Object?> toJson() => {
@@ -78,6 +158,11 @@ class JalonItem {
     if (period != null) 'period': period!.name,
     if (renewal != null) 'renewal': dateToJson(renewal!),
     if (noticeDays != null) 'notice': noticeDays,
+    if (everyMonths != null) 'everyMonths': everyMonths,
+    if (everyKm != null) 'everyKm': everyKm,
+    if (history.isNotEmpty) 'history': [for (final vEntry in history) vEntry.toJson()],
+    if (purchased != null) 'purchased': dateToJson(purchased!),
+    if (warrantyMonths != null) 'warrantyMonths': warrantyMonths,
   };
 
   /// Relit un élément rangé par [toJson] ; null quand l'entrée est inutilisable.
@@ -95,6 +180,10 @@ class JalonItem {
     final vNote = pJson['note'];
     final vAmount = pJson['amount'];
     final vNotice = pJson['notice'];
+    final vEveryMonths = pJson['everyMonths'];
+    final vEveryKm = pJson['everyKm'];
+    final vHistory = pJson['history'];
+    final vWarranty = pJson['warrantyMonths'];
 
     return JalonItem(
       id: vId,
@@ -107,6 +196,11 @@ class JalonItem {
       period: _byName(BillingPeriod.values, pJson['period']),
       renewal: dateFromJson(pJson['renewal']),
       noticeDays: vNotice is int ? vNotice : null,
+      everyMonths: vEveryMonths is int ? vEveryMonths : null,
+      everyKm: vEveryKm is int ? vEveryKm : null,
+      history: vHistory is List ? vHistory.map(DoneEntry.fromJson).whereType<DoneEntry>().toList() : const [],
+      purchased: dateFromJson(pJson['purchased']),
+      warrantyMonths: vWarranty is int ? vWarranty : null,
     );
   }
 }
