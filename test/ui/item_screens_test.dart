@@ -90,7 +90,9 @@ void main() {
     expect(find.text('Renommé'), findsWidgets);
   });
 
-  testWidgets('résilier range l\'abonnement dans « Résiliés », reprendre le remet', (pTester) async {
+  testWidgets('résilier range l\'abonnement dans « Résiliés », reprendre le remet', (
+    pTester,
+  ) async {
     final (vItems, _) = await open(pTester, [sampleSubscription()]);
 
     await tapText(pTester, 'Streaming test');

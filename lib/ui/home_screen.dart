@@ -174,9 +174,11 @@ class _DueRow extends StatelessWidget {
         dueLabel(vTexts, daysUntil(event.date, items.now)),
         style: Theme.of(pContext).textTheme.titleMedium,
       ),
-      onTap: () => Navigator.of(
-        pContext,
-      ).push(MaterialPageRoute<void>(builder: (_) => ItemDetailScreen(items: items, id: vItem.id))),
+      onTap: () => Navigator.of(pContext).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ItemDetailScreen(items: items, id: vItem.id),
+        ),
+      ),
     );
   }
 }
@@ -197,9 +199,11 @@ class _StoppedRow extends StatelessWidget {
       leading: FamilyMark(family: item.family),
       title: Text(item.name, style: TextStyle(color: vColors.muted)),
       subtitle: Text(vTexts.stoppedBadge, style: TextStyle(color: vColors.muted)),
-      onTap: () => Navigator.of(
-        pContext,
-      ).push(MaterialPageRoute<void>(builder: (_) => ItemDetailScreen(items: items, id: item.id))),
+      onTap: () => Navigator.of(pContext).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ItemDetailScreen(items: items, id: item.id),
+        ),
+      ),
     );
   }
 }

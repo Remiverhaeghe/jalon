@@ -41,7 +41,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _note = TextEditingController(text: vOld?.note ?? '');
     _period = vOld?.period ?? BillingPeriod.monthly;
     _renewal =
-        vOld?.renewal ?? DateTime(vToday.year, vToday.month, vToday.day).add(const Duration(days: 30));
+        vOld?.renewal ??
+        DateTime(vToday.year, vToday.month, vToday.day).add(const Duration(days: 30));
   }
 
   @override
@@ -114,8 +115,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 controller: _name,
                 decoration: InputDecoration(labelText: vTexts.fieldName),
                 textCapitalization: TextCapitalization.sentences,
-                validator: (pValue) =>
-                    (pValue ?? '').trim().isEmpty ? vTexts.errorName : null,
+                validator: (pValue) => (pValue ?? '').trim().isEmpty ? vTexts.errorName : null,
               ),
               const SizedBox(height: 16),
               TextFormField(

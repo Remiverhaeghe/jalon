@@ -20,20 +20,23 @@ void main() {
     expect(vScheduler.permissionAsked, 0);
   });
 
-  test('save ajoute puis remplace, et demande l\'accord aux notifications une seule fois', () async {
-    final vStore = MemoryItemStore();
-    final vScheduler = FakeScheduler();
-    final vItems = build(vStore, pScheduler: vScheduler);
-    await vItems.load();
+  test(
+    'save ajoute puis remplace, et demande l\'accord aux notifications une seule fois',
+    () async {
+      final vStore = MemoryItemStore();
+      final vScheduler = FakeScheduler();
+      final vItems = build(vStore, pScheduler: vScheduler);
+      await vItems.load();
 
-    await vItems.save(sampleSubscription());
-    await vItems.save(sampleSubscription(pName: 'Renommé'));
-    await vItems.save(sampleSubscription(pId: 'b', pName: 'Autre'));
+      await vItems.save(sampleSubscription());
+      await vItems.save(sampleSubscription(pName: 'Renommé'));
+      await vItems.save(sampleSubscription(pId: 'b', pName: 'Autre'));
 
-    expect(vItems.items.map((pItem) => pItem.name), ['Renommé', 'Autre']);
-    expect(vStore.saved, hasLength(2));
-    expect(vScheduler.permissionAsked, 1);
-  });
+      expect(vItems.items.map((pItem) => pItem.name), ['Renommé', 'Autre']);
+      expect(vStore.saved, hasLength(2));
+      expect(vScheduler.permissionAsked, 1);
+    },
+  );
 
   test('un abonnement résilié sort des échéances et des rappels, puis y revient', () async {
     final vScheduler = FakeScheduler();

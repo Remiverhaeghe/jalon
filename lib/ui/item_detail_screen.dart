@@ -155,7 +155,9 @@ class _Fact extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(label, style: TextStyle(color: vColors.muted))),
+          Expanded(
+            child: Text(label, style: TextStyle(color: vColors.muted)),
+          ),
           Flexible(child: Text(value, textAlign: TextAlign.end)),
         ],
       ),

@@ -42,10 +42,7 @@ void main() {
     test('sans date ou sans rythme, rien', () {
       expect(nextRenewal(_sub('a', null), vNow), isNull);
       expect(
-        nextRenewal(
-          const JalonItem(id: 'b', family: DueFamily.subscription, name: 'b'),
-          vNow,
-        ),
+        nextRenewal(const JalonItem(id: 'b', family: DueFamily.subscription, name: 'b'), vNow),
         isNull,
       );
     });
@@ -107,19 +104,22 @@ void main() {
       expect(vEvents, isEmpty);
     });
 
-    test('à date égale, les renouvellements passent avant les préavis, puis l\'ordre alphabétique', () {
-      final vEvents = dueEvents([
-        _sub('B', DateTime(2026, 12, 20)),
-        _sub('A', DateTime(2026, 12, 20)),
-        _sub('C', DateTime(2027, 1, 19), pNotice: 30),
-      ], vNow);
+    test(
+      'à date égale, les renouvellements passent avant les préavis, puis l\'ordre alphabétique',
+      () {
+        final vEvents = dueEvents([
+          _sub('B', DateTime(2026, 12, 20)),
+          _sub('A', DateTime(2026, 12, 20)),
+          _sub('C', DateTime(2027, 1, 19), pNotice: 30),
+        ], vNow);
 
-      expect(vEvents.map((pEvent) => '${pEvent.item.name}-${pEvent.kind.name}'), [
-        'A-renewal',
-        'B-renewal',
-        'C-notice',
-        'C-renewal',
-      ]);
-    });
+        expect(vEvents.map((pEvent) => '${pEvent.item.name}-${pEvent.kind.name}'), [
+          'A-renewal',
+          'B-renewal',
+          'C-notice',
+          'C-renewal',
+        ]);
+      },
+    );
   });
 }
