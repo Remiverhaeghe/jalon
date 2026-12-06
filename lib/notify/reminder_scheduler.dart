@@ -79,13 +79,7 @@ class LocalReminderScheduler implements ReminderScheduler {
         id: vIndex,
         title: vReminder.event.item.name,
         body: reminderBody(vTexts, vReminder),
-        scheduledDate: tz.TZDateTime.utc(
-          vUtc.year,
-          vUtc.month,
-          vUtc.day,
-          vUtc.hour,
-          vUtc.minute,
-        ),
+        scheduledDate: tz.TZDateTime.utc(vUtc.year, vUtc.month, vUtc.day, vUtc.hour, vUtc.minute),
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(
             'echeances',

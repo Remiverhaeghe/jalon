@@ -22,10 +22,7 @@ void main() {
   });
 
   test('les échéances hors de la fenêtre sont laissées de côté', () {
-    final vDots = wheelDots([
-      _event(DateTime(2026, 12, 5)),
-      _event(DateTime(2027, 3, 1)),
-    ], vNow);
+    final vDots = wheelDots([_event(DateTime(2026, 12, 5)), _event(DateTime(2027, 3, 1))], vNow);
 
     expect(vDots, isEmpty);
   });

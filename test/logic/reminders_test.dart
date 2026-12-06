@@ -50,9 +50,13 @@ void main() {
   });
 
   test('la liste est coupée au maximum demandé', () {
-    final vList = plannedReminders([
-      _event(DateTime(2027, 1, 10), pRemind: const [3, 5, 7]),
-    ], vNow, pMax: 2);
+    final vList = plannedReminders(
+      [
+        _event(DateTime(2027, 1, 10), pRemind: const [3, 5, 7]),
+      ],
+      vNow,
+      pMax: 2,
+    );
 
     expect(vList, hasLength(2));
     expect(vList.first.days, 7);

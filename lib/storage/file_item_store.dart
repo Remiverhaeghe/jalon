@@ -35,7 +35,10 @@ class FileItemStore implements ItemStore {
   Future<void> save(List<JalonItem> pItems) async {
     final vTemp = File('${file.path}.tmp');
     await vTemp.writeAsString(
-      jsonEncode({'v': 1, 'items': [for (final vItem in pItems) vItem.toJson()]}),
+      jsonEncode({
+        'v': 1,
+        'items': [for (final vItem in pItems) vItem.toJson()],
+      }),
       flush: true,
     );
     await vTemp.rename(file.path);

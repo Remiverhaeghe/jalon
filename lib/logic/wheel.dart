@@ -15,11 +15,11 @@ class WheelDot {
   final int layer;
 
   @override
-  bool operator ==(Object pOther) =>
-      pOther is WheelDot &&
-      pOther.family == family &&
-      pOther.fraction == fraction &&
-      pOther.layer == layer;
+  bool operator ==(Object other) =>
+      other is WheelDot &&
+      other.family == family &&
+      other.fraction == fraction &&
+      other.layer == layer;
 
   @override
   int get hashCode => Object.hash(family, fraction, layer);

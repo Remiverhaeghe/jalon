@@ -77,21 +77,30 @@ void main() {
     expect(find.text('Garantie'), findsOneWidget);
   });
 
-  test('le cadran se redessine seulement quand ses couleurs, ses points ou son épaisseur changent', () {
-    const vColors = JalonColors.night;
-    const vDot = WheelDot(family: DueFamily.upkeep, fraction: 0.25, layer: 0);
-    const vBase = WheelPainter(colors: vColors, dots: [vDot]);
+  test(
+    'le cadran se redessine seulement quand ses couleurs, ses points ou son épaisseur changent',
+    () {
+      const vColors = JalonColors.night;
+      const vDot = WheelDot(family: DueFamily.upkeep, fraction: 0.25, layer: 0);
+      const vBase = WheelPainter(colors: vColors, dots: [vDot]);
 
-    expect(vBase.shouldRepaint(const WheelPainter(colors: vColors, dots: [vDot])), isFalse);
-    expect(
-      vBase.shouldRepaint(
-        WheelPainter(colors: vColors.copyWith(track: const Color(0xFF000000)), dots: const [vDot]),
-      ),
-      isTrue,
-    );
-    expect(vBase.shouldRepaint(const WheelPainter(colors: vColors)), isTrue);
-    expect(vBase.shouldRepaint(const WheelPainter(colors: vColors, dots: [vDot], strokeWidth: 20)), isTrue);
-  });
+      expect(vBase.shouldRepaint(const WheelPainter(colors: vColors, dots: [vDot])), isFalse);
+      expect(
+        vBase.shouldRepaint(
+          WheelPainter(
+            colors: vColors.copyWith(track: const Color(0xFF000000)),
+            dots: const [vDot],
+          ),
+        ),
+        isTrue,
+      );
+      expect(vBase.shouldRepaint(const WheelPainter(colors: vColors)), isTrue);
+      expect(
+        vBase.shouldRepaint(const WheelPainter(colors: vColors, dots: [vDot], strokeWidth: 20)),
+        isTrue,
+      );
+    },
+  );
 
   test('le thème porte la palette de Jalon et sait la mélanger', () {
     final vTheme = buildTheme();
