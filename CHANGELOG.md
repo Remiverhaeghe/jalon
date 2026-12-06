@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Lots 2 et 3 : entretien (rythme en mois et en kilomètres, historique des passages avec coût et kilométrage, « marquer fait », retard affiché en J+n) et garanties (achat, durée, fin calculée, rappels à 30 et 7 jours) ; choix de la famille à l'ajout ; mise de côté d'un entretien ou d'une garantie.
 - Lot 1, abonnements : saisie, modification, résiliation et reprise, suppression avec confirmation ; échéances de renouvellement et de fin de préavis sur le cadran et dans la liste ; totaux par mois et par an ; rappels en notifications locales, reprogrammés à chaque changement et à chaque ouverture ; données dans un fichier JSON, un fichier abîmé étant mis de côté.
 - Squelette de l'appli : écran d'accueil avec le cadran des 60 prochains jours (vide), thème sombre « Roue », textes en français et en anglais.
 - Calcul des jours restants avant une échéance et position d'une échéance sur le cadran (`lib/logic/due.dart`).
