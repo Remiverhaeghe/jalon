@@ -17,7 +17,8 @@ if (keyPropertiesFile.exists()) {
 
 android {
     namespace = "fr.remiverhaeghe.jalon"
-    compileSdk = flutter.compileSdkVersion
+    // 37 : exigé par flutter_local_notifications. Les téléphones visés (minSdk, targetSdk) ne changent pas.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
