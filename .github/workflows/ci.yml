@@ -123,6 +123,8 @@ jobs:
           flutter create --platforms=android --org fr.remiverhaeghe --project-name jalon .
           flutter pub get
           flutter gen-l10n
+          # Icône dans les ressources Android recréées
+          dart run flutter_launcher_icons
 
       # Signature avec la clé personnelle si les secrets existent : l'APK remplace alors celle
       # déjà installée. Sinon, clé de débogage, propre à chaque construction.

@@ -7,7 +7,9 @@ import 'package:path_provider/path_provider.dart';
 import 'app.dart';
 import 'notify/reminder_scheduler.dart';
 import 'state/items_controller.dart';
+import 'state/settings_controller.dart';
 import 'storage/file_item_store.dart';
+import 'storage/settings_store.dart';
 import 'storage/widget_store.dart';
 
 Future<void> main() async {
@@ -21,5 +23,7 @@ Future<void> main() async {
     ),
   );
   await vItems.load();
-  runApp(JalonApp(items: vItems));
+  final vSettings = SettingsController(FileSettingsStore(File('${vFolder.path}/settings.json')));
+  await vSettings.load();
+  runApp(JalonApp(items: vItems, settings: vSettings));
 }

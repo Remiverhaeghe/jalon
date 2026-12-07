@@ -2,24 +2,31 @@ import 'package:flutter/material.dart';
 
 import 'l10n/gen/app_localizations.dart';
 import 'state/items_controller.dart';
+import 'state/settings_controller.dart';
 import 'ui/home_screen.dart';
 import 'ui/theme.dart';
 
 /// Racine de l'appli : thème, textes traduits, écran d'accueil.
 class JalonApp extends StatelessWidget {
-  const JalonApp({super.key, required this.items});
+  const JalonApp({super.key, required this.items, this.settings});
 
   final ItemsController items;
 
+  /// Réglages de l'appli ; sans eux, le thème suit le téléphone.
+  final SettingsController? settings;
+
   @override
-  Widget build(BuildContext pContext) => MaterialApp(
-    onGenerateTitle: (pTitleContext) => AppLocalizations.of(pTitleContext).appTitle,
-    // Le thème suit celui du téléphone : sombre (Roue) la nuit, clair le jour
-    theme: buildTheme(pBrightness: Brightness.light),
-    darkTheme: buildTheme(),
-    themeMode: ThemeMode.system,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
-    supportedLocales: AppLocalizations.supportedLocales,
-    home: HomeScreen(items: items),
+  Widget build(BuildContext pContext) => ListenableBuilder(
+    listenable: settings ?? Listenable.merge(const []),
+    builder: (pBuilderContext, _) => MaterialApp(
+      onGenerateTitle: (pTitleContext) => AppLocalizations.of(pTitleContext).appTitle,
+      // Sombre (Roue) la nuit et clair le jour tant qu'on ne choisit pas : voir les réglages
+      theme: buildTheme(pBrightness: Brightness.light),
+      darkTheme: buildTheme(),
+      themeMode: settings?.themeMode ?? ThemeMode.system,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: HomeScreen(items: items, settings: settings),
+    ),
   );
 }
