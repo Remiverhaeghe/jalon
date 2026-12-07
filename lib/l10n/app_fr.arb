@@ -1,0 +1,9 @@
+{
+  "@@locale": "fr",
+  "appTitle": "Jalon",
+  "homeEmptyTitle": "Rien à venir",
+  "homeEmptyBody": "Les abonnements, les entretiens et les garanties que tu ajouteras apparaîtront ici, classés par temps restant.",
+  "wheelLabel": "Cadran des 60 prochains jours",
+  "wheelCenterCount": "{count, plural, =0{aucune échéance} =1{1 échéance} other{{count} échéances}}",
+  "@wheelCenterCount": {"placeholders": {"count": {"type": "int"}}}
+}

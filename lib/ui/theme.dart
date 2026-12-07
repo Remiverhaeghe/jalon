@@ -1,0 +1,115 @@
+import 'package:flutter/material.dart';
+
+/// Palette de Jalon, direction « Roue » : bleu nuit pour le fond, laiton pour les abonnements,
+/// turquoise pour l'entretien, bleu ciel pour les garanties. La famille se lit aussi à la forme
+/// (rond, losange, carré) et au mot, jamais à la couleur seule.
+@immutable
+class JalonColors extends ThemeExtension<JalonColors> {
+  const JalonColors({
+    required this.ground,
+    required this.surface,
+    required this.track,
+    required this.text,
+    required this.muted,
+    required this.subscription,
+    required this.upkeep,
+    required this.warranty,
+  });
+
+  /// Fond de l'écran.
+  final Color ground;
+
+  /// Cartes et barres posées sur le fond.
+  final Color surface;
+
+  /// Anneau du cadran, sous les échéances.
+  final Color track;
+
+  /// Texte principal.
+  final Color text;
+
+  /// Texte secondaire.
+  final Color muted;
+
+  /// Abonnements et contrats.
+  final Color subscription;
+
+  /// Entretien qui revient.
+  final Color upkeep;
+
+  /// Garanties.
+  final Color warranty;
+
+  static const night = JalonColors(
+    ground: Color(0xFF0F1B2D),
+    surface: Color(0xFF17263D),
+    track: Color(0xFF22344F),
+    text: Color(0xFFEAF0F7),
+    muted: Color(0xFFA3B3C8),
+    subscription: Color(0xFFE0B24A),
+    upkeep: Color(0xFF44C2B2),
+    warranty: Color(0xFF8EB8FF),
+  );
+
+  static JalonColors of(BuildContext pContext) => Theme.of(pContext).extension<JalonColors>()!;
+
+  @override
+  JalonColors copyWith({
+    Color? ground,
+    Color? surface,
+    Color? track,
+    Color? text,
+    Color? muted,
+    Color? subscription,
+    Color? upkeep,
+    Color? warranty,
+  }) => JalonColors(
+    ground: ground ?? this.ground,
+    surface: surface ?? this.surface,
+    track: track ?? this.track,
+    text: text ?? this.text,
+    muted: muted ?? this.muted,
+    subscription: subscription ?? this.subscription,
+    upkeep: upkeep ?? this.upkeep,
+    warranty: warranty ?? this.warranty,
+  );
+
+  @override
+  JalonColors lerp(JalonColors? pOther, double pT) {
+    if (pOther == null) {
+      return this;
+    }
+
+    return JalonColors(
+      ground: Color.lerp(ground, pOther.ground, pT)!,
+      surface: Color.lerp(surface, pOther.surface, pT)!,
+      track: Color.lerp(track, pOther.track, pT)!,
+      text: Color.lerp(text, pOther.text, pT)!,
+      muted: Color.lerp(muted, pOther.muted, pT)!,
+      subscription: Color.lerp(subscription, pOther.subscription, pT)!,
+      upkeep: Color.lerp(upkeep, pOther.upkeep, pT)!,
+      warranty: Color.lerp(warranty, pOther.warranty, pT)!,
+    );
+  }
+}
+
+/// Thème de l'appli : sombre, tiré de [JalonColors.night].
+ThemeData buildTheme() {
+  const vColors = JalonColors.night;
+  final vScheme = ColorScheme.fromSeed(
+    seedColor: vColors.subscription,
+    brightness: Brightness.dark,
+  ).copyWith(surface: vColors.ground, onSurface: vColors.text, primary: vColors.subscription);
+
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: vScheme,
+    scaffoldBackgroundColor: vColors.ground,
+    appBarTheme: AppBarTheme(
+      backgroundColor: vColors.ground,
+      foregroundColor: vColors.text,
+      elevation: 0,
+    ),
+    extensions: const [vColors],
+  );
+}
