@@ -14,15 +14,9 @@ void main() {
 
   PaperData sample() => PaperData(
     folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
-    rules: [
-      PaperRule(id: 'r', folderId: 'f', kind: PaperKind.payslip, from: DateTime(2026, 9)),
-    ],
-    papers: [
-      Paper(id: 'p', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2026, 9)),
-    ],
-    todos: const [
-      PaperTodo(id: 't', folderId: 'f', kind: TodoKind.pay, title: 'Facture test'),
-    ],
+    rules: [PaperRule(id: 'r', folderId: 'f', kind: PaperKind.payslip, from: DateTime(2026, 9))],
+    papers: [Paper(id: 'p', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2026, 9))],
+    todos: const [PaperTodo(id: 't', folderId: 'f', kind: TodoKind.pay, title: 'Facture test')],
   );
 
   test('un fichier absent donne des papiers vides', () async {

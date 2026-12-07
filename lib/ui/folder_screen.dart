@@ -287,11 +287,11 @@ class FolderScreen extends StatelessWidget {
                     for (final vItem in vEntry.value)
                       ListTile(
                         dense: true,
-                        title: Text(
-                          periodText(vLocale, vItem.period, vItem.rule.effectiveCadence),
-                        ),
+                        title: Text(periodText(vLocale, vItem.period, vItem.rule.effectiveCadence)),
                         trailing: TextButton(
-                          key: Key('have-${vEntry.key.name}-${vItem.period.year}-${vItem.period.month}'),
+                          key: Key(
+                            'have-${vEntry.key.name}-${vItem.period.year}-${vItem.period.month}',
+                          ),
                           onPressed: () => _have(pContext, vItem.rule.kind, vItem.period),
                           child: Text(vTexts.papersHaveIt),
                         ),
