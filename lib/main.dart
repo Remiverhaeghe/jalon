@@ -8,12 +8,14 @@ import 'app.dart';
 import 'notify/reminder_scheduler.dart';
 import 'state/items_controller.dart';
 import 'storage/file_item_store.dart';
+import 'storage/widget_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final vFolder = await getApplicationDocumentsDirectory();
   final vItems = ItemsController(
     FileItemStore(File('${vFolder.path}/jalon.json')),
+    widget: FileWidgetStore(File('${vFolder.path}/widget.json')),
     scheduler: LocalReminderScheduler(
       textsFor: () => reminderTexts(ui.PlatformDispatcher.instance.locale),
     ),

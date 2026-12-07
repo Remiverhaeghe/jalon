@@ -64,11 +64,23 @@ class ItemDetailScreen extends StatelessWidget {
                 '${formatMoney(pItem.amountCents!, pLanguage: pLanguage)}'
                 '${pItem.period == null ? '' : ' · ${periodLabel(pTexts, pItem.period!)}'}',
           ),
-        if (yearlyCents([pItem]) > 0)
-          _Fact(
-            label: pTexts.factYearly,
-            value: formatMoney(yearlyCents([pItem]), pLanguage: pLanguage),
-          ),
+        if (subscriptionYearlyCents(pItem) > 0) ...[
+          for (final (vLabel, vCents) in [
+            (
+              vActive ? pTexts.factMonthly : pTexts.savedPerMonth,
+              perMonthCents(subscriptionYearlyCents(pItem)),
+            ),
+            (vActive ? pTexts.factYearly : pTexts.savedPerYear, subscriptionYearlyCents(pItem)),
+            (
+              vActive ? pTexts.factTenYears : pTexts.savedTenYears,
+              overHorizonCents(subscriptionYearlyCents(pItem)),
+            ),
+          ])
+            _Fact(
+              label: vLabel,
+              value: formatMoney(vCents, pLanguage: pLanguage),
+            ),
+        ],
         if (nextRenewal(pItem, vNow) case final DateTime vNext when vActive) ...[
           _Fact(label: pTexts.factRenewal, value: pDate.format(vNext)),
           if (pItem.noticeDays case final int vDays)

@@ -184,4 +184,35 @@ void main() {
       expect(upkeepYearlyCents([_sub('Abo', 1000, BillingPeriod.monthly)]), 0);
     });
   });
+
+  group('coût et économie sur la durée', () {
+    test('subscriptionYearlyCents compte un abonnement résilié, pas une autre famille', () {
+      expect(subscriptionYearlyCents(_sub('Abo', 1399, BillingPeriod.monthly)), 16788);
+      expect(
+        subscriptionYearlyCents(_sub('Abo', 1399, BillingPeriod.monthly, pStopped: true)),
+        16788,
+      );
+      expect(subscriptionYearlyCents(_sub('Abo', 5000, BillingPeriod.quarterly)), 20000);
+      expect(subscriptionYearlyCents(_sub('Sans', null, BillingPeriod.monthly)), 0);
+      expect(subscriptionYearlyCents(_sub('Chaudière', 9000, null, pFamily: DueFamily.upkeep)), 0);
+    });
+
+    test('savedYearlyCents additionne seulement les abonnements résiliés', () {
+      final vMixed = [
+        _sub('En cours', 1000, BillingPeriod.monthly),
+        _sub('Résilié', 1399, BillingPeriod.monthly, pStopped: true),
+        _sub('Autre', 12000, BillingPeriod.yearly, pStopped: true),
+      ];
+
+      expect(savedYearlyCents(vMixed), 16788 + 12000);
+      expect(yearlyCents(vMixed), 12000);
+    });
+
+    test('perMonthCents et overHorizonCents projettent un total annuel', () {
+      expect(perMonthCents(16788), 1399);
+      expect(perMonthCents(10000), 833);
+      expect(overHorizonCents(16788), 167880);
+      expect(costHorizonYears, 10);
+    });
+  });
 }

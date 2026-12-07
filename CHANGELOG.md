@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Lot D bis : coût d'un abonnement par mois, par an et sur 10 ans sur sa fiche ; pour un abonnement résilié, l'économie par mois, par an et sur 10 ans ; à l'accueil, le total sur 10 ans et la ligne « Résiliations » (économie par an et sur 10 ans). Projection à prix constant.
+- Lot D : widget d'écran d'accueil Android (les cinq prochaines échéances, forme et couleur de la famille, temps restant recalculé par le widget tous les quarts d'heure) ; l'appli écrit `widget.json` à chaque changement, sans réseau ni plugin.
 - Lot C : relevé du compteur d'un entretien (échéance du jour quand il reste moins de 1 000 km avant le prochain passage au kilomètre, texte « encore N km » ou « N km de dépassement ») ; export CSV pour tableur (point-virgule, montants à la virgule, formules neutralisées) par le presse-papiers ; échange JSON : champs `odometerKm`, `odometerOn` et `proof` conservés dans la sauvegarde.
 - Lot B : calendrier mensuel (formes par jour, détail du jour touché, tous les renouvellements d'un abonnement) ; recherche par nom ou note et filtre par famille sur l'accueil ; modèles de création (abonnements, entretiens, garanties) ; thème clair qui suit celui du téléphone.
 - Lot A : sauvegarde et restauration par le presse-papiers (JSON, sans réseau ni autorisation) ; coût annuel moyen des entretiens d'après les coûts de l'historique ; jours de rappel réglables par élément ; suspension d'un abonnement jusqu'à un jour de reprise (hors totaux, renouvellement décalé).

@@ -199,4 +199,30 @@ void main() {
     expect(find.text('Streaming test'), findsNothing);
     expect(find.text('Arrêtés'), findsNothing);
   });
+
+  testWidgets('le coût sur 10 ans s\'affiche, et les résiliations montrent l\'économie', (
+    pTester,
+  ) async {
+    await open(
+      pTester,
+      MemoryItemStore([
+        sampleSubscription(),
+        sampleSubscription(pId: 'b', pName: 'Ancien', pStopped: true),
+      ]),
+    );
+
+    expect(find.text('${formatMoney(167880)} sur 10 ans'), findsOneWidget);
+    expect(
+      find.text(
+        'Résiliations : ${formatMoney(16788)} économisés par an, ${formatMoney(167880)} sur 10 ans',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sans résiliation, aucune ligne d\'économie', (pTester) async {
+    await open(pTester, MemoryItemStore([sampleSubscription()]));
+
+    expect(find.textContaining('Résiliations'), findsNothing);
+  });
 }

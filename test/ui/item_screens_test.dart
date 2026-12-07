@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
+import 'package:jalon/logic/money.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/ui/home_screen.dart';
@@ -118,6 +119,24 @@ void main() {
 
     await tapText(pTester, 'Reprendre');
     expect(vItems.byId('a')!.stopped, isFalse);
+  });
+
+  testWidgets('la fiche chiffre le coût par mois, par an et sur 10 ans, puis l\'économie', (
+    pTester,
+  ) async {
+    await open(pTester, [sampleSubscription()]);
+
+    await tapText(pTester, 'Streaming test');
+    expect(find.text('Par mois'), findsOneWidget);
+    expect(find.text('Sur 10 ans'), findsOneWidget);
+    expect(find.text(formatMoney(167880)), findsOneWidget);
+
+    await tapText(pTester, 'Marquer résilié');
+    expect(find.text('Économisé par mois'), findsOneWidget);
+    expect(find.text('Économisé par an'), findsOneWidget);
+    expect(find.text('Économisé sur 10 ans'), findsOneWidget);
+    expect(find.text(formatMoney(167880)), findsOneWidget);
+    expect(find.text('Sur 10 ans'), findsNothing);
   });
 
   testWidgets('supprimer demande confirmation, et annuler garde l\'abonnement', (pTester) async {
