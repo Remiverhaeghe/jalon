@@ -236,7 +236,8 @@ class JalonItem {
     if (proof != null) 'proof': proof,
     if (odometerKm != null) 'odometerKm': odometerKm,
     if (odometerOn != null) 'odometerOn': dateToJson(odometerOn!),
-    if (priceChanges.isNotEmpty) 'priceChanges': [for (final vChange in priceChanges) vChange.toJson()],
+    if (priceChanges.isNotEmpty)
+      'priceChanges': [for (final vChange in priceChanges) vChange.toJson()],
   };
 
   /// Relit un élément rangé par [toJson] ; null quand l'entrée est inutilisable.

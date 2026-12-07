@@ -17,11 +17,11 @@ Future<ItemsController> open(
 }) async {
   final vItems = ItemsController(MemoryItemStore([sampleSubscription()]), clock: () => fixedNow);
   await vItems.load();
-  await pTester.pumpWidget(localized(BackupScreen(
-        items: vItems,
-        clipboard: pClipboard,
-        sharer: pSharer ?? MemoryFileSharer(),
-      )));
+  await pTester.pumpWidget(
+    localized(
+      BackupScreen(items: vItems, clipboard: pClipboard, sharer: pSharer ?? MemoryFileSharer()),
+    ),
+  );
 
   return vItems;
 }
