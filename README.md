@@ -41,6 +41,8 @@ Chaque fusion sur `main` publie l'APK dans une préversion `build-N`, que Obtain
 |---|---|
 | [ROADMAP.md](ROADMAP.md) | Les lots à venir, un par ligne |
 | [CHANGELOG.md](CHANGELOG.md) | Ce qui a changé |
+| [docs/publication-play-store.md](docs/publication-play-store.md) | Liste à cocher avant un envoi sur le Play Store, fiche, formulaire de sécurité des données |
+| [docs/confidentialite.md](docs/confidentialite.md) | Politique de confidentialité à publier en ligne |
 | [docs/decisions.md](docs/decisions.md) | Les choix qui ne se devinent pas dans le code |
 
 ## Licence

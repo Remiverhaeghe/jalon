@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Lot J : liste à cocher de publication sur le Play Store, texte de la fiche, tableau du formulaire « Sécurité des données » et politique de confidentialité.
 - Lot F : photo d'une facture ou d'une notice sur la fiche (appareil photo ou galerie du système, sans permission), copiée dans le dossier de l'appli, miniature qui s'ouvre en grand ; effacée avec l'élément. Une sauvegarde ne contient que le nom du fichier, pas l'image.
 - Lot I : la sauvegarde part en fichier JSON par la feuille de partage et se restaure depuis un fichier choisi (sélecteur d'Android, sans permission de stockage), en plus du presse-papiers.
 - Lot H : les échéances partent vers l'agenda du téléphone en fichier `.ics` (feuille de partage, sans réseau) ; trois rappels ou plus au même moment donnent une seule notification récapitulative, une ligne par échéance.
