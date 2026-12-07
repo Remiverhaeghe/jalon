@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
 
+import '../support/fakes.dart';
+
 void main() {
   final vFull = JalonItem(
     id: 'a1',
