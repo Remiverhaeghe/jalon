@@ -8,11 +8,12 @@ import '../logic/reminders.dart';
 import '../logic/widget_data.dart';
 import '../notify/reminder_scheduler.dart';
 import '../storage/item_store.dart';
+import '../storage/proof_store.dart';
 import '../storage/widget_store.dart';
 
 /// Éléments suivis, leur rangement et les rappels qui en découlent.
 class ItemsController extends ChangeNotifier {
-  ItemsController(this._store, {this.scheduler, this.widget, DateTime Function()? clock})
+  ItemsController(this._store, {this.scheduler, this.widget, this.proofs, DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
   final ItemStore _store;
@@ -20,6 +21,9 @@ class ItemsController extends ChangeNotifier {
 
   /// Programme les rappels ; absent dans les tests qui n'en ont pas besoin.
   final ReminderScheduler? scheduler;
+
+  /// Photos des factures ; absent dans les tests qui n'en ont pas besoin.
+  final ProofStore? proofs;
 
   /// Écrit les données du widget d'écran d'accueil ; absent dans les tests qui n'en ont pas besoin.
   final WidgetStore? widget;
@@ -87,6 +91,7 @@ class ItemsController extends ChangeNotifier {
   }
 
   Future<void> remove(String pId) async {
+    final vProof = byId(pId)?.proof;
     final vNext = [
       for (final vItem in _items)
         if (vItem.id != pId) vItem,
@@ -94,7 +99,38 @@ class ItemsController extends ChangeNotifier {
     await _store.save(vNext);
     _items = vNext;
     notifyListeners();
+    if (vProof != null) {
+      await proofs?.remove(vProof);
+    }
     await _sync();
+  }
+
+  /// Joint une photo à [pItem] : l'ancienne est effacée. Rend faux quand on renonce à la photo.
+  Future<bool> attachProof(JalonItem pItem, ProofSource pSource) async {
+    final vStore = proofs;
+    if (vStore == null) {
+      return false;
+    }
+    final vName = await vStore.add(pItem.id, pSource);
+    if (vName == null) {
+      return false;
+    }
+    final vOld = pItem.proof;
+    await save(pItem.copyWith(proof: vName));
+    if (vOld != null) {
+      await vStore.remove(vOld);
+    }
+
+    return true;
+  }
+
+  /// Retire la photo de [pItem] et efface son fichier.
+  Future<void> detachProof(JalonItem pItem) async {
+    final vOld = pItem.proof;
+    await save(pItem.copyWith(clearProof: true));
+    if (vOld != null) {
+      await proofs?.remove(vOld);
+    }
   }
 
   /// Met à jour le widget puis reprogramme les rappels d'après les échéances. Un échec n'arrête

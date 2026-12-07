@@ -73,3 +73,9 @@ Décision : `jni` et `jni_flutter` bornés sous 1.2.0 dans `dependency_overrides
 Contexte : un jour chargé déclenchait une rafale de notifications ; l'agenda du téléphone ne s'ouvre pas depuis le presse-papiers.
 Décision : trois rappels ou plus au même moment (9 h) donnent une seule notification, une ligne par échéance ; en dessous, notifications séparées. L'export `.ics` passe par la feuille de partage (`share_plus`, sans réseau ni permission), un événement sur la journée entière par échéance, sans l'échéance au kilomètre qui n'a pas de date.
 Écarté : un seuil de deux (trop tôt pour justifier de regrouper) ; ajouter l'événement directement à l'agenda (permission de calendrier de plus) ; un abonnement de calendrier par adresse (demande un serveur).
+
+## 2026-12-07 : photo de facture rangée chez l'appli, absente de la sauvegarde
+
+Contexte : le champ `proof` existait dans le format ; il manquait le fichier et son écran.
+Décision : `image_picker` ouvre l'appareil photo ou la galerie du système (aucune permission pour l'appli) ; la photo, réduite à 1 600 px, est copiée dans `proofs/` du dossier de l'appli. La sauvegarde ne garde que le nom du fichier : l'image est lourde et le presse-papiers n'est pas fait pour elle. Sur un autre téléphone, la fiche dit que la photo est absente et propose de la retirer.
+Écarté : encoder la photo en base64 dans la sauvegarde (fichier énorme) ; garder le chemin du cache de l'appli photo (effacé par le système).

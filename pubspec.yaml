@@ -19,6 +19,8 @@ dependencies:
   share_plus: ^13.3.1
   # Restauration d'une sauvegarde depuis un fichier choisi, sans permission de stockage
   file_picker: ^13.3.3
+  # Photo d'une facture : l'appareil photo et la galerie du système, sans permission
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:

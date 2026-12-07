@@ -1,7 +1,11 @@
+import 'dart:convert';
+
+import 'package:flutter/painting.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/reminders.dart';
 import 'package:jalon/notify/reminder_scheduler.dart';
+import 'package:jalon/storage/proof_store.dart';
 
 /// Date fixe des tests : le 6 décembre 2026, 10 h.
 final fixedNow = DateTime(2026, 12, 6, 10);
@@ -61,5 +65,40 @@ class FakeScheduler implements ReminderScheduler {
       throw StateError('Programmation impossible');
     }
     calls.add(pReminders);
+  }
+}
+
+/// Photos en mémoire : [next] est le nom rendu par le prochain ajout (null : l'utilisateur renonce).
+class MemoryProofStore implements ProofStore {
+  MemoryProofStore({this.next = 'photo.jpg'});
+
+  String? next;
+  final names = <String>{};
+  final removed = <String>[];
+  final sources = <ProofSource>[];
+
+  /// Image d'un seul pixel, assez pour que l'écran dessine une miniature.
+  static final _pixel = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+  );
+
+  @override
+  Future<String?> add(String pItemId, ProofSource pSource) async {
+    sources.add(pSource);
+    final vName = next;
+    if (vName != null) {
+      names.add(vName);
+    }
+
+    return vName;
+  }
+
+  @override
+  ImageProvider? image(String pName) => names.contains(pName) ? MemoryImage(_pixel) : null;
+
+  @override
+  Future<void> remove(String pName) async {
+    names.remove(pName);
+    removed.add(pName);
   }
 }
