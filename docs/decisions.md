@@ -61,3 +61,9 @@ Décision : l'appli écrit `widget.json` (nom, date, type) à chaque changement 
 Contexte : voir ce qu'un abonnement coûte, ou ce qu'une résiliation fait économiser, aide à décider.
 Décision : projection simple, montant annuel multiplié par 10, sans hausse de prix ni inflation. Un abonnement résilié garde son montant, qui devient une économie. Seuls les abonnements comptent, pas les entretiens ni les garanties.
 Écarté : une hausse annuelle supposée (chiffre inventé, donc discutable) ; compter les mois déjà payés avant la résiliation (aucune date de résiliation n'est conservée).
+
+## 2026-12-07 : correctif jni et police embarquée
+
+Contexte : `path_provider_android` 2.3.1 passe à `jni` 1.2.0 des noms de classe au mauvais format, et tout appel de chemin plante sur le téléphone ; Atelier l'a déjà rencontré. Le thème « Roue » utilisait la police du système.
+Décision : `jni` et `jni_flutter` bornés sous 1.2.0 dans `dependency_overrides`, à retirer quand `path_provider_android` suivra. Barlow (licence OFL) embarquée, sans téléchargement à l'exécution.
+Écarté : changer de plugin de chemins (réécriture pour un problème temporaire) ; une police chargée depuis le réseau (l'appli n'a aucune permission réseau).

@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Lot G : « Marquer payé » sur un abonnement (paiement noté dans l'historique, au montant courant) ; « Le prix a changé » garde l'ancien montant et chiffre l'écart par paiement et par an ; la fin d'un préavis dans les 7 jours passe en tête de l'accueil.
+- Lot E : icône de l'appli (cadran et trois formes, adaptative, dessinée par `tool/dessiner_icone.py` et générée en CI), police Barlow embarquée, choix du thème (comme le téléphone, clair, sombre) rangé dans `settings.json`, workflow Captures (écrans sur données fictives, recommités dans `docs/captures` à chaque fusion sur main).
 - Lot D bis : coût d'un abonnement par mois, par an et sur 10 ans sur sa fiche ; pour un abonnement résilié, l'économie par mois, par an et sur 10 ans ; à l'accueil, le total sur 10 ans et la ligne « Résiliations » (économie par an et sur 10 ans). Projection à prix constant.
 - Lot D : widget d'écran d'accueil Android (les cinq prochaines échéances, forme et couleur de la famille, temps restant recalculé par le widget tous les quarts d'heure) ; l'appli écrit `widget.json` à chaque changement, sans réseau ni plugin.
 - Lot C : relevé du compteur d'un entretien (échéance du jour quand il reste moins de 1 000 km avant le prochain passage au kilomètre, texte « encore N km » ou « N km de dépassement ») ; export CSV pour tableur (point-virgule, montants à la virgule, formules neutralisées) par le presse-papiers ; échange JSON : champs `odometerKm`, `odometerOn` et `proof` conservés dans la sauvegarde.
