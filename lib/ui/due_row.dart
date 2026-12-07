@@ -22,7 +22,7 @@ String _mileageText(AppLocalizations pTexts, String pFamily, JalonItem pItem, St
 
 /// Ligne d'une échéance : famille, nom, détail, et écart en jours ; ouvre la fiche.
 class DueRow extends StatelessWidget {
-  const DueRow({required this.items, required this.event});
+  const DueRow({super.key, required this.items, required this.event});
 
   final ItemsController items;
   final DueEvent event;
@@ -64,7 +64,7 @@ class DueRow extends StatelessWidget {
 }
 
 class StoppedRow extends StatelessWidget {
-  const StoppedRow({required this.items, required this.item});
+  const StoppedRow({super.key, required this.items, required this.item});
 
   final ItemsController items;
   final JalonItem item;
