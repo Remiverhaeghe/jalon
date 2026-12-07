@@ -1,0 +1,371 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/papers.dart';
+import '../state/papers_controller.dart';
+import '../storage/proof_store.dart';
+import 'paper_text.dart';
+
+/// Un dossier : ce qui manque en tête, puis les choses à faire et les papiers attendus.
+class FolderScreen extends StatelessWidget {
+  const FolderScreen({super.key, required this.papers, required this.folderId});
+
+  final PapersController papers;
+  final String folderId;
+
+  String _locale(BuildContext pContext) => Localizations.localeOf(pContext).languageCode;
+
+  Future<DateTime?> _pickMonth(BuildContext pContext, DateTime pInitial) => showDatePicker(
+    context: pContext,
+    initialDate: pInitial,
+    firstDate: DateTime(1990),
+    lastDate: DateTime(pInitial.year + 5),
+    initialDatePickerMode: DatePickerMode.year,
+  );
+
+  /// « Je l'ai » : choix de la photo, puis le papier est noté.
+  Future<void> _have(BuildContext pContext, PaperKind pKind, DateTime pPeriod) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vChoice = await showModalBottomSheet<(ProofSource?,)>(
+      context: pContext,
+      builder: (pSheet) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              key: const Key('have-camera'),
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(vTexts.papersTakePhoto),
+              onTap: () => Navigator.pop(pSheet, (ProofSource.camera,)),
+            ),
+            ListTile(
+              key: const Key('have-gallery'),
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(vTexts.papersChoosePhoto),
+              onTap: () => Navigator.pop(pSheet, (ProofSource.gallery,)),
+            ),
+            ListTile(
+              key: const Key('have-nophoto'),
+              leading: const Icon(Icons.check),
+              title: Text(vTexts.papersNoPhoto),
+              onTap: () => Navigator.pop(pSheet, (null,)),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (vChoice == null) {
+      return;
+    }
+    final vPhoto = await papers.addPaper(folderId, pKind, pPeriod, pSource: vChoice.$1);
+    if (!vPhoto) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.papersPhotoSkipped)));
+    }
+  }
+
+  Future<void> _addRule(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    var vKind = PaperKind.payslip;
+    var vFrom = DateTime(papers.now.year);
+    DateTime? vTo;
+    final vSaved = await showDialog<bool>(
+      context: pContext,
+      builder: (pDialog) => StatefulBuilder(
+        builder: (pBuilder, pSet) => AlertDialog(
+          title: Text(vTexts.papersAddRule),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DropdownButtonFormField<PaperKind>(
+                key: const Key('rule-kind'),
+                initialValue: vKind,
+                decoration: InputDecoration(labelText: vTexts.papersKindLabel),
+                items: [
+                  for (final vValue in PaperKind.values)
+                    DropdownMenuItem(value: vValue, child: Text(paperKindLabel(vTexts, vValue))),
+                ],
+                onChanged: (pValue) => pSet(() => vKind = pValue ?? vKind),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                key: const Key('rule-from'),
+                onPressed: () async {
+                  final vPicked = await _pickMonth(pContext, vFrom);
+                  if (vPicked != null) {
+                    pSet(() => vFrom = vPicked);
+                  }
+                },
+                child: Text(
+                  '${vTexts.papersSince} : ${periodText(_locale(pContext), vFrom, vKind.cadence)}',
+                ),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                key: const Key('rule-to'),
+                onPressed: () async {
+                  final vPicked = await _pickMonth(pContext, vTo ?? papers.now);
+                  if (vPicked != null) {
+                    pSet(() => vTo = vPicked);
+                  }
+                },
+                child: Text(
+                  vTo == null
+                      ? vTexts.papersUntilNow
+                      : '${vTexts.papersUntil} : '
+                            '${periodText(_locale(pContext), vTo!, vKind.cadence)}',
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(pDialog, false),
+              child: Text(vTexts.papersCancel),
+            ),
+            FilledButton(
+              key: const Key('rule-save'),
+              onPressed: () => Navigator.pop(pDialog, true),
+              child: Text(vTexts.papersSave),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (vSaved ?? false) {
+      await papers.addRule(folderId, vKind, vFrom, pTo: vTo);
+    }
+  }
+
+  Future<void> _addTodo(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vController = TextEditingController();
+    var vKind = TodoKind.ask;
+    DateTime? vDue;
+    final vSaved = await showDialog<bool>(
+      context: pContext,
+      builder: (pDialog) => StatefulBuilder(
+        builder: (pBuilder, pSet) => AlertDialog(
+          title: Text(vTexts.papersAddTodo),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DropdownButtonFormField<TodoKind>(
+                key: const Key('todo-kind'),
+                initialValue: vKind,
+                decoration: InputDecoration(labelText: vTexts.papersKindLabel),
+                items: [
+                  for (final vValue in TodoKind.values)
+                    DropdownMenuItem(value: vValue, child: Text(todoKindLabel(vTexts, vValue))),
+                ],
+                onChanged: (pValue) => pSet(() => vKind = pValue ?? vKind),
+              ),
+              TextField(
+                key: const Key('todo-title'),
+                controller: vController,
+                decoration: InputDecoration(labelText: vTexts.papersTodoText),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                key: const Key('todo-due'),
+                onPressed: () async {
+                  final vPicked = await showDatePicker(
+                    context: pContext,
+                    initialDate: vDue ?? papers.now,
+                    firstDate: DateTime(2000),
+                    lastDate: DateTime(papers.now.year + 5),
+                  );
+                  if (vPicked != null) {
+                    pSet(() => vDue = vPicked);
+                  }
+                },
+                child: Text(
+                  vDue == null
+                      ? vTexts.papersDue
+                      : MaterialLocalizations.of(pContext).formatMediumDate(vDue!),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(pDialog, false),
+              child: Text(vTexts.papersCancel),
+            ),
+            FilledButton(
+              key: const Key('todo-save'),
+              onPressed: () => Navigator.pop(pDialog, true),
+              child: Text(vTexts.papersSave),
+            ),
+          ],
+        ),
+      ),
+    );
+    if ((vSaved ?? false) && vController.text.trim().isNotEmpty) {
+      await papers.addTodo(folderId, vKind, vController.text, pDue: vDue);
+    }
+  }
+
+  Future<void> _deleteFolder(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vNavigator = Navigator.of(pContext);
+    final vOk = await showDialog<bool>(
+      context: pContext,
+      builder: (pDialog) => AlertDialog(
+        content: Text(vTexts.papersDeleteFolderAsk),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(pDialog, false),
+            child: Text(vTexts.papersCancel),
+          ),
+          FilledButton(
+            key: const Key('folder-delete-ok'),
+            onPressed: () => Navigator.pop(pDialog, true),
+            child: Text(vTexts.papersDeleteFolder),
+          ),
+        ],
+      ),
+    );
+    if (vOk ?? false) {
+      await papers.removeFolder(folderId);
+      vNavigator.pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return ListenableBuilder(
+      listenable: papers,
+      builder: (pBuilder, _) {
+        final vFolder = papers.folderById(folderId);
+        if (vFolder == null) {
+          return const Scaffold();
+        }
+        final vMissing = papers.missingFor(folderId);
+        final vTodos = papers.todosFor(folderId);
+        final vRules = papers.rulesFor(folderId);
+        final vByKind = <PaperKind, List<MissingPaper>>{};
+        for (final vItem in vMissing) {
+          vByKind.putIfAbsent(vItem.rule.kind, () => []).add(vItem);
+        }
+        final vLocale = _locale(pContext);
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(vFolder.name),
+            actions: [
+              IconButton(
+                key: const Key('folder-delete'),
+                icon: const Icon(Icons.delete_outline),
+                tooltip: vTexts.papersDeleteFolder,
+                onPressed: () => _deleteFolder(pContext),
+              ),
+            ],
+          ),
+          body: ListView(
+            padding: const EdgeInsets.only(bottom: 32),
+            children: [
+              _Heading(vTexts.papersMissingTitle),
+              if (vByKind.isEmpty)
+                ListTile(
+                  leading: const Icon(Icons.check_circle_outline),
+                  title: Text(vTexts.papersAllGood),
+                ),
+              for (final vEntry in vByKind.entries)
+                ExpansionTile(
+                  key: Key('missing-${vEntry.key.name}'),
+                  initiallyExpanded: vEntry.value.length <= 6,
+                  title: Text(
+                    vTexts.papersMissingKind(
+                      paperKindLabel(vTexts, vEntry.key),
+                      vEntry.value.length,
+                    ),
+                  ),
+                  children: [
+                    for (final vItem in vEntry.value)
+                      ListTile(
+                        dense: true,
+                        title: Text(
+                          periodText(vLocale, vItem.period, vItem.rule.effectiveCadence),
+                        ),
+                        trailing: TextButton(
+                          key: Key('have-${vEntry.key.name}-${vItem.period.year}-${vItem.period.month}'),
+                          onPressed: () => _have(pContext, vItem.rule.kind, vItem.period),
+                          child: Text(vTexts.papersHaveIt),
+                        ),
+                      ),
+                  ],
+                ),
+              _Heading(vTexts.papersTodoTitle),
+              if (vTodos.isEmpty) ListTile(dense: true, title: Text(vTexts.papersTodoEmpty)),
+              for (final vTodo in vTodos)
+                CheckboxListTile(
+                  key: Key('todo-${vTodo.id}'),
+                  value: vTodo.done,
+                  onChanged: (_) => papers.setTodoDone(vTodo.id, pDone: true),
+                  title: Text(vTodo.title),
+                  subtitle: Text(
+                    vTodo.due == null
+                        ? todoKindLabel(vTexts, vTodo.kind)
+                        : '${todoKindLabel(vTexts, vTodo.kind)}, '
+                              '${MaterialLocalizations.of(pContext).formatMediumDate(vTodo.due!)}',
+                  ),
+                ),
+              TextButton.icon(
+                key: const Key('add-todo'),
+                onPressed: () => _addTodo(pContext),
+                icon: const Icon(Icons.add),
+                label: Text(vTexts.papersAddTodo),
+              ),
+              _Heading(vTexts.papersRulesTitle),
+              if (vRules.isEmpty) ListTile(dense: true, title: Text(vTexts.papersRulesEmpty)),
+              for (final vRule in vRules)
+                ListTile(
+                  dense: true,
+                  title: Text(_ruleText(vTexts, vLocale, vRule)),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => papers.removeRule(vRule.id),
+                  ),
+                ),
+              TextButton.icon(
+                key: const Key('add-rule'),
+                onPressed: () => _addRule(pContext),
+                icon: const Icon(Icons.add),
+                label: Text(vTexts.papersAddRule),
+              ),
+              _Heading(vTexts.papersHaveTitle(papers.papersFor(folderId).length)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  String _ruleText(AppLocalizations pTexts, String pLocale, PaperRule pRule) {
+    final vKind = paperKindLabel(pTexts, pRule.kind);
+    final vFrom = periodText(pLocale, pRule.from, pRule.effectiveCadence);
+
+    return pRule.to == null
+        ? pTexts.papersRuleRange(vKind, vFrom)
+        : pTexts.papersRuleRangeTo(
+            vKind,
+            vFrom,
+            periodText(pLocale, pRule.to!, pRule.effectiveCadence),
+          );
+  }
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext pContext) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
+    child: Text(text, style: Theme.of(pContext).textTheme.titleMedium),
+  );
+}

@@ -5,15 +5,17 @@ import 'package:path_provider/path_provider.dart';
 
 import '../notify/reminder_scheduler.dart';
 import '../state/items_controller.dart';
+import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_item_store.dart';
+import '../storage/paper_store.dart';
 import '../storage/proof_store.dart';
 import '../storage/settings_store.dart';
 import '../storage/widget_store.dart';
 
 /// Téléphone : éléments, réglages, widget et photos dans le dossier de l'appli, rappels en
 /// notifications locales.
-Future<(ItemsController, SettingsController)> openAppServices() async {
+Future<(ItemsController, SettingsController, PapersController)> openAppServices() async {
   final vFolder = await getApplicationDocumentsDirectory();
   final vItems = ItemsController(
     FileItemStore(File('${vFolder.path}/jalon.json')),
@@ -27,5 +29,11 @@ Future<(ItemsController, SettingsController)> openAppServices() async {
   final vSettings = SettingsController(FileSettingsStore(File('${vFolder.path}/settings.json')));
   await vSettings.load();
 
-  return (vItems, vSettings);
+  final vPapers = PapersController(
+    FilePaperStore(File('${vFolder.path}/papiers.json')),
+    proofs: FileProofStore(Directory('${vFolder.path}/papiers-photos')),
+  );
+  await vPapers.load();
+
+  return (vItems, vSettings, vPapers);
 }

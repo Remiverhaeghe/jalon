@@ -7,6 +7,7 @@ import '../logic/filter.dart';
 import '../logic/money.dart';
 import '../logic/wheel.dart';
 import '../state/items_controller.dart';
+import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import 'backup_screen.dart';
 import 'calendar_screen.dart';
@@ -14,18 +15,22 @@ import 'due_row.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
 import 'item_form_screen.dart';
+import 'papers_screen.dart';
 import 'theme_sheet.dart';
 import 'theme.dart';
 import 'wheel_painter.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.items, this.settings});
+  const HomeScreen({super.key, required this.items, this.settings, this.papers});
 
   final ItemsController items;
 
   /// Réglages de l'appli ; sans eux, le bouton du thème n'apparaît pas.
   final SettingsController? settings;
+
+  /// Dossiers de papiers ; sans eux, le bouton « Papiers » n'apparaît pas.
+  final PapersController? papers;
 
   /// Le bouton « Ajouter » demande d'abord ce qu'on veut suivre, puis ouvre le bon formulaire.
   Future<void> _chooseFamily(BuildContext pContext) async {
@@ -82,6 +87,15 @@ class HomeScreen extends StatelessWidget {
               icon: const Icon(Icons.brightness_6_outlined),
               tooltip: vTexts.themeTitle,
               onPressed: () => showThemeSheet(pContext, vSettings),
+            ),
+          if (papers case final PapersController vPapers)
+            IconButton(
+              key: const Key('open-papers'),
+              icon: const Icon(Icons.folder_copy_outlined),
+              tooltip: vTexts.papersTitle,
+              onPressed: () => Navigator.of(
+                pContext,
+              ).push(MaterialPageRoute<void>(builder: (_) => PapersScreen(papers: vPapers))),
             ),
           IconButton(
             icon: const Icon(Icons.calendar_month),

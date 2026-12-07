@@ -5,11 +5,13 @@ import 'package:web/web.dart' as web;
 import '../logic/item.dart';
 import 'item_codec.dart';
 import 'item_store.dart';
+import 'paper_store.dart';
 import 'settings_store.dart';
 
 /// Clés du stockage local du navigateur.
 const itemsKey = 'jalon.elements';
 const settingsKey = 'jalon.reglages';
+const papersKey = 'jalon.papiers';
 
 /// Éléments dans le stockage local du navigateur, au même format que le fichier du téléphone.
 class BrowserItemStore implements ItemStore {
@@ -55,5 +57,28 @@ class BrowserSettingsStore implements SettingsStore {
   @override
   Future<void> save(Map<String, Object?> pSettings) async {
     web.window.localStorage.setItem(settingsKey, jsonEncode(pSettings));
+  }
+}
+
+/// Papiers dans le stockage local du navigateur, au même format que le fichier du téléphone.
+class BrowserPaperStore implements PaperStore {
+  @override
+  Future<PaperData> load() async {
+    final vText = web.window.localStorage.getItem(papersKey);
+    if (vText == null) {
+      return const PaperData();
+    }
+    try {
+      return decodePapers(vText);
+    } on FormatException {
+      web.window.localStorage.setItem('$papersKey.abime', vText);
+
+      return const PaperData();
+    }
+  }
+
+  @override
+  Future<void> save(PaperData pData) async {
+    web.window.localStorage.setItem(papersKey, encodePapers(pData));
   }
 }

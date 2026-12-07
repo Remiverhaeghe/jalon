@@ -1,0 +1,158 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/papers.dart';
+import 'package:jalon/state/papers_controller.dart';
+import 'package:jalon/storage/paper_store.dart';
+import 'package:jalon/storage/proof_store.dart';
+
+import '../support/fakes.dart';
+
+void main() {
+  late MemoryPaperStore store;
+  late MemoryProofStore proofs;
+  late PapersController controller;
+
+  setUp(() {
+    store = MemoryPaperStore();
+    proofs = MemoryProofStore();
+    controller = PapersController(store, proofs: proofs, clock: () => fixedNow);
+  });
+
+  test('un dossier créé est rangé et retrouvable', () async {
+    final vFolder = await controller.addFolder('  Dossier test  ');
+
+    expect(vFolder.name, 'Dossier test');
+    expect(controller.folderById(vFolder.id)?.name, 'Dossier test');
+    expect(controller.folderById('inconnu'), isNull);
+    expect(store.saved.folders, hasLength(1));
+  });
+
+  test('deux identifiants demandés au même instant restent différents', () async {
+    final vA = await controller.addFolder('A');
+    final vB = await controller.addFolder('B');
+
+    expect(vA.id, isNot(vB.id));
+  });
+
+  test('un papier attendu fait apparaître les manques, un papier en main les retire', () async {
+    final vFolder = await controller.addFolder('Dossier test');
+    await controller.addRule(vFolder.id, PaperKind.payslip, DateTime(2026, 9, 12));
+
+    expect(controller.missingFor(vFolder.id).map((pItem) => pItem.period), [
+      DateTime(2026, 9),
+      DateTime(2026, 10),
+      DateTime(2026, 11),
+    ]);
+
+    final vPhoto = await controller.addPaper(vFolder.id, PaperKind.payslip, DateTime(2026, 10, 20));
+
+    expect(vPhoto, isTrue);
+    expect(controller.missingFor(vFolder.id), hasLength(2));
+    expect(controller.papersFor(vFolder.id).single.period, DateTime(2026, 10));
+  });
+
+  test('un papier noté avec une photo garde le nom du fichier, sans photo il n\'en a pas', () async {
+    final vFolder = await controller.addFolder('Dossier test');
+    await controller.addPaper(
+      vFolder.id,
+      PaperKind.taxNotice,
+      DateTime(2025, 7),
+      pSource: ProofSource.camera,
+    );
+    await controller.addPaper(vFolder.id, PaperKind.taxNotice, DateTime(2024, 7));
+
+    final vPapers = controller.papersFor(vFolder.id);
+
+    expect(vPapers.first.proof, 'photo.jpg');
+    expect(vPapers.first.period, DateTime(2025));
+    expect(vPapers.last.proof, isNull);
+    expect(proofs.sources, [ProofSource.camera]);
+  });
+
+  test('renoncer à la photo note quand même le papier et le dit', () async {
+    final vFolder = await controller.addFolder('Dossier test');
+    proofs.next = null;
+
+    final vPhoto = await controller.addPaper(
+      vFolder.id,
+      PaperKind.payslip,
+      DateTime(2026, 11),
+      pSource: ProofSource.gallery,
+    );
+
+    expect(vPhoto, isFalse);
+    expect(controller.papersFor(vFolder.id).single.proof, isNull);
+  });
+
+  test('retirer un papier efface sa photo', () async {
+    final vFolder = await controller.addFolder('Dossier test');
+    await controller.addPaper(
+      vFolder.id,
+      PaperKind.payslip,
+      DateTime(2026, 11),
+      pSource: ProofSource.camera,
+    );
+
+    await controller.removePaper(controller.papersFor(vFolder.id).single.id);
+
+    expect(controller.papersFor(vFolder.id), isEmpty);
+    expect(proofs.removed, ['photo.jpg']);
+  });
+
+  test('supprimer un dossier retire ses règles, ses papiers, ses à-faire et ses photos', () async {
+    final vA = await controller.addFolder('A');
+    final vB = await controller.addFolder('B');
+    await controller.addRule(vA.id, PaperKind.payslip, DateTime(2026, 9));
+    await controller.addPaper(vA.id, PaperKind.payslip, DateTime(2026, 9), pSource: ProofSource.camera);
+    await controller.addTodo(vA.id, TodoKind.pay, 'Facture test');
+    await controller.addRule(vB.id, PaperKind.payslip, DateTime(2026, 9));
+
+    await controller.removeFolder(vA.id);
+
+    expect(controller.folders.single.id, vB.id);
+    expect(controller.data.rules.single.folderId, vB.id);
+    expect(controller.data.papers, isEmpty);
+    expect(controller.data.todos, isEmpty);
+    expect(proofs.removed, ['photo.jpg']);
+  });
+
+  test('les à-faire se cochent, se trient et se retirent', () async {
+    final vFolder = await controller.addFolder('Dossier test');
+    await controller.addTodo(vFolder.id, TodoKind.pay, ' Facture test ', pDue: DateTime(2026, 12, 20));
+    await controller.addTodo(vFolder.id, TodoKind.appointment, 'Chaudière test', pDue: DateTime(2026, 12, 10));
+
+    expect(controller.todosFor(vFolder.id).map((pItem) => pItem.title), [
+      'Chaudière test',
+      'Facture test',
+    ]);
+
+    await controller.setTodoDone(controller.todosFor(vFolder.id).first.id, pDone: true);
+
+    expect(controller.todosFor(vFolder.id).single.title, 'Facture test');
+
+    await controller.removeTodo(controller.todosFor(vFolder.id).single.id);
+
+    expect(controller.data.todos, hasLength(1));
+  });
+
+  test('une règle se retire sans toucher aux papiers', () async {
+    final vFolder = await controller.addFolder('Dossier test');
+    await controller.addRule(vFolder.id, PaperKind.payslip, DateTime(2026, 9));
+    await controller.addPaper(vFolder.id, PaperKind.payslip, DateTime(2026, 9));
+
+    await controller.removeRule(controller.rulesFor(vFolder.id).single.id);
+
+    expect(controller.rulesFor(vFolder.id), isEmpty);
+    expect(controller.papersFor(vFolder.id), hasLength(1));
+  });
+
+  test('le chargement relit ce qui était rangé', () async {
+    final vFirst = await controller.addFolder('Dossier test');
+    await controller.addRule(vFirst.id, PaperKind.taxNotice, DateTime(2024), pTo: DateTime(2025));
+
+    final vReloaded = PapersController(store, clock: () => fixedNow);
+    await vReloaded.load();
+
+    expect(vReloaded.folders.single.name, 'Dossier test');
+    expect(vReloaded.rulesFor(vFirst.id).single.to, DateTime(2025));
+  });
+}

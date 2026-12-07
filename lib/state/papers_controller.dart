@@ -1,0 +1,261 @@
+import 'package:flutter/foundation.dart';
+
+import '../logic/papers.dart';
+import '../storage/paper_store.dart';
+import '../storage/proof_store.dart';
+
+/// Dossiers de papiers, ce qui manque et ce qu'il reste à faire.
+class PapersController extends ChangeNotifier {
+  PapersController(this._store, {this.proofs, DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  final PaperStore _store;
+  final DateTime Function() _clock;
+
+  /// Photos des papiers ; absent dans les tests qui n'en ont pas besoin.
+  final ProofStore? proofs;
+
+  var _data = const PaperData();
+
+  PaperData get data => _data;
+
+  List<PaperFolder> get folders => _data.folders;
+
+  DateTime get now => _clock();
+
+  PaperFolder? folderById(String pId) {
+    for (final vFolder in _data.folders) {
+      if (vFolder.id == pId) {
+        return vFolder;
+      }
+    }
+
+    return null;
+  }
+
+  /// Identifiant neuf : l'heure en microsecondes, rendue unique si deux arrivent au même instant.
+  String newId() {
+    var vId = _clock().microsecondsSinceEpoch;
+    final vUsed = {
+      for (final vFolder in _data.folders) vFolder.id,
+      for (final vRule in _data.rules) vRule.id,
+      for (final vPaper in _data.papers) vPaper.id,
+      for (final vTodo in _data.todos) vTodo.id,
+    };
+    while (vUsed.contains(vId.toString())) {
+      vId++;
+    }
+
+    return vId.toString();
+  }
+
+  /// Papiers attendus et absents d'un dossier, du plus ancien au plus récent.
+  List<MissingPaper> missingFor(String pFolderId) => findMissing(
+    [
+      for (final vRule in _data.rules)
+        if (vRule.folderId == pFolderId) vRule,
+    ],
+    _data.papers,
+    now,
+  );
+
+  List<PaperTodo> todosFor(String pFolderId) => openTodos(_data.todos, pFolderId: pFolderId);
+
+  List<Paper> papersFor(String pFolderId) => [
+    for (final vPaper in _data.papers)
+      if (vPaper.folderId == pFolderId) vPaper,
+  ];
+
+  List<PaperRule> rulesFor(String pFolderId) => [
+    for (final vRule in _data.rules)
+      if (vRule.folderId == pFolderId) vRule,
+  ];
+
+  Future<void> load() async {
+    _data = await _store.load();
+    notifyListeners();
+  }
+
+  Future<PaperFolder> addFolder(String pName) async {
+    final vFolder = PaperFolder(id: newId(), name: pName.trim());
+    await _apply(
+      PaperData(
+        folders: [..._data.folders, vFolder],
+        rules: _data.rules,
+        papers: _data.papers,
+        todos: _data.todos,
+      ),
+    );
+
+    return vFolder;
+  }
+
+  Future<void> removeFolder(String pFolderId) async {
+    final vPapers = papersFor(pFolderId);
+    await _apply(
+      PaperData(
+        folders: [
+          for (final vFolder in _data.folders)
+            if (vFolder.id != pFolderId) vFolder,
+        ],
+        rules: [
+          for (final vRule in _data.rules)
+            if (vRule.folderId != pFolderId) vRule,
+        ],
+        papers: [
+          for (final vPaper in _data.papers)
+            if (vPaper.folderId != pFolderId) vPaper,
+        ],
+        todos: [
+          for (final vTodo in _data.todos)
+            if (vTodo.folderId != pFolderId) vTodo,
+        ],
+      ),
+    );
+    for (final vPaper in vPapers) {
+      if (vPaper.proof case final String vName) {
+        await proofs?.remove(vName);
+      }
+    }
+  }
+
+  /// Déclare un papier attendu : [pKind] depuis [pFrom], jusqu'à [pTo] ou jusqu'à aujourd'hui.
+  Future<void> addRule(String pFolderId, PaperKind pKind, DateTime pFrom, {DateTime? pTo}) =>
+      _apply(
+        PaperData(
+          folders: _data.folders,
+          rules: [
+            ..._data.rules,
+            PaperRule(
+              id: newId(),
+              folderId: pFolderId,
+              kind: pKind,
+              from: periodOf(pFrom, pKind.cadence),
+              to: pTo == null ? null : periodOf(pTo, pKind.cadence),
+            ),
+          ],
+          papers: _data.papers,
+          todos: _data.todos,
+        ),
+      );
+
+  Future<void> removeRule(String pRuleId) => _apply(
+    PaperData(
+      folders: _data.folders,
+      rules: [
+        for (final vRule in _data.rules)
+          if (vRule.id != pRuleId) vRule,
+      ],
+      papers: _data.papers,
+      todos: _data.todos,
+    ),
+  );
+
+  /// Note un papier en main, avec sa photo si [pSource] est donnée (rend faux quand on renonce à
+  /// la photo : le papier est alors noté sans image).
+  Future<bool> addPaper(
+    String pFolderId,
+    PaperKind pKind,
+    DateTime pPeriod, {
+    ProofSource? pSource,
+  }) async {
+    final vId = newId();
+    String? vProof;
+    var rPhoto = true;
+    if (pSource != null) {
+      vProof = await proofs?.add(vId, pSource);
+      rPhoto = vProof != null;
+    }
+    await _apply(
+      PaperData(
+        folders: _data.folders,
+        rules: _data.rules,
+        papers: [
+          ..._data.papers,
+          Paper(
+            id: vId,
+            folderId: pFolderId,
+            kind: pKind,
+            period: periodOf(pPeriod, pKind.cadence),
+            proof: vProof,
+          ),
+        ],
+        todos: _data.todos,
+      ),
+    );
+
+    return rPhoto;
+  }
+
+  Future<void> removePaper(String pPaperId) async {
+    String? vProof;
+    for (final vPaper in _data.papers) {
+      if (vPaper.id == pPaperId) {
+        vProof = vPaper.proof;
+      }
+    }
+    await _apply(
+      PaperData(
+        folders: _data.folders,
+        rules: _data.rules,
+        papers: [
+          for (final vPaper in _data.papers)
+            if (vPaper.id != pPaperId) vPaper,
+        ],
+        todos: _data.todos,
+      ),
+    );
+    if (vProof != null) {
+      await proofs?.remove(vProof);
+    }
+  }
+
+  Future<void> addTodo(String pFolderId, TodoKind pKind, String pTitle, {DateTime? pDue}) =>
+      _apply(
+        PaperData(
+          folders: _data.folders,
+          rules: _data.rules,
+          papers: _data.papers,
+          todos: [
+            ..._data.todos,
+            PaperTodo(
+              id: newId(),
+              folderId: pFolderId,
+              kind: pKind,
+              title: pTitle.trim(),
+              due: pDue,
+            ),
+          ],
+        ),
+      );
+
+  Future<void> setTodoDone(String pTodoId, {required bool pDone}) => _apply(
+    PaperData(
+      folders: _data.folders,
+      rules: _data.rules,
+      papers: _data.papers,
+      todos: [
+        for (final vTodo in _data.todos)
+          if (vTodo.id == pTodoId) vTodo.copyWith(done: pDone) else vTodo,
+      ],
+    ),
+  );
+
+  Future<void> removeTodo(String pTodoId) => _apply(
+    PaperData(
+      folders: _data.folders,
+      rules: _data.rules,
+      papers: _data.papers,
+      todos: [
+        for (final vTodo in _data.todos)
+          if (vTodo.id != pTodoId) vTodo,
+      ],
+    ),
+  );
+
+  Future<void> _apply(PaperData pNext) async {
+    await _store.save(pNext);
+    _data = pNext;
+    notifyListeners();
+  }
+}
