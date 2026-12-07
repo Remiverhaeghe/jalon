@@ -1,0 +1,315 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/agenda.dart';
+import '../logic/due.dart';
+import '../logic/item.dart';
+import '../logic/money.dart';
+import '../state/items_controller.dart';
+import 'due_text.dart';
+import 'family_shape.dart';
+import 'item_form_screen.dart';
+import 'theme.dart';
+
+/// Fiche d'un élément : ses données, et de quoi le modifier, l'arrêter ou le supprimer.
+class ItemDetailScreen extends StatelessWidget {
+  const ItemDetailScreen({super.key, required this.items, required this.id});
+
+  final ItemsController items;
+  final String id;
+
+  Future<void> _confirmDelete(BuildContext pContext, JalonItem pItem) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vNavigator = Navigator.of(pContext);
+    final vSure = await showDialog<bool>(
+      context: pContext,
+      builder: (pDialogContext) => AlertDialog(
+        title: Text(vTexts.deleteConfirmTitle),
+        content: Text(vTexts.deleteConfirmBody(pItem.name)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(pDialogContext).pop(false),
+            child: Text(vTexts.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(pDialogContext).pop(true),
+            child: Text(vTexts.deleteItem),
+          ),
+        ],
+      ),
+    );
+    if (vSure ?? false) {
+      await items.remove(pItem.id);
+      vNavigator.pop();
+    }
+  }
+
+  /// Faits de la fiche, selon la famille.
+  List<Widget> _facts(
+    AppLocalizations pTexts,
+    DateFormat pDate,
+    String pLanguage,
+    JalonItem pItem,
+  ) {
+    final vNow = items.now;
+    final vActive = !pItem.stopped;
+
+    return switch (pItem.family) {
+      DueFamily.subscription => [
+        if (pItem.amountCents != null)
+          _Fact(
+            label: pTexts.factAmount,
+            value:
+                '${formatMoney(pItem.amountCents!, pLanguage: pLanguage)}'
+                '${pItem.period == null ? '' : ' · ${periodLabel(pTexts, pItem.period!)}'}',
+          ),
+        if (yearlyCents([pItem]) > 0)
+          _Fact(
+            label: pTexts.factYearly,
+            value: formatMoney(yearlyCents([pItem]), pLanguage: pLanguage),
+          ),
+        if (nextRenewal(pItem, vNow) case final DateTime vNext when vActive) ...[
+          _Fact(label: pTexts.factRenewal, value: pDate.format(vNext)),
+          if (pItem.noticeDays case final int vDays)
+            _Fact(
+              label: pTexts.factNotice,
+              value: pDate.format(DateTime(vNext.year, vNext.month, vNext.day - vDays)),
+            ),
+        ],
+      ],
+      DueFamily.upkeep => [
+        if (pItem.everyMonths != null || pItem.everyKm != null)
+          _Fact(
+            label: pTexts.factEvery,
+            value: [
+              if (pItem.everyMonths != null) pTexts.everyMonthsValue(pItem.everyMonths!),
+              if (pItem.everyKm != null) pTexts.everyKmValue(_km(pItem.everyKm!, pLanguage)),
+            ].join(' · '),
+          ),
+        if (pItem.lastDone != null)
+          _Fact(label: pTexts.factLastDone, value: pDate.format(pItem.lastDone!)),
+        if (nextMaintenance(pItem) case final DateTime vNext when vActive)
+          _Fact(label: pTexts.factNextDone, value: pDate.format(vNext)),
+        if (pItem.lastKm != null && pItem.everyKm != null)
+          _Fact(
+            label: pTexts.factNextKm,
+            value: pTexts.everyKmValue(_km(pItem.lastKm! + pItem.everyKm!, pLanguage)),
+          ),
+      ],
+      DueFamily.warranty => [
+        if (pItem.purchased != null)
+          _Fact(label: pTexts.factPurchased, value: pDate.format(pItem.purchased!)),
+        if (warrantyEnd(pItem) case final DateTime vEnd)
+          _Fact(label: pTexts.factWarrantyEnd, value: pDate.format(vEnd)),
+      ],
+    };
+  }
+
+  static String _km(int pKm, String pLanguage) =>
+      NumberFormat.decimalPattern(pLanguage).format(pKm);
+
+  /// Passages faits, le plus récent d'abord : date, coût et kilométrage quand ils sont notés.
+  List<Widget> _history(
+    AppLocalizations pTexts,
+    DateFormat pDate,
+    String pLanguage,
+    JalonItem pItem,
+  ) => [
+    const SizedBox(height: 16),
+    Text(pTexts.factHistory, style: const TextStyle(fontWeight: FontWeight.w600)),
+    for (final vEntry in pItem.history.reversed)
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Text(
+          [
+            pDate.format(vEntry.date),
+            if (vEntry.costCents != null) formatMoney(vEntry.costCents!, pLanguage: pLanguage),
+            if (vEntry.km != null) pTexts.everyKmValue(_km(vEntry.km!, pLanguage)),
+          ].join(' · '),
+        ),
+      ),
+  ];
+
+  /// Note un passage fait aujourd'hui, avec son coût et son kilométrage s'ils sont connus.
+  Future<void> _markDone(BuildContext pContext, JalonItem pItem) async {
+    final vEntry = await showDialog<DoneEntry>(
+      context: pContext,
+      builder: (_) => _DoneDialog(today: items.now),
+    );
+    if (vEntry != null) {
+      await items.save(pItem.copyWith(history: [...pItem.history, vEntry]));
+    }
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    return ListenableBuilder(
+      listenable: items,
+      builder: (pBuilderContext, _) {
+        final vItem = items.byId(id);
+        if (vItem == null) {
+          return const Scaffold();
+        }
+
+        return _content(pBuilderContext, vItem);
+      },
+    );
+  }
+
+  Widget _content(BuildContext pContext, JalonItem pItem) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vColors = JalonColors.of(pContext);
+    final vLocale = Localizations.localeOf(pContext);
+    final vLanguage = vLocale.languageCode;
+    final vDate = DateFormat.yMMMMd(vLocale.toString());
+    return Scaffold(
+      appBar: AppBar(title: Text(pItem.name)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            Row(
+              children: [
+                FamilyMark(family: pItem.family),
+                const SizedBox(width: 8),
+                Text(familyLabel(vTexts, pItem.family)),
+                if (pItem.stopped) ...[
+                  const SizedBox(width: 12),
+                  Text(stoppedLabel(vTexts, pItem.family), style: TextStyle(color: vColors.muted)),
+                ],
+              ],
+            ),
+            const SizedBox(height: 16),
+            ..._facts(vTexts, vDate, vLanguage, pItem),
+            _Fact(
+              label: vTexts.factReminders,
+              value: vTexts.remindersBefore(
+                pItem.remindDays.map((pDays) => vTexts.daysShort(pDays)).join(', '),
+              ),
+            ),
+            if (pItem.note.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(pItem.note, style: TextStyle(color: vColors.muted)),
+            ],
+            if (pItem.history.isNotEmpty) ..._history(vTexts, vDate, vLanguage, pItem),
+            const SizedBox(height: 24),
+            if (pItem.family == DueFamily.upkeep && !pItem.stopped) ...[
+              FilledButton(
+                onPressed: () => _markDone(pContext, pItem),
+                child: Text(vTexts.markDone),
+              ),
+              const SizedBox(height: 8),
+            ],
+            FilledButton.tonal(
+              onPressed: () => Navigator.of(pContext).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      ItemFormScreen(items: items, family: pItem.family, existing: pItem),
+                ),
+              ),
+              child: Text(vTexts.editItem),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => items.setStopped(pItem, pStopped: !pItem.stopped),
+              child: Text(
+                pItem.stopped ? vTexts.resumeItem : stopActionLabel(vTexts, pItem.family),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              onPressed: () => _confirmDelete(pContext, pItem),
+              child: Text(vTexts.deleteItem),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Fact extends StatelessWidget {
+  const _Fact({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vColors = JalonColors.of(pContext);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(label, style: TextStyle(color: vColors.muted)),
+          ),
+          Flexible(child: Text(value, textAlign: TextAlign.end)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Fenêtre « Passage fait » : coût et kilométrage facultatifs. Elle garde ses propres champs, pour
+/// qu'ils ne soient libérés qu'une fois la fenêtre refermée.
+class _DoneDialog extends StatefulWidget {
+  const _DoneDialog({required this.today});
+
+  final DateTime today;
+
+  @override
+  State<_DoneDialog> createState() => _DoneDialogState();
+}
+
+class _DoneDialogState extends State<_DoneDialog> {
+  final _cost = TextEditingController();
+  final _km = TextEditingController();
+
+  @override
+  void dispose() {
+    _cost.dispose();
+    _km.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.doneTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            controller: _cost,
+            decoration: InputDecoration(labelText: vTexts.doneCost),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          ),
+          TextField(
+            controller: _km,
+            decoration: InputDecoration(labelText: vTexts.doneKm),
+            keyboardType: TextInputType.number,
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          onPressed: () => Navigator.of(pContext).pop(
+            DoneEntry(
+              date: DateTime(widget.today.year, widget.today.month, widget.today.day),
+              costCents: parseCents(_cost.text),
+              km: int.tryParse(_km.text.trim()),
+            ),
+          ),
+          child: Text(vTexts.save),
+        ),
+      ],
+    );
+  }
+}

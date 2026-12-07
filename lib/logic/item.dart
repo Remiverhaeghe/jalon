@@ -1,0 +1,240 @@
+import 'due.dart';
+
+/// Périodicité du paiement d'un abonnement.
+enum BillingPeriod {
+  monthly(1),
+  quarterly(3),
+  yearly(12);
+
+  const BillingPeriod(this.months);
+
+  /// Nombre de mois entre deux paiements.
+  final int months;
+}
+
+/// Un passage d'entretien fait : sa date, ce qu'il a coûté et le kilométrage relevé, quand on les
+/// a notés.
+class DoneEntry {
+  const DoneEntry({required this.date, this.costCents, this.km});
+
+  final DateTime date;
+  final int? costCents;
+  final int? km;
+
+  Map<String, Object?> toJson() => {
+    'date': dateToJson(date),
+    if (costCents != null) 'cost': costCents,
+    if (km != null) 'km': km,
+  };
+
+  static DoneEntry? fromJson(Object? pJson) {
+    if (pJson is! Map<String, Object?>) {
+      return null;
+    }
+    final vDate = dateFromJson(pJson['date']);
+    if (vDate == null) {
+      return null;
+    }
+    final vCost = pJson['cost'];
+    final vKm = pJson['km'];
+
+    return DoneEntry(
+      date: vDate,
+      costCents: vCost is int ? vCost : null,
+      km: vKm is int ? vKm : null,
+    );
+  }
+}
+
+/// Un abonnement, un contrat, un entretien ou une garantie. Les champs propres à une famille
+/// restent vides pour les autres.
+class JalonItem {
+  const JalonItem({
+    required this.id,
+    required this.family,
+    required this.name,
+    this.note = '',
+    this.stopped = false,
+    this.remindDays = defaultRemindDays,
+    this.amountCents,
+    this.period,
+    this.renewal,
+    this.noticeDays,
+    this.everyMonths,
+    this.everyKm,
+    this.history = const [],
+    this.purchased,
+    this.warrantyMonths,
+  });
+
+  /// Rappels de départ : 14 jours et 3 jours avant l'échéance.
+  static const defaultRemindDays = [14, 3];
+
+  /// Rappels de départ d'une garantie, qu'on veut voir venir plus tôt : 30 et 7 jours.
+  static const warrantyRemindDays = [30, 7];
+
+  /// Rappels de départ selon la famille.
+  static List<int> remindDaysFor(DueFamily pFamily) =>
+      pFamily == DueFamily.warranty ? warrantyRemindDays : defaultRemindDays;
+
+  final String id;
+  final DueFamily family;
+  final String name;
+  final String note;
+
+  /// Abonnement résilié ou suspendu : plus d'échéance, plus de rappel, plus dans les totaux.
+  final bool stopped;
+
+  /// Combien de jours avant l'échéance prévenir.
+  final List<int> remindDays;
+
+  /// Abonnement : montant d'un paiement, en centimes.
+  final int? amountCents;
+
+  /// Abonnement : rythme des paiements.
+  final BillingPeriod? period;
+
+  /// Abonnement : date d'un renouvellement connu, ancre des suivants.
+  final DateTime? renewal;
+
+  /// Abonnement : nombre de jours de préavis avant le renouvellement.
+  final int? noticeDays;
+
+  /// Entretien : nombre de mois entre deux passages.
+  final int? everyMonths;
+
+  /// Entretien : kilomètres entre deux passages, quand le rythme se compte aussi en route.
+  final int? everyKm;
+
+  /// Entretien : passages faits, du plus ancien au plus récent.
+  final List<DoneEntry> history;
+
+  /// Garantie : jour de l'achat.
+  final DateTime? purchased;
+
+  /// Garantie : durée en mois à partir de l'achat.
+  final int? warrantyMonths;
+
+  /// Entretien : dernier passage, d'après l'historique.
+  DateTime? get lastDone => history.isEmpty ? null : history.last.date;
+
+  /// Entretien : dernier kilométrage relevé.
+  int? get lastKm {
+    for (final vEntry in history.reversed) {
+      if (vEntry.km != null) {
+        return vEntry.km;
+      }
+    }
+
+    return null;
+  }
+
+  JalonItem copyWith({bool? stopped, List<DoneEntry>? history}) => JalonItem(
+    id: id,
+    family: family,
+    name: name,
+    note: note,
+    stopped: stopped ?? this.stopped,
+    remindDays: remindDays,
+    amountCents: amountCents,
+    period: period,
+    renewal: renewal,
+    noticeDays: noticeDays,
+    everyMonths: everyMonths,
+    everyKm: everyKm,
+    history: history ?? this.history,
+    purchased: purchased,
+    warrantyMonths: warrantyMonths,
+  );
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'family': family.name,
+    'name': name,
+    if (note.isNotEmpty) 'note': note,
+    if (stopped) 'stopped': true,
+    'remind': remindDays,
+    if (amountCents != null) 'amount': amountCents,
+    if (period != null) 'period': period!.name,
+    if (renewal != null) 'renewal': dateToJson(renewal!),
+    if (noticeDays != null) 'notice': noticeDays,
+    if (everyMonths != null) 'everyMonths': everyMonths,
+    if (everyKm != null) 'everyKm': everyKm,
+    if (history.isNotEmpty) 'history': [for (final vEntry in history) vEntry.toJson()],
+    if (purchased != null) 'purchased': dateToJson(purchased!),
+    if (warrantyMonths != null) 'warrantyMonths': warrantyMonths,
+  };
+
+  /// Relit un élément rangé par [toJson] ; null quand l'entrée est inutilisable.
+  static JalonItem? fromJson(Object? pJson) {
+    if (pJson is! Map<String, Object?>) {
+      return null;
+    }
+    final vId = pJson['id'];
+    final vName = pJson['name'];
+    final vFamily = _byName(DueFamily.values, pJson['family']);
+    if (vId is! String || vName is! String || vFamily == null) {
+      return null;
+    }
+    final vRemind = pJson['remind'];
+    final vNote = pJson['note'];
+    final vAmount = pJson['amount'];
+    final vNotice = pJson['notice'];
+    final vEveryMonths = pJson['everyMonths'];
+    final vEveryKm = pJson['everyKm'];
+    final vHistory = pJson['history'];
+    final vWarranty = pJson['warrantyMonths'];
+
+    return JalonItem(
+      id: vId,
+      family: vFamily,
+      name: vName,
+      note: vNote is String ? vNote : '',
+      stopped: pJson['stopped'] == true,
+      remindDays: vRemind is List ? vRemind.whereType<int>().toList() : defaultRemindDays,
+      amountCents: vAmount is int ? vAmount : null,
+      period: _byName(BillingPeriod.values, pJson['period']),
+      renewal: dateFromJson(pJson['renewal']),
+      noticeDays: vNotice is int ? vNotice : null,
+      everyMonths: vEveryMonths is int ? vEveryMonths : null,
+      everyKm: vEveryKm is int ? vEveryKm : null,
+      history: vHistory is List
+          ? vHistory.map(DoneEntry.fromJson).whereType<DoneEntry>().toList()
+          : const [],
+      purchased: dateFromJson(pJson['purchased']),
+      warrantyMonths: vWarranty is int ? vWarranty : null,
+    );
+  }
+}
+
+/// Date sans heure, au format `2026-12-06`.
+String dateToJson(DateTime pDate) {
+  final vYear = pDate.year.toString().padLeft(4, '0');
+  final vMonth = pDate.month.toString().padLeft(2, '0');
+  final vDay = pDate.day.toString().padLeft(2, '0');
+
+  return '$vYear-$vMonth-$vDay';
+}
+
+/// Relit une date écrite par [dateToJson] ; null quand le texte n'en est pas une.
+DateTime? dateFromJson(Object? pValue) {
+  if (pValue is! String) {
+    return null;
+  }
+  final vMatch = RegExp(r'^(\d{4})-(\d{2})-(\d{2})$').firstMatch(pValue);
+  if (vMatch == null) {
+    return null;
+  }
+
+  return DateTime(int.parse(vMatch[1]!), int.parse(vMatch[2]!), int.parse(vMatch[3]!));
+}
+
+T? _byName<T extends Enum>(List<T> pValues, Object? pName) {
+  for (final vValue in pValues) {
+    if (vValue.name == pName) {
+      return vValue;
+    }
+  }
+
+  return null;
+}

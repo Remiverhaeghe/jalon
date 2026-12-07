@@ -5,9 +5,10 @@ Cahier des charges complet : `D:\Projet_dev\_idees\jalon-cahier-des-charges.md`.
 | Lot | Contenu | Livrable |
 |---|---|---|
 | 0 | Squelette, thème, cadran vide, CI, APK | Fait |
-| 1 | Abonnements et contrats : saisie, renouvellement et préavis, rappels, totaux mensuel et annuel, suspension et résiliation | Écran « à venir » rempli, notifications locales |
-| 2 | Entretien : périodicité en mois ou en kilomètres, dernier et prochain passage, historique, kilométrage, coûts | Fiches d'entretien maison et voiture |
-| 3 | Garanties : date d'achat, durée, facture en photo sur le téléphone, notice, rappel de fin | Fiches de garantie |
+| 1 | Abonnements et contrats : saisie, renouvellement et préavis, rappels, totaux mensuel et annuel, suspension et résiliation | Fait |
+| 2 | Entretien : périodicité en mois ou en kilomètres, dernier et prochain passage, historique, kilométrage, coûts | Fait |
+| 3 | Garanties : date d'achat, durée, rappel de fin | Fait |
+| 3 bis | Facture en photo sur le téléphone, notice | Sélecteur d'image, copie dans le dossier de l'appli |
 | 4 | Vue d'ensemble : calendrier, widget d'écran d'accueil, sauvegarde et export JSON et CSV | Widget et export |
 | 5 | Version web installable pour l'iPhone, sans compte Apple Developer | Page installable |
 

@@ -17,10 +17,13 @@ if (keyPropertiesFile.exists()) {
 
 android {
     namespace = "fr.remiverhaeghe.jalon"
-    compileSdk = flutter.compileSdkVersion
+    // 37 : exigé par flutter_local_notifications. Les téléphones visés (minSdk, targetSdk) ne changent pas.
+    compileSdk = maxOf(flutter.compileSdkVersion, 37)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // Exigé par flutter_local_notifications
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -53,6 +56,10 @@ android {
             }
         }
     }
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
 
 kotlin {

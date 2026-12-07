@@ -1,0 +1,65 @@
+import 'package:jalon/logic/due.dart';
+import 'package:jalon/logic/item.dart';
+import 'package:jalon/logic/reminders.dart';
+import 'package:jalon/notify/reminder_scheduler.dart';
+
+/// Date fixe des tests : le 6 décembre 2026, 10 h.
+final fixedNow = DateTime(2026, 12, 6, 10);
+
+/// Abonnement fictif : 13,99 € par mois, renouvelé le 20 décembre 2026.
+JalonItem sampleSubscription({
+  String pId = 'a',
+  String pName = 'Streaming test',
+  bool pStopped = false,
+  int? pNoticeDays,
+}) => JalonItem(
+  id: pId,
+  family: DueFamily.subscription,
+  name: pName,
+  stopped: pStopped,
+  amountCents: 1399,
+  period: BillingPeriod.monthly,
+  renewal: DateTime(2026, 12, 20),
+  noticeDays: pNoticeDays,
+);
+
+/// Entretien fictif tous les 12 mois, fait le 1er décembre 2025 : en retard de 5 jours.
+JalonItem sampleUpkeep({String pId = 'u', String pName = 'Chaudière test', int? pEveryKm}) =>
+    JalonItem(
+      id: pId,
+      family: DueFamily.upkeep,
+      name: pName,
+      remindDays: const [7, 1],
+      everyMonths: 12,
+      everyKm: pEveryKm,
+      history: [DoneEntry(date: DateTime(2025, 12, 1), km: pEveryKm == null ? null : 40000)],
+    );
+
+/// Garantie fictive de 12 mois, achetée le 20 décembre 2025 : finit dans 14 jours.
+JalonItem sampleWarranty({String pId = 'w', String pName = 'Lave-linge test'}) => JalonItem(
+  id: pId,
+  family: DueFamily.warranty,
+  name: pName,
+  remindDays: JalonItem.warrantyRemindDays,
+  purchased: DateTime(2025, 12, 20),
+  warrantyMonths: 12,
+);
+
+/// Programmeur qui note ce qu'on lui demande, sans toucher au téléphone.
+class FakeScheduler implements ReminderScheduler {
+  var permissionAsked = 0;
+  final calls = <List<PlannedReminder>>[];
+  bool failNext = false;
+
+  @override
+  Future<void> requestPermission() async => permissionAsked++;
+
+  @override
+  Future<void> replaceAll(List<PlannedReminder> pReminders) async {
+    if (failNext) {
+      failNext = false;
+      throw StateError('Programmation impossible');
+    }
+    calls.add(pReminders);
+  }
+}

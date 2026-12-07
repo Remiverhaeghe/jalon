@@ -1,0 +1,185 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/due.dart';
+import 'package:jalon/logic/item.dart';
+
+void main() {
+  final vFull = JalonItem(
+    id: 'a1',
+    family: DueFamily.subscription,
+    name: 'Assurance auto',
+    note: 'Contrat 2026',
+    remindDays: const [30, 7],
+    amountCents: 3840,
+    period: BillingPeriod.monthly,
+    renewal: DateTime(2027, 1, 15),
+    noticeDays: 30,
+  );
+
+  group('JSON', () {
+    test('un élément complet revient identique', () {
+      final vBack = JalonItem.fromJson(vFull.toJson())!;
+
+      expect(vBack.id, 'a1');
+      expect(vBack.family, DueFamily.subscription);
+      expect(vBack.name, 'Assurance auto');
+      expect(vBack.note, 'Contrat 2026');
+      expect(vBack.stopped, isFalse);
+      expect(vBack.remindDays, [30, 7]);
+      expect(vBack.amountCents, 3840);
+      expect(vBack.period, BillingPeriod.monthly);
+      expect(vBack.renewal, DateTime(2027, 1, 15));
+      expect(vBack.noticeDays, 30);
+    });
+
+    test('les champs vides ne s\'écrivent pas', () {
+      const vMinimal = JalonItem(id: 'b', family: DueFamily.warranty, name: 'Lave-linge');
+
+      expect(vMinimal.toJson(), {
+        'id': 'b',
+        'family': 'warranty',
+        'name': 'Lave-linge',
+        'remind': [14, 3],
+      });
+    });
+
+    test('un élément arrêté le reste après relecture', () {
+      final vBack = JalonItem.fromJson(vFull.copyWith(stopped: true).toJson())!;
+
+      expect(vBack.stopped, isTrue);
+    });
+
+    test('une entrée inutilisable est écartée', () {
+      expect(JalonItem.fromJson('texte'), isNull);
+      expect(JalonItem.fromJson(<String, Object?>{'name': 'x', 'family': 'upkeep'}), isNull);
+      expect(JalonItem.fromJson(<String, Object?>{'id': 'x', 'family': 'upkeep'}), isNull);
+      expect(
+        JalonItem.fromJson(<String, Object?>{'id': 'x', 'name': 'x', 'family': 'inconnue'}),
+        isNull,
+      );
+    });
+
+    test('des champs abîmés reprennent leur valeur de départ', () {
+      final vBack = JalonItem.fromJson(<String, Object?>{
+        'id': 'x',
+        'name': 'Fibre',
+        'family': 'subscription',
+        'note': 3,
+        'remind': 'souvent',
+        'amount': '29,99',
+        'period': 'jamais',
+        'renewal': '12/12/2026',
+        'notice': 'beaucoup',
+      })!;
+
+      expect(vBack.note, '');
+      expect(vBack.remindDays, JalonItem.defaultRemindDays);
+      expect(vBack.amountCents, isNull);
+      expect(vBack.period, isNull);
+      expect(vBack.renewal, isNull);
+      expect(vBack.noticeDays, isNull);
+    });
+
+    test('les rappels qui ne sont pas des nombres sont ignorés', () {
+      final vBack = JalonItem.fromJson(<String, Object?>{
+        'id': 'x',
+        'name': 'Fibre',
+        'family': 'subscription',
+        'remind': [14, 'trois', 3],
+      })!;
+
+      expect(vBack.remindDays, [14, 3]);
+    });
+  });
+
+  group('dates', () {
+    test('une date s\'écrit sur dix caractères', () {
+      expect(dateToJson(DateTime(2026, 1, 5)), '2026-01-05');
+    });
+
+    test('une date écrite se relit, le reste donne null', () {
+      expect(dateFromJson('2026-12-06'), DateTime(2026, 12, 6));
+      expect(dateFromJson('6 décembre'), isNull);
+      expect(dateFromJson(20261206), isNull);
+      expect(dateFromJson(null), isNull);
+    });
+  });
+
+  test('la périodicité donne son nombre de mois', () {
+    expect(BillingPeriod.monthly.months, 1);
+    expect(BillingPeriod.quarterly.months, 3);
+    expect(BillingPeriod.yearly.months, 12);
+  });
+
+  group('entretien et garantie', () {
+    test('un entretien avec son historique se relit à l\'identique', () {
+      final vItem = JalonItem(
+        id: 'u',
+        family: DueFamily.upkeep,
+        name: 'Vidange',
+        everyMonths: 12,
+        everyKm: 15000,
+        history: [
+          DoneEntry(date: DateTime(2025, 6, 1), costCents: 8950, km: 40000),
+          DoneEntry(date: DateTime(2026, 6, 1)),
+        ],
+      );
+
+      final vBack = JalonItem.fromJson(vItem.toJson())!;
+
+      expect(vBack.everyMonths, 12);
+      expect(vBack.everyKm, 15000);
+      expect(vBack.history, hasLength(2));
+      expect(vBack.history.first.costCents, 8950);
+      expect(vBack.history.first.km, 40000);
+      expect(vBack.history.last.costCents, isNull);
+    });
+
+    test('une garantie se relit à l\'identique', () {
+      final vItem = JalonItem(
+        id: 'w',
+        family: DueFamily.warranty,
+        name: 'Four',
+        purchased: DateTime(2026, 1, 31),
+        warrantyMonths: 24,
+      );
+
+      final vBack = JalonItem.fromJson(vItem.toJson())!;
+
+      expect(vBack.purchased, DateTime(2026, 1, 31));
+      expect(vBack.warrantyMonths, 24);
+    });
+
+    test('un historique abîmé est relu sans les entrées inutilisables', () {
+      final vBack = JalonItem.fromJson({
+        'id': 'u',
+        'family': 'upkeep',
+        'name': 'Vidange',
+        'history': [
+          {'date': '2026-06-01', 'cost': 'beaucoup', 'km': 1200},
+          {'date': 'hier'},
+          'n\'importe quoi',
+        ],
+      })!;
+
+      expect(vBack.history, hasLength(1));
+      expect(vBack.history.single.costCents, isNull);
+      expect(vBack.history.single.km, 1200);
+    });
+
+    test('les rappels de départ d\'une garantie sont plus larges', () {
+      expect(JalonItem.remindDaysFor(DueFamily.warranty), [30, 7]);
+      expect(JalonItem.remindDaysFor(DueFamily.upkeep), [14, 3]);
+      expect(JalonItem.remindDaysFor(DueFamily.subscription), [14, 3]);
+    });
+
+    test('copyWith garde le reste quand on change l\'historique', () {
+      const vItem = JalonItem(id: 'u', family: DueFamily.upkeep, name: 'Vidange', everyMonths: 12);
+
+      final vNext = vItem.copyWith(history: [DoneEntry(date: DateTime(2026, 1, 1))]);
+
+      expect(vNext.everyMonths, 12);
+      expect(vNext.history, hasLength(1));
+      expect(vItem.history, isEmpty);
+    });
+  });
+}

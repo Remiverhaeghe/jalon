@@ -1,0 +1,96 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/agenda.dart';
+import '../logic/reminders.dart';
+
+/// Textes de l'appli dans la langue du téléphone, le français quand elle n'est pas gérée.
+AppLocalizations reminderTexts(Locale pLocale) {
+  final vKnown = AppLocalizations.supportedLocales.any(
+    (pItem) => pItem.languageCode == pLocale.languageCode,
+  );
+
+  return lookupAppLocalizations(vKnown ? pLocale : const Locale('fr'));
+}
+
+/// Phrase d'un rappel : « Renouvellement dans 3 jours ».
+String reminderBody(AppLocalizations pTexts, PlannedReminder pReminder) {
+  final vWhen = pTexts.whenDays(pReminder.days);
+
+  return switch (pReminder.event.kind) {
+    DueKind.renewal => pTexts.reminderRenewal(vWhen),
+    DueKind.notice => pTexts.reminderNotice(vWhen),
+    DueKind.maintenance => pTexts.reminderMaintenance(vWhen),
+    DueKind.expiry => pTexts.reminderExpiry(vWhen),
+  };
+}
+
+/// Programme les rappels sur le téléphone ; remplacé par un faux dans les tests.
+abstract interface class ReminderScheduler {
+  /// Demande l'accord d'afficher des notifications (Android 13 et plus).
+  Future<void> requestPermission();
+
+  /// Remplace tous les rappels programmés par [pReminders].
+  Future<void> replaceAll(List<PlannedReminder> pReminders);
+}
+
+/// Notifications Android programmées à l'heure du rappel, sans réseau. Android les efface au
+/// redémarrage : l'appli les reprogramme à chaque ouverture.
+class LocalReminderScheduler implements ReminderScheduler {
+  LocalReminderScheduler({required this.textsFor}) : _plugin = FlutterLocalNotificationsPlugin();
+
+  /// Donne les textes à utiliser, pour suivre la langue du téléphone.
+  final AppLocalizations Function() textsFor;
+
+  final FlutterLocalNotificationsPlugin _plugin;
+  var _ready = false;
+
+  Future<void> _init() async {
+    if (_ready) {
+      return;
+    }
+    await _plugin.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      ),
+    );
+    _ready = true;
+  }
+
+  @override
+  Future<void> requestPermission() async {
+    await _init();
+    await _plugin
+        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+        ?.requestNotificationsPermission();
+  }
+
+  @override
+  Future<void> replaceAll(List<PlannedReminder> pReminders) async {
+    await _init();
+    await _plugin.cancelAll();
+    final vTexts = textsFor();
+    for (var vIndex = 0; vIndex < pReminders.length; vIndex++) {
+      final vReminder = pReminders[vIndex];
+      final vUtc = vReminder.at.toUtc();
+      await _plugin.zonedSchedule(
+        id: vIndex,
+        title: vReminder.event.item.name,
+        body: reminderBody(vTexts, vReminder),
+        scheduledDate: tz.TZDateTime.utc(vUtc.year, vUtc.month, vUtc.day, vUtc.hour, vUtc.minute),
+        notificationDetails: const NotificationDetails(
+          android: AndroidNotificationDetails(
+            'echeances',
+            'Échéances',
+            channelDescription: 'Rappels avant un renouvellement, un préavis ou un entretien',
+            importance: Importance.high,
+            priority: Priority.high,
+          ),
+        ),
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
+  }
+}
