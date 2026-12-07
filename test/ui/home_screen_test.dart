@@ -133,4 +133,66 @@ void main() {
 
     expect(find.textContaining('par mois'), findsNothing);
   });
+
+  test('le thème clair a ses propres couleurs et un fond clair', () {
+    final vLight = buildTheme(pBrightness: Brightness.light);
+    final vColors = vLight.extension<JalonColors>()!;
+
+    expect(vLight.brightness, Brightness.light);
+    expect(vColors.ground, JalonColors.day.ground);
+    expect(vColors.text, isNot(JalonColors.night.text));
+    expect(buildTheme().brightness, Brightness.dark);
+  });
+
+  testWidgets('la recherche et les filtres n\'apparaissent qu\'à partir de trois éléments', (
+    pTester,
+  ) async {
+    await open(pTester, MemoryItemStore([sampleSubscription()]));
+    expect(find.byType(ChoiceChip), findsNothing);
+
+    await open(pTester, MemoryItemStore([sampleSubscription(), sampleUpkeep(), sampleWarranty()]));
+    expect(find.byType(ChoiceChip), findsNWidgets(4));
+  });
+
+  testWidgets('choisir une famille ne garde que ses échéances', (pTester) async {
+    await open(pTester, MemoryItemStore([sampleSubscription(), sampleUpkeep(), sampleWarranty()]));
+
+    await pTester.tap(find.widgetWithText(ChoiceChip, 'Entretiens'));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Chaudière test'), findsOneWidget);
+    expect(find.text('Streaming test'), findsNothing);
+    expect(find.text('Lave-linge test'), findsNothing);
+
+    await pTester.tap(find.widgetWithText(ChoiceChip, 'Tout'));
+    await pTester.pumpAndSettle();
+    expect(find.text('Streaming test'), findsOneWidget);
+  });
+
+  testWidgets('la recherche filtre par nom, et dit quand rien ne correspond', (pTester) async {
+    await open(pTester, MemoryItemStore([sampleSubscription(), sampleUpkeep(), sampleWarranty()]));
+
+    await pTester.enterText(find.byType(TextField), 'lave');
+    await pTester.pumpAndSettle();
+    expect(find.text('Lave-linge test'), findsOneWidget);
+    expect(find.text('Streaming test'), findsNothing);
+
+    await pTester.enterText(find.byType(TextField), 'zzz');
+    await pTester.pumpAndSettle();
+    expect(find.text('Aucun résultat'), findsOneWidget);
+  });
+
+  testWidgets('un élément arrêté suit aussi le filtre', (pTester) async {
+    await open(
+      pTester,
+      MemoryItemStore([sampleSubscription(pStopped: true), sampleUpkeep(), sampleWarranty()]),
+    );
+    expect(find.text('Streaming test'), findsOneWidget);
+
+    await pTester.tap(find.widgetWithText(ChoiceChip, 'Garanties'));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Streaming test'), findsNothing);
+    expect(find.text('Arrêtés'), findsNothing);
+  });
 }

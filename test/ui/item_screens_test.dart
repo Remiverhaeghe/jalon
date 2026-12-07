@@ -321,4 +321,50 @@ void main() {
 
     expect(vStore.saved.single.pausedUntil, DateTime(2027, 1, 6));
   });
+
+  testWidgets('un modèle d\'abonnement remplit le nom, le rythme et le préavis', (pTester) async {
+    final (_, vStore) = await open(pTester);
+
+    await startAdd(pTester, 'Abonnement');
+    await tapText(pTester, 'Assurance habitation');
+    await pTester.enterText(find.byType(TextFormField).at(1), '45');
+    await tapText(pTester, 'Enregistrer');
+
+    final vSaved = vStore.saved.single;
+    expect(vSaved.name, 'Assurance habitation');
+    expect(vSaved.period, BillingPeriod.yearly);
+    expect(vSaved.noticeDays, 60);
+  });
+
+  testWidgets('un modèle d\'entretien remplit le rythme en mois et en kilomètres', (pTester) async {
+    final (_, vStore) = await open(pTester);
+
+    await startAdd(pTester, 'Entretien');
+    await tapText(pTester, 'Vidange');
+    await tapText(pTester, 'Enregistrer');
+
+    final vSaved = vStore.saved.single;
+    expect(vSaved.name, 'Vidange');
+    expect(vSaved.everyMonths, 12);
+    expect(vSaved.everyKm, 15000);
+  });
+
+  testWidgets('un modèle de garantie remplit la durée légale de 24 mois', (pTester) async {
+    final (_, vStore) = await open(pTester);
+
+    await startAdd(pTester, 'Garantie');
+    await tapText(pTester, 'Électroménager');
+    await tapText(pTester, 'Enregistrer');
+
+    expect(vStore.saved.single.warrantyMonths, 24);
+  });
+
+  testWidgets('la modification ne propose pas de modèles', (pTester) async {
+    await open(pTester, [sampleUpkeep()]);
+
+    await tapText(pTester, 'Chaudière test');
+    await tapText(pTester, 'Modifier');
+
+    expect(find.text('Partir d\'un modèle'), findsNothing);
+  });
 }

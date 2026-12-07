@@ -14,7 +14,10 @@ class JalonApp extends StatelessWidget {
   @override
   Widget build(BuildContext pContext) => MaterialApp(
     onGenerateTitle: (pTitleContext) => AppLocalizations.of(pTitleContext).appTitle,
-    theme: buildTheme(),
+    // Le thème suit celui du téléphone : sombre (Roue) la nuit, clair le jour
+    theme: buildTheme(pBrightness: Brightness.light),
+    darkTheme: buildTheme(),
+    themeMode: ThemeMode.system,
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
     home: HomeScreen(items: items),

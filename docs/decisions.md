@@ -37,3 +37,9 @@ Décision : le prochain passage est le dernier plus la périodicité, et il rest
 Contexte : les données sont uniquement sur le téléphone, une sauvegarde est nécessaire ; partager un fichier ou en choisir un demande des plugins et des autorisations.
 Décision : la sauvegarde est du JSON copié dans le presse-papiers, qu'on colle dans une note ; la restauration relit le presse-papiers, refuse tout texte qui n'est pas une sauvegarde Jalon et demande confirmation avant de remplacer.
 Écarté : partage de fichier et sélecteur de fichier (plugins à tenir à jour pour un besoin rare) ; export réseau (contraire au principe « rien sur Internet »). Un export en fichier reste possible plus tard sans changer le format.
+
+## 2026-12-07 : thème clair qui suit le téléphone
+
+Contexte : la direction « Roue » est sombre, mais la lecture de jour demande un thème clair.
+Décision : une seconde palette (`JalonColors.day`) aux mêmes familles en teintes plus sombres pour garder le contraste ; le thème suit le réglage du téléphone, sans réglage propre à l'appli.
+Écarté : un interrupteur dans l'appli (il faudrait ranger un réglage de plus pour un gain faible) ; un thème clair unique (casse l'identité nocturne).

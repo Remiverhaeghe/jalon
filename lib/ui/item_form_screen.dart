@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
+import '../logic/templates.dart';
 import '../state/items_controller.dart';
 import 'due_text.dart';
 
@@ -83,6 +84,18 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final vText = '${pCents ~/ 100},${(pCents % 100).toString().padLeft(2, '0')}';
 
     return vText.endsWith(',00') ? vText.substring(0, vText.length - 3) : vText;
+  }
+
+  /// Remplit le formulaire avec les valeurs d'un modèle, que l'utilisateur ajuste ensuite.
+  void _applyTemplate(AppLocalizations pTexts, ItemTemplate pTemplate) {
+    setState(() {
+      _name.text = templateName(pTexts, pTemplate.id);
+      _period = pTemplate.period ?? _period;
+      _notice.text = pTemplate.noticeDays?.toString() ?? _notice.text;
+      _everyMonths.text = pTemplate.everyMonths?.toString() ?? _everyMonths.text;
+      _everyKm.text = pTemplate.everyKm?.toString() ?? _everyKm.text;
+      _warrantyMonths.text = pTemplate.warrantyMonths?.toString() ?? _warrantyMonths.text;
+    });
   }
 
   Future<void> _pickDate() async {
@@ -276,6 +289,21 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (widget.existing == null) ...[
+                Text(vTexts.templatesTitle, style: Theme.of(pContext).textTheme.labelLarge),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final vTemplate in templatesFor(_family))
+                      ActionChip(
+                        label: Text(templateName(vTexts, vTemplate.id)),
+                        onPressed: () => _applyTemplate(vTexts, vTemplate),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
               TextFormField(
                 controller: _name,
                 decoration: InputDecoration(labelText: vTexts.fieldName),

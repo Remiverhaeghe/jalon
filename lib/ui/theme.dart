@@ -51,6 +51,18 @@ class JalonColors extends ThemeExtension<JalonColors> {
     warranty: Color(0xFF8EB8FF),
   );
 
+  /// Variante de jour, mêmes familles en teintes plus sombres pour rester lisibles sur fond clair.
+  static const day = JalonColors(
+    ground: Color(0xFFF6F8FB),
+    surface: Color(0xFFFFFFFF),
+    track: Color(0xFFD6DEEA),
+    text: Color(0xFF15202F),
+    muted: Color(0xFF52627A),
+    subscription: Color(0xFF8A6A00),
+    upkeep: Color(0xFF0F7F73),
+    warranty: Color(0xFF2F5FB8),
+  );
+
   static JalonColors of(BuildContext pContext) => Theme.of(pContext).extension<JalonColors>()!;
 
   @override
@@ -93,12 +105,12 @@ class JalonColors extends ThemeExtension<JalonColors> {
   }
 }
 
-/// Thème de l'appli : sombre, tiré de [JalonColors.night].
-ThemeData buildTheme() {
-  const vColors = JalonColors.night;
+/// Thème de l'appli : sombre par défaut, ou clair avec [Brightness.light].
+ThemeData buildTheme({Brightness pBrightness = Brightness.dark}) {
+  final vColors = pBrightness == Brightness.dark ? JalonColors.night : JalonColors.day;
   final vScheme = ColorScheme.fromSeed(
     seedColor: vColors.subscription,
-    brightness: Brightness.dark,
+    brightness: pBrightness,
   ).copyWith(surface: vColors.ground, onSurface: vColors.text, primary: vColors.subscription);
 
   return ThemeData(
@@ -110,6 +122,6 @@ ThemeData buildTheme() {
       foregroundColor: vColors.text,
       elevation: 0,
     ),
-    extensions: const [vColors],
+    extensions: [vColors],
   );
 }
