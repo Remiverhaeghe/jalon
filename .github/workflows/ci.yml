@@ -212,6 +212,71 @@ jobs:
               gh release delete "$vTag" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag
             done
 
+  # Version web installable sur l'iPhone depuis Safari, publiée sur GitHub Pages
+  web:
+    name: Version web
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Construction
+        run: |
+          # Déclare la plate-forme web sans toucher à web/ versionné (rien n'est écrasé)
+          flutter create --platforms=web --org fr.remiverhaeghe --project-name jalon .
+          flutter pub get
+          flutter gen-l10n
+          # L'appli est servie sous /jalon/ : https://remiverhaeghe.github.io/jalon/
+          flutter build web --release --base-href /jalon/
+          python3 tool/service_worker.py build/web
+
+      # L'appli doit démarrer dans un vrai navigateur : Flutter affiché, aucune erreur en console
+      - name: Démarrage dans Chrome
+        run: |
+          mkdir -p /tmp/site && cp -r build/web /tmp/site/jalon
+          (cd /tmp/site && python3 -m http.server 8123 > /dev/null 2>&1 &)
+          sleep 2
+          google-chrome --headless=new --no-sandbox --disable-gpu --enable-logging=stderr --v=0 \
+            --virtual-time-budget=20000 --window-size=390,844 \
+            http://localhost:8123/jalon/ 2> chrome.log || true
+          google-chrome --headless=new --no-sandbox --disable-gpu --virtual-time-budget=20000 \
+            --dump-dom http://localhost:8123/jalon/ > dom.html 2> /dev/null || true
+          grep -E "CONSOLE|Uncaught|EXCEPTION" chrome.log || true
+          grep -q "flutter-view\|flt-glass-pane" dom.html
+          if grep -E "Uncaught|EXCEPTION CAUGHT" chrome.log; then
+            exit 1
+          fi
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: build/web
+
+  # Publiée seulement depuis main, une fois les tests passés. Demande d'activer Pages (Settings,
+  # Pages, source « GitHub Actions ») ; tant que ce n'est pas fait, cette étape échoue sans rougir la CI.
+  pages:
+    name: Publication web
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [tests, web]
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
   secrets:
     name: Recherche de secrets
     runs-on: ubuntu-latest

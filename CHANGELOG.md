@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Lot 5 : version web installable sur l'iPhone depuis Safari (données dans le navigateur, cache hors ligne, publiée sur GitHub Pages sous `/jalon/`) ; sans notification, widget ni photo, l'export `.ics` apporte les rappels dans l'agenda. Le rangement choisit fichiers ou navigateur à la compilation (`lib/platform`).
 - Lot J : liste à cocher de publication sur le Play Store, texte de la fiche, tableau du formulaire « Sécurité des données » et politique de confidentialité.
 - Lot F : photo d'une facture ou d'une notice sur la fiche (appareil photo ou galerie du système, sans permission), copiée dans le dossier de l'appli, miniature qui s'ouvre en grand ; effacée avec l'élément. Une sauvegarde ne contient que le nom du fichier, pas l'image.
 - Lot I : la sauvegarde part en fichier JSON par la feuille de partage et se restaure depuis un fichier choisi (sélecteur d'Android, sans permission de stockage), en plus du presse-papiers.

@@ -43,7 +43,13 @@ lib/l10n/gen/
 /android/app/src/main/res/xml/*
 !/android/app/src/main/res/xml/jalon_widget_info.xml
 /ios/
-/web/
+# Web : la page d'entrée, le manifeste et les icônes sont versionnés ; le reste est recréé par
+# « flutter create --platforms=web --org fr.remiverhaeghe --project-name jalon . »
+/web/*
+!/web/index.html
+!/web/manifest.json
+!/web/favicon.png
+!/web/icons/
 /linux/
 /macos/
 /windows/

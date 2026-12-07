@@ -79,3 +79,9 @@ Décision : trois rappels ou plus au même moment (9 h) donnent une seule notifi
 Contexte : le champ `proof` existait dans le format ; il manquait le fichier et son écran.
 Décision : `image_picker` ouvre l'appareil photo ou la galerie du système (aucune permission pour l'appli) ; la photo, réduite à 1 600 px, est copiée dans `proofs/` du dossier de l'appli. La sauvegarde ne garde que le nom du fichier : l'image est lourde et le presse-papiers n'est pas fait pour elle. Sur un autre téléphone, la fiche dit que la photo est absente et propose de la retirer.
 Écarté : encoder la photo en base64 dans la sauvegarde (fichier énorme) ; garder le chemin du cache de l'appli photo (effacé par le système).
+
+## 2026-12-07 : une seule appli, rangement choisi à la compilation
+
+Contexte : l'iPhone n'a pas d'APK ; une page installable évite le compte Apple Developer.
+Décision : le même code tourne sur le web, `lib/platform/app_services.dart` choisit fichiers ou stockage du navigateur à la compilation (comme Atelier). Le format JSON est le même (`item_codec.dart`). Pas de notification, de widget ni de photo sur le web : l'export `.ics` donne les rappels.
+Écarté : un second dépôt pour le web (deux codes à tenir) ; un stockage IndexedDB (le texte JSON tient largement dans le stockage local).

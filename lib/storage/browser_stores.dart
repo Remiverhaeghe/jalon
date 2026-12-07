@@ -1,0 +1,59 @@
+import 'dart:convert';
+
+import 'package:web/web.dart' as web;
+
+import '../logic/item.dart';
+import 'item_codec.dart';
+import 'item_store.dart';
+import 'settings_store.dart';
+
+/// Clés du stockage local du navigateur.
+const itemsKey = 'jalon.elements';
+const settingsKey = 'jalon.reglages';
+
+/// Éléments dans le stockage local du navigateur, au même format que le fichier du téléphone.
+class BrowserItemStore implements ItemStore {
+  @override
+  Future<List<JalonItem>> load() async {
+    final vText = web.window.localStorage.getItem(itemsKey);
+    if (vText == null) {
+      return const [];
+    }
+    try {
+      return decodeItems(vText);
+    } on FormatException {
+      // Un contenu abîmé est mis de côté plutôt qu'écrasé à la prochaine sauvegarde
+      web.window.localStorage.setItem('$itemsKey.abime', vText);
+
+      return const [];
+    }
+  }
+
+  @override
+  Future<void> save(List<JalonItem> pItems) async {
+    web.window.localStorage.setItem(itemsKey, encodeItems(pItems));
+  }
+}
+
+/// Réglages dans le stockage local du navigateur.
+class BrowserSettingsStore implements SettingsStore {
+  @override
+  Future<Map<String, Object?>> load() async {
+    final vText = web.window.localStorage.getItem(settingsKey);
+    if (vText == null) {
+      return {};
+    }
+    try {
+      final vJson = jsonDecode(vText);
+
+      return vJson is Map<String, Object?> ? vJson : {};
+    } on FormatException {
+      return {};
+    }
+  }
+
+  @override
+  Future<void> save(Map<String, Object?> pSettings) async {
+    web.window.localStorage.setItem(settingsKey, jsonEncode(pSettings));
+  }
+}
