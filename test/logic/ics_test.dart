@@ -47,11 +47,21 @@ void main() {
   test('un agenda sans échéance reste un fichier valide', () {
     final vIcs = exportIcs(const [], fixedNow, summary);
 
-    expect(vIcs, 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Jalon//Echeances//FR\r\nCALSCALE:GREGORIAN\r\nEND:VCALENDAR\r\n');
+    expect(
+      vIcs,
+      'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Jalon//Echeances//FR\r\nCALSCALE:GREGORIAN\r\nEND:VCALENDAR\r\n',
+    );
   });
 
   test('escapeIcsText protège antislash, point-virgule, virgule et retour à la ligne', () {
-    expect(escapeIcsText(r'a\b;c,d' '\n' 'e'), r'a\\b\;c\,d\ne');
+    expect(
+      escapeIcsText(
+        r'a\b;c,d'
+        '\n'
+        'e',
+      ),
+      r'a\\b\;c\,d\ne',
+    );
   });
 
   test('un nom à virgule est échappé dans le titre', () {
@@ -71,7 +81,10 @@ void main() {
     final vParts = vFolded.split('\r\n');
 
     expect(vParts.first.runes.length, 75);
-    expect(vParts.skip(1).every((pPart) => pPart.startsWith(' ') && pPart.runes.length <= 75), isTrue);
+    expect(
+      vParts.skip(1).every((pPart) => pPart.startsWith(' ') && pPart.runes.length <= 75),
+      isTrue,
+    );
     expect(vParts.map((pPart) => pPart.trimLeft()).join(), vLong);
     expect(foldIcsLine('court'), 'court');
   });
