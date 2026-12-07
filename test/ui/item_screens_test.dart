@@ -139,6 +139,50 @@ void main() {
     expect(find.text('Sur 10 ans'), findsNothing);
   });
 
+  testWidgets('marquer payé ajoute un paiement à l\'historique, au montant de l\'abonnement', (
+    pTester,
+  ) async {
+    final (vItems, _) = await open(pTester, [sampleSubscription()]);
+
+    await tapText(pTester, 'Streaming test');
+    await tapText(pTester, 'Marquer payé');
+
+    final vHistory = vItems.byId('a')!.history;
+    expect(vHistory, hasLength(1));
+    expect(vHistory.single.costCents, 1399);
+    expect(vHistory.single.date, DateTime(2026, 12, 6));
+    expect(find.text('Historique'), findsOneWidget);
+  });
+
+  testWidgets('un nouveau prix garde l\'ancien et chiffre la hausse sur l\'année', (pTester) async {
+    final (vItems, _) = await open(pTester, [sampleSubscription()]);
+
+    await tapText(pTester, 'Streaming test');
+    await tapText(pTester, 'Le prix a changé');
+    await pTester.enterText(find.byType(TextField), '15,99');
+    await tapText(pTester, 'Enregistrer');
+
+    final vItem = vItems.byId('a')!;
+    expect(vItem.amountCents, 1599);
+    expect(vItem.priceChanges.single.fromCents, 1399);
+    expect(vItem.priceChanges.single.deltaCents, 200);
+    expect(find.text('Dernier changement de prix'), findsOneWidget);
+    expect(
+      find.textContaining('+${formatMoney(200)} par paiement, +${formatMoney(2400)} par an'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('le même prix saisi ne crée aucun changement', (pTester) async {
+    final (vItems, _) = await open(pTester, [sampleSubscription()]);
+
+    await tapText(pTester, 'Streaming test');
+    await tapText(pTester, 'Le prix a changé');
+    await tapText(pTester, 'Enregistrer');
+
+    expect(vItems.byId('a')!.priceChanges, isEmpty);
+  });
+
   testWidgets('supprimer demande confirmation, et annuler garde l\'abonnement', (pTester) async {
     final (vItems, _) = await open(pTester, [sampleSubscription()]);
 

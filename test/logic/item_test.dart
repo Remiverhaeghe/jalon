@@ -216,4 +216,37 @@ void main() {
       expect(parseRemindDays('366'), isNull);
     });
   });
+
+  group('changements de prix', () {
+    test('un changement de prix revient identique et donne son écart', () {
+      final vItem = vFull.copyWith(
+        amountCents: 4040,
+        priceChanges: [PriceChange(date: DateTime(2026, 12, 6), fromCents: 3840, toCents: 4040)],
+      );
+
+      final vBack = JalonItem.fromJson(vItem.toJson())!;
+
+      expect(vBack.amountCents, 4040);
+      expect(vBack.priceChanges.single.deltaCents, 200);
+      expect(vBack.priceChanges.single.date, DateTime(2026, 12, 6));
+    });
+
+    test('une entrée de prix abîmée est ignorée, sans perdre l\'élément', () {
+      final vJson = vFull.toJson()
+        ..['priceChanges'] = [
+          {'date': 'nimporte', 'from': 1, 'to': 2},
+          {'date': '2026-12-06', 'from': 100, 'to': 150},
+          'texte',
+        ];
+
+      final vBack = JalonItem.fromJson(vJson)!;
+
+      expect(vBack.priceChanges, hasLength(1));
+      expect(vBack.priceChanges.single.toCents, 150);
+    });
+
+    test('sans changement, rien n\'est écrit dans le JSON', () {
+      expect(vFull.toJson().containsKey('priceChanges'), isFalse);
+    });
+  });
 }

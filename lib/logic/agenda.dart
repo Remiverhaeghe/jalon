@@ -159,3 +159,15 @@ List<DueEvent> dueEvents(Iterable<JalonItem> pItems, DateTime pNow) {
 
   return rEvents;
 }
+
+/// Un préavis se rapproche en dessous de ce nombre de jours : l'échéance passe en tête de la liste.
+const noticeUrgentDays = 7;
+
+/// Échéances rangées pour l'accueil : les fins de préavis dans les [noticeUrgentDays] jours d'abord,
+/// parce que c'est la date qui fait perdre de l'argent, puis le reste, chacun par date.
+List<DueEvent> prioritizedEvents(List<DueEvent> pEvents, DateTime pNow) {
+  bool urgent(DueEvent pEvent) =>
+      pEvent.kind == DueKind.notice && daysUntil(pEvent.date, pNow) <= noticeUrgentDays;
+
+  return [...pEvents.where(urgent), ...pEvents.where((pEvent) => !urgent(pEvent))];
+}

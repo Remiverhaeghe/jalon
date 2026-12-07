@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/agenda.dart';
 import '../logic/due.dart';
 import '../logic/filter.dart';
 import '../logic/money.dart';
@@ -162,7 +163,10 @@ class _BodyState extends State<_Body> {
     final vAllEvents = items.events;
     final vDots = wheelDots(vAllEvents, items.now);
     final vFiltering = _family != null || _query.trim().isNotEmpty;
-    final vEvents = filterEvents(vAllEvents, pFamily: _family, pQuery: _query);
+    final vEvents = prioritizedEvents(
+      filterEvents(vAllEvents, pFamily: _family, pQuery: _query),
+      items.now,
+    );
     final vRunning = [
       for (final vItem in items.items)
         if (!vItem.stopped) vItem,

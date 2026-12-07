@@ -45,6 +45,30 @@ class ItemDetailScreen extends StatelessWidget {
     }
   }
 
+  /// Dernier changement de prix : l'écart d'un paiement et ce qu'il pèse sur l'année.
+  List<Widget> _priceFacts(
+    AppLocalizations pTexts,
+    DateFormat pDate,
+    String pLanguage,
+    JalonItem pItem,
+  ) {
+    final vLast = pItem.priceChanges.last;
+    final vPerYear = vLast.deltaCents * (12 ~/ (pItem.period?.months ?? 12));
+    String signed(int pCents) =>
+        '${pCents > 0 ? '+' : ''}${formatMoney(pCents, pLanguage: pLanguage)}';
+
+    return [
+      _Fact(
+        label: pTexts.factPriceChange,
+        value: pTexts.priceChangeValue(
+          pDate.format(vLast.date),
+          signed(vLast.deltaCents),
+          signed(vPerYear),
+        ),
+      ),
+    ];
+  }
+
   /// Faits de la fiche, selon la famille.
   List<Widget> _facts(
     AppLocalizations pTexts,
@@ -81,6 +105,7 @@ class ItemDetailScreen extends StatelessWidget {
               value: formatMoney(vCents, pLanguage: pLanguage),
             ),
         ],
+        if (pItem.priceChanges.isNotEmpty) ..._priceFacts(pTexts, pDate, pLanguage, pItem),
         if (nextRenewal(pItem, vNow) case final DateTime vNext when vActive) ...[
           _Fact(label: pTexts.factRenewal, value: pDate.format(vNext)),
           if (pItem.noticeDays case final int vDays)
@@ -171,6 +196,43 @@ class ItemDetailScreen extends StatelessWidget {
     }
   }
 
+  /// Note un paiement fait aujourd'hui, au montant de l'abonnement.
+  Future<void> _markPaid(JalonItem pItem) {
+    final vNow = items.now;
+    final vEntry = DoneEntry(
+      date: DateTime(vNow.year, vNow.month, vNow.day),
+      costCents: pItem.amountCents,
+    );
+
+    return items.save(pItem.copyWith(history: [...pItem.history, vEntry]));
+  }
+
+  /// Note un nouveau prix : l'ancien reste dans la liste des changements, pour mesurer l'écart.
+  Future<void> _changePrice(BuildContext pContext, JalonItem pItem) async {
+    final vCents = await showDialog<int>(
+      context: pContext,
+      builder: (_) => _PriceDialog(initial: pItem.amountCents),
+    );
+    final vOld = pItem.amountCents;
+    if (vCents == null || vOld == null || vCents == vOld) {
+      return;
+    }
+    final vNow = items.now;
+    await items.save(
+      pItem.copyWith(
+        amountCents: vCents,
+        priceChanges: [
+          ...pItem.priceChanges,
+          PriceChange(
+            date: DateTime(vNow.year, vNow.month, vNow.day),
+            fromCents: vOld,
+            toCents: vCents,
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Relève le compteur : le kilométrage actuel sert à savoir s'il reste moins de 1 000 km.
   Future<void> _readOdometer(BuildContext pContext, JalonItem pItem) async {
     final vKm = await showDialog<int>(
@@ -257,6 +319,15 @@ class ItemDetailScreen extends StatelessWidget {
               ],
             ],
             if (pItem.family == DueFamily.subscription && !pItem.stopped) ...[
+              if (pItem.amountCents != null) ...[
+                FilledButton(onPressed: () => _markPaid(pItem), child: Text(vTexts.markPaid)),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => _changePrice(pContext, pItem),
+                  child: Text(vTexts.priceChangeButton),
+                ),
+                const SizedBox(height: 8),
+              ],
               OutlinedButton(
                 onPressed: () => pItem.isPaused(items.now)
                     ? items.save(pItem.copyWith(clearPause: true))
@@ -416,6 +487,51 @@ class _OdometerDialogState extends State<_OdometerDialog> {
           onPressed: () {
             final vValue = int.tryParse(_km.text.trim());
             Navigator.of(pContext).pop(vValue != null && vValue >= 0 ? vValue : null);
+          },
+          child: Text(vTexts.save),
+        ),
+      ],
+    );
+  }
+}
+
+class _PriceDialog extends StatefulWidget {
+  const _PriceDialog({this.initial});
+
+  final int? initial;
+
+  @override
+  State<_PriceDialog> createState() => _PriceDialogState();
+}
+
+class _PriceDialogState extends State<_PriceDialog> {
+  late final TextEditingController _price = TextEditingController(
+    text: widget.initial == null ? '' : (widget.initial! / 100).toStringAsFixed(2).replaceAll('.', ','),
+  );
+
+  @override
+  void dispose() {
+    _price.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.priceChangeTitle),
+      content: TextField(
+        controller: _price,
+        decoration: InputDecoration(labelText: vTexts.priceChangeField),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          onPressed: () {
+            final vCents = parseCents(_price.text);
+            Navigator.of(pContext).pop(vCents != null && vCents > 0 ? vCents : null);
           },
           child: Text(vTexts.save),
         ),
