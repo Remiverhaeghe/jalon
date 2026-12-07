@@ -208,6 +208,27 @@ class _BodyState extends State<_Body> {
             textAlign: TextAlign.center,
             style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
           ),
+          Text(
+            vTexts.totalTenYears(
+              formatMoney(
+                overHorizonCents(yearlyCents(vRunning, pNow: items.now)),
+                pLanguage: vLanguage,
+              ),
+            ),
+            textAlign: TextAlign.center,
+            style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
+          ),
+        ],
+        if (savedYearlyCents(items.items) > 0) ...[
+          const SizedBox(height: 4),
+          Text(
+            vTexts.totalSaved(
+              formatMoney(savedYearlyCents(items.items), pLanguage: vLanguage),
+              formatMoney(overHorizonCents(savedYearlyCents(items.items)), pLanguage: vLanguage),
+            ),
+            textAlign: TextAlign.center,
+            style: vStyles.bodyMedium?.copyWith(color: vColors.upkeep),
+          ),
         ],
         if (upkeepYearlyCents(vRunning) > 0) ...[
           const SizedBox(height: 4),

@@ -12,6 +12,7 @@ Cahier des charges complet : `D:\Projet_dev\_idees\jalon-cahier-des-charges.md`.
 | B | Calendrier, recherche et filtres, modèles, thème clair | Fait |
 | C | Rappel au kilométrage, export CSV, champs d'échange JSON | Fait |
 | D | Widget d'écran d'accueil (natif Android) | Fait |
+| D bis | Coût et économie sur la durée : par mois, par an et sur 10 ans pour chaque abonnement ; pour un abonnement résilié, ce qu'on économise ; totaux sur 10 ans à l'accueil | Fait |
 | E | Identité : vraie icône (adaptative), police Roue embarquée, choix du thème dans l'appli, captures fictives générées par workflow pour le README | Appli reconnaissable, README illustré |
 | F | Facture en photo et notice (le champ `proof` est déjà dans le format), copiée dans le dossier de l'appli | Sélecteur d'image, miniature sur la fiche |
 | G | Abonnements : « marquer payé » avec historique des paiements, hausse de prix notée avec son effet sur l'année, préavis proche (moins de 7 jours) en tête de l'accueil | Ce qui coûte de l'argent remonte en premier |

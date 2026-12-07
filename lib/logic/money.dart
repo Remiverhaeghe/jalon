@@ -1,21 +1,47 @@
 import 'due.dart';
 import 'item.dart';
 
+/// Horizon des projections de coût et d'économie, en années.
+const costHorizonYears = 10;
+
+/// Coût d'une année d'un abonnement, en centimes, qu'il soit en cours ou résilié ; 0 sans montant.
+int subscriptionYearlyCents(JalonItem pItem) {
+  final vAmount = pItem.amountCents;
+  final vPeriod = pItem.period;
+  if (pItem.family != DueFamily.subscription || vAmount == null || vPeriod == null) {
+    return 0;
+  }
+
+  return vAmount * (12 ~/ vPeriod.months);
+}
+
+/// Ce que les abonnements résiliés ne coûtent plus, par an, en centimes.
+int savedYearlyCents(Iterable<JalonItem> pItems) {
+  var rTotal = 0;
+  for (final vItem in pItems) {
+    if (vItem.stopped) {
+      rTotal += subscriptionYearlyCents(vItem);
+    }
+  }
+
+  return rTotal;
+}
+
+/// Un mois moyen d'un total annuel, arrondi au centime.
+int perMonthCents(int pYearlyCents) => (pYearlyCents / 12).round();
+
+/// Un total annuel projeté sur [costHorizonYears] ans, sans hausse de prix.
+int overHorizonCents(int pYearlyCents) => pYearlyCents * costHorizonYears;
+
 /// Coût d'une année des abonnements en cours, en centimes : chaque paiement multiplié par le
 /// nombre de paiements dans l'année. Avec [pNow], les abonnements suspendus ce jour-là sont écartés.
 int yearlyCents(Iterable<JalonItem> pItems, {DateTime? pNow}) {
   var rTotal = 0;
   for (final vItem in pItems) {
-    final vAmount = vItem.amountCents;
-    final vPeriod = vItem.period;
-    if (vItem.stopped ||
-        (pNow != null && vItem.isPaused(pNow)) ||
-        vItem.family != DueFamily.subscription ||
-        vAmount == null ||
-        vPeriod == null) {
+    if (vItem.stopped || (pNow != null && vItem.isPaused(pNow))) {
       continue;
     }
-    rTotal += vAmount * (12 ~/ vPeriod.months);
+    rTotal += subscriptionYearlyCents(vItem);
   }
 
   return rTotal;
@@ -23,7 +49,7 @@ int yearlyCents(Iterable<JalonItem> pItems, {DateTime? pNow}) {
 
 /// Coût d'un mois moyen, arrondi au centime : le total de l'année divisé par douze.
 int monthlyCents(Iterable<JalonItem> pItems, {DateTime? pNow}) =>
-    (yearlyCents(pItems, pNow: pNow) / 12).round();
+    perMonthCents(yearlyCents(pItems, pNow: pNow));
 
 /// Coût annuel estimé des entretiens en cours : le coût moyen d'un passage, d'après l'historique,
 /// ramené à un an selon le rythme. Un entretien sans coût noté ne compte pas.
