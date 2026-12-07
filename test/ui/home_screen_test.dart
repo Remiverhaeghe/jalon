@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/due.dart';
+import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/money.dart';
 import 'package:jalon/logic/wheel.dart';
 import 'package:jalon/state/items_controller.dart';
@@ -113,5 +114,23 @@ void main() {
     expect(vColors.subscription, const Color(0xFFE0B24A));
     expect(vHalf.ground, isNot(JalonColors.night.ground));
     expect(JalonColors.night.lerp(null, 0.5), JalonColors.night);
+  });
+
+  testWidgets('le coût moyen annuel des entretiens s\'affiche quand des coûts sont notés', (
+    pTester,
+  ) async {
+    final vUpkeep = sampleUpkeep().copyWith(
+      history: [DoneEntry(date: DateTime(2025, 12, 1), costCents: 9000)],
+    );
+    await open(pTester, MemoryItemStore([vUpkeep]));
+
+    expect(find.text('${formatMoney(9000)} d\'entretien par an, en moyenne'), findsOneWidget);
+  });
+
+  testWidgets('un abonnement suspendu sort des totaux', (pTester) async {
+    final vPaused = sampleSubscription().copyWith(pausedUntil: DateTime(2027, 1, 6));
+    await open(pTester, MemoryItemStore([vPaused]));
+
+    expect(find.textContaining('par mois'), findsNothing);
   });
 }

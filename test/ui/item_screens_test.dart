@@ -16,6 +16,10 @@ Future<(ItemsController, MemoryItemStore)> open(
   final vStore = MemoryItemStore(pSeed);
   final vItems = ItemsController(vStore, clock: () => fixedNow);
   await vItems.load();
+  // Écran haut : un formulaire long est construit en entier, sans défilement
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
   await pTester.pumpWidget(localized(HomeScreen(items: vItems)));
 
   return (vItems, vStore);
@@ -249,5 +253,76 @@ void main() {
     expect(find.text('Achat'), findsOneWidget);
     expect(find.text('Fin de garantie'), findsOneWidget);
     expect(find.text('30 j, 7 j avant'), findsOneWidget);
+  });
+
+  testWidgets('les rappels se règlent à la création, avec les jours de départ proposés', (
+    pTester,
+  ) async {
+    final (_, vStore) = await open(pTester);
+
+    await startAdd(pTester, 'Abonnement');
+    expect(find.text('14, 3'), findsOneWidget);
+    await pTester.enterText(find.byType(TextFormField).at(0), 'Test');
+    await pTester.enterText(find.byType(TextFormField).at(1), '5');
+    await pTester.enterText(find.byType(TextFormField).at(3), '30 7 1');
+    await tapText(pTester, 'Enregistrer');
+
+    expect(vStore.saved.single.remindDays, [30, 7, 1]);
+  });
+
+  testWidgets('une liste de jours de rappel vide est refusée', (pTester) async {
+    final (_, vStore) = await open(pTester);
+
+    await startAdd(pTester, 'Abonnement');
+    await pTester.enterText(find.byType(TextFormField).at(0), 'Test');
+    await pTester.enterText(find.byType(TextFormField).at(1), '5');
+    await pTester.enterText(find.byType(TextFormField).at(3), '');
+    await tapText(pTester, 'Enregistrer');
+
+    expect(find.text('Liste de jours invalide'), findsOneWidget);
+    expect(vStore.saved, isEmpty);
+  });
+
+  testWidgets('une garantie propose 30 et 7 jours, modifiables à la fiche', (pTester) async {
+    final (_, vStore) = await open(pTester, [sampleWarranty()]);
+
+    await tapText(pTester, 'Lave-linge test');
+    await tapText(pTester, 'Modifier');
+    expect(find.text('30, 7'), findsOneWidget);
+    await pTester.enterText(find.byType(TextFormField).at(2), '60, 14');
+    await tapText(pTester, 'Enregistrer');
+
+    expect(vStore.saved.single.remindDays, [60, 14]);
+  });
+
+  testWidgets('suspendre un abonnement décale son renouvellement, reprendre le remet', (
+    pTester,
+  ) async {
+    final (vItems, _) = await open(pTester, [sampleSubscription()]);
+
+    await tapText(pTester, 'Streaming test');
+    await tapText(pTester, 'Suspendre les paiements');
+    await tapText(pTester, 'OK');
+
+    expect(vItems.byId('a')!.pausedUntil, DateTime(2027, 1, 6));
+    expect(find.text('Suspendu'), findsOneWidget);
+    expect(vItems.events.single.date, DateTime(2027, 1, 20));
+    expect(find.text('Reprendre les paiements'), findsOneWidget);
+
+    await tapText(pTester, 'Reprendre les paiements');
+
+    expect(vItems.byId('a')!.pausedUntil, isNull);
+    expect(vItems.events.single.date, DateTime(2026, 12, 20));
+  });
+
+  testWidgets('modifier un abonnement suspendu garde sa suspension', (pTester) async {
+    final vPaused = sampleSubscription().copyWith(pausedUntil: DateTime(2027, 1, 6));
+    final (_, vStore) = await open(pTester, [vPaused]);
+
+    await tapText(pTester, 'Streaming test');
+    await tapText(pTester, 'Modifier');
+    await tapText(pTester, 'Enregistrer');
+
+    expect(vStore.saved.single.pausedUntil, DateTime(2027, 1, 6));
   });
 }

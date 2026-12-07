@@ -31,3 +31,9 @@ Décision : à chaque changement et à chaque ouverture, on calcule la liste des
 Contexte : un entretien n'a pas de date qui roule toute seule comme un abonnement.
 Décision : le prochain passage est le dernier plus la périodicité, et il reste dans la liste avec un écart négatif (J+5) tant qu'on ne marque pas l'entretien fait. Le kilométrage n'est qu'une information (prochain à N km) : sans relevé automatique, il ne déclenche aucun rappel.
 Écarté : faire rouler la date comme un abonnement (un entretien oublié disparaîtrait) ; un rappel au kilométrage (il faudrait que l'utilisateur saisisse le compteur en continu).
+
+## 2026-12-07 : sauvegarde par le presse-papiers
+
+Contexte : les données sont uniquement sur le téléphone, une sauvegarde est nécessaire ; partager un fichier ou en choisir un demande des plugins et des autorisations.
+Décision : la sauvegarde est du JSON copié dans le presse-papiers, qu'on colle dans une note ; la restauration relit le presse-papiers, refuse tout texte qui n'est pas une sauvegarde Jalon et demande confirmation avant de remplacer.
+Écarté : partage de fichier et sélecteur de fichier (plugins à tenir à jour pour un besoin rare) ; export réseau (contraire au principe « rien sur Internet »). Un export en fichier reste possible plus tard sans changer le format.

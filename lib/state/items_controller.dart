@@ -72,6 +72,15 @@ class ItemsController extends ChangeNotifier {
   Future<void> setStopped(JalonItem pItem, {required bool pStopped}) =>
       save(pItem.copyWith(stopped: pStopped));
 
+  /// Remplace tout par [pItems] (restauration d'une sauvegarde).
+  Future<void> replaceAll(List<JalonItem> pItems) async {
+    final vNext = [...pItems];
+    await _store.save(vNext);
+    _items = vNext;
+    notifyListeners();
+    await _syncReminders(askPermission: vNext.isNotEmpty);
+  }
+
   Future<void> remove(String pId) async {
     final vNext = [
       for (final vItem in _items)

@@ -131,6 +131,23 @@ class ItemDetailScreen extends StatelessWidget {
       ),
   ];
 
+  /// Suspend les paiements jusqu'à un jour choisi : ils ne comptent plus d'ici là.
+  Future<void> _pause(BuildContext pContext, JalonItem pItem) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vNow = items.now;
+    final vTomorrow = DateTime(vNow.year, vNow.month, vNow.day + 1);
+    final vPicked = await showDatePicker(
+      context: pContext,
+      helpText: vTexts.pauseHelp,
+      initialDate: DateTime(vNow.year, vNow.month + 1, vNow.day),
+      firstDate: vTomorrow,
+      lastDate: DateTime(vNow.year + 3),
+    );
+    if (vPicked != null) {
+      await items.save(pItem.copyWith(pausedUntil: vPicked));
+    }
+  }
+
   /// Note un passage fait aujourd'hui, avec son coût et son kilométrage s'ils sont connus.
   Future<void> _markDone(BuildContext pContext, JalonItem pItem) async {
     final vEntry = await showDialog<DoneEntry>(
@@ -181,6 +198,11 @@ class ItemDetailScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
+            if (pItem.isPaused(items.now))
+              _Fact(
+                label: vTexts.factPaused,
+                value: vTexts.pausedUntilValue(vDate.format(pItem.pausedUntil!)),
+              ),
             ..._facts(vTexts, vDate, vLanguage, pItem),
             _Fact(
               label: vTexts.factReminders,
@@ -198,6 +220,15 @@ class ItemDetailScreen extends StatelessWidget {
               FilledButton(
                 onPressed: () => _markDone(pContext, pItem),
                 child: Text(vTexts.markDone),
+              ),
+              const SizedBox(height: 8),
+            ],
+            if (pItem.family == DueFamily.subscription && !pItem.stopped) ...[
+              OutlinedButton(
+                onPressed: () => pItem.isPaused(items.now)
+                    ? items.save(pItem.copyWith(clearPause: true))
+                    : _pause(pContext, pItem),
+                child: Text(pItem.isPaused(items.now) ? vTexts.resumePayments : vTexts.pauseItem),
               ),
               const SizedBox(height: 8),
             ],

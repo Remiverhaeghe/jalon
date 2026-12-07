@@ -81,7 +81,9 @@ List<DueEvent> dueEvents(Iterable<JalonItem> pItems, DateTime pNow) {
     }
     switch (vItem.family) {
       case DueFamily.subscription:
-        final vRenewal = nextRenewal(vItem, pNow);
+        // Suspendu, un abonnement ne renouvelle qu'à partir du jour de reprise
+        final vFrom = vItem.isPaused(pNow) ? vItem.pausedUntil! : pNow;
+        final vRenewal = nextRenewal(vItem, vFrom);
         if (vRenewal == null) {
           continue;
         }

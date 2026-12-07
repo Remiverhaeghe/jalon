@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
 
+import '../support/fakes.dart';
+
 void main() {
   final vFull = JalonItem(
     id: 'a1',
@@ -180,6 +182,38 @@ void main() {
       expect(vNext.everyMonths, 12);
       expect(vNext.history, hasLength(1));
       expect(vItem.history, isEmpty);
+    });
+  });
+
+  group('suspension et rappels saisis', () {
+    test('un abonnement est suspendu jusqu\'au jour de reprise exclu', () {
+      final vItem = sampleSubscription().copyWith(pausedUntil: DateTime(2026, 12, 20));
+
+      expect(vItem.isPaused(DateTime(2026, 12, 19, 23)), isTrue);
+      expect(vItem.isPaused(DateTime(2026, 12, 20)), isFalse);
+      expect(sampleSubscription().isPaused(DateTime(2026, 12, 6)), isFalse);
+    });
+
+    test('la suspension se relit, et clearPause l\'enlève', () {
+      final vItem = sampleSubscription().copyWith(pausedUntil: DateTime(2027, 1, 6));
+
+      expect(JalonItem.fromJson(vItem.toJson())!.pausedUntil, DateTime(2027, 1, 6));
+      expect(vItem.copyWith(stopped: true).pausedUntil, DateTime(2027, 1, 6));
+      expect(vItem.copyWith(clearPause: true).pausedUntil, isNull);
+    });
+
+    test('parseRemindDays trie du plus loin au plus près et écarte les doublons', () {
+      expect(parseRemindDays('3, 14'), [14, 3]);
+      expect(parseRemindDays('30 7 7 1'), [30, 7, 1]);
+      expect(parseRemindDays('0;5'), [5, 0]);
+    });
+
+    test('parseRemindDays refuse le vide, le texte et les valeurs hors limites', () {
+      expect(parseRemindDays(''), isNull);
+      expect(parseRemindDays('  , '), isNull);
+      expect(parseRemindDays('3, abc'), isNull);
+      expect(parseRemindDays('-1'), isNull);
+      expect(parseRemindDays('366'), isNull);
     });
   });
 }

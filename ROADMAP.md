@@ -9,7 +9,10 @@ Cahier des charges complet : `D:\Projet_dev\_idees\jalon-cahier-des-charges.md`.
 | 2 | Entretien : périodicité en mois ou en kilomètres, dernier et prochain passage, historique, kilométrage, coûts | Fait |
 | 3 | Garanties : date d'achat, durée, rappel de fin | Fait |
 | 3 bis | Facture en photo sur le téléphone, notice | Sélecteur d'image, copie dans le dossier de l'appli |
-| 4 | Vue d'ensemble : calendrier, widget d'écran d'accueil, sauvegarde et export JSON et CSV | Widget et export |
+| A | Sauvegarde et restauration, coût annuel des entretiens, rappels réglables, suspension d'un abonnement | Fait |
+| B | Calendrier, recherche et filtres, modèles, thème clair | Vue mois, liste filtrable |
+| C | Photo de facture, rappel au kilométrage, échange JSON avec Home et Atelier | Pièces jointes, saisie du compteur |
+| D | Widget d'écran d'accueil (natif Android) | Les prochaines échéances sur l'écran d'accueil |
 | 5 | Version web installable pour l'iPhone, sans compte Apple Developer | Page installable |
 
 ## À prévoir

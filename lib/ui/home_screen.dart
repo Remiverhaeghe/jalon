@@ -7,6 +7,7 @@ import '../logic/item.dart';
 import '../logic/money.dart';
 import '../logic/wheel.dart';
 import '../state/items_controller.dart';
+import 'backup_screen.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
 import 'item_detail_screen.dart';
@@ -67,7 +68,18 @@ class HomeScreen extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.appTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.appTitle),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.save_alt),
+            tooltip: vTexts.backupTitle,
+            onPressed: () => Navigator.of(
+              pContext,
+            ).push(MaterialPageRoute<void>(builder: (_) => BackupScreen(items: items))),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _chooseFamily(pContext),
         icon: const Icon(Icons.add),
@@ -125,15 +137,29 @@ class _Body extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         const _Legend(),
-        if (yearlyCents(vRunning) > 0) ...[
+        if (yearlyCents(vRunning, pNow: items.now) > 0) ...[
           const SizedBox(height: 16),
           Text(
-            vTexts.totalPerMonth(formatMoney(monthlyCents(vRunning), pLanguage: vLanguage)),
+            vTexts.totalPerMonth(
+              formatMoney(monthlyCents(vRunning, pNow: items.now), pLanguage: vLanguage),
+            ),
             textAlign: TextAlign.center,
             style: vStyles.titleLarge,
           ),
           Text(
-            vTexts.totalPerYear(formatMoney(yearlyCents(vRunning), pLanguage: vLanguage)),
+            vTexts.totalPerYear(
+              formatMoney(yearlyCents(vRunning, pNow: items.now), pLanguage: vLanguage),
+            ),
+            textAlign: TextAlign.center,
+            style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
+          ),
+        ],
+        if (upkeepYearlyCents(vRunning) > 0) ...[
+          const SizedBox(height: 4),
+          Text(
+            vTexts.totalUpkeepPerYear(
+              formatMoney(upkeepYearlyCents(vRunning), pLanguage: vLanguage),
+            ),
             textAlign: TextAlign.center,
             style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
           ),
