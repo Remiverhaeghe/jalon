@@ -228,9 +228,7 @@ class ItemDetailScreen extends StatelessWidget {
                 onPressed: () => pItem.isPaused(items.now)
                     ? items.save(pItem.copyWith(clearPause: true))
                     : _pause(pContext, pItem),
-                child: Text(
-                  pItem.isPaused(items.now) ? vTexts.resumePayments : vTexts.pauseItem,
-                ),
+                child: Text(pItem.isPaused(items.now) ? vTexts.resumePayments : vTexts.pauseItem),
               ),
               const SizedBox(height: 8),
             ],

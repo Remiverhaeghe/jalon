@@ -5,7 +5,11 @@ import '../support/fakes.dart';
 
 void main() {
   test('une sauvegarde se relit à l\'identique, tous types d\'éléments confondus', () {
-    final vItems = [sampleSubscription(pNoticeDays: 10), sampleUpkeep(pEveryKm: 15000), sampleWarranty()];
+    final vItems = [
+      sampleSubscription(pNoticeDays: 10),
+      sampleUpkeep(pEveryKm: 15000),
+      sampleWarranty(),
+    ];
 
     final vBack = importBackup(exportBackup(vItems, fixedNow))!;
 
