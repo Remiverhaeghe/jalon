@@ -16,7 +16,7 @@ Cahier des charges complet : `D:\Projet_dev\_idees\jalon-cahier-des-charges.md`.
 | E | Identité : vraie icône (adaptative), police Barlow embarquée, choix du thème dans l'appli, captures fictives générées par workflow pour le README | Fait |
 | F | Facture en photo et notice (le champ `proof` est déjà dans le format), copiée dans le dossier de l'appli | Sélecteur d'image, miniature sur la fiche |
 | G | Abonnements : « marquer payé » avec historique des paiements, hausse de prix notée avec son effet sur l'année, préavis proche (moins de 7 jours) en tête de l'accueil | Fait |
-| H | Rappels : notification récapitulative le matin des jours chargés, export `.ics` vers l'agenda du téléphone | Moins de notifications, échéances dans l'agenda |
+| H | Rappels : notification récapitulative le matin des jours chargés, export `.ics` vers l'agenda du téléphone | Fait |
 | I | Données : sauvegarde automatique dans un fichier du téléphone, échange JSON avec Home et Atelier (garanties des appareils) | Changement de téléphone sans perte, garanties reprises |
 | J | Play Store : `docs/publication-play-store.md`, politique de confidentialité, fiche, test fermé de 12 testeurs pendant 14 jours | Publication possible |
 | 5 | Version web installable pour l'iPhone, sans compte Apple Developer | Page installable |

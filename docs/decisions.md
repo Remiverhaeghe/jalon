@@ -67,3 +67,9 @@ Décision : projection simple, montant annuel multiplié par 10, sans hausse de 
 Contexte : `path_provider_android` 2.3.1 passe à `jni` 1.2.0 des noms de classe au mauvais format, et tout appel de chemin plante sur le téléphone ; Atelier l'a déjà rencontré. Le thème « Roue » utilisait la police du système.
 Décision : `jni` et `jni_flutter` bornés sous 1.2.0 dans `dependency_overrides`, à retirer quand `path_provider_android` suivra. Barlow (licence OFL) embarquée, sans téléchargement à l'exécution.
 Écarté : changer de plugin de chemins (réécriture pour un problème temporaire) ; une police chargée depuis le réseau (l'appli n'a aucune permission réseau).
+
+## 2026-12-07 : récapitulatif à partir de trois rappels, agenda par fichier
+
+Contexte : un jour chargé déclenchait une rafale de notifications ; l'agenda du téléphone ne s'ouvre pas depuis le presse-papiers.
+Décision : trois rappels ou plus au même moment (9 h) donnent une seule notification, une ligne par échéance ; en dessous, notifications séparées. L'export `.ics` passe par la feuille de partage (`share_plus`, sans réseau ni permission), un événement sur la journée entière par échéance, sans l'échéance au kilomètre qui n'a pas de date.
+Écarté : un seuil de deux (trop tôt pour justifier de regrouper) ; ajouter l'événement directement à l'agenda (permission de calendrier de plus) ; un abonnement de calendrier par adresse (demande un serveur).

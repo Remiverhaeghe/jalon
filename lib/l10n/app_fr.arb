@@ -183,5 +183,15 @@
   "reminderExpiry": "Fin de garantie {when}",
   "@reminderExpiry": {"placeholders": {"when": {"type": "String"}}},
   "reminderMileage": "Entretien au kilométrage {when}",
-  "@reminderMileage": {"placeholders": {"when": {"type": "String"}}}
+  "@reminderMileage": {"placeholders": {"when": {"type": "String"}}},
+  "reminderDigestTitle": "{count} échéances",
+  "@reminderDigestTitle": {"placeholders": {"count": {"type": "int"}}},
+  "icsButton": "Envoyer vers l'agenda (.ics)",
+  "icsSummary": "{name} : {what}",
+  "@icsSummary": {"placeholders": {"name": {"type": "String"}, "what": {"type": "String"}}},
+  "icsRenewal": "renouvellement",
+  "icsNotice": "fin du préavis",
+  "icsMaintenance": "entretien",
+  "icsExpiry": "fin de garantie",
+  "icsMileage": "entretien au kilométrage"
 }
