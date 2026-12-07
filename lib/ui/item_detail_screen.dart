@@ -159,6 +159,20 @@ class ItemDetailScreen extends StatelessWidget {
     }
   }
 
+  /// Relève le compteur : le kilométrage actuel sert à savoir s'il reste moins de 1 000 km.
+  Future<void> _readOdometer(BuildContext pContext, JalonItem pItem) async {
+    final vKm = await showDialog<int>(
+      context: pContext,
+      builder: (_) => _OdometerDialog(initial: currentKm(pItem)),
+    );
+    if (vKm != null) {
+      final vNow = items.now;
+      await items.save(
+        pItem.copyWith(odometerKm: vKm, odometerOn: DateTime(vNow.year, vNow.month, vNow.day)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext pContext) {
     return ListenableBuilder(
@@ -222,6 +236,13 @@ class ItemDetailScreen extends StatelessWidget {
                 child: Text(vTexts.markDone),
               ),
               const SizedBox(height: 8),
+              if (pItem.everyKm != null) ...[
+                OutlinedButton(
+                  onPressed: () => _readOdometer(pContext, pItem),
+                  child: Text(vTexts.odometerButton),
+                ),
+                const SizedBox(height: 8),
+              ],
             ],
             if (pItem.family == DueFamily.subscription && !pItem.stopped) ...[
               OutlinedButton(
@@ -338,6 +359,52 @@ class _DoneDialogState extends State<_DoneDialog> {
               km: int.tryParse(_km.text.trim()),
             ),
           ),
+          child: Text(vTexts.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// Saisie du kilométrage lu au compteur.
+class _OdometerDialog extends StatefulWidget {
+  const _OdometerDialog({this.initial});
+
+  final int? initial;
+
+  @override
+  State<_OdometerDialog> createState() => _OdometerDialogState();
+}
+
+class _OdometerDialogState extends State<_OdometerDialog> {
+  late final TextEditingController _km = TextEditingController(
+    text: widget.initial?.toString() ?? '',
+  );
+
+  @override
+  void dispose() {
+    _km.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.odometerTitle),
+      content: TextField(
+        controller: _km,
+        decoration: InputDecoration(labelText: vTexts.odometerField),
+        keyboardType: TextInputType.number,
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          onPressed: () {
+            final vValue = int.tryParse(_km.text.trim());
+            Navigator.of(pContext).pop(vValue != null && vValue >= 0 ? vValue : null);
+          },
           child: Text(vTexts.save),
         ),
       ],

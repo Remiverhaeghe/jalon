@@ -43,3 +43,9 @@ Décision : la sauvegarde est du JSON copié dans le presse-papiers, qu'on colle
 Contexte : la direction « Roue » est sombre, mais la lecture de jour demande un thème clair.
 Décision : une seconde palette (`JalonColors.day`) aux mêmes familles en teintes plus sombres pour garder le contraste ; le thème suit le réglage du téléphone, sans réglage propre à l'appli.
 Écarté : un interrupteur dans l'appli (il faudrait ranger un réglage de plus pour un gain faible) ; un thème clair unique (casse l'identité nocturne).
+
+## 2026-12-07 : rappel au kilométrage
+
+Contexte : la première décision écartait un rappel au kilométrage faute de relevé automatique ; un relevé saisi à la main en un geste le rend utile.
+Décision : l'utilisateur relève le compteur depuis la fiche. S'il reste moins de 1 000 km avant le prochain passage (dernier kilométrage noté plus le rythme), l'entretien apparaît comme échéance du jour. Pas de notification programmée : sans date, il n'y a rien à programmer.
+Écarté : estimer le kilométrage d'après le temps écoulé (faux pour qui roule peu ou beaucoup) ; une alerte permanente.

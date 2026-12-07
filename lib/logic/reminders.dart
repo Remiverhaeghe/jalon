@@ -25,6 +25,10 @@ List<PlannedReminder> plannedReminders(
 }) {
   final rList = <PlannedReminder>[];
   for (final vEvent in pEvents) {
+    // L'échéance au kilomètre n'a pas de date : pas de rappel programmé
+    if (vEvent.kind == DueKind.mileage) {
+      continue;
+    }
     for (final vDays in vEvent.item.remindDays.toSet()) {
       final vAt = DateTime(vEvent.date.year, vEvent.date.month, vEvent.date.day - vDays, pHour);
       if (vAt.isAfter(pNow)) {

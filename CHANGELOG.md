@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Lot C : relevé du compteur d'un entretien (échéance du jour quand il reste moins de 1 000 km avant le prochain passage au kilomètre, texte « encore N km » ou « N km de dépassement ») ; export CSV pour tableur (point-virgule, montants à la virgule, formules neutralisées) par le presse-papiers ; échange JSON : champs `odometerKm`, `odometerOn` et `proof` conservés dans la sauvegarde.
 - Lot B : calendrier mensuel (formes par jour, détail du jour touché, tous les renouvellements d'un abonnement) ; recherche par nom ou note et filtre par famille sur l'accueil ; modèles de création (abonnements, entretiens, garanties) ; thème clair qui suit celui du téléphone.
 - Lot A : sauvegarde et restauration par le presse-papiers (JSON, sans réseau ni autorisation) ; coût annuel moyen des entretiens d'après les coûts de l'historique ; jours de rappel réglables par élément ; suspension d'un abonnement jusqu'à un jour de reprise (hors totaux, renouvellement décalé).
 - Lots 2 et 3 : entretien (rythme en mois et en kilomètres, historique des passages avec coût et kilométrage, « marquer fait », retard affiché en J+n) et garanties (achat, durée, fin calculée, rappels à 30 et 7 jours) ; choix de la famille à l'ajout ; mise de côté d'un entretien ou d'une garantie.

@@ -24,6 +24,17 @@ void main() {
     );
   });
 
+  test('le rappel au kilométrage se dit dans les deux langues', () {
+    expect(
+      reminderBody(reminderTexts(const Locale('fr')), reminder(DueKind.mileage, 0)),
+      'Entretien au kilométrage aujourd\'hui',
+    );
+    expect(
+      reminderBody(reminderTexts(const Locale('en')), reminder(DueKind.mileage, 0)),
+      'Mileage upkeep today',
+    );
+  });
+
   test('le rappel suit l\'anglais, et une langue inconnue retombe sur le français', () {
     expect(
       reminderBody(reminderTexts(const Locale('en')), reminder(DueKind.renewal, 14)),
