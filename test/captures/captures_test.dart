@@ -53,8 +53,10 @@ Future<void> _open(WidgetTester pTester, {ThemeMode pTheme = ThemeMode.dark}) as
   pTester.view.physicalSize = const Size(1080, 2340);
   pTester.view.devicePixelRatio = 3;
   pTester.platformDispatcher.localeTestValue = const Locale('fr');
+  pTester.platformDispatcher.localesTestValue = const [Locale('fr')];
   addTearDown(pTester.view.reset);
   addTearDown(pTester.platformDispatcher.clearLocaleTestValue);
+  addTearDown(pTester.platformDispatcher.clearLocalesTestValue);
 
   final vItems = ItemsController(MemoryItemStore(demoItems()), clock: () => demoNow);
   await vItems.load();
@@ -93,7 +95,11 @@ void main() {
   testWidgets('fiche d\'un entretien au kilomètre', (pTester) async {
     await _open(pTester);
 
-    await pTester.scrollUntilVisible(find.text('Vidange').first, 300);
+    await pTester.scrollUntilVisible(
+      find.text('Vidange').first,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await pTester.tap(find.text('Vidange').first);
     await pTester.pumpAndSettle();
 
@@ -103,7 +109,11 @@ void main() {
   testWidgets('économie d\'un abonnement résilié', (pTester) async {
     await _open(pTester);
 
-    await pTester.scrollUntilVisible(find.text('Abonnement de sport'), 300);
+    await pTester.scrollUntilVisible(
+      find.text('Abonnement de sport'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     await pTester.tap(find.text('Abonnement de sport'));
     await pTester.pumpAndSettle();
 
