@@ -32,7 +32,11 @@ void main() {
 
   group('eventsBetween', () {
     test('un abonnement donne chacun de ses renouvellements dans la période', () {
-      final vEvents = eventsBetween([sampleSubscription()], DateTime(2026, 12, 1), DateTime(2027, 3, 31));
+      final vEvents = eventsBetween(
+        [sampleSubscription()],
+        DateTime(2026, 12, 1),
+        DateTime(2027, 3, 31),
+      );
 
       expect(vEvents.map((pEvent) => pEvent.date), [
         DateTime(2026, 12, 20),
@@ -43,17 +47,23 @@ void main() {
     });
 
     test('un abonnement ne donne rien avant son premier renouvellement', () {
-      expect(eventsBetween([sampleSubscription()], DateTime(2026, 1, 1), DateTime(2026, 12, 19)), isEmpty);
+      expect(
+        eventsBetween([sampleSubscription()], DateTime(2026, 1, 1), DateTime(2026, 12, 19)),
+        isEmpty,
+      );
     });
 
-    test('la date limite du préavis tombe avant le renouvellement et peut sortir de la période', () {
-      final vItem = sampleSubscription(pNoticeDays: 10);
+    test(
+      'la date limite du préavis tombe avant le renouvellement et peut sortir de la période',
+      () {
+        final vItem = sampleSubscription(pNoticeDays: 10);
 
-      final vEvents = eventsBetween([vItem], DateTime(2026, 12, 1), DateTime(2026, 12, 12));
+        final vEvents = eventsBetween([vItem], DateTime(2026, 12, 1), DateTime(2026, 12, 12));
 
-      expect(vEvents.single.kind, DueKind.notice);
-      expect(vEvents.single.date, DateTime(2026, 12, 10));
-    });
+        expect(vEvents.single.kind, DueKind.notice);
+        expect(vEvents.single.date, DateTime(2026, 12, 10));
+      },
+    );
 
     test('la période se lit par jours, bornes comprises, heures ignorées', () {
       final vEvents = eventsBetween(
@@ -77,31 +87,50 @@ void main() {
       const vNoDate = JalonItem(id: 'n', family: DueFamily.subscription, name: 'Sans date');
 
       expect(
-        eventsBetween([sampleSubscription(pStopped: true), vNoDate], DateTime(2026, 1, 1), DateTime(2030, 1, 1)),
+        eventsBetween(
+          [sampleSubscription(pStopped: true), vNoDate],
+          DateTime(2026, 1, 1),
+          DateTime(2030, 1, 1),
+        ),
         isEmpty,
       );
     });
 
-    test('un entretien et une garantie donnent leur seule date, quand elle est dans la période', () {
-      final vItems = [sampleUpkeep(), sampleWarranty()];
+    test(
+      'un entretien et une garantie donnent leur seule date, quand elle est dans la période',
+      () {
+        final vItems = [sampleUpkeep(), sampleWarranty()];
 
-      expect(
-        eventsBetween(vItems, DateTime(2026, 12, 1), DateTime(2026, 12, 31)).map((pEvent) => pEvent.kind),
-        [DueKind.maintenance, DueKind.expiry],
-      );
-      expect(eventsBetween(vItems, DateTime(2027, 1, 1), DateTime(2027, 12, 31)), isEmpty);
-    });
+        expect(
+          eventsBetween(
+            vItems,
+            DateTime(2026, 12, 1),
+            DateTime(2026, 12, 31),
+          ).map((pEvent) => pEvent.kind),
+          [DueKind.maintenance, DueKind.expiry],
+        );
+        expect(eventsBetween(vItems, DateTime(2027, 1, 1), DateTime(2027, 12, 31)), isEmpty);
+      },
+    );
 
     test('un entretien sans passage noté et une garantie sans durée ne donnent rien', () {
       const vUpkeep = JalonItem(id: 'u', family: DueFamily.upkeep, name: 'Vide', everyMonths: 12);
-      final vWarranty = JalonItem(id: 'w', family: DueFamily.warranty, name: 'Vide', purchased: DateTime(2026));
+      final vWarranty = JalonItem(
+        id: 'w',
+        family: DueFamily.warranty,
+        name: 'Vide',
+        purchased: DateTime(2026),
+      );
 
       expect(eventsBetween([vUpkeep, vWarranty], DateTime(2020), DateTime(2030)), isEmpty);
     });
 
     test('les échéances sont triées par date, puis par genre, puis par nom', () {
       final vEvents = eventsBetween(
-        [sampleSubscription(pId: 'b', pName: 'Zèbre'), sampleSubscription(pId: 'c', pName: 'Abeille')],
+        [
+          sampleSubscription(pId: 'b', pName: 'Zèbre'),
+          sampleSubscription(pId: 'c', pName: 'Abeille'),
+        ],
         DateTime(2026, 12, 1),
         DateTime(2026, 12, 31),
       );

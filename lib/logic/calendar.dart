@@ -13,7 +13,11 @@ List<DateTime> monthGrid(DateTime pMonth) {
   final vStart = DateTime(vFirst.year, vFirst.month, vFirst.day - (vFirst.weekday - 1));
   final vEnd = DateTime(vLast.year, vLast.month, vLast.day + (7 - vLast.weekday));
   final rDays = <DateTime>[];
-  for (var vDay = vStart; !vDay.isAfter(vEnd); vDay = DateTime(vDay.year, vDay.month, vDay.day + 1)) {
+  for (
+    var vDay = vStart;
+    !vDay.isAfter(vEnd);
+    vDay = DateTime(vDay.year, vDay.month, vDay.day + 1)
+  ) {
     rDays.add(vDay);
   }
 
@@ -59,7 +63,11 @@ List<DueEvent> eventsBetween(Iterable<JalonItem> pItems, DateTime pFrom, DateTim
           add(vItem, DueKind.renewal, vRenewal);
           final vNotice = vItem.noticeDays;
           if (vNotice != null) {
-            add(vItem, DueKind.notice, DateTime(vRenewal.year, vRenewal.month, vRenewal.day - vNotice));
+            add(
+              vItem,
+              DueKind.notice,
+              DateTime(vRenewal.year, vRenewal.month, vRenewal.day - vNotice),
+            );
           }
         }
       case DueFamily.upkeep:

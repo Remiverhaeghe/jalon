@@ -4,7 +4,10 @@ import 'package:jalon/logic/templates.dart';
 
 void main() {
   test('chaque modèle existe une fois et porte les valeurs de sa famille', () {
-    expect(itemTemplates.map((pTemplate) => pTemplate.id).toSet(), hasLength(TemplateId.values.length));
+    expect(
+      itemTemplates.map((pTemplate) => pTemplate.id).toSet(),
+      hasLength(TemplateId.values.length),
+    );
     for (final vTemplate in itemTemplates) {
       switch (vTemplate.family) {
         case DueFamily.subscription:
