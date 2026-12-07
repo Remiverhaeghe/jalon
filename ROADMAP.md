@@ -12,7 +12,7 @@ Cahier des charges complet : `D:\Projet_dev\_idees\jalon-cahier-des-charges.md`.
 | A | Sauvegarde et restauration, coût annuel des entretiens, rappels réglables, suspension d'un abonnement | Fait |
 | B | Calendrier, recherche et filtres, modèles, thème clair | Fait |
 | C | Rappel au kilométrage, export CSV, champs d'échange JSON | Fait |
-| D | Widget d'écran d'accueil (natif Android) | Les prochaines échéances sur l'écran d'accueil |
+| D | Widget d'écran d'accueil (natif Android) | Fait |
 | 5 | Version web installable pour l'iPhone, sans compte Apple Developer | Page installable |
 
 ## À prévoir

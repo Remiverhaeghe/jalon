@@ -5,12 +5,14 @@ import 'package:flutter/foundation.dart';
 import '../logic/agenda.dart';
 import '../logic/item.dart';
 import '../logic/reminders.dart';
+import '../logic/widget_data.dart';
 import '../notify/reminder_scheduler.dart';
 import '../storage/item_store.dart';
+import '../storage/widget_store.dart';
 
 /// Éléments suivis, leur rangement et les rappels qui en découlent.
 class ItemsController extends ChangeNotifier {
-  ItemsController(this._store, {this.scheduler, DateTime Function()? clock})
+  ItemsController(this._store, {this.scheduler, this.widget, DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
   final ItemStore _store;
@@ -18,6 +20,9 @@ class ItemsController extends ChangeNotifier {
 
   /// Programme les rappels ; absent dans les tests qui n'en ont pas besoin.
   final ReminderScheduler? scheduler;
+
+  /// Écrit les données du widget d'écran d'accueil ; absent dans les tests qui n'en ont pas besoin.
+  final WidgetStore? widget;
 
   var _items = const <JalonItem>[];
 
@@ -50,7 +55,7 @@ class ItemsController extends ChangeNotifier {
   Future<void> load() async {
     _items = await _store.load();
     notifyListeners();
-    await _syncReminders();
+    await _sync();
   }
 
   /// Ajoute l'élément, ou remplace celui qui porte le même identifiant.
@@ -66,7 +71,7 @@ class ItemsController extends ChangeNotifier {
     final vFirst = _items.isEmpty;
     _items = vNext;
     notifyListeners();
-    await _syncReminders(askPermission: vFirst);
+    await _sync(askPermission: vFirst);
   }
 
   Future<void> setStopped(JalonItem pItem, {required bool pStopped}) =>
@@ -78,7 +83,7 @@ class ItemsController extends ChangeNotifier {
     await _store.save(vNext);
     _items = vNext;
     notifyListeners();
-    await _syncReminders(askPermission: vNext.isNotEmpty);
+    await _sync(askPermission: vNext.isNotEmpty);
   }
 
   Future<void> remove(String pId) async {
@@ -89,12 +94,17 @@ class ItemsController extends ChangeNotifier {
     await _store.save(vNext);
     _items = vNext;
     notifyListeners();
-    await _syncReminders();
+    await _sync();
   }
 
-  /// Reprogramme les rappels d'après les échéances. Un échec n'arrête jamais l'appli : les
-  /// rappels sont une aide, les données comptent d'abord.
-  Future<void> _syncReminders({bool askPermission = false}) async {
+  /// Met à jour le widget puis reprogramme les rappels d'après les échéances. Un échec n'arrête
+  /// jamais l'appli : le widget et les rappels sont une aide, les données comptent d'abord.
+  Future<void> _sync({bool askPermission = false}) async {
+    try {
+      await widget?.write(widgetPayload(events));
+    } on Object catch (pError) {
+      developer.log('Widget non mis à jour : $pError', name: 'jalon.widget');
+    }
     final vScheduler = scheduler;
     if (vScheduler == null) {
       return;

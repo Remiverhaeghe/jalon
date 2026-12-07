@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/widget_store.dart';
 
 import '../support/fakes.dart';
 
@@ -120,4 +123,46 @@ void main() {
     expect(vScheduler.permissionAsked, 0);
     expect(vScheduler.calls.last, isEmpty);
   });
+
+  test('le widget reçoit les échéances au chargement et après chaque changement', () async {
+    final vWidget = MemoryWidgetStore();
+    final vItems = ItemsController(
+      MemoryItemStore([sampleSubscription()]),
+      widget: vWidget,
+      clock: () => fixedNow,
+    );
+
+    await vItems.load();
+    expect(vWidget.writes, 1);
+    expect(vWidget.last!['echeances'], hasLength(1));
+
+    await vItems.save(sampleWarranty());
+    expect(vWidget.writes, 2);
+    expect(vWidget.last!['echeances'], hasLength(2));
+
+    await vItems.remove('a');
+    expect(vWidget.last!['echeances'], hasLength(1));
+  });
+
+  test('un widget qui échoue ne bloque ni la sauvegarde ni les rappels', () async {
+    final vScheduler = FakeScheduler();
+    final vStore = MemoryItemStore();
+    final vItems = ItemsController(
+      vStore,
+      scheduler: vScheduler,
+      widget: _BrokenWidgetStore(),
+      clock: () => fixedNow,
+    );
+    await vItems.load();
+
+    await vItems.save(sampleSubscription());
+
+    expect(vStore.saved, hasLength(1));
+    expect(vScheduler.calls, hasLength(2));
+  });
+}
+
+class _BrokenWidgetStore implements WidgetStore {
+  @override
+  Future<void> write(Map<String, Object?> pPayload) async => throw const FileSystemException('plein');
 }

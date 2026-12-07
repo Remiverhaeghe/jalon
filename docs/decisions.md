@@ -49,3 +49,9 @@ Décision : une seconde palette (`JalonColors.day`) aux mêmes familles en teint
 Contexte : la première décision écartait un rappel au kilométrage faute de relevé automatique ; un relevé saisi à la main en un geste le rend utile.
 Décision : l'utilisateur relève le compteur depuis la fiche. S'il reste moins de 1 000 km avant le prochain passage (dernier kilométrage noté plus le rythme), l'entretien apparaît comme échéance du jour. Pas de notification programmée : sans date, il n'y a rien à programmer.
 Écarté : estimer le kilométrage d'après le temps écoulé (faux pour qui roule peu ou beaucoup) ; une alerte permanente.
+
+## 2026-12-07 : widget d'écran d'accueil sans plugin
+
+Contexte : le widget doit afficher les prochaines échéances sans réseau ni dépendance de plus.
+Décision : l'appli écrit `widget.json` (nom, date, type) à chaque changement ; le widget Kotlin le lit et calcule lui-même « J-3 » à chaque rafraîchissement, une alarme inexacte le relançant tous les quarts d'heure. Il reste donc juste sans rouvrir l'appli.
+Écarté : le plugin `home_widget` (dépendance de plus pour un seul écran) ; écrire les « J-3 » déjà calculés (faux dès le lendemain).
