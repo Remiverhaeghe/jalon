@@ -13,8 +13,13 @@ import '../storage/widget_store.dart';
 
 /// Éléments suivis, leur rangement et les rappels qui en découlent.
 class ItemsController extends ChangeNotifier {
-  ItemsController(this._store, {this.scheduler, this.widget, this.proofs, DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  ItemsController(
+    this._store, {
+    this.scheduler,
+    this.widget,
+    this.proofs,
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final ItemStore _store;
   final DateTime Function() _clock;
