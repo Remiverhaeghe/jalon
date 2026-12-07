@@ -16,6 +16,10 @@ Future<(ItemsController, MemoryItemStore)> open(
   final vStore = MemoryItemStore(pSeed);
   final vItems = ItemsController(vStore, clock: () => fixedNow);
   await vItems.load();
+  // Écran haut : un formulaire long est construit en entier, sans défilement
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
   await pTester.pumpWidget(localized(HomeScreen(items: vItems)));
 
   return (vItems, vStore);
