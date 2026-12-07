@@ -118,9 +118,11 @@ class HomeScreen extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.save_alt),
             tooltip: vTexts.backupTitle,
-            onPressed: () => Navigator.of(
-              pContext,
-            ).push(MaterialPageRoute<void>(builder: (_) => BackupScreen(items: items, papers: papers))),
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => BackupScreen(items: items, papers: papers),
+              ),
+            ),
           ),
         ],
       ),

@@ -7,7 +7,11 @@ import 'package:jalon/logic/secret_box.dart';
 void main() {
   group('texte chiffré', () {
     test('ce qu\'on chiffre se relit avec le bon mot de passe', () async {
-      final vSealed = await sealText('{"items":[]} accents é€', 'mot de passe test', pIterations: 1000);
+      final vSealed = await sealText(
+        '{"items":[]} accents é€',
+        'mot de passe test',
+        pIterations: 1000,
+      );
 
       expect(isSealed(vSealed), isTrue);
       expect(vSealed, isNot(contains('accents')));
@@ -45,8 +49,18 @@ void main() {
     });
 
     test('un hasard imposé donne un résultat reproductible pour le sel', () async {
-      final vA = await sealText('secret', 'mot de passe test', pIterations: 1000, pRandom: Random(7));
-      final vB = await sealText('secret', 'mot de passe test', pIterations: 1000, pRandom: Random(7));
+      final vA = await sealText(
+        'secret',
+        'mot de passe test',
+        pIterations: 1000,
+        pRandom: Random(7),
+      );
+      final vB = await sealText(
+        'secret',
+        'mot de passe test',
+        pIterations: 1000,
+        pRandom: Random(7),
+      );
 
       expect(vA, vB);
     });

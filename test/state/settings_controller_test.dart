@@ -20,19 +20,22 @@ void main() {
       expect(await vSettings.tryPin('0000'), PinResult.ok);
     });
 
-    test('un code invalide est refusé, un code valide est rangé sans être écrit en clair', () async {
-      final vStore = MemorySettingsStore();
-      final vSettings = make(vStore);
+    test(
+      'un code invalide est refusé, un code valide est rangé sans être écrit en clair',
+      () async {
+        final vStore = MemorySettingsStore();
+        final vSettings = make(vStore);
 
-      expect(await vSettings.setPin('12'), isFalse);
-      expect(vSettings.hasPin, isFalse);
-      expect(await vSettings.setPin('4821'), isTrue);
+        expect(await vSettings.setPin('12'), isFalse);
+        expect(vSettings.hasPin, isFalse);
+        expect(await vSettings.setPin('4821'), isTrue);
 
-      expect(vSettings.hasPin, isTrue);
-      expect(vStore.saved['pin'], isNot('4821'));
-      expect(await vSettings.tryPin('4821'), PinResult.ok);
-      expect(await vSettings.tryPin('1111'), PinResult.wrong);
-    });
+        expect(vSettings.hasPin, isTrue);
+        expect(vStore.saved['pin'], isNot('4821'));
+        expect(await vSettings.tryPin('4821'), PinResult.ok);
+        expect(await vSettings.tryPin('1111'), PinResult.wrong);
+      },
+    );
 
     test('le thème et le code se rangent ensemble sans s\'effacer', () async {
       final vStore = MemorySettingsStore();

@@ -76,7 +76,9 @@ void main() {
     await pTester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('une absence de plus d\'une minute referme l\'appli, une courte non', (pTester) async {
+  testWidgets('une absence de plus d\'une minute referme l\'appli, une courte non', (
+    pTester,
+  ) async {
     final vSettings = await settingsWithPin();
     var vNow = DateTime(2026, 12, 7, 10);
     await pTester.pumpWidget(
