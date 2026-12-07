@@ -34,4 +34,14 @@ void main() {
       'Renouvellement dans 14 jours',
     );
   });
+
+  test('les rappels d\'entretien et de garantie se disent dans les deux langues', () {
+    final vFr = reminderTexts(const Locale('fr'));
+    final vEn = reminderTexts(const Locale('en'));
+
+    expect(reminderBody(vFr, reminder(DueKind.maintenance, 7)), 'Entretien dans 7 jours');
+    expect(reminderBody(vFr, reminder(DueKind.expiry, 1)), 'Fin de garantie demain');
+    expect(reminderBody(vEn, reminder(DueKind.maintenance, 0)), 'Upkeep due today');
+    expect(reminderBody(vEn, reminder(DueKind.expiry, 30)), 'Warranty ends in 30 days');
+  });
 }

@@ -63,7 +63,7 @@ void main() {
   ) async {
     await open(pTester, MemoryItemStore([sampleSubscription(pStopped: true)]));
 
-    expect(find.text('Résiliés'), findsOneWidget);
+    expect(find.text('Arrêtés'), findsOneWidget);
     expect(find.text('Résilié'), findsOneWidget);
     expect(find.textContaining('par mois'), findsNothing);
     expect(find.text('J-14'), findsNothing);

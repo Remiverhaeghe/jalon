@@ -2,7 +2,8 @@ import 'due.dart';
 import 'item.dart';
 
 /// Ce qui tombe à une date.
-enum DueKind { renewal, notice }
+/// Renouvellement et préavis d'un abonnement, passage d'un entretien, fin d'une garantie.
+enum DueKind { renewal, notice, maintenance, expiry }
 
 /// Une échéance à venir d'un élément.
 class DueEvent {
@@ -45,25 +46,63 @@ DateTime? nextRenewal(JalonItem pItem, DateTime pNow) {
   return rDate;
 }
 
+/// Prochain passage d'un entretien : le dernier passage plus la périodicité. Il peut être déjà
+/// passé, et le reste jusqu'à ce qu'on marque l'entretien comme fait.
+DateTime? nextMaintenance(JalonItem pItem) {
+  final vLast = pItem.lastDone;
+  final vEvery = pItem.everyMonths;
+  if (vLast == null || vEvery == null) {
+    return null;
+  }
+
+  return addMonths(vLast, vEvery);
+}
+
+/// Dernier jour de la garantie : l'achat plus la durée.
+DateTime? warrantyEnd(JalonItem pItem) {
+  final vBought = pItem.purchased;
+  final vMonths = pItem.warrantyMonths;
+  if (vBought == null || vMonths == null) {
+    return null;
+  }
+
+  return addMonths(vBought, vMonths);
+}
+
 /// Échéances à venir des éléments en cours, de la plus proche à la plus lointaine. Un abonnement
-/// donne son renouvellement et, s'il a un préavis encore ouvert, la date limite pour résilier.
+/// donne son renouvellement et, s'il a un préavis encore ouvert, la date limite pour résilier. Un
+/// entretien en retard reste en tête, avec un écart négatif, jusqu'à ce qu'on le marque fait. Une
+/// garantie finie ne donne plus rien.
 List<DueEvent> dueEvents(Iterable<JalonItem> pItems, DateTime pNow) {
   final rEvents = <DueEvent>[];
   for (final vItem in pItems) {
-    if (vItem.stopped || vItem.family != DueFamily.subscription) {
+    if (vItem.stopped) {
       continue;
     }
-    final vRenewal = nextRenewal(vItem, pNow);
-    if (vRenewal == null) {
-      continue;
-    }
-    rEvents.add(DueEvent(item: vItem, kind: DueKind.renewal, date: vRenewal));
-    final vNotice = vItem.noticeDays;
-    if (vNotice != null) {
-      final vLimit = DateTime(vRenewal.year, vRenewal.month, vRenewal.day - vNotice);
-      if (daysUntil(vLimit, pNow) >= 0) {
-        rEvents.add(DueEvent(item: vItem, kind: DueKind.notice, date: vLimit));
-      }
+    switch (vItem.family) {
+      case DueFamily.subscription:
+        final vRenewal = nextRenewal(vItem, pNow);
+        if (vRenewal == null) {
+          continue;
+        }
+        rEvents.add(DueEvent(item: vItem, kind: DueKind.renewal, date: vRenewal));
+        final vNotice = vItem.noticeDays;
+        if (vNotice != null) {
+          final vLimit = DateTime(vRenewal.year, vRenewal.month, vRenewal.day - vNotice);
+          if (daysUntil(vLimit, pNow) >= 0) {
+            rEvents.add(DueEvent(item: vItem, kind: DueKind.notice, date: vLimit));
+          }
+        }
+      case DueFamily.upkeep:
+        final vNext = nextMaintenance(vItem);
+        if (vNext != null) {
+          rEvents.add(DueEvent(item: vItem, kind: DueKind.maintenance, date: vNext));
+        }
+      case DueFamily.warranty:
+        final vEnd = warrantyEnd(vItem);
+        if (vEnd != null && daysUntil(vEnd, pNow) >= 0) {
+          rEvents.add(DueEvent(item: vItem, kind: DueKind.expiry, date: vEnd));
+        }
     }
   }
   rEvents.sort((pA, pB) {

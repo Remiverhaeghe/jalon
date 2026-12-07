@@ -20,6 +20,48 @@ class HomeScreen extends StatelessWidget {
 
   final ItemsController items;
 
+  /// Le bouton « Ajouter » demande d'abord ce qu'on veut suivre, puis ouvre le bon formulaire.
+  Future<void> _chooseFamily(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vNavigator = Navigator.of(pContext);
+    final vHints = {
+      DueFamily.subscription: vTexts.chooseSubscriptionHint,
+      DueFamily.upkeep: vTexts.chooseUpkeepHint,
+      DueFamily.warranty: vTexts.chooseWarrantyHint,
+    };
+    final vFamily = await showModalBottomSheet<DueFamily>(
+      context: pContext,
+      builder: (pSheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                vTexts.chooseFamilyTitle,
+                style: Theme.of(pSheetContext).textTheme.titleMedium,
+              ),
+            ),
+            for (final vFamily in DueFamily.values)
+              ListTile(
+                leading: FamilyMark(family: vFamily),
+                title: Text(familyLabel(vTexts, vFamily)),
+                subtitle: Text(vHints[vFamily]!),
+                onTap: () => Navigator.of(pSheetContext).pop(vFamily),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (vFamily != null) {
+      await vNavigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => ItemFormScreen(items: items, family: vFamily),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -27,9 +69,7 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(vTexts.appTitle)),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.of(
-          pContext,
-        ).push(MaterialPageRoute<void>(builder: (_) => ItemFormScreen(items: items))),
+        onPressed: () => _chooseFamily(pContext),
         icon: const Icon(Icons.add),
         label: Text(vTexts.addItem),
       ),
@@ -164,6 +204,8 @@ class _DueRow extends StatelessWidget {
         formatMoney(vItem.amountCents ?? 0, pLanguage: vLanguage),
       ),
       DueKind.notice => vTexts.dueRowNotice(vFamily),
+      DueKind.maintenance => vTexts.dueRowEvery(vFamily, vItem.everyMonths ?? 0),
+      DueKind.expiry => vTexts.dueRowExpiry(vFamily),
     };
 
     return ListTile(
@@ -199,7 +241,7 @@ class _StoppedRow extends StatelessWidget {
       contentPadding: EdgeInsets.zero,
       leading: FamilyMark(family: item.family),
       title: Text(item.name, style: TextStyle(color: vColors.muted)),
-      subtitle: Text(vTexts.stoppedBadge, style: TextStyle(color: vColors.muted)),
+      subtitle: Text(stoppedLabel(vTexts, item.family), style: TextStyle(color: vColors.muted)),
       onTap: () => Navigator.of(pContext).push(
         MaterialPageRoute<void>(
           builder: (_) => ItemDetailScreen(items: items, id: item.id),

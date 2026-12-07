@@ -22,3 +22,11 @@ String periodLabel(AppLocalizations pTexts, BillingPeriod pPeriod) => switch (pP
   BillingPeriod.quarterly => pTexts.periodQuarterly,
   BillingPeriod.yearly => pTexts.periodYearly,
 };
+
+/// « Résilié » pour un abonnement, « Mis de côté » pour le reste.
+String stoppedLabel(AppLocalizations pTexts, DueFamily pFamily) =>
+    pFamily == DueFamily.subscription ? pTexts.stoppedBadge : pTexts.stoppedBadgeOther;
+
+/// Action qui arrête un élément : « Marquer résilié » ou « Mettre de côté ».
+String stopActionLabel(AppLocalizations pTexts, DueFamily pFamily) =>
+    pFamily == DueFamily.subscription ? pTexts.stopItem : pTexts.stopItemOther;

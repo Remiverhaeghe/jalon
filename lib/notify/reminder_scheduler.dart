@@ -22,6 +22,8 @@ String reminderBody(AppLocalizations pTexts, PlannedReminder pReminder) {
   return switch (pReminder.event.kind) {
     DueKind.renewal => pTexts.reminderRenewal(vWhen),
     DueKind.notice => pTexts.reminderNotice(vWhen),
+    DueKind.maintenance => pTexts.reminderMaintenance(vWhen),
+    DueKind.expiry => pTexts.reminderExpiry(vWhen),
   };
 }
 

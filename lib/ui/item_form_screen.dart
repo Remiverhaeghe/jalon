@@ -8,11 +8,13 @@ import '../logic/money.dart';
 import '../state/items_controller.dart';
 import 'due_text.dart';
 
-/// Formulaire d'un abonnement : création, ou modification quand [existing] est donné.
+/// Formulaire d'un élément : création, ou modification quand [existing] est donné. Les champs
+/// suivent la famille : abonnement, entretien ou garantie.
 class ItemFormScreen extends StatefulWidget {
-  const ItemFormScreen({super.key, required this.items, this.existing});
+  const ItemFormScreen({super.key, required this.items, required this.family, this.existing});
 
   final ItemsController items;
+  final DueFamily family;
   final JalonItem? existing;
 
   @override
@@ -25,24 +27,37 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _amount;
   late final TextEditingController _notice;
   late final TextEditingController _note;
+  late final TextEditingController _everyMonths;
+  late final TextEditingController _everyKm;
+  late final TextEditingController _lastKm;
+  late final TextEditingController _warrantyMonths;
   late BillingPeriod _period;
-  late DateTime _renewal;
+  late DateTime _date;
+
+  DueFamily get _family => widget.family;
 
   @override
   void initState() {
     super.initState();
     final vOld = widget.existing;
-    final vToday = widget.items.now;
+    final vNow = widget.items.now;
+    final vToday = DateTime(vNow.year, vNow.month, vNow.day);
     _name = TextEditingController(text: vOld?.name ?? '');
     _amount = TextEditingController(
       text: vOld?.amountCents == null ? '' : _plainAmount(vOld!.amountCents!),
     );
     _notice = TextEditingController(text: vOld?.noticeDays?.toString() ?? '');
     _note = TextEditingController(text: vOld?.note ?? '');
+    _everyMonths = TextEditingController(text: vOld?.everyMonths?.toString() ?? '');
+    _everyKm = TextEditingController(text: vOld?.everyKm?.toString() ?? '');
+    _lastKm = TextEditingController();
+    _warrantyMonths = TextEditingController(text: vOld?.warrantyMonths?.toString() ?? '');
     _period = vOld?.period ?? BillingPeriod.monthly;
-    _renewal =
-        vOld?.renewal ??
-        DateTime(vToday.year, vToday.month, vToday.day).add(const Duration(days: 30));
+    _date = switch (_family) {
+      DueFamily.subscription => vOld?.renewal ?? vToday.add(const Duration(days: 30)),
+      DueFamily.upkeep => vToday,
+      DueFamily.warranty => vOld?.purchased ?? vToday,
+    };
   }
 
   @override
@@ -51,6 +66,10 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _amount.dispose();
     _notice.dispose();
     _note.dispose();
+    _everyMonths.dispose();
+    _everyKm.dispose();
+    _lastKm.dispose();
+    _warrantyMonths.dispose();
     super.dispose();
   }
 
@@ -64,36 +83,178 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   Future<void> _pickDate() async {
     final vPicked = await showDatePicker(
       context: context,
-      initialDate: _renewal,
+      initialDate: _date,
       firstDate: DateTime(2000),
       lastDate: DateTime(2100),
     );
     if (vPicked != null) {
-      setState(() => _renewal = vPicked);
+      setState(() => _date = vPicked);
     }
+  }
+
+  static int? _intOrNull(String pText) {
+    final vText = pText.trim();
+
+    return vText.isEmpty ? null : int.tryParse(vText);
+  }
+
+  JalonItem _build() {
+    final vOld = widget.existing;
+    final vId = vOld?.id ?? widget.items.newId();
+    final vName = _name.text.trim();
+    final vNote = _note.text.trim();
+    final vStopped = vOld?.stopped ?? false;
+    final vRemind = vOld?.remindDays ?? JalonItem.remindDaysFor(_family);
+
+    return switch (_family) {
+      DueFamily.subscription => JalonItem(
+        id: vId,
+        family: _family,
+        name: vName,
+        note: vNote,
+        stopped: vStopped,
+        remindDays: vRemind,
+        amountCents: parseCents(_amount.text),
+        period: _period,
+        renewal: _date,
+        noticeDays: _intOrNull(_notice.text),
+      ),
+      DueFamily.upkeep => JalonItem(
+        id: vId,
+        family: _family,
+        name: vName,
+        note: vNote,
+        stopped: vStopped,
+        remindDays: vRemind,
+        everyMonths: _intOrNull(_everyMonths.text),
+        everyKm: _intOrNull(_everyKm.text),
+        history: vOld?.history ?? [DoneEntry(date: _date, km: _intOrNull(_lastKm.text))],
+      ),
+      DueFamily.warranty => JalonItem(
+        id: vId,
+        family: _family,
+        name: vName,
+        note: vNote,
+        stopped: vStopped,
+        remindDays: vRemind,
+        purchased: _date,
+        warrantyMonths: _intOrNull(_warrantyMonths.text),
+      ),
+    };
   }
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
-    final vOld = widget.existing;
-    final vNoticeText = _notice.text.trim();
-    final vItem = JalonItem(
-      id: vOld?.id ?? widget.items.newId(),
-      family: DueFamily.subscription,
-      name: _name.text.trim(),
-      note: _note.text.trim(),
-      stopped: vOld?.stopped ?? false,
-      remindDays: vOld?.remindDays ?? JalonItem.defaultRemindDays,
-      amountCents: parseCents(_amount.text),
-      period: _period,
-      renewal: _renewal,
-      noticeDays: vNoticeText.isEmpty ? null : int.parse(vNoticeText),
-    );
     final vNavigator = Navigator.of(context);
-    await widget.items.save(vItem);
+    await widget.items.save(_build());
     vNavigator.pop();
+  }
+
+  String _title(AppLocalizations pTexts) {
+    final vNew = widget.existing == null;
+
+    return switch (_family) {
+      DueFamily.subscription => vNew ? pTexts.formNewTitle : pTexts.formEditTitle,
+      DueFamily.upkeep => vNew ? pTexts.formNewUpkeepTitle : pTexts.formEditUpkeepTitle,
+      DueFamily.warranty => vNew ? pTexts.formNewWarrantyTitle : pTexts.formEditWarrantyTitle,
+    };
+  }
+
+  /// Entier positif obligatoire entre 1 et [pMax].
+  FormFieldValidator<String> _required(String pError, int pMax) => (pValue) {
+    final vNumber = _intOrNull(pValue ?? '');
+
+    return vNumber == null || vNumber < 1 || vNumber > pMax ? pError : null;
+  };
+
+  /// Entier positif facultatif.
+  FormFieldValidator<String> _optional(String pError, int pMax) => (pValue) {
+    final vText = (pValue ?? '').trim();
+    if (vText.isEmpty) {
+      return null;
+    }
+    final vNumber = int.tryParse(vText);
+
+    return vNumber == null || vNumber < 0 || vNumber > pMax ? pError : null;
+  };
+
+  List<Widget> _fields(AppLocalizations pTexts, String pLocale) {
+    final vFormat = DateFormat.yMMMMd(pLocale);
+    final vCreating = widget.existing == null;
+
+    Widget gap() => const SizedBox(height: 16);
+
+    Widget dateRow(String pLabel) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(pLabel),
+      subtitle: Text(vFormat.format(_date)),
+      trailing: TextButton(onPressed: _pickDate, child: Text(pTexts.pickDate)),
+    );
+
+    return switch (_family) {
+      DueFamily.subscription => [
+        TextFormField(
+          controller: _amount,
+          decoration: InputDecoration(labelText: pTexts.fieldAmount),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          validator: (pValue) => parseCents(pValue ?? '') == null ? pTexts.errorAmount : null,
+        ),
+        gap(),
+        DropdownButtonFormField<BillingPeriod>(
+          initialValue: _period,
+          decoration: InputDecoration(labelText: pTexts.fieldPeriod),
+          items: [
+            for (final vPeriod in BillingPeriod.values)
+              DropdownMenuItem(value: vPeriod, child: Text(periodLabel(pTexts, vPeriod))),
+          ],
+          onChanged: (pValue) => setState(() => _period = pValue ?? _period),
+        ),
+        gap(),
+        dateRow(pTexts.fieldRenewal),
+        TextFormField(
+          controller: _notice,
+          decoration: InputDecoration(labelText: pTexts.fieldNotice),
+          keyboardType: TextInputType.number,
+          validator: _optional(pTexts.errorNotice, 365),
+        ),
+      ],
+      DueFamily.upkeep => [
+        TextFormField(
+          controller: _everyMonths,
+          decoration: InputDecoration(labelText: pTexts.fieldEveryMonths),
+          keyboardType: TextInputType.number,
+          validator: _required(pTexts.errorMonths, 240),
+        ),
+        gap(),
+        TextFormField(
+          controller: _everyKm,
+          decoration: InputDecoration(labelText: pTexts.fieldEveryKm),
+          keyboardType: TextInputType.number,
+          validator: _optional(pTexts.errorKm, 1000000),
+        ),
+        if (vCreating) ...[
+          gap(),
+          dateRow(pTexts.fieldLastDone),
+          TextFormField(
+            controller: _lastKm,
+            decoration: InputDecoration(labelText: pTexts.fieldLastKm),
+            keyboardType: TextInputType.number,
+            validator: _optional(pTexts.errorKm, 10000000),
+          ),
+        ],
+      ],
+      DueFamily.warranty => [
+        dateRow(pTexts.fieldPurchased),
+        TextFormField(
+          controller: _warrantyMonths,
+          decoration: InputDecoration(labelText: pTexts.fieldWarrantyMonths),
+          keyboardType: TextInputType.number,
+          validator: _required(pTexts.errorMonths, 240),
+        ),
+      ],
+    };
   }
 
   @override
@@ -102,9 +263,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final vLocale = Localizations.localeOf(pContext).toString();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.existing == null ? vTexts.formNewTitle : vTexts.formEditTitle),
-      ),
+      appBar: AppBar(title: Text(_title(vTexts))),
       body: SafeArea(
         child: Form(
           key: _formKey,
@@ -118,44 +277,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 validator: (pValue) => (pValue ?? '').trim().isEmpty ? vTexts.errorName : null,
               ),
               const SizedBox(height: 16),
-              TextFormField(
-                controller: _amount,
-                decoration: InputDecoration(labelText: vTexts.fieldAmount),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                validator: (pValue) => parseCents(pValue ?? '') == null ? vTexts.errorAmount : null,
-              ),
-              const SizedBox(height: 16),
-              DropdownButtonFormField<BillingPeriod>(
-                initialValue: _period,
-                decoration: InputDecoration(labelText: vTexts.fieldPeriod),
-                items: [
-                  for (final vPeriod in BillingPeriod.values)
-                    DropdownMenuItem(value: vPeriod, child: Text(periodLabel(vTexts, vPeriod))),
-                ],
-                onChanged: (pValue) => setState(() => _period = pValue ?? _period),
-              ),
-              const SizedBox(height: 16),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(vTexts.fieldRenewal),
-                subtitle: Text(DateFormat.yMMMMd(vLocale).format(_renewal)),
-                trailing: TextButton(onPressed: _pickDate, child: Text(vTexts.pickDate)),
-              ),
-              const SizedBox(height: 8),
-              TextFormField(
-                controller: _notice,
-                decoration: InputDecoration(labelText: vTexts.fieldNotice),
-                keyboardType: TextInputType.number,
-                validator: (pValue) {
-                  final vText = (pValue ?? '').trim();
-                  if (vText.isEmpty) {
-                    return null;
-                  }
-                  final vDays = int.tryParse(vText);
-
-                  return vDays == null || vDays < 0 || vDays > 365 ? vTexts.errorNotice : null;
-                },
-              ),
+              ..._fields(vTexts, vLocale),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _note,

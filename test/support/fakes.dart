@@ -23,6 +23,28 @@ JalonItem sampleSubscription({
   noticeDays: pNoticeDays,
 );
 
+/// Entretien fictif tous les 12 mois, fait le 1er décembre 2025 : en retard de 5 jours.
+JalonItem sampleUpkeep({String pId = 'u', String pName = 'Chaudière test', int? pEveryKm}) =>
+    JalonItem(
+      id: pId,
+      family: DueFamily.upkeep,
+      name: pName,
+      remindDays: const [7, 1],
+      everyMonths: 12,
+      everyKm: pEveryKm,
+      history: [DoneEntry(date: DateTime(2025, 12, 1), km: pEveryKm == null ? null : 40000)],
+    );
+
+/// Garantie fictive de 12 mois, achetée le 20 décembre 2025 : finit dans 14 jours.
+JalonItem sampleWarranty({String pId = 'w', String pName = 'Lave-linge test'}) => JalonItem(
+  id: pId,
+  family: DueFamily.warranty,
+  name: pName,
+  remindDays: JalonItem.warrantyRemindDays,
+  purchased: DateTime(2025, 12, 20),
+  warrantyMonths: 12,
+);
+
 /// Programmeur qui note ce qu'on lui demande, sans toucher au téléphone.
 class FakeScheduler implements ReminderScheduler {
   var permissionAsked = 0;
