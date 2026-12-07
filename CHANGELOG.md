@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Lot 6 : papiers. Un dossier par personne ; des papiers attendus par type et par rythme (fiche de paie, quittance, avis d'impôt, chèque énergie…) ; « ce qui manque » calculé mois par mois (le mois en cours n'est pas réclamé) ; « Je l'ai » note le papier avec une photo facultative ; à-faire (demander, payer, rendez-vous, contrat à revoir) triés par date. Contrôle des bulletins de paie en logique pure : hausse ou baisse du taux, base plus faible, primes, solde de congés, acquisition oubliée, bascule de période en juin, congés N-1 à prendre avant le 31 mai, salaire sous le minimum, congés d'ancienneté Syntec. Les données restent sur le téléphone (`papiers.json`, `papiers-photos/`) ou dans le navigateur.
 - Lot 5 : version web installable sur l'iPhone depuis Safari (données dans le navigateur, cache hors ligne, publiée sur GitHub Pages sous `/jalon/`) ; sans notification, widget ni photo, l'export `.ics` apporte les rappels dans l'agenda. Le rangement choisit fichiers ou navigateur à la compilation (`lib/platform`).
 - Lot J : liste à cocher de publication sur le Play Store, texte de la fiche, tableau du formulaire « Sécurité des données » et politique de confidentialité.
 - Lot F : photo d'une facture ou d'une notice sur la fiche (appareil photo ou galerie du système, sans permission), copiée dans le dossier de l'appli, miniature qui s'ouvre en grand ; effacée avec l'élément. Une sauvegarde ne contient que le nom du fichier, pas l'image.

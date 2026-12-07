@@ -19,6 +19,8 @@ Cahier des charges complet : `D:\Projet_dev\_idees\jalon-cahier-des-charges.md`.
 | H | Rappels : notification récapitulative le matin des jours chargés, export `.ics` vers l'agenda du téléphone | Fait |
 | I | Données : sauvegarde et restauration par fichier (fait) ; échange JSON avec Home et Atelier, à préciser avec leur format | Changement de téléphone sans perte |
 | J | Play Store : `docs/publication-play-store.md`, politique de confidentialité, fiche (faits) ; test fermé de 12 testeurs pendant 14 jours et envoi dans la console, à faire par toi | Dossier prêt |
+| 6 | Papiers : un dossier par personne, papiers attendus (fiche de paie, avis d'impôt, quittance, chèque énergie…), ce qui manque mois par mois, à-faire (demander, payer, rendez-vous, contrat à revoir), photo du papier. Contrôle des bulletins (taux, primes, congés, minimum et congés d'ancienneté Syntec) : logique faite et testée, saisie et affichage à faire | Faits : dossiers, manques, à-faire, photo |
+| 7 | Verrou de l'appli (code ou empreinte) et chiffrement des photos et de la sauvegarde | À faire |
 | 5 | Version web installable pour l'iPhone, sans compte Apple Developer | Fait ; à activer : Pages (Settings, Pages, source « GitHub Actions ») |
 
 ## À prévoir
