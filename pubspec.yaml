@@ -17,6 +17,8 @@ dependencies:
   timezone: ^0.11.0
   # Envoi d'un fichier (agenda, sauvegarde) par la feuille de partage, sans réseau ni permission
   share_plus: ^13.3.1
+  # Restauration d'une sauvegarde depuis un fichier choisi, sans permission de stockage
+  file_picker: ^13.3.3
 
 dev_dependencies:
   flutter_test:

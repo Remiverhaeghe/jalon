@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:file_picker/file_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Envoie un fichier texte construit en mémoire vers une autre appli (agenda, messagerie, notes) ;
@@ -31,4 +32,14 @@ class MemoryFileSharer implements FileSharer {
   Future<void> shareText(String pName, String pContent, {required String pMime}) async {
     shared.add((name: pName, content: pContent, mime: pMime));
   }
+}
+
+/// Lit le texte d'un fichier que l'utilisateur choisit ; null quand il renonce.
+typedef TextFilePicker = Future<String?> Function();
+
+/// Sélecteur de fichiers d'Android, sans autorisation de stockage.
+Future<String?> pickTextFile() async {
+  final vFile = await FilePicker.pickFile();
+
+  return vFile == null ? null : utf8.decode(await vFile.readAsBytes(), allowMalformed: true);
 }
