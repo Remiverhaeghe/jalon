@@ -188,13 +188,13 @@ void main() {
   group('coût et économie sur la durée', () {
     test('subscriptionYearlyCents compte un abonnement résilié, pas une autre famille', () {
       expect(subscriptionYearlyCents(_sub('Abo', 1399, BillingPeriod.monthly)), 16788);
-      expect(subscriptionYearlyCents(_sub('Abo', 1399, BillingPeriod.monthly, pStopped: true)), 16788);
+      expect(
+        subscriptionYearlyCents(_sub('Abo', 1399, BillingPeriod.monthly, pStopped: true)),
+        16788,
+      );
       expect(subscriptionYearlyCents(_sub('Abo', 5000, BillingPeriod.quarterly)), 20000);
       expect(subscriptionYearlyCents(_sub('Sans', null, BillingPeriod.monthly)), 0);
-      expect(
-        subscriptionYearlyCents(_sub('Chaudière', 9000, null, pFamily: DueFamily.upkeep)),
-        0,
-      );
+      expect(subscriptionYearlyCents(_sub('Chaudière', 9000, null, pFamily: DueFamily.upkeep)), 0);
     });
 
     test('savedYearlyCents additionne seulement les abonnements résiliés', () {

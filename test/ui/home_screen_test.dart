@@ -203,7 +203,13 @@ void main() {
   testWidgets('le coût sur 10 ans s\'affiche, et les résiliations montrent l\'économie', (
     pTester,
   ) async {
-    await open(pTester, MemoryItemStore([sampleSubscription(), sampleSubscription(pId: 'b', pName: 'Ancien', pStopped: true)]));
+    await open(
+      pTester,
+      MemoryItemStore([
+        sampleSubscription(),
+        sampleSubscription(pId: 'b', pName: 'Ancien', pStopped: true),
+      ]),
+    );
 
     expect(find.text('${formatMoney(167880)} sur 10 ans'), findsOneWidget);
     expect(

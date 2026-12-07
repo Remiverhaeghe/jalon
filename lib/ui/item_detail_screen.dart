@@ -70,16 +70,16 @@ class ItemDetailScreen extends StatelessWidget {
               vActive ? pTexts.factMonthly : pTexts.savedPerMonth,
               perMonthCents(subscriptionYearlyCents(pItem)),
             ),
-            (
-              vActive ? pTexts.factYearly : pTexts.savedPerYear,
-              subscriptionYearlyCents(pItem),
-            ),
+            (vActive ? pTexts.factYearly : pTexts.savedPerYear, subscriptionYearlyCents(pItem)),
             (
               vActive ? pTexts.factTenYears : pTexts.savedTenYears,
               overHorizonCents(subscriptionYearlyCents(pItem)),
             ),
           ])
-            _Fact(label: vLabel, value: formatMoney(vCents, pLanguage: pLanguage)),
+            _Fact(
+              label: vLabel,
+              value: formatMoney(vCents, pLanguage: pLanguage),
+            ),
         ],
         if (nextRenewal(pItem, vNow) case final DateTime vNext when vActive) ...[
           _Fact(label: pTexts.factRenewal, value: pDate.format(vNext)),
