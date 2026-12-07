@@ -266,10 +266,7 @@ class ItemDetailScreen extends StatelessWidget {
             child: Text(vName == null ? pTexts.proofAdd : pTexts.proofReplace),
           ),
           if (vName != null)
-            TextButton(
-              onPressed: () => items.detachProof(pItem),
-              child: Text(pTexts.proofRemove),
-            ),
+            TextButton(onPressed: () => items.detachProof(pItem), child: Text(pTexts.proofRemove)),
         ],
       ),
     ];
