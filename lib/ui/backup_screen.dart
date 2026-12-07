@@ -204,11 +204,12 @@ class _BackupScreenState extends State<BackupScreen> {
     if (!mounted) {
       return;
     }
+    final List<JalonItem> vRestored = vItems;
     final vSure = await showDialog<bool>(
       context: context,
       builder: (pDialogContext) => AlertDialog(
         title: Text(pTexts.backupRestoreTitle),
-        content: Text(pTexts.backupRestoreBody(pTexts.itemsCount(vItems.length))),
+        content: Text(pTexts.backupRestoreBody(pTexts.itemsCount(vRestored.length))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(pDialogContext).pop(false),
@@ -222,11 +223,11 @@ class _BackupScreenState extends State<BackupScreen> {
       ),
     );
     if (vSure ?? false) {
-      await widget.items.replaceAll(vItems);
+      await widget.items.replaceAll(vRestored);
       if (vPapers != null) {
         await widget.papers?.replaceAll(vPapers);
       }
-      setState(() => _message = pTexts.backupRestored(pTexts.itemsCount(vItems.length)));
+      setState(() => _message = pTexts.backupRestored(pTexts.itemsCount(vRestored.length)));
     }
   }
 
