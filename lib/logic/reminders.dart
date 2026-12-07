@@ -40,3 +40,33 @@ List<PlannedReminder> plannedReminders(
 
   return rList.length > pMax ? rList.sublist(0, pMax) : rList;
 }
+
+/// À partir de ce nombre de rappels au même moment, une seule notification les résume.
+const digestFrom = 3;
+
+/// Rappels qui tombent au même moment.
+class ReminderGroup {
+  const ReminderGroup({required this.at, required this.reminders});
+
+  final DateTime at;
+  final List<PlannedReminder> reminders;
+
+  /// Vrai quand une notification récapitulative remplace les rappels séparés.
+  bool get isDigest => reminders.length >= digestFrom;
+}
+
+/// Rappels de [pReminders] réunis par moment, dans l'ordre. Un jour chargé donne ainsi une seule
+/// notification au lieu d'une rafale.
+List<ReminderGroup> groupReminders(List<PlannedReminder> pReminders) {
+  final rGroups = <ReminderGroup>[];
+  for (final vReminder in pReminders) {
+    final vLast = rGroups.isEmpty ? null : rGroups.last;
+    if (vLast != null && vLast.at == vReminder.at) {
+      vLast.reminders.add(vReminder);
+    } else {
+      rGroups.add(ReminderGroup(at: vReminder.at, reminders: [vReminder]));
+    }
+  }
+
+  return rGroups;
+}

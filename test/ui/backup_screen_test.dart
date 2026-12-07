@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/backup.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/text_clipboard.dart';
 import 'package:jalon/ui/backup_screen.dart';
@@ -9,10 +10,18 @@ import 'package:jalon/ui/backup_screen.dart';
 import '../support/fakes.dart';
 import '../support/localized.dart';
 
-Future<ItemsController> open(WidgetTester pTester, MemoryClipboard pClipboard) async {
+Future<ItemsController> open(
+  WidgetTester pTester,
+  MemoryClipboard pClipboard, {
+  FileSharer? pSharer,
+}) async {
   final vItems = ItemsController(MemoryItemStore([sampleSubscription()]), clock: () => fixedNow);
   await vItems.load();
-  await pTester.pumpWidget(localized(BackupScreen(items: vItems, clipboard: pClipboard)));
+  await pTester.pumpWidget(localized(BackupScreen(
+        items: vItems,
+        clipboard: pClipboard,
+        sharer: pSharer ?? MemoryFileSharer(),
+      )));
 
   return vItems;
 }
@@ -91,5 +100,19 @@ void main() {
     await vClipboard.write('texte');
 
     expect(await vClipboard.read(), 'texte');
+  });
+
+  testWidgets('l\'agenda part en fichier .ics avec les échéances en français', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(pTester, MemoryClipboard(), pSharer: vSharer);
+
+    await pTester.tap(find.text('Envoyer vers l\'agenda (.ics)'));
+    await pTester.pumpAndSettle();
+
+    final vFile = vSharer.shared.single;
+    expect(vFile.name, 'jalon.ics');
+    expect(vFile.mime, 'text/calendar');
+    expect(vFile.content, contains('SUMMARY:Streaming test : renouvellement'));
+    expect(vFile.content, contains('DTSTART;VALUE=DATE:20261220'));
   });
 }

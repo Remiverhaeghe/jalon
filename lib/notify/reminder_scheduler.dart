@@ -28,6 +28,13 @@ String reminderBody(AppLocalizations pTexts, PlannedReminder pReminder) {
   };
 }
 
+/// Texte d'une notification récapitulative : une ligne par échéance, « Nom : Renouvellement
+/// dans 3 jours ».
+String digestBody(AppLocalizations pTexts, ReminderGroup pGroup) => [
+  for (final vReminder in pGroup.reminders)
+    '${vReminder.event.item.name} : ${reminderBody(pTexts, vReminder)}',
+].join('\n');
+
 /// Programme les rappels sur le téléphone ; remplacé par un faux dans les tests.
 abstract interface class ReminderScheduler {
   /// Demande l'accord d'afficher des notifications (Android 13 et plus).
@@ -73,25 +80,47 @@ class LocalReminderScheduler implements ReminderScheduler {
     await _init();
     await _plugin.cancelAll();
     final vTexts = textsFor();
-    for (var vIndex = 0; vIndex < pReminders.length; vIndex++) {
-      final vReminder = pReminders[vIndex];
-      final vUtc = vReminder.at.toUtc();
-      await _plugin.zonedSchedule(
-        id: vIndex,
-        title: vReminder.event.item.name,
-        body: reminderBody(vTexts, vReminder),
-        scheduledDate: tz.TZDateTime.utc(vUtc.year, vUtc.month, vUtc.day, vUtc.hour, vUtc.minute),
-        notificationDetails: const NotificationDetails(
-          android: AndroidNotificationDetails(
-            'echeances',
-            'Échéances',
-            channelDescription: 'Rappels avant un renouvellement, un préavis ou un entretien',
-            importance: Importance.high,
-            priority: Priority.high,
-          ),
-        ),
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
-      );
+    var vId = 0;
+    for (final vGroup in groupReminders(pReminders)) {
+      if (vGroup.isDigest) {
+        await _show(
+          vId++,
+          vGroup.at,
+          vTexts.reminderDigestTitle(vGroup.reminders.length),
+          digestBody(vTexts, vGroup),
+        );
+      } else {
+        for (final vReminder in vGroup.reminders) {
+          await _show(
+            vId++,
+            vReminder.at,
+            vReminder.event.item.name,
+            reminderBody(vTexts, vReminder),
+          );
+        }
+      }
     }
+  }
+
+  Future<void> _show(int pId, DateTime pAt, String pTitle, String pBody) {
+    final vUtc = pAt.toUtc();
+
+    return _plugin.zonedSchedule(
+      id: pId,
+      title: pTitle,
+      body: pBody,
+      scheduledDate: tz.TZDateTime.utc(vUtc.year, vUtc.month, vUtc.day, vUtc.hour, vUtc.minute),
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          'echeances',
+          'Échéances',
+          channelDescription: 'Rappels avant un renouvellement, un préavis ou un entretien',
+          importance: Importance.high,
+          priority: Priority.high,
+          styleInformation: BigTextStyleInformation(pBody),
+        ),
+      ),
+      androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+    );
   }
 }

@@ -183,5 +183,15 @@
   "reminderExpiry": "Warranty ends {when}",
   "@reminderExpiry": {"placeholders": {"when": {"type": "String"}}},
   "reminderMileage": "Mileage upkeep {when}",
-  "@reminderMileage": {"placeholders": {"when": {"type": "String"}}}
+  "@reminderMileage": {"placeholders": {"when": {"type": "String"}}},
+  "reminderDigestTitle": "{count} due dates",
+  "@reminderDigestTitle": {"placeholders": {"count": {"type": "int"}}},
+  "icsButton": "Send to the calendar (.ics)",
+  "icsSummary": "{name}: {what}",
+  "@icsSummary": {"placeholders": {"name": {"type": "String"}, "what": {"type": "String"}}},
+  "icsRenewal": "renewal",
+  "icsNotice": "notice deadline",
+  "icsMaintenance": "upkeep",
+  "icsExpiry": "warranty ends",
+  "icsMileage": "mileage upkeep"
 }

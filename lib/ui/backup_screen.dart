@@ -1,18 +1,27 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/agenda.dart';
 import '../logic/backup.dart';
 import '../logic/csv.dart';
+import '../logic/ics.dart';
 import '../state/items_controller.dart';
+import '../storage/file_sharer.dart';
 import '../storage/text_clipboard.dart';
 
 /// Sauvegarde et restauration par le presse-papiers : aucun réseau, aucune autorisation. On colle
 /// la sauvegarde dans une note, et on la recopie pour restaurer.
 class BackupScreen extends StatefulWidget {
-  const BackupScreen({super.key, required this.items, this.clipboard = const SystemClipboard()});
+  const BackupScreen({
+    super.key,
+    required this.items,
+    this.clipboard = const SystemClipboard(),
+    this.sharer = const SystemFileSharer(),
+  });
 
   final ItemsController items;
   final TextClipboard clipboard;
+  final FileSharer sharer;
 
   @override
   State<BackupScreen> createState() => _BackupScreenState();
@@ -32,6 +41,25 @@ class _BackupScreenState extends State<BackupScreen> {
     await widget.clipboard.write(exportCsv(vItems));
     setState(() => _message = pTexts.csvCopied(pTexts.itemsCount(vItems.length)));
   }
+
+  Future<void> _shareIcs(AppLocalizations pTexts) {
+    final vEvents = widget.items.events;
+    final vContent = exportIcs(
+      vEvents,
+      widget.items.now,
+      (pEvent) => pTexts.icsSummary(pEvent.item.name, _icsWhat(pTexts, pEvent.kind)),
+    );
+
+    return widget.sharer.shareText('jalon.ics', vContent, pMime: 'text/calendar');
+  }
+
+  String _icsWhat(AppLocalizations pTexts, DueKind pKind) => switch (pKind) {
+    DueKind.renewal => pTexts.icsRenewal,
+    DueKind.notice => pTexts.icsNotice,
+    DueKind.maintenance => pTexts.icsMaintenance,
+    DueKind.expiry => pTexts.icsExpiry,
+    DueKind.mileage => pTexts.icsMileage,
+  };
 
   Future<void> _restore(AppLocalizations pTexts) async {
     final vItems = importBackup(await widget.clipboard.read() ?? '');
@@ -83,6 +111,7 @@ class _BackupScreenState extends State<BackupScreen> {
             OutlinedButton(onPressed: () => _restore(vTexts), child: Text(vTexts.backupRestore)),
             const SizedBox(height: 8),
             TextButton(onPressed: () => _copyCsv(vTexts), child: Text(vTexts.csvCopy)),
+            TextButton(onPressed: () => _shareIcs(vTexts), child: Text(vTexts.icsButton)),
             if (_message != null) ...[
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(_message!)),

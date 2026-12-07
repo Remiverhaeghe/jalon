@@ -67,4 +67,41 @@ void main() {
 
     expect(vList.first.at.hour, 18);
   });
+
+  group('groupReminders', () {
+    PlannedReminder at(DateTime pAt, String pName) => PlannedReminder(
+      at: pAt,
+      event: _event(DateTime(2027, 1, 20), pName: pName),
+      days: 3,
+    );
+
+    test('les rappels du même moment sont réunis, les autres restent seuls', () {
+      final vGroups = groupReminders([
+        at(DateTime(2027, 1, 5, 9), 'A'),
+        at(DateTime(2027, 1, 5, 9), 'B'),
+        at(DateTime(2027, 1, 5, 9), 'C'),
+        at(DateTime(2027, 1, 6, 9), 'D'),
+      ]);
+
+      expect(vGroups, hasLength(2));
+      expect(vGroups.first.reminders.map((pItem) => pItem.event.item.name), ['A', 'B', 'C']);
+      expect(vGroups.first.isDigest, isTrue);
+      expect(vGroups.last.isDigest, isFalse);
+    });
+
+    test('deux rappels au même moment ne font pas encore un récapitulatif', () {
+      final vGroups = groupReminders([
+        at(DateTime(2027, 1, 5, 9), 'A'),
+        at(DateTime(2027, 1, 5, 9), 'B'),
+      ]);
+
+      expect(vGroups.single.reminders, hasLength(2));
+      expect(vGroups.single.isDigest, isFalse);
+      expect(digestFrom, 3);
+    });
+
+    test('sans rappel, aucun groupe', () {
+      expect(groupReminders(const []), isEmpty);
+    });
+  });
 }
