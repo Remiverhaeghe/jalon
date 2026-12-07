@@ -12,7 +12,12 @@ void main() {
     final vStore = FileWidgetStore(vFile);
 
     await vStore.write({'v': 1, 'echeances': <Object?>[]});
-    await vStore.write({'v': 1, 'echeances': <Object?>[{'nom': 'A'}]});
+    await vStore.write({
+      'v': 1,
+      'echeances': <Object?>[
+        {'nom': 'A'},
+      ],
+    });
 
     expect(jsonDecode(await vFile.readAsString()), {
       'v': 1,

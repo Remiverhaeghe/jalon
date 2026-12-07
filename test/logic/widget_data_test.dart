@@ -21,7 +21,9 @@ void main() {
   });
 
   test('widgetPayload se limite au nombre demandé', () {
-    final vEvents = dueEvents([for (var i = 0; i < 8; i++) sampleSubscription(pId: '$i')], fixedNow);
+    final vEvents = dueEvents([
+      for (var i = 0; i < 8; i++) sampleSubscription(pId: '$i'),
+    ], fixedNow);
 
     expect(widgetPayload(vEvents)['echeances'], hasLength(widgetMaxLines));
     expect(widgetPayload(vEvents, pMax: 2)['echeances'], hasLength(2));

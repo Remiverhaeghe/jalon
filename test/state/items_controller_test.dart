@@ -164,5 +164,6 @@ void main() {
 
 class _BrokenWidgetStore implements WidgetStore {
   @override
-  Future<void> write(Map<String, Object?> pPayload) async => throw const FileSystemException('plein');
+  Future<void> write(Map<String, Object?> pPayload) async =>
+      throw const FileSystemException('plein');
 }
