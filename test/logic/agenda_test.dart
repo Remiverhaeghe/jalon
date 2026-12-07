@@ -208,7 +208,10 @@ void main() {
 
   group('suspension', () {
     test('un abonnement suspendu ne renouvelle qu\'à partir du jour de reprise', () {
-      final vItem = _sub('Abo', DateTime(2026, 12, 20)).copyWith(pausedUntil: DateTime(2027, 1, 25));
+      final vItem = _sub(
+        'Abo',
+        DateTime(2026, 12, 20),
+      ).copyWith(pausedUntil: DateTime(2027, 1, 25));
 
       final vEvents = dueEvents([vItem], vNow);
 
@@ -216,7 +219,10 @@ void main() {
     });
 
     test('une suspension finie ne change plus rien', () {
-      final vItem = _sub('Abo', DateTime(2026, 12, 20)).copyWith(pausedUntil: DateTime(2026, 12, 1));
+      final vItem = _sub(
+        'Abo',
+        DateTime(2026, 12, 20),
+      ).copyWith(pausedUntil: DateTime(2026, 12, 1));
 
       expect(dueEvents([vItem], vNow).single.date, DateTime(2026, 12, 20));
     });

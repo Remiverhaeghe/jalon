@@ -140,12 +140,16 @@ class _Body extends StatelessWidget {
         if (yearlyCents(vRunning, pNow: items.now) > 0) ...[
           const SizedBox(height: 16),
           Text(
-            vTexts.totalPerMonth(formatMoney(monthlyCents(vRunning, pNow: items.now), pLanguage: vLanguage)),
+            vTexts.totalPerMonth(
+              formatMoney(monthlyCents(vRunning, pNow: items.now), pLanguage: vLanguage),
+            ),
             textAlign: TextAlign.center,
             style: vStyles.titleLarge,
           ),
           Text(
-            vTexts.totalPerYear(formatMoney(yearlyCents(vRunning, pNow: items.now), pLanguage: vLanguage)),
+            vTexts.totalPerYear(
+              formatMoney(yearlyCents(vRunning, pNow: items.now), pLanguage: vLanguage),
+            ),
             textAlign: TextAlign.center,
             style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
           ),

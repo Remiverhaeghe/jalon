@@ -73,10 +73,7 @@ class _BackupScreenState extends State<BackupScreen> {
             const SizedBox(height: 24),
             FilledButton(onPressed: () => _copy(vTexts), child: Text(vTexts.backupCopy)),
             const SizedBox(height: 8),
-            OutlinedButton(
-              onPressed: () => _restore(vTexts),
-              child: Text(vTexts.backupRestore),
-            ),
+            OutlinedButton(onPressed: () => _restore(vTexts), child: Text(vTexts.backupRestore)),
             if (_message != null) ...[
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(_message!)),
