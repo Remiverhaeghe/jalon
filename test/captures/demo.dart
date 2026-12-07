@@ -15,9 +15,7 @@ List<JalonItem> demoItems() => [
     renewal: DateTime(2026, 12, 20),
     noticeDays: 10,
     history: [DoneEntry(date: DateTime(2026, 11, 20), costCents: 1299)],
-    priceChanges: [
-      PriceChange(date: DateTime(2026, 12, 1), fromCents: 1299, toCents: 1399),
-    ],
+    priceChanges: [PriceChange(date: DateTime(2026, 12, 1), fromCents: 1299, toCents: 1399)],
   ),
   JalonItem(
     id: 'mobile',
