@@ -1,8 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/agenda.dart';
-import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/ics.dart';
-import 'package:jalon/logic/item.dart';
 
 import '../support/fakes.dart';
 
