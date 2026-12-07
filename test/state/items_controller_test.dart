@@ -94,4 +94,30 @@ void main() {
 
     expect(vItems.newId(), isNot(vItems.newId()));
   });
+
+  test('replaceAll remplace tout, range et reprogramme les rappels', () async {
+    final vStore = MemoryItemStore([sampleSubscription()]);
+    final vScheduler = FakeScheduler();
+    final vItems = build(vStore, pScheduler: vScheduler);
+    await vItems.load();
+
+    await vItems.replaceAll([sampleWarranty(), sampleUpkeep()]);
+
+    expect(vItems.items.map((pItem) => pItem.id), ['w', 'u']);
+    expect(vStore.saved, hasLength(2));
+    expect(vScheduler.permissionAsked, 1);
+    expect(vItems.byId('a'), isNull);
+  });
+
+  test('replaceAll par une liste vide vide tout sans demander l\'accord', () async {
+    final vScheduler = FakeScheduler();
+    final vItems = build(MemoryItemStore([sampleSubscription()]), pScheduler: vScheduler);
+    await vItems.load();
+
+    await vItems.replaceAll(const []);
+
+    expect(vItems.items, isEmpty);
+    expect(vScheduler.permissionAsked, 0);
+    expect(vScheduler.calls.last, isEmpty);
+  });
 }

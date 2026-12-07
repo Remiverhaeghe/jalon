@@ -2,13 +2,14 @@ import 'due.dart';
 import 'item.dart';
 
 /// Coût d'une année des abonnements en cours, en centimes : chaque paiement multiplié par le
-/// nombre de paiements dans l'année.
-int yearlyCents(Iterable<JalonItem> pItems) {
+/// nombre de paiements dans l'année. Avec [pNow], les abonnements suspendus ce jour-là sont écartés.
+int yearlyCents(Iterable<JalonItem> pItems, {DateTime? pNow}) {
   var rTotal = 0;
   for (final vItem in pItems) {
     final vAmount = vItem.amountCents;
     final vPeriod = vItem.period;
     if (vItem.stopped ||
+        (pNow != null && vItem.isPaused(pNow)) ||
         vItem.family != DueFamily.subscription ||
         vAmount == null ||
         vPeriod == null) {
@@ -21,7 +22,30 @@ int yearlyCents(Iterable<JalonItem> pItems) {
 }
 
 /// Coût d'un mois moyen, arrondi au centime : le total de l'année divisé par douze.
-int monthlyCents(Iterable<JalonItem> pItems) => (yearlyCents(pItems) / 12).round();
+int monthlyCents(Iterable<JalonItem> pItems, {DateTime? pNow}) =>
+    (yearlyCents(pItems, pNow: pNow) / 12).round();
+
+/// Coût annuel estimé des entretiens en cours : le coût moyen d'un passage, d'après l'historique,
+/// ramené à un an selon le rythme. Un entretien sans coût noté ne compte pas.
+int upkeepYearlyCents(Iterable<JalonItem> pItems) {
+  var rTotal = 0.0;
+  for (final vItem in pItems) {
+    final vEvery = vItem.everyMonths;
+    if (vItem.stopped || vItem.family != DueFamily.upkeep || vEvery == null || vEvery <= 0) {
+      continue;
+    }
+    final vCosts = [
+      for (final vEntry in vItem.history)
+        if (vEntry.costCents != null) vEntry.costCents!,
+    ];
+    if (vCosts.isEmpty) {
+      continue;
+    }
+    rTotal += vCosts.reduce((pA, pB) => pA + pB) / vCosts.length * 12 / vEvery;
+  }
+
+  return rTotal.round();
+}
 
 /// Montant lisible : « 1 138,44 € » en français, « €1,138.44 » sinon.
 String formatMoney(int pCents, {String pLanguage = 'fr'}) {

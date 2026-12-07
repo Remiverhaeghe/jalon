@@ -31,6 +31,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _everyKm;
   late final TextEditingController _lastKm;
   late final TextEditingController _warrantyMonths;
+  late final TextEditingController _remind;
   late BillingPeriod _period;
   late DateTime _date;
 
@@ -52,6 +53,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _everyKm = TextEditingController(text: vOld?.everyKm?.toString() ?? '');
     _lastKm = TextEditingController();
     _warrantyMonths = TextEditingController(text: vOld?.warrantyMonths?.toString() ?? '');
+    _remind = TextEditingController(
+      text: (vOld?.remindDays ?? JalonItem.remindDaysFor(_family)).join(', '),
+    );
     _period = vOld?.period ?? BillingPeriod.monthly;
     _date = switch (_family) {
       DueFamily.subscription => vOld?.renewal ?? vToday.add(const Duration(days: 30)),
@@ -70,6 +74,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _everyKm.dispose();
     _lastKm.dispose();
     _warrantyMonths.dispose();
+    _remind.dispose();
     super.dispose();
   }
 
@@ -104,7 +109,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final vName = _name.text.trim();
     final vNote = _note.text.trim();
     final vStopped = vOld?.stopped ?? false;
-    final vRemind = vOld?.remindDays ?? JalonItem.remindDaysFor(_family);
+    final vRemind = parseRemindDays(_remind.text) ?? JalonItem.remindDaysFor(_family);
 
     return switch (_family) {
       DueFamily.subscription => JalonItem(
@@ -118,6 +123,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         period: _period,
         renewal: _date,
         noticeDays: _intOrNull(_notice.text),
+        pausedUntil: vOld?.pausedUntil,
       ),
       DueFamily.upkeep => JalonItem(
         id: vId,
@@ -278,6 +284,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
               ),
               const SizedBox(height: 16),
               ..._fields(vTexts, vLocale),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _remind,
+                decoration: InputDecoration(labelText: vTexts.fieldRemind),
+                validator: (pValue) =>
+                    parseRemindDays(pValue ?? '') == null ? vTexts.errorRemind : null,
+              ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _note,

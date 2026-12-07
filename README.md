@@ -8,7 +8,7 @@ Un même écran « à venir » réunit les trois familles, trié par temps resta
 
 ## État
 
-Lots 1 à 3 : abonnements, entretien et garanties. Le bouton « Ajouter » demande ce qu'on suit. Un abonnement a son montant, son rythme, son renouvellement et son préavis ; un entretien a son rythme en mois (et en kilomètres), son historique de passages avec coût et kilométrage, et se marque fait ; une garantie a sa date d'achat et sa durée, sa fin se calcule. Tout apparaît sur le cadran et dans la liste, avec des notifications locales avant chaque échéance. Les données tiennent dans un fichier JSON du dossier de l'appli. La photo de facture, le calendrier, le widget et l'export suivent, voir [ROADMAP.md](ROADMAP.md).
+Lots 1 à 3 : abonnements, entretien et garanties. Le bouton « Ajouter » demande ce qu'on suit. Un abonnement a son montant, son rythme, son renouvellement et son préavis ; un entretien a son rythme en mois (et en kilomètres), son historique de passages avec coût et kilométrage, et se marque fait ; une garantie a sa date d'achat et sa durée, sa fin se calcule. Tout apparaît sur le cadran et dans la liste, avec des notifications locales avant chaque échéance. Les données tiennent dans un fichier JSON du dossier de l'appli. Une sauvegarde se copie dans le presse-papiers et se restaure de la même façon. Les jours de rappel se règlent par élément, un abonnement peut être suspendu. La photo de facture, le calendrier, le widget et l'échange avec Home et Atelier suivent, voir [ROADMAP.md](ROADMAP.md).
 
 ## Stack
 

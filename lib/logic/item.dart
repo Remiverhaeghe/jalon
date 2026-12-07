@@ -65,6 +65,7 @@ class JalonItem {
     this.history = const [],
     this.purchased,
     this.warrantyMonths,
+    this.pausedUntil,
   });
 
   /// Rappels de départ : 14 jours et 3 jours avant l'échéance.
@@ -115,6 +116,16 @@ class JalonItem {
   /// Garantie : durée en mois à partir de l'achat.
   final int? warrantyMonths;
 
+  /// Abonnement suspendu : jour de reprise des paiements, qui ne comptent pas d'ici là.
+  final DateTime? pausedUntil;
+
+  /// Vrai quand l'abonnement est suspendu à la date [pNow].
+  bool isPaused(DateTime pNow) {
+    final vUntil = pausedUntil;
+
+    return vUntil != null && daysUntil(vUntil, pNow) > 0;
+  }
+
   /// Entretien : dernier passage, d'après l'historique.
   DateTime? get lastDone => history.isEmpty ? null : history.last.date;
 
@@ -129,7 +140,12 @@ class JalonItem {
     return null;
   }
 
-  JalonItem copyWith({bool? stopped, List<DoneEntry>? history}) => JalonItem(
+  JalonItem copyWith({
+    bool? stopped,
+    List<DoneEntry>? history,
+    DateTime? pausedUntil,
+    bool clearPause = false,
+  }) => JalonItem(
     id: id,
     family: family,
     name: name,
@@ -145,6 +161,7 @@ class JalonItem {
     history: history ?? this.history,
     purchased: purchased,
     warrantyMonths: warrantyMonths,
+    pausedUntil: clearPause ? null : (pausedUntil ?? this.pausedUntil),
   );
 
   Map<String, Object?> toJson() => {
@@ -163,6 +180,7 @@ class JalonItem {
     if (history.isNotEmpty) 'history': [for (final vEntry in history) vEntry.toJson()],
     if (purchased != null) 'purchased': dateToJson(purchased!),
     if (warrantyMonths != null) 'warrantyMonths': warrantyMonths,
+    if (pausedUntil != null) 'pausedUntil': dateToJson(pausedUntil!),
   };
 
   /// Relit un élément rangé par [toJson] ; null quand l'entrée est inutilisable.
@@ -203,6 +221,7 @@ class JalonItem {
           : const [],
       purchased: dateFromJson(pJson['purchased']),
       warrantyMonths: vWarranty is int ? vWarranty : null,
+      pausedUntil: dateFromJson(pJson['pausedUntil']),
     );
   }
 }
@@ -237,4 +256,23 @@ T? _byName<T extends Enum>(List<T> pValues, Object? pName) {
   }
 
   return null;
+}
+
+/// Lit des jours de rappel saisis (« 14, 3 », « 30 7 1 ») : entiers de 0 à 365, sans doublon, du plus
+/// lointain au plus proche. Null quand la saisie est vide ou invalide.
+List<int>? parseRemindDays(String pText) {
+  final vParts = pText.split(RegExp(r'[\s,;]+')).where((pPart) => pPart.isNotEmpty).toList();
+  if (vParts.isEmpty) {
+    return null;
+  }
+  final rDays = <int>{};
+  for (final vPart in vParts) {
+    final vDays = int.tryParse(vPart);
+    if (vDays == null || vDays < 0 || vDays > 365) {
+      return null;
+    }
+    rDays.add(vDays);
+  }
+
+  return rDays.toList()..sort((pA, pB) => pB.compareTo(pA));
 }
