@@ -1,0 +1,37 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/agenda.dart';
+import 'package:jalon/logic/reminders.dart';
+import 'package:jalon/notify/reminder_scheduler.dart';
+
+import '../support/fakes.dart';
+
+PlannedReminder reminder(DueKind pKind, int pDays) => PlannedReminder(
+  at: fixedNow,
+  event: DueEvent(item: sampleSubscription(), kind: pKind, date: DateTime(2026, 12, 20)),
+  days: pDays,
+);
+
+void main() {
+  test('le rappel de renouvellement se dit en français', () {
+    final vTexts = reminderTexts(const Locale('fr'));
+
+    expect(reminderBody(vTexts, reminder(DueKind.renewal, 3)), 'Renouvellement dans 3 jours');
+    expect(reminderBody(vTexts, reminder(DueKind.renewal, 1)), 'Renouvellement demain');
+    expect(
+      reminderBody(vTexts, reminder(DueKind.notice, 0)),
+      'Fin du préavis de résiliation aujourd\'hui',
+    );
+  });
+
+  test('le rappel suit l\'anglais, et une langue inconnue retombe sur le français', () {
+    expect(
+      reminderBody(reminderTexts(const Locale('en')), reminder(DueKind.renewal, 14)),
+      'Renewal in 14 days',
+    );
+    expect(
+      reminderBody(reminderTexts(const Locale('de')), reminder(DueKind.renewal, 14)),
+      'Renouvellement dans 14 jours',
+    );
+  });
+}

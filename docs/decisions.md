@@ -19,3 +19,9 @@ Décision : Flutter, stockage et rappels en local, pas de permission `INTERNET`.
 Contexte : trois directions maquettées (Borne, Roue, Étiquette). Chez les autres applis, abonnements, entretien et garanties vivent dans des écrans séparés.
 Décision : partir sur le cadran des 60 prochains jours, sombre, avec une forme par famille (rond, losange, carré) pour ne jamais compter sur la couleur seule. Tout se règle dans `lib/ui/theme.dart`, pour pouvoir changer ou mélanger plus tard.
 Écarté pour l'instant : Borne (route et bornes, clair) et Étiquette (bandes d'étiqueteuse, clair).
+
+## 2026-12-06 : rappels reprogrammés en bloc
+
+Contexte : Android efface les notifications programmées au redémarrage, et un rappel dépend de dates qui bougent à chaque modification.
+Décision : à chaque changement et à chaque ouverture, on calcule la liste des rappels à venir (`plannedReminders`, en Dart pur) et on remplace tout ce qui était programmé. Les montants sont gardés en centimes entiers.
+Écarté : mettre à jour un rappel à la fois (identifiants à suivre, risque d'oublis) ; planifier par alarme répétée (ne suit pas les dates réelles).

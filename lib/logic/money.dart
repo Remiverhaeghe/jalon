@@ -1,0 +1,54 @@
+import 'due.dart';
+import 'item.dart';
+
+/// Coût d'une année des abonnements en cours, en centimes : chaque paiement multiplié par le
+/// nombre de paiements dans l'année.
+int yearlyCents(Iterable<JalonItem> pItems) {
+  var rTotal = 0;
+  for (final vItem in pItems) {
+    final vAmount = vItem.amountCents;
+    final vPeriod = vItem.period;
+    if (vItem.stopped ||
+        vItem.family != DueFamily.subscription ||
+        vAmount == null ||
+        vPeriod == null) {
+      continue;
+    }
+    rTotal += vAmount * (12 ~/ vPeriod.months);
+  }
+
+  return rTotal;
+}
+
+/// Coût d'un mois moyen, arrondi au centime : le total de l'année divisé par douze.
+int monthlyCents(Iterable<JalonItem> pItems) => (yearlyCents(pItems) / 12).round();
+
+/// Montant lisible : « 1 138,44 € » en français, « €1,138.44 » sinon.
+String formatMoney(int pCents, {String pLanguage = 'fr'}) {
+  final vAbs = pCents.abs();
+  final vFrench = pLanguage == 'fr';
+  final vDigits = (vAbs ~/ 100).toString();
+  final vGrouped = StringBuffer();
+  for (var vIndex = 0; vIndex < vDigits.length; vIndex++) {
+    if (vIndex > 0 && (vDigits.length - vIndex) % 3 == 0) {
+      vGrouped.write(vFrench ? ' ' : ',');
+    }
+    vGrouped.write(vDigits[vIndex]);
+  }
+  final vDecimals = (vAbs % 100).toString().padLeft(2, '0');
+  final vNumber = '$vGrouped${vFrench ? ',' : '.'}$vDecimals';
+  final vSign = pCents < 0 ? '-' : '';
+
+  return vFrench ? '$vSign$vNumber €' : '$vSign€$vNumber';
+}
+
+/// Lit un montant saisi (« 38,40 », « 38.4 », « 38 ») en centimes ; null quand ce n'en est pas un.
+int? parseCents(String pText) {
+  final vMatch = RegExp(r'^(\d+)(?:[.,](\d{1,2}))?$').firstMatch(pText.trim());
+  if (vMatch == null) {
+    return null;
+  }
+  final vDecimals = (vMatch[2] ?? '').padRight(2, '0');
+
+  return int.parse(vMatch[1]!) * 100 + int.parse(vDecimals.isEmpty ? '0' : vDecimals);
+}

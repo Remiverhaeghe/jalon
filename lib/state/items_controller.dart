@@ -1,0 +1,102 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter/foundation.dart';
+
+import '../logic/agenda.dart';
+import '../logic/item.dart';
+import '../logic/reminders.dart';
+import '../notify/reminder_scheduler.dart';
+import '../storage/item_store.dart';
+
+/// Éléments suivis, leur rangement et les rappels qui en découlent.
+class ItemsController extends ChangeNotifier {
+  ItemsController(this._store, {this.scheduler, DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
+
+  final ItemStore _store;
+  final DateTime Function() _clock;
+
+  /// Programme les rappels ; absent dans les tests qui n'en ont pas besoin.
+  final ReminderScheduler? scheduler;
+
+  var _items = const <JalonItem>[];
+
+  List<JalonItem> get items => _items;
+
+  DateTime get now => _clock();
+
+  /// Échéances à venir des éléments en cours.
+  List<DueEvent> get events => dueEvents(_items, now);
+
+  /// Éléments arrêtés ou résiliés, que l'utilisateur peut reprendre ou supprimer.
+  List<JalonItem> get stopped => [
+    for (final vItem in _items)
+      if (vItem.stopped) vItem,
+  ];
+
+  JalonItem? byId(String pId) {
+    for (final vItem in _items) {
+      if (vItem.id == pId) {
+        return vItem;
+      }
+    }
+
+    return null;
+  }
+
+  /// Identifiant neuf pour un élément qu'on crée.
+  String newId() => _clock().microsecondsSinceEpoch.toString();
+
+  Future<void> load() async {
+    _items = await _store.load();
+    notifyListeners();
+    await _syncReminders();
+  }
+
+  /// Ajoute l'élément, ou remplace celui qui porte le même identifiant.
+  Future<void> save(JalonItem pItem) async {
+    final vNext = [..._items];
+    final vIndex = vNext.indexWhere((pOther) => pOther.id == pItem.id);
+    if (vIndex < 0) {
+      vNext.add(pItem);
+    } else {
+      vNext[vIndex] = pItem;
+    }
+    await _store.save(vNext);
+    final vFirst = _items.isEmpty;
+    _items = vNext;
+    notifyListeners();
+    await _syncReminders(askPermission: vFirst);
+  }
+
+  Future<void> setStopped(JalonItem pItem, {required bool pStopped}) =>
+      save(pItem.copyWith(stopped: pStopped));
+
+  Future<void> remove(String pId) async {
+    final vNext = [
+      for (final vItem in _items)
+        if (vItem.id != pId) vItem,
+    ];
+    await _store.save(vNext);
+    _items = vNext;
+    notifyListeners();
+    await _syncReminders();
+  }
+
+  /// Reprogramme les rappels d'après les échéances. Un échec n'arrête jamais l'appli : les
+  /// rappels sont une aide, les données comptent d'abord.
+  Future<void> _syncReminders({bool askPermission = false}) async {
+    final vScheduler = scheduler;
+    if (vScheduler == null) {
+      return;
+    }
+    try {
+      if (askPermission) {
+        await vScheduler.requestPermission();
+      }
+      await vScheduler.replaceAll(plannedReminders(events, now));
+    } on Object catch (pError) {
+      developer.log('Rappels non programmés : $pError', name: 'jalon.rappels');
+    }
+  }
+}
