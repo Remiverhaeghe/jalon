@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Lot F : photo d'une facture ou d'une notice sur la fiche (appareil photo ou galerie du système, sans permission), copiée dans le dossier de l'appli, miniature qui s'ouvre en grand ; effacée avec l'élément. Une sauvegarde ne contient que le nom du fichier, pas l'image.
 - Lot I : la sauvegarde part en fichier JSON par la feuille de partage et se restaure depuis un fichier choisi (sélecteur d'Android, sans permission de stockage), en plus du presse-papiers.
 - Lot H : les échéances partent vers l'agenda du téléphone en fichier `.ics` (feuille de partage, sans réseau) ; trois rappels ou plus au même moment donnent une seule notification récapitulative, une ligne par échéance.
 - Lot G : « Marquer payé » sur un abonnement (paiement noté dans l'historique, au montant courant) ; « Le prix a changé » garde l'ancien montant et chiffre l'écart par paiement et par an ; la fin d'un préavis dans les 7 jours passe en tête de l'accueil.

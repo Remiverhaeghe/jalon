@@ -7,6 +7,7 @@ import '../logic/due.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
 import '../state/items_controller.dart';
+import '../storage/proof_store.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
 import 'item_form_screen.dart';
@@ -196,6 +197,81 @@ class ItemDetailScreen extends StatelessWidget {
     }
   }
 
+  /// Choisit la source de la photo (appareil photo ou galerie), puis la joint à l'élément.
+  Future<void> _addProof(BuildContext pContext, JalonItem pItem) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vSource = await showModalBottomSheet<ProofSource>(
+      context: pContext,
+      builder: (pSheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(vTexts.proofCamera),
+              onTap: () => Navigator.of(pSheetContext).pop(ProofSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(vTexts.proofGallery),
+              onTap: () => Navigator.of(pSheetContext).pop(ProofSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (vSource != null) {
+      await items.attachProof(pItem, vSource);
+    }
+  }
+
+  /// Photo de la facture ou de la notice : miniature qui s'ouvre en grand, ou de quoi en ajouter une.
+  List<Widget> _proof(BuildContext pContext, AppLocalizations pTexts, JalonItem pItem) {
+    final vStore = items.proofs;
+    if (vStore == null) {
+      return const [];
+    }
+    final vName = pItem.proof;
+    final vImage = vName == null ? null : vStore.image(vName);
+
+    return [
+      const SizedBox(height: 16),
+      Text(pTexts.factProof, style: const TextStyle(fontWeight: FontWeight.w600)),
+      const SizedBox(height: 8),
+      if (vImage != null)
+        InkWell(
+          onTap: () => Navigator.of(
+            pContext,
+          ).push(MaterialPageRoute<void>(builder: (_) => _ProofViewer(image: vImage))),
+          child: Semantics(
+            label: pTexts.proofOpen,
+            image: true,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image(
+                image: ResizeImage(vImage, width: 800),
+                height: 160,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+        ),
+      if (vName != null && vImage == null) Text(pTexts.proofMissing),
+      Wrap(
+        spacing: 8,
+        children: [
+          TextButton(
+            onPressed: () => _addProof(pContext, pItem),
+            child: Text(vName == null ? pTexts.proofAdd : pTexts.proofReplace),
+          ),
+          if (vName != null)
+            TextButton(onPressed: () => items.detachProof(pItem), child: Text(pTexts.proofRemove)),
+        ],
+      ),
+    ];
+  }
+
   /// Note un paiement fait aujourd'hui, au montant de l'abonnement.
   Future<void> _markPaid(JalonItem pItem) {
     final vNow = items.now;
@@ -303,6 +379,7 @@ class ItemDetailScreen extends StatelessWidget {
               Text(pItem.note, style: TextStyle(color: vColors.muted)),
             ],
             if (pItem.history.isNotEmpty) ..._history(vTexts, vDate, vLanguage, pItem),
+            ..._proof(pContext, vTexts, pItem),
             const SizedBox(height: 24),
             if (pItem.family == DueFamily.upkeep && !pItem.stopped) ...[
               FilledButton(
@@ -540,4 +617,22 @@ class _PriceDialogState extends State<_PriceDialog> {
       ],
     );
   }
+}
+
+/// Photo en grand, qu'on peut agrandir avec deux doigts.
+class _ProofViewer extends StatelessWidget {
+  const _ProofViewer({required this.image});
+
+  final ImageProvider image;
+
+  @override
+  Widget build(BuildContext pContext) => Scaffold(
+    appBar: AppBar(title: Text(AppLocalizations.of(pContext).factProof)),
+    body: SafeArea(
+      child: InteractiveViewer(
+        maxScale: 5,
+        child: Center(child: Image(image: image)),
+      ),
+    ),
+  );
 }

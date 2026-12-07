@@ -1,8 +1,10 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/item.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/proof_store.dart';
 import 'package:jalon/storage/widget_store.dart';
 
 import '../support/fakes.dart';
@@ -159,6 +161,68 @@ void main() {
 
     expect(vStore.saved, hasLength(1));
     expect(vScheduler.calls, hasLength(2));
+  });
+
+  group('photos de factures', () {
+    ItemsController withProofs(MemoryProofStore pProofs, [List<JalonItem>? pSeed]) =>
+        ItemsController(
+          MemoryItemStore(pSeed ?? [sampleSubscription()]),
+          proofs: pProofs,
+          clock: () => fixedNow,
+        );
+
+    test('attachProof range le nom de la photo sur l\'élément', () async {
+      final vProofs = MemoryProofStore();
+      final vItems = withProofs(vProofs);
+      await vItems.load();
+
+      final vDone = await vItems.attachProof(vItems.byId('a')!, ProofSource.camera);
+
+      expect(vDone, isTrue);
+      expect(vItems.byId('a')!.proof, 'photo.jpg');
+      expect(vProofs.sources, [ProofSource.camera]);
+    });
+
+    test('une nouvelle photo efface l\'ancienne', () async {
+      final vProofs = MemoryProofStore(next: 'neuve.jpg');
+      final vItems = withProofs(vProofs, [sampleSubscription().copyWith(proof: 'vieille.jpg')]);
+      await vItems.load();
+
+      await vItems.attachProof(vItems.byId('a')!, ProofSource.gallery);
+
+      expect(vItems.byId('a')!.proof, 'neuve.jpg');
+      expect(vProofs.removed, ['vieille.jpg']);
+    });
+
+    test('renoncer à la photo garde l\'élément tel quel', () async {
+      final vItems = withProofs(MemoryProofStore(next: null));
+      await vItems.load();
+
+      expect(await vItems.attachProof(vItems.byId('a')!, ProofSource.camera), isFalse);
+      expect(vItems.byId('a')!.proof, isNull);
+    });
+
+    test('sans rangement de photos, rien ne se joint', () async {
+      final vItems = build(MemoryItemStore([sampleSubscription()]));
+      await vItems.load();
+
+      expect(await vItems.attachProof(vItems.byId('a')!, ProofSource.camera), isFalse);
+    });
+
+    test('detachProof et remove effacent le fichier de la photo', () async {
+      final vProofs = MemoryProofStore();
+      final vItems = withProofs(vProofs, [
+        sampleSubscription().copyWith(proof: 'a.jpg'),
+        sampleWarranty().copyWith(proof: 'w.jpg'),
+      ]);
+      await vItems.load();
+
+      await vItems.detachProof(vItems.byId('a')!);
+      await vItems.remove('w');
+
+      expect(vItems.byId('a')!.proof, isNull);
+      expect(vProofs.removed, ['a.jpg', 'w.jpg']);
+    });
   });
 }
 
