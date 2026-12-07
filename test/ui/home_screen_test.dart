@@ -16,6 +16,10 @@ import '../support/localized.dart';
 Future<ItemsController> open(WidgetTester pTester, MemoryItemStore pStore) async {
   final vItems = ItemsController(pStore, clock: () => fixedNow);
   await vItems.load();
+  // Écran haut : toutes les lignes sont construites, sans défilement
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
   await pTester.pumpWidget(localized(HomeScreen(items: vItems)));
 
   return vItems;
