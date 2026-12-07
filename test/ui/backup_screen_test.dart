@@ -18,9 +18,18 @@ Future<ItemsController> open(
 }) async {
   final vItems = ItemsController(MemoryItemStore([sampleSubscription()]), clock: () => fixedNow);
   await vItems.load();
+  // Écran haut : tous les boutons sont construits, sans défilement
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
   await pTester.pumpWidget(
     localized(
-      BackupScreen(items: vItems, clipboard: pClipboard, sharer: pSharer ?? MemoryFileSharer()),
+      BackupScreen(
+        items: vItems,
+        clipboard: pClipboard,
+        sharer: pSharer ?? MemoryFileSharer(),
+        pickFile: pPick ?? (() async => null),
+      ),
     ),
   );
 
