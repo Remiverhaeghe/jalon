@@ -62,6 +62,17 @@ void main() {
     expect(find.text('Restauré : 2 éléments'), findsOneWidget);
   });
 
+  testWidgets('copier en CSV met le tableur dans le presse-papiers', (pTester) async {
+    final vClipboard = MemoryClipboard();
+    await open(pTester, vClipboard);
+
+    await pTester.tap(find.text('Copier en tableur (CSV)'));
+    await pTester.pump();
+
+    expect(vClipboard.text, startsWith('famille;nom;'));
+    expect(find.text('Tableur copié : 1 élément'), findsOneWidget);
+  });
+
   testWidgets('annuler la restauration garde les données', (pTester) async {
     final vClipboard = MemoryClipboard(exportBackup([sampleWarranty()], fixedNow));
     final vItems = await open(pTester, vClipboard);

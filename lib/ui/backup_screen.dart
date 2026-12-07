@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/backup.dart';
+import '../logic/csv.dart';
 import '../state/items_controller.dart';
 import '../storage/text_clipboard.dart';
 
@@ -24,6 +25,12 @@ class _BackupScreenState extends State<BackupScreen> {
     final vItems = widget.items.items;
     await widget.clipboard.write(exportBackup(vItems, widget.items.now));
     setState(() => _message = pTexts.backupCopied(pTexts.itemsCount(vItems.length)));
+  }
+
+  Future<void> _copyCsv(AppLocalizations pTexts) async {
+    final vItems = widget.items.items;
+    await widget.clipboard.write(exportCsv(vItems));
+    setState(() => _message = pTexts.csvCopied(pTexts.itemsCount(vItems.length)));
   }
 
   Future<void> _restore(AppLocalizations pTexts) async {
@@ -74,6 +81,8 @@ class _BackupScreenState extends State<BackupScreen> {
             FilledButton(onPressed: () => _copy(vTexts), child: Text(vTexts.backupCopy)),
             const SizedBox(height: 8),
             OutlinedButton(onPressed: () => _restore(vTexts), child: Text(vTexts.backupRestore)),
+            const SizedBox(height: 8),
+            TextButton(onPressed: () => _copyCsv(vTexts), child: Text(vTexts.csvCopy)),
             if (_message != null) ...[
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(_message!)),

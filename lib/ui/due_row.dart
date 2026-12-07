@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
@@ -10,6 +11,14 @@ import 'due_text.dart';
 import 'family_shape.dart';
 import 'item_detail_screen.dart';
 import 'theme.dart';
+
+/// Détail d'une échéance au kilomètre : ce qui reste, ou ce qui est dépassé.
+String _mileageText(AppLocalizations pTexts, String pFamily, JalonItem pItem, String pLanguage) {
+  final vLeft = kmRemaining(pItem) ?? 0;
+  final vKm = NumberFormat.decimalPattern(pLanguage).format(vLeft.abs());
+
+  return vLeft >= 0 ? pTexts.dueRowKmLeft(pFamily, vKm) : pTexts.dueRowKmOver(pFamily, vKm);
+}
 
 /// Ligne d'une échéance : famille, nom, détail, et écart en jours ; ouvre la fiche.
 class DueRow extends StatelessWidget {
@@ -33,6 +42,7 @@ class DueRow extends StatelessWidget {
       DueKind.notice => vTexts.dueRowNotice(vFamily),
       DueKind.maintenance => vTexts.dueRowEvery(vFamily, vItem.everyMonths ?? 0),
       DueKind.expiry => vTexts.dueRowExpiry(vFamily),
+      DueKind.mileage => _mileageText(vTexts, vFamily, vItem, vLanguage),
     };
 
     return ListTile(

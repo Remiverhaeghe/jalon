@@ -66,6 +66,9 @@ class JalonItem {
     this.purchased,
     this.warrantyMonths,
     this.pausedUntil,
+    this.proof,
+    this.odometerKm,
+    this.odometerOn,
   });
 
   /// Rappels de départ : 14 jours et 3 jours avant l'échéance.
@@ -119,6 +122,13 @@ class JalonItem {
   /// Abonnement suspendu : jour de reprise des paiements, qui ne comptent pas d'ici là.
   final DateTime? pausedUntil;
 
+  /// Facture ou notice : nom du fichier photo rangé sur le téléphone.
+  final String? proof;
+
+  /// Entretien : dernier kilométrage relevé au compteur, et le jour du relevé.
+  final int? odometerKm;
+  final DateTime? odometerOn;
+
   /// Vrai quand l'abonnement est suspendu à la date [pNow].
   bool isPaused(DateTime pNow) {
     final vUntil = pausedUntil;
@@ -145,6 +155,10 @@ class JalonItem {
     List<DoneEntry>? history,
     DateTime? pausedUntil,
     bool clearPause = false,
+    String? proof,
+    bool clearProof = false,
+    int? odometerKm,
+    DateTime? odometerOn,
   }) => JalonItem(
     id: id,
     family: family,
@@ -162,6 +176,9 @@ class JalonItem {
     purchased: purchased,
     warrantyMonths: warrantyMonths,
     pausedUntil: clearPause ? null : (pausedUntil ?? this.pausedUntil),
+    proof: clearProof ? null : (proof ?? this.proof),
+    odometerKm: odometerKm ?? this.odometerKm,
+    odometerOn: odometerOn ?? this.odometerOn,
   );
 
   Map<String, Object?> toJson() => {
@@ -181,6 +198,9 @@ class JalonItem {
     if (purchased != null) 'purchased': dateToJson(purchased!),
     if (warrantyMonths != null) 'warrantyMonths': warrantyMonths,
     if (pausedUntil != null) 'pausedUntil': dateToJson(pausedUntil!),
+    if (proof != null) 'proof': proof,
+    if (odometerKm != null) 'odometerKm': odometerKm,
+    if (odometerOn != null) 'odometerOn': dateToJson(odometerOn!),
   };
 
   /// Relit un élément rangé par [toJson] ; null quand l'entrée est inutilisable.
@@ -202,6 +222,8 @@ class JalonItem {
     final vEveryKm = pJson['everyKm'];
     final vHistory = pJson['history'];
     final vWarranty = pJson['warrantyMonths'];
+    final vProof = pJson['proof'];
+    final vOdometer = pJson['odometerKm'];
 
     return JalonItem(
       id: vId,
@@ -222,6 +244,9 @@ class JalonItem {
       purchased: dateFromJson(pJson['purchased']),
       warrantyMonths: vWarranty is int ? vWarranty : null,
       pausedUntil: dateFromJson(pJson['pausedUntil']),
+      proof: vProof is String && vProof.isNotEmpty ? vProof : null,
+      odometerKm: vOdometer is int ? vOdometer : null,
+      odometerOn: dateFromJson(pJson['odometerOn']),
     );
   }
 }
