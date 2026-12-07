@@ -17,11 +17,15 @@ class BackupScreen extends StatefulWidget {
     required this.items,
     this.clipboard = const SystemClipboard(),
     this.sharer = const SystemFileSharer(),
+    this.pickFile = pickTextFile,
   });
 
   final ItemsController items;
   final TextClipboard clipboard;
   final FileSharer sharer;
+
+  /// Choix d'un fichier de sauvegarde ; remplacé par un faux dans les tests.
+  final TextFilePicker pickFile;
 
   @override
   State<BackupScreen> createState() => _BackupScreenState();
@@ -61,8 +65,21 @@ class _BackupScreenState extends State<BackupScreen> {
     DueKind.mileage => pTexts.icsMileage,
   };
 
-  Future<void> _restore(AppLocalizations pTexts) async {
-    final vItems = importBackup(await widget.clipboard.read() ?? '');
+  Future<void> _shareBackup(AppLocalizations pTexts) async {
+    final vItems = widget.items.items;
+    await widget.sharer.shareText(
+      'jalon-sauvegarde.json',
+      exportBackup(vItems, widget.items.now),
+      pMime: 'application/json',
+    );
+  }
+
+  Future<void> _restore(AppLocalizations pTexts, {bool pFromFile = false}) async {
+    final vText = pFromFile ? await widget.pickFile() : await widget.clipboard.read();
+    if (vText == null && pFromFile) {
+      return;
+    }
+    final vItems = importBackup(vText ?? '');
     if (vItems == null) {
       setState(() => _message = pTexts.backupInvalid);
 
@@ -109,6 +126,16 @@ class _BackupScreenState extends State<BackupScreen> {
             FilledButton(onPressed: () => _copy(vTexts), child: Text(vTexts.backupCopy)),
             const SizedBox(height: 8),
             OutlinedButton(onPressed: () => _restore(vTexts), child: Text(vTexts.backupRestore)),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => _shareBackup(vTexts),
+              child: Text(vTexts.backupShareFile),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () => _restore(vTexts, pFromFile: true),
+              child: Text(vTexts.backupRestoreFile),
+            ),
             const SizedBox(height: 8),
             TextButton(onPressed: () => _copyCsv(vTexts), child: Text(vTexts.csvCopy)),
             TextButton(onPressed: () => _shareIcs(vTexts), child: Text(vTexts.icsButton)),

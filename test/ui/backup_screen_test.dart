@@ -14,6 +14,7 @@ Future<ItemsController> open(
   WidgetTester pTester,
   MemoryClipboard pClipboard, {
   FileSharer? pSharer,
+  TextFilePicker? pPick,
 }) async {
   final vItems = ItemsController(MemoryItemStore([sampleSubscription()]), clock: () => fixedNow);
   await vItems.load();
@@ -44,7 +45,7 @@ void main() {
     await pTester.tap(find.text('Restaurer depuis le presse-papiers'));
     await pTester.pumpAndSettle();
 
-    expect(find.text('Le presse-papiers ne contient pas de sauvegarde Jalon.'), findsOneWidget);
+    expect(find.text('Ce texte n\'est pas une sauvegarde Jalon.'), findsOneWidget);
     expect(vItems.items, hasLength(1));
   });
 
@@ -54,7 +55,7 @@ void main() {
     await pTester.tap(find.text('Restaurer depuis le presse-papiers'));
     await pTester.pumpAndSettle();
 
-    expect(find.text('Le presse-papiers ne contient pas de sauvegarde Jalon.'), findsOneWidget);
+    expect(find.text('Ce texte n\'est pas une sauvegarde Jalon.'), findsOneWidget);
   });
 
   testWidgets('restaurer demande confirmation puis remplace les données', (pTester) async {
@@ -114,5 +115,53 @@ void main() {
     expect(vFile.mime, 'text/calendar');
     expect(vFile.content, contains('SUMMARY:Streaming test : renouvellement'));
     expect(vFile.content, contains('DTSTART;VALUE=DATE:20261220'));
+  });
+
+  testWidgets('la sauvegarde part en fichier JSON qu\'on peut relire', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(pTester, MemoryClipboard(), pSharer: vSharer);
+
+    await pTester.tap(find.text('Envoyer la sauvegarde en fichier'));
+    await pTester.pumpAndSettle();
+
+    final vFile = vSharer.shared.single;
+    expect(vFile.name, 'jalon-sauvegarde.json');
+    expect(vFile.mime, 'application/json');
+    expect(importBackup(vFile.content)!.single.id, 'a');
+  });
+
+  testWidgets('restaurer depuis un fichier remplace les données après confirmation', (
+    pTester,
+  ) async {
+    final vBackup = exportBackup([sampleWarranty(pId: 'w2')], fixedNow);
+    final vItems = await open(pTester, MemoryClipboard(), pPick: () async => vBackup);
+
+    await pTester.tap(find.text('Restaurer depuis un fichier'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Restaurer depuis le presse-papiers').last);
+    await pTester.pumpAndSettle();
+
+    expect(vItems.items.single.id, 'w2');
+    expect(find.text('Restauré : 1 élément'), findsOneWidget);
+  });
+
+  testWidgets('renoncer au choix du fichier ne change rien et n\'affiche rien', (pTester) async {
+    final vItems = await open(pTester, MemoryClipboard());
+
+    await pTester.tap(find.text('Restaurer depuis un fichier'));
+    await pTester.pumpAndSettle();
+
+    expect(vItems.items.single.id, 'a');
+    expect(find.text('Ce texte n\'est pas une sauvegarde Jalon.'), findsNothing);
+  });
+
+  testWidgets('un fichier qui n\'est pas une sauvegarde est refusé', (pTester) async {
+    final vItems = await open(pTester, MemoryClipboard(), pPick: () async => 'pas du json');
+
+    await pTester.tap(find.text('Restaurer depuis un fichier'));
+    await pTester.pumpAndSettle();
+
+    expect(vItems.items.single.id, 'a');
+    expect(find.text('Ce texte n\'est pas une sauvegarde Jalon.'), findsOneWidget);
   });
 }
