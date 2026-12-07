@@ -38,9 +38,7 @@ Future<void> _loadFonts() async {
   await vIcons.load();
   final vBarlow = FontLoader('Barlow');
   for (final vName in ['Regular', 'Medium', 'SemiBold', 'Italic']) {
-    vBarlow.addFont(
-      Future.value(vRead(File('assets/fonts/Barlow-$vName.ttf'))),
-    );
+    vBarlow.addFont(Future.value(vRead(File('assets/fonts/Barlow-$vName.ttf'))));
   }
   await vBarlow.load();
 }
@@ -60,9 +58,7 @@ Future<void> _open(WidgetTester pTester, {ThemeMode pTheme = ThemeMode.dark}) as
 
   final vItems = ItemsController(MemoryItemStore(demoItems()), clock: () => demoNow);
   await vItems.load();
-  final vSettings = SettingsController(
-    MemorySettingsStore({'theme': pTheme.name}),
-  );
+  final vSettings = SettingsController(MemorySettingsStore({'theme': pTheme.name}));
   await vSettings.load();
   await pTester.pumpWidget(JalonApp(items: vItems, settings: vSettings));
   await pTester.pumpAndSettle();

@@ -506,7 +506,9 @@ class _PriceDialog extends StatefulWidget {
 
 class _PriceDialogState extends State<_PriceDialog> {
   late final TextEditingController _price = TextEditingController(
-    text: widget.initial == null ? '' : (widget.initial! / 100).toStringAsFixed(2).replaceAll('.', ','),
+    text: widget.initial == null
+        ? ''
+        : (widget.initial! / 100).toStringAsFixed(2).replaceAll('.', ','),
   );
 
   @override
