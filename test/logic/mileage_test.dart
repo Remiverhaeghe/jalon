@@ -42,7 +42,9 @@ void main() {
     test('sous 1 000 km restants, une échéance du jour apparaît', () {
       final vItem = sampleUpkeep(pEveryKm: 10000).copyWith(odometerKm: 49200);
 
-      final vEvents = dueEvents([vItem], fixedNow).where((pEvent) => pEvent.kind == DueKind.mileage);
+      final vEvents = dueEvents([
+        vItem,
+      ], fixedNow).where((pEvent) => pEvent.kind == DueKind.mileage);
 
       expect(vEvents, hasLength(1));
       expect(vEvents.single.date, DateTime(2026, 12, 6));
@@ -51,7 +53,10 @@ void main() {
     test('loin des 1 000 km, pas d\'échéance au kilomètre', () {
       final vItem = sampleUpkeep(pEveryKm: 10000).copyWith(odometerKm: 45000);
 
-      expect(dueEvents([vItem], fixedNow).where((pEvent) => pEvent.kind == DueKind.mileage), isEmpty);
+      expect(
+        dueEvents([vItem], fixedNow).where((pEvent) => pEvent.kind == DueKind.mileage),
+        isEmpty,
+      );
     });
 
     test('l\'échéance au kilomètre ne programme pas de rappel', () {
@@ -63,11 +68,9 @@ void main() {
     });
 
     test('le relevé survit à l\'export JSON', () {
-      final vItem = sampleUpkeep(pEveryKm: 10000).copyWith(
-        odometerKm: 41000,
-        odometerOn: DateTime(2026, 12, 1),
-        proof: 'facture-1.jpg',
-      );
+      final vItem = sampleUpkeep(
+        pEveryKm: 10000,
+      ).copyWith(odometerKm: 41000, odometerOn: DateTime(2026, 12, 1), proof: 'facture-1.jpg');
 
       final vBack = JalonItem.fromJson(vItem.toJson());
 

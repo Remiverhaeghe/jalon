@@ -48,7 +48,11 @@ void main() {
 
     expect(filterEvents(vEvents, pFamily: DueFamily.upkeep).single.item.id, 'u');
     expect(filterEvents(vEvents), hasLength(2));
-    expect(filterItems([vSub, vUpkeep, vWarranty], pQuery: 'test').map((pItem) => pItem.id), ['a', 'u', 'w']);
+    expect(filterItems([vSub, vUpkeep, vWarranty], pQuery: 'test').map((pItem) => pItem.id), [
+      'a',
+      'u',
+      'w',
+    ]);
     expect(filterItems([vSub, vUpkeep], pQuery: 'chaudière').single.id, 'u');
   });
 }

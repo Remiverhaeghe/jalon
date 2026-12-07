@@ -16,13 +16,15 @@ bool matchesFilter(JalonItem pItem, {DueFamily? pFamily, String pQuery = ''}) {
 }
 
 /// Échéances dont l'élément correspond au filtre.
-List<DueEvent> filterEvents(Iterable<DueEvent> pEvents, {DueFamily? pFamily, String pQuery = ''}) => [
-  for (final vEvent in pEvents)
-    if (matchesFilter(vEvent.item, pFamily: pFamily, pQuery: pQuery)) vEvent,
-];
+List<DueEvent> filterEvents(Iterable<DueEvent> pEvents, {DueFamily? pFamily, String pQuery = ''}) =>
+    [
+      for (final vEvent in pEvents)
+        if (matchesFilter(vEvent.item, pFamily: pFamily, pQuery: pQuery)) vEvent,
+    ];
 
 /// Éléments qui correspondent au filtre.
-List<JalonItem> filterItems(Iterable<JalonItem> pItems, {DueFamily? pFamily, String pQuery = ''}) => [
-  for (final vItem in pItems)
-    if (matchesFilter(vItem, pFamily: pFamily, pQuery: pQuery)) vItem,
-];
+List<JalonItem> filterItems(Iterable<JalonItem> pItems, {DueFamily? pFamily, String pQuery = ''}) =>
+    [
+      for (final vItem in pItems)
+        if (matchesFilter(vItem, pFamily: pFamily, pQuery: pQuery)) vItem,
+    ];

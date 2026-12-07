@@ -150,7 +150,8 @@ class _DayCell extends StatelessWidget {
     final vColors = JalonColors.of(pContext);
     final vLocale = Localizations.localeOf(pContext).toString();
     final vFamilies = <DueFamily>{for (final vEvent in events) vEvent.item.family};
-    final vLabel = '${DateFormat.yMMMMd(vLocale).format(day)}, ${vTexts.wheelCenterCount(events.length)}';
+    final vLabel =
+        '${DateFormat.yMMMMd(vLocale).format(day)}, ${vTexts.wheelCenterCount(events.length)}';
 
     return Semantics(
       button: true,
@@ -170,16 +171,15 @@ class _DayCell extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                '${day.day}',
-                style: TextStyle(color: inMonth ? vColors.text : vColors.muted),
-              ),
+              Text('${day.day}', style: TextStyle(color: inMonth ? vColors.text : vColors.muted)),
               const SizedBox(height: 2),
               SizedBox(
                 height: 14,
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  children: [for (final vFamily in vFamilies) FamilyMark(family: vFamily, size: 14)],
+                  children: [
+                    for (final vFamily in vFamilies) FamilyMark(family: vFamily, size: 14),
+                  ],
                 ),
               ),
             ],
