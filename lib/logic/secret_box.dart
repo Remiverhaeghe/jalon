@@ -68,11 +68,7 @@ Future<String?> openText(String pSealed, String pPassphrase) async {
     if (vIterations is! int || vIterations < 1) {
       return null;
     }
-    final vKey = await _deriveKey(
-      pPassphrase,
-      base64Decode(vJson['salt']! as String),
-      vIterations,
-    );
+    final vKey = await _deriveKey(pPassphrase, base64Decode(vJson['salt']! as String), vIterations);
     final vClear = await AesGcm.with256bits().decrypt(
       SecretBox(
         base64Decode(vJson['data']! as String),

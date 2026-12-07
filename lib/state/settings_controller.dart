@@ -12,9 +12,12 @@ enum PinResult { ok, wrong, waiting }
 /// Réglages de l'appli : le thème, qui suit le téléphone tant qu'on n'a rien choisi, et le code
 /// d'ouverture.
 class SettingsController extends ChangeNotifier {
-  SettingsController(this._store, {DateTime Function()? clock, int pinIterations = defaultIterations})
-    : _clock = clock ?? DateTime.now,
-      _pinIterations = pinIterations;
+  SettingsController(
+    this._store, {
+    DateTime Function()? clock,
+    int pinIterations = defaultIterations,
+  }) : _clock = clock ?? DateTime.now,
+       _pinIterations = pinIterations;
 
   final SettingsStore _store;
   final DateTime Function() _clock;
