@@ -1,25 +1,31 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/agenda.dart';
 import '../logic/due.dart';
 import '../logic/filter.dart';
 import '../logic/money.dart';
 import '../logic/wheel.dart';
 import '../state/items_controller.dart';
+import '../state/settings_controller.dart';
 import 'backup_screen.dart';
 import 'calendar_screen.dart';
 import 'due_row.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
 import 'item_form_screen.dart';
+import 'theme_sheet.dart';
 import 'theme.dart';
 import 'wheel_painter.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.items});
+  const HomeScreen({super.key, required this.items, this.settings});
 
   final ItemsController items;
+
+  /// Réglages de l'appli ; sans eux, le bouton du thème n'apparaît pas.
+  final SettingsController? settings;
 
   /// Le bouton « Ajouter » demande d'abord ce qu'on veut suivre, puis ouvre le bon formulaire.
   Future<void> _chooseFamily(BuildContext pContext) async {
@@ -71,6 +77,12 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(vTexts.appTitle),
         actions: [
+          if (settings case final SettingsController vSettings)
+            IconButton(
+              icon: const Icon(Icons.brightness_6_outlined),
+              tooltip: vTexts.themeTitle,
+              onPressed: () => showThemeSheet(pContext, vSettings),
+            ),
           IconButton(
             icon: const Icon(Icons.calendar_month),
             tooltip: vTexts.calendarTitle,
@@ -162,7 +174,10 @@ class _BodyState extends State<_Body> {
     final vAllEvents = items.events;
     final vDots = wheelDots(vAllEvents, items.now);
     final vFiltering = _family != null || _query.trim().isNotEmpty;
-    final vEvents = filterEvents(vAllEvents, pFamily: _family, pQuery: _query);
+    final vEvents = prioritizedEvents(
+      filterEvents(vAllEvents, pFamily: _family, pQuery: _query),
+      items.now,
+    );
     final vRunning = [
       for (final vItem in items.items)
         if (!vItem.stopped) vItem,

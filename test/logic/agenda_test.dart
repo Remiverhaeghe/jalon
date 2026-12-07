@@ -227,4 +227,60 @@ void main() {
       expect(dueEvents([vItem], vNow).single.date, DateTime(2026, 12, 20));
     });
   });
+
+  group('prioritizedEvents', () {
+    final vNow = DateTime(2026, 12, 6, 10);
+
+    test('une fin de préavis proche passe devant une échéance plus tôt', () {
+      final vEarly = JalonItem(
+        id: 'e',
+        family: DueFamily.subscription,
+        name: 'Proche',
+        amountCents: 500,
+        period: BillingPeriod.monthly,
+        renewal: DateTime(2026, 12, 8),
+      );
+      final vNotice = JalonItem(
+        id: 'n',
+        family: DueFamily.subscription,
+        name: 'Préavis',
+        amountCents: 900,
+        period: BillingPeriod.yearly,
+        renewal: DateTime(2026, 12, 20),
+        noticeDays: 10,
+      );
+
+      final vOrdered = prioritizedEvents(dueEvents([vEarly, vNotice], vNow), vNow);
+
+      expect(vOrdered.first.kind, DueKind.notice);
+      expect(vOrdered.first.item.name, 'Préavis');
+      expect(vOrdered.map((pEvent) => pEvent.date).toList().sublist(1), [
+        DateTime(2026, 12, 8),
+        DateTime(2026, 12, 20),
+      ]);
+    });
+
+    test('un préavis lointain garde sa place par date', () {
+      final vFar = JalonItem(
+        id: 'f',
+        family: DueFamily.subscription,
+        name: 'Loin',
+        amountCents: 900,
+        period: BillingPeriod.yearly,
+        renewal: DateTime(2027, 3, 1),
+        noticeDays: 30,
+      );
+      final vSoon = JalonItem(
+        id: 's',
+        family: DueFamily.subscription,
+        name: 'Bientôt',
+        amountCents: 900,
+        period: BillingPeriod.monthly,
+        renewal: DateTime(2026, 12, 9),
+      );
+      final vEvents = dueEvents([vFar, vSoon], vNow);
+
+      expect(prioritizedEvents(vEvents, vNow).map((pEvent) => pEvent.item.name).first, 'Bientôt');
+    });
+  });
 }

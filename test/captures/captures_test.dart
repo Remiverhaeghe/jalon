@@ -1,0 +1,127 @@
+@Tags(['captures'])
+library;
+
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/app.dart';
+import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/settings_store.dart';
+
+import 'demo.dart';
+
+/// Polices : Barlow de l'appli et Roboto, MaterialIcons du SDK. Sans elles, les tests dessinent
+/// des carrés à la place du texte.
+Future<void> _loadFonts() async {
+  final vRoot = Platform.environment['FLUTTER_ROOT'];
+  if (vRoot == null) {
+    fail('FLUTTER_ROOT doit pointer vers le SDK Flutter pour charger les polices');
+  }
+  final vFiles = Directory(
+    '$vRoot/bin/cache/artifacts/material_fonts',
+  ).listSync().whereType<File>().toList();
+  ByteData vRead(File pFile) => ByteData.sublistView(pFile.readAsBytesSync());
+  bool vNamed(File pFile, String pStart) =>
+      pFile.uri.pathSegments.last.toLowerCase().startsWith(pStart);
+
+  final vRoboto = FontLoader('Roboto');
+  for (final vFile in vFiles.where((pFile) => vNamed(pFile, 'roboto-'))) {
+    vRoboto.addFont(Future.value(vRead(vFile)));
+  }
+  await vRoboto.load();
+  final vIcons = FontLoader('MaterialIcons')
+    ..addFont(Future.value(vRead(vFiles.firstWhere((pFile) => vNamed(pFile, 'materialicons')))));
+  await vIcons.load();
+  final vBarlow = FontLoader('Barlow');
+  for (final vName in ['Regular', 'Medium', 'SemiBold', 'Italic']) {
+    vBarlow.addFont(Future.value(vRead(File('assets/fonts/Barlow-$vName.ttf'))));
+  }
+  await vBarlow.load();
+}
+
+Future<void> _capture(String pName) =>
+    expectLater(find.byType(MaterialApp), matchesGoldenFile('png/$pName.png'));
+
+Future<void> _open(WidgetTester pTester, {ThemeMode pTheme = ThemeMode.dark}) async {
+  // Écran de téléphone : 1080 × 2340 pixels, en français
+  pTester.view.physicalSize = const Size(1080, 2340);
+  pTester.view.devicePixelRatio = 3;
+  pTester.platformDispatcher.localeTestValue = const Locale('fr');
+  pTester.platformDispatcher.localesTestValue = const [Locale('fr')];
+  addTearDown(pTester.view.reset);
+  addTearDown(pTester.platformDispatcher.clearLocaleTestValue);
+  addTearDown(pTester.platformDispatcher.clearLocalesTestValue);
+
+  final vItems = ItemsController(MemoryItemStore(demoItems()), clock: () => demoNow);
+  await vItems.load();
+  final vSettings = SettingsController(MemorySettingsStore({'theme': pTheme.name}));
+  await vSettings.load();
+  await pTester.pumpWidget(JalonApp(items: vItems, settings: vSettings));
+  await pTester.pumpAndSettle();
+}
+
+void main() {
+  setUpAll(_loadFonts);
+
+  testWidgets('accueil sombre', (pTester) async {
+    await _open(pTester);
+
+    await _capture('01-accueil');
+  });
+
+  testWidgets('accueil clair', (pTester) async {
+    await _open(pTester, pTheme: ThemeMode.light);
+
+    await _capture('02-accueil-clair');
+  });
+
+  testWidgets('fiche d\'un abonnement', (pTester) async {
+    await _open(pTester);
+
+    await pTester.tap(find.text('Streaming vidéo').first);
+    await pTester.pumpAndSettle();
+
+    await _capture('03-abonnement');
+  });
+
+  testWidgets('fiche d\'un entretien au kilomètre', (pTester) async {
+    await _open(pTester);
+
+    await pTester.scrollUntilVisible(
+      find.text('Vidange').first,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pTester.tap(find.text('Vidange').first);
+    await pTester.pumpAndSettle();
+
+    await _capture('04-entretien');
+  });
+
+  testWidgets('économie d\'un abonnement résilié', (pTester) async {
+    await _open(pTester);
+
+    await pTester.scrollUntilVisible(
+      find.text('Abonnement de sport'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pTester.tap(find.text('Abonnement de sport'));
+    await pTester.pumpAndSettle();
+
+    await _capture('05-economie');
+  });
+
+  testWidgets('calendrier', (pTester) async {
+    await _open(pTester);
+
+    await pTester.tap(find.byTooltip('Calendrier'));
+    await pTester.pumpAndSettle();
+
+    await _capture('06-calendrier');
+  });
+}

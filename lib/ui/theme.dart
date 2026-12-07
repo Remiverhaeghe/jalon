@@ -105,6 +105,9 @@ class JalonColors extends ThemeExtension<JalonColors> {
   }
 }
 
+/// Police de l'appli, embarquée (assets/fonts).
+const bodyFont = 'Barlow';
+
 /// Thème de l'appli : sombre par défaut, ou clair avec [Brightness.light].
 ThemeData buildTheme({Brightness pBrightness = Brightness.dark}) {
   final vColors = pBrightness == Brightness.dark ? JalonColors.night : JalonColors.day;
@@ -115,6 +118,7 @@ ThemeData buildTheme({Brightness pBrightness = Brightness.dark}) {
 
   return ThemeData(
     useMaterial3: true,
+    fontFamily: bodyFont,
     colorScheme: vScheme,
     scaffoldBackgroundColor: vColors.ground,
     appBarTheme: AppBarTheme(

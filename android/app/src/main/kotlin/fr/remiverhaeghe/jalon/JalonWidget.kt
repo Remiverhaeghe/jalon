@@ -105,7 +105,7 @@ class JalonWidget : AppWidgetProvider() {
         val (shape, color) = when (type) {
             "renewal", "notice" -> "●" to Color.parseColor("#E0B24A")
             "expiry" -> "■" to Color.parseColor("#8EB8FF")
-            else -> "▲" to Color.parseColor("#44C2B2")
+            else -> "◆" to Color.parseColor("#44C2B2")
         }
         val prefix = if (french()) "J" else "D"
         val left = when {
