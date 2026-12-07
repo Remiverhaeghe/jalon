@@ -21,15 +21,9 @@ Future<PapersController> open(WidgetTester pTester, [PaperData pData = const Pap
 
 PaperData sample() => PaperData(
   folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
-  rules: [
-    PaperRule(id: 'r', folderId: 'f', kind: PaperKind.payslip, from: DateTime(2026, 9)),
-  ],
-  papers: [
-    Paper(id: 'p', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2026, 9)),
-  ],
-  todos: const [
-    PaperTodo(id: 't', folderId: 'f', kind: TodoKind.pay, title: 'Facture test'),
-  ],
+  rules: [PaperRule(id: 'r', folderId: 'f', kind: PaperKind.payslip, from: DateTime(2026, 9))],
+  papers: [Paper(id: 'p', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2026, 9))],
+  todos: const [PaperTodo(id: 't', folderId: 'f', kind: TodoKind.pay, title: 'Facture test')],
 );
 
 void main() {
@@ -105,9 +99,12 @@ void main() {
   });
 
   testWidgets('ajouter un papier attendu crée des manques', (pTester) async {
-    final vPapers = await open(pTester, const PaperData(
-      folders: [PaperFolder(id: 'f', name: 'Dossier test')],
-    ));
+    final vPapers = await open(
+      pTester,
+      const PaperData(
+        folders: [PaperFolder(id: 'f', name: 'Dossier test')],
+      ),
+    );
     await pTester.tap(find.text('Dossier test'));
     await pTester.pumpAndSettle();
 

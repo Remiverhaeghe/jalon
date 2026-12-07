@@ -50,23 +50,26 @@ void main() {
     expect(controller.papersFor(vFolder.id).single.period, DateTime(2026, 10));
   });
 
-  test('un papier noté avec une photo garde le nom du fichier, sans photo il n\'en a pas', () async {
-    final vFolder = await controller.addFolder('Dossier test');
-    await controller.addPaper(
-      vFolder.id,
-      PaperKind.taxNotice,
-      DateTime(2025, 7),
-      pSource: ProofSource.camera,
-    );
-    await controller.addPaper(vFolder.id, PaperKind.taxNotice, DateTime(2024, 7));
+  test(
+    'un papier noté avec une photo garde le nom du fichier, sans photo il n\'en a pas',
+    () async {
+      final vFolder = await controller.addFolder('Dossier test');
+      await controller.addPaper(
+        vFolder.id,
+        PaperKind.taxNotice,
+        DateTime(2025, 7),
+        pSource: ProofSource.camera,
+      );
+      await controller.addPaper(vFolder.id, PaperKind.taxNotice, DateTime(2024, 7));
 
-    final vPapers = controller.papersFor(vFolder.id);
+      final vPapers = controller.papersFor(vFolder.id);
 
-    expect(vPapers.first.proof, 'photo.jpg');
-    expect(vPapers.first.period, DateTime(2025));
-    expect(vPapers.last.proof, isNull);
-    expect(proofs.sources, [ProofSource.camera]);
-  });
+      expect(vPapers.first.proof, 'photo.jpg');
+      expect(vPapers.first.period, DateTime(2025));
+      expect(vPapers.last.proof, isNull);
+      expect(proofs.sources, [ProofSource.camera]);
+    },
+  );
 
   test('renoncer à la photo note quand même le papier et le dit', () async {
     final vFolder = await controller.addFolder('Dossier test');
@@ -102,7 +105,12 @@ void main() {
     final vA = await controller.addFolder('A');
     final vB = await controller.addFolder('B');
     await controller.addRule(vA.id, PaperKind.payslip, DateTime(2026, 9));
-    await controller.addPaper(vA.id, PaperKind.payslip, DateTime(2026, 9), pSource: ProofSource.camera);
+    await controller.addPaper(
+      vA.id,
+      PaperKind.payslip,
+      DateTime(2026, 9),
+      pSource: ProofSource.camera,
+    );
     await controller.addTodo(vA.id, TodoKind.pay, 'Facture test');
     await controller.addRule(vB.id, PaperKind.payslip, DateTime(2026, 9));
 
@@ -117,8 +125,18 @@ void main() {
 
   test('les à-faire se cochent, se trient et se retirent', () async {
     final vFolder = await controller.addFolder('Dossier test');
-    await controller.addTodo(vFolder.id, TodoKind.pay, ' Facture test ', pDue: DateTime(2026, 12, 20));
-    await controller.addTodo(vFolder.id, TodoKind.appointment, 'Chaudière test', pDue: DateTime(2026, 12, 10));
+    await controller.addTodo(
+      vFolder.id,
+      TodoKind.pay,
+      ' Facture test ',
+      pDue: DateTime(2026, 12, 20),
+    );
+    await controller.addTodo(
+      vFolder.id,
+      TodoKind.appointment,
+      'Chaudière test',
+      pDue: DateTime(2026, 12, 10),
+    );
 
     expect(controller.todosFor(vFolder.id).map((pItem) => pItem.title), [
       'Chaudière test',

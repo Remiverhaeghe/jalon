@@ -42,10 +42,9 @@ void main() {
     });
 
     test('une baisse du taux est signalée, un taux inchangé ne dit rien', () {
-      expect(
-        _kinds(analyzePayslips([_slip(2026, 3), _slip(2026, 4, pRate: 200000)])),
-        [PayslipFindingKind.rateDrop],
-      );
+      expect(_kinds(analyzePayslips([_slip(2026, 3), _slip(2026, 4, pRate: 200000)])), [
+        PayslipFindingKind.rateDrop,
+      ]);
       expect(analyzePayslips([_slip(2026, 3), _slip(2026, 4)]), isEmpty);
     });
 
@@ -68,10 +67,9 @@ void main() {
     test('un salaire de base sous le minimum donné est signalé, sans minimum rien n\'est dit', () {
       final vSlips = [_slip(2026, 4, pBase: 200000)];
 
-      expect(
-        _kinds(analyzePayslips(vSlips, pMinimumBaseCents: 210000)),
-        [PayslipFindingKind.belowMinimum],
-      );
+      expect(_kinds(analyzePayslips(vSlips, pMinimumBaseCents: 210000)), [
+        PayslipFindingKind.belowMinimum,
+      ]);
       expect(analyzePayslips(vSlips), isEmpty);
       expect(analyzePayslips(vSlips, pMinimumBaseCents: 200000), isEmpty);
     });
@@ -141,13 +139,24 @@ void main() {
     });
 
     test('des congés N-1 restants à l\'approche de la fin de période sont signalés', () {
-      final vFindings = analyzePayslips([_slip(2026, 4, pPrevAcquired: 2700, pPrevTaken: 2200, pPrevBalance: 500)]);
+      final vFindings = analyzePayslips([
+        _slip(2026, 4, pPrevAcquired: 2700, pPrevTaken: 2200, pPrevBalance: 500),
+      ]);
 
       expect(_kinds(vFindings), [PayslipFindingKind.leaveExpiring]);
       expect(vFindings.single.value, 500);
-      expect(analyzePayslips([_slip(2026, 1, pPrevAcquired: 2700, pPrevTaken: 2200, pPrevBalance: 500)]), isEmpty);
-      expect(analyzePayslips([_slip(2026, 4, pPrevAcquired: 2700, pPrevTaken: 2700, pPrevBalance: 0)]), isEmpty);
-      expect(analyzePayslips([_slip(2026, 6, pPrevAcquired: 2500, pPrevTaken: 2000, pPrevBalance: 500)]), isEmpty);
+      expect(
+        analyzePayslips([_slip(2026, 1, pPrevAcquired: 2700, pPrevTaken: 2200, pPrevBalance: 500)]),
+        isEmpty,
+      );
+      expect(
+        analyzePayslips([_slip(2026, 4, pPrevAcquired: 2700, pPrevTaken: 2700, pPrevBalance: 0)]),
+        isEmpty,
+      );
+      expect(
+        analyzePayslips([_slip(2026, 6, pPrevAcquired: 2500, pPrevTaken: 2000, pPrevBalance: 500)]),
+        isEmpty,
+      );
     });
 
     test('un droit annuel différent change l\'acquisition attendue', () {

@@ -197,12 +197,7 @@ void _checkLeaveBalances(PayslipFacts pSlip, List<PayslipFinding> pOut) {
   }
 }
 
-void _checkLeave(
-  PayslipFacts pPrev,
-  PayslipFacts pSlip,
-  int pMonthly,
-  List<PayslipFinding> pOut,
-) {
+void _checkLeave(PayslipFacts pPrev, PayslipFacts pSlip, int pMonthly, List<PayslipFinding> pOut) {
   final vCur = pSlip.leaveCurAcquired;
   final vBefore = pPrev.leaveCurAcquired;
 
@@ -270,11 +265,7 @@ void _checkExpiry(List<PayslipFacts> pSlips, int pMonths, List<PayslipFinding> p
   final vMonthsLeft = (leaveYearEndMonth - vLast.period.month + 12) % 12;
   if (vMonthsLeft < pMonths) {
     pOut.add(
-      PayslipFinding(
-        kind: PayslipFindingKind.leaveExpiring,
-        period: vLast.period,
-        value: vBalance,
-      ),
+      PayslipFinding(kind: PayslipFindingKind.leaveExpiring, period: vLast.period, value: vBalance),
     );
   }
 }

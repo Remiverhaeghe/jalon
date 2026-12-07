@@ -210,24 +210,17 @@ class PapersController extends ChangeNotifier {
     }
   }
 
-  Future<void> addTodo(String pFolderId, TodoKind pKind, String pTitle, {DateTime? pDue}) =>
-      _apply(
-        PaperData(
-          folders: _data.folders,
-          rules: _data.rules,
-          papers: _data.papers,
-          todos: [
-            ..._data.todos,
-            PaperTodo(
-              id: newId(),
-              folderId: pFolderId,
-              kind: pKind,
-              title: pTitle.trim(),
-              due: pDue,
-            ),
-          ],
-        ),
-      );
+  Future<void> addTodo(String pFolderId, TodoKind pKind, String pTitle, {DateTime? pDue}) => _apply(
+    PaperData(
+      folders: _data.folders,
+      rules: _data.rules,
+      papers: _data.papers,
+      todos: [
+        ..._data.todos,
+        PaperTodo(id: newId(), folderId: pFolderId, kind: pKind, title: pTitle.trim(), due: pDue),
+      ],
+    ),
+  );
 
   Future<void> setTodoDone(String pTodoId, {required bool pDone}) => _apply(
     PaperData(

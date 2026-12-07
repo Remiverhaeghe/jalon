@@ -228,7 +228,9 @@ void main() {
     expect(find.textContaining('Résiliations'), findsNothing);
   });
 
-  testWidgets('le bouton des papiers n\'apparaît qu\'avec des dossiers de papiers', (pTester) async {
+  testWidgets('le bouton des papiers n\'apparaît qu\'avec des dossiers de papiers', (
+    pTester,
+  ) async {
     await open(pTester, MemoryItemStore());
     expect(find.byKey(const Key('open-papers')), findsNothing);
 

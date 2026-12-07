@@ -17,7 +17,11 @@ void main() {
 
   group('findMissing', () {
     test('un papier mensuel est attendu jusqu\'au mois dernier, pas celui en cours', () {
-      final vMissing = findMissing([_rule(PaperKind.payslip, DateTime(2026, 9, 15))], const [], vNow);
+      final vMissing = findMissing(
+        [_rule(PaperKind.payslip, DateTime(2026, 9, 15))],
+        const [],
+        vNow,
+      );
 
       expect(vMissing.map((pItem) => pItem.period), [
         DateTime(2026, 9),
@@ -29,7 +33,10 @@ void main() {
     test('les papiers en main ne sont pas réclamés, seulement les trous', () {
       final vMissing = findMissing(
         [_rule(PaperKind.payslip, DateTime(2026, 9))],
-        [_paper(PaperKind.payslip, DateTime(2026, 9)), _paper(PaperKind.payslip, DateTime(2026, 11))],
+        [
+          _paper(PaperKind.payslip, DateTime(2026, 9)),
+          _paper(PaperKind.payslip, DateTime(2026, 11)),
+        ],
         vNow,
       );
 
@@ -39,7 +46,10 @@ void main() {
     test('une fin donnée borne la liste, même ancienne', () {
       final vMissing = findMissing(
         [_rule(PaperKind.payslip, DateTime(2014, 10), pTo: DateTime(2014, 12))],
-        [_paper(PaperKind.payslip, DateTime(2014, 10)), _paper(PaperKind.payslip, DateTime(2014, 12))],
+        [
+          _paper(PaperKind.payslip, DateTime(2014, 10)),
+          _paper(PaperKind.payslip, DateTime(2014, 12)),
+        ],
         vNow,
       );
 
@@ -176,8 +186,14 @@ void main() {
     test('un contenu abîmé est refusé sans planter', () {
       expect(PaperFolder.fromJson('x'), isNull);
       expect(PaperFolder.fromJson(<String, Object?>{'id': 1}), isNull);
-      expect(PaperRule.fromJson(<String, Object?>{'id': 'r', 'folder': 'f', 'kind': 'inconnu'}), isNull);
-      expect(Paper.fromJson(<String, Object?>{'id': 'p', 'folder': 'f', 'kind': 'payslip'}), isNull);
+      expect(
+        PaperRule.fromJson(<String, Object?>{'id': 'r', 'folder': 'f', 'kind': 'inconnu'}),
+        isNull,
+      );
+      expect(
+        Paper.fromJson(<String, Object?>{'id': 'p', 'folder': 'f', 'kind': 'payslip'}),
+        isNull,
+      );
       expect(PaperTodo.fromJson(<String, Object?>{'id': 't', 'folder': 'f', 'title': 'x'}), isNull);
       expect(PaperKind.fromName('payslip'), PaperKind.payslip);
       expect(PaperKind.fromName(null), isNull);
