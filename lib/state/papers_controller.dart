@@ -76,6 +76,9 @@ class PapersController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Remplace tout (restauration d'une sauvegarde).
+  Future<void> replaceAll(PaperData pData) => _apply(pData);
+
   Future<PaperFolder> addFolder(String pName) async {
     final vFolder = PaperFolder(id: newId(), name: pName.trim());
     await _apply(

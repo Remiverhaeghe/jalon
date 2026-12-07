@@ -5,6 +5,7 @@ import 'state/items_controller.dart';
 import 'state/papers_controller.dart';
 import 'state/settings_controller.dart';
 import 'ui/home_screen.dart';
+import 'ui/lock_gate.dart';
 import 'ui/theme.dart';
 
 /// Racine de l'appli : thème, textes traduits, écran d'accueil.
@@ -19,6 +20,13 @@ class JalonApp extends StatelessWidget {
   /// Dossiers de papiers ; sans eux, l'accueil n'offre pas l'écran des papiers.
   final PapersController? papers;
 
+  /// Derrière le code d'ouverture quand les réglages en ont un.
+  Widget _guarded(Widget pChild) {
+    final vSettings = settings;
+
+    return vSettings == null ? pChild : LockGate(settings: vSettings, child: pChild);
+  }
+
   @override
   Widget build(BuildContext pContext) => ListenableBuilder(
     listenable: settings ?? Listenable.merge(const []),
@@ -30,7 +38,7 @@ class JalonApp extends StatelessWidget {
       themeMode: settings?.themeMode ?? ThemeMode.system,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: HomeScreen(items: items, settings: settings, papers: papers),
+      home: _guarded(HomeScreen(items: items, settings: settings, papers: papers)),
     ),
   );
 }

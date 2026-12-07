@@ -1,0 +1,143 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../state/settings_controller.dart';
+
+/// Feuille du verrou : définir, changer ou retirer le code d'ouverture.
+Future<void> showSecuritySheet(BuildContext pContext, SettingsController pSettings) =>
+    showModalBottomSheet<void>(
+      context: pContext,
+      builder: (pSheet) => SafeArea(
+        child: ListenableBuilder(
+          listenable: pSettings,
+          builder: (pBuilder, _) {
+            final vTexts = AppLocalizations.of(pSheet);
+
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(vTexts.lockSetup, style: Theme.of(pSheet).textTheme.titleMedium),
+                ),
+                ListTile(
+                  key: const Key('pin-set'),
+                  leading: const Icon(Icons.lock_outline),
+                  title: Text(pSettings.hasPin ? vTexts.lockChange : vTexts.lockSet),
+                  onTap: () => _askNewPin(pSheet, pSettings),
+                ),
+                if (pSettings.hasPin)
+                  ListTile(
+                    key: const Key('pin-clear'),
+                    leading: const Icon(Icons.lock_open),
+                    title: Text(vTexts.lockRemove),
+                    onTap: () => _askCurrentPin(pSheet, pSettings),
+                  ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+
+Future<void> _askNewPin(BuildContext pContext, SettingsController pSettings) async {
+  final vTexts = AppLocalizations.of(pContext);
+  final vFirst = TextEditingController();
+  final vSecond = TextEditingController();
+  String? vError;
+  await showDialog<void>(
+    context: pContext,
+    builder: (pDialog) => StatefulBuilder(
+      builder: (pBuilder, pSet) => AlertDialog(
+        title: Text(vTexts.lockSet),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: const Key('pin-new'),
+              controller: vFirst,
+              obscureText: true,
+              keyboardType: TextInputType.number,
+              maxLength: 8,
+              decoration: InputDecoration(labelText: vTexts.lockNewPin, counterText: ''),
+            ),
+            TextField(
+              key: const Key('pin-confirm'),
+              controller: vSecond,
+              obscureText: true,
+              keyboardType: TextInputType.number,
+              maxLength: 8,
+              decoration: InputDecoration(labelText: vTexts.lockConfirmPin, counterText: ''),
+            ),
+            if (vError != null) Text(vError!, key: const Key('pin-error')),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(pDialog), child: Text(vTexts.papersCancel)),
+          FilledButton(
+            key: const Key('pin-save'),
+            onPressed: () async {
+              final vNavigator = Navigator.of(pDialog);
+              if (vFirst.text != vSecond.text) {
+                pSet(() => vError = vTexts.lockMismatch);
+
+                return;
+              }
+              if (await pSettings.setPin(vFirst.text)) {
+                vNavigator.pop();
+              } else {
+                pSet(() => vError = vTexts.lockInvalid);
+              }
+            },
+            child: Text(vTexts.papersSave),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Future<void> _askCurrentPin(BuildContext pContext, SettingsController pSettings) async {
+  final vTexts = AppLocalizations.of(pContext);
+  final vController = TextEditingController();
+  String? vError;
+  await showDialog<void>(
+    context: pContext,
+    builder: (pDialog) => StatefulBuilder(
+      builder: (pBuilder, pSet) => AlertDialog(
+        title: Text(vTexts.lockRemove),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: const Key('pin-current'),
+              controller: vController,
+              obscureText: true,
+              keyboardType: TextInputType.number,
+              maxLength: 8,
+              decoration: InputDecoration(labelText: vTexts.lockPin, counterText: ''),
+            ),
+            if (vError != null) Text(vError!, key: const Key('pin-error')),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(pDialog), child: Text(vTexts.papersCancel)),
+          FilledButton(
+            key: const Key('pin-remove-ok'),
+            onPressed: () async {
+              final vNavigator = Navigator.of(pDialog);
+              final vResult = await pSettings.tryPin(vController.text);
+              if (vResult == PinResult.ok) {
+                await pSettings.clearPin();
+                vNavigator.pop();
+              } else {
+                pSet(() => vError = vTexts.lockWrong);
+              }
+            },
+            child: Text(vTexts.lockRemove),
+          ),
+        ],
+      ),
+    ),
+  );
+}

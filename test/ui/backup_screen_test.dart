@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/backup.dart';
+import 'package:jalon/logic/secret_box.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
@@ -15,6 +16,7 @@ Future<ItemsController> open(
   MemoryClipboard pClipboard, {
   FileSharer? pSharer,
   TextFilePicker? pPick,
+  int pIterations = 1000,
 }) async {
   final vItems = ItemsController(MemoryItemStore([sampleSubscription()]), clock: () => fixedNow);
   await vItems.load();
@@ -29,6 +31,7 @@ Future<ItemsController> open(
         clipboard: pClipboard,
         sharer: pSharer ?? MemoryFileSharer(),
         pickFile: pPick ?? (() async => null),
+        sealIterations: pIterations,
       ),
     ),
   );
@@ -102,6 +105,53 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(vItems.items.single.id, 'a');
+  });
+
+  testWidgets('la sauvegarde chiffrée demande un mot de passe assez long', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(pTester, MemoryClipboard(), pSharer: vSharer);
+
+    await pTester.tap(find.byKey(const Key('backup-sealed')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('passphrase')), 'court');
+    await pTester.tap(find.byKey(const Key('passphrase-ok')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Le mot de passe doit avoir 8 caractères au moins'), findsOneWidget);
+    expect(vSharer.shared, isEmpty);
+  });
+
+  testWidgets('la sauvegarde chiffrée se relit avec le bon mot de passe seulement', (
+    pTester,
+  ) async {
+    final vSharer = MemoryFileSharer();
+    await open(pTester, MemoryClipboard(), pSharer: vSharer);
+    await pTester.tap(find.byKey(const Key('backup-sealed')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('passphrase')), 'mot de passe fictif');
+    await pTester.tap(find.byKey(const Key('passphrase-ok')));
+    await pTester.pumpAndSettle();
+
+    final vFile = vSharer.shared.single;
+    expect(vFile.name, 'jalon-sauvegarde-chiffree.json');
+    expect(isSealed(vFile.content), isTrue);
+    expect(vFile.content, isNot(contains('Streaming test')));
+
+    final vItems = await open(pTester, MemoryClipboard(vFile.content));
+    await pTester.tap(find.text('Restaurer depuis le presse-papiers'));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('passphrase')), 'mauvais mot de passe');
+    await pTester.tap(find.byKey(const Key('passphrase-ok')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Mot de passe incorrect ou fichier abîmé'), findsOneWidget);
+    expect(vItems.items.single.id, 'a');
+
+    await pTester.tap(find.text('Restaurer depuis le presse-papiers'));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('passphrase')), 'mot de passe fictif');
+    await pTester.tap(find.byKey(const Key('passphrase-ok')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Remplacer les données ?'), findsOneWidget);
   });
 
   test('le presse-papiers en mémoire garde ce qu\'on y écrit', () async {

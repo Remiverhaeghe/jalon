@@ -1,0 +1,171 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/lock_gate.dart';
+import 'package:jalon/ui/security_sheet.dart';
+
+import '../support/localized.dart';
+
+Future<SettingsController> settingsWithPin() async {
+  final vSettings = SettingsController(MemorySettingsStore(), pinIterations: 1000);
+  await vSettings.setPin('4821');
+
+  return vSettings;
+}
+
+void main() {
+  testWidgets('sans code, l\'appli s\'ouvre directement', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore(), pinIterations: 1000);
+    await pTester.pumpWidget(
+      localized(LockGate(settings: vSettings, child: const Text('Contenu'))),
+    );
+
+    expect(find.text('Contenu'), findsOneWidget);
+  });
+
+  testWidgets('avec un code, l\'écran du code garde le contenu, un bon code l\'ouvre', (
+    pTester,
+  ) async {
+    final vSettings = await settingsWithPin();
+    await pTester.pumpWidget(
+      localized(LockGate(settings: vSettings, child: const Text('Contenu'))),
+    );
+
+    expect(find.text('Contenu'), findsNothing);
+    expect(find.text('Jalon est verrouillé'), findsOneWidget);
+
+    await pTester.enterText(find.byKey(const Key('lock-pin')), '4821');
+    await pTester.tap(find.byKey(const Key('lock-open')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Contenu'), findsOneWidget);
+  });
+
+  testWidgets('un mauvais code est refusé et le dit', (pTester) async {
+    final vSettings = await settingsWithPin();
+    await pTester.pumpWidget(
+      localized(LockGate(settings: vSettings, child: const Text('Contenu'))),
+    );
+
+    await pTester.enterText(find.byKey(const Key('lock-pin')), '0000');
+    await pTester.tap(find.byKey(const Key('lock-open')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Code incorrect'), findsOneWidget);
+    expect(find.text('Contenu'), findsNothing);
+  });
+
+  testWidgets('après cinq échecs, le champ s\'arrête et indique l\'attente', (pTester) async {
+    final vSettings = await settingsWithPin();
+    await pTester.pumpWidget(
+      localized(LockGate(settings: vSettings, child: const Text('Contenu'))),
+    );
+
+    for (var vTry = 0; vTry < 5; vTry++) {
+      await pTester.enterText(find.byKey(const Key('lock-pin')), '0000');
+      await pTester.tap(find.byKey(const Key('lock-open')));
+      await pTester.pump();
+      await pTester.pump();
+    }
+
+    expect(find.textContaining('Trop d\'essais'), findsOneWidget);
+    expect(pTester.widget<TextField>(find.byKey(const Key('lock-pin'))).enabled, isFalse);
+
+    // Laisse le minuteur de l'attente se terminer avant la fin du test
+    await pTester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('une absence de plus d\'une minute referme l\'appli, une courte non', (pTester) async {
+    final vSettings = await settingsWithPin();
+    var vNow = DateTime(2026, 12, 7, 10);
+    await pTester.pumpWidget(
+      localized(LockGate(settings: vSettings, clock: () => vNow, child: const Text('Contenu'))),
+    );
+    await pTester.enterText(find.byKey(const Key('lock-pin')), '4821');
+    await pTester.tap(find.byKey(const Key('lock-open')));
+    await pTester.pumpAndSettle();
+
+    pTester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    vNow = vNow.add(const Duration(seconds: 20));
+    pTester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pTester.pump();
+    expect(find.text('Contenu'), findsOneWidget);
+
+    pTester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    vNow = vNow.add(const Duration(minutes: 2));
+    pTester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pTester.pump();
+    expect(find.text('Contenu'), findsNothing);
+    expect(find.text('Jalon est verrouillé'), findsOneWidget);
+  });
+
+  testWidgets('la feuille du verrou définit un code, puis le retire avec le bon code', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore(), pinIterations: 1000);
+    await pTester.pumpWidget(
+      localized(
+        Builder(
+          builder: (pContext) => TextButton(
+            onPressed: () => showSecuritySheet(pContext, vSettings),
+            child: const Text('Ouvrir'),
+          ),
+        ),
+      ),
+    );
+    await pTester.tap(find.text('Ouvrir'));
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('pin-set')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('pin-new')), '4821');
+    await pTester.enterText(find.byKey(const Key('pin-confirm')), '4822');
+    await pTester.tap(find.byKey(const Key('pin-save')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Les deux codes ne sont pas les mêmes'), findsOneWidget);
+
+    await pTester.enterText(find.byKey(const Key('pin-confirm')), '4821');
+    await pTester.tap(find.byKey(const Key('pin-save')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.hasPin, isTrue);
+
+    await pTester.tap(find.byKey(const Key('pin-clear')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('pin-current')), '0000');
+    await pTester.tap(find.byKey(const Key('pin-remove-ok')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Code incorrect'), findsOneWidget);
+    expect(vSettings.hasPin, isTrue);
+
+    await pTester.enterText(find.byKey(const Key('pin-current')), '4821');
+    await pTester.tap(find.byKey(const Key('pin-remove-ok')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.hasPin, isFalse);
+  });
+
+  testWidgets('un code trop court est refusé par la feuille', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore(), pinIterations: 1000);
+    await pTester.pumpWidget(
+      localized(
+        Builder(
+          builder: (pContext) => TextButton(
+            onPressed: () => showSecuritySheet(pContext, vSettings),
+            child: const Text('Ouvrir'),
+          ),
+        ),
+      ),
+    );
+    await pTester.tap(find.text('Ouvrir'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('pin-set')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('pin-new')), '12');
+    await pTester.enterText(find.byKey(const Key('pin-confirm')), '12');
+    await pTester.tap(find.byKey(const Key('pin-save')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Le code doit avoir de 4 à 8 chiffres'), findsOneWidget);
+    expect(vSettings.hasPin, isFalse);
+  });
+}

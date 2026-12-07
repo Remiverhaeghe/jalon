@@ -21,6 +21,8 @@ dependencies:
   file_picker: ^13.3.3
   # Photo d'une facture : l'appareil photo et la galerie du système, sans permission
   image_picker: ^1.1.2
+  # Chiffrement de la sauvegarde et du code (AES-GCM, PBKDF2), en Dart pur : rien d'autre à installer
+  cryptography: ^2.7.0
   # Stockage du navigateur pour la version web, rien d'autre
   web: ^1.1.0
 

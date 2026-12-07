@@ -16,6 +16,7 @@ import 'due_text.dart';
 import 'family_shape.dart';
 import 'item_form_screen.dart';
 import 'papers_screen.dart';
+import 'security_sheet.dart';
 import 'theme_sheet.dart';
 import 'theme.dart';
 import 'wheel_painter.dart';
@@ -88,6 +89,16 @@ class HomeScreen extends StatelessWidget {
               tooltip: vTexts.themeTitle,
               onPressed: () => showThemeSheet(pContext, vSettings),
             ),
+          if (settings case final SettingsController vSettings)
+            ListenableBuilder(
+              listenable: vSettings,
+              builder: (pBuilder, _) => IconButton(
+                key: const Key('open-lock'),
+                icon: Icon(vSettings.hasPin ? Icons.lock : Icons.lock_open),
+                tooltip: vTexts.lockSetup,
+                onPressed: () => showSecuritySheet(pContext, vSettings),
+              ),
+            ),
           if (papers case final PapersController vPapers)
             IconButton(
               key: const Key('open-papers'),
@@ -109,7 +120,7 @@ class HomeScreen extends StatelessWidget {
             tooltip: vTexts.backupTitle,
             onPressed: () => Navigator.of(
               pContext,
-            ).push(MaterialPageRoute<void>(builder: (_) => BackupScreen(items: items))),
+            ).push(MaterialPageRoute<void>(builder: (_) => BackupScreen(items: items, papers: papers))),
           ),
         ],
       ),
