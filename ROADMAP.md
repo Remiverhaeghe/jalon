@@ -18,7 +18,7 @@ Cahier des charges complet : `D:\Projet_dev\_idees\jalon-cahier-des-charges.md`.
 | G | Abonnements : « marquer payé » avec historique des paiements, hausse de prix notée avec son effet sur l'année, préavis proche (moins de 7 jours) en tête de l'accueil | Fait |
 | H | Rappels : notification récapitulative le matin des jours chargés, export `.ics` vers l'agenda du téléphone | Fait |
 | I | Données : sauvegarde et restauration par fichier (fait) ; échange JSON avec Home et Atelier, à préciser avec leur format | Changement de téléphone sans perte |
-| J | Play Store : `docs/publication-play-store.md`, politique de confidentialité, fiche, test fermé de 12 testeurs pendant 14 jours | Publication possible |
+| J | Play Store : `docs/publication-play-store.md`, politique de confidentialité, fiche (faits) ; test fermé de 12 testeurs pendant 14 jours et envoi dans la console, à faire par toi | Dossier prêt |
 | 5 | Version web installable pour l'iPhone, sans compte Apple Developer | Page installable |
 
 ## À prévoir
