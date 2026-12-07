@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <!-- Remplacé par flutter build web --base-href : l'appli vit sous /jalon/ sur GitHub Pages -->
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Jalon : abonnements, entretien et garanties, avec un rappel avant chaque échéance. Les données restent dans le navigateur.">
+  <meta name="theme-color" content="#0F1B2D">
+  <!-- Installation sur l'écran d'accueil de l'iPhone, depuis Safari -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Jalon">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Jalon</title>
+  <style>
+    body { margin: 0; background: #0F1B2D; }
+  </style>
+</head>
+<body>
+  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // Cache hors ligne : sw.js est écrit après la construction par tool/service_worker.py
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('sw.js'));
+    }
+  </script>
+</body>
+</html>

@@ -8,5 +8,6 @@ Application Android en Flutter qui tient les échéances et l'entretien : abonne
 - Données sur le téléphone uniquement, aucune autorisation réseau. Donnée fictive seulement dans les tests et les captures.
 - Palette et formes dans `lib/ui/theme.dart` : direction « Roue », sombre ; une famille se lit à la couleur, à la forme et au mot.
 - Android : seuls `android/app/build.gradle.kts` et le manifeste sont versionnés ; `flutter create --platforms=android --org fr.remiverhaeghe --project-name jalon .` recrée le reste. Un nouveau fichier natif s'ajoute aussi aux exceptions de `.gitignore`.
+- Version web : `web/` (page d'entrée, manifeste, icônes) est versionné ; `tool/service_worker.py` écrit le cache hors ligne après `flutter build web`. Le stockage passe par `lib/platform/app_services.dart`, qui choisit fichiers (téléphone) ou stockage du navigateur (web), sans notification, widget ni photo.
 - Avant de valider : `flutter gen-l10n`, `dart format lib test`, `flutter analyze`, `flutter test`.
 - `README.md`, `ROADMAP.md` et `CHANGELOG.md` à jour après chaque lot ; fichiers de moins de 1000 lignes.
