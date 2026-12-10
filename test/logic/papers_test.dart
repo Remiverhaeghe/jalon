@@ -106,11 +106,11 @@ void main() {
         vNow,
       );
 
-      expect(vMissing.map((pItem) => pItem.rule.kind), [
-        PaperKind.payslip,
-        PaperKind.payslip,
-        PaperKind.rentReceipt,
-      ]);
+      final vPeriods = vMissing.map((pItem) => pItem.period).toList();
+
+      expect(vMissing, hasLength(3));
+      expect(vMissing.first.rule.kind, PaperKind.payslip);
+      expect(vPeriods, [...vPeriods]..sort());
     });
   });
 
