@@ -1,0 +1,134 @@
+import 'dart:developer' as developer;
+
+import 'package:flutter/material.dart';
+
+import '../logic/pin_lock.dart';
+import '../logic/secret_box.dart';
+import '../storage/settings_store.dart';
+
+/// Résultat d'un essai de code.
+enum PinResult { ok, wrong, waiting }
+
+/// Réglages de l'appli : le thème, qui suit le téléphone tant qu'on n'a rien choisi, et le code
+/// d'ouverture.
+class SettingsController extends ChangeNotifier {
+  SettingsController(
+    this._store, {
+    DateTime Function()? clock,
+    int pinIterations = defaultIterations,
+  }) : _clock = clock ?? DateTime.now,
+       _pinIterations = pinIterations;
+
+  final SettingsStore _store;
+  final DateTime Function() _clock;
+  final int _pinIterations;
+
+  var _themeMode = ThemeMode.system;
+  var _saved = <String, Object?>{};
+  PinHash? _pin;
+  var _failures = 0;
+  DateTime? _waitUntil;
+
+  ThemeMode get themeMode => _themeMode;
+
+  /// Vrai quand un code d'ouverture est défini.
+  bool get hasPin => _pin != null;
+
+  /// Secondes d'attente qu'il reste avant un nouvel essai ; 0 quand on peut essayer.
+  int get waitSeconds {
+    final vUntil = _waitUntil;
+    if (vUntil == null) {
+      return 0;
+    }
+    final vLeft = vUntil.difference(_clock()).inSeconds + 1;
+
+    return vLeft > 0 ? vLeft : 0;
+  }
+
+  Future<void> load() async {
+    _saved = {...await _store.load()};
+    _themeMode = ThemeMode.values.firstWhere(
+      (pMode) => pMode.name == _saved['theme'],
+      orElse: () => ThemeMode.system,
+    );
+    _pin = PinHash.fromJson(_saved['pin']);
+    final vFailures = _saved['pinFails'];
+    _failures = vFailures is int ? vFailures : 0;
+    // Fermer l'appli ne remet pas le compteur à zéro : l'attente repart de son début
+    final vWait = lockoutAfter(_failures);
+    _waitUntil = vWait == Duration.zero ? null : _clock().add(vWait);
+    notifyListeners();
+  }
+
+  Future<void> setThemeMode(ThemeMode pMode) async {
+    _themeMode = pMode;
+    notifyListeners();
+    _saved['theme'] = pMode.name;
+    await _write();
+  }
+
+  /// Définit ou change le code ; rend faux quand ce n'est pas un code de 4 à 8 chiffres.
+  Future<bool> setPin(String pPin) async {
+    if (!isValidPin(pPin)) {
+      return false;
+    }
+    _pin = await hashPin(pPin, pIterations: _pinIterations);
+    _failures = 0;
+    _waitUntil = null;
+    _saved['pin'] = _pin!.toJson();
+    _saved.remove('pinFails');
+    notifyListeners();
+    await _write();
+
+    return true;
+  }
+
+  /// Retire le code d'ouverture.
+  Future<void> clearPin() async {
+    _pin = null;
+    _failures = 0;
+    _waitUntil = null;
+    _saved.remove('pin');
+    _saved.remove('pinFails');
+    notifyListeners();
+    await _write();
+  }
+
+  /// Essaie un code. Après cinq échecs, une attente croissante est imposée ; le compte d'échecs est
+  /// rangé, donc fermer l'appli ne le remet pas à zéro.
+  Future<PinResult> tryPin(String pPin) async {
+    final vPin = _pin;
+    if (vPin == null) {
+      return PinResult.ok;
+    }
+    if (waitSeconds > 0) {
+      return PinResult.waiting;
+    }
+    if (await verifyPin(vPin, pPin)) {
+      if (_failures != 0) {
+        _failures = 0;
+        _saved.remove('pinFails');
+        await _write();
+      }
+
+      return PinResult.ok;
+    }
+    _failures++;
+    final vWait = lockoutAfter(_failures);
+    _waitUntil = vWait == Duration.zero ? null : _clock().add(vWait);
+    _saved['pinFails'] = _failures;
+    await _write();
+    notifyListeners();
+
+    return PinResult.wrong;
+  }
+
+  Future<void> _write() async {
+    try {
+      await _store.save(_saved);
+    } on Object catch (pError) {
+      // Le choix reste valable jusqu'à la fermeture de l'appli
+      developer.log('Réglages non rangés : $pError', name: 'jalon.reglages');
+    }
+  }
+}

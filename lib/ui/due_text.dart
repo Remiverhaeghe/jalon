@@ -1,6 +1,7 @@
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
 import '../logic/item.dart';
+import '../logic/templates.dart';
 
 /// « Aujourd'hui », « J-3 » ou « J+2 » selon l'écart en jours.
 String dueLabel(AppLocalizations pTexts, int pDays) {
@@ -30,3 +31,19 @@ String stoppedLabel(AppLocalizations pTexts, DueFamily pFamily) =>
 /// Action qui arrête un élément : « Marquer résilié » ou « Mettre de côté ».
 String stopActionLabel(AppLocalizations pTexts, DueFamily pFamily) =>
     pFamily == DueFamily.subscription ? pTexts.stopItem : pTexts.stopItemOther;
+
+/// Nom d'un modèle de création.
+String templateName(AppLocalizations pTexts, TemplateId pId) => switch (pId) {
+  TemplateId.streaming => pTexts.tplStreaming,
+  TemplateId.mobilePlan => pTexts.tplMobilePlan,
+  TemplateId.internetBox => pTexts.tplInternetBox,
+  TemplateId.homeInsurance => pTexts.tplHomeInsurance,
+  TemplateId.carInsurance => pTexts.tplCarInsurance,
+  TemplateId.boiler => pTexts.tplBoiler,
+  TemplateId.chimney => pTexts.tplChimney,
+  TemplateId.smokeAlarm => pTexts.tplSmokeAlarm,
+  TemplateId.oilChange => pTexts.tplOilChange,
+  TemplateId.carInspection => pTexts.tplCarInspection,
+  TemplateId.appliance => pTexts.tplAppliance,
+  TemplateId.phone => pTexts.tplPhone,
+};

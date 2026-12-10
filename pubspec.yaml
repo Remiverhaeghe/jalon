@@ -15,12 +15,50 @@ dependencies:
   path_provider: ^2.1.4
   flutter_local_notifications: ^23.0.4
   timezone: ^0.11.0
+  # Envoi d'un fichier (agenda, sauvegarde) par la feuille de partage, sans réseau ni permission
+  share_plus: ^13.3.1
+  # Restauration d'une sauvegarde depuis un fichier choisi, sans permission de stockage
+  file_picker: ^13.3.3
+  # Photo d'une facture : l'appareil photo et la galerie du système, sans permission
+  image_picker: ^1.1.2
+  # Chiffrement de la sauvegarde et du code (AES-GCM, PBKDF2), en Dart pur : rien d'autre à installer
+  cryptography: ^2.7.0
+  # Stockage du navigateur pour la version web, rien d'autre
+  web: ^1.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  # Icône générée en CI dans le dossier android recréé
+  flutter_launcher_icons: ">=0.14.0 <1.0.0"
+
+# jni 1.2.0 attend les noms de classe au format « java/lang/String » ; path_provider_android
+# 2.3.1 lui passe encore « Landroid/content/Context; » et tout appel de chemin plante sur le
+# téléphone (ClassNotFoundException). À retirer quand path_provider_android suivra.
+dependency_overrides:
+  jni: ">=1.1.1 <1.2.0"
+  jni_flutter: ">=1.0.1 <1.1.0"
+
+# Cadran des échéances sur bleu nuit (assets/icon, dessinés par tool/dessiner_icone.py)
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/icon/icon.png
+  adaptive_icon_background: "#0F1B2D"
+  adaptive_icon_foreground: assets/icon/foreground.png
 
 flutter:
   uses-material-design: true
   generate: true
+  # Barlow (licence OFL, assets/fonts/OFL.txt), embarquée : l'appli n'a pas accès au réseau
+  fonts:
+    - family: Barlow
+      fonts:
+        - asset: assets/fonts/Barlow-Regular.ttf
+        - asset: assets/fonts/Barlow-Italic.ttf
+          style: italic
+        - asset: assets/fonts/Barlow-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Barlow-SemiBold.ttf
+          weight: 600

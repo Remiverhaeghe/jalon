@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
+
+void main() {
+  group('code d\'ouverture', () {
+    var vNow = DateTime(2026, 12, 7, 10);
+
+    SettingsController make(MemorySettingsStore pStore) =>
+        SettingsController(pStore, clock: () => vNow, pinIterations: 1000);
+
+    setUp(() => vNow = DateTime(2026, 12, 7, 10));
+
+    test('sans code, rien n\'est demandé', () async {
+      final vSettings = make(MemorySettingsStore());
+      await vSettings.load();
+
+      expect(vSettings.hasPin, isFalse);
+      expect(await vSettings.tryPin('0000'), PinResult.ok);
+    });
+
+    test(
+      'un code invalide est refusé, un code valide est rangé sans être écrit en clair',
+      () async {
+        final vStore = MemorySettingsStore();
+        final vSettings = make(vStore);
+
+        expect(await vSettings.setPin('12'), isFalse);
+        expect(vSettings.hasPin, isFalse);
+        expect(await vSettings.setPin('4821'), isTrue);
+
+        expect(vSettings.hasPin, isTrue);
+        expect(vStore.saved['pin'], isNot('4821'));
+        expect(await vSettings.tryPin('4821'), PinResult.ok);
+        expect(await vSettings.tryPin('1111'), PinResult.wrong);
+      },
+    );
+
+    test('le thème et le code se rangent ensemble sans s\'effacer', () async {
+      final vStore = MemorySettingsStore();
+      final vSettings = make(vStore);
+      await vSettings.setPin('4821');
+      await vSettings.setThemeMode(ThemeMode.dark);
+
+      final vAgain = make(vStore);
+      await vAgain.load();
+
+      expect(vAgain.hasPin, isTrue);
+      expect(vAgain.themeMode, ThemeMode.dark);
+      expect(await vAgain.tryPin('4821'), PinResult.ok);
+    });
+
+    test('cinq échecs imposent une attente, qui passe avec le temps', () async {
+      final vSettings = make(MemorySettingsStore());
+      await vSettings.setPin('4821');
+
+      for (var vTry = 0; vTry < 5; vTry++) {
+        expect(await vSettings.tryPin('0000'), PinResult.wrong);
+      }
+
+      expect(vSettings.waitSeconds, greaterThan(0));
+      expect(await vSettings.tryPin('4821'), PinResult.waiting);
+
+      vNow = vNow.add(const Duration(seconds: 31));
+
+      expect(vSettings.waitSeconds, 0);
+      expect(await vSettings.tryPin('4821'), PinResult.ok);
+    });
+
+    test('fermer l\'appli ne remet pas les échecs à zéro', () async {
+      final vStore = MemorySettingsStore();
+      final vSettings = make(vStore);
+      await vSettings.setPin('4821');
+      for (var vTry = 0; vTry < 5; vTry++) {
+        await vSettings.tryPin('0000');
+      }
+
+      final vAgain = make(vStore);
+      await vAgain.load();
+
+      expect(vAgain.waitSeconds, greaterThan(0));
+    });
+
+    test('un bon code remet les échecs à zéro', () async {
+      final vStore = MemorySettingsStore();
+      final vSettings = make(vStore);
+      await vSettings.setPin('4821');
+      await vSettings.tryPin('0000');
+      await vSettings.tryPin('4821');
+
+      expect(vStore.saved.containsKey('pinFails'), isFalse);
+    });
+
+    test('retirer le code le supprime des réglages', () async {
+      final vStore = MemorySettingsStore();
+      final vSettings = make(vStore);
+      await vSettings.setPin('4821');
+
+      await vSettings.clearPin();
+
+      expect(vSettings.hasPin, isFalse);
+      expect(vStore.saved.containsKey('pin'), isFalse);
+    });
+  });
+
+  test('sans réglage rangé, le thème suit le téléphone', () async {
+    final vSettings = SettingsController(MemorySettingsStore());
+
+    await vSettings.load();
+
+    expect(vSettings.themeMode, ThemeMode.system);
+  });
+
+  test('le thème choisi est rangé puis retrouvé', () async {
+    final vStore = MemorySettingsStore();
+    final vSettings = SettingsController(vStore);
+
+    await vSettings.setThemeMode(ThemeMode.dark);
+    final vAgain = SettingsController(vStore);
+    await vAgain.load();
+
+    expect(vStore.saved, {'theme': 'dark'});
+    expect(vAgain.themeMode, ThemeMode.dark);
+  });
+
+  test('un thème inconnu dans le fichier redonne celui du téléphone', () async {
+    final vSettings = SettingsController(MemorySettingsStore({'theme': 'violet'}));
+
+    await vSettings.load();
+
+    expect(vSettings.themeMode, ThemeMode.system);
+  });
+
+  test('un rangement qui échoue garde le choix pour la session', () async {
+    final vSettings = SettingsController(_BrokenSettingsStore());
+
+    await vSettings.setThemeMode(ThemeMode.light);
+
+    expect(vSettings.themeMode, ThemeMode.light);
+  });
+}
+
+class _BrokenSettingsStore implements SettingsStore {
+  @override
+  Future<Map<String, Object?>> load() async => {};
+
+  @override
+  Future<void> save(Map<String, Object?> pSettings) async => throw StateError('disque plein');
+}

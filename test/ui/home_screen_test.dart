@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/due.dart';
+import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/money.dart';
 import 'package:jalon/logic/wheel.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/ui/home_screen.dart';
 import 'package:jalon/ui/theme.dart';
 import 'package:jalon/ui/wheel_painter.dart';
@@ -15,6 +18,10 @@ import '../support/localized.dart';
 Future<ItemsController> open(WidgetTester pTester, MemoryItemStore pStore) async {
   final vItems = ItemsController(pStore, clock: () => fixedNow);
   await vItems.load();
+  // Écran haut : toutes les lignes sont construites, sans défilement
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
   await pTester.pumpWidget(localized(HomeScreen(items: vItems)));
 
   return vItems;
@@ -113,5 +120,129 @@ void main() {
     expect(vColors.subscription, const Color(0xFFE0B24A));
     expect(vHalf.ground, isNot(JalonColors.night.ground));
     expect(JalonColors.night.lerp(null, 0.5), JalonColors.night);
+  });
+
+  testWidgets('le coût moyen annuel des entretiens s\'affiche quand des coûts sont notés', (
+    pTester,
+  ) async {
+    final vUpkeep = sampleUpkeep().copyWith(
+      history: [DoneEntry(date: DateTime(2025, 12, 1), costCents: 9000)],
+    );
+    await open(pTester, MemoryItemStore([vUpkeep]));
+
+    expect(find.text('${formatMoney(9000)} d\'entretien par an, en moyenne'), findsOneWidget);
+  });
+
+  testWidgets('un abonnement suspendu sort des totaux', (pTester) async {
+    final vPaused = sampleSubscription().copyWith(pausedUntil: DateTime(2027, 1, 6));
+    await open(pTester, MemoryItemStore([vPaused]));
+
+    expect(find.textContaining('par mois'), findsNothing);
+  });
+
+  test('le thème clair a ses propres couleurs et un fond clair', () {
+    final vLight = buildTheme(pBrightness: Brightness.light);
+    final vColors = vLight.extension<JalonColors>()!;
+
+    expect(vLight.brightness, Brightness.light);
+    expect(vColors.ground, JalonColors.day.ground);
+    expect(vColors.text, isNot(JalonColors.night.text));
+    expect(buildTheme().brightness, Brightness.dark);
+  });
+
+  testWidgets('la recherche et les filtres n\'apparaissent qu\'à partir de trois éléments', (
+    pTester,
+  ) async {
+    await open(pTester, MemoryItemStore([sampleSubscription()]));
+    expect(find.byType(ChoiceChip), findsNothing);
+
+    await open(pTester, MemoryItemStore([sampleSubscription(), sampleUpkeep(), sampleWarranty()]));
+    expect(find.byType(ChoiceChip), findsNWidgets(4));
+  });
+
+  testWidgets('choisir une famille ne garde que ses échéances', (pTester) async {
+    await open(pTester, MemoryItemStore([sampleSubscription(), sampleUpkeep(), sampleWarranty()]));
+
+    await pTester.tap(find.widgetWithText(ChoiceChip, 'Entretiens'));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Chaudière test'), findsOneWidget);
+    expect(find.text('Streaming test'), findsNothing);
+    expect(find.text('Lave-linge test'), findsNothing);
+
+    await pTester.tap(find.widgetWithText(ChoiceChip, 'Tout'));
+    await pTester.pumpAndSettle();
+    expect(find.text('Streaming test'), findsOneWidget);
+  });
+
+  testWidgets('la recherche filtre par nom, et dit quand rien ne correspond', (pTester) async {
+    await open(pTester, MemoryItemStore([sampleSubscription(), sampleUpkeep(), sampleWarranty()]));
+
+    await pTester.enterText(find.byType(TextField), 'lave');
+    await pTester.pumpAndSettle();
+    expect(find.text('Lave-linge test'), findsOneWidget);
+    expect(find.text('Streaming test'), findsNothing);
+
+    await pTester.enterText(find.byType(TextField), 'zzz');
+    await pTester.pumpAndSettle();
+    expect(find.text('Aucun résultat'), findsOneWidget);
+  });
+
+  testWidgets('un élément arrêté suit aussi le filtre', (pTester) async {
+    await open(
+      pTester,
+      MemoryItemStore([sampleSubscription(pStopped: true), sampleUpkeep(), sampleWarranty()]),
+    );
+    expect(find.text('Streaming test'), findsOneWidget);
+
+    await pTester.tap(find.widgetWithText(ChoiceChip, 'Garanties'));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Streaming test'), findsNothing);
+    expect(find.text('Arrêtés'), findsNothing);
+  });
+
+  testWidgets('le coût sur 10 ans s\'affiche, et les résiliations montrent l\'économie', (
+    pTester,
+  ) async {
+    await open(
+      pTester,
+      MemoryItemStore([
+        sampleSubscription(),
+        sampleSubscription(pId: 'b', pName: 'Ancien', pStopped: true),
+      ]),
+    );
+
+    expect(find.text('${formatMoney(167880)} sur 10 ans'), findsOneWidget);
+    expect(
+      find.text(
+        'Résiliations : ${formatMoney(16788)} économisés par an, ${formatMoney(167880)} sur 10 ans',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('sans résiliation, aucune ligne d\'économie', (pTester) async {
+    await open(pTester, MemoryItemStore([sampleSubscription()]));
+
+    expect(find.textContaining('Résiliations'), findsNothing);
+  });
+
+  testWidgets('le bouton des papiers n\'apparaît qu\'avec des dossiers de papiers', (
+    pTester,
+  ) async {
+    await open(pTester, MemoryItemStore());
+    expect(find.byKey(const Key('open-papers')), findsNothing);
+
+    final vPapers = PapersController(MemoryPaperStore(), clock: () => fixedNow);
+    final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
+    await vItems.load();
+    await pTester.pumpWidget(localized(HomeScreen(items: vItems, papers: vPapers)));
+
+    await pTester.tap(find.byKey(const Key('open-papers')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Papiers'), findsWidgets);
+    expect(find.textContaining('Aucun dossier'), findsOneWidget);
   });
 }

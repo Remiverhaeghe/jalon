@@ -104,4 +104,115 @@ void main() {
       expect(parseCents('1 000'), isNull);
     });
   });
+
+  group('suspension et entretien', () {
+    final vNow = DateTime(2026, 12, 6);
+
+    test('un abonnement suspendu sort des totaux quand on donne la date', () {
+      final vPaused = _sub(
+        'Abo',
+        1000,
+        BillingPeriod.monthly,
+      ).copyWith(pausedUntil: DateTime(2027, 1, 1));
+
+      expect(yearlyCents([vPaused], pNow: vNow), 0);
+      expect(yearlyCents([vPaused]), 12000);
+      expect(monthlyCents([vPaused], pNow: vNow), 0);
+      expect(yearlyCents([vPaused], pNow: DateTime(2027, 1, 1)), 12000);
+    });
+
+    JalonItem upkeep({int? pMonths = 12, List<int?> pCosts = const [], bool pStopped = false}) =>
+        JalonItem(
+          id: 'u',
+          family: DueFamily.upkeep,
+          name: 'Chaudière',
+          everyMonths: pMonths,
+          stopped: pStopped,
+          history: [
+            for (var i = 0; i < pCosts.length; i++)
+              DoneEntry(date: DateTime(2020 + i), costCents: pCosts[i]),
+          ],
+        );
+
+    test('le coût annuel d\'un entretien est le coût moyen ramené à un an', () {
+      expect(
+        upkeepYearlyCents([
+          upkeep(pCosts: [8000, 10000]),
+        ]),
+        9000,
+      );
+      expect(
+        upkeepYearlyCents([
+          upkeep(pMonths: 6, pCosts: [8000]),
+        ]),
+        16000,
+      );
+      expect(
+        upkeepYearlyCents([
+          upkeep(pMonths: 24, pCosts: [8000]),
+        ]),
+        4000,
+      );
+    });
+
+    test('un entretien sans coût, sans rythme ou mis de côté ne compte pas', () {
+      expect(upkeepYearlyCents([upkeep()]), 0);
+      expect(
+        upkeepYearlyCents([
+          upkeep(pCosts: [null]),
+        ]),
+        0,
+      );
+      expect(
+        upkeepYearlyCents([
+          upkeep(pMonths: null, pCosts: [8000]),
+        ]),
+        0,
+      );
+      expect(
+        upkeepYearlyCents([
+          upkeep(pMonths: 0, pCosts: [8000]),
+        ]),
+        0,
+      );
+      expect(
+        upkeepYearlyCents([
+          upkeep(pCosts: [8000], pStopped: true),
+        ]),
+        0,
+      );
+      expect(upkeepYearlyCents([_sub('Abo', 1000, BillingPeriod.monthly)]), 0);
+    });
+  });
+
+  group('coût et économie sur la durée', () {
+    test('subscriptionYearlyCents compte un abonnement résilié, pas une autre famille', () {
+      expect(subscriptionYearlyCents(_sub('Abo', 1399, BillingPeriod.monthly)), 16788);
+      expect(
+        subscriptionYearlyCents(_sub('Abo', 1399, BillingPeriod.monthly, pStopped: true)),
+        16788,
+      );
+      expect(subscriptionYearlyCents(_sub('Abo', 5000, BillingPeriod.quarterly)), 20000);
+      expect(subscriptionYearlyCents(_sub('Sans', null, BillingPeriod.monthly)), 0);
+      expect(subscriptionYearlyCents(_sub('Chaudière', 9000, null, pFamily: DueFamily.upkeep)), 0);
+    });
+
+    test('savedYearlyCents additionne seulement les abonnements résiliés', () {
+      final vMixed = [
+        _sub('En cours', 1000, BillingPeriod.monthly),
+        _sub('Résilié', 1399, BillingPeriod.monthly, pStopped: true),
+        _sub('Autre', 12000, BillingPeriod.yearly, pStopped: true),
+      ];
+
+      expect(savedYearlyCents(vMixed), 16788 + 12000);
+      expect(yearlyCents(vMixed), 12000);
+    });
+
+    test('perMonthCents et overHorizonCents projettent un total annuel', () {
+      expect(perMonthCents(16788), 1399);
+      expect(perMonthCents(10000), 833);
+      expect(overHorizonCents(16788), 167880);
+      expect(costHorizonYears, 10);
+    });
+  });
 }

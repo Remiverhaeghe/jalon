@@ -8,13 +8,21 @@ Cahier des charges complet : `D:\Projet_dev\_idees\jalon-cahier-des-charges.md`.
 | 1 | Abonnements et contrats : saisie, renouvellement et préavis, rappels, totaux mensuel et annuel, suspension et résiliation | Fait |
 | 2 | Entretien : périodicité en mois ou en kilomètres, dernier et prochain passage, historique, kilométrage, coûts | Fait |
 | 3 | Garanties : date d'achat, durée, rappel de fin | Fait |
-| 3 bis | Facture en photo sur le téléphone, notice | Sélecteur d'image, copie dans le dossier de l'appli |
-| 4 | Vue d'ensemble : calendrier, widget d'écran d'accueil, sauvegarde et export JSON et CSV | Widget et export |
-| 5 | Version web installable pour l'iPhone, sans compte Apple Developer | Page installable |
+| A | Sauvegarde et restauration, coût annuel des entretiens, rappels réglables, suspension d'un abonnement | Fait |
+| B | Calendrier, recherche et filtres, modèles, thème clair | Fait |
+| C | Rappel au kilométrage, export CSV, champs d'échange JSON | Fait |
+| D | Widget d'écran d'accueil (natif Android) | Fait |
+| D bis | Coût et économie sur la durée : par mois, par an et sur 10 ans pour chaque abonnement ; pour un abonnement résilié, ce qu'on économise ; totaux sur 10 ans à l'accueil | Fait |
+| E | Identité : vraie icône (adaptative), police Barlow embarquée, choix du thème dans l'appli, captures fictives générées par workflow pour le README | Fait |
+| F | Facture en photo et notice (le champ `proof` est déjà dans le format), copiée dans le dossier de l'appli | Fait |
+| G | Abonnements : « marquer payé » avec historique des paiements, hausse de prix notée avec son effet sur l'année, préavis proche (moins de 7 jours) en tête de l'accueil | Fait |
+| H | Rappels : notification récapitulative le matin des jours chargés, export `.ics` vers l'agenda du téléphone | Fait |
+| I | Données : sauvegarde et restauration par fichier (fait) ; échange JSON avec Home et Atelier, à préciser avec leur format | Changement de téléphone sans perte |
+| J | Play Store : `docs/publication-play-store.md`, politique de confidentialité, fiche (faits) ; test fermé de 12 testeurs pendant 14 jours et envoi dans la console, à faire par toi | Dossier prêt |
+| 6 | Papiers : un dossier par personne, papiers attendus (fiche de paie, avis d'impôt, quittance, chèque énergie…), ce qui manque mois par mois, à-faire (demander, payer, rendez-vous, contrat à revoir), photo du papier. Contrôle des bulletins (taux, primes, congés, minimum et congés d'ancienneté Syntec) : logique faite et testée, saisie et affichage à faire | Faits : dossiers, manques, à-faire, photo |
+| 7 | Verrou de l'appli par code, sauvegarde chiffrée par mot de passe (papiers compris) | Fait ; restent l'empreinte digitale et le chiffrement des photos au repos |
+| 5 | Version web installable pour l'iPhone, sans compte Apple Developer | Fait ; à activer : Pages (Settings, Pages, source « GitHub Actions ») |
 
 ## À prévoir
 
-- Embarquer la police du thème Roue dans l'appli (aucun téléchargement à l'exécution) ; le thème utilise la police du système en attendant.
-- Thème clair, si l'usage de jour le demande.
-- Icône de l'appli, avec une image qui représente vraiment une échéance.
-- Captures d'écran sur données fictives, générées par un workflow, pour le README.
+- Captures dans le README : les images de `docs/captures` n'existent qu'après la première fusion sur main ; ajouter alors le tableau d'images.

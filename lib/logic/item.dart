@@ -46,6 +46,34 @@ class DoneEntry {
   }
 }
 
+/// Un changement de prix d'un abonnement : le jour, l'ancien et le nouveau montant d'un paiement.
+class PriceChange {
+  const PriceChange({required this.date, required this.fromCents, required this.toCents});
+
+  final DateTime date;
+  final int fromCents;
+  final int toCents;
+
+  /// Écart d'un paiement : positif pour une hausse, négatif pour une baisse.
+  int get deltaCents => toCents - fromCents;
+
+  Map<String, Object?> toJson() => {'date': dateToJson(date), 'from': fromCents, 'to': toCents};
+
+  static PriceChange? fromJson(Object? pJson) {
+    if (pJson is! Map<String, Object?>) {
+      return null;
+    }
+    final vDate = dateFromJson(pJson['date']);
+    final vFrom = pJson['from'];
+    final vTo = pJson['to'];
+    if (vDate == null || vFrom is! int || vTo is! int) {
+      return null;
+    }
+
+    return PriceChange(date: vDate, fromCents: vFrom, toCents: vTo);
+  }
+}
+
 /// Un abonnement, un contrat, un entretien ou une garantie. Les champs propres à une famille
 /// restent vides pour les autres.
 class JalonItem {
@@ -65,6 +93,11 @@ class JalonItem {
     this.history = const [],
     this.purchased,
     this.warrantyMonths,
+    this.pausedUntil,
+    this.proof,
+    this.odometerKm,
+    this.odometerOn,
+    this.priceChanges = const [],
   });
 
   /// Rappels de départ : 14 jours et 3 jours avant l'échéance.
@@ -115,6 +148,26 @@ class JalonItem {
   /// Garantie : durée en mois à partir de l'achat.
   final int? warrantyMonths;
 
+  /// Abonnement suspendu : jour de reprise des paiements, qui ne comptent pas d'ici là.
+  final DateTime? pausedUntil;
+
+  /// Facture ou notice : nom du fichier photo rangé sur le téléphone.
+  final String? proof;
+
+  /// Entretien : dernier kilométrage relevé au compteur, et le jour du relevé.
+  final int? odometerKm;
+  final DateTime? odometerOn;
+
+  /// Abonnement : changements de prix notés, du plus ancien au plus récent.
+  final List<PriceChange> priceChanges;
+
+  /// Vrai quand l'abonnement est suspendu à la date [pNow].
+  bool isPaused(DateTime pNow) {
+    final vUntil = pausedUntil;
+
+    return vUntil != null && daysUntil(vUntil, pNow) > 0;
+  }
+
   /// Entretien : dernier passage, d'après l'historique.
   DateTime? get lastDone => history.isEmpty ? null : history.last.date;
 
@@ -129,14 +182,25 @@ class JalonItem {
     return null;
   }
 
-  JalonItem copyWith({bool? stopped, List<DoneEntry>? history}) => JalonItem(
+  JalonItem copyWith({
+    bool? stopped,
+    List<DoneEntry>? history,
+    DateTime? pausedUntil,
+    bool clearPause = false,
+    String? proof,
+    bool clearProof = false,
+    int? odometerKm,
+    DateTime? odometerOn,
+    int? amountCents,
+    List<PriceChange>? priceChanges,
+  }) => JalonItem(
     id: id,
     family: family,
     name: name,
     note: note,
     stopped: stopped ?? this.stopped,
     remindDays: remindDays,
-    amountCents: amountCents,
+    amountCents: amountCents ?? this.amountCents,
     period: period,
     renewal: renewal,
     noticeDays: noticeDays,
@@ -145,6 +209,11 @@ class JalonItem {
     history: history ?? this.history,
     purchased: purchased,
     warrantyMonths: warrantyMonths,
+    pausedUntil: clearPause ? null : (pausedUntil ?? this.pausedUntil),
+    proof: clearProof ? null : (proof ?? this.proof),
+    odometerKm: odometerKm ?? this.odometerKm,
+    odometerOn: odometerOn ?? this.odometerOn,
+    priceChanges: priceChanges ?? this.priceChanges,
   );
 
   Map<String, Object?> toJson() => {
@@ -163,6 +232,12 @@ class JalonItem {
     if (history.isNotEmpty) 'history': [for (final vEntry in history) vEntry.toJson()],
     if (purchased != null) 'purchased': dateToJson(purchased!),
     if (warrantyMonths != null) 'warrantyMonths': warrantyMonths,
+    if (pausedUntil != null) 'pausedUntil': dateToJson(pausedUntil!),
+    if (proof != null) 'proof': proof,
+    if (odometerKm != null) 'odometerKm': odometerKm,
+    if (odometerOn != null) 'odometerOn': dateToJson(odometerOn!),
+    if (priceChanges.isNotEmpty)
+      'priceChanges': [for (final vChange in priceChanges) vChange.toJson()],
   };
 
   /// Relit un élément rangé par [toJson] ; null quand l'entrée est inutilisable.
@@ -184,6 +259,9 @@ class JalonItem {
     final vEveryKm = pJson['everyKm'];
     final vHistory = pJson['history'];
     final vWarranty = pJson['warrantyMonths'];
+    final vProof = pJson['proof'];
+    final vOdometer = pJson['odometerKm'];
+    final vChanges = pJson['priceChanges'];
 
     return JalonItem(
       id: vId,
@@ -203,6 +281,13 @@ class JalonItem {
           : const [],
       purchased: dateFromJson(pJson['purchased']),
       warrantyMonths: vWarranty is int ? vWarranty : null,
+      pausedUntil: dateFromJson(pJson['pausedUntil']),
+      proof: vProof is String && vProof.isNotEmpty ? vProof : null,
+      odometerKm: vOdometer is int ? vOdometer : null,
+      odometerOn: dateFromJson(pJson['odometerOn']),
+      priceChanges: vChanges is List
+          ? vChanges.map(PriceChange.fromJson).whereType<PriceChange>().toList()
+          : const [],
     );
   }
 }
@@ -237,4 +322,23 @@ T? _byName<T extends Enum>(List<T> pValues, Object? pName) {
   }
 
   return null;
+}
+
+/// Lit des jours de rappel saisis (« 14, 3 », « 30 7 1 ») : entiers de 0 à 365, sans doublon, du plus
+/// lointain au plus proche. Null quand la saisie est vide ou invalide.
+List<int>? parseRemindDays(String pText) {
+  final vParts = pText.split(RegExp(r'[\s,;]+')).where((pPart) => pPart.isNotEmpty).toList();
+  if (vParts.isEmpty) {
+    return null;
+  }
+  final rDays = <int>{};
+  for (final vPart in vParts) {
+    final vDays = int.tryParse(vPart);
+    if (vDays == null || vDays < 0 || vDays > 365) {
+      return null;
+    }
+    rDays.add(vDays);
+  }
+
+  return rDays.toList()..sort((pA, pB) => pB.compareTo(pA));
 }

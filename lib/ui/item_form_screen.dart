@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
+import '../logic/templates.dart';
 import '../state/items_controller.dart';
 import 'due_text.dart';
 
@@ -31,6 +32,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _everyKm;
   late final TextEditingController _lastKm;
   late final TextEditingController _warrantyMonths;
+  late final TextEditingController _remind;
   late BillingPeriod _period;
   late DateTime _date;
 
@@ -52,6 +54,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _everyKm = TextEditingController(text: vOld?.everyKm?.toString() ?? '');
     _lastKm = TextEditingController();
     _warrantyMonths = TextEditingController(text: vOld?.warrantyMonths?.toString() ?? '');
+    _remind = TextEditingController(
+      text: (vOld?.remindDays ?? JalonItem.remindDaysFor(_family)).join(', '),
+    );
     _period = vOld?.period ?? BillingPeriod.monthly;
     _date = switch (_family) {
       DueFamily.subscription => vOld?.renewal ?? vToday.add(const Duration(days: 30)),
@@ -70,6 +75,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _everyKm.dispose();
     _lastKm.dispose();
     _warrantyMonths.dispose();
+    _remind.dispose();
     super.dispose();
   }
 
@@ -78,6 +84,18 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final vText = '${pCents ~/ 100},${(pCents % 100).toString().padLeft(2, '0')}';
 
     return vText.endsWith(',00') ? vText.substring(0, vText.length - 3) : vText;
+  }
+
+  /// Remplit le formulaire avec les valeurs d'un modèle, que l'utilisateur ajuste ensuite.
+  void _applyTemplate(AppLocalizations pTexts, ItemTemplate pTemplate) {
+    setState(() {
+      _name.text = templateName(pTexts, pTemplate.id);
+      _period = pTemplate.period ?? _period;
+      _notice.text = pTemplate.noticeDays?.toString() ?? _notice.text;
+      _everyMonths.text = pTemplate.everyMonths?.toString() ?? _everyMonths.text;
+      _everyKm.text = pTemplate.everyKm?.toString() ?? _everyKm.text;
+      _warrantyMonths.text = pTemplate.warrantyMonths?.toString() ?? _warrantyMonths.text;
+    });
   }
 
   Future<void> _pickDate() async {
@@ -104,7 +122,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final vName = _name.text.trim();
     final vNote = _note.text.trim();
     final vStopped = vOld?.stopped ?? false;
-    final vRemind = vOld?.remindDays ?? JalonItem.remindDaysFor(_family);
+    final vRemind = parseRemindDays(_remind.text) ?? JalonItem.remindDaysFor(_family);
 
     return switch (_family) {
       DueFamily.subscription => JalonItem(
@@ -118,6 +136,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         period: _period,
         renewal: _date,
         noticeDays: _intOrNull(_notice.text),
+        pausedUntil: vOld?.pausedUntil,
       ),
       DueFamily.upkeep => JalonItem(
         id: vId,
@@ -270,6 +289,21 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (widget.existing == null) ...[
+                Text(vTexts.templatesTitle, style: Theme.of(pContext).textTheme.labelLarge),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final vTemplate in templatesFor(_family))
+                      ActionChip(
+                        label: Text(templateName(vTexts, vTemplate.id)),
+                        onPressed: () => _applyTemplate(vTexts, vTemplate),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+              ],
               TextFormField(
                 controller: _name,
                 decoration: InputDecoration(labelText: vTexts.fieldName),
@@ -278,6 +312,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
               ),
               const SizedBox(height: 16),
               ..._fields(vTexts, vLocale),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _remind,
+                decoration: InputDecoration(labelText: vTexts.fieldRemind),
+                validator: (pValue) =>
+                    parseRemindDays(pValue ?? '') == null ? vTexts.errorRemind : null,
+              ),
               const SizedBox(height: 16),
               TextFormField(
                 controller: _note,

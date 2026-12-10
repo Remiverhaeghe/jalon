@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
 
+import '../support/fakes.dart';
+
 void main() {
   final vFull = JalonItem(
     id: 'a1',
@@ -180,6 +182,71 @@ void main() {
       expect(vNext.everyMonths, 12);
       expect(vNext.history, hasLength(1));
       expect(vItem.history, isEmpty);
+    });
+  });
+
+  group('suspension et rappels saisis', () {
+    test('un abonnement est suspendu jusqu\'au jour de reprise exclu', () {
+      final vItem = sampleSubscription().copyWith(pausedUntil: DateTime(2026, 12, 20));
+
+      expect(vItem.isPaused(DateTime(2026, 12, 19, 23)), isTrue);
+      expect(vItem.isPaused(DateTime(2026, 12, 20)), isFalse);
+      expect(sampleSubscription().isPaused(DateTime(2026, 12, 6)), isFalse);
+    });
+
+    test('la suspension se relit, et clearPause l\'enlève', () {
+      final vItem = sampleSubscription().copyWith(pausedUntil: DateTime(2027, 1, 6));
+
+      expect(JalonItem.fromJson(vItem.toJson())!.pausedUntil, DateTime(2027, 1, 6));
+      expect(vItem.copyWith(stopped: true).pausedUntil, DateTime(2027, 1, 6));
+      expect(vItem.copyWith(clearPause: true).pausedUntil, isNull);
+    });
+
+    test('parseRemindDays trie du plus loin au plus près et écarte les doublons', () {
+      expect(parseRemindDays('3, 14'), [14, 3]);
+      expect(parseRemindDays('30 7 7 1'), [30, 7, 1]);
+      expect(parseRemindDays('0;5'), [5, 0]);
+    });
+
+    test('parseRemindDays refuse le vide, le texte et les valeurs hors limites', () {
+      expect(parseRemindDays(''), isNull);
+      expect(parseRemindDays('  , '), isNull);
+      expect(parseRemindDays('3, abc'), isNull);
+      expect(parseRemindDays('-1'), isNull);
+      expect(parseRemindDays('366'), isNull);
+    });
+  });
+
+  group('changements de prix', () {
+    test('un changement de prix revient identique et donne son écart', () {
+      final vItem = vFull.copyWith(
+        amountCents: 4040,
+        priceChanges: [PriceChange(date: DateTime(2026, 12, 6), fromCents: 3840, toCents: 4040)],
+      );
+
+      final vBack = JalonItem.fromJson(vItem.toJson())!;
+
+      expect(vBack.amountCents, 4040);
+      expect(vBack.priceChanges.single.deltaCents, 200);
+      expect(vBack.priceChanges.single.date, DateTime(2026, 12, 6));
+    });
+
+    test('une entrée de prix abîmée est ignorée, sans perdre l\'élément', () {
+      final vJson = vFull.toJson()
+        ..['priceChanges'] = [
+          {'date': 'nimporte', 'from': 1, 'to': 2},
+          {'date': '2026-12-06', 'from': 100, 'to': 150},
+          'texte',
+        ];
+
+      final vBack = JalonItem.fromJson(vJson)!;
+
+      expect(vBack.priceChanges, hasLength(1));
+      expect(vBack.priceChanges.single.toCents, 150);
+    });
+
+    test('sans changement, rien n\'est écrit dans le JSON', () {
+      expect(vFull.toJson().containsKey('priceChanges'), isFalse);
     });
   });
 }

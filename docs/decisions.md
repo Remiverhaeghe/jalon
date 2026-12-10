@@ -31,3 +31,57 @@ Décision : à chaque changement et à chaque ouverture, on calcule la liste des
 Contexte : un entretien n'a pas de date qui roule toute seule comme un abonnement.
 Décision : le prochain passage est le dernier plus la périodicité, et il reste dans la liste avec un écart négatif (J+5) tant qu'on ne marque pas l'entretien fait. Le kilométrage n'est qu'une information (prochain à N km) : sans relevé automatique, il ne déclenche aucun rappel.
 Écarté : faire rouler la date comme un abonnement (un entretien oublié disparaîtrait) ; un rappel au kilométrage (il faudrait que l'utilisateur saisisse le compteur en continu).
+
+## 2026-12-07 : sauvegarde par le presse-papiers
+
+Contexte : les données sont uniquement sur le téléphone, une sauvegarde est nécessaire ; partager un fichier ou en choisir un demande des plugins et des autorisations.
+Décision : la sauvegarde est du JSON copié dans le presse-papiers, qu'on colle dans une note ; la restauration relit le presse-papiers, refuse tout texte qui n'est pas une sauvegarde Jalon et demande confirmation avant de remplacer.
+Écarté : partage de fichier et sélecteur de fichier (plugins à tenir à jour pour un besoin rare) ; export réseau (contraire au principe « rien sur Internet »). Un export en fichier reste possible plus tard sans changer le format.
+
+## 2026-12-07 : thème clair qui suit le téléphone
+
+Contexte : la direction « Roue » est sombre, mais la lecture de jour demande un thème clair.
+Décision : une seconde palette (`JalonColors.day`) aux mêmes familles en teintes plus sombres pour garder le contraste ; le thème suit le réglage du téléphone, sans réglage propre à l'appli.
+Écarté : un interrupteur dans l'appli (il faudrait ranger un réglage de plus pour un gain faible) ; un thème clair unique (casse l'identité nocturne).
+
+## 2026-12-07 : rappel au kilométrage
+
+Contexte : la première décision écartait un rappel au kilométrage faute de relevé automatique ; un relevé saisi à la main en un geste le rend utile.
+Décision : l'utilisateur relève le compteur depuis la fiche. S'il reste moins de 1 000 km avant le prochain passage (dernier kilométrage noté plus le rythme), l'entretien apparaît comme échéance du jour. Pas de notification programmée : sans date, il n'y a rien à programmer.
+Écarté : estimer le kilométrage d'après le temps écoulé (faux pour qui roule peu ou beaucoup) ; une alerte permanente.
+
+## 2026-12-07 : widget d'écran d'accueil sans plugin
+
+Contexte : le widget doit afficher les prochaines échéances sans réseau ni dépendance de plus.
+Décision : l'appli écrit `widget.json` (nom, date, type) à chaque changement ; le widget Kotlin le lit et calcule lui-même « J-3 » à chaque rafraîchissement, une alarme inexacte le relançant tous les quarts d'heure. Il reste donc juste sans rouvrir l'appli.
+Écarté : le plugin `home_widget` (dépendance de plus pour un seul écran) ; écrire les « J-3 » déjà calculés (faux dès le lendemain).
+
+## 2026-12-07 : coût et économie à prix constant sur 10 ans
+
+Contexte : voir ce qu'un abonnement coûte, ou ce qu'une résiliation fait économiser, aide à décider.
+Décision : projection simple, montant annuel multiplié par 10, sans hausse de prix ni inflation. Un abonnement résilié garde son montant, qui devient une économie. Seuls les abonnements comptent, pas les entretiens ni les garanties.
+Écarté : une hausse annuelle supposée (chiffre inventé, donc discutable) ; compter les mois déjà payés avant la résiliation (aucune date de résiliation n'est conservée).
+
+## 2026-12-07 : correctif jni et police embarquée
+
+Contexte : `path_provider_android` 2.3.1 passe à `jni` 1.2.0 des noms de classe au mauvais format, et tout appel de chemin plante sur le téléphone ; Atelier l'a déjà rencontré. Le thème « Roue » utilisait la police du système.
+Décision : `jni` et `jni_flutter` bornés sous 1.2.0 dans `dependency_overrides`, à retirer quand `path_provider_android` suivra. Barlow (licence OFL) embarquée, sans téléchargement à l'exécution.
+Écarté : changer de plugin de chemins (réécriture pour un problème temporaire) ; une police chargée depuis le réseau (l'appli n'a aucune permission réseau).
+
+## 2026-12-07 : récapitulatif à partir de trois rappels, agenda par fichier
+
+Contexte : un jour chargé déclenchait une rafale de notifications ; l'agenda du téléphone ne s'ouvre pas depuis le presse-papiers.
+Décision : trois rappels ou plus au même moment (9 h) donnent une seule notification, une ligne par échéance ; en dessous, notifications séparées. L'export `.ics` passe par la feuille de partage (`share_plus`, sans réseau ni permission), un événement sur la journée entière par échéance, sans l'échéance au kilomètre qui n'a pas de date.
+Écarté : un seuil de deux (trop tôt pour justifier de regrouper) ; ajouter l'événement directement à l'agenda (permission de calendrier de plus) ; un abonnement de calendrier par adresse (demande un serveur).
+
+## 2026-12-07 : photo de facture rangée chez l'appli, absente de la sauvegarde
+
+Contexte : le champ `proof` existait dans le format ; il manquait le fichier et son écran.
+Décision : `image_picker` ouvre l'appareil photo ou la galerie du système (aucune permission pour l'appli) ; la photo, réduite à 1 600 px, est copiée dans `proofs/` du dossier de l'appli. La sauvegarde ne garde que le nom du fichier : l'image est lourde et le presse-papiers n'est pas fait pour elle. Sur un autre téléphone, la fiche dit que la photo est absente et propose de la retirer.
+Écarté : encoder la photo en base64 dans la sauvegarde (fichier énorme) ; garder le chemin du cache de l'appli photo (effacé par le système).
+
+## 2026-12-07 : une seule appli, rangement choisi à la compilation
+
+Contexte : l'iPhone n'a pas d'APK ; une page installable évite le compte Apple Developer.
+Décision : le même code tourne sur le web, `lib/platform/app_services.dart` choisit fichiers ou stockage du navigateur à la compilation (comme Atelier). Le format JSON est le même (`item_codec.dart`). Pas de notification, de widget ni de photo sur le web : l'export `.ics` donne les rappels.
+Écarté : un second dépôt pour le web (deux codes à tenir) ; un stockage IndexedDB (le texte JSON tient largement dans le stockage local).

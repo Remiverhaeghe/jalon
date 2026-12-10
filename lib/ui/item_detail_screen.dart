@@ -7,6 +7,7 @@ import '../logic/due.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
 import '../state/items_controller.dart';
+import '../storage/proof_store.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
 import 'item_form_screen.dart';
@@ -45,6 +46,30 @@ class ItemDetailScreen extends StatelessWidget {
     }
   }
 
+  /// Dernier changement de prix : l'écart d'un paiement et ce qu'il pèse sur l'année.
+  List<Widget> _priceFacts(
+    AppLocalizations pTexts,
+    DateFormat pDate,
+    String pLanguage,
+    JalonItem pItem,
+  ) {
+    final vLast = pItem.priceChanges.last;
+    final vPerYear = vLast.deltaCents * (12 ~/ (pItem.period?.months ?? 12));
+    String signed(int pCents) =>
+        '${pCents > 0 ? '+' : ''}${formatMoney(pCents, pLanguage: pLanguage)}';
+
+    return [
+      _Fact(
+        label: pTexts.factPriceChange,
+        value: pTexts.priceChangeValue(
+          pDate.format(vLast.date),
+          signed(vLast.deltaCents),
+          signed(vPerYear),
+        ),
+      ),
+    ];
+  }
+
   /// Faits de la fiche, selon la famille.
   List<Widget> _facts(
     AppLocalizations pTexts,
@@ -64,11 +89,24 @@ class ItemDetailScreen extends StatelessWidget {
                 '${formatMoney(pItem.amountCents!, pLanguage: pLanguage)}'
                 '${pItem.period == null ? '' : ' · ${periodLabel(pTexts, pItem.period!)}'}',
           ),
-        if (yearlyCents([pItem]) > 0)
-          _Fact(
-            label: pTexts.factYearly,
-            value: formatMoney(yearlyCents([pItem]), pLanguage: pLanguage),
-          ),
+        if (subscriptionYearlyCents(pItem) > 0) ...[
+          for (final (vLabel, vCents) in [
+            (
+              vActive ? pTexts.factMonthly : pTexts.savedPerMonth,
+              perMonthCents(subscriptionYearlyCents(pItem)),
+            ),
+            (vActive ? pTexts.factYearly : pTexts.savedPerYear, subscriptionYearlyCents(pItem)),
+            (
+              vActive ? pTexts.factTenYears : pTexts.savedTenYears,
+              overHorizonCents(subscriptionYearlyCents(pItem)),
+            ),
+          ])
+            _Fact(
+              label: vLabel,
+              value: formatMoney(vCents, pLanguage: pLanguage),
+            ),
+        ],
+        if (pItem.priceChanges.isNotEmpty) ..._priceFacts(pTexts, pDate, pLanguage, pItem),
         if (nextRenewal(pItem, vNow) case final DateTime vNext when vActive) ...[
           _Fact(label: pTexts.factRenewal, value: pDate.format(vNext)),
           if (pItem.noticeDays case final int vDays)
@@ -131,6 +169,23 @@ class ItemDetailScreen extends StatelessWidget {
       ),
   ];
 
+  /// Suspend les paiements jusqu'à un jour choisi : ils ne comptent plus d'ici là.
+  Future<void> _pause(BuildContext pContext, JalonItem pItem) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vNow = items.now;
+    final vTomorrow = DateTime(vNow.year, vNow.month, vNow.day + 1);
+    final vPicked = await showDatePicker(
+      context: pContext,
+      helpText: vTexts.pauseHelp,
+      initialDate: DateTime(vNow.year, vNow.month + 1, vNow.day),
+      firstDate: vTomorrow,
+      lastDate: DateTime(vNow.year + 3),
+    );
+    if (vPicked != null) {
+      await items.save(pItem.copyWith(pausedUntil: vPicked));
+    }
+  }
+
   /// Note un passage fait aujourd'hui, avec son coût et son kilométrage s'ils sont connus.
   Future<void> _markDone(BuildContext pContext, JalonItem pItem) async {
     final vEntry = await showDialog<DoneEntry>(
@@ -139,6 +194,132 @@ class ItemDetailScreen extends StatelessWidget {
     );
     if (vEntry != null) {
       await items.save(pItem.copyWith(history: [...pItem.history, vEntry]));
+    }
+  }
+
+  /// Choisit la source de la photo (appareil photo ou galerie), puis la joint à l'élément.
+  Future<void> _addProof(BuildContext pContext, JalonItem pItem) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vSource = await showModalBottomSheet<ProofSource>(
+      context: pContext,
+      builder: (pSheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(vTexts.proofCamera),
+              onTap: () => Navigator.of(pSheetContext).pop(ProofSource.camera),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(vTexts.proofGallery),
+              onTap: () => Navigator.of(pSheetContext).pop(ProofSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (vSource != null) {
+      await items.attachProof(pItem, vSource);
+    }
+  }
+
+  /// Photo de la facture ou de la notice : miniature qui s'ouvre en grand, ou de quoi en ajouter une.
+  List<Widget> _proof(BuildContext pContext, AppLocalizations pTexts, JalonItem pItem) {
+    final vStore = items.proofs;
+    if (vStore == null) {
+      return const [];
+    }
+    final vName = pItem.proof;
+    final vImage = vName == null ? null : vStore.image(vName);
+
+    return [
+      const SizedBox(height: 16),
+      Text(pTexts.factProof, style: const TextStyle(fontWeight: FontWeight.w600)),
+      const SizedBox(height: 8),
+      if (vImage != null)
+        InkWell(
+          onTap: () => Navigator.of(
+            pContext,
+          ).push(MaterialPageRoute<void>(builder: (_) => _ProofViewer(image: vImage))),
+          child: Semantics(
+            label: pTexts.proofOpen,
+            image: true,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image(
+                image: ResizeImage(vImage, width: 800),
+                height: 160,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+        ),
+      if (vName != null && vImage == null) Text(pTexts.proofMissing),
+      Wrap(
+        spacing: 8,
+        children: [
+          TextButton(
+            onPressed: () => _addProof(pContext, pItem),
+            child: Text(vName == null ? pTexts.proofAdd : pTexts.proofReplace),
+          ),
+          if (vName != null)
+            TextButton(onPressed: () => items.detachProof(pItem), child: Text(pTexts.proofRemove)),
+        ],
+      ),
+    ];
+  }
+
+  /// Note un paiement fait aujourd'hui, au montant de l'abonnement.
+  Future<void> _markPaid(JalonItem pItem) {
+    final vNow = items.now;
+    final vEntry = DoneEntry(
+      date: DateTime(vNow.year, vNow.month, vNow.day),
+      costCents: pItem.amountCents,
+    );
+
+    return items.save(pItem.copyWith(history: [...pItem.history, vEntry]));
+  }
+
+  /// Note un nouveau prix : l'ancien reste dans la liste des changements, pour mesurer l'écart.
+  Future<void> _changePrice(BuildContext pContext, JalonItem pItem) async {
+    final vCents = await showDialog<int>(
+      context: pContext,
+      builder: (_) => _PriceDialog(initial: pItem.amountCents),
+    );
+    final vOld = pItem.amountCents;
+    if (vCents == null || vOld == null || vCents == vOld) {
+      return;
+    }
+    final vNow = items.now;
+    await items.save(
+      pItem.copyWith(
+        amountCents: vCents,
+        priceChanges: [
+          ...pItem.priceChanges,
+          PriceChange(
+            date: DateTime(vNow.year, vNow.month, vNow.day),
+            fromCents: vOld,
+            toCents: vCents,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Relève le compteur : le kilométrage actuel sert à savoir s'il reste moins de 1 000 km.
+  Future<void> _readOdometer(BuildContext pContext, JalonItem pItem) async {
+    final vKm = await showDialog<int>(
+      context: pContext,
+      builder: (_) => _OdometerDialog(initial: currentKm(pItem)),
+    );
+    if (vKm != null) {
+      final vNow = items.now;
+      await items.save(
+        pItem.copyWith(odometerKm: vKm, odometerOn: DateTime(vNow.year, vNow.month, vNow.day)),
+      );
     }
   }
 
@@ -181,6 +362,11 @@ class ItemDetailScreen extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 16),
+            if (pItem.isPaused(items.now))
+              _Fact(
+                label: vTexts.factPaused,
+                value: vTexts.pausedUntilValue(vDate.format(pItem.pausedUntil!)),
+              ),
             ..._facts(vTexts, vDate, vLanguage, pItem),
             _Fact(
               label: vTexts.factReminders,
@@ -193,11 +379,37 @@ class ItemDetailScreen extends StatelessWidget {
               Text(pItem.note, style: TextStyle(color: vColors.muted)),
             ],
             if (pItem.history.isNotEmpty) ..._history(vTexts, vDate, vLanguage, pItem),
+            ..._proof(pContext, vTexts, pItem),
             const SizedBox(height: 24),
             if (pItem.family == DueFamily.upkeep && !pItem.stopped) ...[
               FilledButton(
                 onPressed: () => _markDone(pContext, pItem),
                 child: Text(vTexts.markDone),
+              ),
+              const SizedBox(height: 8),
+              if (pItem.everyKm != null) ...[
+                OutlinedButton(
+                  onPressed: () => _readOdometer(pContext, pItem),
+                  child: Text(vTexts.odometerButton),
+                ),
+                const SizedBox(height: 8),
+              ],
+            ],
+            if (pItem.family == DueFamily.subscription && !pItem.stopped) ...[
+              if (pItem.amountCents != null) ...[
+                FilledButton(onPressed: () => _markPaid(pItem), child: Text(vTexts.markPaid)),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: () => _changePrice(pContext, pItem),
+                  child: Text(vTexts.priceChangeButton),
+                ),
+                const SizedBox(height: 8),
+              ],
+              OutlinedButton(
+                onPressed: () => pItem.isPaused(items.now)
+                    ? items.save(pItem.copyWith(clearPause: true))
+                    : _pause(pContext, pItem),
+                child: Text(pItem.isPaused(items.now) ? vTexts.resumePayments : vTexts.pauseItem),
               ),
               const SizedBox(height: 8),
             ],
@@ -312,4 +524,115 @@ class _DoneDialogState extends State<_DoneDialog> {
       ],
     );
   }
+}
+
+/// Saisie du kilométrage lu au compteur.
+class _OdometerDialog extends StatefulWidget {
+  const _OdometerDialog({this.initial});
+
+  final int? initial;
+
+  @override
+  State<_OdometerDialog> createState() => _OdometerDialogState();
+}
+
+class _OdometerDialogState extends State<_OdometerDialog> {
+  late final TextEditingController _km = TextEditingController(
+    text: widget.initial?.toString() ?? '',
+  );
+
+  @override
+  void dispose() {
+    _km.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.odometerTitle),
+      content: TextField(
+        controller: _km,
+        decoration: InputDecoration(labelText: vTexts.odometerField),
+        keyboardType: TextInputType.number,
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          onPressed: () {
+            final vValue = int.tryParse(_km.text.trim());
+            Navigator.of(pContext).pop(vValue != null && vValue >= 0 ? vValue : null);
+          },
+          child: Text(vTexts.save),
+        ),
+      ],
+    );
+  }
+}
+
+class _PriceDialog extends StatefulWidget {
+  const _PriceDialog({this.initial});
+
+  final int? initial;
+
+  @override
+  State<_PriceDialog> createState() => _PriceDialogState();
+}
+
+class _PriceDialogState extends State<_PriceDialog> {
+  late final TextEditingController _price = TextEditingController(
+    text: widget.initial == null
+        ? ''
+        : (widget.initial! / 100).toStringAsFixed(2).replaceAll('.', ','),
+  );
+
+  @override
+  void dispose() {
+    _price.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.priceChangeTitle),
+      content: TextField(
+        controller: _price,
+        decoration: InputDecoration(labelText: vTexts.priceChangeField),
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          onPressed: () {
+            final vCents = parseCents(_price.text);
+            Navigator.of(pContext).pop(vCents != null && vCents > 0 ? vCents : null);
+          },
+          child: Text(vTexts.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// Photo en grand, qu'on peut agrandir avec deux doigts.
+class _ProofViewer extends StatelessWidget {
+  const _ProofViewer({required this.image});
+
+  final ImageProvider image;
+
+  @override
+  Widget build(BuildContext pContext) => Scaffold(
+    appBar: AppBar(title: Text(AppLocalizations.of(pContext).factProof)),
+    body: SafeArea(
+      child: InteractiveViewer(
+        maxScale: 5,
+        child: Center(child: Image(image: image)),
+      ),
+    ),
+  );
 }

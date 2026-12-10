@@ -1,6 +1,11 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/item.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/proof_store.dart';
+import 'package:jalon/storage/widget_store.dart';
 
 import '../support/fakes.dart';
 
@@ -94,4 +99,135 @@ void main() {
 
     expect(vItems.newId(), isNot(vItems.newId()));
   });
+
+  test('replaceAll remplace tout, range et reprogramme les rappels', () async {
+    final vStore = MemoryItemStore([sampleSubscription()]);
+    final vScheduler = FakeScheduler();
+    final vItems = build(vStore, pScheduler: vScheduler);
+    await vItems.load();
+
+    await vItems.replaceAll([sampleWarranty(), sampleUpkeep()]);
+
+    expect(vItems.items.map((pItem) => pItem.id), ['w', 'u']);
+    expect(vStore.saved, hasLength(2));
+    expect(vScheduler.permissionAsked, 1);
+    expect(vItems.byId('a'), isNull);
+  });
+
+  test('replaceAll par une liste vide vide tout sans demander l\'accord', () async {
+    final vScheduler = FakeScheduler();
+    final vItems = build(MemoryItemStore([sampleSubscription()]), pScheduler: vScheduler);
+    await vItems.load();
+
+    await vItems.replaceAll(const []);
+
+    expect(vItems.items, isEmpty);
+    expect(vScheduler.permissionAsked, 0);
+    expect(vScheduler.calls.last, isEmpty);
+  });
+
+  test('le widget reçoit les échéances au chargement et après chaque changement', () async {
+    final vWidget = MemoryWidgetStore();
+    final vItems = ItemsController(
+      MemoryItemStore([sampleSubscription()]),
+      widget: vWidget,
+      clock: () => fixedNow,
+    );
+
+    await vItems.load();
+    expect(vWidget.writes, 1);
+    expect(vWidget.last!['echeances'], hasLength(1));
+
+    await vItems.save(sampleWarranty());
+    expect(vWidget.writes, 2);
+    expect(vWidget.last!['echeances'], hasLength(2));
+
+    await vItems.remove('a');
+    expect(vWidget.last!['echeances'], hasLength(1));
+  });
+
+  test('un widget qui échoue ne bloque ni la sauvegarde ni les rappels', () async {
+    final vScheduler = FakeScheduler();
+    final vStore = MemoryItemStore();
+    final vItems = ItemsController(
+      vStore,
+      scheduler: vScheduler,
+      widget: _BrokenWidgetStore(),
+      clock: () => fixedNow,
+    );
+    await vItems.load();
+
+    await vItems.save(sampleSubscription());
+
+    expect(vStore.saved, hasLength(1));
+    expect(vScheduler.calls, hasLength(2));
+  });
+
+  group('photos de factures', () {
+    ItemsController withProofs(MemoryProofStore pProofs, [List<JalonItem>? pSeed]) =>
+        ItemsController(
+          MemoryItemStore(pSeed ?? [sampleSubscription()]),
+          proofs: pProofs,
+          clock: () => fixedNow,
+        );
+
+    test('attachProof range le nom de la photo sur l\'élément', () async {
+      final vProofs = MemoryProofStore();
+      final vItems = withProofs(vProofs);
+      await vItems.load();
+
+      final vDone = await vItems.attachProof(vItems.byId('a')!, ProofSource.camera);
+
+      expect(vDone, isTrue);
+      expect(vItems.byId('a')!.proof, 'photo.jpg');
+      expect(vProofs.sources, [ProofSource.camera]);
+    });
+
+    test('une nouvelle photo efface l\'ancienne', () async {
+      final vProofs = MemoryProofStore(next: 'neuve.jpg');
+      final vItems = withProofs(vProofs, [sampleSubscription().copyWith(proof: 'vieille.jpg')]);
+      await vItems.load();
+
+      await vItems.attachProof(vItems.byId('a')!, ProofSource.gallery);
+
+      expect(vItems.byId('a')!.proof, 'neuve.jpg');
+      expect(vProofs.removed, ['vieille.jpg']);
+    });
+
+    test('renoncer à la photo garde l\'élément tel quel', () async {
+      final vItems = withProofs(MemoryProofStore(next: null));
+      await vItems.load();
+
+      expect(await vItems.attachProof(vItems.byId('a')!, ProofSource.camera), isFalse);
+      expect(vItems.byId('a')!.proof, isNull);
+    });
+
+    test('sans rangement de photos, rien ne se joint', () async {
+      final vItems = build(MemoryItemStore([sampleSubscription()]));
+      await vItems.load();
+
+      expect(await vItems.attachProof(vItems.byId('a')!, ProofSource.camera), isFalse);
+    });
+
+    test('detachProof et remove effacent le fichier de la photo', () async {
+      final vProofs = MemoryProofStore();
+      final vItems = withProofs(vProofs, [
+        sampleSubscription().copyWith(proof: 'a.jpg'),
+        sampleWarranty().copyWith(proof: 'w.jpg'),
+      ]);
+      await vItems.load();
+
+      await vItems.detachProof(vItems.byId('a')!);
+      await vItems.remove('w');
+
+      expect(vItems.byId('a')!.proof, isNull);
+      expect(vProofs.removed, ['a.jpg', 'w.jpg']);
+    });
+  });
+}
+
+class _BrokenWidgetStore implements WidgetStore {
+  @override
+  Future<void> write(Map<String, Object?> pPayload) async =>
+      throw const FileSystemException('plein');
 }

@@ -8,7 +8,7 @@ Un même écran « à venir » réunit les trois familles, trié par temps resta
 
 ## État
 
-Lots 1 à 3 : abonnements, entretien et garanties. Le bouton « Ajouter » demande ce qu'on suit. Un abonnement a son montant, son rythme, son renouvellement et son préavis ; un entretien a son rythme en mois (et en kilomètres), son historique de passages avec coût et kilométrage, et se marque fait ; une garantie a sa date d'achat et sa durée, sa fin se calcule. Tout apparaît sur le cadran et dans la liste, avec des notifications locales avant chaque échéance. Les données tiennent dans un fichier JSON du dossier de l'appli. La photo de facture, le calendrier, le widget et l'export suivent, voir [ROADMAP.md](ROADMAP.md).
+Lots 1 à 3 : abonnements, entretien et garanties. Le bouton « Ajouter » demande ce qu'on suit. Un abonnement a son montant, son rythme, son renouvellement et son préavis ; un entretien a son rythme en mois (et en kilomètres), son historique de passages avec coût et kilométrage, et se marque fait ; une garantie a sa date d'achat et sa durée, sa fin se calcule. Tout apparaît sur le cadran et dans la liste, avec des notifications locales avant chaque échéance. Les données tiennent dans un fichier JSON du dossier de l'appli. Une sauvegarde se copie dans le presse-papiers et se restaure de la même façon. Les jours de rappel se règlent par élément, un abonnement peut être suspendu. Un calendrier mensuel, une recherche, des modèles de création et un thème clair complètent l'accueil. Le compteur d'un entretien se relève depuis sa fiche et l'export CSV passe par le presse-papiers. Un widget d'écran d'accueil montre les cinq prochaines échéances. Chaque abonnement chiffre son coût par mois, par an et sur 10 ans, et ce qu'une résiliation fait économiser. Les papiers (lot 6) se tiennent par dossier : ce qui manque mois par mois, les choses à faire, la photo de chaque papier. Un code de 4 à 8 chiffres verrouille l'appli (lot 7) et la sauvegarde peut être chiffrée par mot de passe. L'échange avec Home et Atelier suit, voir [ROADMAP.md](ROADMAP.md).
 
 ## Stack
 
@@ -41,6 +41,9 @@ Chaque fusion sur `main` publie l'APK dans une préversion `build-N`, que Obtain
 |---|---|
 | [ROADMAP.md](ROADMAP.md) | Les lots à venir, un par ligne |
 | [CHANGELOG.md](CHANGELOG.md) | Ce qui a changé |
+| [docs/web.md](docs/web.md) | Version web pour l'iPhone : installation, limites |
+| [docs/publication-play-store.md](docs/publication-play-store.md) | Liste à cocher avant un envoi sur le Play Store, fiche, formulaire de sécurité des données |
+| [docs/confidentialite.md](docs/confidentialite.md) | Politique de confidentialité à publier en ligne |
 | [docs/decisions.md](docs/decisions.md) | Les choix qui ne se devinent pas dans le code |
 
 ## Licence

@@ -24,6 +24,17 @@ void main() {
     );
   });
 
+  test('le rappel au kilométrage se dit dans les deux langues', () {
+    expect(
+      reminderBody(reminderTexts(const Locale('fr')), reminder(DueKind.mileage, 0)),
+      'Entretien au kilométrage aujourd\'hui',
+    );
+    expect(
+      reminderBody(reminderTexts(const Locale('en')), reminder(DueKind.mileage, 0)),
+      'Mileage upkeep today',
+    );
+  });
+
   test('le rappel suit l\'anglais, et une langue inconnue retombe sur le français', () {
     expect(
       reminderBody(reminderTexts(const Locale('en')), reminder(DueKind.renewal, 14)),
@@ -43,5 +54,19 @@ void main() {
     expect(reminderBody(vFr, reminder(DueKind.expiry, 1)), 'Fin de garantie demain');
     expect(reminderBody(vEn, reminder(DueKind.maintenance, 0)), 'Upkeep due today');
     expect(reminderBody(vEn, reminder(DueKind.expiry, 30)), 'Warranty ends in 30 days');
+  });
+
+  test('le récapitulatif donne une ligne par échéance et son titre dans les deux langues', () {
+    final vGroup = ReminderGroup(
+      at: fixedNow,
+      reminders: [reminder(DueKind.renewal, 3), reminder(DueKind.expiry, 1)],
+    );
+
+    expect(
+      digestBody(reminderTexts(const Locale('fr')), vGroup),
+      'Streaming test : Renouvellement dans 3 jours\nStreaming test : Fin de garantie demain',
+    );
+    expect(reminderTexts(const Locale('fr')).reminderDigestTitle(3), '3 échéances');
+    expect(reminderTexts(const Locale('en')).reminderDigestTitle(3), '3 due dates');
   });
 }

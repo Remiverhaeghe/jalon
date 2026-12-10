@@ -2,8 +2,9 @@ import 'due.dart';
 import 'item.dart';
 
 /// Ce qui tombe à une date.
-/// Renouvellement et préavis d'un abonnement, passage d'un entretien, fin d'une garantie.
-enum DueKind { renewal, notice, maintenance, expiry }
+/// Renouvellement et préavis d'un abonnement, passage d'un entretien, fin d'une garantie, et
+/// kilométrage d'entretien proche.
+enum DueKind { renewal, notice, maintenance, expiry, mileage }
 
 /// Une échéance à venir d'un élément.
 class DueEvent {
@@ -46,6 +47,34 @@ DateTime? nextRenewal(JalonItem pItem, DateTime pNow) {
   return rDate;
 }
 
+/// Sous ce nombre de kilomètres restants, l'entretien est signalé.
+const kmWarning = 1000;
+
+/// Dernier kilométrage connu d'un entretien : le relevé du compteur, ou le dernier passage noté
+/// s'il est plus récent.
+int? currentKm(JalonItem pItem) {
+  final vReading = pItem.odometerKm;
+  final vLast = pItem.lastKm;
+  if (vReading == null) {
+    return vLast;
+  }
+
+  return vLast != null && vLast > vReading ? vLast : vReading;
+}
+
+/// Kilomètres restants avant le prochain passage (négatif quand il est dépassé), ou null quand
+/// il manque le rythme en kilomètres, un passage avec kilométrage ou un relevé.
+int? kmRemaining(JalonItem pItem) {
+  final vEvery = pItem.everyKm;
+  final vLast = pItem.lastKm;
+  final vNow = currentKm(pItem);
+  if (vEvery == null || vLast == null || vNow == null) {
+    return null;
+  }
+
+  return vLast + vEvery - vNow;
+}
+
 /// Prochain passage d'un entretien : le dernier passage plus la périodicité. Il peut être déjà
 /// passé, et le reste jusqu'à ce qu'on marque l'entretien comme fait.
 DateTime? nextMaintenance(JalonItem pItem) {
@@ -81,7 +110,9 @@ List<DueEvent> dueEvents(Iterable<JalonItem> pItems, DateTime pNow) {
     }
     switch (vItem.family) {
       case DueFamily.subscription:
-        final vRenewal = nextRenewal(vItem, pNow);
+        // Suspendu, un abonnement ne renouvelle qu'à partir du jour de reprise
+        final vFrom = vItem.isPaused(pNow) ? vItem.pausedUntil! : pNow;
+        final vRenewal = nextRenewal(vItem, vFrom);
         if (vRenewal == null) {
           continue;
         }
@@ -97,6 +128,17 @@ List<DueEvent> dueEvents(Iterable<JalonItem> pItems, DateTime pNow) {
         final vNext = nextMaintenance(vItem);
         if (vNext != null) {
           rEvents.add(DueEvent(item: vItem, kind: DueKind.maintenance, date: vNext));
+        }
+        // Le compteur ne se lit pas tout seul : l'échéance au kilomètre vaut pour aujourd'hui
+        final vLeft = kmRemaining(vItem);
+        if (vLeft != null && vLeft <= kmWarning) {
+          rEvents.add(
+            DueEvent(
+              item: vItem,
+              kind: DueKind.mileage,
+              date: DateTime(pNow.year, pNow.month, pNow.day),
+            ),
+          );
         }
       case DueFamily.warranty:
         final vEnd = warrantyEnd(vItem);
@@ -116,4 +158,16 @@ List<DueEvent> dueEvents(Iterable<JalonItem> pItems, DateTime pNow) {
   });
 
   return rEvents;
+}
+
+/// Un préavis se rapproche en dessous de ce nombre de jours : l'échéance passe en tête de la liste.
+const noticeUrgentDays = 7;
+
+/// Échéances rangées pour l'accueil : les fins de préavis dans les [noticeUrgentDays] jours d'abord,
+/// parce que c'est la date qui fait perdre de l'argent, puis le reste, chacun par date.
+List<DueEvent> prioritizedEvents(List<DueEvent> pEvents, DateTime pNow) {
+  bool urgent(DueEvent pEvent) =>
+      pEvent.kind == DueKind.notice && daysUntil(pEvent.date, pNow) <= noticeUrgentDays;
+
+  return [...pEvents.where(urgent), ...pEvents.where((pEvent) => !urgent(pEvent))];
 }

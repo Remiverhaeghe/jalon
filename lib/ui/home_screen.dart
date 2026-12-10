@@ -3,22 +3,35 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
 import '../logic/due.dart';
-import '../logic/item.dart';
+import '../logic/filter.dart';
 import '../logic/money.dart';
 import '../logic/wheel.dart';
 import '../state/items_controller.dart';
+import '../state/papers_controller.dart';
+import '../state/settings_controller.dart';
+import 'backup_screen.dart';
+import 'calendar_screen.dart';
+import 'due_row.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
-import 'item_detail_screen.dart';
 import 'item_form_screen.dart';
+import 'papers_screen.dart';
+import 'security_sheet.dart';
+import 'theme_sheet.dart';
 import 'theme.dart';
 import 'wheel_painter.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.items});
+  const HomeScreen({super.key, required this.items, this.settings, this.papers});
 
   final ItemsController items;
+
+  /// Réglages de l'appli ; sans eux, le bouton du thème n'apparaît pas.
+  final SettingsController? settings;
+
+  /// Dossiers de papiers ; sans eux, le bouton « Papiers » n'apparaît pas.
+  final PapersController? papers;
 
   /// Le bouton « Ajouter » demande d'abord ce qu'on veut suivre, puis ouvre le bon formulaire.
   Future<void> _chooseFamily(BuildContext pContext) async {
@@ -67,7 +80,52 @@ class HomeScreen extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.appTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.appTitle),
+        actions: [
+          if (settings case final SettingsController vSettings)
+            IconButton(
+              icon: const Icon(Icons.brightness_6_outlined),
+              tooltip: vTexts.themeTitle,
+              onPressed: () => showThemeSheet(pContext, vSettings),
+            ),
+          if (settings case final SettingsController vSettings)
+            ListenableBuilder(
+              listenable: vSettings,
+              builder: (pBuilder, _) => IconButton(
+                key: const Key('open-lock'),
+                icon: Icon(vSettings.hasPin ? Icons.lock : Icons.lock_open),
+                tooltip: vTexts.lockSetup,
+                onPressed: () => showSecuritySheet(pContext, vSettings),
+              ),
+            ),
+          if (papers case final PapersController vPapers)
+            IconButton(
+              key: const Key('open-papers'),
+              icon: const Icon(Icons.folder_copy_outlined),
+              tooltip: vTexts.papersTitle,
+              onPressed: () => Navigator.of(
+                pContext,
+              ).push(MaterialPageRoute<void>(builder: (_) => PapersScreen(papers: vPapers))),
+            ),
+          IconButton(
+            icon: const Icon(Icons.calendar_month),
+            tooltip: vTexts.calendarTitle,
+            onPressed: () => Navigator.of(
+              pContext,
+            ).push(MaterialPageRoute<void>(builder: (_) => CalendarScreen(items: items))),
+          ),
+          IconButton(
+            icon: const Icon(Icons.save_alt),
+            tooltip: vTexts.backupTitle,
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => BackupScreen(items: items, papers: papers),
+              ),
+            ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _chooseFamily(pContext),
         icon: const Icon(Icons.add),
@@ -83,10 +141,56 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-class _Body extends StatelessWidget {
+/// Au moins ce nombre d'éléments pour que la recherche et les filtres apparaissent.
+const _filterThreshold = 3;
+
+class _Body extends StatefulWidget {
   const _Body({required this.items});
 
   final ItemsController items;
+
+  @override
+  State<_Body> createState() => _BodyState();
+}
+
+class _BodyState extends State<_Body> {
+  DueFamily? _family;
+  var _query = '';
+
+  ItemsController get items => widget.items;
+
+  /// Recherche par nom ou note, puis choix de la famille.
+  List<Widget> _filters(AppLocalizations pTexts) {
+    final vLabels = {
+      null: pTexts.filterAll,
+      DueFamily.subscription: pTexts.filterSubscriptions,
+      DueFamily.upkeep: pTexts.filterUpkeep,
+      DueFamily.warranty: pTexts.filterWarranties,
+    };
+
+    return [
+      TextField(
+        decoration: InputDecoration(
+          prefixIcon: const Icon(Icons.search),
+          hintText: pTexts.searchHint,
+        ),
+        onChanged: (pValue) => setState(() => _query = pValue),
+      ),
+      const SizedBox(height: 8),
+      Wrap(
+        spacing: 8,
+        children: [
+          for (final vEntry in vLabels.entries)
+            ChoiceChip(
+              label: Text(vEntry.value),
+              selected: _family == vEntry.key,
+              onSelected: (_) => setState(() => _family = vEntry.key),
+            ),
+        ],
+      ),
+      const SizedBox(height: 8),
+    ];
+  }
 
   @override
   Widget build(BuildContext pContext) {
@@ -94,13 +198,18 @@ class _Body extends StatelessWidget {
     final vColors = JalonColors.of(pContext);
     final vStyles = Theme.of(pContext).textTheme;
     final vLanguage = Localizations.localeOf(pContext).languageCode;
-    final vEvents = items.events;
-    final vDots = wheelDots(vEvents, items.now);
+    final vAllEvents = items.events;
+    final vDots = wheelDots(vAllEvents, items.now);
+    final vFiltering = _family != null || _query.trim().isNotEmpty;
+    final vEvents = prioritizedEvents(
+      filterEvents(vAllEvents, pFamily: _family, pQuery: _query),
+      items.now,
+    );
     final vRunning = [
       for (final vItem in items.items)
         if (!vItem.stopped) vItem,
     ];
-    final vStopped = items.stopped;
+    final vStopped = filterItems(items.stopped, pFamily: _family, pQuery: _query);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
@@ -125,21 +234,56 @@ class _Body extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         const _Legend(),
-        if (yearlyCents(vRunning) > 0) ...[
+        if (yearlyCents(vRunning, pNow: items.now) > 0) ...[
           const SizedBox(height: 16),
           Text(
-            vTexts.totalPerMonth(formatMoney(monthlyCents(vRunning), pLanguage: vLanguage)),
+            vTexts.totalPerMonth(
+              formatMoney(monthlyCents(vRunning, pNow: items.now), pLanguage: vLanguage),
+            ),
             textAlign: TextAlign.center,
             style: vStyles.titleLarge,
           ),
           Text(
-            vTexts.totalPerYear(formatMoney(yearlyCents(vRunning), pLanguage: vLanguage)),
+            vTexts.totalPerYear(
+              formatMoney(yearlyCents(vRunning, pNow: items.now), pLanguage: vLanguage),
+            ),
+            textAlign: TextAlign.center,
+            style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
+          ),
+          Text(
+            vTexts.totalTenYears(
+              formatMoney(
+                overHorizonCents(yearlyCents(vRunning, pNow: items.now)),
+                pLanguage: vLanguage,
+              ),
+            ),
+            textAlign: TextAlign.center,
+            style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
+          ),
+        ],
+        if (savedYearlyCents(items.items) > 0) ...[
+          const SizedBox(height: 4),
+          Text(
+            vTexts.totalSaved(
+              formatMoney(savedYearlyCents(items.items), pLanguage: vLanguage),
+              formatMoney(overHorizonCents(savedYearlyCents(items.items)), pLanguage: vLanguage),
+            ),
+            textAlign: TextAlign.center,
+            style: vStyles.bodyMedium?.copyWith(color: vColors.upkeep),
+          ),
+        ],
+        if (upkeepYearlyCents(vRunning) > 0) ...[
+          const SizedBox(height: 4),
+          Text(
+            vTexts.totalUpkeepPerYear(
+              formatMoney(upkeepYearlyCents(vRunning), pLanguage: vLanguage),
+            ),
             textAlign: TextAlign.center,
             style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
           ),
         ],
         const SizedBox(height: 16),
-        if (vEvents.isEmpty && vStopped.isEmpty) ...[
+        if (vAllEvents.isEmpty && items.stopped.isEmpty) ...[
           Text(vTexts.homeEmptyTitle, textAlign: TextAlign.center, style: vStyles.headlineSmall),
           const SizedBox(height: 8),
           Text(
@@ -148,11 +292,21 @@ class _Body extends StatelessWidget {
             style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
           ),
         ],
-        for (final vEvent in vEvents) _DueRow(items: items, event: vEvent),
+        if (items.items.length >= _filterThreshold) ..._filters(vTexts),
+        if (vFiltering && vEvents.isEmpty && vStopped.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Text(
+              vTexts.noResults,
+              textAlign: TextAlign.center,
+              style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
+            ),
+          ),
+        for (final vEvent in vEvents) DueRow(items: items, event: vEvent),
         if (vStopped.isNotEmpty) ...[
           const SizedBox(height: 24),
           Text(vTexts.stoppedSection, style: vStyles.titleSmall?.copyWith(color: vColors.muted)),
-          for (final vItem in vStopped) _StoppedRow(items: items, item: vItem),
+          for (final vItem in vStopped) StoppedRow(items: items, item: vItem),
         ],
       ],
     );
@@ -181,72 +335,6 @@ class _Legend extends StatelessWidget {
             ],
           ),
       ],
-    );
-  }
-}
-
-class _DueRow extends StatelessWidget {
-  const _DueRow({required this.items, required this.event});
-
-  final ItemsController items;
-  final DueEvent event;
-
-  @override
-  Widget build(BuildContext pContext) {
-    final vTexts = AppLocalizations.of(pContext);
-    final vColors = JalonColors.of(pContext);
-    final vLanguage = Localizations.localeOf(pContext).languageCode;
-    final vItem = event.item;
-    final vFamily = familyLabel(vTexts, vItem.family);
-    final vSubtitle = switch (event.kind) {
-      DueKind.renewal => vTexts.dueRowRenewal(
-        vFamily,
-        formatMoney(vItem.amountCents ?? 0, pLanguage: vLanguage),
-      ),
-      DueKind.notice => vTexts.dueRowNotice(vFamily),
-      DueKind.maintenance => vTexts.dueRowEvery(vFamily, vItem.everyMonths ?? 0),
-      DueKind.expiry => vTexts.dueRowExpiry(vFamily),
-    };
-
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: FamilyMark(family: vItem.family),
-      title: Text(vItem.name),
-      subtitle: Text(vSubtitle, style: TextStyle(color: vColors.muted)),
-      trailing: Text(
-        dueLabel(vTexts, daysUntil(event.date, items.now)),
-        style: Theme.of(pContext).textTheme.titleMedium,
-      ),
-      onTap: () => Navigator.of(pContext).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ItemDetailScreen(items: items, id: vItem.id),
-        ),
-      ),
-    );
-  }
-}
-
-class _StoppedRow extends StatelessWidget {
-  const _StoppedRow({required this.items, required this.item});
-
-  final ItemsController items;
-  final JalonItem item;
-
-  @override
-  Widget build(BuildContext pContext) {
-    final vTexts = AppLocalizations.of(pContext);
-    final vColors = JalonColors.of(pContext);
-
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: FamilyMark(family: item.family),
-      title: Text(item.name, style: TextStyle(color: vColors.muted)),
-      subtitle: Text(stoppedLabel(vTexts, item.family), style: TextStyle(color: vColors.muted)),
-      onTap: () => Navigator.of(pContext).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ItemDetailScreen(items: items, id: item.id),
-        ),
-      ),
     );
   }
 }

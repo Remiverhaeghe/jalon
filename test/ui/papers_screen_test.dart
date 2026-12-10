@@ -1,0 +1,133 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/papers.dart';
+import 'package:jalon/state/papers_controller.dart';
+import 'package:jalon/storage/paper_store.dart';
+import 'package:jalon/ui/papers_screen.dart';
+
+import '../support/fakes.dart';
+import '../support/localized.dart';
+
+Future<PapersController> open(WidgetTester pTester, [PaperData pData = const PaperData()]) async {
+  final vPapers = PapersController(MemoryPaperStore(pData), clock: () => fixedNow);
+  await vPapers.load();
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
+  await pTester.pumpWidget(localized(PapersScreen(papers: vPapers)));
+
+  return vPapers;
+}
+
+PaperData sample() => PaperData(
+  folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+  rules: [PaperRule(id: 'r', folderId: 'f', kind: PaperKind.payslip, from: DateTime(2026, 9))],
+  papers: [Paper(id: 'p', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2026, 9))],
+  todos: const [PaperTodo(id: 't', folderId: 'f', kind: TodoKind.pay, title: 'Facture test')],
+);
+
+void main() {
+  testWidgets('sans dossier, l\'écran invite à en créer un', (pTester) async {
+    await open(pTester);
+
+    expect(find.textContaining('Aucun dossier'), findsOneWidget);
+  });
+
+  testWidgets('créer un dossier le fait apparaître', (pTester) async {
+    final vPapers = await open(pTester);
+
+    await pTester.tap(find.byKey(const Key('new-folder')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('folder-name')), 'Dossier test');
+    await pTester.tap(find.byKey(const Key('folder-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.folders.single.name, 'Dossier test');
+    expect(find.text('Dossier test'), findsOneWidget);
+    expect(find.text('0 manquant, 0 à faire'), findsOneWidget);
+  });
+
+  testWidgets('un dossier annonce ce qui manque et ce qu\'il reste à faire', (pTester) async {
+    await open(pTester, sample());
+
+    expect(find.text('2 manquants, 1 à faire'), findsOneWidget);
+  });
+
+  testWidgets('la fiche liste les manques par type et « Je l\'ai » en retire un', (pTester) async {
+    final vPapers = await open(pTester, sample());
+    await pTester.tap(find.text('Dossier test'));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Fiche de paie : 2 manquants'), findsOneWidget);
+    expect(find.text('octobre 2026'), findsOneWidget);
+    expect(find.text('Facture test'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('have-payslip-2026-10')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('have-nophoto')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.missingFor('f'), hasLength(1));
+    expect(find.text('Fiche de paie : 1 manquant'), findsOneWidget);
+  });
+
+  testWidgets('cocher une chose à faire la retire de la liste', (pTester) async {
+    await open(pTester, sample());
+    await pTester.tap(find.text('Dossier test'));
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('todo-t')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Facture test'), findsNothing);
+    expect(find.text('Rien à faire pour l\'instant'), findsOneWidget);
+  });
+
+  testWidgets('ajouter une chose à faire l\'affiche', (pTester) async {
+    final vPapers = await open(pTester, sample());
+    await pTester.tap(find.text('Dossier test'));
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('add-todo')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('todo-title')), 'Chaudière test');
+    await pTester.tap(find.byKey(const Key('todo-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.todosFor('f'), hasLength(2));
+    expect(find.text('Chaudière test'), findsOneWidget);
+  });
+
+  testWidgets('ajouter un papier attendu crée des manques', (pTester) async {
+    final vPapers = await open(
+      pTester,
+      const PaperData(
+        folders: [PaperFolder(id: 'f', name: 'Dossier test')],
+      ),
+    );
+    await pTester.tap(find.text('Dossier test'));
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('add-rule')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('rule-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.rulesFor('f').single.kind, PaperKind.payslip);
+    expect(vPapers.missingFor('f'), isNotEmpty);
+  });
+
+  testWidgets('supprimer le dossier le retire et revient à la liste', (pTester) async {
+    final vPapers = await open(pTester, sample());
+    await pTester.tap(find.text('Dossier test'));
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('folder-delete')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('folder-delete-ok')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.folders, isEmpty);
+    expect(find.textContaining('Aucun dossier'), findsOneWidget);
+  });
+}
