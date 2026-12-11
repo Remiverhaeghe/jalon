@@ -45,7 +45,11 @@ Future<void> showSecuritySheet(BuildContext pContext, SettingsController pSettin
                         for (final vMinutes in lockDelays)
                           DropdownMenuItem(
                             value: vMinutes,
-                            child: Text(vMinutes == 0 ? vTexts.lockDelayNow : vTexts.lockDelayMinutes(vMinutes)),
+                            child: Text(
+                              vMinutes == 0
+                                  ? vTexts.lockDelayNow
+                                  : vTexts.lockDelayMinutes(vMinutes),
+                            ),
                           ),
                       ],
                     ),

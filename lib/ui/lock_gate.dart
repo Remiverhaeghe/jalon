@@ -66,10 +66,7 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
     listenable: widget.settings,
     builder: (pBuilder, _) {
       final vContent = widget.settings.hasPin && _locked
-          ? LockScreen(
-              settings: widget.settings,
-              onUnlocked: () => setState(() => _locked = false),
-            )
+          ? LockScreen(settings: widget.settings, onUnlocked: () => setState(() => _locked = false))
           : widget.child;
 
       // Le rideau se pose par-dessus : l'écran dessous reste en place, sinon la demande

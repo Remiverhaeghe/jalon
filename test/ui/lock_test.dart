@@ -103,7 +103,9 @@ void main() {
     expect(find.text('Jalon est verrouillé'), findsOneWidget);
   });
 
-  testWidgets('hors de l\'appli, un rideau cache le contenu, et il part au retour', (pTester) async {
+  testWidgets('hors de l\'appli, un rideau cache le contenu, et il part au retour', (
+    pTester,
+  ) async {
     final vSettings = await settingsWithPin();
     await pTester.pumpWidget(
       localized(LockGate(settings: vSettings, child: const Text('Contenu'))),

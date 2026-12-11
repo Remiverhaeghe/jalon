@@ -248,11 +248,7 @@ void main() {
     await pTester.pumpAndSettle();
 
     final vTarget = MemoryProofStore();
-    final vOther = ItemsController(
-      MemoryItemStore([]),
-      proofs: vTarget,
-      clock: () => fixedNow,
-    );
+    final vOther = ItemsController(MemoryItemStore([]), proofs: vTarget, clock: () => fixedNow);
     await vOther.load();
     await pTester.pumpWidget(
       localized(
