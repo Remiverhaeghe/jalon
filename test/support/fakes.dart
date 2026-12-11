@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/painting.dart';
 import 'package:jalon/logic/due.dart';
@@ -95,6 +96,9 @@ class MemoryProofStore implements ProofStore {
 
   @override
   ImageProvider? image(String pName) => names.contains(pName) ? MemoryImage(_pixel) : null;
+
+  @override
+  Future<Uint8List?> read(String pName) async => names.contains(pName) ? _pixel : null;
 
   @override
   Future<void> remove(String pName) async {

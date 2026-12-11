@@ -1,36 +1,75 @@
 import 'dart:io';
+import 'dart:typed_data';
 
-import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/proof_crypto.dart';
+import 'package:jalon/storage/key_vault.dart';
 import 'package:jalon/storage/proof_store.dart';
 
 void main() {
   late Directory vRoot;
   late Directory vProofs;
-  late File vSource;
+  final vVault = MemoryKeyVault();
+  final vPhoto = Uint8List.fromList([1, 2, 3]);
 
   setUp(() async {
     vRoot = await Directory.systemTemp.createTemp('jalon_proofs');
     vProofs = Directory('${vRoot.path}/proofs');
-    vSource = File('${vRoot.path}/camera.jpg')..writeAsBytesSync([1, 2, 3]);
   });
 
   tearDown(() => vRoot.delete(recursive: true));
 
-  FileProofStore build({String? pPicked}) => FileProofStore(
+  FileProofStore build({PickedProof? pPicked}) => FileProofStore(
     vProofs,
     picker: (pSource) async => pPicked,
+    vault: vVault,
     clock: () => DateTime.fromMillisecondsSinceEpoch(1234),
   );
 
-  test('add copie la photo choisie chez l\'appli sous le nom de l\'élément', () async {
-    final vStore = build(pPicked: vSource.path);
+  PickedProof photo() => PickedProof('jpg', () async => vPhoto);
+
+  test('add range la photo chiffrée sous le nom de l\'élément, et read la rend en clair', () async {
+    final vStore = build(pPicked: photo());
 
     final vName = await vStore.add('abo', ProofSource.camera);
 
     expect(vName, 'abo-1234.jpg');
-    expect(File('${vProofs.path}/abo-1234.jpg').readAsBytesSync(), [1, 2, 3]);
-    expect(vStore.image(vName!), isA<FileImage>());
+    final vOnDisk = File('${vProofs.path}/abo-1234.jpg').readAsBytesSync();
+    expect(isSealedBytes(vOnDisk), isTrue);
+    expect(vOnDisk, isNot(vPhoto));
+    expect(await vStore.read(vName!), vPhoto);
+    expect(vStore.image(vName), isA<SealedImage>());
+  });
+
+  test('un PDF garde son extension et n\'a pas d\'image', () async {
+    final vStore = build(pPicked: PickedProof('pdf', () async => Uint8List.fromList([37, 80])));
+
+    final vName = (await vStore.add('abo', ProofSource.pdf))!;
+
+    expect(vName, endsWith('.pdf'));
+    expect(isPdfProof(vName), isTrue);
+    expect(vStore.image(vName), isNull);
+    expect(await vStore.read(vName), [37, 80]);
+  });
+
+  test('une ancienne photo en clair reste lisible puis est chiffrée', () async {
+    await vProofs.create(recursive: true);
+    final vFile = File('${vProofs.path}/vieille.jpg')..writeAsBytesSync([9, 8, 7, 6, 5]);
+    final vStore = build();
+
+    expect(await vStore.read('vieille.jpg'), [9, 8, 7, 6, 5]);
+    expect(isSealedBytes(vFile.readAsBytesSync()), isTrue);
+    expect(await vStore.read('vieille.jpg'), [9, 8, 7, 6, 5]);
+  });
+
+  test('avec une autre clé, la pièce n\'est pas lisible', () async {
+    final vName = (await build(pPicked: photo()).add('abo', ProofSource.camera))!;
+    final vOther = FileProofStore(
+      vProofs,
+      vault: MemoryKeyVault(List.generate(32, (pIndex) => 100 + pIndex)),
+    );
+
+    expect(await vOther.read(vName), isNull);
   });
 
   test('renoncer à la photo ne crée rien', () async {
@@ -41,7 +80,7 @@ void main() {
   });
 
   test('remove efface le fichier, et un fichier absent ne fait pas d\'erreur', () async {
-    final vStore = build(pPicked: vSource.path);
+    final vStore = build(pPicked: photo());
     final vName = (await vStore.add('abo', ProofSource.camera))!;
 
     await vStore.remove(vName);
@@ -49,15 +88,18 @@ void main() {
 
     expect(File('${vProofs.path}/$vName').existsSync(), isFalse);
     expect(vStore.image(vName), isNull);
+    expect(await vStore.read(vName), isNull);
   });
 
   test('un nom qui sort du dossier est refusé, sans toucher aux autres fichiers', () async {
+    final vOutside = File('${vRoot.path}/camera.jpg')..writeAsBytesSync([1, 2, 3]);
     final vStore = build();
 
     expect(vStore.image('../camera.jpg'), isNull);
     expect(vStore.image(r'..\camera.jpg'), isNull);
     expect(vStore.image(''), isNull);
+    expect(await vStore.read('../camera.jpg'), isNull);
     await vStore.remove('../camera.jpg');
-    expect(vSource.existsSync(), isTrue);
+    expect(vOutside.existsSync(), isTrue);
   });
 }

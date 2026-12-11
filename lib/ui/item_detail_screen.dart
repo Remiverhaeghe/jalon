@@ -7,6 +7,7 @@ import '../logic/due.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
 import '../state/items_controller.dart';
+import '../storage/file_sharer.dart';
 import '../storage/proof_store.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
@@ -15,7 +16,15 @@ import 'theme.dart';
 
 /// Fiche d'un élément : ses données, et de quoi le modifier, l'arrêter ou le supprimer.
 class ItemDetailScreen extends StatelessWidget {
-  const ItemDetailScreen({super.key, required this.items, required this.id});
+  const ItemDetailScreen({
+    super.key,
+    required this.items,
+    required this.id,
+    this.sharer = const SystemFileSharer(),
+  });
+
+  /// Envoie le PDF joint vers une appli qui sait l'ouvrir.
+  final FileSharer sharer;
 
   final ItemsController items;
   final String id;
@@ -216,6 +225,12 @@ class ItemDetailScreen extends StatelessWidget {
               title: Text(vTexts.proofGallery),
               onTap: () => Navigator.of(pSheetContext).pop(ProofSource.gallery),
             ),
+            ListTile(
+              key: const Key('proof-pdf'),
+              leading: const Icon(Icons.picture_as_pdf_outlined),
+              title: Text(vTexts.proofPdf),
+              onTap: () => Navigator.of(pSheetContext).pop(ProofSource.pdf),
+            ),
           ],
         ),
       ),
@@ -225,6 +240,19 @@ class ItemDetailScreen extends StatelessWidget {
     }
   }
 
+  /// Envoie le PDF déchiffré vers l'appli que l'utilisateur choisit dans la feuille de partage.
+  Future<void> _openPdf(BuildContext pContext, ProofStore pStore, String pName) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vBytes = await pStore.read(pName);
+    if (vBytes == null) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.proofMissing)));
+
+      return;
+    }
+    await sharer.shareBytes(pName, vBytes, pMime: 'application/pdf');
+  }
+
   /// Photo de la facture ou de la notice : miniature qui s'ouvre en grand, ou de quoi en ajouter une.
   List<Widget> _proof(BuildContext pContext, AppLocalizations pTexts, JalonItem pItem) {
     final vStore = items.proofs;
@@ -232,7 +260,8 @@ class ItemDetailScreen extends StatelessWidget {
       return const [];
     }
     final vName = pItem.proof;
-    final vImage = vName == null ? null : vStore.image(vName);
+    final vPdf = vName != null && isPdfProof(vName);
+    final vImage = vName == null || vPdf ? null : vStore.image(vName);
 
     return [
       const SizedBox(height: 16),
@@ -257,7 +286,18 @@ class ItemDetailScreen extends StatelessWidget {
             ),
           ),
         ),
-      if (vName != null && vImage == null) Text(pTexts.proofMissing),
+      if (vPdf)
+        ListTile(
+          key: const Key('proof-pdf-open'),
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.picture_as_pdf_outlined),
+          title: Text(pTexts.proofPdfAttached),
+          trailing: TextButton(
+            onPressed: () => _openPdf(pContext, vStore, vName),
+            child: Text(pTexts.proofPdfOpen),
+          ),
+        ),
+      if (vName != null && !vPdf && vImage == null) Text(pTexts.proofMissing),
       Wrap(
         spacing: 8,
         children: [

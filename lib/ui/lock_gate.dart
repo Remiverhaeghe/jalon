@@ -83,6 +83,24 @@ class _LockScreenState extends State<LockScreen> {
   final _controller = TextEditingController();
   PinResult? _last;
   Timer? _ticker;
+  var _asked = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // L'empreinte est proposée dès l'ouverture de l'écran, une seule fois
+    if (!_asked && widget.settings.fingerprintOn) {
+      _asked = true;
+      _fingerprint();
+    }
+  }
+
+  Future<void> _fingerprint() async {
+    final vReason = AppLocalizations.of(context).lockFingerprintReason;
+    if (await widget.settings.tryFingerprint(vReason) && mounted) {
+      widget.onUnlocked();
+    }
+  }
 
   @override
   void dispose() {
@@ -153,6 +171,13 @@ class _LockScreenState extends State<LockScreen> {
                     onPressed: vWait == 0 ? _submit : null,
                     child: Text(vTexts.lockOpen),
                   ),
+                  if (widget.settings.fingerprintOn && vWait == 0)
+                    TextButton.icon(
+                      key: const Key('lock-fingerprint'),
+                      onPressed: _fingerprint,
+                      icon: const Icon(Icons.fingerprint),
+                      label: Text(vTexts.lockFingerprint),
+                    ),
                   const SizedBox(height: 12),
                   Semantics(
                     liveRegion: true,

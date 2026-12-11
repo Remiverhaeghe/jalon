@@ -33,6 +33,15 @@ Future<void> showSecuritySheet(BuildContext pContext, SettingsController pSettin
                     title: Text(vTexts.lockRemove),
                     onTap: () => _askCurrentPin(pSheet, pSettings),
                   ),
+                if (pSettings.hasPin && pSettings.fingerprintAvailable)
+                  SwitchListTile(
+                    key: const Key('fingerprint-switch'),
+                    secondary: const Icon(Icons.fingerprint),
+                    title: Text(vTexts.lockFingerprint),
+                    subtitle: Text(vTexts.lockFingerprintHint),
+                    value: pSettings.fingerprintOn,
+                    onChanged: (pOn) => pSettings.setFingerprint(pOn, vTexts.lockFingerprintReason),
+                  ),
               ],
             );
           },

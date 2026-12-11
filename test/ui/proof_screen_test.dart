@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/proof_store.dart';
 import 'package:jalon/ui/home_screen.dart';
+import 'package:jalon/ui/item_detail_screen.dart';
 
 import '../support/fakes.dart';
 import '../support/localized.dart';
@@ -31,6 +33,8 @@ Future<ItemsController> open(
 }
 
 void main() {
+  _pdfTests();
+
   testWidgets('ajouter une photo propose l\'appareil photo et la galerie', (pTester) async {
     final vProofs = MemoryProofStore();
     final vItems = await open(pTester, vProofs);
@@ -88,5 +92,39 @@ void main() {
 
     expect(vItems.byId('a')!.proof, isNull);
     expect(find.text('Ajouter une photo'), findsOneWidget);
+  });
+}
+
+void _pdfTests() {
+  testWidgets('importer un PDF le joint, et Ouvrir le PDF l\'envoie à une autre appli', (
+    pTester,
+  ) async {
+    final vProofs = MemoryProofStore(next: 'a-1.pdf');
+    final vItems = ItemsController(
+      MemoryItemStore([sampleSubscription()]),
+      proofs: vProofs,
+      clock: () => fixedNow,
+    );
+    await vItems.load();
+    final vSharer = MemoryFileSharer();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(ItemDetailScreen(items: vItems, id: 'a', sharer: vSharer)));
+
+    await pTester.tap(find.text('Ajouter une photo'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('proof-pdf')));
+    await pTester.pumpAndSettle();
+
+    expect(vProofs.sources, [ProofSource.pdf]);
+    expect(find.text('Fichier PDF joint'), findsOneWidget);
+    expect(find.text('La photo n\'est plus sur ce téléphone.'), findsNothing);
+
+    await pTester.tap(find.text('Ouvrir le PDF'));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes.single.name, 'a-1.pdf');
+    expect(vSharer.sharedBytes.single.mime, 'application/pdf');
   });
 }

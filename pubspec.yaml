@@ -23,6 +23,10 @@ dependencies:
   image_picker: ^1.1.2
   # Chiffrement de la sauvegarde et du code (AES-GCM, PBKDF2), en Dart pur : rien d'autre à installer
   cryptography: ^2.7.0
+  # Clé des pièces jointes dans le coffre d'Android (Keystore), sans réseau ni permission
+  flutter_secure_storage: ^11.2.0
+  # Empreinte digitale pour ouvrir l'appli à la place du code, sans réseau
+  local_auth: ^2.3.0
   # Stockage du navigateur pour la version web, rien d'autre
   web: ^1.1.0
 
