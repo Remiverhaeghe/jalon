@@ -152,7 +152,9 @@ class FileProofStore implements ProofStore {
       return null;
     }
     // ML Kit lit un fichier : la photo déchiffrée n'existe en clair que le temps de la lecture
-    final vTemp = File('${Directory.systemTemp.path}/jalon-lecture-${_clock().microsecondsSinceEpoch}.jpg');
+    final vTemp = File(
+      '${Directory.systemTemp.path}/jalon-lecture-${_clock().microsecondsSinceEpoch}.jpg',
+    );
     try {
       await vTemp.writeAsBytes(vBytes, flush: true);
 

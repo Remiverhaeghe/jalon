@@ -61,7 +61,10 @@ void main() {
     });
 
     test("saute les lignes d'en-tête qui ne sont pas un nom", () {
-      final vGuess = readInvoice('FACTURE\nwww.exemple.test\n75 rue X\nTél 01 02\nAtelier Test', vNow);
+      final vGuess = readInvoice(
+        'FACTURE\nwww.exemple.test\n75 rue X\nTél 01 02\nAtelier Test',
+        vNow,
+      );
       expect(vGuess.vendor, 'Atelier Test');
     });
 
@@ -78,10 +81,19 @@ void main() {
   });
 
   group('applyInvoice', () {
-    final vGuess = InvoiceGuess(date: DateTime(2026, 11, 14), amountCents: 14990, vendor: 'Plomberie Exemple');
+    final vGuess = InvoiceGuess(
+      date: DateTime(2026, 11, 14),
+      amountCents: 14990,
+      vendor: 'Plomberie Exemple',
+    );
 
     test("un abonnement prend le montant et la note", () {
-      const vItem = JalonItem(id: 'a', family: DueFamily.subscription, name: 'Box', amountCents: 100);
+      const vItem = JalonItem(
+        id: 'a',
+        family: DueFamily.subscription,
+        name: 'Box',
+        amountCents: 100,
+      );
       final vNext = applyInvoice(vItem, vGuess);
       expect(vNext.amountCents, 14990);
       expect(vNext.note, 'Plomberie Exemple');

@@ -718,8 +718,7 @@ class _InvoiceDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (vDate != null)
-            Text(vTexts.invoiceDate(DateFormat.yMMMMd(vLanguage).format(vDate))),
+          if (vDate != null) Text(vTexts.invoiceDate(DateFormat.yMMMMd(vLanguage).format(vDate))),
           if (vAmount != null)
             Text(vTexts.invoiceAmount(formatMoney(vAmount, pLanguage: vLanguage))),
           if (vVendor != null) Text(vTexts.invoiceVendor(vVendor)),

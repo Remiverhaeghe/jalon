@@ -29,7 +29,14 @@ const _months = {
 };
 
 /// Mots qui annoncent le total, du plus sûr au moins sûr.
-const _totalWords = ['net a payer', 'total ttc', 'montant ttc', 'total a payer', 'total', 'montant'];
+const _totalWords = [
+  'net a payer',
+  'total ttc',
+  'montant ttc',
+  'total a payer',
+  'total',
+  'montant',
+];
 
 /// Mots d'une ligne de date qui n'est pas celle de la facture : l'échéance, le délai de paiement.
 const _dueWords = ['echeance', 'avant le', 'limite', 'au plus tard', 'prelevement'];
@@ -166,7 +173,10 @@ String? _vendor(List<String> pLines) {
   for (final vLine in pLines.take(12)) {
     final vText = vLine.trim();
     final vLetters = RegExp(r'[A-Za-zÀ-ÿ]').allMatches(vText).length;
-    if (vText.length >= 3 && vText.length <= 40 && vLetters >= 3 && !_notVendor.hasMatch(plain(vText))) {
+    if (vText.length >= 3 &&
+        vText.length <= 40 &&
+        vLetters >= 3 &&
+        !_notVendor.hasMatch(plain(vText))) {
       return vText;
     }
   }
