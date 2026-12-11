@@ -46,7 +46,7 @@ const _issuedWords = ['date', 'facture du', 'emis', 'emise', 'edite', 'le '];
 
 /// Début de ligne qui ne peut pas être un nom de fournisseur.
 final _notVendor = RegExp(
-  r'(facture|invoice|devis|ticket|recu|www\.|http|@|tel|siret|siren|tva|^date|^n[°o]|page|client|^\d)',
+  r'\b(facture|invoice|devis|ticket|recu|tel|siret|siren|tva|page|client)\b|www\.|http|@|^date|^n[°º]|^\d',
 );
 
 final _amount = RegExp(r'(\d[\d . ]*\d|\d)[,.](\d{2})(?!\d)');
@@ -57,9 +57,9 @@ final _wordDate = RegExp(
 
 /// Texte sans accents ni majuscules, pour comparer sans se soucier de la façon dont il est écrit.
 String plain(String pText) {
-  const vFrom = 'àâäáãçéèêëíîïìñóôöòõúùûüýÿœ';
-  const vTo = 'aaaaaceeeeiiiinooooouuuuyyo';
-  var rText = pText.toLowerCase();
+  const vFrom = 'àâäáãçéèêëíîïìñóôöòõúùûüýÿ';
+  const vTo = 'aaaaaceeeeiiiinooooouuuuyy';
+  var rText = pText.toLowerCase().replaceAll('œ', 'oe');
   for (var vAt = 0; vAt < vFrom.length; vAt++) {
     rText = rText.replaceAll(vFrom[vAt], vTo[vAt]);
   }

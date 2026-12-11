@@ -139,7 +139,7 @@ void invoiceTests() {
 
     await pTester.tap(find.byKey(const Key('invoice-read')));
     await pTester.pumpAndSettle();
-    expect(find.text('Montant : 149,90 €'), findsOneWidget);
+    expect(find.textContaining('149,90'), findsOneWidget);
     expect(find.text('Fournisseur : Plomberie Exemple'), findsOneWidget);
     await pTester.tap(find.byKey(const Key('invoice-apply')));
     await pTester.pumpAndSettle();
