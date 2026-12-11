@@ -20,6 +20,7 @@ lib/l10n/gen/
 !/android/app/
 /android/app/*
 !/android/app/build.gradle.kts
+!/android/app/proguard-rules.pro
 !/android/app/src/
 /android/app/src/*
 !/android/app/src/main/

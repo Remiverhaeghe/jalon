@@ -10,6 +10,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../logic/proof_crypto.dart';
 import 'key_vault.dart';
+import 'text_recognizer.dart';
 
 /// D'où vient la pièce jointe d'une facture ou d'une notice : une photo, ou un fichier PDF.
 enum ProofSource { camera, gallery, pdf }
@@ -29,6 +30,10 @@ abstract interface class ProofStore {
 
   /// Contenu déchiffré du fichier [pName] ; null quand il n'existe plus ou n'est plus lisible.
   Future<Uint8List?> read(String pName);
+
+  /// Texte lu sur la photo [pName], sur le téléphone ; null pour un PDF, un fichier absent ou une
+  /// photo sans texte lisible.
+  Future<String?> readText(String pName);
 
   /// Range [pBytes] sous le nom [pName] (restauration d'une sauvegarde) ; sans effet pour un nom
   /// qui sortirait du dossier.
@@ -81,12 +86,14 @@ class FileProofStore implements ProofStore {
   FileProofStore(
     this.folder, {
     this.picker = pickSystemProof,
+    this.recognizer = recognizeSystemText,
     this.vault = const SecureKeyVault(),
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
   final Directory folder;
   final ProofPicker picker;
+  final TextRecognizerFn recognizer;
   final KeyVault vault;
   final DateTime Function() _clock;
 
@@ -133,6 +140,38 @@ class FileProofStore implements ProofStore {
     }
 
     return vStored;
+  }
+
+  @override
+  Future<String?> readText(String pName) async {
+    if (isPdfProof(pName)) {
+      return null;
+    }
+    final vBytes = await read(pName);
+    if (vBytes == null) {
+      return null;
+    }
+    // ML Kit lit un fichier : la photo déchiffrée n'existe en clair que le temps de la lecture
+    final vTemp = File(
+      '${Directory.systemTemp.path}/jalon-lecture-${_clock().microsecondsSinceEpoch}.jpg',
+    );
+    try {
+      await vTemp.writeAsBytes(vBytes, flush: true);
+
+      return await recognizer(vTemp.path);
+    } on Exception catch (pError) {
+      developer.log('Lecture de la photo impossible : $pError', name: 'jalon.photos');
+
+      return null;
+    } finally {
+      try {
+        if (await vTemp.exists()) {
+          await vTemp.delete();
+        }
+      } on FileSystemException catch (pError) {
+        developer.log('Copie de lecture non effacée : $pError', name: 'jalon.photos');
+      }
+    }
   }
 
   @override
