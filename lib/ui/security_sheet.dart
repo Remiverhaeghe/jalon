@@ -33,6 +33,23 @@ Future<void> showSecuritySheet(BuildContext pContext, SettingsController pSettin
                     title: Text(vTexts.lockRemove),
                     onTap: () => _askCurrentPin(pSheet, pSettings),
                   ),
+                if (pSettings.hasPin)
+                  ListTile(
+                    key: const Key('lock-delay'),
+                    leading: const Icon(Icons.timer_outlined),
+                    title: Text(vTexts.lockDelay),
+                    trailing: DropdownButton<int>(
+                      value: pSettings.lockMinutes,
+                      onChanged: (pValue) => pSettings.setLockMinutes(pValue ?? 1),
+                      items: [
+                        for (final vMinutes in lockDelays)
+                          DropdownMenuItem(
+                            value: vMinutes,
+                            child: Text(vMinutes == 0 ? vTexts.lockDelayNow : vTexts.lockDelayMinutes(vMinutes)),
+                          ),
+                      ],
+                    ),
+                  ),
                 if (pSettings.hasPin && pSettings.fingerprintAvailable)
                   SwitchListTile(
                     key: const Key('fingerprint-switch'),

@@ -7,6 +7,9 @@ import '../logic/secret_box.dart';
 import '../storage/biometrics.dart';
 import '../storage/settings_store.dart';
 
+/// Délais de verrouillage proposés, en minutes : 0 verrouille dès qu'on quitte l'appli.
+const lockDelays = [0, 1, 5, 15];
+
 /// Résultat d'un essai de code.
 enum PinResult { ok, wrong, waiting }
 
@@ -44,6 +47,23 @@ class SettingsController extends ChangeNotifier {
 
   /// Vrai quand l'empreinte peut ouvrir l'appli : elle ne remplace pas le code, elle s'y ajoute.
   bool get fingerprintOn => hasPin && _fingerprintAvailable && _saved['fingerprint'] == true;
+
+  /// Minutes passées hors de l'appli avant que le code soit redemandé : 0, 1, 5 ou 15.
+  int get lockMinutes {
+    final vSaved = _saved['lockMinutes'];
+
+    return vSaved is int && lockDelays.contains(vSaved) ? vSaved : 1;
+  }
+
+  /// Règle le délai de verrouillage ; une valeur hors de [lockDelays] est ignorée.
+  Future<void> setLockMinutes(int pMinutes) async {
+    if (!lockDelays.contains(pMinutes)) {
+      return;
+    }
+    _saved['lockMinutes'] = pMinutes;
+    notifyListeners();
+    await _write();
+  }
 
   /// Secondes d'attente qu'il reste avant un nouvel essai ; 0 quand on peut essayer.
   int get waitSeconds {

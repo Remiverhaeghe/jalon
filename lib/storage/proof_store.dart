@@ -30,6 +30,10 @@ abstract interface class ProofStore {
   /// Contenu déchiffré du fichier [pName] ; null quand il n'existe plus ou n'est plus lisible.
   Future<Uint8List?> read(String pName);
 
+  /// Range [pBytes] sous le nom [pName] (restauration d'une sauvegarde) ; sans effet pour un nom
+  /// qui sortirait du dossier.
+  Future<void> put(String pName, Uint8List pBytes);
+
   /// Efface le fichier [pName] ; sans effet s'il n'existe pas.
   Future<void> remove(String pName);
 }
@@ -129,6 +133,16 @@ class FileProofStore implements ProofStore {
     }
 
     return vStored;
+  }
+
+  @override
+  Future<void> put(String pName, Uint8List pBytes) async {
+    final vFile = _file(pName);
+    if (vFile == null) {
+      return;
+    }
+    await folder.create(recursive: true);
+    await vFile.writeAsBytes(await sealBytes(pBytes, await vault.key()), flush: true);
   }
 
   @override

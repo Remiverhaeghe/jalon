@@ -102,6 +102,12 @@
   "lockFingerprint": "Empreinte",
   "lockFingerprintHint": "Ouvre l'appli sans taper le code ; le code reste possible",
   "lockFingerprintReason": "Ouvrir Jalon avec votre empreinte",
+  "lockDelay": "Verrouiller après",
+  "lockDelayNow": "Tout de suite",
+  "lockDelayMinutes": "{minutes} min",
+  "@lockDelayMinutes": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
   "lockWrong": "Code incorrect",
   "lockWait": "Trop d'essais : attends {seconds} s",
   "@lockWait": {"placeholders": {"seconds": {"type": "int"}}},

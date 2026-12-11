@@ -5,11 +5,9 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../state/settings_controller.dart';
 
-/// Délai passé hors de l'appli au-delà duquel le code est redemandé.
-const lockAfter = Duration(minutes: 1);
-
 /// Garde l'appli derrière le code d'ouverture quand il y en a un : au lancement, et au retour
-/// d'une absence de plus d'une minute.
+/// d'une absence plus longue que le délai réglé. Quand l'appli quitte l'écran, un rideau uni
+/// remplace son contenu, pour que l'aperçu des applis récentes ne montre rien.
 class LockGate extends StatefulWidget {
   const LockGate({super.key, required this.settings, required this.child, this.clock});
 
@@ -24,6 +22,7 @@ class LockGate extends StatefulWidget {
 class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
   late var _locked = widget.settings.hasPin;
   DateTime? _leftAt;
+  var _covered = false;
 
   DateTime _now() => (widget.clock ?? DateTime.now)();
 
@@ -43,28 +42,58 @@ class _LockGateState extends State<LockGate> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState pState) {
     if (pState == AppLifecycleState.paused) {
       _leftAt = _now();
-    } else if (pState == AppLifecycleState.resumed) {
-      final vLeft = _leftAt;
-      _leftAt = null;
-      if (widget.settings.hasPin && vLeft != null && _now().difference(vLeft) >= lockAfter) {
-        setState(() => _locked = true);
-      }
     }
+    if (pState != AppLifecycleState.resumed) {
+      if (widget.settings.hasPin && !_covered) {
+        setState(() => _covered = true);
+      }
+
+      return;
+    }
+    final vLeft = _leftAt;
+    _leftAt = null;
+    final vDelay = Duration(minutes: widget.settings.lockMinutes);
+    setState(() {
+      _covered = false;
+      if (widget.settings.hasPin && vLeft != null && _now().difference(vLeft) >= vDelay) {
+        _locked = true;
+      }
+    });
   }
 
   @override
   Widget build(BuildContext pContext) => ListenableBuilder(
     listenable: widget.settings,
     builder: (pBuilder, _) {
-      if (!widget.settings.hasPin || !_locked) {
-        return widget.child;
-      }
+      final vContent = widget.settings.hasPin && _locked
+          ? LockScreen(
+              settings: widget.settings,
+              onUnlocked: () => setState(() => _locked = false),
+            )
+          : widget.child;
 
-      return LockScreen(
-        settings: widget.settings,
-        onUnlocked: () => setState(() => _locked = false),
+      // Le rideau se pose par-dessus : l'écran dessous reste en place, sinon la demande
+      // d'empreinte (qui met l'appli en pause un instant) perdrait son écran, et poser ou
+      // retirer le code ne reconstruirait pas toute l'appli
+      return Stack(
+        fit: StackFit.passthrough,
+        children: [
+          vContent,
+          if (widget.settings.hasPin && _covered) const Positioned.fill(child: _Curtain()),
+        ],
       );
     },
+  );
+}
+
+/// Rideau uni affiché quand l'appli n'est plus au premier plan.
+class _Curtain extends StatelessWidget {
+  const _Curtain();
+
+  @override
+  Widget build(BuildContext pContext) => Scaffold(
+    key: const Key('lock-curtain'),
+    body: Center(child: Icon(Icons.lock_outline, size: 48, color: Theme.of(pContext).hintColor)),
   );
 }
 
