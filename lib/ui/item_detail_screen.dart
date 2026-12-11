@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
 import '../logic/due.dart';
+import '../logic/invoice_apply.dart';
+import '../logic/invoice_reader.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
 import '../state/items_controller.dart';
@@ -240,6 +242,31 @@ class ItemDetailScreen extends StatelessWidget {
     }
   }
 
+  /// Lit la facture sur le téléphone, montre ce qui a été compris, puis l'applique si l'utilisateur
+  /// l'accepte.
+  Future<void> _readInvoice(BuildContext pContext, ProofStore pStore, JalonItem pItem) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vName = pItem.proof;
+    final vText = vName == null ? null : await pStore.readText(vName);
+    final vGuess = vText == null ? null : readInvoice(vText, items.now);
+    if (vGuess == null || vGuess.isEmpty) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.invoiceNothing)));
+
+      return;
+    }
+    if (!pContext.mounted) {
+      return;
+    }
+    final vApply = await showDialog<bool>(
+      context: pContext,
+      builder: (_) => _InvoiceDialog(guess: vGuess, family: pItem.family),
+    );
+    if (vApply ?? false) {
+      await items.save(applyInvoice(pItem, vGuess));
+    }
+  }
+
   /// Envoie le PDF déchiffré vers l'appli que l'utilisateur choisit dans la feuille de partage.
   Future<void> _openPdf(BuildContext pContext, ProofStore pStore, String pName) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -305,6 +332,12 @@ class ItemDetailScreen extends StatelessWidget {
             onPressed: () => _addProof(pContext, pItem),
             child: Text(vName == null ? pTexts.proofAdd : pTexts.proofReplace),
           ),
+          if (vName != null && !vPdf && vImage != null)
+            TextButton(
+              key: const Key('invoice-read'),
+              onPressed: () => _readInvoice(pContext, vStore, pItem),
+              child: Text(pTexts.invoiceRead),
+            ),
           if (vName != null)
             TextButton(onPressed: () => items.detachProof(pItem), child: Text(pTexts.proofRemove)),
         ],
@@ -653,6 +686,53 @@ class _PriceDialogState extends State<_PriceDialog> {
             Navigator.of(pContext).pop(vCents != null && vCents > 0 ? vCents : null);
           },
           child: Text(vTexts.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// Ce que la lecture de la facture a compris, et ce que l'appliquer changerait.
+class _InvoiceDialog extends StatelessWidget {
+  const _InvoiceDialog({required this.guess, required this.family});
+
+  final InvoiceGuess guess;
+  final DueFamily family;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLanguage = Localizations.localeOf(pContext).languageCode;
+    final vDate = guess.date;
+    final vAmount = guess.amountCents;
+    final vVendor = guess.vendor;
+    final vWhat = switch (family) {
+      DueFamily.subscription => vTexts.invoiceAppliesSubscription,
+      DueFamily.upkeep => vTexts.invoiceAppliesUpkeep,
+      DueFamily.warranty => vTexts.invoiceAppliesWarranty,
+    };
+
+    return AlertDialog(
+      title: Text(vTexts.invoiceTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (vDate != null)
+            Text(vTexts.invoiceDate(DateFormat.yMMMMd(vLanguage).format(vDate))),
+          if (vAmount != null)
+            Text(vTexts.invoiceAmount(formatMoney(vAmount, pLanguage: vLanguage))),
+          if (vVendor != null) Text(vTexts.invoiceVendor(vVendor)),
+          const SizedBox(height: 12),
+          Text(vWhat),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(false), child: Text(vTexts.cancel)),
+        FilledButton(
+          key: const Key('invoice-apply'),
+          onPressed: () => Navigator.of(pContext).pop(true),
+          child: Text(vTexts.invoiceApply),
         ),
       ],
     );

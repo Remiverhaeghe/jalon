@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Lecture de facture : un bouton « Lire la facture » sur la photo d'un élément lit le texte sur le téléphone (ML Kit, modèle embarqué, rien ne part sur Internet), propose la date, le montant et le fournisseur, et les applique si tu acceptes : montant d'un abonnement, date d'achat d'une garantie, passage chiffré d'un entretien. La copie déchiffrée envoyée à ML Kit est effacée aussitôt.
 - Verrou : un rideau uni cache l'appli dans l'aperçu des applis récentes, et le délai avant que le code soit redemandé se règle (tout de suite, 1, 5 ou 15 minutes) dans la feuille du verrou.
 - Sauvegarde chiffrée : les photos et PDF joints (éléments et papiers) partent avec elle et se remettent en place à la restauration ; la sauvegarde en clair reste sans pièces.
 - Signature : `docs/signature.md` (où est la clé, comment la vérifier ou la remplacer). La préversion pour Obtainium se publie aussi sur un lancement manuel de la CI depuis `main`.

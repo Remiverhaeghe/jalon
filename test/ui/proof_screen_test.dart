@@ -34,6 +34,7 @@ Future<ItemsController> open(
 
 void main() {
   _pdfTests();
+  invoiceTests();
 
   testWidgets('ajouter une photo propose l\'appareil photo et la galerie', (pTester) async {
     final vProofs = MemoryProofStore();
@@ -126,5 +127,48 @@ void _pdfTests() {
 
     expect(vSharer.sharedBytes.single.name, 'a-1.pdf');
     expect(vSharer.sharedBytes.single.mime, 'application/pdf');
+  });
+}
+
+void invoiceTests() {
+  testWidgets('lire la facture montre ce qui a été compris puis l\'applique', (pTester) async {
+    final vProofs = MemoryProofStore()
+      ..names.add('a.jpg')
+      ..text = 'Plomberie Exemple\nDate : 14/11/2026\nTotal TTC 149,90 €';
+    final vItems = await open(pTester, vProofs, [sampleSubscription().copyWith(proof: 'a.jpg')]);
+
+    await pTester.tap(find.byKey(const Key('invoice-read')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Montant : 149,90 €'), findsOneWidget);
+    expect(find.text('Fournisseur : Plomberie Exemple'), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('invoice-apply')));
+    await pTester.pumpAndSettle();
+
+    expect(vItems.byId('a')!.amountCents, 14990);
+    expect(vItems.byId('a')!.note, 'Plomberie Exemple');
+  });
+
+  testWidgets('annuler laisse l\'élément intact', (pTester) async {
+    final vProofs = MemoryProofStore()
+      ..names.add('a.jpg')
+      ..text = 'Plomberie Exemple\nTotal TTC 149,90 €';
+    final vItems = await open(pTester, vProofs, [sampleSubscription().copyWith(proof: 'a.jpg')]);
+
+    await pTester.tap(find.byKey(const Key('invoice-read')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Annuler'));
+    await pTester.pumpAndSettle();
+
+    expect(vItems.byId('a')!.amountCents, 1399);
+  });
+
+  testWidgets('une photo sans texte lisible le dit', (pTester) async {
+    final vProofs = MemoryProofStore()..names.add('a.jpg');
+    await open(pTester, vProofs, [sampleSubscription().copyWith(proof: 'a.jpg')]);
+
+    await pTester.tap(find.byKey(const Key('invoice-read')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Rien de lisible'), findsOneWidget);
   });
 }
