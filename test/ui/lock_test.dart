@@ -202,8 +202,9 @@ void main() {
     testWidgets('refusée, le code reste possible et le bouton relance l\'empreinte', (
       pTester,
     ) async {
-      final vReader = FakeBiometrics(ok: false);
+      final vReader = FakeBiometrics();
       final vSettings = await withFingerprint(vReader);
+      vReader.ok = false;
       await pTester.pumpWidget(
         localized(LockGate(settings: vSettings, child: const Text('Contenu'))),
       );

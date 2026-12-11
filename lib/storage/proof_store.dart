@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:io';
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:file_picker/file_picker.dart';
@@ -164,12 +163,12 @@ class SealedImage extends ImageProvider<SealedImage> {
   final Future<Uint8List?> Function() load;
 
   @override
-  Future<SealedImage> obtainKey(ImageConfiguration pConfiguration) =>
+  Future<SealedImage> obtainKey(ImageConfiguration configuration) =>
       SynchronousFuture<SealedImage>(this);
 
   @override
-  ImageStreamCompleter loadImage(SealedImage pKey, ImageDecoderCallback pDecode) =>
-      MultiFrameImageStreamCompleter(codec: _codec(pDecode), scale: 1);
+  ImageStreamCompleter loadImage(SealedImage key, ImageDecoderCallback decode) =>
+      MultiFrameImageStreamCompleter(codec: _codec(decode), scale: 1);
 
   Future<ui.Codec> _codec(ImageDecoderCallback pDecode) async {
     final vBytes = await load();
@@ -181,7 +180,7 @@ class SealedImage extends ImageProvider<SealedImage> {
   }
 
   @override
-  bool operator ==(Object pOther) => pOther is SealedImage && pOther.path == path;
+  bool operator ==(Object other) => other is SealedImage && other.path == path;
 
   @override
   int get hashCode => path.hashCode;
