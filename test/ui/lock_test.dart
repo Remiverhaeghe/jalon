@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/biometrics.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/lock_gate.dart';
 import 'package:jalon/ui/security_sheet.dart';
@@ -169,5 +170,83 @@ void main() {
 
     expect(find.text('Le code doit avoir de 4 à 8 chiffres'), findsOneWidget);
     expect(vSettings.hasPin, isFalse);
+  });
+
+  group('empreinte', () {
+    Future<SettingsController> withFingerprint(FakeBiometrics pReader) async {
+      final vSettings = SettingsController(
+        MemorySettingsStore(),
+        pinIterations: 1000,
+        biometrics: pReader,
+      );
+      await vSettings.load();
+      await vSettings.setPin('4821');
+      await vSettings.setFingerprint(true, 'raison');
+      pReader.asked.clear();
+
+      return vSettings;
+    }
+
+    testWidgets('elle est proposée dès l\'ouverture et ouvre l\'appli', (pTester) async {
+      final vReader = FakeBiometrics();
+      final vSettings = await withFingerprint(vReader);
+      await pTester.pumpWidget(
+        localized(LockGate(settings: vSettings, child: const Text('Contenu'))),
+      );
+      await pTester.pumpAndSettle();
+
+      expect(vReader.asked, ['Ouvrir Jalon avec votre empreinte']);
+      expect(find.text('Contenu'), findsOneWidget);
+    });
+
+    testWidgets('refusée, le code reste possible et le bouton relance l\'empreinte', (
+      pTester,
+    ) async {
+      final vReader = FakeBiometrics(ok: false);
+      final vSettings = await withFingerprint(vReader);
+      await pTester.pumpWidget(
+        localized(LockGate(settings: vSettings, child: const Text('Contenu'))),
+      );
+      await pTester.pumpAndSettle();
+
+      expect(find.text('Contenu'), findsNothing);
+      expect(find.byKey(const Key('lock-fingerprint')), findsOneWidget);
+
+      vReader.ok = true;
+      await pTester.tap(find.byKey(const Key('lock-fingerprint')));
+      await pTester.pumpAndSettle();
+
+      expect(find.text('Contenu'), findsOneWidget);
+    });
+
+    testWidgets('la feuille du verrou propose l\'interrupteur seulement avec un lecteur', (
+      pTester,
+    ) async {
+      final vReader = FakeBiometrics();
+      final vSettings = SettingsController(
+        MemorySettingsStore(),
+        pinIterations: 1000,
+        biometrics: vReader,
+      );
+      await vSettings.load();
+      await vSettings.setPin('4821');
+      await pTester.pumpWidget(
+        localized(
+          Builder(
+            builder: (pContext) => TextButton(
+              onPressed: () => showSecuritySheet(pContext, vSettings),
+              child: const Text('Ouvrir'),
+            ),
+          ),
+        ),
+      );
+      await pTester.tap(find.text('Ouvrir'));
+      await pTester.pumpAndSettle();
+
+      await pTester.tap(find.byKey(const Key('fingerprint-switch')));
+      await pTester.pumpAndSettle();
+
+      expect(vSettings.fingerprintOn, isTrue);
+    });
   });
 }

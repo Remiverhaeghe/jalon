@@ -3,6 +3,8 @@
          rappels sont demandées, et l'appli les reprogramme après un redémarrage. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Empreinte : ouvre l'appli à la place du code, qui reste possible. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <application
         android:label="Jalon"
         android:name="${applicationName}"

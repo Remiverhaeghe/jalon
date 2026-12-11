@@ -45,6 +45,12 @@ class FolderScreen extends StatelessWidget {
               onTap: () => Navigator.pop(pSheet, (ProofSource.gallery,)),
             ),
             ListTile(
+              key: const Key('have-pdf'),
+              leading: const Icon(Icons.picture_as_pdf_outlined),
+              title: Text(vTexts.papersPdf),
+              onTap: () => Navigator.pop(pSheet, (ProofSource.pdf,)),
+            ),
+            ListTile(
               key: const Key('have-nophoto'),
               leading: const Icon(Icons.check),
               title: Text(vTexts.papersNoPhoto),

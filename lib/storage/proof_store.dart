@@ -1,48 +1,90 @@
+import 'dart:async';
 import 'dart:developer' as developer;
 import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
+import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:image_picker/image_picker.dart';
 
-/// D'où vient la photo d'une facture ou d'une notice.
-enum ProofSource { camera, gallery }
+import '../logic/proof_crypto.dart';
+import 'key_vault.dart';
 
-/// Photo d'une facture ou d'une notice, rangée dans le dossier de l'appli, sur le téléphone ;
-/// remplacé par une version en mémoire dans les tests.
+/// D'où vient la pièce jointe d'une facture ou d'une notice : une photo, ou un fichier PDF.
+enum ProofSource { camera, gallery, pdf }
+
+/// Vrai quand le fichier [pName] est un PDF.
+bool isPdfProof(String pName) => pName.toLowerCase().endsWith('.pdf');
+
+/// Pièce jointe d'une facture ou d'une notice, rangée chiffrée dans le dossier de l'appli, sur le
+/// téléphone ; remplacée par une version en mémoire dans les tests.
 abstract interface class ProofStore {
-  /// Prend ou choisit une photo pour l'élément [pItemId], la copie chez l'appli et rend son nom de
-  /// fichier ; null quand l'utilisateur renonce.
+  /// Prend ou choisit une pièce pour l'élément [pItemId], la range chez l'appli et rend son nom de
+  /// fichier ; null quand l'utilisateur renonce (ou que le fichier choisi n'est pas un PDF).
   Future<String?> add(String pItemId, ProofSource pSource);
 
-  /// Image du fichier [pName] ; null quand il n'existe plus.
+  /// Image du fichier [pName] ; null quand il n'existe plus ou qu'il est un PDF.
   ImageProvider? image(String pName);
+
+  /// Contenu déchiffré du fichier [pName] ; null quand il n'existe plus ou n'est plus lisible.
+  Future<Uint8List?> read(String pName);
 
   /// Efface le fichier [pName] ; sans effet s'il n'existe pas.
   Future<void> remove(String pName);
 }
 
-/// Choix d'une photo : rend le chemin du fichier, ou null quand on renonce.
-typedef PhotoPicker = Future<String?> Function(ProofSource pSource);
+/// Ce que l'utilisateur a choisi : l'extension du fichier à ranger et son contenu.
+class PickedProof {
+  const PickedProof(this.extension, this.bytes);
 
-/// Appareil photo et galerie du système : l'appli ne demande aucune permission, c'est l'application
-/// du système qui prend ou donne la photo. Redimensionnée et compressée pour rester légère.
-Future<String?> pickSystemPhoto(ProofSource pSource) async {
+  final String extension;
+  final Future<Uint8List> Function() bytes;
+}
+
+/// Choix d'une pièce : rend ce qui a été choisi, ou null quand on renonce.
+typedef ProofPicker = Future<PickedProof?> Function(ProofSource pSource);
+
+/// Appareil photo, galerie et sélecteur de fichiers du système : l'appli ne demande aucune
+/// permission, c'est l'application du système qui donne la photo ou le fichier. Les photos sont
+/// redimensionnées et compressées pour rester légères.
+Future<PickedProof?> pickSystemProof(ProofSource pSource) async {
+  if (pSource == ProofSource.pdf) {
+    final vFile = await FilePicker.pickFile();
+    if (vFile == null) {
+      return null;
+    }
+    final vBytes = await vFile.readAsBytes();
+    // Un PDF commence par « %PDF » : tout autre fichier choisi par erreur est refusé
+    if (vBytes.length < 4 || String.fromCharCodes(vBytes.sublist(0, 4)) != '%PDF') {
+      return null;
+    }
+
+    return PickedProof('pdf', () async => vBytes);
+  }
   final vPhoto = await ImagePicker().pickImage(
     source: pSource == ProofSource.camera ? ImageSource.camera : ImageSource.gallery,
     maxWidth: 1600,
     imageQuality: 80,
   );
 
-  return vPhoto?.path;
+  return vPhoto == null ? null : PickedProof('jpg', vPhoto.readAsBytes);
 }
 
-/// Photos dans le dossier `proofs` de l'appli.
+/// Pièces jointes dans un dossier de l'appli, chiffrées en AES-256-GCM avec la clé du coffre. Une
+/// ancienne photo en clair reste lisible et se chiffre à sa première lecture.
 class FileProofStore implements ProofStore {
-  FileProofStore(this.folder, {this.picker = pickSystemPhoto, DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  FileProofStore(
+    this.folder, {
+    this.picker = pickSystemProof,
+    this.vault = const SecureKeyVault(),
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now;
 
   final Directory folder;
-  final PhotoPicker picker;
+  final ProofPicker picker;
+  final KeyVault vault;
   final DateTime Function() _clock;
 
   @override
@@ -52,8 +94,9 @@ class FileProofStore implements ProofStore {
       return null;
     }
     await folder.create(recursive: true);
-    final rName = '$pItemId-${_clock().millisecondsSinceEpoch}.jpg';
-    await File(vPicked).copy('${folder.path}/$rName');
+    final rName = '$pItemId-${_clock().millisecondsSinceEpoch}.${vPicked.extension}';
+    final vSealed = await sealBytes(await vPicked.bytes(), await vault.key());
+    await File('${folder.path}/$rName').writeAsBytes(vSealed, flush: true);
 
     return rName;
   }
@@ -61,8 +104,32 @@ class FileProofStore implements ProofStore {
   @override
   ImageProvider? image(String pName) {
     final vFile = _file(pName);
+    if (vFile == null || !vFile.existsSync() || isPdfProof(pName)) {
+      return null;
+    }
 
-    return vFile != null && vFile.existsSync() ? FileImage(vFile) : null;
+    return SealedImage(vFile.path, () => read(pName));
+  }
+
+  @override
+  Future<Uint8List?> read(String pName) async {
+    final vFile = _file(pName);
+    if (vFile == null || !await vFile.exists()) {
+      return null;
+    }
+    final vStored = await vFile.readAsBytes();
+    final vKey = await vault.key();
+    if (isSealedBytes(vStored)) {
+      return openBytes(vStored, vKey);
+    }
+    // Ancienne pièce en clair : on la rend telle quelle et on la chiffre pour la suite
+    try {
+      await vFile.writeAsBytes(await sealBytes(vStored, vKey), flush: true);
+    } on FileSystemException catch (pError) {
+      developer.log('Pièce non chiffrée : $pError', name: 'jalon.photos');
+    }
+
+    return vStored;
   }
 
   @override
@@ -73,7 +140,7 @@ class FileProofStore implements ProofStore {
         await vFile.delete();
       }
     } on FileSystemException catch (pError) {
-      developer.log('Photo non effacée : $pError', name: 'jalon.photos');
+      developer.log('Pièce non effacée : $pError', name: 'jalon.photos');
     }
   }
 
@@ -85,4 +152,37 @@ class FileProofStore implements ProofStore {
 
     return File('${folder.path}/$pName');
   }
+}
+
+/// Image dont les octets sont déchiffrés au moment de l'afficher : le fichier chiffré n'est jamais
+/// décodé tel quel et rien n'est écrit en clair sur le téléphone.
+@immutable
+class SealedImage extends ImageProvider<SealedImage> {
+  const SealedImage(this.path, this.load);
+
+  final String path;
+  final Future<Uint8List?> Function() load;
+
+  @override
+  Future<SealedImage> obtainKey(ImageConfiguration pConfiguration) =>
+      SynchronousFuture<SealedImage>(this);
+
+  @override
+  ImageStreamCompleter loadImage(SealedImage pKey, ImageDecoderCallback pDecode) =>
+      MultiFrameImageStreamCompleter(codec: _codec(pDecode), scale: 1);
+
+  Future<ui.Codec> _codec(ImageDecoderCallback pDecode) async {
+    final vBytes = await load();
+    if (vBytes == null) {
+      throw StateError('Pièce jointe illisible : $path');
+    }
+
+    return pDecode(await ui.ImmutableBuffer.fromUint8List(vBytes));
+  }
+
+  @override
+  bool operator ==(Object pOther) => pOther is SealedImage && pOther.path == path;
+
+  @override
+  int get hashCode => path.hashCode;
 }

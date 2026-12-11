@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../logic/pin_lock.dart';
 import '../logic/secret_box.dart';
+import '../storage/biometrics.dart';
 import '../storage/settings_store.dart';
 
 /// Résultat d'un essai de code.
@@ -16,12 +17,16 @@ class SettingsController extends ChangeNotifier {
     this._store, {
     DateTime Function()? clock,
     int pinIterations = defaultIterations,
+    Biometrics biometrics = const NoBiometrics(),
   }) : _clock = clock ?? DateTime.now,
-       _pinIterations = pinIterations;
+       _pinIterations = pinIterations,
+       _biometrics = biometrics;
 
   final SettingsStore _store;
   final DateTime Function() _clock;
   final int _pinIterations;
+  final Biometrics _biometrics;
+  var _fingerprintAvailable = false;
 
   var _themeMode = ThemeMode.system;
   var _saved = <String, Object?>{};
@@ -33,6 +38,12 @@ class SettingsController extends ChangeNotifier {
 
   /// Vrai quand un code d'ouverture est défini.
   bool get hasPin => _pin != null;
+
+  /// Vrai quand le téléphone a une empreinte enregistrée.
+  bool get fingerprintAvailable => _fingerprintAvailable;
+
+  /// Vrai quand l'empreinte peut ouvrir l'appli : elle ne remplace pas le code, elle s'y ajoute.
+  bool get fingerprintOn => hasPin && _fingerprintAvailable && _saved['fingerprint'] == true;
 
   /// Secondes d'attente qu'il reste avant un nouvel essai ; 0 quand on peut essayer.
   int get waitSeconds {
@@ -52,6 +63,7 @@ class SettingsController extends ChangeNotifier {
       orElse: () => ThemeMode.system,
     );
     _pin = PinHash.fromJson(_saved['pin']);
+    _fingerprintAvailable = await _biometrics.available();
     final vFailures = _saved['pinFails'];
     _failures = vFailures is int ? vFailures : 0;
     // Fermer l'appli ne remet pas le compteur à zéro : l'attente repart de son début
@@ -83,8 +95,30 @@ class SettingsController extends ChangeNotifier {
     return true;
   }
 
-  /// Retire le code d'ouverture.
+  /// Active ou coupe l'empreinte. L'activer demande une vérification tout de suite, pour ne pas
+  /// compter sur une empreinte que le téléphone refuserait ; rend faux quand elle échoue.
+  Future<bool> setFingerprint(bool pOn, String pReason) async {
+    if (pOn) {
+      if (!hasPin || !_fingerprintAvailable || !await _biometrics.authenticate(pReason)) {
+        return false;
+      }
+      _saved['fingerprint'] = true;
+    } else {
+      _saved.remove('fingerprint');
+    }
+    notifyListeners();
+    await _write();
+
+    return true;
+  }
+
+  /// Demande l'empreinte pour ouvrir l'appli ; faux quand elle n'est pas activée ou échoue.
+  Future<bool> tryFingerprint(String pReason) async =>
+      fingerprintOn && await _biometrics.authenticate(pReason);
+
+  /// Retire le code d'ouverture, et l'empreinte avec lui.
   Future<void> clearPin() async {
+    _saved.remove('fingerprint');
     _pin = null;
     _failures = 0;
     _waitUntil = null;

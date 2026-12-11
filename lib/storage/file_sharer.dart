@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:share_plus/share_plus.dart';
@@ -7,6 +8,9 @@ import 'package:share_plus/share_plus.dart';
 /// remplacé par un faux dans les tests.
 abstract interface class FileSharer {
   Future<void> shareText(String pName, String pContent, {required String pMime});
+
+  /// Envoie un fichier binaire (un PDF joint à un élément) vers une appli qui sait l'ouvrir.
+  Future<void> shareBytes(String pName, Uint8List pBytes, {required String pMime});
 }
 
 /// Feuille de partage d'Android : aucun réseau, aucune autorisation, le fichier n'est pas écrit sur
@@ -22,6 +26,15 @@ class SystemFileSharer implements FileSharer {
           fileNameOverrides: [pName],
         ),
       );
+
+  @override
+  Future<void> shareBytes(String pName, Uint8List pBytes, {required String pMime}) =>
+      SharePlus.instance.share(
+        ShareParams(
+          files: [XFile.fromData(pBytes, name: pName, mimeType: pMime)],
+          fileNameOverrides: [pName],
+        ),
+      );
 }
 
 /// Partage en mémoire, pour les tests.
@@ -31,6 +44,13 @@ class MemoryFileSharer implements FileSharer {
   @override
   Future<void> shareText(String pName, String pContent, {required String pMime}) async {
     shared.add((name: pName, content: pContent, mime: pMime));
+  }
+
+  final sharedBytes = <({String name, int length, String mime})>[];
+
+  @override
+  Future<void> shareBytes(String pName, Uint8List pBytes, {required String pMime}) async {
+    sharedBytes.add((name: pName, length: pBytes.length, mime: pMime));
   }
 }
 

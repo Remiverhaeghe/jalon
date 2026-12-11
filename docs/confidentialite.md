@@ -6,7 +6,7 @@ Jalon est une application Android qui garde des échéances (abonnements, entret
 
 ## Ce que Jalon garde
 
-Les éléments saisis (nom, montant, dates, notes, kilométrage, photo d'une facture ou d'une notice) et les réglages (thème). Tout est rangé dans le dossier privé de l'application, sur le téléphone.
+Les éléments saisis (nom, montant, dates, notes, kilométrage, photo ou PDF d'une facture ou d'une notice, chiffré sur le téléphone avec une clé gardée dans le coffre du système) et les réglages (thème). Tout est rangé dans le dossier privé de l'application, sur le téléphone.
 
 ## Ce que Jalon n'envoie pas
 

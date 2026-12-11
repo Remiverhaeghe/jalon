@@ -11,6 +11,7 @@ import '../storage/file_item_store.dart';
 import '../storage/paper_store.dart';
 import '../storage/proof_store.dart';
 import '../storage/settings_store.dart';
+import '../storage/system_biometrics.dart';
 import '../storage/widget_store.dart';
 
 /// Téléphone : éléments, réglages, widget et photos dans le dossier de l'appli, rappels en
@@ -26,7 +27,10 @@ Future<(ItemsController, SettingsController, PapersController)> openAppServices(
     ),
   );
   await vItems.load();
-  final vSettings = SettingsController(FileSettingsStore(File('${vFolder.path}/settings.json')));
+  final vSettings = SettingsController(
+    FileSettingsStore(File('${vFolder.path}/settings.json')),
+    biometrics: SystemBiometrics(),
+  );
   await vSettings.load();
 
   final vPapers = PapersController(

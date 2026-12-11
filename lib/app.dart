@@ -31,6 +31,7 @@ class JalonApp extends StatelessWidget {
   Widget build(BuildContext pContext) => ListenableBuilder(
     listenable: settings ?? Listenable.merge(const []),
     builder: (pBuilderContext, _) => MaterialApp(
+      debugShowCheckedModeBanner: false,
       onGenerateTitle: (pTitleContext) => AppLocalizations.of(pTitleContext).appTitle,
       // Sombre (Roue) la nuit et clair le jour tant qu'on ne choisit pas : voir les réglages
       theme: buildTheme(pBrightness: Brightness.light),
