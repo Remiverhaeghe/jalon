@@ -102,6 +102,12 @@
   "lockFingerprint": "Fingerprint",
   "lockFingerprintHint": "Opens the app without typing the code; the code still works",
   "lockFingerprintReason": "Open Jalon with your fingerprint",
+  "lockDelay": "Lock after",
+  "lockDelayNow": "Immediately",
+  "lockDelayMinutes": "{minutes} min",
+  "@lockDelayMinutes": {
+    "placeholders": { "minutes": { "type": "int" } }
+  },
   "lockWrong": "Wrong code",
   "lockWait": "Too many tries: wait {seconds} s",
   "@lockWait": {"placeholders": {"seconds": {"type": "int"}}},

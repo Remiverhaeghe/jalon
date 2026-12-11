@@ -223,4 +223,54 @@ void main() {
     expect(vItems.items.single.id, 'a');
     expect(find.text('Ce texte n\'est pas une sauvegarde Jalon.'), findsOneWidget);
   });
+
+  testWidgets('la sauvegarde chiffrée emporte les pièces jointes et les remet à la restauration', (
+    pTester,
+  ) async {
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    final vSharer = MemoryFileSharer();
+    final vSource = MemoryProofStore()..names.add('a-1.jpg');
+    final vItems = ItemsController(
+      MemoryItemStore([sampleSubscription().copyWith(proof: 'a-1.jpg')]),
+      proofs: vSource,
+      clock: () => fixedNow,
+    );
+    await vItems.load();
+    await pTester.pumpWidget(
+      localized(BackupScreen(items: vItems, sharer: vSharer, sealIterations: 1000)),
+    );
+    await pTester.tap(find.byKey(const Key('backup-sealed')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('passphrase')), 'mot de passe fictif');
+    await pTester.tap(find.byKey(const Key('passphrase-ok')));
+    await pTester.pumpAndSettle();
+
+    final vTarget = MemoryProofStore();
+    final vOther = ItemsController(MemoryItemStore([]), proofs: vTarget, clock: () => fixedNow);
+    await vOther.load();
+    await pTester.pumpWidget(
+      localized(
+        BackupScreen(
+          items: vOther,
+          clipboard: MemoryClipboard(vSharer.shared.single.content),
+          sealIterations: 1000,
+        ),
+      ),
+    );
+    await pTester.tap(find.text('Restaurer depuis le presse-papiers'));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('passphrase')), 'mot de passe fictif');
+    await pTester.tap(find.byKey(const Key('passphrase-ok')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(
+      find.descendant(of: find.byType(AlertDialog), matching: find.byType(FilledButton)),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(vOther.items.single.proof, 'a-1.jpg');
+    expect(vTarget.restored.keys, ['a-1.jpg']);
+    expect(vTarget.restored['a-1.jpg'], isNotEmpty);
+  });
 }

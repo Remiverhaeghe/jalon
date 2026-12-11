@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Verrou : un rideau uni cache l'appli dans l'aperçu des applis récentes, et le délai avant que le code soit redemandé se règle (tout de suite, 1, 5 ou 15 minutes) dans la feuille du verrou.
+- Sauvegarde chiffrée : les photos et PDF joints (éléments et papiers) partent avec elle et se remettent en place à la restauration ; la sauvegarde en clair reste sans pièces.
 - Signature : `docs/signature.md` (où est la clé, comment la vérifier ou la remplacer). La préversion pour Obtainium se publie aussi sur un lancement manuel de la CI depuis `main`.
 - Lot 7 bis : les photos de factures et de papiers sont chiffrées au repos (AES-256-GCM, clé aléatoire gardée dans le Keystore d'Android, jamais dans un fichier de l'appli) ; une ancienne photo en clair se chiffre à sa première lecture. Un PDF se joint comme une photo (facture, notice, papier) et s'ouvre par la feuille de partage. L'empreinte du téléphone peut ouvrir l'appli à la place du code, qui reste possible ; elle se règle dans la feuille du verrou et se coupe avec le code. Plus de bannière « debug » sur les écrans ni sur les captures.
 

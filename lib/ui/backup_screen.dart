@@ -1,18 +1,22 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
 import '../logic/backup.dart';
+import '../logic/backup_proofs.dart';
 import '../logic/csv.dart';
 import '../logic/ics.dart';
 import '../logic/item.dart';
+import '../logic/papers.dart';
 import '../logic/secret_box.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/paper_store.dart';
+import '../storage/proof_store.dart';
 import '../storage/text_clipboard.dart';
 
 /// Sauvegarde et restauration par le presse-papiers : aucun réseau, aucune autorisation. On colle
@@ -138,9 +142,17 @@ class _BackupScreenState extends State<BackupScreen> {
     if (vPassphrase == null) {
       return;
     }
+    final vItemProofs = await _readProofs(widget.items.proofs, [
+      for (final vItem in widget.items.items) vItem.proof,
+    ]);
+    final vPaperProofs = await _readProofs(widget.papers?.proofs, [
+      for (final vPaper in widget.papers?.data.papers ?? const <Paper>[]) vPaper.proof,
+    ]);
     final vClear = jsonEncode({
       'items': exportBackup(widget.items.items, widget.items.now),
       if (widget.papers case final PapersController vPapers) 'papers': vPapers.data.toJson(),
+      if (vItemProofs.isNotEmpty) 'proofs': encodeProofs(vItemProofs),
+      if (vPaperProofs.isNotEmpty) 'paperProofs': encodeProofs(vPaperProofs),
     });
     final vSealed = await sealText(vClear, vPassphrase, pIterations: widget.sealIterations);
     await widget.sharer.shareText(
@@ -153,8 +165,21 @@ class _BackupScreenState extends State<BackupScreen> {
     }
   }
 
-  /// Ouvre une sauvegarde chiffrée : les éléments et, s'il y en a, les papiers.
-  Future<(List<JalonItem>, PaperData?)?> _openSealed(AppLocalizations pTexts, String pText) async {
+  /// Contenu des pièces [pNames] qui existent encore dans [pStore].
+  Future<Map<String, Uint8List>> _readProofs(ProofStore? pStore, List<String?> pNames) async {
+    final rProofs = <String, Uint8List>{};
+    for (final vName in pNames.whereType<String>()) {
+      final vBytes = await pStore?.read(vName);
+      if (vBytes != null) {
+        rProofs[vName] = vBytes;
+      }
+    }
+
+    return rProofs;
+  }
+
+  /// Ouvre une sauvegarde chiffrée : les éléments et, s'il y en a, les papiers et les pièces.
+  Future<_Opened?> _openSealed(AppLocalizations pTexts, String pText) async {
     final vPassphrase = await _askPassphrase(pTexts, pCreating: false);
     if (vPassphrase == null) {
       return null;
@@ -174,9 +199,14 @@ class _BackupScreenState extends State<BackupScreen> {
 
       return null;
     }
-    final vPapers = (vJson! as Map<String, Object?>)['papers'];
+    final vMap = vJson! as Map<String, Object?>;
 
-    return (vItems, vPapers == null ? null : PaperData.fromJson(vPapers));
+    return _Opened(
+      vItems,
+      vMap['papers'] == null ? null : PaperData.fromJson(vMap['papers']),
+      decodeProofs(vMap['proofs']),
+      decodeProofs(vMap['paperProofs']),
+    );
   }
 
   Future<void> _restore(AppLocalizations pTexts, {bool pFromFile = false}) async {
@@ -186,10 +216,11 @@ class _BackupScreenState extends State<BackupScreen> {
     }
     PaperData? vPapers;
     List<JalonItem>? vItems;
+    _Opened? vOpened;
     if (isSealed(vText ?? '')) {
-      final vOpened = await _openSealed(pTexts, vText!);
-      vItems = vOpened?.$1;
-      vPapers = vOpened?.$2;
+      vOpened = await _openSealed(pTexts, vText!);
+      vItems = vOpened?.items;
+      vPapers = vOpened?.papers;
       if (vItems == null) {
         return;
       }
@@ -226,6 +257,12 @@ class _BackupScreenState extends State<BackupScreen> {
       await widget.items.replaceAll(vRestored);
       if (vPapers != null) {
         await widget.papers?.replaceAll(vPapers);
+      }
+      for (final vEntry in (vOpened?.proofs ?? const <String, Uint8List>{}).entries) {
+        await widget.items.proofs?.put(vEntry.key, vEntry.value);
+      }
+      for (final vEntry in (vOpened?.paperProofs ?? const <String, Uint8List>{}).entries) {
+        await widget.papers?.proofs?.put(vEntry.key, vEntry.value);
       }
       setState(() => _message = pTexts.backupRestored(pTexts.itemsCount(vRestored.length)));
     }
@@ -274,4 +311,14 @@ class _BackupScreenState extends State<BackupScreen> {
       ),
     );
   }
+}
+
+/// Contenu d'une sauvegarde chiffrée ouverte.
+class _Opened {
+  const _Opened(this.items, this.papers, this.proofs, this.paperProofs);
+
+  final List<JalonItem> items;
+  final PaperData? papers;
+  final Map<String, Uint8List> proofs;
+  final Map<String, Uint8List> paperProofs;
 }

@@ -103,6 +103,83 @@ void main() {
     expect(find.text('Jalon est verrouillé'), findsOneWidget);
   });
 
+  testWidgets('hors de l\'appli, un rideau cache le contenu, et il part au retour', (
+    pTester,
+  ) async {
+    final vSettings = await settingsWithPin();
+    await pTester.pumpWidget(
+      localized(LockGate(settings: vSettings, child: const Text('Contenu'))),
+    );
+    await pTester.enterText(find.byKey(const Key('lock-pin')), '4821');
+    await pTester.tap(find.byKey(const Key('lock-open')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('lock-curtain')), findsNothing);
+
+    pTester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await pTester.pump();
+    expect(find.byKey(const Key('lock-curtain')), findsOneWidget);
+
+    pTester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pTester.pump();
+    expect(find.byKey(const Key('lock-curtain')), findsNothing);
+    expect(find.text('Contenu'), findsOneWidget);
+  });
+
+  testWidgets('sans code, aucun rideau', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore(), pinIterations: 1000);
+    await vSettings.load();
+    await pTester.pumpWidget(
+      localized(LockGate(settings: vSettings, child: const Text('Contenu'))),
+    );
+
+    pTester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await pTester.pump();
+
+    expect(find.byKey(const Key('lock-curtain')), findsNothing);
+    expect(find.text('Contenu'), findsOneWidget);
+  });
+
+  testWidgets('le délai réglé décide du verrouillage : tout de suite, ou 15 minutes', (
+    pTester,
+  ) async {
+    final vSettings = await settingsWithPin();
+    var vNow = DateTime(2026, 12, 7, 10);
+    await pTester.pumpWidget(
+      localized(LockGate(settings: vSettings, clock: () => vNow, child: const Text('Contenu'))),
+    );
+    await pTester.enterText(find.byKey(const Key('lock-pin')), '4821');
+    await pTester.tap(find.byKey(const Key('lock-open')));
+    await pTester.pumpAndSettle();
+
+    await vSettings.setLockMinutes(15);
+    pTester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    vNow = vNow.add(const Duration(minutes: 10));
+    pTester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pTester.pump();
+    expect(find.text('Jalon est verrouillé'), findsNothing);
+
+    await vSettings.setLockMinutes(0);
+    pTester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    pTester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await pTester.pump();
+    expect(find.text('Jalon est verrouillé'), findsOneWidget);
+  });
+
+  test('le délai refuse une valeur hors de la liste et se garde', () async {
+    final vStore = MemorySettingsStore();
+    final vSettings = SettingsController(vStore, pinIterations: 1000);
+    await vSettings.load();
+
+    expect(vSettings.lockMinutes, 1);
+    await vSettings.setLockMinutes(7);
+    expect(vSettings.lockMinutes, 1);
+    await vSettings.setLockMinutes(5);
+
+    final vAgain = SettingsController(vStore, pinIterations: 1000);
+    await vAgain.load();
+    expect(vAgain.lockMinutes, 5);
+  });
+
   testWidgets('la feuille du verrou définit un code, puis le retire avec le bon code', (
     pTester,
   ) async {

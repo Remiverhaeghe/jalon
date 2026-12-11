@@ -77,6 +77,7 @@ class MemoryProofStore implements ProofStore {
   final names = <String>{};
   final removed = <String>[];
   final sources = <ProofSource>[];
+  final restored = <String, Uint8List>{};
 
   /// Image d'un seul pixel, assez pour que l'écran dessine une miniature.
   static final _pixel = base64Decode(
@@ -99,6 +100,12 @@ class MemoryProofStore implements ProofStore {
 
   @override
   Future<Uint8List?> read(String pName) async => names.contains(pName) ? _pixel : null;
+
+  @override
+  Future<void> put(String pName, Uint8List pBytes) async {
+    names.add(pName);
+    restored[pName] = pBytes;
+  }
 
   @override
   Future<void> remove(String pName) async {
