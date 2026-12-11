@@ -40,8 +40,7 @@ Future<void> showSecuritySheet(BuildContext pContext, SettingsController pSettin
                     title: Text(vTexts.lockFingerprint),
                     subtitle: Text(vTexts.lockFingerprintHint),
                     value: pSettings.fingerprintOn,
-                    onChanged: (pOn) =>
-                        pSettings.setFingerprint(pOn, vTexts.lockFingerprintReason),
+                    onChanged: (pOn) => pSettings.setFingerprint(pOn, vTexts.lockFingerprintReason),
                   ),
               ],
             );

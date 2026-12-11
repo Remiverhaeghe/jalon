@@ -110,9 +110,7 @@ void _pdfTests() {
     pTester.view.physicalSize = const Size(800, 3200);
     pTester.view.devicePixelRatio = 1;
     addTearDown(pTester.view.reset);
-    await pTester.pumpWidget(
-      localized(ItemDetailScreen(items: vItems, id: 'a', sharer: vSharer)),
-    );
+    await pTester.pumpWidget(localized(ItemDetailScreen(items: vItems, id: 'a', sharer: vSharer)));
 
     await pTester.tap(find.text('Ajouter une photo'));
     await pTester.pumpAndSettle();
