@@ -50,10 +50,8 @@ void main() {
     await pTester.tap(find.byKey(const Key('pending-followup-old')));
     await pTester.pumpAndSettle();
 
-    expect(
-      find.textContaining('de ma demande du 16 novembre 2026 : Demande ancienne'),
-      findsOneWidget,
-    );
+    final vBody = pTester.widget<SelectableText>(find.byKey(const Key('letter-body'))).data!;
+    expect(vBody, contains('de ma demande du 16 novembre 2026 : Demande ancienne'));
   });
 
   testWidgets('sans démarche partie, la section disparaît', (pTester) async {
