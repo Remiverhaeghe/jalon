@@ -1,0 +1,265 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/people.dart';
+import '../state/settings_controller.dart';
+import '../storage/text_clipboard.dart';
+import 'savs_screen.dart';
+
+String personRoleLabel(AppLocalizations pTexts, PersonRole pRole) => switch (pRole) {
+  PersonRole.concerned => pTexts.peopleRoleConcerned,
+  PersonRole.parent => pTexts.peopleRoleParent,
+  PersonRole.sibling => pTexts.peopleRoleSibling,
+  PersonRole.spouse => pTexts.peopleRoleSpouse,
+  PersonRole.child => pTexts.peopleRoleChild,
+  PersonRole.other => pTexts.peopleRoleOther,
+};
+
+/// La fiche d'une personne en lignes « étiquette : valeur », prête à recopier dans un dossier.
+String personCard(AppLocalizations pTexts, Person pPerson) {
+  final vLines = <String>[
+    '${pTexts.peopleLastName} : ${pPerson.lastName.toUpperCase()}',
+    '${pTexts.peopleFirstName} : ${pPerson.firstName}',
+    if (pPerson.birthDate != null)
+      '${pTexts.peopleBirthDate} : ${formatFrenchDate(pPerson.birthDate!)}',
+    if (pPerson.birthPlace.isNotEmpty) '${pTexts.peopleBirthPlace} : ${pPerson.birthPlace}',
+    if (pPerson.address.isNotEmpty) '${pTexts.peopleAddress} : ${pPerson.address}',
+    if (pPerson.phone.isNotEmpty) '${pTexts.peoplePhone} : ${pPerson.phone}',
+    if (pPerson.mobile.isNotEmpty) '${pTexts.peopleMobile} : ${pPerson.mobile}',
+    if (pPerson.email.isNotEmpty) '${pTexts.peopleEmail} : ${pPerson.email}',
+  ];
+
+  return vLines.join('\n');
+}
+
+/// Les proches de la personne accompagnée (elle-même, parents, frères et sœurs, conjoint) avec de
+/// quoi les identifier. Les fiches restent dans les réglages du téléphone, derrière le code de
+/// l'appli, et ne sont jamais envoyées.
+class PeopleScreen extends StatefulWidget {
+  const PeopleScreen({
+    super.key,
+    required this.settings,
+    this.clipboard = const SystemClipboard(),
+    this.newId,
+  });
+
+  final SettingsController settings;
+  final TextClipboard clipboard;
+
+  /// Générateur d'identifiants, fixé dans les tests.
+  final String Function()? newId;
+
+  @override
+  State<PeopleScreen> createState() => _PeopleScreenState();
+}
+
+class _PeopleScreenState extends State<PeopleScreen> {
+  Future<void> _edit(Person? pPerson) async {
+    final vPerson = await showDialog<Person>(
+      context: context,
+      builder: (_) => _PersonDialog(
+        person: pPerson,
+        id:
+            pPerson?.id ??
+            (widget.newId ?? () => DateTime.now().microsecondsSinceEpoch.toString())(),
+      ),
+    );
+    if (vPerson != null) {
+      await widget.settings.setPerson(vPerson);
+    }
+  }
+
+  Future<void> _copy(Person pPerson) async {
+    final vTexts = AppLocalizations.of(context);
+    final vMessenger = ScaffoldMessenger.of(context);
+    await widget.clipboard.write(personCard(vTexts, pPerson));
+    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.peopleCopied)));
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(vTexts.peopleTitle),
+        actions: [
+          IconButton(
+            key: const Key('open-savs'),
+            tooltip: vTexts.savsOpen,
+            icon: const Icon(Icons.description_outlined),
+            onPressed: () => Navigator.of(
+              pContext,
+            ).push(MaterialPageRoute<void>(builder: (_) => SavsScreen(settings: widget.settings))),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('person-add'),
+        onPressed: () => _edit(null),
+        icon: const Icon(Icons.person_add_alt),
+        label: Text(vTexts.peopleAdd),
+      ),
+      body: ListenableBuilder(
+        listenable: widget.settings,
+        builder: (pBuilder, _) {
+          final vPeople = sortedPeople(widget.settings.people);
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
+            children: [
+              if (vPeople.isEmpty)
+                Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.peopleEmpty)),
+              for (final vPerson in vPeople)
+                Card(
+                  child: ListTile(
+                    key: Key('person-${vPerson.id}'),
+                    leading: const Icon(Icons.person_outline),
+                    title: Text(vPerson.displayName.isEmpty ? '—' : vPerson.displayName),
+                    subtitle: Text(
+                      [
+                        personRoleLabel(vTexts, vPerson.role),
+                        if (vPerson.mobile.isNotEmpty) vPerson.mobile,
+                      ].join(' · '),
+                    ),
+                    onTap: () => _edit(vPerson),
+                    trailing: Wrap(
+                      children: [
+                        IconButton(
+                          key: Key('person-copy-${vPerson.id}'),
+                          tooltip: vTexts.peopleCopy,
+                          icon: const Icon(Icons.copy),
+                          onPressed: () => _copy(vPerson),
+                        ),
+                        IconButton(
+                          key: Key('person-delete-${vPerson.id}'),
+                          tooltip: vTexts.peopleDelete,
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => widget.settings.removePerson(vPerson.id),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.peopleHint)),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _PersonDialog extends StatefulWidget {
+  const _PersonDialog({required this.person, required this.id});
+
+  final Person? person;
+  final String id;
+
+  @override
+  State<_PersonDialog> createState() => _PersonDialogState();
+}
+
+class _PersonDialogState extends State<_PersonDialog> {
+  late PersonRole _role = widget.person?.role ?? PersonRole.parent;
+  late final _last = TextEditingController(text: widget.person?.lastName);
+  late final _first = TextEditingController(text: widget.person?.firstName);
+  late final _birth = TextEditingController(
+    text: widget.person?.birthDate == null ? '' : formatFrenchDate(widget.person!.birthDate!),
+  );
+  late final _place = TextEditingController(text: widget.person?.birthPlace);
+  late final _address = TextEditingController(text: widget.person?.address);
+  late final _phone = TextEditingController(text: widget.person?.phone);
+  late final _mobile = TextEditingController(text: widget.person?.mobile);
+  late final _email = TextEditingController(text: widget.person?.email);
+
+  @override
+  void dispose() {
+    _last.dispose();
+    _first.dispose();
+    _birth.dispose();
+    _place.dispose();
+    _address.dispose();
+    _phone.dispose();
+    _mobile.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  Widget _field(
+    String pKey,
+    TextEditingController pController,
+    String pLabel, {
+    int lines = 1,
+    String? hint,
+  }) => TextField(
+    key: Key(pKey),
+    controller: pController,
+    maxLines: lines,
+    decoration: InputDecoration(labelText: pLabel, helperText: hint),
+  );
+
+  void _save() {
+    Navigator.of(context).pop(
+      Person(
+        id: widget.id,
+        role: _role,
+        lastName: _last.text.trim(),
+        firstName: _first.text.trim(),
+        birthDate: parseFrenchDate(_birth.text),
+        birthPlace: _place.text.trim(),
+        address: _address.text.trim(),
+        phone: _phone.text.trim(),
+        mobile: _mobile.text.trim(),
+        email: _email.text.trim(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.peopleAdd),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            DropdownButtonFormField<PersonRole>(
+              key: const Key('person-role'),
+              initialValue: _role,
+              decoration: InputDecoration(labelText: vTexts.peopleRole),
+              items: [
+                for (final vRole in PersonRole.values)
+                  DropdownMenuItem(value: vRole, child: Text(personRoleLabel(vTexts, vRole))),
+              ],
+              onChanged: (pRole) => setState(() => _role = pRole ?? _role),
+            ),
+            _field('person-last', _last, vTexts.peopleLastName),
+            _field('person-first', _first, vTexts.peopleFirstName),
+            _field(
+              'person-birth',
+              _birth,
+              vTexts.peopleBirthDate,
+              hint: vTexts.peopleBirthDateHint,
+            ),
+            _field('person-place', _place, vTexts.peopleBirthPlace),
+            _field('person-address', _address, vTexts.peopleAddress, lines: 2),
+            _field('person-phone', _phone, vTexts.peoplePhone),
+            _field('person-mobile', _mobile, vTexts.peopleMobile),
+            _field('person-email', _email, vTexts.peopleEmail),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.peopleCancel)),
+        FilledButton(
+          key: const Key('person-save'),
+          onPressed: _save,
+          child: Text(vTexts.peopleSave),
+        ),
+      ],
+    );
+  }
+}

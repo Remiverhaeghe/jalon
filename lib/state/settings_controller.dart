@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../logic/declarations.dart';
 import '../logic/payslip_codec.dart';
+import '../logic/people.dart';
 import '../logic/payslips.dart';
 import '../logic/pin_lock.dart';
 import '../logic/secret_box.dart';
@@ -81,6 +82,56 @@ class SettingsController extends ChangeNotifier {
       vBudgets[pCategory] = pCents;
     }
     _saved['statementBudgets'] = budgetsToJson(vBudgets);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Fiches des proches (identité, adresse, téléphones), dans l'ordre de saisie.
+  List<Person> get people => peopleFromJson(_saved['people']);
+
+  /// Ajoute une fiche, ou remplace celle du même identifiant.
+  Future<void> setPerson(Person pPerson) async {
+    final vAll = people;
+    final vIndex = vAll.indexWhere((vOther) => vOther.id == pPerson.id);
+    if (vIndex >= 0) {
+      vAll[vIndex] = pPerson;
+    } else {
+      vAll.add(pPerson);
+    }
+    _saved['people'] = peopleToJson(vAll);
+    notifyListeners();
+    await _write();
+  }
+
+  Future<void> removePerson(String pId) async {
+    _saved['people'] = peopleToJson([
+      for (final vPerson in people)
+        if (vPerson.id != pId) vPerson,
+    ]);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Réponses du dossier SAVS/SAMSAH, par identifiant de champ.
+  Map<String, String> get savsAnswers {
+    final vSaved = _saved['savs'];
+
+    return {
+      if (vSaved is Map<String, Object?>)
+        for (final vEntry in vSaved.entries)
+          if (vEntry.value is String) vEntry.key: vEntry.value! as String,
+    };
+  }
+
+  /// Range les réponses données ; une réponse vide retire le champ.
+  Future<void> setSavsAnswers(Map<String, String> pAnswers) async {
+    final vAll = {...savsAnswers, ...pAnswers}
+      ..removeWhere((pKey, pValue) => pValue.trim().isEmpty);
+    if (vAll.isEmpty) {
+      _saved.remove('savs');
+    } else {
+      _saved['savs'] = vAll;
+    }
     notifyListeners();
     await _write();
   }
