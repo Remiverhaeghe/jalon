@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Démarches en cours : le délai avant la relance proposée se choisit (7, 15 ou 30 jours) dans les réglages d'affichage, et part dans la sauvegarde chiffrée.
+
 - Accueil et confort : les échéances sont rangées en trois niveaux (« À faire maintenant », « Cette semaine », « Plus tard ») ; « Papiers attendus » signale un papier attendu depuis plus de 2 mois ; chaque famille a son interrupteur de rappels dans les réglages d'affichage ; une carte d'aide au premier lancement se ferme d'un geste ; journal des plantages local (date, type d'erreur, quatre lignes de trace, jamais le message ni de donnée personnelle), 200 lignes au plus, partageable depuis « Sauvegarde », rien n'est envoyé. Tests de cibles tactiles, de libellés pour TalkBack et de police agrandie sur le coffre, les bilans et l'épargne.
 
 - Bilans (icône de l'accueil) : « Carnet d'entretien » d'un groupe (une voiture, la maison) avec ses passages, le coût noté, les kilomètres parcourus entre le premier et le dernier relevé et un export PDF ; « Ce que ma maison coûte » : par année, ce qui revient (abonnements, contrats, entretien ramené à un an) plus les travaux à prévoir saisis, et les équipements dont l'achat date d'au moins 5, 10 ou 15 ans (garanties avec date d'achat) ; « Contrats à regarder » : abonnements en cours avec hausse de prix de moins d'un an, renouvellement dans les 4 mois ou coût annuel d'au moins 300 €, sans économie devinée. Démarche type « Voiture : contrôle technique et assurance ». Travaux et seuil d'âge partent dans la sauvegarde chiffrée.
