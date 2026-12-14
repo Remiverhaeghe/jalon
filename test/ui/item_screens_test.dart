@@ -352,7 +352,7 @@ void main() {
     await tapText(pTester, 'Lave-linge test');
     await tapText(pTester, 'Modifier');
     expect(find.text('30, 7'), findsOneWidget);
-    await pTester.enterText(find.byType(TextFormField).at(2), '60, 14');
+    await pTester.enterText(find.byType(TextFormField).at(3), '60, 14');
     await tapText(pTester, 'Enregistrer');
 
     expect(vStore.saved.single.remindDays, [60, 14]);
@@ -472,6 +472,7 @@ void main() {
 
     await startAdd(pTester, 'Garantie');
     await pTester.enterText(find.byType(TextFormField).at(0), 'Lave-linge test');
+    await pTester.enterText(find.byType(TextFormField).at(1), '24');
     await pTester.enterText(find.byKey(const Key('field-price')), '450');
     await tapText(pTester, 'Enregistrer');
 
