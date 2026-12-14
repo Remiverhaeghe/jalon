@@ -29,6 +29,8 @@ dependencies:
   flutter_secure_storage: ^11.2.0
   # Empreinte digitale pour ouvrir l'appli à la place du code, sans réseau
   local_auth: ^2.3.0
+  # Lecture du texte d'un relevé PDF, en Dart pur, sur l'appareil, sans réseau (licence communautaire Syncfusion)
+  syncfusion_flutter_pdf: ^34.1.32
   # Stockage du navigateur pour la version web, rien d'autre
   web: ^1.1.0
 

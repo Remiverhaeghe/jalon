@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -11,16 +14,25 @@ import '../logic/statement_pdf.dart';
 import '../logic/statement_recurring.dart';
 import '../state/items_controller.dart';
 import '../storage/file_sharer.dart';
+import '../storage/pdf_text.dart';
 
 /// Analyse d'un relevé de compte (export CSV ou texte d'un relevé) : dépenses par famille et
 /// paiements qui reviennent, à ajouter aux abonnements. Rien n'est enregistré, rien ne part.
 class StatementsScreen extends StatefulWidget {
-  const StatementsScreen({super.key, required this.items, this.pickFile = pickTextFile});
+  const StatementsScreen({
+    super.key,
+    required this.items,
+    this.pickFile = pickBytesFile,
+    this.pdfReader = readPdfText,
+  });
 
   final ItemsController items;
 
   /// Choix du fichier ; remplacé par un faux dans les tests.
-  final TextFilePicker pickFile;
+  final BytesFilePicker pickFile;
+
+  /// Extraction du texte d'un PDF ; remplacée par un faux dans les tests.
+  final PdfTextReader pdfReader;
 
   @override
   State<StatementsScreen> createState() => _StatementsScreenState();
@@ -32,17 +44,24 @@ class _StatementsScreenState extends State<StatementsScreen> {
   final _added = <String>{};
 
   Future<void> _choose(AppLocalizations pTexts) async {
-    final vText = await widget.pickFile();
-    if (vText == null) {
+    final vBytes = await widget.pickFile();
+    if (vBytes == null) {
       return;
     }
-    if (vText.startsWith('%PDF')) {
-      setState(() {
-        _import = null;
-        _message = pTexts.statementsPdfSoon;
-      });
+    final String vText;
+    if (_isPdf(vBytes)) {
+      try {
+        vText = widget.pdfReader(vBytes);
+      } on Object {
+        setState(() {
+          _import = null;
+          _message = pTexts.statementsPdfFailed;
+        });
 
-      return;
+        return;
+      }
+    } else {
+      vText = utf8.decode(vBytes, allowMalformed: true);
     }
     final vImport = vText.contains('Débit EUROS')
         ? parseLayoutStatement(vText)
@@ -53,6 +72,9 @@ class _StatementsScreenState extends State<StatementsScreen> {
       _message = vImport.lines.isEmpty ? pTexts.statementsEmpty : null;
     });
   }
+
+  bool _isPdf(Uint8List pBytes) =>
+      pBytes.length > 4 && pBytes[0] == 0x25 && pBytes[1] == 0x50 && pBytes[2] == 0x44 && pBytes[3] == 0x46;
 
   Future<void> _add(DetectedSubscription pFound) async {
     await widget.items.save(itemFromDetected(pFound, widget.items.newId()));
