@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/invoice_reader.dart';
+import '../logic/money.dart';
 import '../logic/papers.dart';
 import '../state/papers_controller.dart';
 import '../storage/proof_store.dart';
@@ -251,6 +254,49 @@ class FolderScreen extends StatelessWidget {
     }
   }
 
+  /// Lit sur le téléphone la photo d'un papier rangé et montre ce qu'on y a compris : jour, montant
+  /// et émetteur. Rien n'est appliqué ni enregistré.
+  Future<void> _read(BuildContext pContext, Paper pPaper) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vLanguage = _locale(pContext);
+    final vName = pPaper.proof;
+    final vText = vName == null ? null : await papers.proofs?.readText(vName);
+    final vGuess = vText == null ? null : readInvoice(vText, papers.now);
+    if (vGuess == null || vGuess.isEmpty) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.invoiceNothing)));
+
+      return;
+    }
+    if (!pContext.mounted) {
+      return;
+    }
+    await showDialog<void>(
+      context: pContext,
+      builder: (pDialog) => AlertDialog(
+        title: Text(vTexts.invoiceTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (vGuess.date case final DateTime vDate)
+              Text(vTexts.invoiceDate(DateFormat.yMMMMd(vLanguage).format(vDate))),
+            if (vGuess.amountCents case final int vAmount)
+              Text(vTexts.invoiceAmount(formatMoney(vAmount, pLanguage: vLanguage))),
+            if (vGuess.vendor case final String vVendor) Text(vTexts.invoiceVendor(vVendor)),
+          ],
+        ),
+        actions: [
+          FilledButton(
+            key: const Key('paper-read-close'),
+            onPressed: () => Navigator.pop(pDialog),
+            child: Text(vTexts.papersClose),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -374,6 +420,21 @@ class FolderScreen extends StatelessWidget {
                 label: Text(vTexts.papersAddRule),
               ),
               _Heading(vTexts.papersHaveTitle(papers.papersFor(folderId).length)),
+              for (final vPaper in papers.papersFor(folderId))
+                ListTile(
+                  key: Key('paper-${vPaper.id}'),
+                  dense: true,
+                  title: Text(
+                    '${paperKindLabel(vTexts, vPaper.kind)} ${periodText(vLocale, vPaper.period, vPaper.kind.cadence)}',
+                  ),
+                  trailing: vPaper.proof != null && papers.proofs != null
+                      ? TextButton(
+                          key: Key('paper-read-${vPaper.id}'),
+                          onPressed: () => _read(pContext, vPaper),
+                          child: Text(vTexts.papersRead),
+                        )
+                      : null,
+                ),
             ],
           ),
         );

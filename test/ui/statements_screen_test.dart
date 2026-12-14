@@ -86,6 +86,52 @@ void main() {
     expect(find.byKey(const Key('advice-topCategory')), findsOneWidget);
   });
 
+  testWidgets('proposer des plafonds les range dans les réglages', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await _open(pTester, () async => _bytes(_csv()), pSettings: vSettings);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('budgets-suggest')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    await pTester.tap(find.byKey(const Key('budgets-suggest')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.statementBudgets[StatementCategory.groceries], 5000);
+  });
+
+  testWidgets('noter la déclaration trimestrielle la garde, et on peut la retirer', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await _open(pTester, () async => _bytes(_csv()), pSettings: vSettings);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('declaration-note')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    await pTester.tap(find.byKey(const Key('declaration-note')));
+    await pTester.pumpAndSettle();
+
+    final vRecord = vSettings.declarations.single;
+    expect(vRecord.firstMonth, DateTime(2026, 9));
+    expect(vRecord.totalCents, 210000);
+    expect(find.byKey(const Key('declaration-note')), findsNothing);
+
+    await pTester.tap(find.byKey(Key('declaration-remove-${DateTime(2026, 9).toIso8601String()}')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.declarations, isEmpty);
+  });
+
   testWidgets('ajouter le paiement crée un abonnement', (pTester) async {
     final vItems = await _open(pTester, () async => _bytes(_csv()));
     await pTester.tap(find.byKey(const Key('statements-pick')));
