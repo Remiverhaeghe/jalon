@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Aidant : « Échéances pour un aidant » envoie en PDF ce qui tombe dans les 30 prochains jours (retards compris), pour qu'un proche puisse relayer.
+
 - Appareils : une garantie reçoit un prix d'achat facultatif ; l'écran « Mes appareils » les range du plus ancien au plus récent avec leur âge, leur prix et le total, et signale ceux qui atteignent l'âge réglé pour les équipements.
 
 - Saisie rapide : une ligne comme « Streaming 13,99 par mois le 20 » remplit nom, montant, rythme et jour du formulaire d'un abonnement. Un écran « À compléter » liste ce qui manque aux éléments (montant, rythme, préavis, durée de garantie).

@@ -168,4 +168,18 @@ void main() {
 
     expect(find.byType(InventoryScreen), findsOneWidget);
   });
+
+  testWidgets('le résumé pour un aidant part en PDF', (pTester) async {
+    final vItems = await load([sampleSubscription()]);
+    final vSharer = MemoryFileSharer();
+    await pTester.pumpWidget(localized(ReviewsScreen(items: vItems, sharer: vSharer)));
+
+    await pTester.runAsync(() async {
+      await pTester.tap(find.byKey(const Key('review-summary')));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+
+    expect(vSharer.sharedBytes.single.name, 'echeances-30-jours.pdf');
+    expect(vSharer.sharedBytes.single.mime, 'application/pdf');
+  });
 }
