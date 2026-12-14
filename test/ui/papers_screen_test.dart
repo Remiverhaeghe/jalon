@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/storage/paper_store.dart';
+import 'package:jalon/ui/folder_screen.dart';
 import 'package:jalon/ui/papers_screen.dart';
 
 import '../support/fakes.dart';
@@ -26,7 +27,62 @@ PaperData sample() => PaperData(
   todos: const [PaperTodo(id: 't', folderId: 'f', kind: TodoKind.pay, title: 'Facture test')],
 );
 
+Future<void> openFolderWithPhoto(WidgetTester pTester, MemoryProofStore pProofs) async {
+  final vPapers = PapersController(
+    MemoryPaperStore(
+      PaperData(
+        folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+        papers: [
+          Paper(
+            id: 'p',
+            folderId: 'f',
+            kind: PaperKind.energyBill,
+            period: DateTime(2026, 9),
+            proof: 'photo.jpg',
+          ),
+        ],
+      ),
+    ),
+    proofs: pProofs,
+    clock: () => fixedNow,
+  );
+  await vPapers.load();
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
+  await pTester.pumpWidget(localized(FolderScreen(papers: vPapers, folderId: 'f')));
+}
+
 void main() {
+  testWidgets('lire un papier photographié montre le jour, le montant et l\'émetteur', (
+    pTester,
+  ) async {
+    final vProofs = MemoryProofStore()..text = 'Fournisseur Demo\nFacture du 12/09/2026\nTotal TTC 84,20 €'
+      ..names.add('photo.jpg');
+    await openFolderWithPhoto(pTester, vProofs);
+
+    await pTester.tap(find.byKey(const Key('paper-read-p')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('84,20'), findsOneWidget);
+    expect(find.textContaining('12 septembre 2026'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('paper-read-close')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('paper-read-close')), findsNothing);
+  });
+
+  testWidgets('un papier illisible le dit sans rien afficher d\'autre', (pTester) async {
+    await openFolderWithPhoto(pTester, MemoryProofStore());
+
+    await pTester.tap(find.byKey(const Key('paper-read-p')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('paper-read-close')), findsNothing);
+    expect(find.byType(SnackBar), findsOneWidget);
+  });
+
   testWidgets('sans dossier, l\'écran invite à en créer un', (pTester) async {
     await open(pTester);
 

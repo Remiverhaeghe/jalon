@@ -15,6 +15,7 @@ import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pdf_text.dart';
+import 'letters_screen.dart';
 import 'statements_advice_sections.dart';
 import 'statements_sections.dart';
 
@@ -228,6 +229,13 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 child: Text(vTexts.statementsExport),
               ),
             ],
+            TextButton(
+              key: const Key('letters-open'),
+              onPressed: () => Navigator.of(pContext).push(
+                MaterialPageRoute<void>(builder: (_) => LettersScreen(today: widget.items.now)),
+              ),
+              child: Text(vTexts.lettersOpen),
+            ),
             if (_message != null)
               Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
             if (vLines.isNotEmpty)
@@ -249,6 +257,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 pLines: vLines,
                 pRules: widget.settings?.statementRules ?? const {},
                 pNow: widget.items.now,
+                pSettings: widget.settings,
+                pOnChanged: () => setState(() {}),
               ),
           ],
         ),
