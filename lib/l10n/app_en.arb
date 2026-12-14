@@ -293,7 +293,7 @@
   "quarterlyMissing": "No line for: {months}. Add those statements for a complete total.",
   "@quarterlyMissing": {"placeholders": {"months": {"type": "String"}}},
   "quarterlyHint": "To declare yourself as needed: alimony, self-employed income, income earned abroad. If there was no income, tick \"no resources\". The date of the next declaration is on caf.fr; the \"Quarterly declaration\" template creates a reminder every three months.",
-  "monthTableTitle": "Month by month",
+  "monthTableTitle": "What is left each month",
   "monthTableRow": "{month}: in {income}, out {spent}, left {left}",
   "@monthTableRow": {"placeholders": {"month": {"type": "String"}, "income": {"type": "String"}, "spent": {"type": "String"}, "left": {"type": "String"}}},
   "amountChangeTitle": "A direct debit changed amount",
