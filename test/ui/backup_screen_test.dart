@@ -166,7 +166,7 @@ void main() {
     pTester,
   ) async {
     final vSharer = MemoryFileSharer();
-    final vSource = SettingsController(MemorySettingsStore());
+    final vSource = SettingsController(MemorySettingsStore(), pinIterations: 1000);
     await vSource.setPerson(
       const Person(id: 'p1', role: PersonRole.parent, lastName: 'Exemple', firstName: 'Alex'),
     );
