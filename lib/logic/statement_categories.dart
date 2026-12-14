@@ -21,11 +21,11 @@ enum StatementCategory {
 const _rules = <(StatementCategory, List<String>)>[
   (StatementCategory.cash, ['retrait', 'dab', 'distributeur']),
   (StatementCategory.fees, ['frais', 'commission', 'cotisation carte', 'agios']),
-  (StatementCategory.savings, ['livret', 'epargne', 'assurance vie']),
+  (StatementCategory.savings, ['livret', 'epargne', 'assurance vie', 'pea', 'liquidite']),
   (StatementCategory.income, ['salaire', 'paie', 'caf', 'france travail', 'pole emploi']),
   (
     StatementCategory.housing,
-    ['loyer', 'syndic', 'taxe fonciere', 'pret immobilier', 'credit immobilier'],
+    ['loyer', 'syndic', 'taxe fonciere', 'pret immobilier', 'credit immobilier', 'ech pret', 'habitat'],
   ),
   (
     StatementCategory.health,
@@ -34,7 +34,7 @@ const _rules = <(StatementCategory, List<String>)>[
   (
     StatementCategory.bills,
     [
-      'edf', 'engie', 'totalenergies', 'veolia', 'eau', 'orange', 'sfr', 'free', 'bouygues',
+      'edf', 'engie', 'gaz', 'gas', 'totalenergies', 'veolia', 'eau', 'orange', 'sfr', 'free', 'bouygues',
       'assurance', 'maif', 'macif', 'axa', 'impot', 'impots', 'dgfip', 'tresor public',
     ],
   ),
