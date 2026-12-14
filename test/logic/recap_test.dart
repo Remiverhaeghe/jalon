@@ -14,7 +14,7 @@ void main() {
       period: BillingPeriod.monthly,
       renewal: DateTime(2026, 12, 20),
     ),
-    JalonItem(
+    const JalonItem(
       id: 'b',
       family: DueFamily.subscription,
       name: 'Ancien',

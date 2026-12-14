@@ -264,7 +264,6 @@ class StatementsSections {
         ],
       ),
     );
-    vField.dispose();
     if (vText == null) {
       return;
     }

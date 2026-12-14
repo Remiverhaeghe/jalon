@@ -134,7 +134,6 @@ class _StatementsScreenState extends State<StatementsScreen> {
         ],
       ),
     );
-    vField.dispose();
     if (vText == null) {
       return null;
     }
