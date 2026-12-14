@@ -130,4 +130,28 @@ void main() {
     expect(vPapers.folders, isEmpty);
     expect(find.textContaining('Aucun dossier'), findsOneWidget);
   });
+
+  testWidgets('une démarche se marque envoyée puis en attente de retour', (pTester) async {
+    final vPapers = await open(pTester, sample());
+
+    await pTester.tap(find.byKey(const Key('folder-f')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('todo-stage-t')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('todo-stage-sent')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.todosFor('f').single.stage, TodoStage.sent);
+    expect(vPapers.todosFor('f').single.sentOn, DateTime(2026, 12, 6));
+    expect(find.textContaining('Envoyé, aujourd'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('todo-stage-t')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('todo-stage-waiting')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.todosFor('f').single.stage, TodoStage.waiting);
+    expect(vPapers.todosFor('f').single.sentOn, DateTime(2026, 12, 6));
+    expect(find.textContaining('En attente de retour'), findsWidgets);
+  });
 }

@@ -204,4 +204,33 @@ void main() {
       expect(periodOf(DateTime(2026, 5, 20), PaperCadence.yearly), DateTime(2026));
     });
   });
+
+  group('avancement d\'une démarche', () {
+    const vTodo = PaperTodo(id: 't', folderId: 'f', kind: TodoKind.ask, title: 'Demander');
+    final vNow = DateTime(2026, 12, 14, 10);
+
+    test('envoyée, elle garde son jour d\'envoi en passant à en attente', () {
+      final vSent = vTodo.withStage(TodoStage.sent, vNow);
+      final vWaiting = vSent.withStage(TodoStage.waiting, DateTime(2026, 12, 20));
+
+      expect(vSent.sentOn, DateTime(2026, 12, 14));
+      expect(vWaiting.sentOn, DateTime(2026, 12, 14));
+      expect(vWaiting.daysSinceSent(DateTime(2026, 12, 20, 8)), 6);
+    });
+
+    test('revenir à à faire efface le jour d\'envoi', () {
+      final vBack = vTodo.withStage(TodoStage.sent, vNow).withStage(TodoStage.todo, vNow);
+
+      expect(vBack.sentOn, isNull);
+      expect(vBack.daysSinceSent(vNow), isNull);
+    });
+
+    test('l\'avancement survit au JSON et un ancien fichier reste à faire', () {
+      final vBack = PaperTodo.fromJson(vTodo.withStage(TodoStage.waiting, vNow).toJson())!;
+
+      expect(vBack.stage, TodoStage.waiting);
+      expect(vBack.sentOn, DateTime(2026, 12, 14));
+      expect(PaperTodo.fromJson(vTodo.toJson())!.stage, TodoStage.todo);
+    });
+  });
 }

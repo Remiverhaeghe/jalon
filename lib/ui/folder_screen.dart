@@ -143,6 +143,19 @@ class FolderScreen extends StatelessWidget {
     }
   }
 
+  String _stageLabel(AppLocalizations pTexts, TodoStage pStage) => switch (pStage) {
+    TodoStage.todo => pTexts.todoStageTodo,
+    TodoStage.sent => pTexts.todoStageSent,
+    TodoStage.waiting => pTexts.todoStageWaiting,
+  };
+
+  String _stageText(BuildContext pContext, AppLocalizations pTexts, PaperTodo pTodo) {
+    final vDays = pTodo.daysSinceSent(papers.now);
+    final vLabel = _stageLabel(pTexts, pTodo.stage);
+
+    return vDays == null ? vLabel : pTexts.todoStageSince(vLabel, vDays);
+  }
+
   Future<void> _addTodo(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
     final vController = TextEditingController();
@@ -313,10 +326,29 @@ class FolderScreen extends StatelessWidget {
                   onChanged: (_) => papers.setTodoDone(vTodo.id, pDone: true),
                   title: Text(vTodo.title),
                   subtitle: Text(
-                    vTodo.due == null
-                        ? todoKindLabel(vTexts, vTodo.kind)
-                        : '${todoKindLabel(vTexts, vTodo.kind)}, '
-                              '${MaterialLocalizations.of(pContext).formatMediumDate(vTodo.due!)}',
+                    [
+                      vTodo.due == null
+                          ? todoKindLabel(vTexts, vTodo.kind)
+                          : '${todoKindLabel(vTexts, vTodo.kind)}, '
+                                '${MaterialLocalizations.of(pContext).formatMediumDate(vTodo.due!)}',
+                      if (vTodo.stage != TodoStage.todo)
+                        _stageText(pContext, vTexts, vTodo),
+                    ].join('\n'),
+                  ),
+                  isThreeLine: vTodo.stage != TodoStage.todo,
+                  secondary: PopupMenuButton<TodoStage>(
+                    key: Key('todo-stage-${vTodo.id}'),
+                    tooltip: vTexts.todoStageMenu,
+                    icon: const Icon(Icons.outbox_outlined),
+                    onSelected: (pStage) => papers.setTodoStage(vTodo.id, pStage),
+                    itemBuilder: (_) => [
+                      for (final vStage in TodoStage.values)
+                        PopupMenuItem(
+                          key: Key('todo-stage-${vStage.name}'),
+                          value: vStage,
+                          child: Text(_stageLabel(vTexts, vStage)),
+                        ),
+                    ],
                   ),
                 ),
               TextButton.icon(

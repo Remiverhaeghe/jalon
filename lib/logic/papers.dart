@@ -237,6 +237,9 @@ String _key(String pFolder, PaperKind pKind, DateTime pPeriod) =>
 /// Ce qu'il reste à faire pour un papier.
 enum TodoKind { ask, pay, appointment, improve, other }
 
+/// Où en est une démarche : à faire, envoyée, ou envoyée et en attente d'une réponse.
+enum TodoStage { todo, sent, waiting }
+
 /// Une chose à faire : demander un papier, payer une facture, prendre un rendez-vous, revoir un
 /// contrat trop cher.
 class PaperTodo {
@@ -247,6 +250,8 @@ class PaperTodo {
     required this.title,
     this.due,
     this.done = false,
+    this.stage = TodoStage.todo,
+    this.sentOn,
   });
 
   final String id;
@@ -256,6 +261,34 @@ class PaperTodo {
   final DateTime? due;
   final bool done;
 
+  /// Avancement de la démarche ; [sentOn] est le jour d'envoi, absent tant qu'elle n'est pas envoyée.
+  final TodoStage stage;
+  final DateTime? sentOn;
+
+  /// Jours écoulés depuis l'envoi, ou null si rien n'est parti.
+  int? daysSinceSent(DateTime pNow) {
+    final vSent = sentOn;
+    if (vSent == null) {
+      return null;
+    }
+
+    return DateTime(pNow.year, pNow.month, pNow.day).difference(vSent).inDays;
+  }
+
+  /// Change l'avancement : un retour à « à faire » efface le jour d'envoi.
+  PaperTodo withStage(TodoStage pStage, DateTime pNow) => PaperTodo(
+    id: id,
+    folderId: folderId,
+    kind: kind,
+    title: title,
+    due: due,
+    done: done,
+    stage: pStage,
+    sentOn: pStage == TodoStage.todo
+        ? null
+        : (sentOn ?? DateTime(pNow.year, pNow.month, pNow.day)),
+  );
+
   PaperTodo copyWith({bool? done}) => PaperTodo(
     id: id,
     folderId: folderId,
@@ -263,6 +296,8 @@ class PaperTodo {
     title: title,
     due: due,
     done: done ?? this.done,
+    stage: stage,
+    sentOn: sentOn,
   );
 
   Map<String, Object?> toJson() => {
@@ -272,6 +307,8 @@ class PaperTodo {
     'title': title,
     if (due != null) 'due': dateToJson(due!),
     if (done) 'done': true,
+    if (stage != TodoStage.todo) 'stage': stage.name,
+    if (sentOn != null) 'sent': dateToJson(sentOn!),
   };
 
   static PaperTodo? fromJson(Object? pJson) {
@@ -298,6 +335,8 @@ class PaperTodo {
       title: vTitle,
       due: dateFromJson(pJson['due']),
       done: pJson['done'] == true,
+      stage: TodoStage.values.asNameMap()[pJson['stage']] ?? TodoStage.todo,
+      sentOn: dateFromJson(pJson['sent']),
     );
   }
 }

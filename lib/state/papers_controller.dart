@@ -237,6 +237,19 @@ class PapersController extends ChangeNotifier {
     ),
   );
 
+  /// Marque une démarche envoyée ou en attente de retour ; le jour d'envoi est celui d'aujourd'hui.
+  Future<void> setTodoStage(String pTodoId, TodoStage pStage) => _apply(
+    PaperData(
+      folders: _data.folders,
+      rules: _data.rules,
+      papers: _data.papers,
+      todos: [
+        for (final vTodo in _data.todos)
+          if (vTodo.id == pTodoId) vTodo.withStage(pStage, _clock()) else vTodo,
+      ],
+    ),
+  );
+
   Future<void> removeTodo(String pTodoId) => _apply(
     PaperData(
       folders: _data.folders,
