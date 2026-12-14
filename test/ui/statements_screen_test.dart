@@ -78,7 +78,7 @@ void main() {
   testWidgets('un PDF est lu par l\'extracteur puis analysé', (pTester) async {
     final vText = [
       '${' ' * 184}Débit EUROS${' ' * 15}Crédit EUROS',
-      '${' ' * 47}03/11/2026 03/11/2026 PRLV SEPA Fibre Test'.padRight(199 - 5) + '29,99',
+      ['${' ' * 47}03/11/2026 03/11/2026 PRLV SEPA Fibre Test'.padRight(194), '29,99'].join(),
     ].join('\n');
     await _open(pTester, () async => _pdf(), pReader: (_) => vText);
     await pTester.tap(find.byKey(const Key('statements-pick')));
