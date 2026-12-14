@@ -12,18 +12,17 @@ import '../storage/text_clipboard.dart';
 import 'savings_screen.dart';
 
 /// Le récapitulatif du trimestre en lignes à recopier sur le site de la Caf.
-String quarterRecapText(
-  AppLocalizations pTexts,
-  String pLanguage,
-  QuarterSummary pQuarter,
-) {
+String quarterRecapText(AppLocalizations pTexts, String pLanguage, QuarterSummary pQuarter) {
   final vMonthName = DateFormat.yMMMM(pLanguage);
   String money(int pCents) => formatMoney(pCents, pLanguage: pLanguage);
 
   return [
     pTexts.quarterlyTitle,
     for (final vMonth in pQuarter.months)
-      pTexts.quarterlyMonthRow(vMonthName.format(vMonth), money(pQuarter.incomeByMonth[vMonth] ?? 0)),
+      pTexts.quarterlyMonthRow(
+        vMonthName.format(vMonth),
+        money(pQuarter.incomeByMonth[vMonth] ?? 0),
+      ),
     pTexts.quarterlyTotal(money(pQuarter.totalCents)),
     if (!pQuarter.complete)
       pTexts.quarterlyMissing(pQuarter.missing.map(vMonthName.format).join(', ')),

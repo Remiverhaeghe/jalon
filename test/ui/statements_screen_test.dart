@@ -287,7 +287,9 @@ void main() {
     expect(find.textContaining('8 caractères'), findsWidgets);
   });
 
-  testWidgets('la proposition d\'épargne et le tableau mois par mois s\'affichent', (pTester) async {
+  testWidgets('la proposition d\'épargne et le tableau mois par mois s\'affichent', (
+    pTester,
+  ) async {
     await _open(pTester, () async => _bytes(_csv()));
     await pTester.tap(find.byKey(const Key('statements-pick')));
     await pTester.pumpAndSettle();
