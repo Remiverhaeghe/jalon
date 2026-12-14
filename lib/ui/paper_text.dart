@@ -102,8 +102,7 @@ List<String> folderSummaryLines(
     '',
     '# ${pTexts.folderExportHave}',
     if (vPapers.isEmpty) '- ${pTexts.folderExportNothing}',
-    for (final vPaper in vPapers)
-      paperLine(vPaper.kind, vPaper.period, vPaper.kind.cadence),
+    for (final vPaper in vPapers) paperLine(vPaper.kind, vPaper.period, vPaper.kind.cadence),
     '',
     '# ${pTexts.folderExportTodos}',
     if (vTodos.isEmpty) '- ${pTexts.folderExportNothing}',

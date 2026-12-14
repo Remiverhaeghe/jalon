@@ -225,10 +225,7 @@ Set<String> selectedOptions(String? pAnswer) => {
 };
 
 /// Nombre de champs répondus sur le total, pour dire où en est le dossier.
-({int done, int total}) savsProgress(
-  Map<String, String> pAnswers, {
-  List<SavsSection>? pSections,
-}) {
+({int done, int total}) savsProgress(Map<String, String> pAnswers, {List<SavsSection>? pSections}) {
   var vTotal = 0;
   var vDone = 0;
   for (final vSection in pSections ?? savsSections) {

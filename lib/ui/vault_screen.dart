@@ -106,7 +106,9 @@ class _VaultScreenState extends State<VaultScreen> {
                 ListTile(
                   key: Key('vault-${vEntry.id}'),
                   title: Text(vEntry.label),
-                  subtitle: Text(_shown.contains(vEntry.id) ? vEntry.value : maskValue(vEntry.value)),
+                  subtitle: Text(
+                    _shown.contains(vEntry.id) ? vEntry.value : maskValue(vEntry.value),
+                  ),
                   onTap: () => _edit(vEntry),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,

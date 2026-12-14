@@ -12,7 +12,14 @@ void main() {
     final vJson = vaultToJson(const [VaultEntry(id: 'a', label: 'Mutuelle', value: '42')]);
 
     expect(vaultFromJson(vJson).single.label, 'Mutuelle');
-    expect(vaultFromJson([...vJson, 'x', {'id': 'b'}]).length, 1);
+    expect(
+      vaultFromJson([
+        ...vJson,
+        'x',
+        {'id': 'b'},
+      ]).length,
+      1,
+    );
     expect(vaultFromJson(null), isEmpty);
   });
 }
