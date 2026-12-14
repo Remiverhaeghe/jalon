@@ -50,6 +50,7 @@ String procedureName(AppLocalizations pTexts, ProcedureId pId) => switch (pId) {
   ProcedureId.mdphRenewal => pTexts.procMdphRenewal,
   ProcedureId.mutualChange => pTexts.procMutualChange,
   ProcedureId.moving => pTexts.procMoving,
+  ProcedureId.carYear => pTexts.procCarYear,
 };
 
 String procedureStepLabel(AppLocalizations pTexts, String pKey) => switch (pKey) {
@@ -64,6 +65,9 @@ String procedureStepLabel(AppLocalizations pTexts, String pKey) => switch (pKey)
   'movingHealth' => pTexts.procStepMovingHealth,
   'movingTax' => pTexts.procStepMovingTax,
   'movingContracts' => pTexts.procStepMovingContracts,
+  'carInspection' => pTexts.procStepCarInspection,
+  'carInsurance' => pTexts.procStepCarInsurance,
+  'carPapers' => pTexts.procStepCarPapers,
   _ => pTexts.procStepMovingMail,
 };
 

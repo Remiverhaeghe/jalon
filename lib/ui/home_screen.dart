@@ -17,6 +17,7 @@ import 'family_shape.dart';
 import 'item_form_screen.dart';
 import 'papers_screen.dart';
 import 'pending_section.dart';
+import 'reviews_screen.dart';
 import 'search_screen.dart';
 import 'security_sheet.dart';
 import 'statements_screen.dart';
@@ -86,6 +87,16 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(vTexts.appTitle),
         actions: [
+          IconButton(
+            key: const Key('open-reviews'),
+            icon: const Icon(Icons.insights_outlined),
+            tooltip: vTexts.reviewsOpen,
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ReviewsScreen(items: items, settings: settings),
+              ),
+            ),
+          ),
           if (settings case final SettingsController vSettings)
             IconButton(
               icon: const Icon(Icons.brightness_6_outlined),
