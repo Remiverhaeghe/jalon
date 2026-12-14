@@ -104,7 +104,11 @@ Map<DateTime, Map<StatementCategory, int>> spendingByMonth(
 
 /// Une famille dont la dépense du dernier mois dépasse sa moyenne des mois d'avant.
 class CategoryTrend {
-  const CategoryTrend({required this.category, required this.lastCents, required this.averageCents});
+  const CategoryTrend({
+    required this.category,
+    required this.lastCents,
+    required this.averageCents,
+  });
 
   final StatementCategory category;
   final int lastCents;
