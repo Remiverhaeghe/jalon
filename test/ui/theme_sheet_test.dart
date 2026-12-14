@@ -63,4 +63,21 @@ void main() {
     await pTester.pumpAndSettle();
     expect(vSettings.mutedFamilies, isEmpty);
   });
+
+  testWidgets('le délai de relance se choisit parmi 7, 15 et 30 jours', (pTester) async {
+    final vSettings = await open(pTester);
+    expect(vSettings.followUpDays, 15);
+
+    await pTester.tap(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('followup-30')),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await pTester.tap(find.byKey(const Key('followup-30')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.followUpDays, 30);
+  });
 }

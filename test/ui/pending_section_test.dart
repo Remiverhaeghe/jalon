@@ -57,6 +57,41 @@ void main() {
     expect(vBody, contains('de ma demande du 16 novembre 2026 : Demande ancienne'));
   });
 
+  testWidgets('le délai de relance choisi décide de la ligne qui propose la relance', (
+    pTester,
+  ) async {
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        PaperData(
+          folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+          todos: [
+            PaperTodo(
+              id: 'mid',
+              folderId: 'f',
+              kind: TodoKind.ask,
+              title: 'Demande moyenne',
+              stage: TodoStage.sent,
+              sentOn: fixedNow.subtract(const Duration(days: 10)),
+            ),
+          ],
+        ),
+      ),
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+
+    await pTester.pumpWidget(localized(Scaffold(body: PendingSection(papers: vPapers))));
+    expect(find.byKey(const Key('pending-followup-mid')), findsNothing);
+
+    await pTester.pumpWidget(
+      localized(Scaffold(body: PendingSection(papers: vPapers, followUpDays: 7))),
+    );
+    expect(find.byKey(const Key('pending-followup-mid')), findsOneWidget);
+  });
+
   testWidgets('sans démarche partie, la section disparaît', (pTester) async {
     final vPapers = PapersController(MemoryPaperStore(), clock: () => fixedNow);
     await vPapers.load();

@@ -9,11 +9,14 @@ import 'letters_screen.dart';
 import 'paper_text.dart';
 
 /// Les démarches parties et sans réponse, sur l'accueil, avec le nombre de jours. Passé
-/// [followUpAfterDays] jours, la ligne propose la relance.
+/// [followUpDays] jours, la ligne propose la relance.
 class PendingSection extends StatelessWidget {
-  const PendingSection({super.key, required this.papers});
+  const PendingSection({super.key, required this.papers, this.followUpDays = followUpAfterDays});
 
   final PapersController papers;
+
+  /// Jours sans réponse avant de proposer la relance.
+  final int followUpDays;
 
   @override
   Widget build(BuildContext pContext) {
@@ -50,7 +53,7 @@ class PendingSection extends StatelessWidget {
                       '${vOne.folder.name} · ${todoStageLabel(vTexts, vOne.todo.stage)}, '
                       '${vTexts.pendingDays(vOne.days)}',
                     ),
-                    trailing: vOne.isDue(followUpAfterDays)
+                    trailing: vOne.isDue(followUpDays)
                         ? TextButton(
                             key: Key('pending-followup-${vOne.todo.id}'),
                             onPressed: () => Navigator.of(pContext).push(

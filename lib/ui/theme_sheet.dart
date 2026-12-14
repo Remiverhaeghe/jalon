@@ -54,6 +54,29 @@ Future<void> showThemeSheet(BuildContext pContext, SettingsController pSettings)
                     value: !pSettings.mutedFamilies.contains(vFamily),
                     onChanged: (pOn) => pSettings.setFamilyMuted(vFamily, pMuted: !pOn),
                   ),
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    vTexts.followUpTitle,
+                    style: Theme.of(pSheetContext).textTheme.titleMedium,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final vDays in const [7, 15, 30])
+                        ChoiceChip(
+                          key: Key('followup-$vDays'),
+                          label: Text(vTexts.followUpOption(vDays)),
+                          selected: pSettings.followUpDays == vDays,
+                          onSelected: (_) => pSettings.setFollowUpDays(vDays),
+                        ),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

@@ -139,6 +139,20 @@ void main() {
 
     expect(vSettings.themeMode, ThemeMode.light);
   });
+
+  test('le délai de relance vaut 15 jours tant qu\'on n\'en choisit pas un autre', () async {
+    final vStore = MemorySettingsStore();
+    final vSettings = SettingsController(vStore);
+    await vSettings.load();
+    expect(vSettings.followUpDays, 15);
+
+    await vSettings.setFollowUpDays(7);
+
+    final vAgain = SettingsController(vStore);
+    await vAgain.load();
+    expect(vAgain.followUpDays, 7);
+    expect(SettingsController.backupKeys, contains('followUpDays'));
+  });
 }
 
 class _BrokenSettingsStore implements SettingsStore {

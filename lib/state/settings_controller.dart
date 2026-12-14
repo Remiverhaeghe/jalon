@@ -254,6 +254,19 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Jours sans réponse avant que la démarche propose une relance (15 par défaut).
+  int get followUpDays {
+    final vSaved = _saved['followUpDays'];
+
+    return vSaved is int && vSaved > 0 ? vSaved : 15;
+  }
+
+  Future<void> setFollowUpDays(int pDays) async {
+    _saved['followUpDays'] = pDays;
+    notifyListeners();
+    await _write();
+  }
+
   /// Vrai quand le mot de bienvenue a été fermé.
   bool get helpSeen => _saved['helpSeen'] == true;
 
@@ -274,6 +287,7 @@ class SettingsController extends ChangeNotifier {
     'muted',
     'homeWorks',
     'equipmentYears',
+    'followUpDays',
     'payslips',
     'payslipLeave',
     'payslipMinBase',

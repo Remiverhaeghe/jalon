@@ -6,6 +6,7 @@ import '../logic/crash_log.dart';
 import '../logic/due.dart';
 import '../logic/filter.dart';
 import '../logic/levels.dart';
+import '../logic/pending.dart' show followUpAfterDays;
 import '../logic/money.dart';
 import '../logic/wheel.dart';
 import '../state/items_controller.dart';
@@ -335,7 +336,10 @@ class _BodyState extends State<_Body> {
         if (widget.settings case final SettingsController vSettings) HelpCard(settings: vSettings),
         if (widget.papers case final PapersController vPapers) ...[
           const SizedBox(height: 8),
-          PendingSection(papers: vPapers),
+          PendingSection(
+            papers: vPapers,
+            followUpDays: widget.settings?.followUpDays ?? followUpAfterDays,
+          ),
           LatePapersSection(papers: vPapers),
         ],
         const SizedBox(height: 16),
