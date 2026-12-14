@@ -403,19 +403,19 @@ class FolderScreen extends StatelessWidget {
                           ),
                         ),
                       PopupMenuButton<TodoStage>(
-                    key: Key('todo-stage-${vTodo.id}'),
-                    tooltip: vTexts.todoStageMenu,
-                    icon: const Icon(Icons.outbox_outlined),
-                    onSelected: (pStage) => papers.setTodoStage(vTodo.id, pStage),
-                    itemBuilder: (_) => [
-                      for (final vStage in TodoStage.values)
-                        PopupMenuItem(
-                          key: Key('todo-stage-${vStage.name}'),
-                          value: vStage,
-                          child: Text(_stageLabel(vTexts, vStage)),
-                        ),
-                    ],
-                  ),
+                        key: Key('todo-stage-${vTodo.id}'),
+                        tooltip: vTexts.todoStageMenu,
+                        icon: const Icon(Icons.outbox_outlined),
+                        onSelected: (pStage) => papers.setTodoStage(vTodo.id, pStage),
+                        itemBuilder: (_) => [
+                          for (final vStage in TodoStage.values)
+                            PopupMenuItem(
+                              key: Key('todo-stage-${vStage.name}'),
+                              value: vStage,
+                              child: Text(_stageLabel(vTexts, vStage)),
+                            ),
+                        ],
+                      ),
                     ],
                   ),
                 ),
