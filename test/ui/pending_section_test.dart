@@ -1,0 +1,63 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:jalon/logic/papers.dart';
+import 'package:jalon/state/papers_controller.dart';
+import 'package:jalon/storage/paper_store.dart';
+import 'package:jalon/ui/pending_section.dart';
+
+import '../support/fakes.dart';
+import '../support/localized.dart';
+
+void main() {
+  setUpAll(() => initializeDateFormatting('fr'));
+
+  testWidgets('une démarche sans réponse depuis 15 jours propose la relance', (pTester) async {
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        PaperData(
+          folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+          todos: [
+            PaperTodo(
+              id: 'old',
+              folderId: 'f',
+              kind: TodoKind.ask,
+              title: 'Demande ancienne',
+              stage: TodoStage.waiting,
+              sentOn: fixedNow.subtract(const Duration(days: 20)),
+            ),
+            PaperTodo(
+              id: 'new',
+              folderId: 'f',
+              kind: TodoKind.ask,
+              title: 'Demande récente',
+              stage: TodoStage.sent,
+              sentOn: fixedNow.subtract(const Duration(days: 3)),
+            ),
+          ],
+        ),
+      ),
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    await pTester.pumpWidget(localized(Scaffold(body: PendingSection(papers: vPapers))));
+
+    expect(find.byKey(const Key('pending-old')), findsOneWidget);
+    expect(find.byKey(const Key('pending-followup-old')), findsOneWidget);
+    expect(find.byKey(const Key('pending-followup-new')), findsNothing);
+    expect(find.textContaining('depuis 20 jours'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('pending-followup-old')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Je me permets de revenir vers vous'), findsOneWidget);
+  });
+
+  testWidgets('sans démarche partie, la section disparaît', (pTester) async {
+    final vPapers = PapersController(MemoryPaperStore(), clock: () => fixedNow);
+    await vPapers.load();
+    await pTester.pumpWidget(localized(Scaffold(body: PendingSection(papers: vPapers))));
+
+    expect(find.byKey(const Key('pending-section')), findsNothing);
+  });
+}

@@ -232,4 +232,32 @@ void main() {
     expect(find.byKey(const Key('letter-body')), findsOneWidget);
     expect(find.textContaining('Je me permets de revenir vers vous'), findsOneWidget);
   });
+
+  testWidgets('le journal d\'une démarche garde les lignes ajoutées', (pTester) async {
+    final vPapers = await open(pTester, sample());
+    await pTester.tap(find.byKey(const Key('folder-f')));
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('todo-journal-t')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('journal-text')), 'Appel : dossier bien reçu');
+    await pTester.tap(find.byKey(const Key('journal-add')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.data.todos.single.notes.single.text, 'Appel : dossier bien reçu');
+    expect(find.text('Appel : dossier bien reçu'), findsOneWidget);
+  });
+
+  testWidgets('une démarche type crée un dossier et ses étapes', (pTester) async {
+    final vPapers = await open(pTester);
+
+    await pTester.tap(find.byKey(const Key('new-procedure')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('procedure-moving')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.data.folders.single.name, 'Déménagement');
+    expect(vPapers.data.todos.length, 5);
+    expect(vPapers.data.todos.every((pTodo) => pTodo.folderId == vPapers.data.folders.single.id), isTrue);
+  });
 }

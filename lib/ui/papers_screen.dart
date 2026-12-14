@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/procedures.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import 'folder_screen.dart';
+import 'paper_text.dart';
 import 'payslips_screen.dart';
 import 'people_screen.dart';
 
@@ -44,6 +46,31 @@ class PapersScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _newProcedure(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vId = await showDialog<ProcedureId>(
+      context: pContext,
+      builder: (pDialog) => SimpleDialog(
+        title: Text(vTexts.procTitle),
+        children: [
+          for (final vProcedure in ProcedureId.values)
+            SimpleDialogOption(
+              key: Key('procedure-${vProcedure.name}'),
+              onPressed: () => Navigator.pop(pDialog, vProcedure),
+              child: Text(procedureName(vTexts, vProcedure)),
+            ),
+        ],
+      ),
+    );
+    if (vId == null) {
+      return;
+    }
+    final vFolder = await papers.addFolder(procedureName(vTexts, vId));
+    for (final vStep in procedureSteps[vId]!) {
+      await papers.addTodo(vFolder.id, vStep.kind, procedureStepLabel(vTexts, vStep.key));
+    }
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -52,6 +79,12 @@ class PapersScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(vTexts.papersTitle),
         actions: [
+          IconButton(
+            key: const Key('new-procedure'),
+            icon: const Icon(Icons.playlist_add_check),
+            tooltip: vTexts.procTitle,
+            onPressed: () => _newProcedure(pContext),
+          ),
           if (settings case final SettingsController vSettings)
             IconButton(
               key: const Key('open-people'),

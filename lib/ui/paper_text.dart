@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/papers.dart';
+import '../logic/procedures.dart';
 
 String paperKindLabel(AppLocalizations pTexts, PaperKind pKind) => switch (pKind) {
   PaperKind.payslip => pTexts.paperKindPayslip,
@@ -32,3 +33,34 @@ String periodText(String pLocale, DateTime pPeriod, PaperCadence pCadence) {
 
   return DateFormat.yMMMM(pLocale).format(pPeriod);
 }
+
+/// Libellé d'un avancement de démarche.
+String todoStageLabel(AppLocalizations pTexts, TodoStage pStage) => switch (pStage) {
+  TodoStage.todo => pTexts.todoStageTodo,
+  TodoStage.sent => pTexts.todoStageSent,
+  TodoStage.waiting => pTexts.todoStageWaiting,
+  TodoStage.incomplete => pTexts.todoStageIncomplete,
+  TodoStage.accepted => pTexts.todoStageAccepted,
+  TodoStage.refused => pTexts.todoStageRefused,
+};
+
+String procedureName(AppLocalizations pTexts, ProcedureId pId) => switch (pId) {
+  ProcedureId.mdphRenewal => pTexts.procMdphRenewal,
+  ProcedureId.mutualChange => pTexts.procMutualChange,
+  ProcedureId.moving => pTexts.procMoving,
+};
+
+String procedureStepLabel(AppLocalizations pTexts, String pKey) => switch (pKey) {
+  'mdphForm' => pTexts.procStepMdphForm,
+  'mdphDoctor' => pTexts.procStepMdphDoctor,
+  'mdphPapers' => pTexts.procStepMdphPapers,
+  'mdphSend' => pTexts.procStepMdphSend,
+  'mutualCompare' => pTexts.procStepMutualCompare,
+  'mutualCancel' => pTexts.procStepMutualCancel,
+  'mutualProof' => pTexts.procStepMutualProof,
+  'movingCaf' => pTexts.procStepMovingCaf,
+  'movingHealth' => pTexts.procStepMovingHealth,
+  'movingTax' => pTexts.procStepMovingTax,
+  'movingContracts' => pTexts.procStepMovingContracts,
+  _ => pTexts.procStepMovingMail,
+};

@@ -148,11 +148,7 @@ class FolderScreen extends StatelessWidget {
     }
   }
 
-  String _stageLabel(AppLocalizations pTexts, TodoStage pStage) => switch (pStage) {
-    TodoStage.todo => pTexts.todoStageTodo,
-    TodoStage.sent => pTexts.todoStageSent,
-    TodoStage.waiting => pTexts.todoStageWaiting,
-  };
+  String _stageLabel(AppLocalizations pTexts, TodoStage pStage) => todoStageLabel(pTexts, pStage);
 
   String _stageText(BuildContext pContext, AppLocalizations pTexts, PaperTodo pTodo) {
     final vDays = pTodo.daysSinceSent(papers.now);
@@ -160,6 +156,12 @@ class FolderScreen extends StatelessWidget {
 
     return vDays == null ? vLabel : pTexts.todoStageSince(vLabel, vDays);
   }
+
+  Future<void> _journal(BuildContext pContext, String pTodoId) => showModalBottomSheet<void>(
+    context: pContext,
+    isScrollControlled: true,
+    builder: (_) => _JournalSheet(papers: papers, todoId: pTodoId),
+  );
 
   Future<void> _addTodo(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -386,6 +388,16 @@ class FolderScreen extends StatelessWidget {
                   secondary: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      IconButton(
+                        key: Key('todo-journal-${vTodo.id}'),
+                        tooltip: vTexts.todoJournal,
+                        icon: Badge(
+                          isLabelVisible: vTodo.notes.isNotEmpty,
+                          label: Text('${vTodo.notes.length}'),
+                          child: const Icon(Icons.history_edu_outlined),
+                        ),
+                        onPressed: () => _journal(pContext, vTodo.id),
+                      ),
                       if (vTodo.stage != TodoStage.todo)
                         IconButton(
                           key: Key('todo-followup-${vTodo.id}'),
@@ -489,4 +501,78 @@ class _Heading extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
     child: Text(text, style: Theme.of(pContext).textTheme.titleMedium),
   );
+}
+
+/// Journal d'une démarche : ce qui s'est dit, quand, avec qui.
+class _JournalSheet extends StatefulWidget {
+  const _JournalSheet({required this.papers, required this.todoId});
+
+  final PapersController papers;
+  final String todoId;
+
+  @override
+  State<_JournalSheet> createState() => _JournalSheetState();
+}
+
+class _JournalSheetState extends State<_JournalSheet> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    await widget.papers.addTodoNote(widget.todoId, _controller.text);
+    _controller.clear();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLocale = Localizations.localeOf(pContext).languageCode;
+
+    return ListenableBuilder(
+      listenable: widget.papers,
+      builder: (pBuilder, _) {
+        final vNotes = [
+          for (final vTodo in widget.papers.data.todos)
+            if (vTodo.id == widget.todoId) ...vTodo.notes,
+        ];
+
+        return Padding(
+          padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.viewInsetsOf(pContext).bottom),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(vTexts.todoJournal, style: Theme.of(pContext).textTheme.titleMedium),
+              if (vNotes.isEmpty) Text(vTexts.todoJournalEmpty),
+              for (final vNote in vNotes.reversed)
+                ListTile(
+                  dense: true,
+                  title: Text(vNote.text),
+                  subtitle: Text(DateFormat.yMMMMd(vLocale).format(vNote.on)),
+                ),
+              TextField(
+                key: const Key('journal-text'),
+                controller: _controller,
+                decoration: InputDecoration(
+                  labelText: vTexts.todoJournalHint,
+                  suffixIcon: IconButton(
+                    key: const Key('journal-add'),
+                    tooltip: vTexts.todoJournalAdd,
+                    icon: const Icon(Icons.add),
+                    onPressed: _add,
+                  ),
+                ),
+                onSubmitted: (_) => _add(),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

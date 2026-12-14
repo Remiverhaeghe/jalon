@@ -238,7 +238,31 @@ String _key(String pFolder, PaperKind pKind, DateTime pPeriod) =>
 enum TodoKind { ask, pay, appointment, improve, other }
 
 /// Où en est une démarche : à faire, envoyée, ou envoyée et en attente d'une réponse.
-enum TodoStage { todo, sent, waiting }
+enum TodoStage { todo, sent, waiting, incomplete, accepted, refused }
+
+/// Étapes où la réponse est attendue ou à compléter : la démarche est encore ouverte côté
+/// administration.
+const openStages = {TodoStage.sent, TodoStage.waiting, TodoStage.incomplete};
+
+/// Une ligne du journal d'une démarche : un appel, un mail, une réponse.
+class TodoNote {
+  const TodoNote({required this.on, required this.text});
+
+  final DateTime on;
+  final String text;
+
+  Map<String, Object?> toJson() => {'on': dateToJson(on), 'text': text};
+
+  static TodoNote? fromJson(Object? pJson) {
+    if (pJson is! Map<String, Object?>) {
+      return null;
+    }
+    final vOn = dateFromJson(pJson['on']);
+    final vText = pJson['text'];
+
+    return vOn != null && vText is String && vText.isNotEmpty ? TodoNote(on: vOn, text: vText) : null;
+  }
+}
 
 /// Une chose à faire : demander un papier, payer une facture, prendre un rendez-vous, revoir un
 /// contrat trop cher.
@@ -252,6 +276,7 @@ class PaperTodo {
     this.done = false,
     this.stage = TodoStage.todo,
     this.sentOn,
+    this.notes = const [],
   });
 
   final String id;
@@ -264,6 +289,9 @@ class PaperTodo {
   /// Avancement de la démarche ; [sentOn] est le jour d'envoi, absent tant qu'elle n'est pas envoyée.
   final TodoStage stage;
   final DateTime? sentOn;
+
+  /// Journal des échanges, du plus ancien au plus récent.
+  final List<TodoNote> notes;
 
   /// Jours écoulés depuis l'envoi, ou null si rien n'est parti.
   int? daysSinceSent(DateTime pNow) {
@@ -285,6 +313,19 @@ class PaperTodo {
     done: done,
     stage: pStage,
     sentOn: pStage == TodoStage.todo ? null : (sentOn ?? DateTime(pNow.year, pNow.month, pNow.day)),
+    notes: notes,
+  );
+
+  PaperTodo withNotes(List<TodoNote> pNotes) => PaperTodo(
+    id: id,
+    folderId: folderId,
+    kind: kind,
+    title: title,
+    due: due,
+    done: done,
+    stage: stage,
+    sentOn: sentOn,
+    notes: pNotes,
   );
 
   PaperTodo copyWith({bool? done}) => PaperTodo(
@@ -296,6 +337,7 @@ class PaperTodo {
     done: done ?? this.done,
     stage: stage,
     sentOn: sentOn,
+    notes: notes,
   );
 
   Map<String, Object?> toJson() => {
@@ -307,6 +349,7 @@ class PaperTodo {
     if (done) 'done': true,
     if (stage != TodoStage.todo) 'stage': stage.name,
     if (sentOn != null) 'sent': dateToJson(sentOn!),
+    if (notes.isNotEmpty) 'notes': [for (final vNote in notes) vNote.toJson()],
   };
 
   static PaperTodo? fromJson(Object? pJson) {
@@ -335,6 +378,11 @@ class PaperTodo {
       done: pJson['done'] == true,
       stage: TodoStage.values.asNameMap()[pJson['stage']] ?? TodoStage.todo,
       sentOn: dateFromJson(pJson['sent']),
+      notes: [
+        if (pJson['notes'] is List<Object?>)
+          for (final vRaw in pJson['notes']! as List<Object?>)
+            if (TodoNote.fromJson(vRaw) case final TodoNote vNote) vNote,
+      ],
     );
   }
 }

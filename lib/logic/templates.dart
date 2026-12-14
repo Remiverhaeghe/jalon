@@ -20,6 +20,9 @@ enum TemplateId {
   insuranceReview,
   energyReview,
   quarterlyDeclaration,
+  mdphRights,
+  mobilityCard,
+  solidarityHealth,
 }
 
 class ItemTemplate {
@@ -31,6 +34,7 @@ class ItemTemplate {
     this.everyMonths,
     this.everyKm,
     this.warrantyMonths,
+    this.remindDays,
   });
 
   final TemplateId id;
@@ -40,6 +44,9 @@ class ItemTemplate {
   final int? everyMonths;
   final int? everyKm;
   final int? warrantyMonths;
+
+  /// Délais de rappel proposés (jours avant l'échéance), à la place de ceux de la famille.
+  final List<int>? remindDays;
 }
 
 /// Tous les modèles. La garantie de 24 mois est la garantie légale de conformité en France.
@@ -74,6 +81,25 @@ const itemTemplates = [
   ItemTemplate(TemplateId.energyReview, DueFamily.upkeep, everyMonths: 12),
   // Déclaration de ressources à la Caf, tous les trois mois (AAH, RSA, prime d'activité)
   ItemTemplate(TemplateId.quarterlyDeclaration, DueFamily.upkeep, everyMonths: 3),
+  // Droits qui se renouvellent : prévenir six mois avant la fin laisse le temps d'un dossier
+  ItemTemplate(
+    TemplateId.mdphRights,
+    DueFamily.warranty,
+    warrantyMonths: 60,
+    remindDays: [180, 90, 30],
+  ),
+  ItemTemplate(
+    TemplateId.mobilityCard,
+    DueFamily.warranty,
+    warrantyMonths: 60,
+    remindDays: [180, 90, 30],
+  ),
+  ItemTemplate(
+    TemplateId.solidarityHealth,
+    DueFamily.warranty,
+    warrantyMonths: 12,
+    remindDays: [120, 60, 30],
+  ),
 ];
 
 /// Modèles d'une famille.

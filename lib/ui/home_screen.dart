@@ -16,6 +16,7 @@ import 'due_text.dart';
 import 'family_shape.dart';
 import 'item_form_screen.dart';
 import 'papers_screen.dart';
+import 'pending_section.dart';
 import 'search_screen.dart';
 import 'security_sheet.dart';
 import 'statements_screen.dart';
@@ -158,7 +159,7 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         child: ListenableBuilder(
           listenable: items,
-          builder: (pBuilderContext, _) => _Body(items: items),
+          builder: (pBuilderContext, _) => _Body(items: items, papers: papers),
         ),
       ),
     );
@@ -169,9 +170,10 @@ class HomeScreen extends StatelessWidget {
 const _filterThreshold = 3;
 
 class _Body extends StatefulWidget {
-  const _Body({required this.items});
+  const _Body({required this.items, this.papers});
 
   final ItemsController items;
+  final PapersController? papers;
 
   @override
   State<_Body> createState() => _BodyState();
@@ -305,6 +307,10 @@ class _BodyState extends State<_Body> {
             textAlign: TextAlign.center,
             style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
           ),
+        ],
+        if (widget.papers case final PapersController vPapers) ...[
+          const SizedBox(height: 8),
+          PendingSection(papers: vPapers),
         ],
         const SizedBox(height: 16),
         if (vAllEvents.isEmpty && items.stopped.isEmpty) ...[
