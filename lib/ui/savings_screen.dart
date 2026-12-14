@@ -26,11 +26,7 @@ class SavingsScreen extends StatelessWidget {
   Future<void> _edit(BuildContext pContext, [SavingsGoal? pGoal]) async {
     final vResult = await showDialog<List<String>>(
       context: pContext,
-      builder: (pDialog) => _GoalForm(
-        goal: pGoal,
-        suggestedCents: suggestedCents,
-        euros: _euros,
-      ),
+      builder: (pDialog) => _GoalForm(goal: pGoal, suggestedCents: suggestedCents, euros: _euros),
     );
     if (vResult == null) {
       return;
@@ -191,12 +187,8 @@ class _GoalFormState extends State<_GoalForm> {
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
         FilledButton(
           key: const Key('goal-save'),
-          onPressed: () => Navigator.of(pContext).pop([
-            _name.text,
-            _target.text,
-            _saved.text,
-            _monthly.text,
-          ]),
+          onPressed: () =>
+              Navigator.of(pContext).pop([_name.text, _target.text, _saved.text, _monthly.text]),
           child: Text(vTexts.save),
         ),
       ],
