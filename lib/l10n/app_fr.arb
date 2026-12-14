@@ -295,7 +295,7 @@
   "quarterlyMissing": "Aucune ligne pour : {months}. Ajoute ces relevés pour un total complet.",
   "@quarterlyMissing": {"placeholders": {"months": {"type": "String"}}},
   "quarterlyHint": "À déclarer soi-même selon la situation : pension alimentaire, revenus d'indépendant, revenus perçus à l'étranger. S'il n'y a eu aucun revenu, cocher « absence de ressources ». La date de la prochaine déclaration est sur caf.fr ; le modèle « Déclaration trimestrielle » crée un rappel tous les trois mois.",
-  "monthTableTitle": "Mois par mois",
+  "monthTableTitle": "Reste de chaque mois",
   "monthTableRow": "{month} : entrées {income}, dépenses {spent}, reste {left}",
   "@monthTableRow": {"placeholders": {"month": {"type": "String"}, "income": {"type": "String"}, "spent": {"type": "String"}, "left": {"type": "String"}}},
   "amountChangeTitle": "Un prélèvement a changé de montant",

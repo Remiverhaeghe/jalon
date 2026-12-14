@@ -299,7 +299,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
 
-    expect(find.text('Mois par mois'), findsOneWidget);
+    expect(find.text('Reste de chaque mois'), findsOneWidget);
     expect(find.byKey(const Key('savings-reserve')), findsOneWidget);
     expect(find.textContaining('Banque de France'), findsOneWidget);
   });
