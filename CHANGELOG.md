@@ -4,6 +4,14 @@
 
 ### Ajouté
 
+- Lot N : groupe libre sur chaque fiche (une voiture, la maison) : affiché sur la fiche, trouvé par la recherche, et le récapitulatif à partager chiffre ce que coûte chaque groupe par an (abonnements en cours et entretien estimé d'après l'historique). Champ `group` ajouté au format JSON, absent quand il est vide.
+
+- Lot M : dossier chiffré des relevés. « Exporter en dossier chiffré » écrit les lignes lues (jour, libellé, montant) dans un fichier protégé par mot de passe (AES-256-GCM) ; « Choisir un relevé » le rouvre sur l'autre appareil. Cela permet d'analyser sur le PC avec la version web et de lire le résultat sur le téléphone ; voir `docs/releves-pc.md`.
+
+- Lot L : modèles « Carte d'identité » et « Passeport » (validité de 10 ans, rappel avant la fin), « Comparer mes assurances » et « Comparer l'énergie et la box » (rappel chaque année) ; récapitulatif à partager en texte (coûts par mois et par an, économies, prochaines échéances) depuis l'écran Sauvegarde ; README avec les captures et la présentation des relevés.
+
+- Lot K bis : écran « Relevés » (icône de banque sur l'accueil) : on choisit l'export CSV de la banque, les dépenses s'affichent par famille avec leur part, les paiements qui reviennent sont listés (montant, rythme, prochain paiement, ancien prix) avec « Ajouter » pour en faire un abonnement ; ceux déjà suivis sont reconnus par leur nom. Rien n'est enregistré ni envoyé. Les PDF se lisent aussi (texte extrait sur le téléphone avec `syncfusion_flutter_pdf`, licence communautaire, sans réseau) : le débit et le crédit se distinguent par la colonne du montant, les opérations sur titres sont écartées et le nom du commerçant d'un paiement par carte vient de la ligne suivante.
+
 - Lot K, relevés de compte (logique, sans écran encore) : lecture d'un export CSV de banque (séparateur, en-tête, débit et crédit, montants et dates à la française) et du texte d'un relevé PDF ; familles de dépenses comme dans une application de banque (revenus, logement, factures, courses, transport, santé, loisirs, achats, espèces, épargne, frais), corrigeables par commerçant ; repérage des paiements qui reviennent (mensuel, trimestriel, annuel) avec prochaine date, coût par an et hausse de prix. Tout reste sur l'appareil.
 
 - Lecture de facture : un bouton « Lire la facture » sur la photo d'un élément lit le texte sur le téléphone (ML Kit, modèle embarqué, rien ne part sur Internet), propose la date, le montant et le fournisseur, et les applique si tu acceptes : montant d'un abonnement, date d'achat d'une garantie, passage chiffré d'un entretien. La copie déchiffrée envoyée à ML Kit est effacée aussitôt.

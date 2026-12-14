@@ -82,6 +82,7 @@ class JalonItem {
     required this.family,
     required this.name,
     this.note = '',
+    this.group = '',
     this.stopped = false,
     this.remindDays = defaultRemindDays,
     this.amountCents,
@@ -161,6 +162,9 @@ class JalonItem {
   /// Abonnement : changements de prix notés, du plus ancien au plus récent.
   final List<PriceChange> priceChanges;
 
+  /// Regroupement libre (une voiture, la maison) pour chiffrer ce que coûte chacun ; vide sans groupe.
+  final String group;
+
   /// Vrai quand l'abonnement est suspendu à la date [pNow].
   bool isPaused(DateTime pNow) {
     final vUntil = pausedUntil;
@@ -216,6 +220,7 @@ class JalonItem {
     odometerKm: odometerKm ?? this.odometerKm,
     odometerOn: odometerOn ?? this.odometerOn,
     priceChanges: priceChanges ?? this.priceChanges,
+    group: group,
   );
 
   Map<String, Object?> toJson() => {
@@ -223,6 +228,7 @@ class JalonItem {
     'family': family.name,
     'name': name,
     if (note.isNotEmpty) 'note': note,
+    if (group.isNotEmpty) 'group': group,
     if (stopped) 'stopped': true,
     'remind': remindDays,
     if (amountCents != null) 'amount': amountCents,
@@ -270,6 +276,7 @@ class JalonItem {
       family: vFamily,
       name: vName,
       note: vNote is String ? vNote : '',
+      group: pJson['group'] is String ? (pJson['group']! as String) : '',
       stopped: pJson['stopped'] == true,
       remindDays: vRemind is List ? vRemind.whereType<int>().toList() : defaultRemindDays,
       amountCents: vAmount is int ? vAmount : null,

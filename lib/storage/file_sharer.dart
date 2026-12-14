@@ -63,3 +63,13 @@ Future<String?> pickTextFile() async {
 
   return vFile == null ? null : utf8.decode(await vFile.readAsBytes(), allowMalformed: true);
 }
+
+/// Lit les octets d'un fichier que l'utilisateur choisit ; null quand il renonce.
+typedef BytesFilePicker = Future<Uint8List?> Function();
+
+/// Sélecteur de fichiers qui rend le contenu brut (un PDF ne se lit pas comme du texte).
+Future<Uint8List?> pickBytesFile() async {
+  final vFile = await FilePicker.pickFile();
+
+  return vFile == null ? null : await vFile.readAsBytes();
+}

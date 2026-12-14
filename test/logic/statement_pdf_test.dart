@@ -7,15 +7,15 @@ const _creditEnd = 214;
 
 String _header() => '${' ' * 184}Débit EUROS${' ' * 15}Crédit EUROS';
 
-String _row(String pDate, String pLabel, String pAmount, {bool pCredit = false}) =>
-    '${' ' * 47}$pDate $pDate $pLabel'.padRight(
-      (pCredit ? _creditEnd : _debitEnd) - pAmount.length,
-    ) +
-    pAmount;
+String _row(String pDate, String pLabel, String pAmount, {bool pCredit = false}) => [
+  '${' ' * 47}$pDate $pDate $pLabel'.padRight((pCredit ? _creditEnd : _debitEnd) - pAmount.length),
+  pAmount,
+].join();
 
 String _detail(String pText) => '${' ' * 69}$pText';
 
 void main() {
+  balanceTests();
   final vPage = [
     'RELEVE ET INFORMATIONS BANCAIRES',
     _header(),
@@ -84,5 +84,58 @@ void main() {
 
   test('texte vide', () {
     expect(parseLayoutStatement('').lines, isEmpty);
+  });
+}
+
+String _balanceLine(String pKind, String pDate, String pAmount) =>
+    ['${' ' * 80}SOLDE $pKind AU $pDate'.padRight(_creditEnd - pAmount.length), pAmount].join();
+
+void balanceTests() {
+  group('contrôle des soldes', () {
+    String page(String pClosing, {String pExtra = ''}) => [
+      _header(),
+      _balanceLine('CREDITEUR', '31/10/2026', '1.000,00'),
+      _row('03/11/2026', 'PRLV SEPA TEST', '12,50'),
+      _row('05/11/2026', 'VIREMENT SALAIRE TEST', '2.100,00', pCredit: true),
+      if (pExtra.isNotEmpty) pExtra,
+      _balanceLine('CREDITEUR', '30/11/2026', pClosing),
+    ].join('\n');
+
+    test('les opérations expliquent le solde', () {
+      final vCheck = checkLayoutBalances(page('3.087,50'));
+
+      expect(vCheck.checked, 1);
+      expect(vCheck.failed, 0);
+      expect(vCheck.ok, isTrue);
+    });
+
+    test('un écart est signalé', () {
+      final vCheck = checkLayoutBalances(page('3.000,00'));
+
+      expect(vCheck.failed, 1);
+      expect(vCheck.ok, isFalse);
+    });
+
+    test('les opérations sur titres rendent l\'intervalle incertain', () {
+      final vCheck = checkLayoutBalances(
+        page('3.087,50', pExtra: _row('06/11/2026', 'ACHAT 5 SOCIETE TEST', '300,00')),
+      );
+
+      expect(vCheck.unknown, 1);
+      expect(vCheck.checked, 0);
+      expect(vCheck.ok, isFalse);
+    });
+
+    test('un autre compte sans opération est ignoré, le solde débiteur est négatif', () {
+      final vText = [
+        page('3.087,50'),
+        _balanceLine('DEBITEUR', '30/11/2026', '40,00'),
+        _balanceLine('CREDITEUR', '31/12/2026', '10,00'),
+      ].join('\n');
+      final vCheck = checkLayoutBalances(vText);
+
+      expect(vCheck.checked, 1);
+      expect(vCheck.failed, 0);
+    });
   });
 }

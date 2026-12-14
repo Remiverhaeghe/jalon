@@ -273,4 +273,19 @@ void main() {
     expect(vTarget.restored.keys, ['a-1.jpg']);
     expect(vTarget.restored['a-1.jpg'], isNotEmpty);
   });
+
+  testWidgets('le récapitulatif part en texte avec coûts et échéances', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(pTester, MemoryClipboard(), pSharer: vSharer);
+
+    await pTester.tap(find.byKey(const Key('backup-recap')));
+    await pTester.pumpAndSettle();
+
+    final vFile = vSharer.shared.single;
+    expect(vFile.name, 'jalon-recapitulatif.txt');
+    expect(vFile.mime, 'text/plain');
+    expect(vFile.content, contains('Récapitulatif Jalon du'));
+    expect(vFile.content, contains('Abonnements :'));
+    expect(vFile.content, contains('Streaming test'));
+  });
 }

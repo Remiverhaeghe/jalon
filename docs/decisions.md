@@ -85,3 +85,9 @@ Décision : `image_picker` ouvre l'appareil photo ou la galerie du système (auc
 Contexte : l'iPhone n'a pas d'APK ; une page installable évite le compte Apple Developer.
 Décision : le même code tourne sur le web, `lib/platform/app_services.dart` choisit fichiers ou stockage du navigateur à la compilation (comme Atelier). Le format JSON est le même (`item_codec.dart`). Pas de notification, de widget ni de photo sur le web : l'export `.ics` donne les rappels.
 Écarté : un second dépôt pour le web (deux codes à tenir) ; un stockage IndexedDB (le texte JSON tient largement dans le stockage local).
+
+## 2026-12-14 : lecture des relevés PDF par `syncfusion_flutter_pdf`
+
+Contexte : les relevés de la banque arrivent en PDF ; il fallait un texte avec la mise en page pour distinguer débit et crédit par colonne.
+Décision : `syncfusion_flutter_pdf` (Dart pur, hors ligne, aussi sur le web) extrait le texte avec `layoutText`, et `parseLayoutStatement` compare la colonne de chaque montant à l'en-tête « Débit / Crédit » de la page. Licence communautaire Syncfusion (gratuite pour un usage personnel).
+Écarté : ML Kit sur une image de page (lent, colonnes perdues) ; `pdfrx` (moteur natif à embarquer) ; un outil Python séparé (deux codes à tenir).

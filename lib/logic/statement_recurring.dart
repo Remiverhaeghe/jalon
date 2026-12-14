@@ -33,6 +33,10 @@ class DetectedSubscription {
   /// Montant du paiement d'avant quand il était différent : le prix a bougé.
   final int? previousCents;
 
+  /// Identifiant dans un résultat : la clé du commerçant et le montant, car un même commerçant
+  /// peut avoir deux paiements réguliers de montants différents.
+  String get id => '$key#$cents';
+
   int get yearlyCents => cents * (12 ~/ period.months);
 }
 
@@ -71,10 +75,76 @@ BillingPeriod? _periodOf(int pDays) {
   return null;
 }
 
+DetectedSubscription? _analyse(
+  String pKey,
+  List<StatementLine> pSorted,
+  Map<String, StatementCategory> pOverrides,
+) {
+  if (pSorted.length < 2) {
+    return null;
+  }
+  final vLast = pSorted.last;
+  final vCategory = categorize(vLast.label, vLast.cents, pOverrides: pOverrides);
+  if (vCategory == StatementCategory.groceries || vCategory == StatementCategory.cash) {
+    return null;
+  }
+  final vGaps = [
+    for (var vIndex = 1; vIndex < pSorted.length; vIndex++)
+      _days(pSorted[vIndex - 1].date, pSorted[vIndex].date),
+  ];
+  final vPeriod = _periodOf(_median(vGaps));
+  if (vPeriod == null) {
+    return null;
+  }
+  final vFit = vGaps.where((pGap) => _periodOf(pGap) == vPeriod).length;
+  final vNeeded = vPeriod == BillingPeriod.yearly ? 2 : 3;
+  if (pSorted.length < vNeeded || vFit < vGaps.length * 0.7) {
+    return null;
+  }
+  final vMiddle = _median([for (final vLine in pSorted) -vLine.cents]);
+  final vStable = pSorted.where((pLine) => (-pLine.cents - vMiddle).abs() <= vMiddle * 0.15);
+  if (vStable.length < pSorted.length * 0.8) {
+    return null;
+  }
+  final vBefore = -pSorted[pSorted.length - 2].cents;
+
+  return DetectedSubscription(
+    key: pKey,
+    label: vLast.label,
+    cents: -vLast.cents,
+    period: vPeriod,
+    count: pSorted.length,
+    last: vLast.date,
+    next: _addMonths(vLast.date, vPeriod.months),
+    category: vCategory,
+    previousCents: vBefore != -vLast.cents ? vBefore : null,
+  );
+}
+
+/// Sépare des paiements d'un même commerçant en paquets de montants proches (15 % d'écart au
+/// plus d'un paiement au suivant, une fois triés par montant).
+List<List<StatementLine>> _byAmount(List<StatementLine> pLines) {
+  final vSorted = [...pLines]..sort((pA, pB) => pB.cents.compareTo(pA.cents));
+  final rGroups = <List<StatementLine>>[];
+  for (final vLine in vSorted) {
+    if (rGroups.isNotEmpty) {
+      final vPrevious = -rGroups.last.last.cents;
+      if ((vPrevious + vLine.cents).abs() <= vPrevious * 0.15) {
+        rGroups.last.add(vLine);
+        continue;
+      }
+    }
+    rGroups.add([vLine]);
+  }
+
+  return rGroups;
+}
+
 /// Repère les paiements qui reviennent : même commerçant, même rythme (mensuel, trimestriel ou
 /// annuel) et montant stable à 15 % près. Trois paiements sont demandés, deux pour un rythme
-/// annuel. Les courses et les retraits d'espèces ne comptent pas. Triés du plus cher par an au
-/// moins cher.
+/// annuel. Quand un commerçant a des montants très différents, chaque groupe de montants est
+/// jugé à part (deux échéances de prêt, par exemple). Les courses et les retraits d'espèces ne
+/// comptent pas. Triés du plus cher par an au moins cher.
 List<DetectedSubscription> detectSubscriptions(
   Iterable<StatementLine> pLines, {
   Map<String, StatementCategory> pOverrides = const {},
@@ -93,46 +163,21 @@ List<DetectedSubscription> detectSubscriptions(
   final rFound = <DetectedSubscription>[];
   for (final vEntry in vGroups.entries) {
     final vLines = [...vEntry.value]..sort((pA, pB) => pA.date.compareTo(pB.date));
-    if (vLines.length < 2) {
+    final vWhole = _analyse(vEntry.key, vLines, pOverrides);
+    if (vWhole != null) {
+      rFound.add(vWhole);
       continue;
     }
-    final vLast = vLines.last;
-    final vCategory = categorize(vLast.label, vLast.cents, pOverrides: pOverrides);
-    if (vCategory == StatementCategory.groceries || vCategory == StatementCategory.cash) {
-      continue;
+    for (final vGroup in _byAmount(vLines)) {
+      if (vGroup.length == vLines.length) {
+        continue;
+      }
+      vGroup.sort((pA, pB) => pA.date.compareTo(pB.date));
+      final vPart = _analyse(vEntry.key, vGroup, pOverrides);
+      if (vPart != null) {
+        rFound.add(vPart);
+      }
     }
-    final vGaps = [
-      for (var vIndex = 1; vIndex < vLines.length; vIndex++)
-        _days(vLines[vIndex - 1].date, vLines[vIndex].date),
-    ];
-    final vPeriod = _periodOf(_median(vGaps));
-    if (vPeriod == null) {
-      continue;
-    }
-    final vFit = vGaps.where((pGap) => _periodOf(pGap) == vPeriod).length;
-    final vNeeded = vPeriod == BillingPeriod.yearly ? 2 : 3;
-    if (vLines.length < vNeeded || vFit < vGaps.length * 0.7) {
-      continue;
-    }
-    final vMiddle = _median([for (final vLine in vLines) -vLine.cents]);
-    final vStable = vLines.where((pLine) => (-pLine.cents - vMiddle).abs() <= vMiddle * 0.15);
-    if (vStable.length < vLines.length * 0.8) {
-      continue;
-    }
-    final vBefore = -vLines[vLines.length - 2].cents;
-    rFound.add(
-      DetectedSubscription(
-        key: vEntry.key,
-        label: vLast.label,
-        cents: -vLast.cents,
-        period: vPeriod,
-        count: vLines.length,
-        last: vLast.date,
-        next: _addMonths(vLast.date, vPeriod.months),
-        category: vCategory,
-        previousCents: vBefore != -vLast.cents ? vBefore : null,
-      ),
-    );
   }
   rFound.sort((pA, pB) => pB.yearlyCents.compareTo(pA.yearlyCents));
 

@@ -69,3 +69,78 @@ StatementImport parseLayoutStatement(String pText) {
 
   return StatementImport(lines: rLines, skipped: vSkipped);
 }
+
+final _balance = RegExp(
+  r'SOLDE\s+(CREDITEUR|DEBITEUR)\s+AU\s+\d{2}/\d{2}/\d{4}\s+(\d[\d.]*,\d{2})\s*$',
+);
+
+/// Résultat du contrôle des soldes d'un relevé : combien d'intervalles entre deux soldes
+/// concordent avec les opérations lues, combien ne concordent pas, combien ne se jugent pas.
+class BalanceCheck {
+  const BalanceCheck({required this.checked, required this.failed, required this.unknown});
+
+  final int checked;
+  final int failed;
+  final int unknown;
+
+  /// Vrai quand au moins un intervalle a été contrôlé et que tous concordent.
+  bool get ok => checked > 0 && failed == 0;
+}
+
+/// Contrôle la lecture d'un relevé : entre deux lignes « SOLDE … AU » consécutives, le premier
+/// solde plus les opérations lues doit donner le second. Les intervalles sans opération (autre
+/// compte) sont ignorés, ceux avec des opérations sur titres ne se jugent pas.
+BalanceCheck checkLayoutBalances(String pText) {
+  var vChecked = 0;
+  var vFailed = 0;
+  var vUnknown = 0;
+  int? vPrevious;
+  var vMoves = 0;
+  var vOps = 0;
+  var vTitles = 0;
+  var vCreditStart = -1;
+  for (final vRaw in pText.split(RegExp(r'\r?\n'))) {
+    final vRow = vRaw.trimRight();
+    final vCreditAt = vRow.indexOf('Crédit EUROS');
+    if (vRow.contains('Débit EUROS') && vCreditAt >= 0) {
+      vCreditStart = vCreditAt;
+      continue;
+    }
+    final vBalance = _balance.firstMatch(vRow);
+    if (vBalance != null) {
+      final vAbs = parseSignedCents(vBalance[2]!) ?? 0;
+      final vValue = vBalance[1] == 'DEBITEUR' ? -vAbs : vAbs;
+      if (vPrevious != null && vOps > 0) {
+        if (vTitles > 0) {
+          vUnknown++;
+        } else {
+          vChecked++;
+          if (vPrevious + vMoves != vValue) {
+            vFailed++;
+          }
+        }
+      }
+      vPrevious = vValue;
+      vMoves = 0;
+      vOps = 0;
+      vTitles = 0;
+      continue;
+    }
+    final vMatch = _transaction.firstMatch(vRow);
+    if (vMatch == null || vCreditStart < 0) {
+      continue;
+    }
+    if (_securities.hasMatch(vMatch[2]!.trim())) {
+      vTitles++;
+      continue;
+    }
+    final vAmount = parseSignedCents(vMatch[3]!);
+    if (vAmount == null) {
+      continue;
+    }
+    vMoves += vRow.length > vCreditStart ? vAmount : -vAmount;
+    vOps++;
+  }
+
+  return BalanceCheck(checked: vChecked, failed: vFailed, unknown: vUnknown);
+}

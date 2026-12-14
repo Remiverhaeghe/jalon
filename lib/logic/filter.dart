@@ -3,7 +3,7 @@ import 'due.dart';
 import 'item.dart';
 
 /// Vrai quand [pItem] correspond à la famille choisie (toutes quand [pFamily] est nul) et que son
-/// nom ou sa note contient [pQuery], sans tenir compte des majuscules.
+/// nom, sa note ou son groupe contient [pQuery], sans tenir compte des majuscules.
 bool matchesFilter(JalonItem pItem, {DueFamily? pFamily, String pQuery = ''}) {
   if (pFamily != null && pItem.family != pFamily) {
     return false;
@@ -12,7 +12,8 @@ bool matchesFilter(JalonItem pItem, {DueFamily? pFamily, String pQuery = ''}) {
 
   return vQuery.isEmpty ||
       pItem.name.toLowerCase().contains(vQuery) ||
-      pItem.note.toLowerCase().contains(vQuery);
+      pItem.note.toLowerCase().contains(vQuery) ||
+      pItem.group.toLowerCase().contains(vQuery);
 }
 
 /// Échéances dont l'élément correspond au filtre.

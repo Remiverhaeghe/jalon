@@ -15,6 +15,10 @@ enum TemplateId {
   carInspection,
   appliance,
   phone,
+  idCard,
+  passport,
+  insuranceReview,
+  energyReview,
 }
 
 class ItemTemplate {
@@ -61,6 +65,12 @@ const itemTemplates = [
   ItemTemplate(TemplateId.carInspection, DueFamily.upkeep, everyMonths: 24),
   ItemTemplate(TemplateId.appliance, DueFamily.warranty, warrantyMonths: 24),
   ItemTemplate(TemplateId.phone, DueFamily.warranty, warrantyMonths: 24),
+  // Validité d'un papier : la date d'achat est le jour de délivrance, la fin se calcule
+  ItemTemplate(TemplateId.idCard, DueFamily.warranty, warrantyMonths: 120),
+  ItemTemplate(TemplateId.passport, DueFamily.warranty, warrantyMonths: 120),
+  // Rappel annuel de mettre les offres en concurrence
+  ItemTemplate(TemplateId.insuranceReview, DueFamily.upkeep, everyMonths: 12),
+  ItemTemplate(TemplateId.energyReview, DueFamily.upkeep, everyMonths: 12),
 ];
 
 /// Modèles d'une famille.

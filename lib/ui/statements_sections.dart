@@ -1,0 +1,344 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/item.dart';
+import '../logic/money.dart';
+import '../logic/statement.dart';
+import '../logic/statement_categories.dart';
+import '../logic/statement_item.dart';
+import '../logic/statement_recurring.dart';
+import '../logic/statement_review.dart';
+import '../state/items_controller.dart';
+import '../state/settings_controller.dart';
+
+/// Les blocs de résultat de l'écran Relevés, calculés d'après les lignes déjà lues.
+class StatementsSections {
+  const StatementsSections({
+    required this.lines,
+    required this.skipped,
+    required this.checked,
+    required this.failed,
+    required this.items,
+    required this.settings,
+    required this.added,
+    required this.onAdd,
+    required this.onChanged,
+  });
+
+  final List<StatementLine> lines;
+  final int skipped;
+  final int checked;
+  final int failed;
+  final ItemsController items;
+  final SettingsController? settings;
+  final Set<String> added;
+  final Future<void> Function(DetectedSubscription) onAdd;
+  final VoidCallback onChanged;
+
+  static String categoryName(AppLocalizations pTexts, StatementCategory pCategory) =>
+      switch (pCategory) {
+        StatementCategory.income => pTexts.statementsCatIncome,
+        StatementCategory.housing => pTexts.statementsCatHousing,
+        StatementCategory.bills => pTexts.statementsCatBills,
+        StatementCategory.groceries => pTexts.statementsCatGroceries,
+        StatementCategory.transport => pTexts.statementsCatTransport,
+        StatementCategory.health => pTexts.statementsCatHealth,
+        StatementCategory.leisure => pTexts.statementsCatLeisure,
+        StatementCategory.shopping => pTexts.statementsCatShopping,
+        StatementCategory.cash => pTexts.statementsCatCash,
+        StatementCategory.savings => pTexts.statementsCatSavings,
+        StatementCategory.fees => pTexts.statementsCatFees,
+        StatementCategory.other => pTexts.statementsCatOther,
+      };
+
+  static String _period(AppLocalizations pTexts, BillingPeriod pPeriod) => switch (pPeriod) {
+    BillingPeriod.monthly => pTexts.periodMonthly,
+    BillingPeriod.quarterly => pTexts.periodQuarterly,
+    BillingPeriod.yearly => pTexts.periodYearly,
+  };
+
+  List<Widget> build(BuildContext pContext, AppLocalizations pTexts) {
+    final vLanguage = Localizations.localeOf(pContext).languageCode;
+    final vDay = DateFormat.yMd(vLanguage);
+    final vMonthName = DateFormat.yMMMM(vLanguage);
+    String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
+    final vTitle = Theme.of(pContext).textTheme.titleMedium;
+    final vRules = settings?.statementRules ?? const <String, StatementCategory>{};
+    final vBudgets = settings?.statementBudgets ?? const <StatementCategory, int>{};
+    final vDates = lines.map((pLine) => pLine.date).toList()..sort();
+    final vLastMonth = monthOf(vDates.last);
+    final vSpent = spendingByCategory(lines, pOverrides: vRules);
+    final vRows = vSpent.entries.toList()..sort((pA, pB) => pB.value.compareTo(pA.value));
+    final vTotalSpent = vSpent.values.fold(0, (pSum, pValue) => pSum + pValue);
+    final vFound = detectSubscriptions(lines, pOverrides: vRules);
+    final vByMonth = spendingByMonth(lines, pOverrides: vRules);
+    final vRising = risingCategories(vByMonth);
+    final vLeft = leftToLive(lines, vFound, vLastMonth);
+    final vStatuses = {
+      for (final vStatus in budgetStatuses(lines, vBudgets, vLastMonth, pOverrides: vRules))
+        vStatus.category: vStatus,
+    };
+    final vUnseen = unseenSubscriptions(items.items, lines);
+    final vLoans = detectedLoans(vFound);
+    final vDuplicates = duplicateCharges(lines);
+    final vToSort = _toSort(vRules);
+
+    return [
+      const SizedBox(height: 16),
+      Text(
+        pTexts.statementsSummary(
+          lines.length,
+          skipped,
+          vDay.format(vDates.first),
+          vDay.format(vDates.last),
+        ),
+      ),
+      if (checked > 0)
+        Padding(
+          padding: const EdgeInsets.only(top: 8),
+          child: Text(failed == 0 ? pTexts.statementsCheckOk : pTexts.statementsCheckBad),
+        ),
+      const SizedBox(height: 8),
+      Text(pTexts.statementsIncome(money(incomeCents(lines)))),
+      Text(pTexts.statementsSpent(money(vTotalSpent))),
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: Text(
+          pTexts.statementsLeft(
+            vMonthName.format(vLastMonth),
+            money(vLeft.incomeCents),
+            money(vLeft.fixedCents),
+            money(vLeft.leftCents),
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      Text(pTexts.statementsByCategory, style: vTitle),
+      for (final vRow in vRows) _categoryRow(pContext, pTexts, vRow, vTotalSpent, vStatuses, money),
+      if (vByMonth.length < 2)
+        Padding(padding: const EdgeInsets.only(top: 8), child: Text(pTexts.statementsOneMonth))
+      else ...[
+        const SizedBox(height: 16),
+        Text(pTexts.statementsMonths, style: vTitle),
+        for (final vEntry in vByMonth.entries)
+          Text(
+            pTexts.statementsMonthRow(
+              vMonthName.format(vEntry.key),
+              money(vEntry.value.values.fold(0, (pSum, pValue) => pSum + pValue)),
+            ),
+          ),
+      ],
+      if (vRising.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        Text(pTexts.statementsRising, style: vTitle),
+        for (final vTrend in vRising)
+          Text(
+            pTexts.statementsRisingRow(
+              categoryName(pTexts, vTrend.category),
+              money(vTrend.lastCents),
+              money(vTrend.averageCents),
+            ),
+          ),
+      ],
+      const SizedBox(height: 16),
+      Text(pTexts.statementsRecurring, style: vTitle),
+      if (vFound.isEmpty) Text(pTexts.statementsRecurringNone),
+      if (vFound.isNotEmpty)
+        Text(pTexts.statementsRecurringTotal(money(subscriptionsYearlyCents(vFound)))),
+      for (final vSub in vFound) _subscription(pTexts, vSub, money, vDay),
+      if (vUnseen.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        Text(pTexts.statementsUnseen, style: vTitle),
+        Text(pTexts.statementsUnseenBody),
+        for (final vItem in vUnseen) Text('• ${vItem.name}'),
+      ],
+      if (vLoans.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        Text(pTexts.statementsLoans, style: vTitle),
+        for (final vLoan in vLoans)
+          Text(
+            pTexts.statementsLoanRow(
+              nameFromKey(vLoan.key),
+              money(vLoan.period == BillingPeriod.monthly ? vLoan.cents : vLoan.yearlyCents ~/ 12),
+            ),
+          ),
+      ],
+      if (vDuplicates.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        Text(pTexts.statementsDuplicates, style: vTitle),
+        for (final vDuplicate in vDuplicates)
+          Text(
+            pTexts.statementsDuplicateRow(
+              nameFromKey(merchantKey(vDuplicate.first.label)),
+              money(-vDuplicate.first.cents),
+              vDay.format(vDuplicate.first.date),
+              vDay.format(vDuplicate.second.date),
+            ),
+          ),
+      ],
+      if (settings != null && vToSort.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        Text(pTexts.statementsToSort, style: vTitle),
+        Text(pTexts.statementsToSortHint),
+        for (final vKey in vToSort)
+          ListTile(
+            key: Key('sort-$vKey'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(nameFromKey(vKey)),
+            onTap: () => _pickCategory(pContext, pTexts, vKey),
+          ),
+      ],
+    ];
+  }
+
+  /// Commerçants qui n'ont trouvé aucune famille, les plus dépensiers d'abord (cinq au plus).
+  List<String> _toSort(Map<String, StatementCategory> pRules) {
+    final vTotals = <String, int>{};
+    for (final vLine in lines) {
+      if (vLine.cents >= 0) {
+        continue;
+      }
+      final vKey = merchantKey(vLine.label);
+      if (vKey.isNotEmpty &&
+          categorize(vLine.label, vLine.cents, pOverrides: pRules) == StatementCategory.other) {
+        vTotals[vKey] = (vTotals[vKey] ?? 0) - vLine.cents;
+      }
+    }
+    final vKeys = vTotals.keys.toList()..sort((pA, pB) => vTotals[pB]!.compareTo(vTotals[pA]!));
+
+    return vKeys.take(5).toList();
+  }
+
+  Future<void> _pickCategory(BuildContext pContext, AppLocalizations pTexts, String pKey) async {
+    final vSettings = settings;
+    if (vSettings == null) {
+      return;
+    }
+    final vChosen = await showDialog<StatementCategory?>(
+      context: pContext,
+      builder: (pDialog) => SimpleDialog(
+        title: Text(pTexts.statementsPickCategory),
+        children: [
+          for (final vCategory in StatementCategory.values)
+            SimpleDialogOption(
+              key: Key('category-${vCategory.name}'),
+              onPressed: () => Navigator.of(pDialog).pop(vCategory),
+              child: Text(categoryName(pTexts, vCategory)),
+            ),
+        ],
+      ),
+    );
+    if (vChosen != null) {
+      await vSettings.setStatementRule(pKey, vChosen);
+      onChanged();
+    }
+  }
+
+  Future<void> _askBudget(
+    BuildContext pContext,
+    AppLocalizations pTexts,
+    StatementCategory pCategory,
+  ) async {
+    final vSettings = settings;
+    if (vSettings == null) {
+      return;
+    }
+    final vField = TextEditingController();
+    final vText = await showDialog<String>(
+      context: pContext,
+      builder: (pDialog) => AlertDialog(
+        title: Text(pTexts.statementsBudgetSet),
+        content: TextField(
+          key: const Key('budget-field'),
+          controller: vField,
+          keyboardType: TextInputType.number,
+          decoration: InputDecoration(labelText: pTexts.statementsBudgetAmount),
+        ),
+        actions: [
+          TextButton(
+            key: const Key('budget-save'),
+            onPressed: () => Navigator.of(pDialog).pop(vField.text),
+            child: Text(pTexts.statementsBudgetSave),
+          ),
+        ],
+      ),
+    );
+    if (vText == null) {
+      return;
+    }
+    final vCents = parseCents(vText);
+    await vSettings.setStatementBudget(pCategory, vCents);
+    onChanged();
+  }
+
+  Widget _categoryRow(
+    BuildContext pContext,
+    AppLocalizations pTexts,
+    MapEntry<StatementCategory, int> pRow,
+    int pTotal,
+    Map<StatementCategory, BudgetStatus> pStatuses,
+    String Function(int) pMoney,
+  ) {
+    final vStatus = pStatuses[pRow.key];
+    final vColor = vStatus != null && vStatus.over ? Theme.of(pContext).colorScheme.error : null;
+
+    return InkWell(
+      key: Key('category-row-${pRow.key.name}'),
+      onTap: settings == null ? null : () => _askBudget(pContext, pTexts, pRow.key),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('${categoryName(pTexts, pRow.key)} · ${pMoney(pRow.value)}'),
+            LinearProgressIndicator(value: pTotal == 0 ? 0 : pRow.value / pTotal, color: vColor),
+            if (vStatus != null)
+              Text(
+                pTexts.statementsBudgetLine(
+                  pMoney(vStatus.limitCents),
+                  (vStatus.ratio * 100).round(),
+                ),
+                style: TextStyle(color: vColor),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _subscription(
+    AppLocalizations pTexts,
+    DetectedSubscription pSub,
+    String Function(int) pMoney,
+    DateFormat pFormat,
+  ) {
+    final vMatch = matchingItem(pSub, items.items);
+    final vAdded = added.contains(pSub.id);
+    final vBefore = pSub.previousCents;
+    final vNoted = vMatch?.amountCents;
+    final vLines = [
+      pTexts.statementsRecurringRow(
+        pMoney(pSub.cents),
+        _period(pTexts, pSub.period),
+        pFormat.format(pSub.next),
+      ),
+      if (vBefore != null) pTexts.statementsRecurringBefore(pMoney(vBefore)),
+      if (vNoted != null && (pSub.cents - vNoted).abs() * 100 > vNoted)
+        pTexts.statementsDrift(pMoney(vNoted), pMoney(pSub.cents)),
+    ];
+
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(nameFromKey(pSub.key)),
+      subtitle: Text(vLines.join('\n')),
+      trailing: vMatch != null || vAdded
+          ? Text(vAdded ? pTexts.statementsAdded : pTexts.statementsTracked)
+          : TextButton(
+              key: Key('add-${pSub.id}'),
+              onPressed: () => onAdd(pSub),
+              child: Text(pTexts.statementsAdd),
+            ),
+    );
+  }
+}

@@ -1,0 +1,224 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/logic/statement_categories.dart';
+import 'package:jalon/storage/file_sharer.dart';
+import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/pdf_text.dart';
+import 'package:jalon/ui/statements_screen.dart';
+
+import '../support/fakes.dart';
+import '../support/localized.dart';
+
+String _csv() {
+  final vRows = ['Date;Libellé;Montant'];
+  for (var vMonth = 8; vMonth <= 11; vMonth++) {
+    vRows.add('05/$vMonth/2026;PRLV SEPA Streaming Test;-13,49');
+    vRows.add('10/$vMonth/2026;CARTE Carrefour Test;-${40 + vMonth},00');
+  }
+  vRows.add('01/11/2026;VIR Salaire Test;2100,00');
+
+  return vRows.join('\n');
+}
+
+Uint8List _bytes(String pText) => Uint8List.fromList(utf8.encode(pText));
+
+Uint8List _pdf() => Uint8List.fromList([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31]);
+
+Future<ItemsController> _open(
+  WidgetTester pTester,
+  BytesFilePicker pPick, {
+  PdfTextReader? pReader,
+  SettingsController? pSettings,
+  FileSharer? pSharer,
+}) async {
+  final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
+  await vItems.load();
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
+  await pTester.pumpWidget(
+    localized(
+      StatementsScreen(
+        items: vItems,
+        settings: pSettings,
+        sharer: pSharer ?? MemoryFileSharer(),
+        sealIterations: 1000,
+        pickFile: pPick,
+        pdfReader: pReader ?? (_) => throw StateError('pas de PDF'),
+      ),
+    ),
+  );
+
+  return vItems;
+}
+
+void main() {
+  testWidgets('un relevé CSV : familles et paiement qui revient', (pTester) async {
+    await _open(pTester, () async => _bytes(_csv()));
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Dépenses par famille'), findsOneWidget);
+    expect(find.textContaining('Courses'), findsOneWidget);
+    expect(find.text('Streaming test'), findsOneWidget);
+    expect(find.byKey(const Key('add-streaming test#1349')), findsOneWidget);
+  });
+
+  testWidgets('ajouter le paiement crée un abonnement', (pTester) async {
+    final vItems = await _open(pTester, () async => _bytes(_csv()));
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('add-streaming test#1349')));
+    await pTester.pumpAndSettle();
+
+    expect(vItems.items.single.name, 'Streaming test');
+    expect(vItems.items.single.amountCents, 1349);
+    expect(find.text('Ajouté'), findsOneWidget);
+    expect(find.byKey(const Key('add-streaming test#1349')), findsNothing);
+  });
+
+  testWidgets('un PDF est lu par l\'extracteur puis analysé', (pTester) async {
+    final vText = [
+      '${' ' * 184}Débit EUROS${' ' * 15}Crédit EUROS',
+      ['${' ' * 47}03/11/2026 03/11/2026 PRLV SEPA Fibre Test'.padRight(194), '29,99'].join(),
+    ].join('\n');
+    await _open(pTester, () async => _pdf(), pReader: (_) => vText);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Dépenses par famille'), findsOneWidget);
+  });
+
+  testWidgets('un PDF illisible donne un message', (pTester) async {
+    await _open(pTester, () async => _pdf());
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Ce PDF'), findsOneWidget);
+    expect(find.text('Dépenses par famille'), findsNothing);
+  });
+
+  testWidgets('fichier sans opération reconnue', (pTester) async {
+    await _open(pTester, () async => _bytes('rien;de;bon'));
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Aucune opération reconnue dans ce fichier.'), findsOneWidget);
+  });
+
+  testWidgets('choix annulé : rien ne change', (pTester) async {
+    await _open(pTester, () async => null);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Dépenses par famille'), findsNothing);
+  });
+
+  testWidgets('un PDF aux soldes concordants le dit', (pTester) async {
+    String balance(String pKind, String pDate, String pAmount) =>
+        ['${' ' * 80}SOLDE $pKind AU $pDate'.padRight(214 - pAmount.length), pAmount].join();
+    final vText = [
+      '${' ' * 184}Débit EUROS${' ' * 15}Crédit EUROS',
+      balance('CREDITEUR', '31/10/2026', '100,00'),
+      ['${' ' * 47}03/11/2026 03/11/2026 PRLV SEPA Fibre Test'.padRight(194), '29,99'].join(),
+      balance('CREDITEUR', '30/11/2026', '70,01'),
+    ].join('\n');
+    await _open(pTester, () async => _pdf(), pReader: (_) => vText);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Soldes concordants'), findsOneWidget);
+  });
+
+  testWidgets('ajouter le même relevé ne double pas les opérations', (pTester) async {
+    await _open(pTester, () async => _bytes(_csv()));
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    expect(find.textContaining('9 opérations lues'), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('statements-append')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('9 opérations lues'), findsOneWidget);
+  });
+
+  testWidgets('classer un commerçant inconnu le retient', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vCsv = ['Date;Libellé;Montant', '05/11/2026;Zorglub Test;-30,00'].join('\n');
+    await _open(pTester, () async => _bytes(vCsv), pSettings: vSettings);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('sort-zorglub test')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('category-leisure')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.statementRules['zorglub test'], StatementCategory.leisure);
+    expect(find.byKey(const Key('sort-zorglub test')), findsNothing);
+  });
+
+  testWidgets('un budget se fixe depuis la famille', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await _open(pTester, () async => _bytes(_csv()), pSettings: vSettings);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('category-row-groceries')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('budget-field')), '30');
+    await pTester.tap(find.byKey(const Key('budget-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.statementBudgets[StatementCategory.groceries], 3000);
+    expect(find.textContaining('Budget 30,00\u00a0€'), findsOneWidget);
+  });
+
+  testWidgets('le dossier chiffré part du PC et s\'ouvre sur le téléphone', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await _open(pTester, () async => _bytes(_csv()), pSharer: vSharer);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('statements-export')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('pack-pass')), 'motdepasse1');
+    await pTester.tap(find.byKey(const Key('pack-ok')));
+    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pTester.pumpAndSettle();
+
+    final vFile = vSharer.shared.single;
+    expect(vFile.name, 'jalon-releves-chiffre.json');
+    expect(vFile.content, isNot(contains('Streaming')));
+
+    // Autre appareil : le même fichier se rouvre avec le mot de passe
+    await _open(pTester, () async => _bytes(vFile.content));
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('pack-pass')), 'motdepasse1');
+    await pTester.tap(find.byKey(const Key('pack-ok')));
+    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Dépenses par famille'), findsOneWidget);
+  });
+
+  testWidgets('mot de passe trop court ou faux : rien n\'est ouvert', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await _open(pTester, () async => _bytes(_csv()), pSharer: vSharer);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('statements-export')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('pack-pass')), 'court');
+    await pTester.tap(find.byKey(const Key('pack-ok')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.shared, isEmpty);
+    expect(find.textContaining('8 caractères'), findsWidgets);
+  });
+}

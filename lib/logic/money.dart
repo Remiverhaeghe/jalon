@@ -102,3 +102,19 @@ int? parseCents(String pText) {
 
   return int.parse(vMatch[1]!) * 100 + int.parse(vDecimals.isEmpty ? '0' : vDecimals);
 }
+
+/// Coût d'une année par groupe (une voiture, la maison) : abonnements en cours et entretien estimé
+/// d'après l'historique, du plus cher au moins cher. Les éléments sans groupe ne comptent pas.
+Map<String, int> yearlyByGroup(Iterable<JalonItem> pItems, {DateTime? pNow}) {
+  final vTotals = <String, int>{};
+  for (final vItem in pItems) {
+    if (vItem.group.isEmpty) {
+      continue;
+    }
+    final vCost = yearlyCents([vItem], pNow: pNow) + upkeepYearlyCents([vItem]);
+    vTotals[vItem.group] = (vTotals[vItem.group] ?? 0) + vCost;
+  }
+  final vKeys = vTotals.keys.toList()..sort((pA, pB) => vTotals[pB]!.compareTo(vTotals[pA]!));
+
+  return {for (final vKey in vKeys) vKey: vTotals[vKey]!};
+}
