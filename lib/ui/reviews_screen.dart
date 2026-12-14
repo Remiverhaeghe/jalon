@@ -14,6 +14,7 @@ import 'home_cost_screen.dart';
 import 'incomplete_screen.dart';
 import 'inventory_screen.dart';
 import 'renegotiate_screen.dart';
+import 'tour_screen.dart';
 
 /// Les bilans tirés des éléments : carnet d'entretien, ce que coûte la maison, contrats à regarder.
 class ReviewsScreen extends StatelessWidget {
@@ -120,6 +121,15 @@ class ReviewsScreen extends StatelessWidget {
             title: Text(vTexts.summaryTitle),
             subtitle: Text(vTexts.summaryHint),
             onTap: () => _shareSummary(vTexts, vLocale),
+          ),
+          ListTile(
+            key: const Key('review-tour'),
+            leading: const Icon(Icons.explore_outlined),
+            title: Text(vTexts.tourOpen),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => vNavigator.push(
+              MaterialPageRoute<void>(builder: (_) => const TourScreen()),
+            ),
           ),
           ListTile(
             key: const Key('review-incomplete'),

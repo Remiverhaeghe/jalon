@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Visite guidée en cinq écrans, depuis le mot de bienvenue ou les bilans. Fiche Play Store mise à jour (papiers, comptes, maison, saisie rapide) et calendrier du test fermé de 14 jours.
+
 - Aidant : « Échéances pour un aidant » envoie en PDF ce qui tombe dans les 30 prochains jours (retards compris), pour qu'un proche puisse relayer.
 
 - Appareils : une garantie reçoit un prix d'achat facultatif ; l'écran « Mes appareils » les range du plus ancien au plus récent avec leur âge, leur prix et le total, et signale ceux qui atteignent l'âge réglé pour les équipements.

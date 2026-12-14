@@ -7,6 +7,15 @@
 - [ ] Compte développeur personnel : test fermé avec au moins 12 testeurs inscrits pendant 14 jours d'affilée avant de pouvoir demander l'accès à la production. À prévoir dans le calendrier : c'est le délai le plus long.
 - [ ] Liste de 12 testeurs (adresses Google) prête avant d'ouvrir le test.
 
+## Calendrier du test fermé
+
+Le test dure 14 jours d'affilée avec 12 testeurs inscrits au moins. Repères à noter dans la console :
+
+- [ ] Jour 0 : test fermé ouvert, lien d'inscription envoyé aux 12 testeurs, première version installée par chacun.
+- [ ] Jour 7 : relance des testeurs qui n'ont pas encore ouvert l'appli ; correctifs éventuels dans une nouvelle version (le test continue, le compteur ne repart pas).
+- [ ] Jour 14 : au moins 12 testeurs toujours inscrits ; demande d'accès à la production.
+- [ ] Retours des testeurs relus (plantages : « Sauvegarde » > journal des plantages, partagé par le testeur).
+
 ## Application
 
 - [ ] Niveau d'API cible à jour : 36 (Android 16) pour les nouvelles applis et les mises à jour depuis le 31 août 2026. `targetSdk` est déjà `max(flutter.targetSdkVersion, 36)` dans `android/app/build.gradle.kts` ; revérifier la règle en vigueur avant chaque envoi, elle monte chaque année.
@@ -40,6 +49,8 @@
 | Les données sont-elles chiffrées en transit ? | Sans objet | Rien ne transite. |
 | Peut-on demander la suppression ? | Oui | Désinstaller l'appli efface tout ; chaque élément et chaque photo se supprime depuis l'appli. |
 
+Le journal des plantages reste sur le téléphone (date, type d'erreur, quatre lignes de trace, jamais le message ni une donnée personnelle) ; il ne part que si l'utilisateur le partage lui-même depuis « Sauvegarde ».
+
 À revérifier à chaque nouvelle dépendance : `share_plus`, `file_picker` et `image_picker` passent par les applis du système et ne lisent que ce que l'utilisateur choisit.
 
 ## Autorisations déclarées
@@ -66,6 +77,10 @@ Jalon garde sur ton téléphone les dates qui coûtent de l'argent quand on les 
 - Garanties : date d'achat, durée, fin calculée, photo de la facture.
 - Un cadran des 60 prochains jours, un calendrier, un widget d'écran d'accueil.
 - Des rappels avant chaque échéance, regroupés quand ils tombent le même jour.
-- Sauvegarde par fichier ou presse-papiers, export vers l'agenda et vers un tableur.
+- Papiers et démarches : dossiers de papiers attendus, démarches envoyées avec relance au bout du délai choisi (7, 15 ou 30 jours), courriers types, export du dossier en PDF.
+- Comptes : relevés lus sur le téléphone, mois par mois, prélèvements qui changent, objectifs d'épargne.
+- Maison et voiture : carnet d'entretien, appareils avec leur âge, coût de chaque contrat, contrats à renégocier.
+- Saisie rapide d'une ligne (« Streaming 13,99 par mois le 20 ») et visite guidée de l'appli.
+- Sauvegarde chiffrée par fichier ou presse-papiers, export vers l'agenda et vers un tableur.
 
 Tes données restent sur ton téléphone : Jalon n'a aucun accès à Internet, aucun compte, aucune publicité.
