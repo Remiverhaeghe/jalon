@@ -284,9 +284,7 @@ class PaperTodo {
     due: due,
     done: done,
     stage: pStage,
-    sentOn: pStage == TodoStage.todo
-        ? null
-        : (sentOn ?? DateTime(pNow.year, pNow.month, pNow.day)),
+    sentOn: pStage == TodoStage.todo ? null : (sentOn ?? DateTime(pNow.year, pNow.month, pNow.day)),
   );
 
   PaperTodo copyWith({bool? done}) => PaperTodo(

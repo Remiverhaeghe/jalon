@@ -331,8 +331,7 @@ class FolderScreen extends StatelessWidget {
                           ? todoKindLabel(vTexts, vTodo.kind)
                           : '${todoKindLabel(vTexts, vTodo.kind)}, '
                                 '${MaterialLocalizations.of(pContext).formatMediumDate(vTodo.due!)}',
-                      if (vTodo.stage != TodoStage.todo)
-                        _stageText(pContext, vTexts, vTodo),
+                      if (vTodo.stage != TodoStage.todo) _stageText(pContext, vTexts, vTodo),
                     ].join('\n'),
                   ),
                   isThreeLine: vTodo.stage != TodoStage.todo,
