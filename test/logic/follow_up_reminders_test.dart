@@ -17,7 +17,10 @@ void main() {
   final vNow = DateTime(2026, 12, 6, 10);
 
   List<PendingTodo> pending(List<PaperTodo> pTodos) => pendingTodos(
-    PaperData(folders: const [PaperFolder(id: 'f', name: 'Dossier test')], todos: pTodos),
+    PaperData(
+      folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+      todos: pTodos,
+    ),
     vNow,
   );
 

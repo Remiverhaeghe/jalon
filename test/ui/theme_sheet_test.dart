@@ -81,7 +81,9 @@ void main() {
     expect(vSettings.followUpDays, 30);
   });
 
-  testWidgets('la notification de relance se coupe depuis la feuille d\'apparence', (pTester) async {
+  testWidgets('la notification de relance se coupe depuis la feuille d\'apparence', (
+    pTester,
+  ) async {
     final vSettings = await open(pTester);
 
     await pTester.tap(find.byTooltip('Apparence'));
