@@ -38,9 +38,9 @@ class HelpCard extends StatelessWidget {
                   children: [
                     TextButton(
                       key: const Key('help-tour'),
-                      onPressed: () => Navigator.of(pContext).push(
-                        MaterialPageRoute<void>(builder: (_) => const TourScreen()),
-                      ),
+                      onPressed: () => Navigator.of(
+                        pContext,
+                      ).push(MaterialPageRoute<void>(builder: (_) => const TourScreen())),
                       child: Text(vTexts.tourOpen),
                     ),
                     TextButton(

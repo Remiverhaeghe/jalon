@@ -17,11 +17,15 @@ void main() {
   final vNow = DateTime(2026, 12, 6);
 
   test('les appareils se rangent du plus ancien au plus récent avec leur âge', () {
-    final vRows = inventory([
-      appliance('neuf', DateTime(2026, 3, 1), price: 40000),
-      appliance('vieux', DateTime(2014, 12, 7), price: 60000),
-      appliance('mi', DateTime(2020, 12, 6)),
-    ], vNow, pMinYears: 10);
+    final vRows = inventory(
+      [
+        appliance('neuf', DateTime(2026, 3, 1), price: 40000),
+        appliance('vieux', DateTime(2014, 12, 7), price: 60000),
+        appliance('mi', DateTime(2020, 12, 6)),
+      ],
+      vNow,
+      pMinYears: 10,
+    );
 
     expect([for (final vRow in vRows) vRow.item.id], ['vieux', 'mi', 'neuf']);
     expect([for (final vRow in vRows) vRow.years], [11, 6, 0]);
@@ -36,12 +40,16 @@ void main() {
   });
 
   test('le total ignore les appareils sans prix, et les garanties arrêtées sont écartées', () {
-    final vRows = inventory([
-      appliance('a', DateTime(2020, 1, 1), price: 10000),
-      appliance('b', DateTime(2021, 1, 1), price: 25000),
-      appliance('c', DateTime(2021, 1, 1)),
-      appliance('d', DateTime(2021, 1, 1), price: 99900, stopped: true),
-    ], vNow, pMinYears: 10);
+    final vRows = inventory(
+      [
+        appliance('a', DateTime(2020, 1, 1), price: 10000),
+        appliance('b', DateTime(2021, 1, 1), price: 25000),
+        appliance('c', DateTime(2021, 1, 1)),
+        appliance('d', DateTime(2021, 1, 1), price: 99900, stopped: true),
+      ],
+      vNow,
+      pMinYears: 10,
+    );
 
     expect(vRows, hasLength(3));
     expect(inventoryTotalCents(vRows), 35000);

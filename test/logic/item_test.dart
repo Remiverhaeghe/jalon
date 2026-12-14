@@ -265,7 +265,11 @@ void main() {
     expect(vBack.contact, 'Service client, 0102030405');
     expect(vBack.copyWith(stopped: true).reference, 'ABC-123');
     expect(
-      const JalonItem(id: 'x', family: DueFamily.upkeep, name: 'N').toJson().containsKey('reference'),
+      const JalonItem(
+        id: 'x',
+        family: DueFamily.upkeep,
+        name: 'N',
+      ).toJson().containsKey('reference'),
       isFalse,
     );
   });

@@ -100,9 +100,8 @@ class ReviewsScreen extends StatelessWidget {
             leading: const Icon(Icons.payments_outlined),
             title: Text(vTexts.costsTitle),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => vNavigator.push(
-              MaterialPageRoute<void>(builder: (_) => CostsScreen(items: items)),
-            ),
+            onTap: () =>
+                vNavigator.push(MaterialPageRoute<void>(builder: (_) => CostsScreen(items: items))),
           ),
           ListTile(
             key: const Key('review-inventory'),
@@ -127,9 +126,8 @@ class ReviewsScreen extends StatelessWidget {
             leading: const Icon(Icons.explore_outlined),
             title: Text(vTexts.tourOpen),
             trailing: const Icon(Icons.chevron_right),
-            onTap: () => vNavigator.push(
-              MaterialPageRoute<void>(builder: (_) => const TourScreen()),
-            ),
+            onTap: () =>
+                vNavigator.push(MaterialPageRoute<void>(builder: (_) => const TourScreen())),
           ),
           ListTile(
             key: const Key('review-incomplete'),
