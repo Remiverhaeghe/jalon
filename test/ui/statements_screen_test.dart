@@ -37,11 +37,15 @@ Future<ItemsController> _open(
   pTester.view.physicalSize = const Size(800, 3200);
   pTester.view.devicePixelRatio = 1;
   addTearDown(pTester.view.reset);
-  await pTester.pumpWidget(localized(StatementsScreen(
+  await pTester.pumpWidget(
+    localized(
+      StatementsScreen(
         items: vItems,
         pickFile: pPick,
         pdfReader: pReader ?? (_) => throw StateError('pas de PDF'),
-      )));
+      ),
+    ),
+  );
 
   return vItems;
 }

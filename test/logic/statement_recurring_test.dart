@@ -100,10 +100,7 @@ void main() {
     });
 
     test('tri par coût annuel et total', () {
-      final vLines = [
-        ..._monthly('Petit Test', -500),
-        ..._monthly('Gros Test', -3000),
-      ];
+      final vLines = [..._monthly('Petit Test', -500), ..._monthly('Gros Test', -3000)];
       final vFound = detectSubscriptions(vLines);
 
       expect(vFound.first.key, 'gros test');
