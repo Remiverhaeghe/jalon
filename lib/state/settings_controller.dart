@@ -2,6 +2,8 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 
+import '../logic/payslip_codec.dart';
+import '../logic/payslips.dart';
 import '../logic/pin_lock.dart';
 import '../logic/secret_box.dart';
 import '../logic/statement_categories.dart';
@@ -78,6 +80,62 @@ class SettingsController extends ChangeNotifier {
       vBudgets[pCategory] = pCents;
     }
     _saved['statementBudgets'] = budgetsToJson(vBudgets);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Bulletins de paie saisis, du plus ancien au plus récent.
+  List<PayslipFacts> get payslips => payslipsFromJson(_saved['payslips']);
+
+  /// Ajoute un bulletin, ou remplace celui du même mois.
+  Future<void> setPayslip(PayslipFacts pSlip) async {
+    final vSlips = [
+      for (final vOther in payslips)
+        if (vOther.period != pSlip.period) vOther,
+      pSlip,
+    ];
+    _saved['payslips'] = payslipsToJson(vSlips);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Retire le bulletin d'un mois.
+  Future<void> removePayslip(DateTime pPeriod) async {
+    _saved['payslips'] = payslipsToJson([
+      for (final vSlip in payslips)
+        if (vSlip.period != DateTime(pPeriod.year, pPeriod.month)) vSlip,
+    ]);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Droit annuel aux congés pour le contrôle de paie, en centièmes de jour (25 jours = 2500).
+  int get payslipLeaveCenti {
+    final vSaved = _saved['payslipLeave'];
+
+    return vSaved is int && vSaved > 0 ? vSaved : 2500;
+  }
+
+  /// Salaire de base mensuel minimal de la convention, en centimes ; null tant qu'il n'est pas saisi.
+  int? get payslipMinimumBase {
+    final vSaved = _saved['payslipMinBase'];
+
+    return vSaved is int && vSaved > 0 ? vSaved : null;
+  }
+
+  /// Règle les deux seuils du contrôle de paie ; un droit nul ou absent revient à 25 jours, un
+  /// minimum nul ou absent le retire.
+  Future<void> setPayslipLimits({int? pLeaveCenti, int? pMinimumBaseCents}) async {
+    if (pLeaveCenti == null || pLeaveCenti <= 0) {
+      _saved.remove('payslipLeave');
+    } else {
+      _saved['payslipLeave'] = pLeaveCenti;
+    }
+    if (pMinimumBaseCents == null || pMinimumBaseCents <= 0) {
+      _saved.remove('payslipMinBase');
+    } else {
+      _saved['payslipMinBase'] = pMinimumBaseCents;
+    }
     notifyListeners();
     await _write();
   }

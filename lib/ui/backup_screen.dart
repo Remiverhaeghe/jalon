@@ -9,6 +9,7 @@ import '../logic/agenda.dart';
 import '../logic/backup.dart';
 import '../logic/backup_proofs.dart';
 import '../logic/csv.dart';
+import '../logic/exchange.dart';
 import '../logic/ics.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
@@ -120,6 +121,41 @@ class _BackupScreenState extends State<BackupScreen> {
       'jalon-sauvegarde.json',
       exportBackup(vItems, widget.items.now),
       pMime: 'application/json',
+    );
+  }
+
+  Future<void> _shareExchange() async {
+    await widget.sharer.shareText(
+      'jalon-echeances.json',
+      exportExchange(widget.items.items, widget.items.now),
+      pMime: 'application/json',
+    );
+  }
+
+  /// Ajoute l'entretien et les garanties d'un fichier de Home ou d'Atelier, sans toucher à ce qui
+  /// existe déjà.
+  Future<void> _importExchange(AppLocalizations pTexts) async {
+    final vText = await widget.pickFile();
+    if (vText == null) {
+      return;
+    }
+    final vRead = importExchange(vText);
+    if (vRead == null) {
+      setState(() => _message = pTexts.exchangeInvalid);
+
+      return;
+    }
+    final vNew = newFromExchange(widget.items.items, vRead);
+    for (final vItem in vNew) {
+      await widget.items.save(vItem);
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(
+      () => _message = vNew.isEmpty
+          ? pTexts.exchangeNothingNew
+          : pTexts.exchangeImported(pTexts.itemsCount(vNew.length)),
     );
   }
 
@@ -337,6 +373,16 @@ class _BackupScreenState extends State<BackupScreen> {
               key: const Key('backup-recap'),
               onPressed: () => _shareRecap(vTexts),
               child: Text(vTexts.recapButton),
+            ),
+            TextButton(
+              key: const Key('backup-exchange-share'),
+              onPressed: _shareExchange,
+              child: Text(vTexts.exchangeShare),
+            ),
+            TextButton(
+              key: const Key('backup-exchange-import'),
+              onPressed: () => _importExchange(vTexts),
+              child: Text(vTexts.exchangeImport),
             ),
             if (_message != null) ...[
               const SizedBox(height: 16),

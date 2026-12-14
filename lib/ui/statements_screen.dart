@@ -15,6 +15,7 @@ import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pdf_text.dart';
+import 'statements_advice_sections.dart';
 import 'statements_sections.dart';
 
 /// Analyse de relevés de compte (export CSV ou PDF) : dépenses par famille, budgets, paiements
@@ -241,6 +242,14 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 onAdd: _add,
                 onChanged: () => setState(() {}),
               ).build(pContext, vTexts),
+            if (vLines.isNotEmpty)
+              ...statementsAdviceSections(
+                pContext,
+                vTexts,
+                pLines: vLines,
+                pRules: widget.settings?.statementRules ?? const {},
+                pNow: widget.items.now,
+              ),
           ],
         ),
       ),

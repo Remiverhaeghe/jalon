@@ -14,6 +14,7 @@ import '../storage/proof_store.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
 import 'item_form_screen.dart';
+import 'termination_screen.dart';
 import 'theme.dart';
 
 /// Fiche d'un élément : ses données, et de quoi le modifier, l'arrêter ou le supprimer.
@@ -497,6 +498,22 @@ class ItemDetailScreen extends StatelessWidget {
               child: Text(vTexts.editItem),
             ),
             const SizedBox(height: 8),
+            if (pItem.family == DueFamily.subscription && !pItem.stopped) ...[
+              OutlinedButton(
+                key: const Key('open-termination'),
+                onPressed: () => Navigator.of(pContext).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => TerminationScreen(
+                      service: pItem.name,
+                      today: items.now,
+                      effective: nextRenewal(pItem, items.now),
+                    ),
+                  ),
+                ),
+                child: Text(vTexts.terminationOpen),
+              ),
+              const SizedBox(height: 8),
+            ],
             OutlinedButton(
               onPressed: () => items.setStopped(pItem, pStopped: !pItem.stopped),
               child: Text(

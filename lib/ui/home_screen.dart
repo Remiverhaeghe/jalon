@@ -16,6 +16,7 @@ import 'due_text.dart';
 import 'family_shape.dart';
 import 'item_form_screen.dart';
 import 'papers_screen.dart';
+import 'search_screen.dart';
 import 'security_sheet.dart';
 import 'statements_screen.dart';
 import 'theme_sheet.dart';
@@ -105,10 +106,22 @@ class HomeScreen extends StatelessWidget {
               key: const Key('open-papers'),
               icon: const Icon(Icons.folder_copy_outlined),
               tooltip: vTexts.papersTitle,
-              onPressed: () => Navigator.of(
-                pContext,
-              ).push(MaterialPageRoute<void>(builder: (_) => PapersScreen(papers: vPapers))),
+              onPressed: () => Navigator.of(pContext).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PapersScreen(papers: vPapers, settings: settings),
+                ),
+              ),
             ),
+          IconButton(
+            key: const Key('open-search'),
+            icon: const Icon(Icons.search),
+            tooltip: vTexts.globalSearchTitle,
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SearchScreen(items: items, papers: papers),
+              ),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.calendar_month),
             tooltip: vTexts.calendarTitle,

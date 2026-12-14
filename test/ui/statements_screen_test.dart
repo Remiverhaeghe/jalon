@@ -65,9 +65,25 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.text('Dépenses par famille'), findsOneWidget);
-    expect(find.textContaining('Courses'), findsOneWidget);
+    expect(find.textContaining('Courses'), findsWidgets);
     expect(find.text('Streaming test'), findsOneWidget);
     expect(find.byKey(const Key('add-streaming test#1349')), findsOneWidget);
+  });
+
+  testWidgets('les pistes et la déclaration trimestrielle s\'affichent', (pTester) async {
+    await _open(pTester, () async => _bytes(_csv()));
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('quarterly-total')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text('Déclaration trimestrielle (Caf)'), findsOneWidget);
+    expect(find.textContaining('2\u202f100,00'), findsWidgets);
+    expect(find.byKey(const Key('quarterly-missing')), findsNothing);
+    expect(find.byKey(const Key('advice-topCategory')), findsOneWidget);
   });
 
   testWidgets('ajouter le paiement crée un abonnement', (pTester) async {
