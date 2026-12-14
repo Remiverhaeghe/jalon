@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
-import '../logic/papers.dart';
 import '../logic/pending.dart';
 import '../state/papers_controller.dart';
 import 'folder_screen.dart';

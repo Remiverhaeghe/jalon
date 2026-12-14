@@ -1,3 +1,4 @@
+import '../storage/paper_store.dart';
 import 'papers.dart';
 
 /// Délai par défaut avant de relancer une démarche restée sans réponse.
