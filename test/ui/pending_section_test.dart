@@ -50,7 +50,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('pending-followup-old')));
     await pTester.pumpAndSettle();
 
-    expect(find.textContaining('Je me permets de revenir vers vous'), findsOneWidget);
+    expect(find.textContaining('de ma demande du 16 novembre 2026 : Demande ancienne'), findsOneWidget);
   });
 
   testWidgets('sans démarche partie, la section disparaît', (pTester) async {
