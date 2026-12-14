@@ -4,7 +4,10 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/people.dart';
 import '../state/settings_controller.dart';
 import '../storage/text_clipboard.dart';
+<<<<<<< HEAD
 import 'savs_screen.dart';
+=======
+>>>>>>> proches
 
 String personRoleLabel(AppLocalizations pTexts, PersonRole pRole) => switch (pRole) {
   PersonRole.concerned => pTexts.peopleRoleConcerned,
@@ -81,6 +84,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
     final vTexts = AppLocalizations.of(pContext);
 
     return Scaffold(
+<<<<<<< HEAD
       appBar: AppBar(
         title: Text(vTexts.peopleTitle),
         actions: [
@@ -94,6 +98,9 @@ class _PeopleScreenState extends State<PeopleScreen> {
           ),
         ],
       ),
+=======
+      appBar: AppBar(title: Text(vTexts.peopleTitle)),
+>>>>>>> proches
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('person-add'),
         onPressed: () => _edit(null),

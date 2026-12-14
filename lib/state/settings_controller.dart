@@ -112,6 +112,7 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+<<<<<<< HEAD
   /// Réponses du dossier SAVS/SAMSAH, par identifiant de champ.
   Map<String, String> get savsAnswers {
     final vSaved = _saved['savs'];
@@ -136,6 +137,8 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+=======
+>>>>>>> proches
   /// Bulletins de paie saisis, du plus ancien au plus récent.
   List<PayslipFacts> get payslips => payslipsFromJson(_saved['payslips']);
 
