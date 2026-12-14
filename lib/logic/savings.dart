@@ -84,6 +84,4 @@ List<SavingsGoal> goalsFromJson(Object? pJson) => [
       if (SavingsGoal.fromJson(vRaw) case final SavingsGoal vGoal) vGoal,
 ];
 
-List<Object?> goalsToJson(List<SavingsGoal> pGoals) => [
-  for (final vGoal in pGoals) vGoal.toJson(),
-];
+List<Object?> goalsToJson(List<SavingsGoal> pGoals) => [for (final vGoal in pGoals) vGoal.toJson()];

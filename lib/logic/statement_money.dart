@@ -103,12 +103,7 @@ List<AmountChange> amountChanges(
     final vGap = (vC.cents - vB.cents).abs();
     if (vStable && vGap >= _changeMinCents && vGap * 100 >= vB.cents.abs() * _changePercent) {
       rChanges.add(
-        AmountChange(
-          label: vC.label,
-          beforeCents: -vB.cents,
-          nowCents: -vC.cents,
-          on: vC.date,
-        ),
+        AmountChange(label: vC.label, beforeCents: -vB.cents, nowCents: -vC.cents, on: vC.date),
       );
     }
   }
@@ -146,7 +141,9 @@ YearComparison? billsYearOverYear(
     return null;
   }
   final vLatest = vMonths.last;
-  final vRecent = [for (var vBack = 2; vBack >= 0; vBack--) DateTime(vLatest.year, vLatest.month - vBack)];
+  final vRecent = [
+    for (var vBack = 2; vBack >= 0; vBack--) DateTime(vLatest.year, vLatest.month - vBack),
+  ];
   final vBefore = [for (final vMonth in vRecent) DateTime(vMonth.year - 1, vMonth.month)];
   if (!vBefore.every(vMonths.contains)) {
     return null;
@@ -201,8 +198,7 @@ class SavingsProposal {
   final int reserveHighCents;
 
   /// Mois pour atteindre le bas de la réserve en mettant [suggestedCents] de côté ; null sans marge.
-  int? get monthsToLow =>
-      suggestedCents <= 0 ? null : (reserveLowCents / suggestedCents).ceil();
+  int? get monthsToLow => suggestedCents <= 0 ? null : (reserveLowCents / suggestedCents).ceil();
 }
 
 /// Proposition d'épargne d'après les moyennes mensuelles des relevés ; null sans entrée d'argent.

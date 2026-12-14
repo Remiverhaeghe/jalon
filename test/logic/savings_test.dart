@@ -30,7 +30,14 @@ void main() {
     final vJson = goalsToJson([vGoal]);
 
     expect(goalsFromJson(vJson).single.name, 'Réserve test');
-    expect(goalsFromJson([...vJson, 'x', {'id': 'h', 'name': 'a', 'target': 0}]).length, 1);
+    expect(
+      goalsFromJson([
+        ...vJson,
+        'x',
+        {'id': 'h', 'name': 'a', 'target': 0},
+      ]).length,
+      1,
+    );
     expect(goalsFromJson(null), isEmpty);
   });
 }

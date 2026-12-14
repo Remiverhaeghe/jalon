@@ -66,10 +66,7 @@ class SavingsScreen extends StatelessWidget {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(pDialog).pop(false),
-            child: Text(vTexts.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.of(pDialog).pop(false), child: Text(vTexts.cancel)),
           FilledButton(
             key: const Key('goal-save'),
             onPressed: () => Navigator.of(pDialog).pop(true),
