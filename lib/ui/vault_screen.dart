@@ -156,10 +156,7 @@ class _VaultFormState extends State<_VaultForm> {
         ],
       ),
       actions: [
-        TextButton(
-          onPressed: () => Navigator.of(pContext).pop(),
-          child: Text(vTexts.cancel),
-        ),
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
         FilledButton(
           key: const Key('vault-save'),
           onPressed: () =>
