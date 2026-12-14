@@ -12,6 +12,7 @@ import 'package:jalon/ui/car_log_screen.dart';
 import 'package:jalon/ui/costs_screen.dart';
 import 'package:jalon/ui/home_cost_screen.dart';
 import 'package:jalon/ui/incomplete_screen.dart';
+import 'package:jalon/ui/inventory_screen.dart';
 import 'package:jalon/ui/renegotiate_screen.dart';
 import 'package:jalon/ui/reviews_screen.dart';
 
@@ -156,5 +157,15 @@ void main() {
 
     expect(find.byType(IncompleteScreen), findsOneWidget);
     expect(find.text('Manque : le montant, le rythme de paiement'), findsOneWidget);
+  });
+
+  testWidgets('les appareils s\'ouvrent depuis les bilans', (pTester) async {
+    final vItems = await load([]);
+    await pTester.pumpWidget(localized(ReviewsScreen(items: vItems)));
+
+    await pTester.tap(find.byKey(const Key('review-inventory')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byType(InventoryScreen), findsOneWidget);
   });
 }

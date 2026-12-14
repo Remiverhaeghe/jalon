@@ -466,4 +466,15 @@ void main() {
     expect(vStore.saved.single.reference, 'REF-42');
     expect(vStore.saved.single.contact, 'Service test');
   });
+
+  testWidgets('le prix d\'achat d\'une garantie est rangé', (pTester) async {
+    final (_, vStore) = await open(pTester);
+
+    await startAdd(pTester, 'Garantie');
+    await pTester.enterText(find.byType(TextFormField).at(0), 'Lave-linge test');
+    await pTester.enterText(find.byKey(const Key('field-price')), '450');
+    await tapText(pTester, 'Enregistrer');
+
+    expect(vStore.saved.single.amountCents, 45000);
+  });
 }

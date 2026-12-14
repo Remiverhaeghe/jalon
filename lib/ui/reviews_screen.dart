@@ -7,6 +7,7 @@ import 'car_log_screen.dart';
 import 'costs_screen.dart';
 import 'home_cost_screen.dart';
 import 'incomplete_screen.dart';
+import 'inventory_screen.dart';
 import 'renegotiate_screen.dart';
 
 /// Les bilans tirés des éléments : carnet d'entretien, ce que coûte la maison, contrats à regarder.
@@ -61,6 +62,17 @@ class ReviewsScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(builder: (_) => CostsScreen(items: items)),
+            ),
+          ),
+          ListTile(
+            key: const Key('review-inventory'),
+            leading: const Icon(Icons.kitchen_outlined),
+            title: Text(vTexts.inventoryTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => vNavigator.push(
+              MaterialPageRoute<void>(
+                builder: (_) => InventoryScreen(items: items, settings: settings),
+              ),
             ),
           ),
           ListTile(

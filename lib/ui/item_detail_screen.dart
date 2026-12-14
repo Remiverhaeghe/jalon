@@ -152,6 +152,11 @@ class ItemDetailScreen extends StatelessWidget {
           _Fact(label: pTexts.factPurchased, value: pDate.format(pItem.purchased!)),
         if (warrantyEnd(pItem) case final DateTime vEnd)
           _Fact(label: pTexts.factWarrantyEnd, value: pDate.format(vEnd)),
+        if (pItem.amountCents != null)
+          _Fact(
+            label: pTexts.fieldPrice,
+            value: formatMoney(pItem.amountCents!, pLanguage: pLanguage),
+          ),
       ],
     };
   }

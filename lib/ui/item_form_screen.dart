@@ -202,6 +202,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         remindDays: vRemind,
         purchased: _date,
         warrantyMonths: _intOrNull(_warrantyMonths.text),
+        amountCents: parseCents(_amount.text),
       ),
     };
   }
@@ -316,6 +317,16 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           decoration: InputDecoration(labelText: pTexts.fieldWarrantyMonths),
           keyboardType: TextInputType.number,
           validator: _required(pTexts.errorMonths, 240),
+        ),
+        gap(),
+        TextFormField(
+          key: const Key('field-price'),
+          controller: _amount,
+          decoration: InputDecoration(labelText: pTexts.fieldPrice),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          validator: (pValue) => (pValue ?? '').trim().isNotEmpty && parseCents(pValue!) == null
+              ? pTexts.errorAmount
+              : null,
         ),
       ],
     };
