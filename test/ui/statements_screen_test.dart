@@ -10,6 +10,7 @@ import 'package:jalon/logic/statement_categories.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/pdf_text.dart';
+import 'package:jalon/storage/text_clipboard.dart';
 import 'package:jalon/ui/statements_screen.dart';
 
 import '../support/fakes.dart';
@@ -36,6 +37,7 @@ Future<ItemsController> _open(
   PdfTextReader? pReader,
   SettingsController? pSettings,
   FileSharer? pSharer,
+  TextClipboard? pClipboard,
 }) async {
   final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
   await vItems.load();
@@ -49,6 +51,7 @@ Future<ItemsController> _open(
         settings: pSettings,
         sharer: pSharer ?? MemoryFileSharer(),
         sealIterations: 1000,
+        clipboard: pClipboard ?? MemoryClipboard(),
         pickFile: pPick,
         pdfReader: pReader ?? (_) => throw StateError('pas de PDF'),
       ),
@@ -282,5 +285,39 @@ void main() {
 
     expect(vSharer.shared, isEmpty);
     expect(find.textContaining('8 caractères'), findsWidgets);
+  });
+
+  testWidgets('la proposition d\'épargne et le tableau mois par mois s\'affichent', (
+    pTester,
+  ) async {
+    await _open(pTester, () async => _bytes(_csv()));
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('savings-proposal')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(find.text('Reste de chaque mois'), findsOneWidget);
+    expect(find.byKey(const Key('savings-reserve')), findsOneWidget);
+    expect(find.textContaining('Banque de France'), findsOneWidget);
+  });
+
+  testWidgets('copier le récapitulatif trimestriel le met dans le presse-papiers', (pTester) async {
+    final vClipboard = MemoryClipboard();
+    await _open(pTester, () async => _bytes(_csv()), pClipboard: vClipboard);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('quarterly-copy')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pTester.tap(find.byKey(const Key('quarterly-copy')));
+    await pTester.pump();
+
+    expect(vClipboard.text, contains('Déclaration trimestrielle'));
+    expect(vClipboard.text, contains('2\u202f100,00'));
   });
 }

@@ -7,6 +7,7 @@ import '../logic/payslip_codec.dart';
 import '../logic/people.dart';
 import '../logic/payslips.dart';
 import '../logic/pin_lock.dart';
+import '../logic/savings.dart';
 import '../logic/secret_box.dart';
 import '../logic/statement_categories.dart';
 import '../logic/statement_review.dart';
@@ -169,6 +170,31 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Objectifs d'épargne.
+  List<SavingsGoal> get goals => goalsFromJson(_saved['goals']);
+
+  Future<void> setGoal(SavingsGoal pGoal) async {
+    final vAll = goals;
+    final vIndex = vAll.indexWhere((vOther) => vOther.id == pGoal.id);
+    if (vIndex >= 0) {
+      vAll[vIndex] = pGoal;
+    } else {
+      vAll.add(pGoal);
+    }
+    _saved['goals'] = goalsToJson(vAll);
+    notifyListeners();
+    await _write();
+  }
+
+  Future<void> removeGoal(String pId) async {
+    _saved['goals'] = goalsToJson([
+      for (final vGoal in goals)
+        if (vGoal.id != pId) vGoal,
+    ]);
+    notifyListeners();
+    await _write();
+  }
+
   /// Clés des réglages qui partent dans la sauvegarde chiffrée : tout ce que l'utilisateur a saisi,
   /// jamais le code, l'empreinte ni le thème.
   static const backupKeys = [
@@ -176,6 +202,7 @@ class SettingsController extends ChangeNotifier {
     'savs',
     'form_mdph',
     'vault',
+    'goals',
     'payslips',
     'payslipLeave',
     'payslipMinBase',

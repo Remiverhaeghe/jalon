@@ -15,8 +15,10 @@ import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pdf_text.dart';
+import '../storage/text_clipboard.dart';
 import 'letters_screen.dart';
 import 'statements_advice_sections.dart';
+import 'statements_money_sections.dart';
 import 'statements_sections.dart';
 
 /// Analyse de relevés de compte (export CSV ou PDF) : dépenses par famille, budgets, paiements
@@ -30,6 +32,7 @@ class StatementsScreen extends StatefulWidget {
     this.pickFile = pickBytesFile,
     this.pdfReader = readPdfText,
     this.sharer = const SystemFileSharer(),
+    this.clipboard = const SystemClipboard(),
     this.sealIterations = defaultIterations,
   });
 
@@ -46,6 +49,9 @@ class StatementsScreen extends StatefulWidget {
 
   /// Envoi du dossier chiffré ; remplacé par un faux dans les tests.
   final FileSharer sharer;
+
+  /// Presse-papiers du récapitulatif trimestriel ; remplacé par un faux dans les tests.
+  final TextClipboard clipboard;
 
   /// Tours de la dérivation de clé ; réduits dans les tests.
   final int sealIterations;
@@ -259,6 +265,16 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 pNow: widget.items.now,
                 pSettings: widget.settings,
                 pOnChanged: () => setState(() {}),
+              ),
+            if (vLines.isNotEmpty)
+              ...statementsMoneySections(
+                pContext,
+                vTexts,
+                pLines: vLines,
+                pRules: widget.settings?.statementRules ?? const {},
+                pNow: widget.items.now,
+                pSettings: widget.settings,
+                pClipboard: widget.clipboard,
               ),
           ],
         ),
