@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+
 - Bilans (icône de l'accueil) : « Carnet d'entretien » d'un groupe (une voiture, la maison) avec ses passages, le coût noté, les kilomètres parcourus entre le premier et le dernier relevé et un export PDF ; « Ce que ma maison coûte » : par année, ce qui revient (abonnements, contrats, entretien ramené à un an) plus les travaux à prévoir saisis, et les équipements dont l'achat date d'au moins 5, 10 ou 15 ans (garanties avec date d'achat) ; « Contrats à regarder » : abonnements en cours avec hausse de prix de moins d'un an, renouvellement dans les 4 mois ou coût annuel d'au moins 300 €, sans économie devinée. Démarche type « Voiture : contrôle technique et assurance ». Travaux et seuil d'âge partent dans la sauvegarde chiffrée.
 
 - Comptes : « Reste de chaque mois » (entrées, dépenses, reste de chaque mois ; l'épargne mise de côté n'est pas une dépense) ; alerte quand un prélèvement resté stable change de montant ; factures (énergie, eau, téléphone, assurance) des trois derniers mois comparées aux mêmes mois un an plus tôt ; « Ce qui peut être mis de côté » : le plus petit entre 20 % des entrées (règle 50/30/20, La finance pour tous) et ce qui reste chaque mois, avec une épargne de précaution visée de 2 à 6 mois de revenus (Banque de France, relayée par l'INC) et le temps pour l'atteindre, présenté comme repère et non comme conseil ; « Mes objectifs d'épargne » (somme à atteindre, déjà de côté, rythme mensuel, mois d'atteinte, sauvegardés avec le reste) ; « Copier le récapitulatif » du trimestre à recopier sur caf.fr.
