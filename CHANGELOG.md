@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Lot K, relevés de compte (logique, sans écran encore) : lecture d'un export CSV de banque (séparateur, en-tête, débit et crédit, montants et dates à la française) et du texte d'un relevé PDF ; familles de dépenses comme dans une application de banque (revenus, logement, factures, courses, transport, santé, loisirs, achats, espèces, épargne, frais), corrigeables par commerçant ; repérage des paiements qui reviennent (mensuel, trimestriel, annuel) avec prochaine date, coût par an et hausse de prix. Tout reste sur l'appareil.
+
 - Lecture de facture : un bouton « Lire la facture » sur la photo d'un élément lit le texte sur le téléphone (ML Kit, modèle embarqué, rien ne part sur Internet), propose la date, le montant et le fournisseur, et les applique si tu acceptes : montant d'un abonnement, date d'achat d'une garantie, passage chiffré d'un entretien. La copie déchiffrée envoyée à ML Kit est effacée aussitôt.
 - Verrou : un rideau uni cache l'appli dans l'aperçu des applis récentes, et le délai avant que le code soit redemandé se règle (tout de suite, 1, 5 ou 15 minutes) dans la feuille du verrou.
 - Sauvegarde chiffrée : les photos et PDF joints (éléments et papiers) partent avec elle et se remettent en place à la restauration ; la sauvegarde en clair reste sans pièces.

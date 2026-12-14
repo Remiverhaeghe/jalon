@@ -21,6 +21,7 @@ Cahier des charges complet : `D:\Projet_dev\_idees\jalon-cahier-des-charges.md`.
 | J | Play Store : `docs/publication-play-store.md`, politique de confidentialité, fiche (faits) ; test fermé de 12 testeurs pendant 14 jours et envoi dans la console, à faire par toi | Dossier prêt |
 | 6 | Papiers : un dossier par personne, papiers attendus (fiche de paie, avis d'impôt, quittance, chèque énergie…), ce qui manque mois par mois, à-faire (demander, payer, rendez-vous, contrat à revoir), photo du papier. Contrôle des bulletins (taux, primes, congés, minimum et congés d'ancienneté Syntec) : logique faite et testée, saisie et affichage à faire | Faits : dossiers, manques, à-faire, photo |
 | 7 | Verrou de l'appli par code, sauvegarde chiffrée par mot de passe (papiers compris) | Fait, avec l'empreinte digitale et le chiffrement des photos au repos (clé dans le Keystore) |
+| K | Relevés de compte : lecture CSV et PDF, familles de dépenses, abonnements repérés (logique faite) ; écran « Relevés », outil PC et dossier chiffré à déposer sur le téléphone, à faire | Logique faite |
 | 5 | Version web installable pour l'iPhone, sans compte Apple Developer | Fait ; à activer : Pages (Settings, Pages, source « GitHub Actions ») |
 
 ## À prévoir
