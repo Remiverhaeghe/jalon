@@ -88,6 +88,8 @@ class _BackupScreenState extends State<BackupScreen> {
       pTexts.recapSubscriptions(money(vRecap.monthlyCents), money(vRecap.yearlyCents)),
       if (vRecap.upkeepYearlyCents > 0) pTexts.totalUpkeepPerYear(money(vRecap.upkeepYearlyCents)),
       if (vRecap.savedYearlyCents > 0) pTexts.recapSaved(money(vRecap.savedYearlyCents)),
+      for (final vGroup in vRecap.byGroup.entries)
+        pTexts.recapGroup(vGroup.key, money(vGroup.value)),
       if (vRecap.next.isNotEmpty) pTexts.recapNext,
       for (final vEvent in vRecap.next)
         pTexts.recapRow(
