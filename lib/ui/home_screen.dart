@@ -17,6 +17,7 @@ import 'family_shape.dart';
 import 'item_form_screen.dart';
 import 'papers_screen.dart';
 import 'security_sheet.dart';
+import 'statements_screen.dart';
 import 'theme_sheet.dart';
 import 'theme.dart';
 import 'wheel_painter.dart';
@@ -114,6 +115,14 @@ class HomeScreen extends StatelessWidget {
             onPressed: () => Navigator.of(
               pContext,
             ).push(MaterialPageRoute<void>(builder: (_) => CalendarScreen(items: items))),
+          ),
+          IconButton(
+            key: const Key('open-statements'),
+            icon: const Icon(Icons.account_balance_outlined),
+            tooltip: vTexts.statementsTitle,
+            onPressed: () => Navigator.of(
+              pContext,
+            ).push(MaterialPageRoute<void>(builder: (_) => StatementsScreen(items: items))),
           ),
           IconButton(
             icon: const Icon(Icons.save_alt),
