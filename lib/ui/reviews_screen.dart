@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import 'car_log_screen.dart';
+import 'costs_screen.dart';
 import 'home_cost_screen.dart';
 import 'renegotiate_screen.dart';
 
@@ -50,6 +51,15 @@ class ReviewsScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(builder: (_) => RenegotiateScreen(items: items)),
+            ),
+          ),
+          ListTile(
+            key: const Key('review-costs'),
+            leading: const Icon(Icons.payments_outlined),
+            title: Text(vTexts.costsTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => vNavigator.push(
+              MaterialPageRoute<void>(builder: (_) => CostsScreen(items: items)),
             ),
           ),
         ],

@@ -29,6 +29,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _notice;
   late final TextEditingController _note;
   late final TextEditingController _group;
+  late final TextEditingController _reference;
+  late final TextEditingController _contact;
   late final TextEditingController _everyMonths;
   late final TextEditingController _everyKm;
   late final TextEditingController _lastKm;
@@ -52,6 +54,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _notice = TextEditingController(text: vOld?.noticeDays?.toString() ?? '');
     _note = TextEditingController(text: vOld?.note ?? '');
     _group = TextEditingController(text: vOld?.group ?? '');
+    _reference = TextEditingController(text: vOld?.reference ?? '');
+    _contact = TextEditingController(text: vOld?.contact ?? '');
     _everyMonths = TextEditingController(text: vOld?.everyMonths?.toString() ?? '');
     _everyKm = TextEditingController(text: vOld?.everyKm?.toString() ?? '');
     _lastKm = TextEditingController();
@@ -73,6 +77,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _amount.dispose();
     _notice.dispose();
     _note.dispose();
+    _reference.dispose();
+    _contact.dispose();
     _group.dispose();
     _everyMonths.dispose();
     _everyKm.dispose();
@@ -128,6 +134,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final vName = _name.text.trim();
     final vNote = _note.text.trim();
     final vGroup = _group.text.trim();
+    final vReference = _reference.text.trim();
+    final vContact = _contact.text.trim();
     final vStopped = vOld?.stopped ?? false;
     final vRemind = parseRemindDays(_remind.text) ?? JalonItem.remindDaysFor(_family);
 
@@ -138,6 +146,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         name: vName,
         note: vNote,
         group: vGroup,
+        reference: vReference,
+        contact: vContact,
         stopped: vStopped,
         remindDays: vRemind,
         amountCents: parseCents(_amount.text),
@@ -152,6 +162,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         name: vName,
         note: vNote,
         group: vGroup,
+        reference: vReference,
+        contact: vContact,
         stopped: vStopped,
         remindDays: vRemind,
         everyMonths: _intOrNull(_everyMonths.text),
@@ -164,6 +176,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         name: vName,
         note: vNote,
         group: vGroup,
+        reference: vReference,
+        contact: vContact,
         stopped: vStopped,
         remindDays: vRemind,
         purchased: _date,
@@ -337,6 +351,18 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                   labelText: vTexts.fieldGroup,
                   helperText: vTexts.fieldGroupHint,
                 ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                key: const Key('field-reference'),
+                controller: _reference,
+                decoration: InputDecoration(labelText: vTexts.fieldReference),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                key: const Key('field-contact'),
+                controller: _contact,
+                decoration: InputDecoration(labelText: vTexts.fieldContact),
               ),
               const SizedBox(height: 16),
               TextFormField(

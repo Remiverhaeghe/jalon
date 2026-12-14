@@ -9,6 +9,7 @@ import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/car_log_screen.dart';
+import 'package:jalon/ui/costs_screen.dart';
 import 'package:jalon/ui/home_cost_screen.dart';
 import 'package:jalon/ui/renegotiate_screen.dart';
 import 'package:jalon/ui/reviews_screen.dart';
@@ -131,5 +132,15 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('car-total')), findsOneWidget);
+  });
+
+  testWidgets('le bilan des coûts s\'ouvre depuis les bilans', (pTester) async {
+    final vItems = await load([sampleSubscription()]);
+    await pTester.pumpWidget(localized(ReviewsScreen(items: vItems)));
+
+    await pTester.tap(find.byKey(const Key('review-costs')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byType(CostsScreen), findsOneWidget);
   });
 }

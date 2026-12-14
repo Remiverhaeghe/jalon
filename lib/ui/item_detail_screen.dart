@@ -449,6 +449,9 @@ class ItemDetailScreen extends StatelessWidget {
               ),
             ),
             if (pItem.group.isNotEmpty) _Fact(label: vTexts.fieldGroup, value: pItem.group),
+            if (pItem.reference.isNotEmpty)
+              _Fact(label: vTexts.fieldReference, value: pItem.reference),
+            if (pItem.contact.isNotEmpty) _Fact(label: vTexts.fieldContact, value: pItem.contact),
             if (pItem.note.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(pItem.note, style: TextStyle(color: vColors.muted)),

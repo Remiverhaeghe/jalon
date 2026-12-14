@@ -99,6 +99,8 @@ class JalonItem {
     this.odometerKm,
     this.odometerOn,
     this.priceChanges = const [],
+    this.reference = '',
+    this.contact = '',
   });
 
   /// Rappels de départ : 14 jours et 3 jours avant l'échéance.
@@ -162,6 +164,12 @@ class JalonItem {
   /// Abonnement : changements de prix notés, du plus ancien au plus récent.
   final List<PriceChange> priceChanges;
 
+  /// Contrat : numéro de contrat ou de client, pour le retrouver au téléphone ; vide sans numéro.
+  final String reference;
+
+  /// Contrat : interlocuteur ou service à joindre (nom, téléphone, adresse mail) ; vide sans contact.
+  final String contact;
+
   /// Regroupement libre (une voiture, la maison) pour chiffrer ce que coûte chacun ; vide sans groupe.
   final String group;
 
@@ -221,6 +229,8 @@ class JalonItem {
     odometerOn: odometerOn ?? this.odometerOn,
     priceChanges: priceChanges ?? this.priceChanges,
     group: group,
+    reference: reference,
+    contact: contact,
   );
 
   Map<String, Object?> toJson() => {
@@ -229,6 +239,8 @@ class JalonItem {
     'name': name,
     if (note.isNotEmpty) 'note': note,
     if (group.isNotEmpty) 'group': group,
+    if (reference.isNotEmpty) 'reference': reference,
+    if (contact.isNotEmpty) 'contact': contact,
     if (stopped) 'stopped': true,
     'remind': remindDays,
     if (amountCents != null) 'amount': amountCents,
@@ -277,6 +289,8 @@ class JalonItem {
       name: vName,
       note: vNote is String ? vNote : '',
       group: pJson['group'] is String ? (pJson['group']! as String) : '',
+      reference: pJson['reference'] is String ? (pJson['reference']! as String) : '',
+      contact: pJson['contact'] is String ? (pJson['contact']! as String) : '',
       stopped: pJson['stopped'] == true,
       remindDays: vRemind is List ? vRemind.whereType<int>().toList() : defaultRemindDays,
       amountCents: vAmount is int ? vAmount : null,
