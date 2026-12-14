@@ -302,7 +302,10 @@ class PaperTodo {
       return null;
     }
 
-    return DateTime(pNow.year, pNow.month, pNow.day).difference(vSent).inDays;
+    // En UTC pour qu'un changement d'heure ne retire pas un jour
+    return DateTime.utc(pNow.year, pNow.month, pNow.day)
+        .difference(DateTime.utc(vSent.year, vSent.month, vSent.day))
+        .inDays;
   }
 
   /// Change l'avancement : un retour à « à faire » efface le jour d'envoi.
