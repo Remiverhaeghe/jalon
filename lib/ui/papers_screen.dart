@@ -5,6 +5,7 @@ import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import 'folder_screen.dart';
 import 'payslips_screen.dart';
+import 'people_screen.dart';
 
 /// Les dossiers de papiers : un par personne, avec ce qui manque et ce qu'il reste à faire.
 class PapersScreen extends StatelessWidget {
@@ -51,6 +52,15 @@ class PapersScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(vTexts.papersTitle),
         actions: [
+          if (settings case final SettingsController vSettings)
+            IconButton(
+              key: const Key('open-people'),
+              icon: const Icon(Icons.groups_outlined),
+              tooltip: vTexts.peopleOpen,
+              onPressed: () => Navigator.of(pContext).push(
+                MaterialPageRoute<void>(builder: (_) => PeopleScreen(settings: vSettings)),
+              ),
+            ),
           if (settings case final SettingsController vSettings)
             IconButton(
               key: const Key('open-payslips'),
