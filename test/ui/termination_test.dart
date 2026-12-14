@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:jalon/l10n/gen/app_localizations_fr.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/text_clipboard.dart';
@@ -9,6 +10,8 @@ import 'package:jalon/ui/termination_text.dart';
 import '../support/localized.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('fr'));
+
   final vTexts = AppLocalizationsFr();
   final vToday = DateTime(2026, 12, 14);
 
