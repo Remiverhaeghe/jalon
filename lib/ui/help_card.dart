@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../state/settings_controller.dart';
+import 'tour_screen.dart';
 
 /// Mot de bienvenue du premier lancement : trois lignes, à fermer une fois lues.
 class HelpCard extends StatelessWidget {
@@ -32,13 +33,22 @@ class HelpCard extends StatelessWidget {
                 Text(vTexts.helpAdd),
                 Text(vTexts.helpWheel),
                 Text(vTexts.helpPrivacy),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(
-                    key: const Key('help-dismiss'),
-                    onPressed: settings.setHelpSeen,
-                    child: Text(vTexts.helpDismiss),
-                  ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    TextButton(
+                      key: const Key('help-tour'),
+                      onPressed: () => Navigator.of(
+                        pContext,
+                      ).push(MaterialPageRoute<void>(builder: (_) => const TourScreen())),
+                      child: Text(vTexts.tourOpen),
+                    ),
+                    TextButton(
+                      key: const Key('help-dismiss'),
+                      onPressed: settings.setHelpSeen,
+                      child: Text(vTexts.helpDismiss),
+                    ),
+                  ],
                 ),
               ],
             ),

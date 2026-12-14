@@ -275,6 +275,21 @@ void main() {
     expect(vSettings.helpSeen, isTrue);
   });
 
+  testWidgets('le mot de bienvenue ouvre la visite guidée', (pTester) async {
+    final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
+    await vItems.load();
+    final vSettings = SettingsController(MemorySettingsStore());
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(HomeScreen(items: vItems, settings: vSettings)));
+
+    await pTester.tap(find.byKey(const Key('help-tour')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Ajouter un élément'), findsOneWidget);
+  });
+
   testWidgets('les papiers attendus depuis longtemps sont signalés sur l\'accueil', (
     pTester,
   ) async {

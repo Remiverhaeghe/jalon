@@ -9,7 +9,10 @@ import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/car_log_screen.dart';
+import 'package:jalon/ui/costs_screen.dart';
 import 'package:jalon/ui/home_cost_screen.dart';
+import 'package:jalon/ui/incomplete_screen.dart';
+import 'package:jalon/ui/inventory_screen.dart';
 import 'package:jalon/ui/renegotiate_screen.dart';
 import 'package:jalon/ui/reviews_screen.dart';
 
@@ -131,5 +134,52 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('car-total')), findsOneWidget);
+  });
+
+  testWidgets('le bilan des coûts s\'ouvre depuis les bilans', (pTester) async {
+    final vItems = await load([sampleSubscription()]);
+    await pTester.pumpWidget(localized(ReviewsScreen(items: vItems)));
+
+    await pTester.tap(find.byKey(const Key('review-costs')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byType(CostsScreen), findsOneWidget);
+  });
+
+  testWidgets('l\'écran « À compléter » liste ce qui manque à un élément', (pTester) async {
+    final vItems = await load([
+      const JalonItem(id: 'x', family: DueFamily.subscription, name: 'Contrat vide'),
+    ]);
+    await pTester.pumpWidget(localized(ReviewsScreen(items: vItems)));
+
+    await pTester.tap(find.byKey(const Key('review-incomplete')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byType(IncompleteScreen), findsOneWidget);
+    expect(find.text('Manque : le montant, le rythme de paiement'), findsOneWidget);
+  });
+
+  testWidgets('les appareils s\'ouvrent depuis les bilans', (pTester) async {
+    final vItems = await load([]);
+    await pTester.pumpWidget(localized(ReviewsScreen(items: vItems)));
+
+    await pTester.tap(find.byKey(const Key('review-inventory')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byType(InventoryScreen), findsOneWidget);
+  });
+
+  testWidgets('le résumé pour un aidant part en PDF', (pTester) async {
+    final vItems = await load([sampleSubscription()]);
+    final vSharer = MemoryFileSharer();
+    await pTester.pumpWidget(localized(ReviewsScreen(items: vItems, sharer: vSharer)));
+
+    await pTester.runAsync(() async {
+      await pTester.tap(find.byKey(const Key('review-summary')));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+
+    expect(vSharer.sharedBytes.single.name, 'echeances-30-jours.pdf');
+    expect(vSharer.sharedBytes.single.mime, 'application/pdf');
   });
 }

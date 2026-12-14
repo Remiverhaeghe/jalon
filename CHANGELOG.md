@@ -4,6 +4,16 @@
 
 ### Ajouté
 
+- Visite guidée en cinq écrans, depuis le mot de bienvenue ou les bilans. Fiche Play Store mise à jour (papiers, comptes, maison, saisie rapide) et calendrier du test fermé de 14 jours.
+
+- Aidant : « Échéances pour un aidant » envoie en PDF ce qui tombe dans les 30 prochains jours (retards compris), pour qu'un proche puisse relayer.
+
+- Appareils : une garantie reçoit un prix d'achat facultatif ; l'écran « Mes appareils » les range du plus ancien au plus récent avec leur âge, leur prix et le total, et signale ceux qui atteignent l'âge réglé pour les équipements.
+
+- Saisie rapide : une ligne comme « Streaming 13,99 par mois le 20 » remplit nom, montant, rythme et jour du formulaire d'un abonnement. Un écran « À compléter » liste ce qui manque aux éléments (montant, rythme, préavis, durée de garantie).
+
+- Contrats : un numéro de contrat ou de client et un interlocuteur se notent sur chaque élément ; un bilan « Ce que coûtent mes contrats » classe les abonnements du plus cher au moins cher, avec le total par an.
+
 - Démarches en cours : le délai avant la relance proposée se choisit (7, 15 ou 30 jours) dans les réglages d'affichage, et part dans la sauvegarde chiffrée.
 
 - Accueil et confort : les échéances sont rangées en trois niveaux (« À faire maintenant », « Cette semaine », « Plus tard ») ; « Papiers attendus » signale un papier attendu depuis plus de 2 mois ; chaque famille a son interrupteur de rappels dans les réglages d'affichage ; une carte d'aide au premier lancement se ferme d'un geste ; journal des plantages local (date, type d'erreur, quatre lignes de trace, jamais le message ni de donnée personnelle), 200 lignes au plus, partageable depuis « Sauvegarde », rien n'est envoyé. Tests de cibles tactiles, de libellés pour TalkBack et de police agrandie sur le coffre, les bilans et l'épargne.

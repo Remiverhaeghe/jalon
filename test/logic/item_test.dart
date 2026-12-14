@@ -249,4 +249,28 @@ void main() {
       expect(vFull.toJson().containsKey('priceChanges'), isFalse);
     });
   });
+
+  test('le numéro de contrat et l\'interlocuteur se rangent et se relisent', () {
+    const vItem = JalonItem(
+      id: 'c',
+      family: DueFamily.subscription,
+      name: 'Contrat test',
+      reference: 'ABC-123',
+      contact: 'Service client, 0102030405',
+    );
+
+    final vBack = JalonItem.fromJson(vItem.toJson())!;
+
+    expect(vBack.reference, 'ABC-123');
+    expect(vBack.contact, 'Service client, 0102030405');
+    expect(vBack.copyWith(stopped: true).reference, 'ABC-123');
+    expect(
+      const JalonItem(
+        id: 'x',
+        family: DueFamily.upkeep,
+        name: 'N',
+      ).toJson().containsKey('reference'),
+      isFalse,
+    );
+  });
 }

@@ -352,7 +352,7 @@ void main() {
     await tapText(pTester, 'Lave-linge test');
     await tapText(pTester, 'Modifier');
     expect(find.text('30, 7'), findsOneWidget);
-    await pTester.enterText(find.byType(TextFormField).at(2), '60, 14');
+    await pTester.enterText(find.byType(TextFormField).at(3), '60, 14');
     await tapText(pTester, 'Enregistrer');
 
     expect(vStore.saved.single.remindDays, [60, 14]);
@@ -433,5 +433,49 @@ void main() {
     await tapText(pTester, 'Modifier');
 
     expect(find.text('Partir d\'un modèle'), findsNothing);
+  });
+
+  testWidgets('la saisie rapide remplit le nom, le montant, le rythme et le jour', (pTester) async {
+    final (_, vStore) = await open(pTester);
+
+    await startAdd(pTester, 'Abonnement');
+    await pTester.enterText(find.byKey(const Key('quick-line')), 'Salle test 29,90 par mois le 20');
+    await pTester.tap(find.byKey(const Key('quick-apply')));
+    await pTester.pumpAndSettle();
+    await tapText(pTester, 'Enregistrer');
+
+    final vSaved = vStore.saved.single;
+    expect(vSaved.name, 'Salle test');
+    expect(vSaved.amountCents, 2990);
+    expect(vSaved.period, BillingPeriod.monthly);
+    expect(vSaved.renewal, DateTime(2026, 12, 20));
+  });
+
+  testWidgets('le numéro de contrat et l\'interlocuteur sont rangés et montrés sur la fiche', (
+    pTester,
+  ) async {
+    final (_, vStore) = await open(pTester);
+
+    await startAdd(pTester, 'Abonnement');
+    await pTester.enterText(find.byType(TextFormField).at(0), 'Contrat test');
+    await pTester.enterText(find.byType(TextFormField).at(1), '10');
+    await pTester.enterText(find.byKey(const Key('field-reference')), 'REF-42');
+    await pTester.enterText(find.byKey(const Key('field-contact')), 'Service test');
+    await tapText(pTester, 'Enregistrer');
+
+    expect(vStore.saved.single.reference, 'REF-42');
+    expect(vStore.saved.single.contact, 'Service test');
+  });
+
+  testWidgets('le prix d\'achat d\'une garantie est rangé', (pTester) async {
+    final (_, vStore) = await open(pTester);
+
+    await startAdd(pTester, 'Garantie');
+    await pTester.enterText(find.byType(TextFormField).at(0), 'Lave-linge test');
+    await pTester.enterText(find.byType(TextFormField).at(1), '24');
+    await pTester.enterText(find.byKey(const Key('field-price')), '450');
+    await tapText(pTester, 'Enregistrer');
+
+    expect(vStore.saved.single.amountCents, 45000);
   });
 }

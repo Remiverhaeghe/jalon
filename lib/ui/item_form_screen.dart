@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
+import '../logic/quick_line.dart';
 import '../logic/templates.dart';
 import '../state/items_controller.dart';
 import 'due_text.dart';
@@ -29,6 +30,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _notice;
   late final TextEditingController _note;
   late final TextEditingController _group;
+  late final TextEditingController _reference;
+  late final TextEditingController _quick;
+  late final TextEditingController _contact;
   late final TextEditingController _everyMonths;
   late final TextEditingController _everyKm;
   late final TextEditingController _lastKm;
@@ -52,6 +56,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _notice = TextEditingController(text: vOld?.noticeDays?.toString() ?? '');
     _note = TextEditingController(text: vOld?.note ?? '');
     _group = TextEditingController(text: vOld?.group ?? '');
+    _reference = TextEditingController(text: vOld?.reference ?? '');
+    _quick = TextEditingController();
+    _contact = TextEditingController(text: vOld?.contact ?? '');
     _everyMonths = TextEditingController(text: vOld?.everyMonths?.toString() ?? '');
     _everyKm = TextEditingController(text: vOld?.everyKm?.toString() ?? '');
     _lastKm = TextEditingController();
@@ -73,6 +80,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _amount.dispose();
     _notice.dispose();
     _note.dispose();
+    _reference.dispose();
+    _quick.dispose();
+    _contact.dispose();
     _group.dispose();
     _everyMonths.dispose();
     _everyKm.dispose();
@@ -104,6 +114,22 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     });
   }
 
+  /// Remplit nom, montant, rythme et jour d'après la ligne de saisie rapide ; ce que la ligne ne dit
+  /// pas reste tel quel.
+  void _applyQuick() {
+    final vEntry = parseQuickLine(_quick.text, widget.items.now);
+    setState(() {
+      if (vEntry.name.isNotEmpty) {
+        _name.text = vEntry.name;
+      }
+      if (vEntry.amountCents case final int vCents) {
+        _amount.text = _plainAmount(vCents);
+      }
+      _period = vEntry.period ?? _period;
+      _date = vEntry.renewal ?? _date;
+    });
+  }
+
   Future<void> _pickDate() async {
     final vPicked = await showDatePicker(
       context: context,
@@ -128,6 +154,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final vName = _name.text.trim();
     final vNote = _note.text.trim();
     final vGroup = _group.text.trim();
+    final vReference = _reference.text.trim();
+    final vContact = _contact.text.trim();
     final vStopped = vOld?.stopped ?? false;
     final vRemind = parseRemindDays(_remind.text) ?? JalonItem.remindDaysFor(_family);
 
@@ -138,6 +166,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         name: vName,
         note: vNote,
         group: vGroup,
+        reference: vReference,
+        contact: vContact,
         stopped: vStopped,
         remindDays: vRemind,
         amountCents: parseCents(_amount.text),
@@ -152,6 +182,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         name: vName,
         note: vNote,
         group: vGroup,
+        reference: vReference,
+        contact: vContact,
         stopped: vStopped,
         remindDays: vRemind,
         everyMonths: _intOrNull(_everyMonths.text),
@@ -164,10 +196,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         name: vName,
         note: vNote,
         group: vGroup,
+        reference: vReference,
+        contact: vContact,
         stopped: vStopped,
         remindDays: vRemind,
         purchased: _date,
         warrantyMonths: _intOrNull(_warrantyMonths.text),
+        amountCents: parseCents(_amount.text),
       ),
     };
   }
@@ -232,6 +267,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         ),
         gap(),
         DropdownButtonFormField<BillingPeriod>(
+          key: ValueKey(_period),
           initialValue: _period,
           decoration: InputDecoration(labelText: pTexts.fieldPeriod),
           items: [
@@ -282,6 +318,16 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           keyboardType: TextInputType.number,
           validator: _required(pTexts.errorMonths, 240),
         ),
+        gap(),
+        TextFormField(
+          key: const Key('field-price'),
+          controller: _amount,
+          decoration: InputDecoration(labelText: pTexts.fieldPrice),
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          validator: (pValue) => (pValue ?? '').trim().isNotEmpty && parseCents(pValue!) == null
+              ? pTexts.errorAmount
+              : null,
+        ),
       ],
     };
   }
@@ -299,6 +345,24 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (widget.existing == null && _family == DueFamily.subscription) ...[
+                TextField(
+                  key: const Key('quick-line'),
+                  controller: _quick,
+                  decoration: InputDecoration(
+                    labelText: vTexts.quickLineLabel,
+                    hintText: vTexts.quickLineHint,
+                    suffixIcon: IconButton(
+                      key: const Key('quick-apply'),
+                      tooltip: vTexts.quickLineApply,
+                      icon: const Icon(Icons.auto_fix_high_outlined),
+                      onPressed: _applyQuick,
+                    ),
+                  ),
+                  onSubmitted: (_) => _applyQuick(),
+                ),
+                const SizedBox(height: 16),
+              ],
               if (widget.existing == null) ...[
                 Text(vTexts.templatesTitle, style: Theme.of(pContext).textTheme.labelLarge),
                 const SizedBox(height: 8),
@@ -337,6 +401,18 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                   labelText: vTexts.fieldGroup,
                   helperText: vTexts.fieldGroupHint,
                 ),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                key: const Key('field-reference'),
+                controller: _reference,
+                decoration: InputDecoration(labelText: vTexts.fieldReference),
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                key: const Key('field-contact'),
+                controller: _contact,
+                decoration: InputDecoration(labelText: vTexts.fieldContact),
               ),
               const SizedBox(height: 16),
               TextFormField(
