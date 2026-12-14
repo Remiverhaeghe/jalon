@@ -26,55 +26,17 @@ class _HomeCostScreenState extends State<HomeCostScreen> {
     if (vSettings == null) {
       return;
     }
-    final vTexts = AppLocalizations.of(context);
-    final vName = TextEditingController();
-    final vYear = TextEditingController(text: widget.items.now.year.toString());
-    final vEstimate = TextEditingController();
-    final vOk = await showDialog<bool>(
+    final vResult = await showDialog<List<String>>(
       context: context,
-      builder: (pDialog) => AlertDialog(
-        title: Text(vTexts.homeWorkAdd),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                key: const Key('work-name'),
-                controller: vName,
-                decoration: InputDecoration(labelText: vTexts.homeWorkName),
-              ),
-              TextField(
-                key: const Key('work-year'),
-                controller: vYear,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: vTexts.homeWorkYear),
-              ),
-              TextField(
-                key: const Key('work-estimate'),
-                controller: vEstimate,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: vTexts.homeWorkEstimate),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(pDialog).pop(false), child: Text(vTexts.cancel)),
-          FilledButton(
-            key: const Key('work-save'),
-            onPressed: () => Navigator.of(pDialog).pop(true),
-            child: Text(vTexts.save),
-          ),
-        ],
-      ),
+      builder: (pDialog) => _WorkForm(year: widget.items.now.year),
     );
-    final vNameText = vName.text.trim();
-    final vYearValue = int.tryParse(vYear.text.trim());
-    final vEuros = int.tryParse(vEstimate.text.trim().replaceAll(RegExp(r'[\s€]'), ''));
-    vName.dispose();
-    vYear.dispose();
-    vEstimate.dispose();
-    if ((vOk ?? false) && vNameText.isNotEmpty && vYearValue != null && vEuros != null) {
+    if (vResult == null) {
+      return;
+    }
+    final vNameText = vResult[0].trim();
+    final vYearValue = int.tryParse(vResult[1].trim());
+    final vEuros = int.tryParse(vResult[2].trim().replaceAll(RegExp(r'[\s€]'), ''));
+    if (vNameText.isNotEmpty && vYearValue != null && vEuros != null) {
       await vSettings.setHomeWork(
         HomeWork(
           id: DateTime.now().microsecondsSinceEpoch.toString(),
@@ -217,6 +179,72 @@ class _HomeCostScreenState extends State<HomeCostScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+/// Boîte de saisie d'un travail à prévoir : ses champs vivent et se libèrent avec elle.
+class _WorkForm extends StatefulWidget {
+  const _WorkForm({required this.year});
+
+  final int year;
+
+  @override
+  State<_WorkForm> createState() => _WorkFormState();
+}
+
+class _WorkFormState extends State<_WorkForm> {
+  final _name = TextEditingController();
+  late final _year = TextEditingController(text: widget.year.toString());
+  final _estimate = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _year.dispose();
+    _estimate.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.homeWorkAdd),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: const Key('work-name'),
+              controller: _name,
+              decoration: InputDecoration(labelText: vTexts.homeWorkName),
+            ),
+            TextField(
+              key: const Key('work-year'),
+              controller: _year,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: vTexts.homeWorkYear),
+            ),
+            TextField(
+              key: const Key('work-estimate'),
+              controller: _estimate,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: vTexts.homeWorkEstimate),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          key: const Key('work-save'),
+          onPressed: () =>
+              Navigator.of(pContext).pop([_name.text, _year.text, _estimate.text]),
+          child: Text(vTexts.save),
+        ),
+      ],
     );
   }
 }
