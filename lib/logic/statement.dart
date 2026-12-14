@@ -253,7 +253,9 @@ StatementImport parseStatementCsv(String pText) {
     final vDateFallback = _find(vCells, (pCell) => pCell.contains('date'));
     final vLabelAt = _find(
       vCells,
-      (pCell) => RegExp('libelle|label|description|operation|detail|intitule').hasMatch(pCell),
+      (pCell) =>
+          !pCell.contains('date') &&
+          RegExp('libelle|label|description|operation|detail|intitule').hasMatch(pCell),
     );
     final vAmountAt = _find(vCells, (pCell) => pCell.contains('montant') || pCell == 'amount');
     final vDebitAt = _find(vCells, (pCell) => pCell.contains('debit'));
