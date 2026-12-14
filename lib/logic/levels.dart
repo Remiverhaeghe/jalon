@@ -14,8 +14,7 @@ const weekLevelDays = 7;
 /// c'est urgent ; jusqu'à [weekLevelDays] jours, c'est la semaine ; au-delà, plus tard.
 DueLevel levelOf(DueEvent pEvent, DateTime pNow) {
   final vDays = daysUntil(pEvent.date, pNow);
-  if (vDays <= urgentLevelDays ||
-      (pEvent.kind == DueKind.notice && vDays <= noticeUrgentDays)) {
+  if (vDays <= urgentLevelDays || (pEvent.kind == DueKind.notice && vDays <= noticeUrgentDays)) {
     return DueLevel.urgent;
   }
 

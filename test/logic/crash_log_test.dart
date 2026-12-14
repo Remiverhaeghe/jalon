@@ -8,7 +8,11 @@ void main() {
   test('une erreur est notée avec son type et sa trace, jamais son message', () {
     final vLog = CrashLog();
 
-    vLog.record(StateError('donnée perso fictive'), StackTrace.fromString('#0 a (x.dart:1)\n#1 b'), vNow);
+    vLog.record(
+      StateError('donnée perso fictive'),
+      StackTrace.fromString('#0 a (x.dart:1)\n#1 b'),
+      vNow,
+    );
 
     expect(vLog.lines.single, contains('StateError'));
     expect(vLog.lines.single, contains('#0 a (x.dart:1)'));

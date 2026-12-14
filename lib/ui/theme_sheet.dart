@@ -28,34 +28,34 @@ Future<void> showThemeSheet(BuildContext pContext, SettingsController pSettings)
           },
           child: SingleChildScrollView(
             child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  vTexts.themeTitle,
-                  style: Theme.of(pSheetContext).textTheme.titleMedium,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    vTexts.themeTitle,
+                    style: Theme.of(pSheetContext).textTheme.titleMedium,
+                  ),
                 ),
-              ),
-              for (final vEntry in vLabels.entries)
-                RadioListTile<ThemeMode>(value: vEntry.key, title: Text(vEntry.value)),
-              const Divider(),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  vTexts.notifyTitle,
-                  style: Theme.of(pSheetContext).textTheme.titleMedium,
+                for (final vEntry in vLabels.entries)
+                  RadioListTile<ThemeMode>(value: vEntry.key, title: Text(vEntry.value)),
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    vTexts.notifyTitle,
+                    style: Theme.of(pSheetContext).textTheme.titleMedium,
+                  ),
                 ),
-              ),
-              for (final vFamily in DueFamily.values)
-                SwitchListTile(
-                  key: Key('notify-${vFamily.name}'),
-                  title: Text(familyLabel(vTexts, vFamily)),
-                  value: !pSettings.mutedFamilies.contains(vFamily),
-                  onChanged: (pOn) => pSettings.setFamilyMuted(vFamily, pMuted: !pOn),
-                ),
-            ],
-          ),
+                for (final vFamily in DueFamily.values)
+                  SwitchListTile(
+                    key: Key('notify-${vFamily.name}'),
+                    title: Text(familyLabel(vTexts, vFamily)),
+                    value: !pSettings.mutedFamilies.contains(vFamily),
+                    onChanged: (pOn) => pSettings.setFamilyMuted(vFamily, pMuted: !pOn),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

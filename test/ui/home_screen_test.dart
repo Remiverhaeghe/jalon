@@ -250,14 +250,7 @@ void main() {
   });
 
   testWidgets('l\'accueil range les échéances en niveaux', (pTester) async {
-    await open(
-      pTester,
-      MemoryItemStore([
-        sampleSubscription(),
-        sampleWarranty(),
-        sampleUpkeep(),
-      ]),
-    );
+    await open(pTester, MemoryItemStore([sampleSubscription(), sampleWarranty(), sampleUpkeep()]));
 
     expect(find.byKey(const Key('level-urgent')), findsOneWidget);
     expect(find.byKey(const Key('level-later')), findsOneWidget);

@@ -170,13 +170,10 @@ class ItemsController extends ChangeNotifier {
         await vScheduler.requestPermission();
       }
       await vScheduler.replaceAll(
-        plannedReminders(
-          [
-            for (final vEvent in events)
-              if (!_muted.contains(vEvent.item.family)) vEvent,
-          ],
-          now,
-        ),
+        plannedReminders([
+          for (final vEvent in events)
+            if (!_muted.contains(vEvent.item.family)) vEvent,
+        ], now),
       );
     } on Object catch (pError) {
       developer.log('Rappels non programmés : $pError', name: 'jalon.rappels');

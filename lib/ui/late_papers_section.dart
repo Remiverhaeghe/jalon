@@ -42,7 +42,9 @@ class LatePapersSection extends StatelessWidget {
                 ),
                 for (final vOne in vLate.take(5))
                   ListTile(
-                    key: Key('late-${vOne.missing.rule.id}-${vOne.missing.period.toIso8601String()}'),
+                    key: Key(
+                      'late-${vOne.missing.rule.id}-${vOne.missing.period.toIso8601String()}',
+                    ),
                     title: Text(
                       vTexts.latePapersRow(
                         paperKindLabel(vTexts, vOne.missing.rule.kind),

@@ -78,7 +78,10 @@ void main() {
     }
 
     Future<Widget> reviews() async {
-      final vItems = ItemsController(MemoryItemStore([sampleSubscription()]), clock: () => fixedNow);
+      final vItems = ItemsController(
+        MemoryItemStore([sampleSubscription()]),
+        clock: () => fixedNow,
+      );
       await vItems.load();
 
       return ReviewsScreen(items: vItems);

@@ -31,13 +31,7 @@ import 'wheel_painter.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({
-    super.key,
-    required this.items,
-    this.settings,
-    this.papers,
-    this.crashLog,
-  });
+  const HomeScreen({super.key, required this.items, this.settings, this.papers, this.crashLog});
 
   final ItemsController items;
 
@@ -169,7 +163,12 @@ class HomeScreen extends StatelessWidget {
             tooltip: vTexts.backupTitle,
             onPressed: () => Navigator.of(pContext).push(
               MaterialPageRoute<void>(
-                builder: (_) => BackupScreen(items: items, papers: papers, settings: settings, crashLog: crashLog),
+                builder: (_) => BackupScreen(
+                  items: items,
+                  papers: papers,
+                  settings: settings,
+                  crashLog: crashLog,
+                ),
               ),
             ),
           ),
@@ -333,8 +332,7 @@ class _BodyState extends State<_Body> {
             style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
           ),
         ],
-        if (widget.settings case final SettingsController vSettings)
-          HelpCard(settings: vSettings),
+        if (widget.settings case final SettingsController vSettings) HelpCard(settings: vSettings),
         if (widget.papers case final PapersController vPapers) ...[
           const SizedBox(height: 8),
           PendingSection(papers: vPapers),

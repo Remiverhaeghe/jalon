@@ -43,7 +43,9 @@ class JalonApp extends StatelessWidget {
       themeMode: settings?.themeMode ?? ThemeMode.system,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: _guarded(HomeScreen(items: items, settings: settings, papers: papers, crashLog: crashLog)),
+      home: _guarded(
+        HomeScreen(items: items, settings: settings, papers: papers, crashLog: crashLog),
+      ),
     ),
   );
 }
