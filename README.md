@@ -10,6 +10,19 @@ Un même écran « à venir » réunit les trois familles, trié par temps resta
 
 Lots 1 à 3 : abonnements, entretien et garanties. Le bouton « Ajouter » demande ce qu'on suit. Un abonnement a son montant, son rythme, son renouvellement et son préavis ; un entretien a son rythme en mois (et en kilomètres), son historique de passages avec coût et kilométrage, et se marque fait ; une garantie a sa date d'achat et sa durée, sa fin se calcule. Tout apparaît sur le cadran et dans la liste, avec des notifications locales avant chaque échéance. Les données tiennent dans un fichier JSON du dossier de l'appli. Une sauvegarde se copie dans le presse-papiers et se restaure de la même façon. Les jours de rappel se règlent par élément, un abonnement peut être suspendu. Un calendrier mensuel, une recherche, des modèles de création et un thème clair complètent l'accueil. Le compteur d'un entretien se relève depuis sa fiche et l'export CSV passe par le presse-papiers. Un widget d'écran d'accueil montre les cinq prochaines échéances. Chaque abonnement chiffre son coût par mois, par an et sur 10 ans, et ce qu'une résiliation fait économiser. Les papiers (lot 6) se tiennent par dossier : ce qui manque mois par mois, les choses à faire, la photo de chaque papier. Un code de 4 à 8 chiffres, ou l'empreinte du téléphone, verrouille l'appli (lot 7) ; la sauvegarde peut être chiffrée par mot de passe, et les photos et PDF joints sont chiffrés sur le téléphone, et une facture photographiée se lit sur le téléphone (ML Kit) pour remplir date, montant et fournisseur. L'échange avec Home et Atelier suit, voir [ROADMAP.md](ROADMAP.md).
 
+## Aperçu
+
+Données fictives, générées par la CI à chaque fusion sur `main`.
+
+| | | |
+|---|---|---|
+| ![Accueil](docs/captures/01-accueil.png) | ![Accueil clair](docs/captures/02-accueil-clair.png) | ![Abonnement](docs/captures/03-abonnement.png) |
+| ![Entretien](docs/captures/04-entretien.png) | ![Économie](docs/captures/05-economie.png) | ![Calendrier](docs/captures/06-calendrier.png) |
+
+## Relevés de compte
+
+L'écran « Relevés » lit un export CSV ou un PDF de la banque, sur le téléphone, sans rien envoyer : dépenses par famille avec des budgets mensuels, reste à vivre, familles qui montent, paiements qui reviennent (à ajouter aux abonnements), prix qui change, abonnements saisis mais plus prélevés, prêts, doublons possibles, contrôle des soldes d'un PDF. Plusieurs relevés se réunissent sans doublons. Seuls les choix de famille et les budgets sont gardés, dans les réglages.
+
 ## Stack
 
 Flutter (Android seul pour l'instant), Dart. Règles dans `lib/logic/`, en Dart pur, testées et couvertes à 95 % au moins. Textes dans `lib/l10n/` (français et anglais).

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
@@ -10,7 +11,9 @@ import '../logic/backup_proofs.dart';
 import '../logic/csv.dart';
 import '../logic/ics.dart';
 import '../logic/item.dart';
+import '../logic/money.dart';
 import '../logic/papers.dart';
+import '../logic/recap.dart';
 import '../logic/secret_box.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
@@ -73,6 +76,28 @@ class _BackupScreenState extends State<BackupScreen> {
     );
 
     return widget.sharer.shareText('jalon.ics', vContent, pMime: 'text/calendar');
+  }
+
+  Future<void> _shareRecap(AppLocalizations pTexts) {
+    final vLanguage = Localizations.localeOf(context).languageCode;
+    final vFormat = DateFormat.yMd(vLanguage);
+    String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
+    final vRecap = buildRecap(widget.items.items, widget.items.now);
+    final vLines = [
+      pTexts.recapTitle(vFormat.format(widget.items.now)),
+      pTexts.recapSubscriptions(money(vRecap.monthlyCents), money(vRecap.yearlyCents)),
+      if (vRecap.upkeepYearlyCents > 0) pTexts.totalUpkeepPerYear(money(vRecap.upkeepYearlyCents)),
+      if (vRecap.savedYearlyCents > 0) pTexts.recapSaved(money(vRecap.savedYearlyCents)),
+      if (vRecap.next.isNotEmpty) pTexts.recapNext,
+      for (final vEvent in vRecap.next)
+        pTexts.recapRow(vFormat.format(vEvent.date), vEvent.item.name, _icsWhat(pTexts, vEvent.kind)),
+    ];
+
+    return widget.sharer.shareText(
+      'jalon-recapitulatif.txt',
+      vLines.join('\n'),
+      pMime: 'text/plain',
+    );
   }
 
   String _icsWhat(AppLocalizations pTexts, DueKind pKind) => switch (pKind) {
@@ -302,6 +327,11 @@ class _BackupScreenState extends State<BackupScreen> {
             const SizedBox(height: 8),
             TextButton(onPressed: () => _copyCsv(vTexts), child: Text(vTexts.csvCopy)),
             TextButton(onPressed: () => _shareIcs(vTexts), child: Text(vTexts.icsButton)),
+            TextButton(
+              key: const Key('backup-recap'),
+              onPressed: () => _shareRecap(vTexts),
+              child: Text(vTexts.recapButton),
+            ),
             if (_message != null) ...[
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(_message!)),
