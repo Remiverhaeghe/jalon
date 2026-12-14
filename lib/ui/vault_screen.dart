@@ -22,51 +22,16 @@ class _VaultScreenState extends State<VaultScreen> {
   final _shown = <String>{};
 
   Future<void> _edit([VaultEntry? pEntry]) async {
-    final vTexts = AppLocalizations.of(context);
-    final vLabel = TextEditingController(text: pEntry?.label ?? '');
-    final vValue = TextEditingController(text: pEntry?.value ?? '');
-    final vSaved = await showDialog<bool>(
+    final vResult = await showDialog<({String label, String value})>(
       context: context,
-      builder: (pContext) => AlertDialog(
-        title: Text(vTexts.vaultAdd),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              key: const Key('vault-label'),
-              controller: vLabel,
-              decoration: InputDecoration(labelText: vTexts.vaultLabel),
-            ),
-            TextField(
-              key: const Key('vault-value'),
-              controller: vValue,
-              decoration: InputDecoration(labelText: vTexts.vaultValue),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(pContext).pop(false),
-            child: Text(vTexts.cancel),
-          ),
-          FilledButton(
-            key: const Key('vault-save'),
-            onPressed: () => Navigator.of(pContext).pop(true),
-            child: Text(vTexts.save),
-          ),
-        ],
-      ),
+      builder: (pContext) => _VaultForm(entry: pEntry),
     );
-    final vLabelText = vLabel.text.trim();
-    final vValueText = vValue.text.trim();
-    vLabel.dispose();
-    vValue.dispose();
-    if ((vSaved ?? false) && vLabelText.isNotEmpty && vValueText.isNotEmpty) {
+    if (vResult != null && vResult.label.isNotEmpty && vResult.value.isNotEmpty) {
       await widget.settings.setVaultEntry(
         VaultEntry(
           id: pEntry?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-          label: vLabelText,
-          value: vValueText,
+          label: vResult.label,
+          value: vResult.value,
         ),
       );
     }
@@ -144,6 +109,64 @@ class _VaultScreenState extends State<VaultScreen> {
           );
         },
       ),
+    );
+  }
+}
+
+/// Boîte de saisie d'un numéro : elle garde ses champs et les libère avec sa propre fermeture.
+class _VaultForm extends StatefulWidget {
+  const _VaultForm({this.entry});
+
+  final VaultEntry? entry;
+
+  @override
+  State<_VaultForm> createState() => _VaultFormState();
+}
+
+class _VaultFormState extends State<_VaultForm> {
+  late final _label = TextEditingController(text: widget.entry?.label ?? '');
+  late final _value = TextEditingController(text: widget.entry?.value ?? '');
+
+  @override
+  void dispose() {
+    _label.dispose();
+    _value.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.vaultAdd),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            key: const Key('vault-label'),
+            controller: _label,
+            decoration: InputDecoration(labelText: vTexts.vaultLabel),
+          ),
+          TextField(
+            key: const Key('vault-value'),
+            controller: _value,
+            decoration: InputDecoration(labelText: vTexts.vaultValue),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(pContext).pop(),
+          child: Text(vTexts.cancel),
+        ),
+        FilledButton(
+          key: const Key('vault-save'),
+          onPressed: () =>
+              Navigator.of(pContext).pop((label: _label.text.trim(), value: _value.text.trim())),
+          child: Text(vTexts.save),
+        ),
+      ],
     );
   }
 }
