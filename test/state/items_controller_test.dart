@@ -225,12 +225,6 @@ void main() {
       expect(vProofs.removed, ['a.jpg', 'w.jpg']);
     });
   });
-}
-
-class _BrokenWidgetStore implements WidgetStore {
-  @override
-  Future<void> write(Map<String, Object?> pPayload) async =>
-      throw const FileSystemException('plein');
 
   test('les familles coupées n\'ont plus de rappel, les autres gardent les leurs', () async {
     final vScheduler = FakeScheduler();
@@ -252,4 +246,10 @@ class _BrokenWidgetStore implements WidgetStore {
     await vItems.setMutedFamilies({DueFamily.warranty});
     expect(vScheduler.calls, hasLength(vCalls));
   });
+}
+
+class _BrokenWidgetStore implements WidgetStore {
+  @override
+  Future<void> write(Map<String, Object?> pPayload) async =>
+      throw const FileSystemException('plein');
 }
