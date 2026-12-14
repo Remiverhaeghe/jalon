@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Lot O : recherche partout (loupe de l'accueil) dans les éléments, les dossiers, les papiers (type et mois) et les à-faire, avec ouverture de la fiche trouvée ; contrôle de paie (icône dans les Papiers) : saisie des bulletins (base, taux, primes, congés), signalement des hausses ou baisses de taux, primes, écarts de congés et congés qui risquent de tomber, bulletins rangés dans les réglages du téléphone ; échange JSON `jalon-echeances` avec Home et Atelier (entretien et garanties, sans doublon à la relecture), voir `docs/echange-jalon.md` ; capture de l'écran Relevés dans le README.
+
 - Lot N : groupe libre sur chaque fiche (une voiture, la maison) : affiché sur la fiche, trouvé par la recherche, et le récapitulatif à partager chiffre ce que coûte chaque groupe par an (abonnements en cours et entretien estimé d'après l'historique). Champ `group` ajouté au format JSON, absent quand il est vide.
 
 - Lot M : dossier chiffré des relevés. « Exporter en dossier chiffré » écrit les lignes lues (jour, libellé, montant) dans un fichier protégé par mot de passe (AES-256-GCM) ; « Choisir un relevé » le rouvre sur l'autre appareil. Cela permet d'analyser sur le PC avec la version web et de lire le résultat sur le téléphone ; voir `docs/releves-pc.md`.

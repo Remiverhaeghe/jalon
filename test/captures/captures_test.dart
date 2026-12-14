@@ -1,7 +1,9 @@
 @Tags(['captures'])
 library;
 
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +13,9 @@ import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/statements_screen.dart';
+import 'package:jalon/ui/theme.dart';
+import 'package:jalon/l10n/gen/app_localizations.dart';
 
 import 'demo.dart';
 
@@ -125,5 +130,30 @@ void main() {
     await pTester.pumpAndSettle();
 
     await _capture('06-calendrier');
+  });
+
+  testWidgets('relevés de compte', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2340);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vItems = ItemsController(MemoryItemStore(demoItems()), clock: () => demoNow);
+    await vItems.load();
+    await pTester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: StatementsScreen(
+          items: vItems,
+          pickFile: () async => Uint8List.fromList(utf8.encode(demoStatementCsv())),
+        ),
+      ),
+    );
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    await _capture('07-releves');
   });
 }

@@ -8,7 +8,7 @@ Un même écran « à venir » réunit les trois familles, trié par temps resta
 
 ## État
 
-Lots 1 à 3 : abonnements, entretien et garanties. Le bouton « Ajouter » demande ce qu'on suit. Un abonnement a son montant, son rythme, son renouvellement et son préavis ; un entretien a son rythme en mois (et en kilomètres), son historique de passages avec coût et kilométrage, et se marque fait ; une garantie a sa date d'achat et sa durée, sa fin se calcule. Tout apparaît sur le cadran et dans la liste, avec des notifications locales avant chaque échéance. Les données tiennent dans un fichier JSON du dossier de l'appli. Une sauvegarde se copie dans le presse-papiers et se restaure de la même façon. Les jours de rappel se règlent par élément, un abonnement peut être suspendu. Un calendrier mensuel, une recherche, des modèles de création et un thème clair complètent l'accueil. Le compteur d'un entretien se relève depuis sa fiche et l'export CSV passe par le presse-papiers. Un widget d'écran d'accueil montre les cinq prochaines échéances. Chaque abonnement chiffre son coût par mois, par an et sur 10 ans, et ce qu'une résiliation fait économiser. Les papiers (lot 6) se tiennent par dossier : ce qui manque mois par mois, les choses à faire, la photo de chaque papier. Un code de 4 à 8 chiffres, ou l'empreinte du téléphone, verrouille l'appli (lot 7) ; la sauvegarde peut être chiffrée par mot de passe, et les photos et PDF joints sont chiffrés sur le téléphone, et une facture photographiée se lit sur le téléphone (ML Kit) pour remplir date, montant et fournisseur. L'échange avec Home et Atelier suit, voir [ROADMAP.md](ROADMAP.md).
+Lots 1 à 3 : abonnements, entretien et garanties. Le bouton « Ajouter » demande ce qu'on suit. Un abonnement a son montant, son rythme, son renouvellement et son préavis ; un entretien a son rythme en mois (et en kilomètres), son historique de passages avec coût et kilométrage, et se marque fait ; une garantie a sa date d'achat et sa durée, sa fin se calcule. Tout apparaît sur le cadran et dans la liste, avec des notifications locales avant chaque échéance. Les données tiennent dans un fichier JSON du dossier de l'appli. Une sauvegarde se copie dans le presse-papiers et se restaure de la même façon. Les jours de rappel se règlent par élément, un abonnement peut être suspendu. Un calendrier mensuel, une recherche, des modèles de création et un thème clair complètent l'accueil. Le compteur d'un entretien se relève depuis sa fiche et l'export CSV passe par le presse-papiers. Un widget d'écran d'accueil montre les cinq prochaines échéances. Chaque abonnement chiffre son coût par mois, par an et sur 10 ans, et ce qu'une résiliation fait économiser. Les papiers (lot 6) se tiennent par dossier : ce qui manque mois par mois, les choses à faire, la photo de chaque papier. Un code de 4 à 8 chiffres, ou l'empreinte du téléphone, verrouille l'appli (lot 7) ; la sauvegarde peut être chiffrée par mot de passe, et les photos et PDF joints sont chiffrés sur le téléphone, et une facture photographiée se lit sur le téléphone (ML Kit) pour remplir date, montant et fournisseur. Une recherche couvre éléments, dossiers, papiers et à-faire, un contrôle de paie compare les bulletins saisis d'un mois à l'autre, et un fichier d'échange passe l'entretien et les garanties à Home et Atelier ([docs/echange-jalon.md](docs/echange-jalon.md)). La suite : [ROADMAP.md](ROADMAP.md).
 
 ## Aperçu
 
@@ -18,6 +18,7 @@ Données fictives, générées par la CI à chaque fusion sur `main`.
 |---|---|---|
 | ![Accueil](docs/captures/01-accueil.png) | ![Accueil clair](docs/captures/02-accueil-clair.png) | ![Abonnement](docs/captures/03-abonnement.png) |
 | ![Entretien](docs/captures/04-entretien.png) | ![Économie](docs/captures/05-economie.png) | ![Calendrier](docs/captures/06-calendrier.png) |
+| ![Relevés](docs/captures/07-releves.png) | | |
 
 ## Relevés de compte
 
@@ -54,6 +55,7 @@ Chaque fusion sur `main` publie l'APK dans une préversion `build-N`, que Obtain
 |---|---|
 | [ROADMAP.md](ROADMAP.md) | Les lots à venir, un par ligne |
 | [CHANGELOG.md](CHANGELOG.md) | Ce qui a changé |
+| [docs/echange-jalon.md](docs/echange-jalon.md) | Format d'échange de l'entretien et des garanties avec Home et Atelier |
 | [docs/releves-pc.md](docs/releves-pc.md) | Analyser un relevé sur le PC et l'envoyer chiffré sur le téléphone |
 | [docs/web.md](docs/web.md) | Version web pour l'iPhone : installation, limites |
 | [docs/publication-play-store.md](docs/publication-play-store.md) | Liste à cocher avant un envoi sur le Play Store, fiche, formulaire de sécurité des données |

@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../state/papers_controller.dart';
+import '../state/settings_controller.dart';
 import 'folder_screen.dart';
+import 'payslips_screen.dart';
 
 /// Les dossiers de papiers : un par personne, avec ce qui manque et ce qu'il reste à faire.
 class PapersScreen extends StatelessWidget {
-  const PapersScreen({super.key, required this.papers});
+  const PapersScreen({super.key, required this.papers, this.settings});
 
   final PapersController papers;
+
+  /// Réglages où se rangent les bulletins de paie saisis ; sans eux, le contrôle de paie n'est pas proposé.
+  final SettingsController? settings;
 
   Future<void> _newFolder(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -43,7 +48,20 @@ class PapersScreen extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.papersTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.papersTitle),
+        actions: [
+          if (settings case final SettingsController vSettings)
+            IconButton(
+              key: const Key('open-payslips'),
+              icon: const Icon(Icons.fact_check_outlined),
+              tooltip: vTexts.payslipsTitle,
+              onPressed: () => Navigator.of(pContext).push(
+                MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: vSettings)),
+              ),
+            ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('new-folder'),
         onPressed: () => _newFolder(pContext),

@@ -68,3 +68,21 @@ List<JalonItem> demoItems() => [
     warrantyMonths: 24,
   ),
 ];
+
+/// Relevé CSV fictif de la capture des Relevés : quatre mois, sans nom ni montant réel.
+String demoStatementCsv() {
+  final vRows = ['Date;Libellé;Montant'];
+  for (var vMonth = 8; vMonth <= 11; vMonth++) {
+    vRows
+      ..add('01/$vMonth/2026;VIR Salaire Demo;2150,00')
+      ..add('03/$vMonth/2026;PRLV Loyer Demo;-720,00')
+      ..add('05/$vMonth/2026;PRLV SEPA Streaming Video;-13,99')
+      ..add('08/$vMonth/2026;PRLV SEPA Forfait Mobile;-12,99')
+      ..add('12/$vMonth/2026;CARTE Supermarche Centre;-${82 + vMonth},40')
+      ..add('18/$vMonth/2026;CARTE Station Carburant;-${48 + vMonth},10')
+      ..add('22/$vMonth/2026;CARTE Restaurant Demo;-${31 + vMonth},50')
+      ..add('26/$vMonth/2026;PRLV Assurance Habitation Demo;-24,60');
+  }
+
+  return vRows.join('\n');
+}

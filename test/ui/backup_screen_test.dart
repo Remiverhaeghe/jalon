@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/backup.dart';
@@ -287,5 +289,51 @@ void main() {
     expect(vFile.content, contains('Récapitulatif Jalon du'));
     expect(vFile.content, contains('Abonnements :'));
     expect(vFile.content, contains('Streaming test'));
+  });
+
+  String exchangeFile() => jsonEncode({
+    'format': 'jalon-echeances',
+    'version': 1,
+    'source': 'home',
+    'items': [
+      {'id': 'home:clim', 'family': 'upkeep', 'name': 'Clim test', 'everyMonths': 12},
+    ],
+  });
+
+  testWidgets('envoyer l\'entretien partage un fichier d\'échange', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(pTester, MemoryClipboard(), pSharer: vSharer);
+
+    await pTester.tap(find.byKey(const Key('backup-exchange-share')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.shared.single.name, 'jalon-echeances.json');
+    expect(vSharer.shared.single.content, contains('jalon-echeances'));
+  });
+
+  testWidgets('lire un échange ajoute l\'entretien une seule fois', (pTester) async {
+    final vItems = await open(pTester, MemoryClipboard(), pPick: () async => exchangeFile());
+
+    await pTester.tap(find.byKey(const Key('backup-exchange-import')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Ajouté : 1 élément'), findsOneWidget);
+    expect(vItems.byId('home:clim')?.name, 'Clim test');
+
+    await pTester.tap(find.byKey(const Key('backup-exchange-import')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Rien de nouveau : tout est déjà dans Jalon.'), findsOneWidget);
+    expect(vItems.items, hasLength(2));
+  });
+
+  testWidgets('un fichier d\'échange invalide est refusé', (pTester) async {
+    final vItems = await open(pTester, MemoryClipboard(), pPick: () async => 'pas un échange');
+
+    await pTester.tap(find.byKey(const Key('backup-exchange-import')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Ce fichier n\'est pas un échange Jalon valide.'), findsOneWidget);
+    expect(vItems.items, hasLength(1));
   });
 }
