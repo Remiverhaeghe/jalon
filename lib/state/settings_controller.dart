@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 
 import '../logic/declarations.dart';
+import '../logic/due.dart';
 import '../logic/home_cost.dart';
 import '../logic/payslip_codec.dart';
 import '../logic/people.dart';
@@ -234,6 +235,34 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Familles dont les rappels sont coupés.
+  Set<DueFamily> get mutedFamilies {
+    final vSaved = _saved['muted'];
+
+    return {
+      if (vSaved is List<Object?>)
+        for (final vFamily in DueFamily.values)
+          if (vSaved.contains(vFamily.name)) vFamily,
+    };
+  }
+
+  Future<void> setFamilyMuted(DueFamily pFamily, {required bool pMuted}) async {
+    final vAll = mutedFamilies;
+    pMuted ? vAll.add(pFamily) : vAll.remove(pFamily);
+    _saved['muted'] = [for (final vFamily in vAll) vFamily.name];
+    notifyListeners();
+    await _write();
+  }
+
+  /// Vrai quand le mot de bienvenue a été fermé.
+  bool get helpSeen => _saved['helpSeen'] == true;
+
+  Future<void> setHelpSeen() async {
+    _saved['helpSeen'] = true;
+    notifyListeners();
+    await _write();
+  }
+
   /// Clés des réglages qui partent dans la sauvegarde chiffrée : tout ce que l'utilisateur a saisi,
   /// jamais le code, l'empreinte ni le thème.
   static const backupKeys = [
@@ -242,6 +271,7 @@ class SettingsController extends ChangeNotifier {
     'form_mdph',
     'vault',
     'goals',
+    'muted',
     'homeWorks',
     'equipmentYears',
     'payslips',

@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
+import '../logic/crash_log.dart';
 import '../logic/due.dart';
 import '../logic/filter.dart';
+import '../logic/levels.dart';
 import '../logic/money.dart';
 import '../logic/wheel.dart';
 import '../state/items_controller.dart';
@@ -14,7 +16,9 @@ import 'calendar_screen.dart';
 import 'due_row.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
+import 'help_card.dart';
 import 'item_form_screen.dart';
+import 'late_papers_section.dart';
 import 'papers_screen.dart';
 import 'pending_section.dart';
 import 'reviews_screen.dart';
@@ -27,7 +31,13 @@ import 'wheel_painter.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.items, this.settings, this.papers});
+  const HomeScreen({
+    super.key,
+    required this.items,
+    this.settings,
+    this.papers,
+    this.crashLog,
+  });
 
   final ItemsController items;
 
@@ -36,6 +46,9 @@ class HomeScreen extends StatelessWidget {
 
   /// Dossiers de papiers ; sans eux, le bouton « Papiers » n'apparaît pas.
   final PapersController? papers;
+
+  /// Journal des plantages ; sans lui, le bouton de partage n'apparaît pas.
+  final CrashLog? crashLog;
 
   /// Le bouton « Ajouter » demande d'abord ce qu'on veut suivre, puis ouvre le bon formulaire.
   Future<void> _chooseFamily(BuildContext pContext) async {
@@ -156,7 +169,7 @@ class HomeScreen extends StatelessWidget {
             tooltip: vTexts.backupTitle,
             onPressed: () => Navigator.of(pContext).push(
               MaterialPageRoute<void>(
-                builder: (_) => BackupScreen(items: items, papers: papers, settings: settings),
+                builder: (_) => BackupScreen(items: items, papers: papers, settings: settings, crashLog: crashLog),
               ),
             ),
           ),
@@ -170,7 +183,7 @@ class HomeScreen extends StatelessWidget {
       body: SafeArea(
         child: ListenableBuilder(
           listenable: items,
-          builder: (pBuilderContext, _) => _Body(items: items, papers: papers),
+          builder: (pBuilderContext, _) => _Body(items: items, papers: papers, settings: settings),
         ),
       ),
     );
@@ -181,10 +194,11 @@ class HomeScreen extends StatelessWidget {
 const _filterThreshold = 3;
 
 class _Body extends StatefulWidget {
-  const _Body({required this.items, this.papers});
+  const _Body({required this.items, this.papers, this.settings});
 
   final ItemsController items;
   final PapersController? papers;
+  final SettingsController? settings;
 
   @override
   State<_Body> createState() => _BodyState();
@@ -319,9 +333,12 @@ class _BodyState extends State<_Body> {
             style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
           ),
         ],
+        if (widget.settings case final SettingsController vSettings)
+          HelpCard(settings: vSettings),
         if (widget.papers case final PapersController vPapers) ...[
           const SizedBox(height: 8),
           PendingSection(papers: vPapers),
+          LatePapersSection(papers: vPapers),
         ],
         const SizedBox(height: 16),
         if (vAllEvents.isEmpty && items.stopped.isEmpty) ...[
@@ -343,7 +360,24 @@ class _BodyState extends State<_Body> {
               style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
             ),
           ),
-        for (final vEvent in vEvents) DueRow(items: items, event: vEvent),
+        if (vFiltering)
+          for (final vEvent in vEvents) DueRow(items: items, event: vEvent)
+        else
+          for (final vEntry in groupByLevel(vEvents, items.now).entries) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: 12, bottom: 4),
+              child: Text(
+                switch (vEntry.key) {
+                  DueLevel.urgent => vTexts.dueLevelUrgent,
+                  DueLevel.week => vTexts.dueLevelWeek,
+                  DueLevel.later => vTexts.dueLevelLater,
+                },
+                key: Key('level-${vEntry.key.name}'),
+                style: vStyles.titleSmall?.copyWith(color: vColors.muted),
+              ),
+            ),
+            for (final vEvent in vEntry.value) DueRow(items: items, event: vEvent),
+          ],
         if (vStopped.isNotEmpty) ...[
           const SizedBox(height: 24),
           Text(vTexts.stoppedSection, style: vStyles.titleSmall?.copyWith(color: vColors.muted)),

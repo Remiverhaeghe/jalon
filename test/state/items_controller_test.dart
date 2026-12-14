@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/item.dart';
+import 'package:jalon/logic/due.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/proof_store.dart';
@@ -230,4 +231,25 @@ class _BrokenWidgetStore implements WidgetStore {
   @override
   Future<void> write(Map<String, Object?> pPayload) async =>
       throw const FileSystemException('plein');
+
+  test('les familles coupées n\'ont plus de rappel, les autres gardent les leurs', () async {
+    final vScheduler = FakeScheduler();
+    final vItems = build(
+      MemoryItemStore([sampleSubscription(), sampleWarranty()]),
+      pScheduler: vScheduler,
+    );
+    await vItems.load();
+    final vBefore = vScheduler.calls.last.map((pOne) => pOne.event.item.family).toSet();
+    expect(vBefore, {DueFamily.subscription, DueFamily.warranty});
+
+    await vItems.setMutedFamilies({DueFamily.warranty});
+
+    expect(vItems.mutedFamilies, {DueFamily.warranty});
+    expect(vScheduler.calls.last.map((pOne) => pOne.event.item.family).toSet(), {
+      DueFamily.subscription,
+    });
+    final vCalls = vScheduler.calls.length;
+    await vItems.setMutedFamilies({DueFamily.warranty});
+    expect(vScheduler.calls, hasLength(vCalls));
+  });
 }

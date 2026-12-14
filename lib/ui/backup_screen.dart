@@ -9,6 +9,7 @@ import '../logic/agenda.dart';
 import '../logic/backup.dart';
 import '../logic/backup_proofs.dart';
 import '../logic/csv.dart';
+import '../logic/crash_log.dart';
 import '../logic/exchange.dart';
 import '../logic/ics.dart';
 import '../logic/item.dart';
@@ -35,6 +36,7 @@ class BackupScreen extends StatefulWidget {
     this.pickFile = pickTextFile,
     this.papers,
     this.settings,
+    this.crashLog,
     this.sealIterations = defaultIterations,
   });
 
@@ -45,6 +47,9 @@ class BackupScreen extends StatefulWidget {
 
   /// Réglages saisis (proches, dossiers, coffre, budgets) : ils partent dans la sauvegarde chiffrée.
   final SettingsController? settings;
+
+  /// Journal local des plantages ; sans lui, le bouton n'apparaît pas.
+  final CrashLog? crashLog;
 
   /// Tours de la dérivation de clé ; réduits dans les tests pour qu'ils restent rapides.
   final int sealIterations;
@@ -207,6 +212,15 @@ class _BackupScreenState extends State<BackupScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _shareCrashLog(AppLocalizations pTexts, CrashLog pLog) async {
+    if (pLog.isEmpty) {
+      setState(() => _message = pTexts.crashNone);
+
+      return;
+    }
+    await widget.sharer.shareText('jalon-plantages.txt', pLog.text, pMime: 'text/plain');
   }
 
   Future<void> _shareSealed(AppLocalizations pTexts) async {
@@ -397,6 +411,12 @@ class _BackupScreenState extends State<BackupScreen> {
               onPressed: () => _importExchange(vTexts),
               child: Text(vTexts.exchangeImport),
             ),
+            if (widget.crashLog case final CrashLog vCrash)
+              TextButton(
+                key: const Key('backup-crash'),
+                onPressed: () => _shareCrashLog(vTexts, vCrash),
+                child: Text(vTexts.crashShare),
+              ),
             if (_message != null) ...[
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(_message!)),

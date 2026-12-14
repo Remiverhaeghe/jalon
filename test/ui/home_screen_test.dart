@@ -5,6 +5,9 @@ import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/money.dart';
 import 'package:jalon/logic/wheel.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/logic/papers.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/paper_store.dart';
@@ -244,5 +247,61 @@ void main() {
 
     expect(find.text('Papiers'), findsWidgets);
     expect(find.textContaining('Aucun dossier'), findsOneWidget);
+  });
+
+  testWidgets('l\'accueil range les échéances en niveaux', (pTester) async {
+    await open(
+      pTester,
+      MemoryItemStore([
+        sampleSubscription(),
+        sampleWarranty(),
+        sampleUpkeep(),
+      ]),
+    );
+
+    expect(find.byKey(const Key('level-urgent')), findsOneWidget);
+    expect(find.byKey(const Key('level-later')), findsOneWidget);
+    expect(find.text('À faire vite'), findsOneWidget);
+  });
+
+  testWidgets('le mot de bienvenue se ferme et ne revient pas', (pTester) async {
+    final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
+    await vItems.load();
+    final vSettings = SettingsController(MemorySettingsStore());
+    await pTester.pumpWidget(localized(HomeScreen(items: vItems, settings: vSettings)));
+
+    expect(find.byKey(const Key('help-card')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('help-dismiss')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('help-card')), findsNothing);
+    expect(vSettings.helpSeen, isTrue);
+  });
+
+  testWidgets('les papiers attendus depuis longtemps sont signalés sur l\'accueil', (
+    pTester,
+  ) async {
+    final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
+    await vItems.load();
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        PaperData(
+          folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+          rules: [
+            PaperRule(id: 'r', folderId: 'f', kind: PaperKind.payslip, from: DateTime(2026, 9)),
+          ],
+        ),
+      ),
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(HomeScreen(items: vItems, papers: vPapers)));
+
+    expect(find.byKey(const Key('late-papers')), findsOneWidget);
+    expect(find.textContaining('attendu depuis 3 mois'), findsOneWidget);
   });
 }
