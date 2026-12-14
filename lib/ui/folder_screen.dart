@@ -5,7 +5,9 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/invoice_reader.dart';
 import '../logic/money.dart';
 import '../logic/papers.dart';
+import '../logic/text_pdf.dart';
 import '../state/papers_controller.dart';
+import '../storage/file_sharer.dart';
 import '../storage/proof_store.dart';
 import 'letter_text.dart';
 import 'letters_screen.dart';
@@ -13,10 +15,23 @@ import 'paper_text.dart';
 
 /// Un dossier : ce qui manque en tête, puis les choses à faire et les papiers attendus.
 class FolderScreen extends StatelessWidget {
-  const FolderScreen({super.key, required this.papers, required this.folderId});
+  const FolderScreen({
+    super.key,
+    required this.papers,
+    required this.folderId,
+    this.sharer = const SystemFileSharer(),
+  });
 
   final PapersController papers;
+  final FileSharer sharer;
   final String folderId;
+
+  Future<void> _export(BuildContext pContext, PaperFolder pFolder) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLines = folderSummaryLines(vTexts, _locale(pContext), papers.data, folderId, papers.now);
+    final vBytes = await buildTextPdf(pFolder.name, vLines);
+    await sharer.shareBytes('dossier-${pFolder.id}.pdf', vBytes, pMime: 'application/pdf');
+  }
 
   String _locale(BuildContext pContext) => Localizations.localeOf(pContext).languageCode;
 
@@ -325,6 +340,12 @@ class FolderScreen extends StatelessWidget {
           appBar: AppBar(
             title: Text(vFolder.name),
             actions: [
+              IconButton(
+                key: const Key('folder-export'),
+                icon: const Icon(Icons.picture_as_pdf_outlined),
+                tooltip: vTexts.folderExport,
+                onPressed: () => _export(pContext, vFolder),
+              ),
               IconButton(
                 key: const Key('folder-delete'),
                 icon: const Icon(Icons.delete_outline),

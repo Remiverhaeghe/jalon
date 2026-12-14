@@ -17,7 +17,8 @@ String pdfSafe(String pText) =>
 /// Écrit le dossier en PDF à champs remplissables : une ligne de saisie par champ de texte, une
 /// case par choix. Les réponses déjà données [pAnswers] sont placées dans les champs ; rien d'autre
 /// n'y figure.
-Future<Uint8List> buildSavsPdf(Map<String, String> pAnswers) async {
+Future<Uint8List> buildSavsPdf(Map<String, String> pAnswers, {FormSpec? pSpec}) async {
+  final vSpec = pSpec ?? savsSpec;
   final vDocument = PdfDocument();
   final vFont = PdfStandardFont(PdfFontFamily.helvetica, 10);
   final vBold = PdfStandardFont(PdfFontFamily.helvetica, 12, style: PdfFontStyle.bold);
@@ -55,10 +56,10 @@ Future<Uint8List> buildSavsPdf(Map<String, String> pAnswers) async {
     );
   }
 
-  write('Dossier de demande SAVS / SAMSAH', vTitle, pHeight: 24);
+  write(vSpec.title, vTitle, pHeight: 24);
   vY += 30;
 
-  for (final vSection in savsSections) {
+  for (final vSection in vSpec.sections) {
     ensure(60);
     write(vSection.title, vBold, pHeight: 18);
     vY += 20;

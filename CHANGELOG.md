@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Sauvegarde, dossiers et coffre : la sauvegarde chiffrée emporte désormais les proches, les réponses aux dossiers (SAVS, MDPH), le coffre, les bulletins de paie, les déclarations, les plafonds et les règles de relevés ; jamais le code, l'empreinte ni le thème. « Préparer le dossier MDPH » (icône dans Les proches) : aide-mémoire guidé (identité depuis une fiche, nature de la demande, vie quotidienne, projet de vie, médecin et pièces, représentant légal) avec PDF à champs remplissables ; ce n'est pas le formulaire officiel, il rassemble ce qu'il faut y recopier. « Coffre d'identifiants » : numéros (sécurité sociale, dossier MDPH, mutuelle) cachés à l'écran, copiables, derrière le code de l'appli. « Exporter le dossier en PDF » sur chaque dossier : ce qui manque, ce qu'on a, démarches avec leur état et leur journal.
+
 - Suivi des démarches, suite : « Démarches en cours » sur l'accueil (jours écoulés, relance proposée à partir de 15 jours) ; états « À compléter », « Accepté », « Refusé » ; journal des échanges par démarche ; démarches types (renouvellement MDPH, changement de mutuelle, déménagement) qui créent le dossier et ses étapes ; modèles de fin de droits (MDPH, carte mobilité inclusion, complémentaire santé solidaire) avec rappels à 6 mois.
 
 - Relances : sur une démarche envoyée ou en attente, l'icône « Écrire une relance » ouvre un courrier type prérempli (objet de la demande, date d'envoi), à copier ou partager ; « Relance » est aussi un modèle de l'écran des courriers.

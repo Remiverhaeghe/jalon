@@ -12,14 +12,24 @@ import 'people_screen.dart';
 /// préremplissent l'identité, et le PDF à champs remplissables se partage. Les réponses restent
 /// dans les réglages du téléphone, derrière le code de l'appli.
 class SavsScreen extends StatelessWidget {
-  const SavsScreen({super.key, required this.settings, this.sharer = const SystemFileSharer()});
+  const SavsScreen({
+    super.key,
+    required this.settings,
+    this.sharer = const SystemFileSharer(),
+    this.spec,
+  });
 
   final SettingsController settings;
+
+  /// Formulaire à remplir ; le dossier SAVS/SAMSAH par défaut.
+  final FormSpec? spec;
+
+  FormSpec get _spec => spec ?? savsSpec;
   final FileSharer sharer;
 
   Future<void> _share(BuildContext pContext) async {
-    final vBytes = await buildSavsPdf(settings.savsAnswers);
-    await sharer.shareBytes('dossier-savs-samsah.pdf', vBytes, pMime: 'application/pdf');
+    final vBytes = await buildSavsPdf(settings.formAnswers(_spec.id), pSpec: _spec);
+    await sharer.shareBytes(_spec.fileName, vBytes, pMime: 'application/pdf');
   }
 
   @override
@@ -27,12 +37,12 @@ class SavsScreen extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.savsTitle)),
+      appBar: AppBar(title: Text(_spec.title)),
       body: ListenableBuilder(
         listenable: settings,
         builder: (pBuilder, _) {
-          final vAnswers = settings.savsAnswers;
-          final vProgress = savsProgress(vAnswers);
+          final vAnswers = settings.formAnswers(_spec.id);
+          final vProgress = savsProgress(vAnswers, pSections: _spec.sections);
 
           return ListView(
             padding: const EdgeInsets.all(8),
@@ -47,7 +57,7 @@ class SavsScreen extends StatelessWidget {
                 icon: const Icon(Icons.picture_as_pdf_outlined),
                 label: Text(vTexts.savsShare),
               ),
-              for (final vSection in savsSections)
+              for (final vSection in _spec.sections)
                 ListTile(
                   key: Key('savs-section-${vSection.id}'),
                   title: Text(vSection.title),
@@ -63,7 +73,11 @@ class SavsScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(pContext).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => SavsSectionScreen(settings: settings, section: vSection),
+                      builder: (_) => SavsSectionScreen(
+                        settings: settings,
+                        section: vSection,
+                        formId: _spec.id,
+                      ),
                     ),
                   ),
                 ),
@@ -79,10 +93,16 @@ class SavsScreen extends StatelessWidget {
 /// Une rubrique du dossier : champs de texte, choix et, pour une personne, le remplissage depuis
 /// une fiche.
 class SavsSectionScreen extends StatefulWidget {
-  const SavsSectionScreen({super.key, required this.settings, required this.section});
+  const SavsSectionScreen({
+    super.key,
+    required this.settings,
+    required this.section,
+    this.formId = 'savs',
+  });
 
   final SettingsController settings;
   final SavsSection section;
+  final String formId;
 
   @override
   State<SavsSectionScreen> createState() => _SavsSectionScreenState();
@@ -91,7 +111,7 @@ class SavsSectionScreen extends StatefulWidget {
 class _SavsSectionScreenState extends State<SavsSectionScreen> {
   late final Map<String, String> _answers = {
     for (final vField in widget.section.fields)
-      vField.id: widget.settings.savsAnswers[vField.id] ?? '',
+      vField.id: widget.settings.formAnswers(widget.formId)[vField.id] ?? '',
   };
   final _controllers = <String, TextEditingController>{};
 
@@ -106,7 +126,7 @@ class _SavsSectionScreenState extends State<SavsSectionScreen> {
     super.dispose();
   }
 
-  Future<void> _save() => widget.settings.setSavsAnswers(_answers);
+  Future<void> _save() => widget.settings.setFormAnswers(widget.formId, _answers);
 
   Future<void> _fill() async {
     final vTexts = AppLocalizations.of(context);

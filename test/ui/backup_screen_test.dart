@@ -4,9 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/backup.dart';
 import 'package:jalon/logic/secret_box.dart';
+import 'package:jalon/logic/people.dart';
+import 'package:jalon/logic/vault.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/storage/text_clipboard.dart';
 import 'package:jalon/ui/backup_screen.dart';
 
@@ -19,6 +23,7 @@ Future<ItemsController> open(
   FileSharer? pSharer,
   TextFilePicker? pPick,
   int pIterations = 1000,
+  SettingsController? pSettings,
 }) async {
   final vItems = ItemsController(MemoryItemStore([sampleSubscription()]), clock: () => fixedNow);
   await vItems.load();
@@ -34,6 +39,7 @@ Future<ItemsController> open(
         sharer: pSharer ?? MemoryFileSharer(),
         pickFile: pPick ?? (() async => null),
         sealIterations: pIterations,
+        settings: pSettings,
       ),
     ),
   );
@@ -154,6 +160,42 @@ void main() {
     await pTester.tap(find.byKey(const Key('passphrase-ok')));
     await pTester.pumpAndSettle();
     expect(find.text('Remplacer les données ?'), findsOneWidget);
+  });
+
+  testWidgets('la sauvegarde chiffrée emporte proches, coffre et dossiers, jamais le code', (
+    pTester,
+  ) async {
+    final vSharer = MemoryFileSharer();
+    final vSource = SettingsController(MemorySettingsStore(), pinIterations: 1000);
+    await vSource.setPerson(
+      const Person(id: 'p1', role: PersonRole.parent, lastName: 'Exemple', firstName: 'Alex'),
+    );
+    await vSource.setVaultEntry(const VaultEntry(id: 'v1', label: 'Mutuelle', value: '123456'));
+    await vSource.setFormAnswers('mdph', {'applicant.last': 'EXEMPLE'});
+    await vSource.setPin('1234');
+    await open(pTester, MemoryClipboard(), pSharer: vSharer, pSettings: vSource);
+    await pTester.tap(find.byKey(const Key('backup-sealed')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('passphrase')), 'mot de passe fictif');
+    await pTester.tap(find.byKey(const Key('passphrase-ok')));
+    await pTester.pumpAndSettle();
+    final vFile = vSharer.shared.single;
+    expect(vFile.content, isNot(contains('123456')));
+
+    final vTarget = SettingsController(MemorySettingsStore());
+    await open(pTester, MemoryClipboard(vFile.content), pSettings: vTarget);
+    await pTester.tap(find.text('Restaurer depuis le presse-papiers'));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('passphrase')), 'mot de passe fictif');
+    await pTester.tap(find.byKey(const Key('passphrase-ok')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.widgetWithText(FilledButton, 'Restaurer depuis le presse-papiers'));
+    await pTester.pumpAndSettle();
+
+    expect(vTarget.people.single.lastName, 'Exemple');
+    expect(vTarget.vault.single.value, '123456');
+    expect(vTarget.formAnswers('mdph')['applicant.last'], 'EXEMPLE');
+    expect(vTarget.hasPin, isFalse);
   });
 
   test('le presse-papiers en mémoire garde ce qu\'on y écrit', () async {

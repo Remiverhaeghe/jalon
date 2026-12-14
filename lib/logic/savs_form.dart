@@ -63,6 +63,16 @@ List<SavsField> _relative(String pSlot) => [
   _t('$pSlot.mobile', 'Portable'),
 ];
 
+/// Un formulaire à remplir : ses rubriques, son titre et le nom du PDF produit.
+class FormSpec {
+  const FormSpec(this.id, this.title, this.fileName, this.sections);
+
+  final String id;
+  final String title;
+  final String fileName;
+  final List<SavsSection> sections;
+}
+
 final List<SavsSection> savsSections = [
   SavsSection('request', 'Personne qui instruit la demande', [
     _d('request.date', 'Date de la demande'),
@@ -215,10 +225,10 @@ Set<String> selectedOptions(String? pAnswer) => {
 };
 
 /// Nombre de champs répondus sur le total, pour dire où en est le dossier.
-({int done, int total}) savsProgress(Map<String, String> pAnswers) {
+({int done, int total}) savsProgress(Map<String, String> pAnswers, {List<SavsSection>? pSections}) {
   var vTotal = 0;
   var vDone = 0;
-  for (final vSection in savsSections) {
+  for (final vSection in pSections ?? savsSections) {
     for (final vField in vSection.fields) {
       vTotal++;
       if ((pAnswers[vField.id] ?? '').trim().isNotEmpty) {
@@ -229,3 +239,70 @@ Set<String> selectedOptions(String? pAnswer) => {
 
   return (done: vDone, total: vTotal);
 }
+
+/// Dossier de demande d'accompagnement SAVS/SAMSAH.
+final savsSpec = FormSpec('savs', 'Dossier SAVS / SAMSAH', 'dossier-savs-samsah.pdf', savsSections);
+
+final List<SavsSection> mdphSections = [
+  SavsSection('applicant', 'Demandeur', [
+    ..._contact('applicant', withBirth: true),
+    _t('applicant.social', 'N° de sécurité sociale'),
+    _t('applicant.mdph', 'N° de dossier MDPH (si déjà connu)'),
+  ], fromPerson: true),
+  SavsSection('request', 'Nature de la demande', [
+    _c('request.kind', 'Demande', ['Première demande', 'Renouvellement', 'Révision']),
+    _m('request.rights', 'Droits demandés', [
+      'Allocation adulte handicapé (AAH)',
+      'Prestation de compensation du handicap (PCH)',
+      'Reconnaissance de travailleur handicapé (RQTH)',
+      'Carte mobilité inclusion (CMI)',
+      'Orientation SAVS / SAMSAH',
+      'Orientation ESAT',
+      'Autres',
+    ]),
+    _t('request.other', 'Autres, précisez'),
+    _d('request.end', 'Fin de validité des droits actuels'),
+  ]),
+  SavsSection('daily', 'Vie quotidienne', [
+    _l('daily.alone', 'Ce que la personne fait seule'),
+    _l('daily.help', "Ce pour quoi elle a besoin d'aide, et qui l'aide"),
+    _l('daily.difficulties', 'Difficultés rencontrées au quotidien'),
+  ]),
+  SavsSection('project', 'Projet de vie', [
+    _l('project.life', 'Ce que la personne souhaite pour sa vie (logement, loisirs, relations)'),
+    _l('project.work', 'Projet professionnel ou d\'activité'),
+    _l('project.needs', 'Aides et accompagnements souhaités'),
+  ]),
+  SavsSection('doctor', 'Médecin et pièces', [
+    _t('doctor.name', 'Médecin qui remplit le certificat médical'),
+    _t('doctor.phone', 'Téléphone du cabinet'),
+    _d('doctor.date', 'Date du certificat médical'),
+    _m('doctor.papers', 'Pièces réunies', [
+      "Pièce d'identité",
+      'Justificatif de domicile',
+      "Avis d'imposition",
+      'Certificat médical de moins de 6 mois',
+      'Notification précédente de la MDPH',
+      'Justificatifs de ressources',
+    ]),
+  ]),
+  SavsSection('legal', 'Représentant légal', [
+    _c('legal.regime', 'Régime de protection', [
+      'Aucun',
+      'Tutelle',
+      'Curatelle',
+      'Sauvegarde de justice',
+      'Habilitation familiale',
+    ]),
+    _t('legal.name', 'Nom et coordonnées du représentant'),
+  ]),
+];
+
+/// Aide-mémoire pour préparer le dossier MDPH : il ne remplace pas le formulaire officiel, il
+/// rassemble ce qu'il faut y recopier.
+final mdphSpec = FormSpec(
+  'mdph',
+  'Préparer le dossier MDPH',
+  'preparation-dossier-mdph.pdf',
+  mdphSections,
+);

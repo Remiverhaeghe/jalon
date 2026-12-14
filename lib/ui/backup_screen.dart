@@ -18,6 +18,7 @@ import '../logic/recap.dart';
 import '../logic/secret_box.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
+import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/paper_store.dart';
 import '../storage/proof_store.dart';
@@ -33,6 +34,7 @@ class BackupScreen extends StatefulWidget {
     this.sharer = const SystemFileSharer(),
     this.pickFile = pickTextFile,
     this.papers,
+    this.settings,
     this.sealIterations = defaultIterations,
   });
 
@@ -40,6 +42,9 @@ class BackupScreen extends StatefulWidget {
 
   /// Papiers, sauvegardés et restaurés avec les éléments dans la sauvegarde chiffrée.
   final PapersController? papers;
+
+  /// Réglages saisis (proches, dossiers, coffre, budgets) : ils partent dans la sauvegarde chiffrée.
+  final SettingsController? settings;
 
   /// Tours de la dérivation de clé ; réduits dans les tests pour qu'ils restent rapides.
   final int sealIterations;
@@ -218,6 +223,8 @@ class _BackupScreenState extends State<BackupScreen> {
     final vClear = jsonEncode({
       'items': exportBackup(widget.items.items, widget.items.now),
       if (widget.papers case final PapersController vPapers) 'papers': vPapers.data.toJson(),
+      if (widget.settings case final SettingsController vSettings)
+        if (vSettings.backupData.isNotEmpty) 'settings': vSettings.backupData,
       if (vItemProofs.isNotEmpty) 'proofs': encodeProofs(vItemProofs),
       if (vPaperProofs.isNotEmpty) 'paperProofs': encodeProofs(vPaperProofs),
     });
@@ -273,6 +280,7 @@ class _BackupScreenState extends State<BackupScreen> {
       vMap['papers'] == null ? null : PaperData.fromJson(vMap['papers']),
       decodeProofs(vMap['proofs']),
       decodeProofs(vMap['paperProofs']),
+      vMap['settings'],
     );
   }
 
@@ -282,12 +290,14 @@ class _BackupScreenState extends State<BackupScreen> {
       return;
     }
     PaperData? vPapers;
+    Object? vSettingsData;
     List<JalonItem>? vItems;
     _Opened? vOpened;
     if (isSealed(vText ?? '')) {
       vOpened = await _openSealed(pTexts, vText!);
       vItems = vOpened?.items;
       vPapers = vOpened?.papers;
+      vSettingsData = vOpened?.settings;
       if (vItems == null) {
         return;
       }
@@ -324,6 +334,9 @@ class _BackupScreenState extends State<BackupScreen> {
       await widget.items.replaceAll(vRestored);
       if (vPapers != null) {
         await widget.papers?.replaceAll(vPapers);
+      }
+      if (vSettingsData != null) {
+        await widget.settings?.restoreBackupData(vSettingsData);
       }
       for (final vEntry in (vOpened?.proofs ?? const <String, Uint8List>{}).entries) {
         await widget.items.proofs?.put(vEntry.key, vEntry.value);
@@ -397,10 +410,11 @@ class _BackupScreenState extends State<BackupScreen> {
 
 /// Contenu d'une sauvegarde chiffrée ouverte.
 class _Opened {
-  const _Opened(this.items, this.papers, this.proofs, this.paperProofs);
+  const _Opened(this.items, this.papers, this.proofs, this.paperProofs, this.settings);
 
   final List<JalonItem> items;
   final PaperData? papers;
   final Map<String, Uint8List> proofs;
   final Map<String, Uint8List> paperProofs;
+  final Object? settings;
 }

@@ -145,7 +145,7 @@ class HomeScreen extends StatelessWidget {
             tooltip: vTexts.backupTitle,
             onPressed: () => Navigator.of(pContext).push(
               MaterialPageRoute<void>(
-                builder: (_) => BackupScreen(items: items, papers: papers),
+                builder: (_) => BackupScreen(items: items, papers: papers, settings: settings),
               ),
             ),
           ),

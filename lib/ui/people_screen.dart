@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/people.dart';
+import '../logic/savs_form.dart';
 import '../state/settings_controller.dart';
 import '../storage/text_clipboard.dart';
 import 'savs_screen.dart';
+import 'vault_screen.dart';
 
 String personRoleLabel(AppLocalizations pTexts, PersonRole pRole) => switch (pRole) {
   PersonRole.concerned => pTexts.peopleRoleConcerned,
@@ -91,6 +93,24 @@ class _PeopleScreenState extends State<PeopleScreen> {
             onPressed: () => Navigator.of(
               pContext,
             ).push(MaterialPageRoute<void>(builder: (_) => SavsScreen(settings: widget.settings))),
+          ),
+          IconButton(
+            key: const Key('open-mdph'),
+            tooltip: vTexts.mdphOpen,
+            icon: const Icon(Icons.assignment_outlined),
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => SavsScreen(settings: widget.settings, spec: mdphSpec),
+              ),
+            ),
+          ),
+          IconButton(
+            key: const Key('open-vault'),
+            tooltip: vTexts.vaultOpen,
+            icon: const Icon(Icons.lock_outline),
+            onPressed: () => Navigator.of(
+              pContext,
+            ).push(MaterialPageRoute<void>(builder: (_) => VaultScreen(settings: widget.settings))),
           ),
         ],
       ),

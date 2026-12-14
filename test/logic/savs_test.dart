@@ -85,4 +85,24 @@ void main() {
 
     expect(vBytes, isNotEmpty);
   });
+
+  test('le formulaire MDPH a des champs uniques et un PDF aux champs remplis', () async {
+    final vIds = [
+      for (final vSection in mdphSections)
+        for (final vField in vSection.fields) vField.id,
+    ];
+    expect(vIds.toSet().length, vIds.length);
+
+    final vBytes = await buildSavsPdf({'applicant.last': 'EXEMPLE'}, pSpec: mdphSpec);
+    final vDocument = PdfDocument(inputBytes: vBytes);
+    final vNames = <String>[];
+    for (var vIndex = 0; vIndex < vDocument.form.fields.count; vIndex++) {
+      vNames.add(vDocument.form.fields[vIndex].name ?? '');
+    }
+    vDocument.dispose();
+
+    expect(vNames, contains('applicant.last'));
+    expect(vNames, contains('request.kind.0'));
+    expect(savsProgress({'applicant.last': 'X'}, pSections: mdphSections).done, 1);
+  });
 }

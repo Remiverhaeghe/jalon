@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:jalon/l10n/gen/app_localizations_fr.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/state/papers_controller.dart';
+import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/ui/folder_screen.dart';
+import 'package:jalon/ui/paper_text.dart';
 import 'package:jalon/ui/papers_screen.dart';
 
 import '../support/fakes.dart';
@@ -262,5 +265,48 @@ void main() {
       vPapers.data.todos.every((pTodo) => pTodo.folderId == vPapers.data.folders.single.id),
       isTrue,
     );
+  });
+
+  testWidgets('exporter un dossier le partage en PDF', (pTester) async {
+    final vPapers = PapersController(MemoryPaperStore(sample()), clock: () => fixedNow);
+    await vPapers.load();
+    final vSharer = MemoryFileSharer();
+    await pTester.pumpWidget(
+      localized(FolderScreen(papers: vPapers, folderId: 'f', sharer: vSharer)),
+    );
+
+    await pTester.runAsync(() async {
+      await pTester.tap(find.byKey(const Key('folder-export')));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+
+    expect(vSharer.sharedBytes.single.name, 'dossier-f.pdf');
+    expect(vSharer.sharedBytes.single.mime, 'application/pdf');
+  });
+
+  test('le résumé d\'un dossier liste ce qui manque, ce qu\'on a et les démarches', () {
+    final vData = PaperData(
+      folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+      rules: [PaperRule(id: 'r', folderId: 'f', kind: PaperKind.payslip, from: DateTime(2026, 9))],
+      papers: [Paper(id: 'p', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2026, 9))],
+      todos: [
+        PaperTodo(
+          id: 't',
+          folderId: 'f',
+          kind: TodoKind.ask,
+          title: 'Demande test',
+          stage: TodoStage.sent,
+          sentOn: DateTime(2026, 11, 20),
+          notes: [TodoNote(on: DateTime(2026, 11, 25), text: 'Relancé')],
+        ),
+      ],
+    );
+
+    final vLines = folderSummaryLines(AppLocalizationsFr(), 'fr', vData, 'f', fixedNow);
+
+    expect(vLines.first, 'Établi le 06/12/2026');
+    expect(vLines.any((pLine) => pLine.contains('Demande test : Envoyé')), isTrue);
+    expect(vLines.any((pLine) => pLine.contains('25/11/2026 : Relancé')), isTrue);
+    expect(vLines.where((pLine) => pLine.startsWith('# ')).length, 3);
   });
 }
