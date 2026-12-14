@@ -118,7 +118,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
       const SizedBox(height: 16),
       Text(pTexts.statementsRecurring, style: Theme.of(pContext).textTheme.titleMedium),
       if (vFound.isEmpty) Text(pTexts.statementsRecurringNone),
-      if (vFound.isNotEmpty) Text(pTexts.statementsRecurringTotal(money(subscriptionsYearlyCents(vFound)))),
+      if (vFound.isNotEmpty)
+        Text(pTexts.statementsRecurringTotal(money(subscriptionsYearlyCents(vFound)))),
       for (final vSub in vFound) _subscription(pTexts, vSub, money, vFormat),
     ];
   }
@@ -168,7 +169,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
               onPressed: () => _choose(vTexts),
               child: Text(vTexts.statementsChoose),
             ),
-            if (_message != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
+            if (_message != null)
+              Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
             if (vImport != null && vImport.lines.isNotEmpty) ...[
               const SizedBox(height: 16),
               ..._result(pContext, vTexts, vImport),

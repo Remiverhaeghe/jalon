@@ -29,11 +29,7 @@ void main() {
   });
 
   test('déjà suivi quand les mots du nom se retrouvent', () {
-    const vTracked = JalonItem(
-      id: 'x',
-      family: DueFamily.subscription,
-      name: 'Streaming',
-    );
+    const vTracked = JalonItem(id: 'x', family: DueFamily.subscription, name: 'Streaming');
     const vOther = JalonItem(id: 'y', family: DueFamily.subscription, name: 'Fibre');
     const vUpkeep = JalonItem(id: 'z', family: DueFamily.upkeep, name: 'Streaming');
 
