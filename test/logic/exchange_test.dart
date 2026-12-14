@@ -25,7 +25,13 @@ void main() {
       warrantyMonths: 24,
     ),
     const JalonItem(id: '3', family: DueFamily.subscription, name: 'Fibre'),
-    const JalonItem(id: '4', family: DueFamily.upkeep, name: 'Arrêté', everyMonths: 6, stopped: true),
+    const JalonItem(
+      id: '4',
+      family: DueFamily.upkeep,
+      name: 'Arrêté',
+      everyMonths: 6,
+      stopped: true,
+    ),
   ];
 
   test("l'export garde l'entretien et les garanties actifs, avec un identifiant préfixé", () {
@@ -47,8 +53,20 @@ void main() {
   test("lit l'entretien et les garanties d'une autre appli", () {
     final vRead = importExchange(
       _file([
-        {'id': 'home:clim-salon', 'family': 'upkeep', 'name': 'Clim salon', 'everyMonths': 12, 'last': '2026-04-02'},
-        {'id': 'atelier:poele', 'family': 'warranty', 'name': 'Poêle', 'purchased': '2026-01-15', 'warrantyMonths': 60},
+        {
+          'id': 'home:clim-salon',
+          'family': 'upkeep',
+          'name': 'Clim salon',
+          'everyMonths': 12,
+          'last': '2026-04-02',
+        },
+        {
+          'id': 'atelier:poele',
+          'family': 'warranty',
+          'name': 'Poêle',
+          'purchased': '2026-01-15',
+          'warrantyMonths': 60,
+        },
       ]),
     )!;
 
@@ -80,7 +98,10 @@ void main() {
     expect(importExchange('[]'), isNull);
     expect(importExchange(_file([], pVersion: 2)), isNull);
     expect(importExchange(jsonEncode({'format': 'autre', 'version': 1, 'items': []})), isNull);
-    expect(importExchange(jsonEncode({'format': exchangeFormat, 'version': 1, 'source': 'home'})), isNull);
+    expect(
+      importExchange(jsonEncode({'format': exchangeFormat, 'version': 1, 'source': 'home'})),
+      isNull,
+    );
   });
 
   test("un second envoi ne double rien et laisse l'existant intact", () {

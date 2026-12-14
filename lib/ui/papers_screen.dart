@@ -56,9 +56,9 @@ class PapersScreen extends StatelessWidget {
               key: const Key('open-payslips'),
               icon: const Icon(Icons.fact_check_outlined),
               tooltip: vTexts.payslipsTitle,
-              onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: vSettings)),
-              ),
+              onPressed: () => Navigator.of(
+                pContext,
+              ).push(MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: vSettings))),
             ),
         ],
       ),

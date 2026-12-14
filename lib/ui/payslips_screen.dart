@@ -115,7 +115,9 @@ class PayslipsScreen extends StatelessWidget {
                 else
                   for (final vFinding in vFindings)
                     ListTile(
-                      key: Key('finding-${vFinding.kind.name}-${vFinding.period.toIso8601String()}'),
+                      key: Key(
+                        'finding-${vFinding.kind.name}-${vFinding.period.toIso8601String()}',
+                      ),
                       leading: const Icon(Icons.warning_amber_outlined),
                       title: Text(_finding(pContext, vFinding)),
                     ),
@@ -126,7 +128,9 @@ class PayslipsScreen extends StatelessWidget {
                     key: Key('slip-${vSlip.period.toIso8601String()}'),
                     title: Text(_month(pContext, vSlip.period)),
                     subtitle: Text(
-                      vSlip.baseCents == null ? '' : formatMoney(vSlip.baseCents!, pLanguage: vLang),
+                      vSlip.baseCents == null
+                          ? ''
+                          : formatMoney(vSlip.baseCents!, pLanguage: vLang),
                     ),
                     trailing: IconButton(
                       key: Key('slip-delete-${vSlip.period.toIso8601String()}'),
