@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Lot P : papiers d'un proche à suivre. Écran Relevés : « Pistes » d'après les dépenses (dépenses au-dessus des entrées, marge mince, frais bancaires, nombreux paiements qui reviennent, espèces, famille qui pèse le plus) et aide à la déclaration trimestrielle de ressources de la Caf (AAH) : entrées d'argent des trois derniers mois entiers, total, mois sans relevé signalés. Modèle « Déclaration trimestrielle de ressources (Caf) » : un rappel tous les trois mois. Fiche d'un abonnement : « Préparer la résiliation » compose une lettre ou un mail de résiliation (à copier ou partager) ; nom, adresse et référence saisis ne sont jamais enregistrés. Contrôle de paie : seuils réglables (droit aux congés, minimum de la convention), papier rangé repéré ; recherche : filtre par type.
+
 - Lot O : recherche partout (loupe de l'accueil) dans les éléments, les dossiers, les papiers (type et mois) et les à-faire, avec ouverture de la fiche trouvée ; contrôle de paie (icône dans les Papiers) : saisie des bulletins (base, taux, primes, congés), signalement des hausses ou baisses de taux, primes, écarts de congés et congés qui risquent de tomber, bulletins rangés dans les réglages du téléphone ; échange JSON `jalon-echeances` avec Home et Atelier (entretien et garanties, sans doublon à la relecture), voir `docs/echange-jalon.md` ; capture de l'écran Relevés dans le README.
 
 - Lot N : groupe libre sur chaque fiche (une voiture, la maison) : affiché sur la fiche, trouvé par la recherche, et le récapitulatif à partager chiffre ce que coûte chaque groupe par an (abonnements en cours et entretien estimé d'après l'historique). Champ `group` ajouté au format JSON, absent quand il est vide.

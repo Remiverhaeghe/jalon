@@ -19,6 +19,7 @@ enum TemplateId {
   passport,
   insuranceReview,
   energyReview,
+  quarterlyDeclaration,
 }
 
 class ItemTemplate {
@@ -71,6 +72,8 @@ const itemTemplates = [
   // Rappel annuel de mettre les offres en concurrence
   ItemTemplate(TemplateId.insuranceReview, DueFamily.upkeep, everyMonths: 12),
   ItemTemplate(TemplateId.energyReview, DueFamily.upkeep, everyMonths: 12),
+  // Déclaration de ressources à la Caf, tous les trois mois (AAH, RSA, prime d'activité)
+  ItemTemplate(TemplateId.quarterlyDeclaration, DueFamily.upkeep, everyMonths: 3),
 ];
 
 /// Modèles d'une famille.
