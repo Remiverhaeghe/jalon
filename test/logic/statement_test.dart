@@ -52,7 +52,8 @@ void main() {
 
   group('lecture CSV', () {
     test('en-tête, point-virgule et montant unique', () {
-      const vText = 'Date;Libellé;Montant\n'
+      const vText =
+          'Date;Libellé;Montant\n'
           '03/11/2026;PRLV SEPA Fibre Test;-29,99\n'
           '05/11/2026;VIR Salaire Entreprise Test;2 100,00\n';
       final vImport = parseStatementCsv(vText);
@@ -65,7 +66,8 @@ void main() {
     });
 
     test('débit et crédit séparés, date de valeur ignorée, BOM et guillemets', () {
-      const vText = '﻿Date opération;Date valeur;Libellé;Débit;Crédit\r\n'
+      const vText =
+          '﻿Date opération;Date valeur;Libellé;Débit;Crédit\r\n'
           '03/11/2026;04/11/2026;"CB ""Café"", Test";4,50;\r\n'
           '05/11/2026;05/11/2026;Remboursement test;;12,00\r\n';
       final vImport = parseStatementCsv(vText);
@@ -78,7 +80,8 @@ void main() {
     });
 
     test('séparateur virgule et lignes écartées', () {
-      const vText = 'date,label,amount\n'
+      const vText =
+          'date,label,amount\n'
           '2026-11-03,Loyer test,"-650.00"\n'
           'pas une date,Ligne cassée,-1.00\n'
           '2026-11-04,,-3.00\n';

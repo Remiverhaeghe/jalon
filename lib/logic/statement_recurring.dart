@@ -45,10 +45,11 @@ DateTime _addMonths(DateTime pDate, int pMonths) {
   return DateTime(vYear, vMonth, pDate.day > vLast ? vLast : pDate.day);
 }
 
-int _days(DateTime pFrom, DateTime pTo) =>
-    DateTime.utc(pTo.year, pTo.month, pTo.day)
-        .difference(DateTime.utc(pFrom.year, pFrom.month, pFrom.day))
-        .inDays;
+int _days(DateTime pFrom, DateTime pTo) => DateTime.utc(
+  pTo.year,
+  pTo.month,
+  pTo.day,
+).difference(DateTime.utc(pFrom.year, pFrom.month, pFrom.day)).inDays;
 
 T _median<T extends num>(List<T> pValues) {
   final vSorted = [...pValues]..sort();

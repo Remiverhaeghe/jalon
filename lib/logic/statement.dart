@@ -35,8 +35,23 @@ class StatementImport {
 }
 
 const _accents = {
-  'à': 'a', 'â': 'a', 'ä': 'a', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'î': 'i', 'ï': 'i',
-  'ô': 'o', 'ö': 'o', 'ù': 'u', 'û': 'u', 'ü': 'u', 'ç': 'c', 'ÿ': 'y', 'œ': 'oe',
+  'à': 'a',
+  'â': 'a',
+  'ä': 'a',
+  'é': 'e',
+  'è': 'e',
+  'ê': 'e',
+  'ë': 'e',
+  'î': 'i',
+  'ï': 'i',
+  'ô': 'o',
+  'ö': 'o',
+  'ù': 'u',
+  'û': 'u',
+  'ü': 'u',
+  'ç': 'c',
+  'ÿ': 'y',
+  'œ': 'oe',
 };
 
 /// Texte en minuscules, sans accents, les signes remplacés par des espaces : sert à comparer des
@@ -51,8 +66,29 @@ String normalizeLabel(String pText) {
 }
 
 const _noiseWords = {
-  'carte', 'cb', 'prlv', 'prelevement', 'sepa', 'paiement', 'vir', 'virement', 'facture', 'achat',
-  'retrait', 'de', 'du', 'la', 'le', 'les', 'des', 'et', 'pour', 'par', 'sur', 'ref', 'mandat',
+  'carte',
+  'cb',
+  'prlv',
+  'prelevement',
+  'sepa',
+  'paiement',
+  'vir',
+  'virement',
+  'facture',
+  'achat',
+  'retrait',
+  'de',
+  'du',
+  'la',
+  'le',
+  'les',
+  'des',
+  'et',
+  'pour',
+  'par',
+  'sur',
+  'ref',
+  'mandat',
 };
 
 /// Clé d'un commerçant : le début du libellé sans les mots de banque ni les numéros, pour que
