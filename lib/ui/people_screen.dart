@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/people.dart';
 import '../state/settings_controller.dart';
 import '../storage/text_clipboard.dart';
+import 'savs_screen.dart';
 
 String personRoleLabel(AppLocalizations pTexts, PersonRole pRole) => switch (pRole) {
   PersonRole.concerned => pTexts.peopleRoleConcerned,
@@ -80,7 +81,19 @@ class _PeopleScreenState extends State<PeopleScreen> {
     final vTexts = AppLocalizations.of(pContext);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.peopleTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.peopleTitle),
+        actions: [
+          IconButton(
+            key: const Key('open-savs'),
+            tooltip: vTexts.savsOpen,
+            icon: const Icon(Icons.description_outlined),
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(builder: (_) => SavsScreen(settings: widget.settings)),
+            ),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('person-add'),
         onPressed: () => _edit(null),
