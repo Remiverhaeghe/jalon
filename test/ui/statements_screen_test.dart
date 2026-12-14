@@ -59,20 +59,20 @@ void main() {
     expect(find.text('Dépenses par famille'), findsOneWidget);
     expect(find.textContaining('Courses'), findsOneWidget);
     expect(find.text('Streaming test'), findsOneWidget);
-    expect(find.byKey(const Key('add-streaming test')), findsOneWidget);
+    expect(find.byKey(const Key('add-streaming test#1349')), findsOneWidget);
   });
 
   testWidgets('ajouter le paiement crée un abonnement', (pTester) async {
     final vItems = await _open(pTester, () async => _bytes(_csv()));
     await pTester.tap(find.byKey(const Key('statements-pick')));
     await pTester.pumpAndSettle();
-    await pTester.tap(find.byKey(const Key('add-streaming test')));
+    await pTester.tap(find.byKey(const Key('add-streaming test#1349')));
     await pTester.pumpAndSettle();
 
     expect(vItems.items.single.name, 'Streaming test');
     expect(vItems.items.single.amountCents, 1349);
     expect(find.text('Ajouté'), findsOneWidget);
-    expect(find.byKey(const Key('add-streaming test')), findsNothing);
+    expect(find.byKey(const Key('add-streaming test#1349')), findsNothing);
   });
 
   testWidgets('un PDF est lu par l\'extracteur puis analysé', (pTester) async {

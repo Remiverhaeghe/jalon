@@ -99,6 +99,18 @@ void main() {
       expect(detectSubscriptions(vLines).single.next, DateTime(2027, 1, 31));
     });
 
+    test('deux paiements réguliers de montants différents chez un même commerçant', () {
+      final vLines = [
+        ..._monthly('Echeance pret Test', -90000),
+        for (var vIndex = 0; vIndex < 4; vIndex++)
+          _line(DateTime(2026, 8 + vIndex, 5), 'Echeance pret Test ${vIndex}A', -6000),
+      ];
+      final vFound = detectSubscriptions(vLines);
+
+      expect(vFound.map((pFound) => pFound.cents).toSet(), {90000, 6000});
+      expect(vFound.map((pFound) => pFound.id).toSet().length, 2);
+    });
+
     test('tri par coût annuel et total', () {
       final vLines = [..._monthly('Petit Test', -500), ..._monthly('Gros Test', -3000)];
       final vFound = detectSubscriptions(vLines);

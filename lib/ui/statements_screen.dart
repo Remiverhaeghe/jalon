@@ -82,7 +82,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
 
   Future<void> _add(DetectedSubscription pFound) async {
     await widget.items.save(itemFromDetected(pFound, widget.items.newId()));
-    setState(() => _added.add(pFound.key));
+    setState(() => _added.add(pFound.id));
   }
 
   String _category(AppLocalizations pTexts, StatementCategory pCategory) => switch (pCategory) {
@@ -157,7 +157,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
     DateFormat pFormat,
   ) {
     final vTracked = isTracked(pSub, widget.items.items);
-    final vAdded = _added.contains(pSub.key);
+    final vAdded = _added.contains(pSub.id);
     final vBefore = pSub.previousCents;
 
     return ListTile(
@@ -170,7 +170,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
       trailing: vTracked || vAdded
           ? Text(vAdded ? pTexts.statementsAdded : pTexts.statementsTracked)
           : TextButton(
-              key: Key('add-${pSub.key}'),
+              key: Key('add-${pSub.id}'),
               onPressed: () => _add(pSub),
               child: Text(pTexts.statementsAdd),
             ),
