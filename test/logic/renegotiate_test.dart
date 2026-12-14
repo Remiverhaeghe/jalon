@@ -58,12 +58,7 @@ void main() {
   test('les plus de raisons passent d\'abord, puis le plus cher', () {
     final vFound = renegotiationCandidates([
       sub('cher', cents: 50000, period: BillingPeriod.yearly),
-      sub(
-        'double',
-        cents: 40000,
-        period: BillingPeriod.yearly,
-        renewal: DateTime(2027, 1, 20),
-      ),
+      sub('double', cents: 40000, period: BillingPeriod.yearly, renewal: DateTime(2027, 1, 20)),
     ], vNow);
 
     expect(vFound.map((pOne) => pOne.item.id), ['double', 'cher']);

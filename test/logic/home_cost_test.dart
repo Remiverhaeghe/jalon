@@ -62,7 +62,10 @@ void main() {
     expect(vAged.map((pOne) => pOne.name), ['Four test', 'Lave-linge test']);
     expect(vAged.first.years, 12);
     expect(vAged.last.years, 8);
-    expect(agedEquipment(vItems, 'Maison test', DateTime(2026, 12, 19), pMinYears: 9), hasLength(1));
+    expect(
+      agedEquipment(vItems, 'Maison test', DateTime(2026, 12, 19), pMinYears: 9),
+      hasLength(1),
+    );
     expect(agedEquipment(vItems, 'Autre', vNow, pMinYears: 1), isEmpty);
   });
 
@@ -70,7 +73,14 @@ void main() {
     final vJson = worksToJson(vWorks);
 
     expect(worksFromJson(vJson), hasLength(2));
-    expect(worksFromJson([...vJson, 'x', {'id': 'z'}]), hasLength(2));
+    expect(
+      worksFromJson([
+        ...vJson,
+        'x',
+        {'id': 'z'},
+      ]),
+      hasLength(2),
+    );
     expect(worksFromJson(null), isEmpty);
   });
 }
