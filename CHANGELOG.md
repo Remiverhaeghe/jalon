@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Relances : sur une démarche envoyée ou en attente, l'icône « Écrire une relance » ouvre un courrier type prérempli (objet de la demande, date d'envoi), à copier ou partager ; « Relance » est aussi un modèle de l'écran des courriers.
 - Dossier SAVS / SAMSAH (icône dans Les proches) : les rubriques d'un dossier de demande (instructeur, identité, situation familiale, domicile, administratif, juridique, proches, revenus, parcours, réseau, médical, attentes) se remplissent dans l'appli, avec « Remplir depuis une fiche » pour l'identité ; « Partager le PDF à remplir » écrit un PDF à champs remplissables, déjà prérempli. Réponses sur le téléphone, derrière le code de l'appli.
 
 - Les proches (icône dans les Papiers) : une fiche par personne (la personne accompagnée, parents, frères et sœurs, conjoint) avec nom, prénom, naissance, adresse, téléphones et mail, à copier pour remplir un dossier. Les fiches restent dans les réglages du téléphone, derrière le code de l'appli, et ne sont jamais envoyées.

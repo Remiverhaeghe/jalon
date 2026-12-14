@@ -36,6 +36,15 @@ void main() {
     expect(body(LetterKind.dispute), contains('m\'en justifier par écrit'));
   });
 
+  test('la relance rappelle la demande et sa date d\'envoi', () {
+    expect(body(LetterKind.followUp), contains('au sujet de ma demande : Détail test.'));
+    expect(
+      body(LetterKind.followUp, pDate: DateTime(2026, 11, 20)),
+      contains('de ma demande du 20 novembre 2026 : Détail test.'),
+    );
+    expect(body(LetterKind.followUp), contains('où en est ma demande'));
+  });
+
   test('la demande de remboursement cite les frais', () {
     expect(body(LetterKind.fees), contains('rembourser les frais suivants : Détail test.'));
     expect(
