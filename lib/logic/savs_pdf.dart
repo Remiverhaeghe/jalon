@@ -91,15 +91,14 @@ Future<Uint8List> buildSavsPdf(Map<String, String> pAnswers) async {
           vY += 14;
           for (var vIndex = 0; vIndex < vField.options.length; vIndex++) {
             final vOption = vField.options[vIndex];
-            vDocument.form.fields.add(
-              PdfCheckBoxField(
-                vPage,
-                '${vField.id}.$vIndex',
-                Rect.fromLTWH(_margin + 8, vY, 10, 10),
-                checked: vChosen.contains(vOption),
-                borderColor: PdfColor(120, 120, 120),
-              ),
+            final vCheck = PdfCheckBoxField(
+              vPage,
+              '${vField.id}.$vIndex',
+              Rect.fromLTWH(_margin + 8, vY, 10, 10),
+              borderColor: PdfColor(120, 120, 120),
             );
+            vCheck.isChecked = vChosen.contains(vOption);
+            vDocument.form.fields.add(vCheck);
             write(vOption, vFont, pX: _margin + 24);
             vY += 16;
           }
