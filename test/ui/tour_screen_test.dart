@@ -11,9 +11,9 @@ void main() {
         Builder(
           builder: (pContext) => Scaffold(
             body: TextButton(
-              onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(builder: (_) => const TourScreen()),
-              ),
+              onPressed: () => Navigator.of(
+                pContext,
+              ).push(MaterialPageRoute<void>(builder: (_) => const TourScreen())),
               child: const Text('ouvrir'),
             ),
           ),

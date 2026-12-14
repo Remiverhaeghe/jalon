@@ -22,8 +22,11 @@ class _TourScreenState extends State<TourScreen> {
     super.dispose();
   }
 
-  Future<void> _go(int pPage) =>
-      _controller.animateToPage(pPage, duration: const Duration(milliseconds: 250), curve: Curves.ease);
+  Future<void> _go(int pPage) => _controller.animateToPage(
+    pPage,
+    duration: const Duration(milliseconds: 250),
+    curve: Curves.ease,
+  );
 
   @override
   Widget build(BuildContext pContext) {

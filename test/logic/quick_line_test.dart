@@ -19,7 +19,10 @@ void main() {
   });
 
   test('une date complète, avec mois en lettres ou en chiffres, est lue', () {
-    expect(parseQuickLine('Assurance 240 euros par an le 15 mars 2027', vNow).renewal, DateTime(2027, 3, 15));
+    expect(
+      parseQuickLine('Assurance 240 euros par an le 15 mars 2027', vNow).renewal,
+      DateTime(2027, 3, 15),
+    );
     expect(parseQuickLine('Assurance 240 par an le 15/03', vNow).renewal, DateTime(2027, 3, 15));
     expect(parseQuickLine('Assurance 240 par an le 15/03/27', vNow).renewal, DateTime(2027, 3, 15));
     expect(parseQuickLine('Assurance annuelle 240', vNow).period, BillingPeriod.yearly);
