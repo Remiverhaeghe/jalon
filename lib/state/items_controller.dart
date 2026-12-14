@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 
 import '../logic/agenda.dart';
+import '../logic/due.dart';
 import '../logic/item.dart';
 import '../logic/reminders.dart';
 import '../logic/widget_data.dart';
@@ -34,10 +35,24 @@ class ItemsController extends ChangeNotifier {
   final WidgetStore? widget;
 
   var _items = const <JalonItem>[];
+  var _muted = const <DueFamily>{};
 
   List<JalonItem> get items => _items;
 
   DateTime get now => _clock();
+
+  /// Familles dont les rappels sont coupés.
+  Set<DueFamily> get mutedFamilies => _muted;
+
+  /// Coupe les rappels de certaines familles et reprogramme ceux qui restent ; sans effet si rien
+  /// ne change.
+  Future<void> setMutedFamilies(Set<DueFamily> pFamilies) async {
+    if (pFamilies.length == _muted.length && pFamilies.containsAll(_muted)) {
+      return;
+    }
+    _muted = {...pFamilies};
+    await _sync();
+  }
 
   /// Échéances à venir des éléments en cours.
   List<DueEvent> get events => dueEvents(_items, now);
@@ -154,7 +169,12 @@ class ItemsController extends ChangeNotifier {
       if (askPermission) {
         await vScheduler.requestPermission();
       }
-      await vScheduler.replaceAll(plannedReminders(events, now));
+      await vScheduler.replaceAll(
+        plannedReminders([
+          for (final vEvent in events)
+            if (!_muted.contains(vEvent.item.family)) vEvent,
+        ], now),
+      );
     } on Object catch (pError) {
       developer.log('Rappels non programmés : $pError', name: 'jalon.rappels');
     }

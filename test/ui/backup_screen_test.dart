@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/backup.dart';
+import 'package:jalon/logic/crash_log.dart';
 import 'package:jalon/logic/secret_box.dart';
 import 'package:jalon/logic/people.dart';
 import 'package:jalon/logic/vault.dart';
@@ -24,6 +25,7 @@ Future<ItemsController> open(
   TextFilePicker? pPick,
   int pIterations = 1000,
   SettingsController? pSettings,
+  CrashLog? pCrashLog,
 }) async {
   final vItems = ItemsController(MemoryItemStore([sampleSubscription()]), clock: () => fixedNow);
   await vItems.load();
@@ -40,6 +42,7 @@ Future<ItemsController> open(
         pickFile: pPick ?? (() async => null),
         sealIterations: pIterations,
         settings: pSettings,
+        crashLog: pCrashLog,
       ),
     ),
   );
@@ -377,5 +380,23 @@ void main() {
 
     expect(find.text('Ce fichier n\'est pas un échange Jalon valide.'), findsOneWidget);
     expect(vItems.items, hasLength(1));
+  });
+
+  testWidgets('le journal des plantages se partage, ou dit qu\'il est vide', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    final vLog = CrashLog();
+    await open(pTester, MemoryClipboard(), pSharer: vSharer, pCrashLog: vLog);
+
+    await pTester.tap(find.byKey(const Key('backup-crash')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Aucun plantage noté sur ce téléphone.'), findsOneWidget);
+    expect(vSharer.shared, isEmpty);
+
+    vLog.record(StateError('x'), StackTrace.fromString('#0 a'), fixedNow);
+    await pTester.tap(find.byKey(const Key('backup-crash')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.shared.single.name, 'jalon-plantages.txt');
+    expect(vSharer.shared.single.content, contains('StateError'));
   });
 }

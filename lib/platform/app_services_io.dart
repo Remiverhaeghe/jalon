@@ -3,10 +3,12 @@ import 'dart:ui' as ui;
 
 import 'package:path_provider/path_provider.dart';
 
+import '../logic/crash_log.dart';
 import '../notify/reminder_scheduler.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../storage/crash_store.dart';
 import '../storage/file_item_store.dart';
 import '../storage/paper_store.dart';
 import '../storage/proof_store.dart';
@@ -40,4 +42,13 @@ Future<(ItemsController, SettingsController, PapersController)> openAppServices(
   await vPapers.load();
 
   return (vItems, vSettings, vPapers);
+}
+
+/// Journal local des plantages, dans le dossier de l'appli.
+Future<CrashLog> openCrashLog() async {
+  final vFolder = await getApplicationDocumentsDirectory();
+  final vLog = CrashLog(store: FileCrashStore(File('${vFolder.path}/plantages.txt')));
+  await vLog.load();
+
+  return vLog;
 }
