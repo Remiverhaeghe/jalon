@@ -24,66 +24,22 @@ class SavingsScreen extends StatelessWidget {
   final int suggestedCents;
 
   Future<void> _edit(BuildContext pContext, [SavingsGoal? pGoal]) async {
-    final vTexts = AppLocalizations.of(pContext);
-    final vName = TextEditingController(text: pGoal?.name ?? '');
-    final vTarget = TextEditingController(text: _euros(pGoal?.targetCents));
-    final vSaved = TextEditingController(text: _euros(pGoal?.savedCents));
-    final vMonthly = TextEditingController(
-      text: _euros(pGoal?.monthlyCents ?? (suggestedCents > 0 ? suggestedCents : null)),
-    );
-    final vOk = await showDialog<bool>(
+    final vResult = await showDialog<List<String>>(
       context: pContext,
-      builder: (pDialog) => AlertDialog(
-        title: Text(vTexts.savingsAdd),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                key: const Key('goal-name'),
-                controller: vName,
-                decoration: InputDecoration(labelText: vTexts.savingsName),
-              ),
-              TextField(
-                key: const Key('goal-target'),
-                controller: vTarget,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: vTexts.savingsTarget),
-              ),
-              TextField(
-                key: const Key('goal-saved'),
-                controller: vSaved,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: vTexts.savingsSaved),
-              ),
-              TextField(
-                key: const Key('goal-monthly'),
-                controller: vMonthly,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: vTexts.savingsMonthly),
-              ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(pDialog).pop(false), child: Text(vTexts.cancel)),
-          FilledButton(
-            key: const Key('goal-save'),
-            onPressed: () => Navigator.of(pDialog).pop(true),
-            child: Text(vTexts.save),
-          ),
-        ],
+      builder: (pDialog) => _GoalForm(
+        goal: pGoal,
+        suggestedCents: suggestedCents,
+        euros: _euros,
       ),
     );
-    final vNameText = vName.text.trim();
-    final vTargetCents = parseSignedCents(vTarget.text);
-    final vSavedCents = parseSignedCents(vSaved.text) ?? 0;
-    final vMonthlyCents = parseSignedCents(vMonthly.text) ?? 0;
-    vName.dispose();
-    vTarget.dispose();
-    vSaved.dispose();
-    vMonthly.dispose();
-    if ((vOk ?? false) && vNameText.isNotEmpty && vTargetCents != null && vTargetCents > 0) {
+    if (vResult == null) {
+      return;
+    }
+    final vNameText = vResult[0].trim();
+    final vTargetCents = parseSignedCents(vResult[1]);
+    final vSavedCents = parseSignedCents(vResult[2]) ?? 0;
+    final vMonthlyCents = parseSignedCents(vResult[3]) ?? 0;
+    if (vNameText.isNotEmpty && vTargetCents != null && vTargetCents > 0) {
       await settings.setGoal(
         SavingsGoal(
           id: pGoal?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
@@ -160,6 +116,90 @@ class SavingsScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Boîte de saisie d'un objectif : ses champs vivent et se libèrent avec elle.
+class _GoalForm extends StatefulWidget {
+  const _GoalForm({required this.goal, required this.suggestedCents, required this.euros});
+
+  final SavingsGoal? goal;
+  final int suggestedCents;
+  final String Function(int?) euros;
+
+  @override
+  State<_GoalForm> createState() => _GoalFormState();
+}
+
+class _GoalFormState extends State<_GoalForm> {
+  late final _name = TextEditingController(text: widget.goal?.name ?? '');
+  late final _target = TextEditingController(text: widget.euros(widget.goal?.targetCents));
+  late final _saved = TextEditingController(text: widget.euros(widget.goal?.savedCents));
+  late final _monthly = TextEditingController(
+    text: widget.euros(
+      widget.goal?.monthlyCents ?? (widget.suggestedCents > 0 ? widget.suggestedCents : null),
+    ),
+  );
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _target.dispose();
+    _saved.dispose();
+    _monthly.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.savingsAdd),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              key: const Key('goal-name'),
+              controller: _name,
+              decoration: InputDecoration(labelText: vTexts.savingsName),
+            ),
+            TextField(
+              key: const Key('goal-target'),
+              controller: _target,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: vTexts.savingsTarget),
+            ),
+            TextField(
+              key: const Key('goal-saved'),
+              controller: _saved,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: vTexts.savingsSaved),
+            ),
+            TextField(
+              key: const Key('goal-monthly'),
+              controller: _monthly,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: vTexts.savingsMonthly),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          key: const Key('goal-save'),
+          onPressed: () => Navigator.of(pContext).pop([
+            _name.text,
+            _target.text,
+            _saved.text,
+            _monthly.text,
+          ]),
+          child: Text(vTexts.save),
+        ),
+      ],
     );
   }
 }
