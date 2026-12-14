@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'due.dart';
 import 'item.dart';
 
 /// Nom du format d'échange avec Home et Atelier (voir `docs/echange-jalon.md`).
