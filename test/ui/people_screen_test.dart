@@ -1,0 +1,48 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/people.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/storage/text_clipboard.dart';
+import 'package:jalon/ui/people_screen.dart';
+
+import '../support/localized.dart';
+
+void main() {
+  testWidgets('ajouter une fiche, la copier puis la supprimer', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    final vClipboard = MemoryClipboard();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(
+      localized(PeopleScreen(settings: vSettings, clipboard: vClipboard, newId: () => 'p1')),
+    );
+
+    expect(find.textContaining('Aucune fiche'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('person-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('person-last')), 'Exemple');
+    await pTester.enterText(find.byKey(const Key('person-first')), 'Camille');
+    await pTester.enterText(find.byKey(const Key('person-birth')), '04/03/1990');
+    await pTester.enterText(find.byKey(const Key('person-mobile')), '06 00 00 00 00');
+    await pTester.tap(find.byKey(const Key('person-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.people.single.birthDate, DateTime(1990, 3, 4));
+    expect(find.text('Camille EXEMPLE'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('person-copy-p1')));
+    await pTester.pump();
+
+    expect(vClipboard.text, contains('Nom : EXEMPLE'));
+    expect(vClipboard.text, contains('Date de naissance : 04/03/1990'));
+    expect(vClipboard.text, contains('Portable : 06 00 00 00 00'));
+
+    await pTester.tap(find.byKey(const Key('person-delete-p1')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.people, isEmpty);
+  });
+}
