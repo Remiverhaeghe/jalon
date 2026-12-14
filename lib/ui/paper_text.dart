@@ -2,7 +2,9 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/papers.dart';
+import '../logic/people.dart';
 import '../logic/procedures.dart';
+import '../storage/paper_store.dart';
 
 String paperKindLabel(AppLocalizations pTexts, PaperKind pKind) => switch (pKind) {
   PaperKind.payslip => pTexts.paperKindPayslip,
@@ -64,3 +66,51 @@ String procedureStepLabel(AppLocalizations pTexts, String pKey) => switch (pKey)
   'movingContracts' => pTexts.procStepMovingContracts,
   _ => pTexts.procStepMovingMail,
 };
+
+/// Le dossier en lignes de texte pour le PDF : ce qui manque, ce qu'on a, les démarches avec leur
+/// avancement et leur journal. Rien d'autre que ce que l'appli sait déjà.
+List<String> folderSummaryLines(
+  AppLocalizations pTexts,
+  String pLocale,
+  PaperData pData,
+  String pFolderId,
+  DateTime pNow,
+) {
+  final vRules = [
+    for (final vRule in pData.rules)
+      if (vRule.folderId == pFolderId) vRule,
+  ];
+  final vPapers = [
+    for (final vPaper in pData.papers)
+      if (vPaper.folderId == pFolderId) vPaper,
+  ];
+  final vMissing = findMissing(vRules, vPapers, pNow);
+  final vTodos = [
+    for (final vTodo in pData.todos)
+      if (vTodo.folderId == pFolderId) vTodo,
+  ];
+  String paperLine(PaperKind pKind, DateTime pPeriod, PaperCadence pCadence) =>
+      '- ${pTexts.folderExportPaper(paperKindLabel(pTexts, pKind), periodText(pLocale, pPeriod, pCadence))}';
+
+  return [
+    pTexts.folderExportMadeOn(formatFrenchDate(pNow)),
+    '',
+    '# ${pTexts.folderExportMissing}',
+    if (vMissing.isEmpty) '- ${pTexts.folderExportNothing}',
+    for (final vItem in vMissing)
+      paperLine(vItem.rule.kind, vItem.period, vItem.rule.effectiveCadence),
+    '',
+    '# ${pTexts.folderExportHave}',
+    if (vPapers.isEmpty) '- ${pTexts.folderExportNothing}',
+    for (final vPaper in vPapers)
+      paperLine(vPaper.kind, vPaper.period, vPaper.kind.cadence),
+    '',
+    '# ${pTexts.folderExportTodos}',
+    if (vTodos.isEmpty) '- ${pTexts.folderExportNothing}',
+    for (final vTodo in vTodos) ...[
+      '- ${vTodo.title} : ${vTodo.done ? pTexts.folderExportDone : todoStageLabel(pTexts, vTodo.stage)}'
+          '${vTodo.sentOn == null ? '' : ' (${pTexts.folderExportSent(formatFrenchDate(vTodo.sentOn!))})'}',
+      for (final vNote in vTodo.notes) '    ${formatFrenchDate(vNote.on)} : ${vNote.text}',
+    ],
+  ];
+}

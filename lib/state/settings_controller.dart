@@ -10,6 +10,7 @@ import '../logic/pin_lock.dart';
 import '../logic/secret_box.dart';
 import '../logic/statement_categories.dart';
 import '../logic/statement_review.dart';
+import '../logic/vault.dart';
 import '../storage/biometrics.dart';
 import '../storage/settings_store.dart';
 
@@ -112,9 +113,11 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
-  /// Réponses du dossier SAVS/SAMSAH, par identifiant de champ.
-  Map<String, String> get savsAnswers {
-    final vSaved = _saved['savs'];
+  String _formKey(String pFormId) => pFormId == 'savs' ? 'savs' : 'form_$pFormId';
+
+  /// Réponses d'un formulaire à remplir (dossier SAVS, préparation MDPH), par identifiant de champ.
+  Map<String, String> formAnswers(String pFormId) {
+    final vSaved = _saved[_formKey(pFormId)];
 
     return {
       if (vSaved is Map<String, Object?>)
@@ -124,13 +127,78 @@ class SettingsController extends ChangeNotifier {
   }
 
   /// Range les réponses données ; une réponse vide retire le champ.
-  Future<void> setSavsAnswers(Map<String, String> pAnswers) async {
-    final vAll = {...savsAnswers, ...pAnswers}
+  Future<void> setFormAnswers(String pFormId, Map<String, String> pAnswers) async {
+    final vAll = {...formAnswers(pFormId), ...pAnswers}
       ..removeWhere((pKey, pValue) => pValue.trim().isEmpty);
     if (vAll.isEmpty) {
-      _saved.remove('savs');
+      _saved.remove(_formKey(pFormId));
     } else {
-      _saved['savs'] = vAll;
+      _saved[_formKey(pFormId)] = vAll;
+    }
+    notifyListeners();
+    await _write();
+  }
+
+  /// Réponses du dossier SAVS/SAMSAH.
+  Map<String, String> get savsAnswers => formAnswers('savs');
+
+  Future<void> setSavsAnswers(Map<String, String> pAnswers) => setFormAnswers('savs', pAnswers);
+
+  /// Coffre d'identifiants : numéros à recopier dans les dossiers.
+  List<VaultEntry> get vault => vaultFromJson(_saved['vault']);
+
+  Future<void> setVaultEntry(VaultEntry pEntry) async {
+    final vAll = vault;
+    final vIndex = vAll.indexWhere((vOther) => vOther.id == pEntry.id);
+    if (vIndex >= 0) {
+      vAll[vIndex] = pEntry;
+    } else {
+      vAll.add(pEntry);
+    }
+    _saved['vault'] = vaultToJson(vAll);
+    notifyListeners();
+    await _write();
+  }
+
+  Future<void> removeVaultEntry(String pId) async {
+    _saved['vault'] = vaultToJson([
+      for (final vEntry in vault)
+        if (vEntry.id != pId) vEntry,
+    ]);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Clés des réglages qui partent dans la sauvegarde chiffrée : tout ce que l'utilisateur a saisi,
+  /// jamais le code, l'empreinte ni le thème.
+  static const backupKeys = [
+    'people',
+    'savs',
+    'form_mdph',
+    'vault',
+    'payslips',
+    'payslipLeave',
+    'payslipMinBase',
+    'declarations',
+    'statementBudgets',
+    'statementRules',
+  ];
+
+  /// Les données saisies, prêtes pour la sauvegarde chiffrée.
+  Map<String, Object?> get backupData => {
+    for (final vKey in backupKeys)
+      if (_saved[vKey] != null) vKey: _saved[vKey],
+  };
+
+  /// Remet les données d'une sauvegarde ; seules les clés connues sont lues.
+  Future<void> restoreBackupData(Object? pData) async {
+    if (pData is! Map<String, Object?>) {
+      return;
+    }
+    for (final vKey in backupKeys) {
+      if (pData[vKey] != null) {
+        _saved[vKey] = pData[vKey];
+      }
     }
     notifyListeners();
     await _write();
