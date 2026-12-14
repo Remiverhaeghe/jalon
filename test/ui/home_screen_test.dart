@@ -261,6 +261,9 @@ void main() {
     final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
     await vItems.load();
     final vSettings = SettingsController(MemorySettingsStore());
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
     await pTester.pumpWidget(localized(HomeScreen(items: vItems, settings: vSettings)));
 
     expect(find.byKey(const Key('help-card')), findsOneWidget);
