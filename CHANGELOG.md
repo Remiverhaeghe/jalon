@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Lot K bis : écran « Relevés » (icône de banque sur l'accueil) : on choisit l'export CSV de la banque, les dépenses s'affichent par famille avec leur part, les paiements qui reviennent sont listés (montant, rythme, prochain paiement, ancien prix) avec « Ajouter » pour en faire un abonnement ; ceux déjà suivis sont reconnus par leur nom. Rien n'est enregistré ni envoyé. La lecture des PDF reste à venir.
+
 - Lot K, relevés de compte (logique, sans écran encore) : lecture d'un export CSV de banque (séparateur, en-tête, débit et crédit, montants et dates à la française) et du texte d'un relevé PDF ; familles de dépenses comme dans une application de banque (revenus, logement, factures, courses, transport, santé, loisirs, achats, espèces, épargne, frais), corrigeables par commerçant ; repérage des paiements qui reviennent (mensuel, trimestriel, annuel) avec prochaine date, coût par an et hausse de prix. Tout reste sur l'appareil.
 
 - Lecture de facture : un bouton « Lire la facture » sur la photo d'un élément lit le texte sur le téléphone (ML Kit, modèle embarqué, rien ne part sur Internet), propose la date, le montant et le fournisseur, et les applique si tu acceptes : montant d'un abonnement, date d'achat d'une garantie, passage chiffré d'un entretien. La copie déchiffrée envoyée à ML Kit est effacée aussitôt.
