@@ -125,7 +125,8 @@ class SettingsController extends ChangeNotifier {
 
   /// Range les réponses données ; une réponse vide retire le champ.
   Future<void> setSavsAnswers(Map<String, String> pAnswers) async {
-    final vAll = {...savsAnswers, ...pAnswers}..removeWhere((pKey, pValue) => pValue.trim().isEmpty);
+    final vAll = {...savsAnswers, ...pAnswers}
+      ..removeWhere((pKey, pValue) => pValue.trim().isEmpty);
     if (vAll.isEmpty) {
       _saved.remove('savs');
     } else {

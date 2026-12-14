@@ -11,9 +11,8 @@ const _pageHeight = 842.0;
 const _bottom = _pageHeight - 50;
 
 /// Le texte d'un PDF standard ne sait écrire que le latin de base : le reste devient « ? ».
-String pdfSafe(String pText) => String.fromCharCodes([
-  for (final vUnit in pText.runes) vUnit < 256 ? vUnit : 63,
-]);
+String pdfSafe(String pText) =>
+    String.fromCharCodes([for (final vUnit in pText.runes) vUnit < 256 ? vUnit : 63]);
 
 /// Écrit le dossier en PDF à champs remplissables : une ligne de saisie par champ de texte, une
 /// case par choix. Les réponses déjà données [pAnswers] sont placées dans les champs ; rien d'autre

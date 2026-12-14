@@ -185,7 +185,10 @@ Map<String, String> fillFromPerson(SavsSection pSection, Person pPerson) {
   final vValues = <String, String>{
     'last': pPerson.lastName.toUpperCase(),
     'first': pPerson.firstName,
-    'name': [pPerson.lastName.toUpperCase(), pPerson.firstName].where((pPart) => pPart.isNotEmpty).join(' '),
+    'name': [
+      pPerson.lastName.toUpperCase(),
+      pPerson.firstName,
+    ].where((pPart) => pPart.isNotEmpty).join(' '),
     'birth': pPerson.birthDate == null ? '' : formatFrenchDate(pPerson.birthDate!),
     'place': pPerson.birthPlace,
     'address': pPerson.address,
@@ -207,8 +210,9 @@ Map<String, String> fillFromPerson(SavsSection pSection, Person pPerson) {
 /// Choix cochés d'un champ à choix multiples, rangés dans une seule chaîne.
 const multiSeparator = '|';
 
-Set<String> selectedOptions(String? pAnswer) =>
-    {if (pAnswer != null && pAnswer.isNotEmpty) ...pAnswer.split(multiSeparator)};
+Set<String> selectedOptions(String? pAnswer) => {
+  if (pAnswer != null && pAnswer.isNotEmpty) ...pAnswer.split(multiSeparator),
+};
 
 /// Nombre de champs répondus sur le total, pour dire où en est le dossier.
 ({int done, int total}) savsProgress(Map<String, String> pAnswers) {

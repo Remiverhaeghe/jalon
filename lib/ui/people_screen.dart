@@ -88,9 +88,9 @@ class _PeopleScreenState extends State<PeopleScreen> {
             key: const Key('open-savs'),
             tooltip: vTexts.savsOpen,
             icon: const Icon(Icons.description_outlined),
-            onPressed: () => Navigator.of(pContext).push(
-              MaterialPageRoute<void>(builder: (_) => SavsScreen(settings: widget.settings)),
-            ),
+            onPressed: () => Navigator.of(
+              pContext,
+            ).push(MaterialPageRoute<void>(builder: (_) => SavsScreen(settings: widget.settings))),
           ),
         ],
       ),
