@@ -7,6 +7,8 @@ import '../logic/money.dart';
 import '../logic/papers.dart';
 import '../state/papers_controller.dart';
 import '../storage/proof_store.dart';
+import 'letter_text.dart';
+import 'letters_screen.dart';
 import 'paper_text.dart';
 
 /// Un dossier : ce qui manque en tête, puis les choses à faire et les papiers attendus.
@@ -381,7 +383,26 @@ class FolderScreen extends StatelessWidget {
                     ].join('\n'),
                   ),
                   isThreeLine: vTodo.stage != TodoStage.todo,
-                  secondary: PopupMenuButton<TodoStage>(
+                  secondary: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (vTodo.stage != TodoStage.todo)
+                        IconButton(
+                          key: Key('todo-followup-${vTodo.id}'),
+                          tooltip: vTexts.todoFollowUp,
+                          icon: const Icon(Icons.mark_email_unread_outlined),
+                          onPressed: () => Navigator.of(pContext).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => LettersScreen(
+                                today: papers.now,
+                                initialKind: LetterKind.followUp,
+                                initialDetail: vTodo.title,
+                                initialDate: vTodo.sentOn,
+                              ),
+                            ),
+                          ),
+                        ),
+                      PopupMenuButton<TodoStage>(
                     key: Key('todo-stage-${vTodo.id}'),
                     tooltip: vTexts.todoStageMenu,
                     icon: const Icon(Icons.outbox_outlined),
@@ -393,6 +414,8 @@ class FolderScreen extends StatelessWidget {
                           value: vStage,
                           child: Text(_stageLabel(vTexts, vStage)),
                         ),
+                    ],
+                  ),
                     ],
                   ),
                 ),

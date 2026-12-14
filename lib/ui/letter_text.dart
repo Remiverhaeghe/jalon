@@ -4,7 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import 'termination_text.dart';
 
 /// Courriers types autres que la résiliation.
-enum LetterKind { dispute, fees, address }
+enum LetterKind { dispute, fees, address, followUp }
 
 /// Compose un courrier type (lettre ou mail) : en-tête de lettre, demande, formule de fin. Les
 /// blancs sont omis ; [pDetail] est l'objet de la demande (le prélèvement, les frais, la nouvelle
@@ -51,6 +51,13 @@ TerminationText buildLetter(
           ? pTexts.letterAskAddress(vDetail)
           : pTexts.letterAskAddressDate(vDate, vDetail),
       pTexts.letterWantAddress,
+    ),
+    LetterKind.followUp => (
+      pTexts.letterSubjectFollowUp,
+      vDate == null
+          ? pTexts.letterAskFollowUp(vDetail)
+          : pTexts.letterAskFollowUpDate(vDetail, vDate),
+      pTexts.letterWantFollowUp,
     ),
   };
   final vLines = <String>[

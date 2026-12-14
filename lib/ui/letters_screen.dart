@@ -16,11 +16,19 @@ class LettersScreen extends StatefulWidget {
     required this.today,
     this.clipboard = const SystemClipboard(),
     this.sharer = const SystemFileSharer(),
+    this.initialKind = LetterKind.dispute,
+    this.initialDetail = '',
+    this.initialDate,
   });
 
   final DateTime today;
   final TextClipboard clipboard;
   final FileSharer sharer;
+
+  /// Courrier ouvert d'avance, par exemple une relance depuis une démarche envoyée.
+  final LetterKind initialKind;
+  final String initialDetail;
+  final DateTime? initialDate;
 
   @override
   State<LettersScreen> createState() => _LettersScreenState();
@@ -31,10 +39,10 @@ class _LettersScreenState extends State<LettersScreen> {
   final _address = TextEditingController();
   final _ref = TextEditingController();
   final _city = TextEditingController();
-  final _detail = TextEditingController();
-  var _kind = LetterKind.dispute;
+  late final _detail = TextEditingController(text: widget.initialDetail);
+  late var _kind = widget.initialKind;
   var _asMail = false;
-  DateTime? _date;
+  late DateTime? _date = widget.initialDate;
   String? _message;
 
   @override
@@ -49,12 +57,14 @@ class _LettersScreenState extends State<LettersScreen> {
     LetterKind.dispute => pTexts.lettersKindDispute,
     LetterKind.fees => pTexts.lettersKindFees,
     LetterKind.address => pTexts.lettersKindAddress,
+    LetterKind.followUp => pTexts.lettersKindFollowUp,
   };
 
   String _detailLabel(AppLocalizations pTexts) => switch (_kind) {
     LetterKind.dispute => pTexts.lettersDetailDispute,
     LetterKind.fees => pTexts.lettersDetailFees,
     LetterKind.address => pTexts.lettersDetailAddress,
+    LetterKind.followUp => pTexts.lettersDetailFollowUp,
   };
 
   TerminationText _text(BuildContext pContext) => buildLetter(

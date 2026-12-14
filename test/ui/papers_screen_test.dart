@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/storage/paper_store.dart';
@@ -54,6 +55,8 @@ Future<void> openFolderWithPhoto(WidgetTester pTester, MemoryProofStore pProofs)
 }
 
 void main() {
+  setUpAll(() => initializeDateFormatting('fr'));
+
   testWidgets('lire un papier photographié montre le jour, le montant et l\'émetteur', (
     pTester,
   ) async {
@@ -210,5 +213,23 @@ void main() {
     expect(vPapers.todosFor('f').single.stage, TodoStage.waiting);
     expect(vPapers.todosFor('f').single.sentOn, DateTime(2026, 12, 6));
     expect(find.textContaining('En attente de retour'), findsWidgets);
+  });
+
+  testWidgets('une démarche envoyée propose une relance préremplie', (pTester) async {
+    await open(pTester, sample());
+    await pTester.tap(find.byKey(const Key('folder-f')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('todo-followup-t')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('todo-stage-t')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('todo-stage-sent')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('todo-followup-t')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('letter-body')), findsOneWidget);
+    expect(find.textContaining('Je me permets de revenir vers vous'), findsOneWidget);
   });
 }
