@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 
+import '../logic/declarations.dart';
 import '../logic/payslip_codec.dart';
 import '../logic/payslips.dart';
 import '../logic/pin_lock.dart';
@@ -104,6 +105,30 @@ class SettingsController extends ChangeNotifier {
     _saved['payslips'] = payslipsToJson([
       for (final vSlip in payslips)
         if (vSlip.period != DateTime(pPeriod.year, pPeriod.month)) vSlip,
+    ]);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Déclarations trimestrielles faites, de la plus récente à la plus ancienne.
+  List<DeclarationRecord> get declarations => declarationsFromJson(_saved['declarations']);
+
+  /// Note une déclaration faite, ou remplace celle du même trimestre.
+  Future<void> addDeclaration(DeclarationRecord pRecord) async {
+    _saved['declarations'] = declarationsToJson([
+      pRecord,
+      for (final vOther in declarations)
+        if (vOther.firstMonth != pRecord.firstMonth) vOther,
+    ]);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Retire la déclaration notée pour le trimestre qui commence au mois [pFirstMonth].
+  Future<void> removeDeclaration(DateTime pFirstMonth) async {
+    _saved['declarations'] = declarationsToJson([
+      for (final vOther in declarations)
+        if (vOther.firstMonth != DateTime(pFirstMonth.year, pFirstMonth.month)) vOther,
     ]);
     notifyListeners();
     await _write();
