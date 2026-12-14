@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
+import '../logic/quick_line.dart';
 import '../logic/templates.dart';
 import '../state/items_controller.dart';
 import 'due_text.dart';
@@ -30,6 +31,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _note;
   late final TextEditingController _group;
   late final TextEditingController _reference;
+  late final TextEditingController _quick;
   late final TextEditingController _contact;
   late final TextEditingController _everyMonths;
   late final TextEditingController _everyKm;
@@ -55,6 +57,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _note = TextEditingController(text: vOld?.note ?? '');
     _group = TextEditingController(text: vOld?.group ?? '');
     _reference = TextEditingController(text: vOld?.reference ?? '');
+    _quick = TextEditingController();
     _contact = TextEditingController(text: vOld?.contact ?? '');
     _everyMonths = TextEditingController(text: vOld?.everyMonths?.toString() ?? '');
     _everyKm = TextEditingController(text: vOld?.everyKm?.toString() ?? '');
@@ -78,6 +81,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _notice.dispose();
     _note.dispose();
     _reference.dispose();
+    _quick.dispose();
     _contact.dispose();
     _group.dispose();
     _everyMonths.dispose();
@@ -107,6 +111,22 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       if (pTemplate.remindDays case final List<int> vRemind) {
         _remind.text = vRemind.join(', ');
       }
+    });
+  }
+
+  /// Remplit nom, montant, rythme et jour d'après la ligne de saisie rapide ; ce que la ligne ne dit
+  /// pas reste tel quel.
+  void _applyQuick() {
+    final vEntry = parseQuickLine(_quick.text, widget.items.now);
+    setState(() {
+      if (vEntry.name.isNotEmpty) {
+        _name.text = vEntry.name;
+      }
+      if (vEntry.amountCents case final int vCents) {
+        _amount.text = _plainAmount(vCents);
+      }
+      _period = vEntry.period ?? _period;
+      _date = vEntry.renewal ?? _date;
     });
   }
 
@@ -246,6 +266,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         ),
         gap(),
         DropdownButtonFormField<BillingPeriod>(
+          key: ValueKey(_period),
           initialValue: _period,
           decoration: InputDecoration(labelText: pTexts.fieldPeriod),
           items: [
@@ -313,6 +334,24 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (widget.existing == null && _family == DueFamily.subscription) ...[
+                TextField(
+                  key: const Key('quick-line'),
+                  controller: _quick,
+                  decoration: InputDecoration(
+                    labelText: vTexts.quickLineLabel,
+                    hintText: vTexts.quickLineHint,
+                    suffixIcon: IconButton(
+                      key: const Key('quick-apply'),
+                      tooltip: vTexts.quickLineApply,
+                      icon: const Icon(Icons.auto_fix_high_outlined),
+                      onPressed: _applyQuick,
+                    ),
+                  ),
+                  onSubmitted: (_) => _applyQuick(),
+                ),
+                const SizedBox(height: 16),
+              ],
               if (widget.existing == null) ...[
                 Text(vTexts.templatesTitle, style: Theme.of(pContext).textTheme.labelLarge),
                 const SizedBox(height: 8),

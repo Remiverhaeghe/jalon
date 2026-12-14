@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Saisie rapide : une ligne comme « Streaming 13,99 par mois le 20 » remplit nom, montant, rythme et jour du formulaire d'un abonnement. Un écran « À compléter » liste ce qui manque aux éléments (montant, rythme, préavis, durée de garantie).
+
 - Contrats : un numéro de contrat ou de client et un interlocuteur se notent sur chaque élément ; un bilan « Ce que coûtent mes contrats » classe les abonnements du plus cher au moins cher, avec le total par an.
 
 - Démarches en cours : le délai avant la relance proposée se choisit (7, 15 ou 30 jours) dans les réglages d'affichage, et part dans la sauvegarde chiffrée.

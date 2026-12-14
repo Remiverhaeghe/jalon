@@ -6,6 +6,7 @@ import '../state/settings_controller.dart';
 import 'car_log_screen.dart';
 import 'costs_screen.dart';
 import 'home_cost_screen.dart';
+import 'incomplete_screen.dart';
 import 'renegotiate_screen.dart';
 
 /// Les bilans tirés des éléments : carnet d'entretien, ce que coûte la maison, contrats à regarder.
@@ -60,6 +61,15 @@ class ReviewsScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(builder: (_) => CostsScreen(items: items)),
+            ),
+          ),
+          ListTile(
+            key: const Key('review-incomplete'),
+            leading: const Icon(Icons.rule_outlined),
+            title: Text(vTexts.incompleteTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => vNavigator.push(
+              MaterialPageRoute<void>(builder: (_) => IncompleteScreen(items: items)),
             ),
           ),
         ],

@@ -11,6 +11,7 @@ import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/car_log_screen.dart';
 import 'package:jalon/ui/costs_screen.dart';
 import 'package:jalon/ui/home_cost_screen.dart';
+import 'package:jalon/ui/incomplete_screen.dart';
 import 'package:jalon/ui/renegotiate_screen.dart';
 import 'package:jalon/ui/reviews_screen.dart';
 
@@ -142,5 +143,18 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byType(CostsScreen), findsOneWidget);
+  });
+
+  testWidgets('l\'écran « À compléter » liste ce qui manque à un élément', (pTester) async {
+    final vItems = await load([
+      const JalonItem(id: 'x', family: DueFamily.subscription, name: 'Contrat vide'),
+    ]);
+    await pTester.pumpWidget(localized(ReviewsScreen(items: vItems)));
+
+    await pTester.tap(find.byKey(const Key('review-incomplete')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byType(IncompleteScreen), findsOneWidget);
+    expect(find.text('Manque : le montant, le rythme de paiement'), findsOneWidget);
   });
 }
