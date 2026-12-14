@@ -35,6 +35,7 @@ Future<ItemsController> _open(
   BytesFilePicker pPick, {
   PdfTextReader? pReader,
   SettingsController? pSettings,
+  FileSharer? pSharer,
 }) async {
   final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
   await vItems.load();
@@ -46,6 +47,8 @@ Future<ItemsController> _open(
       StatementsScreen(
         items: vItems,
         settings: pSettings,
+        sharer: pSharer ?? MemoryFileSharer(),
+        sealIterations: 1000,
         pickFile: pPick,
         pdfReader: pReader ?? (_) => throw StateError('pas de PDF'),
       ),
@@ -174,5 +177,48 @@ void main() {
 
     expect(vSettings.statementBudgets[StatementCategory.groceries], 3000);
     expect(find.textContaining('Budget 30,00\u00a0€'), findsOneWidget);
+  });
+
+  testWidgets('le dossier chiffré part du PC et s\'ouvre sur le téléphone', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await _open(pTester, () async => _bytes(_csv()), pSharer: vSharer);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('statements-export')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('pack-pass')), 'motdepasse1');
+    await pTester.tap(find.byKey(const Key('pack-ok')));
+    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pTester.pumpAndSettle();
+
+    final vFile = vSharer.shared.single;
+    expect(vFile.name, 'jalon-releves-chiffre.json');
+    expect(vFile.content, isNot(contains('Streaming')));
+
+    // Autre appareil : le même fichier se rouvre avec le mot de passe
+    await _open(pTester, () async => _bytes(vFile.content));
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('pack-pass')), 'motdepasse1');
+    await pTester.tap(find.byKey(const Key('pack-ok')));
+    await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Dépenses par famille'), findsOneWidget);
+  });
+
+  testWidgets('mot de passe trop court ou faux : rien n\'est ouvert', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await _open(pTester, () async => _bytes(_csv()), pSharer: vSharer);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('statements-export')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('pack-pass')), 'court');
+    await pTester.tap(find.byKey(const Key('pack-ok')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.shared, isEmpty);
+    expect(find.textContaining('8 caractères'), findsWidgets);
   });
 }

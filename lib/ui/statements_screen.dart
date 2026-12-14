@@ -4,8 +4,10 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/secret_box.dart';
 import '../logic/statement.dart';
 import '../logic/statement_item.dart';
+import '../logic/statement_pack.dart';
 import '../logic/statement_pdf.dart';
 import '../logic/statement_recurring.dart';
 import '../logic/statement_review.dart';
@@ -25,6 +27,8 @@ class StatementsScreen extends StatefulWidget {
     this.settings,
     this.pickFile = pickBytesFile,
     this.pdfReader = readPdfText,
+    this.sharer = const SystemFileSharer(),
+    this.sealIterations = defaultIterations,
   });
 
   final ItemsController items;
@@ -37,6 +41,12 @@ class StatementsScreen extends StatefulWidget {
 
   /// Extraction du texte d'un PDF ; remplacée par un faux dans les tests.
   final PdfTextReader pdfReader;
+
+  /// Envoi du dossier chiffré ; remplacé par un faux dans les tests.
+  final FileSharer sharer;
+
+  /// Tours de la dérivation de clé ; réduits dans les tests.
+  final int sealIterations;
 
   @override
   State<StatementsScreen> createState() => _StatementsScreenState();
@@ -74,6 +84,11 @@ class _StatementsScreenState extends State<StatementsScreen> {
     } else {
       vText = utf8.decode(vBytes, allowMalformed: true);
     }
+    if (isSealed(vText)) {
+      await _openSealed(pTexts, vText, pAppend: pAppend);
+
+      return;
+    }
     final vLayout = vText.contains('Débit EUROS');
     final vImport = vLayout ? parseLayoutStatement(vText) : parseStatementCsv(vText);
     final vCheck = vLayout ? checkLayoutBalances(vText) : null;
@@ -96,6 +111,88 @@ class _StatementsScreenState extends State<StatementsScreen> {
       _checked += vCheck?.checked ?? 0;
       _failed += vCheck?.failed ?? 0;
     });
+  }
+
+  Future<String?> _askPassphrase(AppLocalizations pTexts, {required bool pCreating}) async {
+    final vField = TextEditingController();
+    final vText = await showDialog<String>(
+      context: context,
+      builder: (pDialog) => AlertDialog(
+        title: Text(pTexts.backupPassphrase),
+        content: TextField(
+          key: const Key('pack-pass'),
+          controller: vField,
+          obscureText: true,
+          decoration: InputDecoration(helperText: pCreating ? pTexts.backupPassphraseHint : null),
+        ),
+        actions: [
+          TextButton(
+            key: const Key('pack-ok'),
+            onPressed: () => Navigator.of(pDialog).pop(vField.text),
+            child: Text(pTexts.statementsBudgetSave),
+          ),
+        ],
+      ),
+    );
+    vField.dispose();
+    if (vText == null) {
+      return null;
+    }
+    if (pCreating && vText.length < 8) {
+      setState(() => _message = pTexts.backupPassphraseShort);
+
+      return null;
+    }
+
+    return vText;
+  }
+
+  Future<void> _openSealed(AppLocalizations pTexts, String pSealed, {required bool pAppend}) async {
+    final vPassphrase = await _askPassphrase(pTexts, pCreating: false);
+    if (vPassphrase == null) {
+      return;
+    }
+    final vClear = await openText(pSealed, vPassphrase);
+    final vLines = vClear == null ? null : unpackStatement(vClear);
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      if (vLines == null || vLines.isEmpty) {
+        _message = vLines == null ? pTexts.backupWrongPassphrase : pTexts.statementsEmpty;
+
+        return;
+      }
+      if (!pAppend) {
+        _sources.clear();
+        _skipped = 0;
+        _checked = 0;
+        _failed = 0;
+        _added.clear();
+      }
+      _message = null;
+      _sources.add(vLines);
+    });
+  }
+
+  Future<void> _export(AppLocalizations pTexts) async {
+    final vPassphrase = await _askPassphrase(pTexts, pCreating: true);
+    if (vPassphrase == null) {
+      return;
+    }
+    final vSealed = await sealText(
+      packStatement(mergeStatements(_sources)),
+      vPassphrase,
+      pIterations: widget.sealIterations,
+    );
+    await widget.sharer.shareText(
+      'jalon-releves-chiffre.json',
+      vSealed,
+      pMime: 'application/json',
+    );
+    if (mounted) {
+      setState(() => _message = pTexts.statementsExported);
+    }
   }
 
   Future<void> _add(DetectedSubscription pFound) async {
@@ -127,6 +224,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 key: const Key('statements-append'),
                 onPressed: () => _choose(vTexts, pAppend: true),
                 child: Text(vTexts.statementsAddAnother),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                key: const Key('statements-export'),
+                onPressed: () => _export(vTexts),
+                child: Text(vTexts.statementsExport),
               ),
             ],
             if (_message != null)

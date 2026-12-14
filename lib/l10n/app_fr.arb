@@ -219,6 +219,8 @@
   "statementsPickCategory": "Famille de ce commerçant",
   "statementsAutoCategory": "Choix automatique",
   "statementsOneMonth": "Un seul mois dans ce relevé : ajoute-en d'autres pour voir les tendances.",
+  "statementsExport": "Exporter en dossier chiffré",
+  "statementsExported": "Dossier chiffré partagé : ouvre-le sur l'autre appareil avec « Choisir un relevé » et le même mot de passe.",
   "chooseFamilyTitle": "Que veux-tu suivre ?",
   "chooseSubscriptionHint": "Renouvellement, montant, préavis de résiliation",
   "chooseUpkeepHint": "Chaudière, voiture, filtres : ce qui revient",
