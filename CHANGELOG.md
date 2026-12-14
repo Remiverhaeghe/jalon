@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Lot N : groupe libre sur chaque fiche (une voiture, la maison) : affiché sur la fiche, trouvé par la recherche, et le récapitulatif à partager chiffre ce que coûte chaque groupe par an (abonnements en cours et entretien estimé d'après l'historique). Champ `group` ajouté au format JSON, absent quand il est vide.
+
 - Lot M : dossier chiffré des relevés. « Exporter en dossier chiffré » écrit les lignes lues (jour, libellé, montant) dans un fichier protégé par mot de passe (AES-256-GCM) ; « Choisir un relevé » le rouvre sur l'autre appareil. Cela permet d'analyser sur le PC avec la version web et de lire le résultat sur le téléphone ; voir `docs/releves-pc.md`.
 
 - Lot L : modèles « Carte d'identité » et « Passeport » (validité de 10 ans, rappel avant la fin), « Comparer mes assurances » et « Comparer l'énergie et la box » (rappel chaque année) ; récapitulatif à partager en texte (coûts par mois et par an, économies, prochaines échéances) depuis l'écran Sauvegarde ; README avec les captures et la présentation des relevés.

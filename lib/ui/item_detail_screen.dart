@@ -447,6 +447,7 @@ class ItemDetailScreen extends StatelessWidget {
                 pItem.remindDays.map((pDays) => vTexts.daysShort(pDays)).join(', '),
               ),
             ),
+            if (pItem.group.isNotEmpty) _Fact(label: vTexts.fieldGroup, value: pItem.group),
             if (pItem.note.isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(pItem.note, style: TextStyle(color: vColors.muted)),
