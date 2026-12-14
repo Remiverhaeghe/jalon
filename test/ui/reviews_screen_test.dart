@@ -1,0 +1,135 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:jalon/logic/due.dart';
+import 'package:jalon/logic/item.dart';
+import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/file_sharer.dart';
+import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/car_log_screen.dart';
+import 'package:jalon/ui/home_cost_screen.dart';
+import 'package:jalon/ui/renegotiate_screen.dart';
+import 'package:jalon/ui/reviews_screen.dart';
+
+import '../support/fakes.dart';
+import '../support/localized.dart';
+
+Future<ItemsController> load(List<JalonItem> pItems) async {
+  final vItems = ItemsController(MemoryItemStore(pItems), clock: () => fixedNow);
+  await vItems.load();
+
+  return vItems;
+}
+
+JalonItem car() => JalonItem(
+  id: 'v',
+  family: DueFamily.upkeep,
+  name: 'Vidange test',
+  group: 'Voiture test',
+  everyMonths: 12,
+  history: [
+    DoneEntry(date: DateTime(2025, 3, 1), costCents: 12000, km: 80000),
+    DoneEntry(date: DateTime(2026, 3, 1), costCents: 13000, km: 95000),
+  ],
+);
+
+void main() {
+  setUpAll(() => initializeDateFormatting('fr'));
+
+  testWidgets('le carnet d\'un groupe donne le coût, la distance et part en PDF', (pTester) async {
+    final vItems = await load([car()]);
+    final vSharer = MemoryFileSharer();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(CarLogScreen(items: vItems, sharer: vSharer)));
+
+    expect(find.byKey(const Key('car-total')), findsOneWidget);
+    expect(find.textContaining('250,00'), findsOneWidget);
+    expect(find.textContaining('15000 km parcourus'), findsOneWidget);
+
+    await pTester.runAsync(() async {
+      await pTester.tap(find.byKey(const Key('car-export')));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    expect(vSharer.sharedBytes.single.name, 'carnet-entretien.pdf');
+  });
+
+  testWidgets('sans entretien rangé dans un groupe, le carnet explique quoi faire', (
+    pTester,
+  ) async {
+    final vItems = await load([sampleUpkeep()]);
+    await pTester.pumpWidget(localized(CarLogScreen(items: vItems)));
+
+    expect(find.textContaining('Aucun entretien rangé dans un groupe'), findsOneWidget);
+  });
+
+  testWidgets('la maison : travaux à prévoir et équipements anciens', (pTester) async {
+    final vItems = await load([
+      JalonItem(
+        id: 'f',
+        family: DueFamily.warranty,
+        name: 'Four test',
+        group: 'Maison test',
+        purchased: DateTime(2012, 5, 1),
+        warrantyMonths: 24,
+      ),
+    ]);
+    final vSettings = SettingsController(MemorySettingsStore());
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(HomeCostScreen(items: vItems, settings: vSettings)));
+
+    expect(find.byKey(const Key('equipment-Four test')), findsOneWidget);
+    expect(find.textContaining('14 ans'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('work-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('work-name')), 'Toiture test');
+    await pTester.enterText(find.byKey(const Key('work-year')), '2028');
+    await pTester.enterText(find.byKey(const Key('work-estimate')), '8000');
+    await pTester.tap(find.byKey(const Key('work-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.homeWorks.single.estimateCents, 800000);
+    expect(find.textContaining('Toiture test'), findsOneWidget);
+    expect(find.textContaining('2028 :'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('equipment-years-15')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.equipmentYears, 15);
+    expect(find.byKey(const Key('equipment-none')), findsOneWidget);
+  });
+
+  testWidgets('les contrats à regarder disent pourquoi', (pTester) async {
+    final vItems = await load([
+      sampleSubscription(),
+      JalonItem(
+        id: 'b',
+        family: DueFamily.subscription,
+        name: 'Contrat cher test',
+        amountCents: 40000,
+        period: BillingPeriod.yearly,
+      ),
+    ]);
+    await pTester.pumpWidget(localized(RenegotiateScreen(items: vItems)));
+
+    expect(find.byKey(const Key('renegotiate-b')), findsOneWidget);
+    expect(find.byKey(const Key('renegotiate-a')), findsOneWidget);
+    expect(find.text('Coût annuel élevé'), findsOneWidget);
+    expect(find.text('Renouvellement dans les 4 prochains mois'), findsOneWidget);
+  });
+
+  testWidgets('les bilans ouvrent le carnet', (pTester) async {
+    final vItems = await load([car()]);
+    await pTester.pumpWidget(localized(ReviewsScreen(items: vItems)));
+
+    await pTester.tap(find.byKey(const Key('review-car')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('car-total')), findsOneWidget);
+  });
+}

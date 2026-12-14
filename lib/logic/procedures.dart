@@ -1,7 +1,7 @@
 import 'papers.dart';
 
 /// Démarches courantes : un dossier et les choses à faire pour la mener.
-enum ProcedureId { mdphRenewal, mutualChange, moving }
+enum ProcedureId { mdphRenewal, mutualChange, moving, carYear }
 
 class ProcedureStep {
   const ProcedureStep(this.kind, this.key);
@@ -31,5 +31,10 @@ const procedureSteps = {
     ProcedureStep(TodoKind.other, 'movingTax'),
     ProcedureStep(TodoKind.other, 'movingContracts'),
     ProcedureStep(TodoKind.other, 'movingMail'),
+  ],
+  ProcedureId.carYear: [
+    ProcedureStep(TodoKind.appointment, 'carInspection'),
+    ProcedureStep(TodoKind.improve, 'carInsurance'),
+    ProcedureStep(TodoKind.other, 'carPapers'),
   ],
 };

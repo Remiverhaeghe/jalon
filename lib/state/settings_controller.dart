@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 
 import '../logic/declarations.dart';
+import '../logic/home_cost.dart';
 import '../logic/payslip_codec.dart';
 import '../logic/people.dart';
 import '../logic/payslips.dart';
@@ -195,6 +196,44 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Travaux à prévoir dans la maison.
+  List<HomeWork> get homeWorks => worksFromJson(_saved['homeWorks']);
+
+  Future<void> setHomeWork(HomeWork pWork) async {
+    final vAll = homeWorks;
+    final vIndex = vAll.indexWhere((vOther) => vOther.id == pWork.id);
+    if (vIndex >= 0) {
+      vAll[vIndex] = pWork;
+    } else {
+      vAll.add(pWork);
+    }
+    _saved['homeWorks'] = worksToJson(vAll);
+    notifyListeners();
+    await _write();
+  }
+
+  Future<void> removeHomeWork(String pId) async {
+    _saved['homeWorks'] = worksToJson([
+      for (final vWork in homeWorks)
+        if (vWork.id != pId) vWork,
+    ]);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Âge, en années, à partir duquel un équipement est signalé comme ancien.
+  int get equipmentYears {
+    final vSaved = _saved['equipmentYears'];
+
+    return vSaved is int && vSaved > 0 ? vSaved : 10;
+  }
+
+  Future<void> setEquipmentYears(int pYears) async {
+    _saved['equipmentYears'] = pYears;
+    notifyListeners();
+    await _write();
+  }
+
   /// Clés des réglages qui partent dans la sauvegarde chiffrée : tout ce que l'utilisateur a saisi,
   /// jamais le code, l'empreinte ni le thème.
   static const backupKeys = [
@@ -203,6 +242,8 @@ class SettingsController extends ChangeNotifier {
     'form_mdph',
     'vault',
     'goals',
+    'homeWorks',
+    'equipmentYears',
     'payslips',
     'payslipLeave',
     'payslipMinBase',
