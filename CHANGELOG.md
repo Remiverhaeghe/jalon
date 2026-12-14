@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Suivi des démarches, suite : « Démarches en cours » sur l'accueil (jours écoulés, relance proposée à partir de 15 jours) ; états « À compléter », « Accepté », « Refusé » ; journal des échanges par démarche ; démarches types (renouvellement MDPH, changement de mutuelle, déménagement) qui créent le dossier et ses étapes ; modèles de fin de droits (MDPH, carte mobilité inclusion, complémentaire santé solidaire) avec rappels à 6 mois.
+
 - Relances : sur une démarche envoyée ou en attente, l'icône « Écrire une relance » ouvre un courrier type prérempli (objet de la demande, date d'envoi), à copier ou partager ; « Relance » est aussi un modèle de l'écran des courriers.
 - Dossier SAVS / SAMSAH (icône dans Les proches) : les rubriques d'un dossier de demande (instructeur, identité, situation familiale, domicile, administratif, juridique, proches, revenus, parcours, réseau, médical, attentes) se remplissent dans l'appli, avec « Remplir depuis une fiche » pour l'identité ; « Partager le PDF à remplir » écrit un PDF à champs remplissables, déjà prérempli. Réponses sur le téléphone, derrière le code de l'appli.
 

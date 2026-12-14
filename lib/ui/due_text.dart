@@ -51,4 +51,7 @@ String templateName(AppLocalizations pTexts, TemplateId pId) => switch (pId) {
   TemplateId.insuranceReview => pTexts.tplInsuranceReview,
   TemplateId.energyReview => pTexts.tplEnergyReview,
   TemplateId.quarterlyDeclaration => pTexts.tplQuarterlyDeclaration,
+  TemplateId.mdphRights => pTexts.tplMdphRights,
+  TemplateId.mobilityCard => pTexts.tplMobilityCard,
+  TemplateId.solidarityHealth => pTexts.tplSolidarityHealth,
 };

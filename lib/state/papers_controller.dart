@@ -250,6 +250,33 @@ class PapersController extends ChangeNotifier {
     ),
   );
 
+  /// Ajoute une ligne au journal d'une démarche, datée d'aujourd'hui.
+  Future<void> addTodoNote(String pTodoId, String pText) {
+    final vText = pText.trim();
+    if (vText.isEmpty) {
+      return Future<void>.value();
+    }
+    final vNow = _clock();
+
+    return _apply(
+      PaperData(
+        folders: _data.folders,
+        rules: _data.rules,
+        papers: _data.papers,
+        todos: [
+          for (final vTodo in _data.todos)
+            if (vTodo.id == pTodoId)
+              vTodo.withNotes([
+                ...vTodo.notes,
+                TodoNote(on: DateTime(vNow.year, vNow.month, vNow.day), text: vText),
+              ])
+            else
+              vTodo,
+        ],
+      ),
+    );
+  }
+
   Future<void> removeTodo(String pTodoId) => _apply(
     PaperData(
       folders: _data.folders,

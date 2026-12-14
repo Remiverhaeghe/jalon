@@ -98,6 +98,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       _everyMonths.text = pTemplate.everyMonths?.toString() ?? _everyMonths.text;
       _everyKm.text = pTemplate.everyKm?.toString() ?? _everyKm.text;
       _warrantyMonths.text = pTemplate.warrantyMonths?.toString() ?? _warrantyMonths.text;
+      if (pTemplate.remindDays case final List<int> vRemind) {
+        _remind.text = vRemind.join(', ');
+      }
     });
   }
 

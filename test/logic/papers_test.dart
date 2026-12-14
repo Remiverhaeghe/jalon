@@ -218,6 +218,20 @@ void main() {
       expect(vWaiting.daysSinceSent(DateTime(2026, 12, 20, 8)), 6);
     });
 
+    test('les jours écoulés ignorent l\'heure, y compris sur un envoi en fin de matinée', () {
+      final vSent = PaperTodo(
+        id: 't',
+        folderId: 'f',
+        kind: TodoKind.ask,
+        title: 'Demande test',
+        stage: TodoStage.sent,
+        sentOn: DateTime(2026, 11, 16, 10),
+      );
+
+      expect(vSent.daysSinceSent(DateTime(2026, 12, 6, 10)), 20);
+      expect(vSent.daysSinceSent(DateTime(2026, 12, 6, 0, 5)), 20);
+    });
+
     test('revenir à à faire efface le jour d\'envoi', () {
       final vBack = vTodo.withStage(TodoStage.sent, vNow).withStage(TodoStage.todo, vNow);
 
