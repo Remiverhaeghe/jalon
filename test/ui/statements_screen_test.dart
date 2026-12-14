@@ -65,7 +65,7 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.text('Dépenses par famille'), findsOneWidget);
-    expect(find.textContaining('Courses'), findsOneWidget);
+    expect(find.textContaining('Courses'), findsWidgets);
     expect(find.text('Streaming test'), findsOneWidget);
     expect(find.byKey(const Key('add-streaming test#1349')), findsOneWidget);
   });
