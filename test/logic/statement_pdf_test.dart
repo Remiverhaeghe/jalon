@@ -1,0 +1,88 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/statement_categories.dart';
+import 'package:jalon/logic/statement_pdf.dart';
+
+const _debitEnd = 199;
+const _creditEnd = 214;
+
+String _header() => '${' ' * 184}Débit EUROS${' ' * 15}Crédit EUROS';
+
+String _row(String pDate, String pLabel, String pAmount, {bool pCredit = false}) =>
+    '${' ' * 47}$pDate $pDate $pLabel'.padRight(
+      (pCredit ? _creditEnd : _debitEnd) - pAmount.length,
+    ) +
+    pAmount;
+
+String _detail(String pText) => '${' ' * 69}$pText';
+
+void main() {
+  final vPage = [
+    'RELEVE ET INFORMATIONS BANCAIRES',
+    _header(),
+    '',
+    '${' ' * 87}SOLDE CREDITEUR AU 31/10/2026${' ' * 40}1.000,00',
+    '',
+    _row('03/11/2026', 'PAIEMENT CB 0001 LILLE', '12,50'),
+    _detail('EPICERIE TEST      CARTE 0001'),
+    _row('05/11/2026', 'PRLV SEPA STREAMING TEST', '13,49'),
+    _row('05/11/2026', 'VIREMENT SALAIRE TEST', '2.100,00', pCredit: true),
+    _detail('VIREMENT SALAIRE TEST'),
+    _row('08/11/2026', 'RETRAIT DAB 0002 LILLE', '50,00'),
+    _detail('CARTE **0002'),
+    _row('09/11/2026', 'ACHAT 5 SOCIETE TEST', '300,00'),
+    '',
+    '${' ' * 40}Réf : 001${' ' * 30}SOLDE CREDITEUR AU 30/11/2026${' ' * 40}3.000,00',
+    '${' ' * 40}Pour information, vos opérations passent encore sur vos anciennes coordonnées',
+  ].join('\n');
+
+  group('relevé PDF', () {
+    final vImport = parseLayoutStatement(vPage);
+
+    test('débits et crédits selon la colonne du montant', () {
+      expect(vImport.lines.map((pLine) => pLine.cents).toList(), [-1250, -1349, 210000, -5000]);
+    });
+
+    test('un paiement par carte prend le nom du commerçant', () {
+      expect(vImport.lines[0].label, 'EPICERIE TEST');
+      expect(vImport.lines[1].label, 'PRLV SEPA STREAMING TEST');
+      expect(vImport.lines[3].label, 'RETRAIT DAB 0002 LILLE');
+    });
+
+    test('les titres sont écartés et comptés, pas les soldes', () {
+      expect(vImport.skipped, 1);
+      expect(vImport.lines.length, 4);
+    });
+
+    test('les dates sont lues', () {
+      expect(vImport.lines.first.date, DateTime(2026, 11, 3));
+    });
+
+    test('les familles se déduisent des libellés', () {
+      expect(categorize(vImport.lines[0].label, vImport.lines[0].cents), StatementCategory.other);
+      expect(categorize(vImport.lines[2].label, vImport.lines[2].cents), StatementCategory.income);
+      expect(categorize(vImport.lines[3].label, vImport.lines[3].cents), StatementCategory.cash);
+    });
+  });
+
+  test('sans en-tête de colonnes, rien n\'est deviné', () {
+    final vImport = parseLayoutStatement(_row('03/11/2026', 'PRLV SEPA TEST', '10,00'));
+
+    expect(vImport.lines, isEmpty);
+    expect(vImport.skipped, 1);
+  });
+
+  test('plusieurs pages : l\'en-tête de chaque page compte', () {
+    final vShifted = [
+      '${' ' * 180}Débit EUROS${' ' * 15}Crédit EUROS',
+      _row('04/11/2026', 'VIR TEST', '5,00', pCredit: true).replaceFirst(' ' * 4, ''),
+    ].join('\n');
+    final vImport = parseLayoutStatement('$vPage\n$vShifted');
+
+    expect(vImport.lines.length, 5);
+    expect(vImport.lines.last.cents, 500);
+  });
+
+  test('texte vide', () {
+    expect(parseLayoutStatement('').lines, isEmpty);
+  });
+}
