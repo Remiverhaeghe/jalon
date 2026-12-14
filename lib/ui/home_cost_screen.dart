@@ -59,10 +59,7 @@ class _HomeCostScreenState extends State<HomeCostScreen> {
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(pDialog).pop(false),
-            child: Text(vTexts.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.of(pDialog).pop(false), child: Text(vTexts.cancel)),
           FilledButton(
             key: const Key('work-save'),
             onPressed: () => Navigator.of(pDialog).pop(true),
@@ -109,11 +106,10 @@ class _HomeCostScreenState extends State<HomeCostScreen> {
       body: ListenableBuilder(
         listenable: Listenable.merge([widget.items, if (vSettings != null) vSettings]),
         builder: (pBuilder, _) {
-          final vGroups =
-              {
-                for (final vItem in widget.items.items)
-                  if (vItem.group.isNotEmpty) vItem.group,
-              }.toList()..sort();
+          final vGroups = {
+            for (final vItem in widget.items.items)
+              if (vItem.group.isNotEmpty) vItem.group,
+          }.toList()..sort();
           if (vGroups.isEmpty) {
             return Padding(padding: const EdgeInsets.all(16), child: Text(vTexts.homeCostNoGroup));
           }
