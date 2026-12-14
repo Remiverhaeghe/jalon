@@ -7,16 +7,21 @@ void main() {
   final vNow = DateTime(2026, 12, 14, 10);
   const vFolder = PaperFolder(id: 'f', name: 'Dossier test');
 
-  PaperTodo todo(String pId, TodoStage pStage, DateTime? pSent, {bool pDone = false, String pFolder = 'f'}) =>
-      PaperTodo(
-        id: pId,
-        folderId: pFolder,
-        kind: TodoKind.ask,
-        title: 'Demande $pId',
-        stage: pStage,
-        sentOn: pSent,
-        done: pDone,
-      );
+  PaperTodo todo(
+    String pId,
+    TodoStage pStage,
+    DateTime? pSent, {
+    bool pDone = false,
+    String pFolder = 'f',
+  }) => PaperTodo(
+    id: pId,
+    folderId: pFolder,
+    kind: TodoKind.ask,
+    title: 'Demande $pId',
+    stage: pStage,
+    sentOn: pSent,
+    done: pDone,
+  );
 
   test('seules les démarches ouvertes et parties sont listées, les plus anciennes d\'abord', () {
     final vPending = pendingTodos(
@@ -48,7 +53,10 @@ void main() {
 
     final vBack = PaperTodo.fromJson(vTodo.toJson())!;
 
-    expect([for (final vNote in vBack.notes) vNote.text], ['Appel, rappelé demain', 'Dossier incomplet']);
+    expect(
+      [for (final vNote in vBack.notes) vNote.text],
+      ['Appel, rappelé demain', 'Dossier incomplet'],
+    );
     expect(vBack.notes.first.on, DateTime(2026, 12, 11));
     expect(TodoNote.fromJson({'on': '2026-12-11', 'text': ''}), isNull);
     expect(vBack.withStage(TodoStage.refused, vNow).notes.length, 2);

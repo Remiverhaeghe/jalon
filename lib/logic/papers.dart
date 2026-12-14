@@ -260,7 +260,9 @@ class TodoNote {
     final vOn = dateFromJson(pJson['on']);
     final vText = pJson['text'];
 
-    return vOn != null && vText is String && vText.isNotEmpty ? TodoNote(on: vOn, text: vText) : null;
+    return vOn != null && vText is String && vText.isNotEmpty
+        ? TodoNote(on: vOn, text: vText)
+        : null;
   }
 }
 

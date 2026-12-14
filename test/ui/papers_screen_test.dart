@@ -258,6 +258,9 @@ void main() {
 
     expect(vPapers.data.folders.single.name, 'Déménagement');
     expect(vPapers.data.todos.length, 5);
-    expect(vPapers.data.todos.every((pTodo) => pTodo.folderId == vPapers.data.folders.single.id), isTrue);
+    expect(
+      vPapers.data.todos.every((pTodo) => pTodo.folderId == vPapers.data.folders.single.id),
+      isTrue,
+    );
   });
 }
