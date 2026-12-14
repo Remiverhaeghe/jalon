@@ -104,7 +104,7 @@ class _HomeCostScreenState extends State<HomeCostScreen> {
               label: Text(vTexts.homeWorkAdd),
             ),
       body: ListenableBuilder(
-        listenable: Listenable.merge([widget.items, if (vSettings != null) vSettings]),
+        listenable: Listenable.merge([widget.items, ?vSettings]),
         builder: (pBuilder, _) {
           final vGroups = {
             for (final vItem in widget.items.items)

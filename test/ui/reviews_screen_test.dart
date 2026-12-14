@@ -107,7 +107,7 @@ void main() {
   testWidgets('les contrats à regarder disent pourquoi', (pTester) async {
     final vItems = await load([
       sampleSubscription(),
-      JalonItem(
+      const JalonItem(
         id: 'b',
         family: DueFamily.subscription,
         name: 'Contrat cher test',
