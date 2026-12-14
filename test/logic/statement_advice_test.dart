@@ -33,7 +33,10 @@ void main() {
     expect(vThin.first, 5);
     expect(vThin.second, 5000);
     expect(
-      kinds([line(10, 1, 'VIR Salaire Demo', 100000), line(10, 5, 'CARTE Restaurant Demo', -40000)]),
+      kinds([
+        line(10, 1, 'VIR Salaire Demo', 100000),
+        line(10, 5, 'CARTE Restaurant Demo', -40000),
+      ]),
       isNot(contains(AdviceKind.thinMargin)),
     );
   });
@@ -68,7 +71,9 @@ void main() {
       line(10, 4, 'CARTE Cinema Demo', -5000),
     ];
 
-    final vTop = buildAdvice(vLines).firstWhere((pAdvice) => pAdvice.kind == AdviceKind.topCategory);
+    final vTop = buildAdvice(
+      vLines,
+    ).firstWhere((pAdvice) => pAdvice.kind == AdviceKind.topCategory);
 
     expect(vTop.category, StatementCategory.groceries);
     expect(vTop.second, 60000);
@@ -82,7 +87,9 @@ void main() {
       }
     }
 
-    final vAdvice = buildAdvice(vLines).firstWhere((pAdvice) => pAdvice.kind == AdviceKind.manyRecurring);
+    final vAdvice = buildAdvice(
+      vLines,
+    ).firstWhere((pAdvice) => pAdvice.kind == AdviceKind.manyRecurring);
 
     expect(vAdvice.first, 5);
     expect(vAdvice.second, 5 * 1000 * 12);

@@ -52,7 +52,9 @@ List<Advice> buildAdvice(
   } else if (vMonthlyIncome > 0) {
     final vPercent = ((vMonthlyIncome - vMonthlySpent) * 100 / vMonthlyIncome).round();
     if (vPercent < _thinMarginPercent) {
-      rAdvice.add(Advice(AdviceKind.thinMargin, first: vPercent, second: vMonthlyIncome - vMonthlySpent));
+      rAdvice.add(
+        Advice(AdviceKind.thinMargin, first: vPercent, second: vMonthlyIncome - vMonthlySpent),
+      );
     }
   }
   final vFees = vSpent[StatementCategory.fees] ?? 0;

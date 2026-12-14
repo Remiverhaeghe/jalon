@@ -173,7 +173,8 @@ class PayslipsScreen extends StatelessWidget {
                     title: Text(_month(pContext, vSlip.period)),
                     subtitle: Text(
                       [
-                        if (vSlip.baseCents != null) formatMoney(vSlip.baseCents!, pLanguage: vLang),
+                        if (vSlip.baseCents != null)
+                          formatMoney(vSlip.baseCents!, pLanguage: vLang),
                         if (_hasPaper(vSlip.period)) vTexts.payslipsHavePaper,
                       ].join(' · '),
                     ),

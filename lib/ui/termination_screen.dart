@@ -152,8 +152,7 @@ class _TerminationScreenState extends State<TerminationScreen> {
                 child: Text(vTexts.terminationSoon),
               ),
             const SizedBox(height: 16),
-            if (_asMail)
-              Text(vText.subject, style: Theme.of(pContext).textTheme.titleSmall),
+            if (_asMail) Text(vText.subject, style: Theme.of(pContext).textTheme.titleSmall),
             SelectableText(vText.body, key: const Key('termination-body')),
             const SizedBox(height: 16),
             FilledButton(
