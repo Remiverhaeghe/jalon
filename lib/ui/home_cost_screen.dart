@@ -240,8 +240,7 @@ class _WorkFormState extends State<_WorkForm> {
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
         FilledButton(
           key: const Key('work-save'),
-          onPressed: () =>
-              Navigator.of(pContext).pop([_name.text, _year.text, _estimate.text]),
+          onPressed: () => Navigator.of(pContext).pop([_name.text, _year.text, _estimate.text]),
           child: Text(vTexts.save),
         ),
       ],
