@@ -70,6 +70,37 @@ void main() {
     expect(vSettings.payslips, isEmpty);
   });
 
+  testWidgets('le minimum de la convention signale un salaire de base trop bas', (pTester) async {
+    final vSettings = await open(pTester, {
+      'payslips': [
+        {'period': '2026-03-01', 'base': 200000},
+      ],
+    });
+
+    await pTester.tap(find.byKey(const Key('payslip-limits')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('limit-minimum')), '2100');
+    await pTester.tap(find.byKey(const Key('limit-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.payslipMinimumBase, 210000);
+    expect(vSettings.payslipLeaveCenti, 2500);
+    expect(find.textContaining('sous le minimum'), findsOneWidget);
+  });
+
+  test('un droit aux congés nul revient à 25 jours et un minimum nul se retire', () async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+
+    await vSettings.setPayslipLimits(pLeaveCenti: 3000, pMinimumBaseCents: 150000);
+    expect(vSettings.payslipLeaveCenti, 3000);
+    expect(vSettings.payslipMinimumBase, 150000);
+
+    await vSettings.setPayslipLimits();
+    expect(vSettings.payslipLeaveCenti, 2500);
+    expect(vSettings.payslipMinimumBase, isNull);
+  });
+
   test('les bulletins du réglage sont relus triés', () async {
     final vSettings = SettingsController(
       MemorySettingsStore({

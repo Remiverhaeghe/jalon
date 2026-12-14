@@ -81,13 +81,39 @@ class PayslipsScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _limits(BuildContext pContext) async {
+    final vLimits = await showDialog<({int? leave, int? minimum})>(
+      context: pContext,
+      builder: (_) => _LimitsDialog(
+        leaveCenti: settings.payslipLeaveCenti,
+        minimumBase: settings.payslipMinimumBase,
+      ),
+    );
+    if (vLimits != null) {
+      await settings.setPayslipLimits(
+        pLeaveCenti: vLimits.leave,
+        pMinimumBaseCents: vLimits.minimum,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vLang = _lang(pContext);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.payslipsTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.payslipsTitle),
+        actions: [
+          IconButton(
+            key: const Key('payslip-limits'),
+            icon: const Icon(Icons.tune),
+            tooltip: vTexts.payslipsLimits,
+            onPressed: () => _limits(pContext),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('payslip-add'),
         onPressed: () => _add(pContext),
@@ -98,7 +124,11 @@ class PayslipsScreen extends StatelessWidget {
         listenable: settings,
         builder: (pBuilder, _) {
           final vSlips = settings.payslips;
-          final vFindings = analyzePayslips(vSlips);
+          final vFindings = analyzePayslips(
+            vSlips,
+            pAnnualLeaveCenti: settings.payslipLeaveCenti,
+            pMinimumBaseCents: settings.payslipMinimumBase,
+          );
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
@@ -251,6 +281,69 @@ class _PayslipDialogState extends State<_PayslipDialog> {
         FilledButton(
           key: const Key('payslip-save'),
           onPressed: _save,
+          child: Text(vTexts.papersSave),
+        ),
+      ],
+    );
+  }
+}
+
+/// Seuils du contrôle : droit annuel aux congés et salaire de base minimal de la convention.
+class _LimitsDialog extends StatefulWidget {
+  const _LimitsDialog({required this.leaveCenti, required this.minimumBase});
+
+  final int leaveCenti;
+  final int? minimumBase;
+
+  @override
+  State<_LimitsDialog> createState() => _LimitsDialogState();
+}
+
+class _LimitsDialogState extends State<_LimitsDialog> {
+  late final _leave = TextEditingController(text: formatDays(widget.leaveCenti));
+  late final _minimum = TextEditingController(
+    text: widget.minimumBase == null ? '' : formatDays(widget.minimumBase!),
+  );
+
+  @override
+  void dispose() {
+    _leave.dispose();
+    _minimum.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    const vKeyboard = TextInputType.numberWithOptions(decimal: true);
+
+    return AlertDialog(
+      title: Text(vTexts.payslipsLimits),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            key: const Key('limit-leave'),
+            controller: _leave,
+            keyboardType: vKeyboard,
+            decoration: InputDecoration(labelText: vTexts.payslipsLimitLeave),
+          ),
+          TextField(
+            key: const Key('limit-minimum'),
+            controller: _minimum,
+            keyboardType: vKeyboard,
+            decoration: InputDecoration(labelText: vTexts.payslipsLimitMinimum),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.papersCancel)),
+        FilledButton(
+          key: const Key('limit-save'),
+          onPressed: () => Navigator.pop(pContext, (
+            leave: parseCenti(_leave.text),
+            minimum: parseCenti(_minimum.text),
+          )),
           child: Text(vTexts.papersSave),
         ),
       ],

@@ -109,6 +109,37 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Droit annuel aux congés pour le contrôle de paie, en centièmes de jour (25 jours = 2500).
+  int get payslipLeaveCenti {
+    final vSaved = _saved['payslipLeave'];
+
+    return vSaved is int && vSaved > 0 ? vSaved : 2500;
+  }
+
+  /// Salaire de base mensuel minimal de la convention, en centimes ; null tant qu'il n'est pas saisi.
+  int? get payslipMinimumBase {
+    final vSaved = _saved['payslipMinBase'];
+
+    return vSaved is int && vSaved > 0 ? vSaved : null;
+  }
+
+  /// Règle les deux seuils du contrôle de paie ; un droit nul ou absent revient à 25 jours, un
+  /// minimum nul ou absent le retire.
+  Future<void> setPayslipLimits({int? pLeaveCenti, int? pMinimumBaseCents}) async {
+    if (pLeaveCenti == null || pLeaveCenti <= 0) {
+      _saved.remove('payslipLeave');
+    } else {
+      _saved['payslipLeave'] = pLeaveCenti;
+    }
+    if (pMinimumBaseCents == null || pMinimumBaseCents <= 0) {
+      _saved.remove('payslipMinBase');
+    } else {
+      _saved['payslipMinBase'] = pMinimumBaseCents;
+    }
+    notifyListeners();
+    await _write();
+  }
+
   /// Minutes passées hors de l'appli avant que le code soit redemandé : 0, 1, 5 ou 15.
   int get lockMinutes {
     final vSaved = _saved['lockMinutes'];

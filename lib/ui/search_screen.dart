@@ -24,6 +24,9 @@ class _SearchScreenState extends State<SearchScreen> {
   final _controller = TextEditingController();
   var _query = '';
 
+  /// Types de résultat gardés ; vide veut dire tous.
+  final _kinds = <SearchKind>{};
+
   @override
   void dispose() {
     _controller.dispose();
@@ -69,7 +72,7 @@ class _SearchScreenState extends State<SearchScreen> {
       pPapers: vData.papers,
       pTodos: vData.todos,
       pKindLabel: (pKind) => paperKindLabel(vTexts, pKind),
-    );
+    ).where((pHit) => _kinds.isEmpty || _kinds.contains(pHit.kind)).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -82,22 +85,46 @@ class _SearchScreenState extends State<SearchScreen> {
           onChanged: (pValue) => setState(() => _query = pValue),
         ),
       ),
-      body: _query.trim().length < minSearchLength
-          ? Center(child: Text(vTexts.globalSearchHint))
-          : vHits.isEmpty
-          ? Center(child: Text(vTexts.globalSearchNothing))
-          : ListView(
-              children: [
-                for (final vHit in vHits)
-                  ListTile(
-                    key: Key('hit-${vHit.kind.name}-${vHit.id}'),
-                    leading: Icon(_icon(vHit.kind)),
-                    title: Text(vHit.title),
-                    subtitle: Text(_kindText(vTexts, vHit.kind)),
-                    onTap: () => _open(vHit),
+      body: Column(
+        children: [
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final vKind in SearchKind.values)
+                FilterChip(
+                  key: Key('kind-${vKind.name}'),
+                  label: Text(_kindText(vTexts, vKind)),
+                  selected: _kinds.contains(vKind),
+                  onSelected: (pOn) => setState(() {
+                    if (pOn) {
+                      _kinds.add(vKind);
+                    } else {
+                      _kinds.remove(vKind);
+                    }
+                  }),
+                ),
+            ],
+          ),
+          Expanded(
+            child: _query.trim().length < minSearchLength
+                ? Center(child: Text(vTexts.globalSearchHint))
+                : vHits.isEmpty
+                ? Center(child: Text(vTexts.globalSearchNothing))
+                : ListView(
+                    children: [
+                      for (final vHit in vHits)
+                        ListTile(
+                          key: Key('hit-${vHit.kind.name}-${vHit.id}'),
+                          leading: Icon(_icon(vHit.kind)),
+                          title: Text(vHit.title),
+                          subtitle: Text(_kindText(vTexts, vHit.kind)),
+                          onTap: () => _open(vHit),
+                        ),
+                    ],
                   ),
-              ],
-            ),
+          ),
+        ],
+      ),
     );
   }
 }

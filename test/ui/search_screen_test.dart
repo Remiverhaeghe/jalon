@@ -90,4 +90,21 @@ void main() {
     expect(find.byKey(const Key('hit-item-u')), findsOneWidget);
     expect(find.byKey(const Key('hit-folder-f')), findsNothing);
   });
+
+  testWidgets('un type choisi écarte les autres résultats', (pTester) async {
+    await open(pTester);
+    await type(pTester, 'test');
+
+    await pTester.tap(find.byKey(const Key('kind-folder')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('hit-folder-f')), findsOneWidget);
+    expect(find.byKey(const Key('hit-item-u')), findsNothing);
+    expect(find.byKey(const Key('hit-todo-t')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('kind-folder')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('hit-item-u')), findsOneWidget);
+  });
 }
