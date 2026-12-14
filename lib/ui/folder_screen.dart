@@ -28,13 +28,7 @@ class FolderScreen extends StatelessWidget {
 
   Future<void> _export(BuildContext pContext, PaperFolder pFolder) async {
     final vTexts = AppLocalizations.of(pContext);
-    final vLines = folderSummaryLines(
-      vTexts,
-      _locale(pContext),
-      papers.data,
-      folderId,
-      papers.now,
-    );
+    final vLines = folderSummaryLines(vTexts, _locale(pContext), papers.data, folderId, papers.now);
     final vBytes = await buildTextPdf(pFolder.name, vLines);
     await sharer.shareBytes('dossier-${pFolder.id}.pdf', vBytes, pMime: 'application/pdf');
   }

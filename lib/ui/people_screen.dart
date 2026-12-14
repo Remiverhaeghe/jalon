@@ -108,9 +108,9 @@ class _PeopleScreenState extends State<PeopleScreen> {
             key: const Key('open-vault'),
             tooltip: vTexts.vaultOpen,
             icon: const Icon(Icons.lock_outline),
-            onPressed: () => Navigator.of(pContext).push(
-              MaterialPageRoute<void>(builder: (_) => VaultScreen(settings: widget.settings)),
-            ),
+            onPressed: () => Navigator.of(
+              pContext,
+            ).push(MaterialPageRoute<void>(builder: (_) => VaultScreen(settings: widget.settings))),
           ),
         ],
       ),
