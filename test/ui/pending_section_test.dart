@@ -40,6 +40,9 @@ void main() {
       clock: () => fixedNow,
     );
     await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
     await pTester.pumpWidget(localized(Scaffold(body: PendingSection(papers: vPapers))));
 
     expect(find.byKey(const Key('pending-old')), findsOneWidget);
