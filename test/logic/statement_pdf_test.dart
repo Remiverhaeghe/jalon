@@ -7,11 +7,10 @@ const _creditEnd = 214;
 
 String _header() => '${' ' * 184}Débit EUROS${' ' * 15}Crédit EUROS';
 
-String _row(String pDate, String pLabel, String pAmount, {bool pCredit = false}) =>
-    '${' ' * 47}$pDate $pDate $pLabel'.padRight(
-      (pCredit ? _creditEnd : _debitEnd) - pAmount.length,
-    ) +
-    pAmount;
+String _row(String pDate, String pLabel, String pAmount, {bool pCredit = false}) => [
+  '${' ' * 47}$pDate $pDate $pLabel'.padRight((pCredit ? _creditEnd : _debitEnd) - pAmount.length),
+  pAmount,
+].join();
 
 String _detail(String pText) => '${' ' * 69}$pText';
 
