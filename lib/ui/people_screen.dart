@@ -58,7 +58,9 @@ class _PeopleScreenState extends State<PeopleScreen> {
       context: context,
       builder: (_) => _PersonDialog(
         person: pPerson,
-        id: pPerson?.id ?? (widget.newId ?? () => DateTime.now().microsecondsSinceEpoch.toString())(),
+        id:
+            pPerson?.id ??
+            (widget.newId ?? () => DateTime.now().microsecondsSinceEpoch.toString())(),
       ),
     );
     if (vPerson != null) {
@@ -171,13 +173,18 @@ class _PersonDialogState extends State<_PersonDialog> {
     super.dispose();
   }
 
-  Widget _field(String pKey, TextEditingController pController, String pLabel, {int lines = 1, String? hint}) =>
-      TextField(
-        key: Key(pKey),
-        controller: pController,
-        maxLines: lines,
-        decoration: InputDecoration(labelText: pLabel, helperText: hint),
-      );
+  Widget _field(
+    String pKey,
+    TextEditingController pController,
+    String pLabel, {
+    int lines = 1,
+    String? hint,
+  }) => TextField(
+    key: Key(pKey),
+    controller: pController,
+    maxLines: lines,
+    decoration: InputDecoration(labelText: pLabel, helperText: hint),
+  );
 
   void _save() {
     Navigator.of(context).pop(
@@ -218,7 +225,12 @@ class _PersonDialogState extends State<_PersonDialog> {
             ),
             _field('person-last', _last, vTexts.peopleLastName),
             _field('person-first', _first, vTexts.peopleFirstName),
-            _field('person-birth', _birth, vTexts.peopleBirthDate, hint: vTexts.peopleBirthDateHint),
+            _field(
+              'person-birth',
+              _birth,
+              vTexts.peopleBirthDate,
+              hint: vTexts.peopleBirthDateHint,
+            ),
             _field('person-place', _place, vTexts.peopleBirthPlace),
             _field('person-address', _address, vTexts.peopleAddress, lines: 2),
             _field('person-phone', _phone, vTexts.peoplePhone),
