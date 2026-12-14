@@ -77,6 +77,12 @@ Future<void> showThemeSheet(BuildContext pContext, SettingsController pSettings)
                     ],
                   ),
                 ),
+                SwitchListTile(
+                  key: const Key('followup-notify'),
+                  title: Text(vTexts.followUpNotifyTitle),
+                  value: pSettings.followUpNotify,
+                  onChanged: (pOn) => pSettings.setFollowUpNotify(pOn: pOn),
+                ),
               ],
             ),
           ),

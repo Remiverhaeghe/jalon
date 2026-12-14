@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../logic/agenda.dart';
 import '../logic/due.dart';
+import '../logic/follow_up_reminders.dart';
 import '../logic/item.dart';
 import '../logic/reminders.dart';
 import '../logic/widget_data.dart';
@@ -51,6 +52,18 @@ class ItemsController extends ChangeNotifier {
       return;
     }
     _muted = {...pFamilies};
+    await _sync();
+  }
+
+  var _followUps = const <FollowUpReminder>[];
+
+  /// Remplace les rappels de relance des démarches en attente et reprogramme ; sans effet si la
+  /// liste ne change pas.
+  Future<void> setFollowUps(List<FollowUpReminder> pFollowUps) async {
+    if (listEquals(pFollowUps, _followUps)) {
+      return;
+    }
+    _followUps = [...pFollowUps];
     await _sync();
   }
 
@@ -174,6 +187,7 @@ class ItemsController extends ChangeNotifier {
           for (final vEvent in events)
             if (!_muted.contains(vEvent.item.family)) vEvent,
         ], now),
+        pFollowUps: _followUps,
       );
     } on Object catch (pError) {
       developer.log('Rappels non programmés : $pError', name: 'jalon.rappels');

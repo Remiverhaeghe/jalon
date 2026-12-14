@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Démarches : une notification prévient le jour où une démarche sans réponse atteint le délai de relance choisi ; elle se coupe dans les réglages d'affichage.
+
 - Visite guidée en cinq écrans, depuis le mot de bienvenue ou les bilans. Fiche Play Store mise à jour (papiers, comptes, maison, saisie rapide) et calendrier du test fermé de 14 jours.
 
 - Aidant : « Échéances pour un aidant » envoie en PDF ce qui tombe dans les 30 prochains jours (retards compris), pour qu'un proche puisse relayer.

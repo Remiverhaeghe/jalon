@@ -3,6 +3,8 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter/widgets.dart';
 
 import 'app.dart';
+import 'logic/follow_up_reminders.dart';
+import 'logic/pending.dart';
 import 'platform/app_services.dart';
 
 Future<void> main() async {
@@ -23,5 +25,18 @@ Future<void> main() async {
   void applyMuted() => vItems.setMutedFamilies(vSettings.mutedFamilies);
   applyMuted();
   vSettings.addListener(applyMuted);
+  // Une démarche sans réponse prévient le jour où elle atteint le délai choisi
+  void applyFollowUps() => vItems.setFollowUps(
+    vSettings.followUpNotify
+        ? followUpReminders(
+            pendingTodos(vPapers.data, DateTime.now()),
+            DateTime.now(),
+            pAfterDays: vSettings.followUpDays,
+          )
+        : const [],
+  );
+  applyFollowUps();
+  vSettings.addListener(applyFollowUps);
+  vPapers.addListener(applyFollowUps);
   runApp(JalonApp(items: vItems, settings: vSettings, papers: vPapers, crashLog: vCrashLog));
 }

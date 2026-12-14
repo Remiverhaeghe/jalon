@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/follow_up_reminders.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/state/items_controller.dart';
@@ -245,6 +246,24 @@ void main() {
     final vCalls = vScheduler.calls.length;
     await vItems.setMutedFamilies({DueFamily.warranty});
     expect(vScheduler.calls, hasLength(vCalls));
+  });
+
+  test('les relances de démarches sont programmées avec les rappels, une fois chacune', () async {
+    final vScheduler = FakeScheduler();
+    final vItems = build(MemoryItemStore([sampleSubscription()]), pScheduler: vScheduler);
+    await vItems.load();
+    final vFollow = FollowUpReminder(at: DateTime(2026, 12, 16, 9), title: 'Demande test', days: 15);
+
+    await vItems.setFollowUps([vFollow]);
+
+    expect(vScheduler.followUpCalls.last, [vFollow]);
+    expect(vScheduler.calls.last, isNotEmpty);
+    final vCalls = vScheduler.calls.length;
+    await vItems.setFollowUps([vFollow]);
+    expect(vScheduler.calls, hasLength(vCalls));
+
+    await vItems.setFollowUps(const []);
+    expect(vScheduler.followUpCalls.last, isEmpty);
   });
 }
 

@@ -80,4 +80,20 @@ void main() {
 
     expect(vSettings.followUpDays, 30);
   });
+
+  testWidgets('la notification de relance se coupe depuis la feuille d\'apparence', (pTester) async {
+    final vSettings = await open(pTester);
+
+    await pTester.tap(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('followup-notify')),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await pTester.tap(find.byKey(const Key('followup-notify')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.followUpNotify, isFalse);
+  });
 }
