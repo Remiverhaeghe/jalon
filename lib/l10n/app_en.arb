@@ -392,6 +392,7 @@
   "payslipsAllGood": "No gap found.",
   "payslipsList": "Payslips entered",
   "payslipsDelete": "Remove this payslip",
+  "payslipsHavePaper": "paper filed",
   "payslipsLimits": "Check thresholds",
   "payslipsLimitLeave": "Yearly leave entitlement (days)",
   "payslipsLimitMinimum": "Collective agreement minimum base salary (€)",

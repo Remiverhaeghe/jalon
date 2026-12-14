@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/payslips.dart';
+import 'package:jalon/state/papers_controller.dart';
+import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/payslips_screen.dart';
@@ -21,6 +24,32 @@ Future<SettingsController> open(WidgetTester pTester, [Map<String, Object?>? pSa
 Map<String, Object?> slip(String pPeriod, int pRate) => {'period': pPeriod, 'rate': pRate};
 
 void main() {
+  testWidgets('un bulletin dont le papier est rangé est marqué', (pTester) async {
+    final vSettings = SettingsController(
+      MemorySettingsStore({
+        'payslips': [slip('2026-03-01', 138500), slip('2026-04-01', 138500)],
+      }),
+    );
+    await vSettings.load();
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        PaperData(
+          folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+          papers: [
+            Paper(id: 'p', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2026, 3)),
+          ],
+        ),
+      ),
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(PayslipsScreen(settings: vSettings, papers: vPapers)));
+
+    expect(find.text('papier rangé'), findsOneWidget);
+  });
+
   testWidgets('sans bulletin, l\'écran invite à en ajouter un', (pTester) async {
     await open(pTester);
 

@@ -392,6 +392,7 @@
   "payslipsAllGood": "Aucun écart relevé.",
   "payslipsList": "Bulletins saisis",
   "payslipsDelete": "Retirer ce bulletin",
+  "payslipsHavePaper": "papier rangé",
   "payslipsLimits": "Seuils du contrôle",
   "payslipsLimitLeave": "Droit annuel aux congés (jours)",
   "payslipsLimitMinimum": "Salaire de base minimal de la convention (€)",

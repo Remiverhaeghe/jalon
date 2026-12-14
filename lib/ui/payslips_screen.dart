@@ -3,16 +3,30 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
+import '../logic/papers.dart';
 import '../logic/payslip_codec.dart';
 import '../logic/payslips.dart';
+import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 
 /// Contrôle des bulletins de paie : on saisit ce qu'on lit sur chacun, l'écran signale ce qui bouge
 /// d'un mois sur l'autre (taux, primes, congés). Les bulletins restent sur le téléphone.
 class PayslipsScreen extends StatelessWidget {
-  const PayslipsScreen({super.key, required this.settings});
+  const PayslipsScreen({super.key, required this.settings, this.papers});
 
   final SettingsController settings;
+
+  /// Papiers : un bulletin saisi dont la fiche de paie est rangée dans un dossier est marqué.
+  final PapersController? papers;
+
+  bool _hasPaper(DateTime pPeriod) =>
+      papers?.data.papers.any(
+        (pPaper) =>
+            pPaper.kind == PaperKind.payslip &&
+            pPaper.period.year == pPeriod.year &&
+            pPaper.period.month == pPeriod.month,
+      ) ??
+      false;
 
   String _lang(BuildContext pContext) => Localizations.localeOf(pContext).languageCode;
 

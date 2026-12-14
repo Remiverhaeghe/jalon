@@ -58,7 +58,7 @@ class PapersScreen extends StatelessWidget {
               tooltip: vTexts.payslipsTitle,
               onPressed: () => Navigator.of(
                 pContext,
-              ).push(MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: vSettings))),
+              ).push(MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: vSettings, papers: papers))),
             ),
         ],
       ),
