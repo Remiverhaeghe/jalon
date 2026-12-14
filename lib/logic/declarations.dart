@@ -3,7 +3,11 @@ import 'item.dart';
 /// Une déclaration trimestrielle faite : le premier mois du trimestre couvert, le total des
 /// ressources déclarées (en centimes) et le jour où elle a été faite.
 class DeclarationRecord {
-  const DeclarationRecord({required this.firstMonth, required this.totalCents, required this.doneOn});
+  const DeclarationRecord({
+    required this.firstMonth,
+    required this.totalCents,
+    required this.doneOn,
+  });
 
   final DateTime firstMonth;
   final int totalCents;

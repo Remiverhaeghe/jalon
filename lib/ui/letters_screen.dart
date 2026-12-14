@@ -59,17 +59,17 @@ class _LettersScreenState extends State<LettersScreen> {
 
   TerminationText _text(BuildContext pContext) => buildLetter(
     AppLocalizations.of(pContext),
-      pKind: _kind,
-      pLanguage: Localizations.localeOf(pContext).languageCode,
-      pToday: widget.today,
-      pAsMail: _asMail,
-      pDetail: _detail.text,
-      pName: _name.text,
-      pAddress: _address.text,
-      pRef: _ref.text,
-      pCity: _city.text,
-      pDate: _date,
-    );
+    pKind: _kind,
+    pLanguage: Localizations.localeOf(pContext).languageCode,
+    pToday: widget.today,
+    pAsMail: _asMail,
+    pDetail: _detail.text,
+    pName: _name.text,
+    pAddress: _address.text,
+    pRef: _ref.text,
+    pCity: _city.text,
+    pDate: _date,
+  );
 
   Future<void> _pickDate() async {
     final vPicked = await showDatePicker(

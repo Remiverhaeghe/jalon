@@ -57,7 +57,8 @@ void main() {
   testWidgets('lire un papier photographié montre le jour, le montant et l\'émetteur', (
     pTester,
   ) async {
-    final vProofs = MemoryProofStore()..text = 'Fournisseur Demo\nFacture du 12/09/2026\nTotal TTC 84,20 €'
+    final vProofs = MemoryProofStore()
+      ..text = 'Fournisseur Demo\nFacture du 12/09/2026\nTotal TTC 84,20 €'
       ..names.add('photo.jpg');
     await openFolderWithPhoto(pTester, vProofs);
 
