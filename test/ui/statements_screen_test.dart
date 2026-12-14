@@ -173,6 +173,6 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(vSettings.statementBudgets[StatementCategory.groceries], 3000);
-    expect(find.textContaining('Budget 30,00 €'), findsOneWidget);
+    expect(find.textContaining('Budget 30,00\u00a0€'), findsOneWidget);
   });
 }
