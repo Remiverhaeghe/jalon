@@ -122,7 +122,7 @@ class HomeScreen extends StatelessWidget {
             tooltip: vTexts.statementsTitle,
             onPressed: () => Navigator.of(
               pContext,
-            ).push(MaterialPageRoute<void>(builder: (_) => StatementsScreen(items: items))),
+            ).push(MaterialPageRoute<void>(builder: (_) => StatementsScreen(items: items, settings: settings))),
           ),
           IconButton(
             icon: const Icon(Icons.save_alt),

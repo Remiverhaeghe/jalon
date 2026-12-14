@@ -4,6 +4,9 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/logic/statement_categories.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/pdf_text.dart';
@@ -31,6 +34,7 @@ Future<ItemsController> _open(
   WidgetTester pTester,
   BytesFilePicker pPick, {
   PdfTextReader? pReader,
+  SettingsController? pSettings,
 }) async {
   final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
   await vItems.load();
@@ -41,6 +45,7 @@ Future<ItemsController> _open(
     localized(
       StatementsScreen(
         items: vItems,
+        settings: pSettings,
         pickFile: pPick,
         pdfReader: pReader ?? (_) => throw StateError('pas de PDF'),
       ),
@@ -110,5 +115,64 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.text('Dépenses par famille'), findsNothing);
+  });
+
+  testWidgets('un PDF aux soldes concordants le dit', (pTester) async {
+    String balance(String pKind, String pDate, String pAmount) =>
+        ['${' ' * 80}SOLDE $pKind AU $pDate'.padRight(214 - pAmount.length), pAmount].join();
+    final vText = [
+      '${' ' * 184}Débit EUROS${' ' * 15}Crédit EUROS',
+      balance('CREDITEUR', '31/10/2026', '100,00'),
+      ['${' ' * 47}03/11/2026 03/11/2026 PRLV SEPA Fibre Test'.padRight(194), '29,99'].join(),
+      balance('CREDITEUR', '30/11/2026', '70,01'),
+    ].join('\n');
+    await _open(pTester, () async => _pdf(), pReader: (_) => vText);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Soldes concordants'), findsOneWidget);
+  });
+
+  testWidgets('ajouter le même relevé ne double pas les opérations', (pTester) async {
+    await _open(pTester, () async => _bytes(_csv()));
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    expect(find.textContaining('9 opérations lues'), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('statements-append')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('9 opérations lues'), findsOneWidget);
+  });
+
+  testWidgets('classer un commerçant inconnu le retient', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vCsv = ['Date;Libellé;Montant', '05/11/2026;Zorglub Test;-30,00'].join('\n');
+    await _open(pTester, () async => _bytes(vCsv), pSettings: vSettings);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('sort-zorglub test')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('category-leisure')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.statementRules['zorglub test'], StatementCategory.leisure);
+    expect(find.byKey(const Key('sort-zorglub test')), findsNothing);
+  });
+
+  testWidgets('un budget se fixe depuis la famille', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await _open(pTester, () async => _bytes(_csv()), pSettings: vSettings);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('category-row-groceries')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('budget-field')), '30');
+    await pTester.tap(find.byKey(const Key('budget-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.statementBudgets[StatementCategory.groceries], 3000);
+    expect(find.textContaining('Budget 30,00 €'), findsOneWidget);
   });
 }

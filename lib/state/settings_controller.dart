@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 
 import '../logic/pin_lock.dart';
 import '../logic/secret_box.dart';
+import '../logic/statement_categories.dart';
+import '../logic/statement_review.dart';
 import '../storage/biometrics.dart';
 import '../storage/settings_store.dart';
 
@@ -47,6 +49,38 @@ class SettingsController extends ChangeNotifier {
 
   /// Vrai quand l'empreinte peut ouvrir l'appli : elle ne remplace pas le code, elle s'y ajoute.
   bool get fingerprintOn => hasPin && _fingerprintAvailable && _saved['fingerprint'] == true;
+
+  /// Familles choisies par l'utilisateur pour des commerçants (clé de commerçant vers famille).
+  Map<String, StatementCategory> get statementRules => rulesFromJson(_saved['statementRules']);
+
+  /// Plafond mensuel par famille, en centimes.
+  Map<StatementCategory, int> get statementBudgets => budgetsFromJson(_saved['statementBudgets']);
+
+  /// Retient la famille d'un commerçant ; null revient au choix automatique.
+  Future<void> setStatementRule(String pKey, StatementCategory? pCategory) async {
+    final vRules = {...statementRules};
+    if (pCategory == null) {
+      vRules.remove(pKey);
+    } else {
+      vRules[pKey] = pCategory;
+    }
+    _saved['statementRules'] = rulesToJson(vRules);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Fixe le plafond mensuel d'une famille ; null ou 0 le retire.
+  Future<void> setStatementBudget(StatementCategory pCategory, int? pCents) async {
+    final vBudgets = {...statementBudgets};
+    if (pCents == null || pCents <= 0) {
+      vBudgets.remove(pCategory);
+    } else {
+      vBudgets[pCategory] = pCents;
+    }
+    _saved['statementBudgets'] = budgetsToJson(vBudgets);
+    notifyListeners();
+    await _write();
+  }
 
   /// Minutes passées hors de l'appli avant que le code soit redemandé : 0, 1, 5 ou 15.
   int get lockMinutes {
