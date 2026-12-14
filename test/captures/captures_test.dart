@@ -93,11 +93,6 @@ void main() {
       300,
       scrollable: find.byType(Scrollable).first,
     );
-    await pTester.scrollUntilVisible(
-      find.text('Streaming vidéo'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
     await pTester.tap(find.text('Streaming vidéo').first);
     await pTester.pumpAndSettle();
 
