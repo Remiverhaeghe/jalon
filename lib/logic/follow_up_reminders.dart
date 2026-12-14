@@ -14,8 +14,8 @@ class FollowUpReminder {
   final int days;
 
   @override
-  bool operator ==(Object pOther) =>
-      pOther is FollowUpReminder && pOther.at == at && pOther.title == title && pOther.days == days;
+  bool operator ==(Object other) =>
+      other is FollowUpReminder && other.at == at && other.title == title && other.days == days;
 
   @override
   int get hashCode => Object.hash(at, title, days);
