@@ -8,7 +8,9 @@ const _creditEnd = 214;
 String _header() => '${' ' * 184}Débit EUROS${' ' * 15}Crédit EUROS';
 
 String _row(String pDate, String pLabel, String pAmount, {bool pCredit = false}) =>
-    '${' ' * 47}$pDate $pDate $pLabel'.padRight((pCredit ? _creditEnd : _debitEnd) - pAmount.length) +
+    '${' ' * 47}$pDate $pDate $pLabel'.padRight(
+      (pCredit ? _creditEnd : _debitEnd) - pAmount.length,
+    ) +
     pAmount;
 
 String _detail(String pText) => '${' ' * 69}$pText';
@@ -56,18 +58,9 @@ void main() {
     });
 
     test('les familles se déduisent des libellés', () {
-      expect(
-        categorize(vImport.lines[0].label, vImport.lines[0].cents),
-        StatementCategory.other,
-      );
-      expect(
-        categorize(vImport.lines[2].label, vImport.lines[2].cents),
-        StatementCategory.income,
-      );
-      expect(
-        categorize(vImport.lines[3].label, vImport.lines[3].cents),
-        StatementCategory.cash,
-      );
+      expect(categorize(vImport.lines[0].label, vImport.lines[0].cents), StatementCategory.other);
+      expect(categorize(vImport.lines[2].label, vImport.lines[2].cents), StatementCategory.income);
+      expect(categorize(vImport.lines[3].label, vImport.lines[3].cents), StatementCategory.cash);
     });
   });
 
