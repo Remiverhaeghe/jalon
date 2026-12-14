@@ -184,11 +184,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
       vPassphrase,
       pIterations: widget.sealIterations,
     );
-    await widget.sharer.shareText(
-      'jalon-releves-chiffre.json',
-      vSealed,
-      pMime: 'application/json',
-    );
+    await widget.sharer.shareText('jalon-releves-chiffre.json', vSealed, pMime: 'application/json');
     if (mounted) {
       setState(() => _message = pTexts.statementsExported);
     }
