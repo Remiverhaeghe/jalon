@@ -81,7 +81,7 @@ void main() {
     );
 
     expect(find.text('Déclaration trimestrielle (Caf)'), findsOneWidget);
-    expect(find.textContaining('2 100,00'), findsWidgets);
+    expect(find.textContaining('2\u202f100,00'), findsWidgets);
     expect(find.byKey(const Key('quarterly-missing')), findsNothing);
     expect(find.byKey(const Key('advice-topCategory')), findsOneWidget);
   });

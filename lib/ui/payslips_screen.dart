@@ -172,9 +172,10 @@ class PayslipsScreen extends StatelessWidget {
                     key: Key('slip-${vSlip.period.toIso8601String()}'),
                     title: Text(_month(pContext, vSlip.period)),
                     subtitle: Text(
-                      vSlip.baseCents == null
-                          ? ''
-                          : formatMoney(vSlip.baseCents!, pLanguage: vLang),
+                      [
+                        if (vSlip.baseCents != null) formatMoney(vSlip.baseCents!, pLanguage: vLang),
+                        if (_hasPaper(vSlip.period)) vTexts.payslipsHavePaper,
+                      ].join(' · '),
                     ),
                     trailing: IconButton(
                       key: Key('slip-delete-${vSlip.period.toIso8601String()}'),

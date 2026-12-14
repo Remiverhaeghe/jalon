@@ -85,7 +85,7 @@ void main() {
     final vSlip = vSettings.payslips.single;
     expect(vSlip.baseCents, 210050);
     expect(vSlip.rateTenThousandths, 138500);
-    expect(find.textContaining('2 100,50'), findsOneWidget);
+    expect(find.textContaining('2\u202f100,50'), findsOneWidget);
   });
 
   testWidgets('retirer un bulletin le supprime', (pTester) async {
