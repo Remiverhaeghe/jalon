@@ -282,9 +282,7 @@ class StatementsSections {
     String Function(int) pMoney,
   ) {
     final vStatus = pStatuses[pRow.key];
-    final vColor = vStatus != null && vStatus.over
-        ? Theme.of(pContext).colorScheme.error
-        : null;
+    final vColor = vStatus != null && vStatus.over ? Theme.of(pContext).colorScheme.error : null;
 
     return InkWell(
       key: Key('category-row-${pRow.key.name}'),
@@ -295,10 +293,7 @@ class StatementsSections {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('${categoryName(pTexts, pRow.key)} · ${pMoney(pRow.value)}'),
-            LinearProgressIndicator(
-              value: pTotal == 0 ? 0 : pRow.value / pTotal,
-              color: vColor,
-            ),
+            LinearProgressIndicator(value: pTotal == 0 ? 0 : pRow.value / pTotal, color: vColor),
             if (vStatus != null)
               Text(
                 pTexts.statementsBudgetLine(

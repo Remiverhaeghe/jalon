@@ -90,7 +90,11 @@ class _BackupScreenState extends State<BackupScreen> {
       if (vRecap.savedYearlyCents > 0) pTexts.recapSaved(money(vRecap.savedYearlyCents)),
       if (vRecap.next.isNotEmpty) pTexts.recapNext,
       for (final vEvent in vRecap.next)
-        pTexts.recapRow(vFormat.format(vEvent.date), vEvent.item.name, _icsWhat(pTexts, vEvent.kind)),
+        pTexts.recapRow(
+          vFormat.format(vEvent.date),
+          vEvent.item.name,
+          _icsWhat(pTexts, vEvent.kind),
+        ),
     ];
 
     return widget.sharer.shareText(

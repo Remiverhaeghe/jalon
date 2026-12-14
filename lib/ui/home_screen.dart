@@ -120,9 +120,11 @@ class HomeScreen extends StatelessWidget {
             key: const Key('open-statements'),
             icon: const Icon(Icons.account_balance_outlined),
             tooltip: vTexts.statementsTitle,
-            onPressed: () => Navigator.of(
-              pContext,
-            ).push(MaterialPageRoute<void>(builder: (_) => StatementsScreen(items: items, settings: settings))),
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => StatementsScreen(items: items, settings: settings),
+              ),
+            ),
           ),
           IconButton(
             icon: const Icon(Icons.save_alt),
