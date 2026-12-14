@@ -59,7 +59,7 @@ void main() {
       await pTester.pump();
 
       expect(pTester.takeException(), isNull);
-      expect(find.text('Streaming test'), findsOneWidget);
+      expect(find.text('Jalon'), findsOneWidget);
     });
   }
 }
