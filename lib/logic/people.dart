@@ -31,8 +31,10 @@ class Person {
   final String email;
 
   /// « Prénom NOM », ou ce qui est saisi si l'un des deux manque.
-  String get displayName =>
-      [firstName.trim(), lastName.trim().toUpperCase()].where((pPart) => pPart.isNotEmpty).join(' ');
+  String get displayName => [
+    firstName.trim(),
+    lastName.trim().toUpperCase(),
+  ].where((pPart) => pPart.isNotEmpty).join(' ');
 
   Map<String, Object?> toJson() => {
     'id': id,
