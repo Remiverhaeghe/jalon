@@ -106,9 +106,8 @@ class HomeScreen extends StatelessWidget {
               key: const Key('open-papers'),
               icon: const Icon(Icons.folder_copy_outlined),
               tooltip: vTexts.papersTitle,
-              onPressed: () => Navigator.of(
-                pContext,
-              ).push(MaterialPageRoute<void>(
+              onPressed: () => Navigator.of(pContext).push(
+                MaterialPageRoute<void>(
                   builder: (_) => PapersScreen(papers: vPapers, settings: settings),
                 ),
               ),
