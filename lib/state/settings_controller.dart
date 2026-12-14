@@ -112,6 +112,30 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Réponses du dossier SAVS/SAMSAH, par identifiant de champ.
+  Map<String, String> get savsAnswers {
+    final vSaved = _saved['savs'];
+
+    return {
+      if (vSaved is Map<String, Object?>)
+        for (final vEntry in vSaved.entries)
+          if (vEntry.value is String) vEntry.key: vEntry.value! as String,
+    };
+  }
+
+  /// Range les réponses données ; une réponse vide retire le champ.
+  Future<void> setSavsAnswers(Map<String, String> pAnswers) async {
+    final vAll = {...savsAnswers, ...pAnswers}
+      ..removeWhere((pKey, pValue) => pValue.trim().isEmpty);
+    if (vAll.isEmpty) {
+      _saved.remove('savs');
+    } else {
+      _saved['savs'] = vAll;
+    }
+    notifyListeners();
+    await _write();
+  }
+
   /// Bulletins de paie saisis, du plus ancien au plus récent.
   List<PayslipFacts> get payslips => payslipsFromJson(_saved['payslips']);
 
