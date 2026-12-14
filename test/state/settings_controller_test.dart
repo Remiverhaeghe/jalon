@@ -154,19 +154,22 @@ void main() {
     expect(SettingsController.backupKeys, contains('followUpDays'));
   });
 
-  test('la notification de relance est active tant qu\'on ne la coupe pas, et se sauvegarde', () async {
-    final vStore = MemorySettingsStore();
-    final vSettings = SettingsController(vStore);
-    await vSettings.load();
-    expect(vSettings.followUpNotify, isTrue);
+  test(
+    'la notification de relance est active tant qu\'on ne la coupe pas, et se sauvegarde',
+    () async {
+      final vStore = MemorySettingsStore();
+      final vSettings = SettingsController(vStore);
+      await vSettings.load();
+      expect(vSettings.followUpNotify, isTrue);
 
-    await vSettings.setFollowUpNotify(pOn: false);
+      await vSettings.setFollowUpNotify(pOn: false);
 
-    final vAgain = SettingsController(vStore);
-    await vAgain.load();
-    expect(vAgain.followUpNotify, isFalse);
-    expect(SettingsController.backupKeys, contains('followUpNotify'));
-  });
+      final vAgain = SettingsController(vStore);
+      await vAgain.load();
+      expect(vAgain.followUpNotify, isFalse);
+      expect(SettingsController.backupKeys, contains('followUpNotify'));
+    },
+  );
 }
 
 class _BrokenSettingsStore implements SettingsStore {

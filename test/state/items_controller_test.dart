@@ -252,7 +252,11 @@ void main() {
     final vScheduler = FakeScheduler();
     final vItems = build(MemoryItemStore([sampleSubscription()]), pScheduler: vScheduler);
     await vItems.load();
-    final vFollow = FollowUpReminder(at: DateTime(2026, 12, 16, 9), title: 'Demande test', days: 15);
+    final vFollow = FollowUpReminder(
+      at: DateTime(2026, 12, 16, 9),
+      title: 'Demande test',
+      days: 15,
+    );
 
     await vItems.setFollowUps([vFollow]);
 
