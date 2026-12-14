@@ -36,7 +36,7 @@ void main() {
 
     await pTester.tap(find.byKey(const Key('savs-person.civility-Monsieur')));
     await pTester.pump();
-    await pTester.pageBack();
+    pTester.state<NavigatorState>(find.byType(Navigator)).pop();
     await pTester.pumpAndSettle();
 
     expect(vSettings.savsAnswers['person.last'], 'EXEMPLE');
