@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 
 import '../logic/declarations.dart';
+import '../logic/rental.dart';
 import '../logic/due.dart';
 import '../logic/home_cost.dart';
 import '../logic/payslip_codec.dart';
@@ -197,6 +198,15 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Logements loués : logements, loyers et dépenses.
+  RentalData get rental => RentalData.fromJson(_saved['rental']);
+
+  Future<void> setRental(RentalData pData) async {
+    _saved['rental'] = pData.toJson();
+    notifyListeners();
+    await _write();
+  }
+
   /// Travaux à prévoir dans la maison.
   List<HomeWork> get homeWorks => worksFromJson(_saved['homeWorks']);
 
@@ -304,6 +314,7 @@ class SettingsController extends ChangeNotifier {
     'declarations',
     'statementBudgets',
     'statementRules',
+    'rental',
   ];
 
   /// Les données saisies, prêtes pour la sauvegarde chiffrée.
