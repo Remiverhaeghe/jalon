@@ -149,7 +149,9 @@ void main() {
     expect(vStore.saved.port, 9000);
   });
 
-  testWidgets('sans réglage possible (web), les boutons du PC n\'apparaissent pas', (pTester) async {
+  testWidgets('sans réglage possible (web), les boutons du PC n\'apparaissent pas', (
+    pTester,
+  ) async {
     await open(pTester, pStore: null, pLink: _MemoryPcLink());
 
     expect(find.byKey(const Key('backup-pc')), findsNothing);
