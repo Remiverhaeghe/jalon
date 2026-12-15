@@ -1,0 +1,156 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/rental.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/rental_dialogs.dart';
+import 'package:jalon/ui/rental_screen.dart';
+
+import '../support/fakes.dart';
+import '../support/localized.dart';
+
+Future<SettingsController> open(
+  WidgetTester pTester, [
+  RentalData pData = const RentalData(),
+]) async {
+  final vSettings = SettingsController(MemorySettingsStore());
+  await vSettings.load();
+  await vSettings.setRental(pData);
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
+  await pTester.pumpWidget(localized(RentalScreen(settings: vSettings, now: fixedNow)));
+
+  return vSettings;
+}
+
+void main() {
+  testWidgets('ajouter un logement vide, ses loyers et des travaux donne ce qu\'il faut déclarer', (
+    pTester,
+  ) async {
+    final vSettings = await open(pTester);
+    expect(find.text('Aucun logement : ajoute-en un avec le bouton.'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('rental-add-unit')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('rental-unit-name')), 'Studio fictif');
+    await pTester.tap(find.byKey(const Key('rental-unit-save')));
+    await pTester.pumpAndSettle();
+    final vUnit = vSettings.rental.units.single;
+    expect(vUnit.kind, RentalKind.unfurnished);
+
+    await pTester.tap(find.byKey(Key('rental-rent-${vUnit.id}')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('rental-rent')), '7200');
+    await pTester.tap(find.byKey(const Key('rental-rent-save')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.rental.rentOf(vUnit.id, 2026), 720000);
+
+    await pTester.tap(find.byKey(Key('rental-add-expense-${vUnit.id}')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('rental-expense-help')), findsOneWidget);
+    expect(find.textContaining('Déductible (ligne 224)'), findsOneWidget);
+    await pTester.enterText(find.byKey(const Key('rental-expense-amount')), '1250,50');
+    await pTester.enterText(find.byKey(const Key('rental-expense-label')), 'Chaudière');
+    await pTester.tap(find.byKey(const Key('rental-expense-save')));
+    await pTester.pumpAndSettle();
+
+    final vExpense = vSettings.rental.expenses.single;
+    expect(vExpense.amountCents, 125050);
+    expect(vExpense.kind, RentalExpenseKind.repair);
+    expect(vExpense.paidOn, DateTime(2026, 12, 6));
+    expect(find.textContaining('Travaux à déclarer : 1 250,50'), findsOneWidget);
+    expect(find.byKey(const Key('rental-advice')), findsOneWidget);
+    expect(find.byKey(const Key('rental-furnished')), findsNothing);
+  });
+
+  testWidgets('une dépense change de nature et l\'aide suit', (pTester) async {
+    final vSettings = await open(
+      pTester,
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('rental-add-expense-v')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('rental-expense-kind')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Agrandissement, construction').last);
+    await pTester.pumpAndSettle();
+    expect(find.textContaining('jamais déductible'), findsOneWidget);
+    await pTester.enterText(find.byKey(const Key('rental-expense-amount')), '9000');
+    await pTester.tap(find.byKey(const Key('rental-expense-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.rental.expenses.single.kind, RentalExpenseKind.enlargement);
+    expect(find.textContaining('Travaux à déclarer : 0,00'), findsOneWidget);
+    expect(find.textContaining('Payé mais pas déductible : 9 000,00'), findsOneWidget);
+
+    await pTester.tap(
+      find.byKey(Key('rental-expense-remove-${vSettings.rental.expenses.single.id}')),
+    );
+    await pTester.pumpAndSettle();
+    expect(vSettings.rental.expenses, isEmpty);
+  });
+
+  testWidgets('un logement meublé montre ce qui s\'amortit, l\'année se choisit', (pTester) async {
+    final vSettings = await open(
+      pTester,
+      const RentalData(
+            units: [RentalUnit(id: 'm', name: 'Meublé fictif', kind: RentalKind.furnished)],
+          )
+          .withRent('m', 2025, 900000)
+          .withExpense(
+            RentalExpense(
+              id: 'e',
+              unitId: 'm',
+              kind: RentalExpenseKind.improvement,
+              amountCents: 600000,
+              paidOn: DateTime(2025, 5, 2),
+            ),
+          ),
+    );
+
+    expect(find.byKey(const Key('rental-foncier')), findsNothing);
+    await pTester.tap(find.byKey(const Key('rental-year-2025')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('À amortir sur plusieurs années'), findsOneWidget);
+    expect(find.textContaining('6 000,00'), findsWidgets);
+    expect(find.textContaining('Micro-BIC : 4 500,00'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('rental-expense-e')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('rental-expense-amount')), '6500');
+    await pTester.tap(find.byKey(const Key('rental-expense-save')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.rental.expenses.single.amountCents, 650000);
+  });
+
+  testWidgets('retirer un logement demande confirmation', (pTester) async {
+    final vSettings = await open(
+      pTester,
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('rental-remove-v')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Annuler'));
+    await pTester.pumpAndSettle();
+    expect(vSettings.rental.units, hasLength(1));
+
+    await pTester.tap(find.byKey(const Key('rental-remove-v')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('rental-remove-ok')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.rental.units, isEmpty);
+  });
+
+  test('un montant se réécrit sans décimales inutiles', () {
+    expect(plainEuros(3840), '38,40');
+    expect(plainEuros(12000), '120');
+  });
+}

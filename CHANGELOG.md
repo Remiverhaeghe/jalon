@@ -5,8 +5,10 @@
 ### Ajouté
 
 - Classeur (`tool/classeur`, PC) : NAS simulé dans `D:\NAS` ; les documents déposés dans `entree` sont lus (PDF, photos avec Tesseract), rangés par personne, année et type, renommés, les doublons écartés, ce qui n'est pas sûr mis à vérifier, les papiers manquants listés ; `echange/jalon-papiers.json` prépare l'import dans Jalon. Lancé automatiquement à l'ouverture de session (`installer.ps1`). Voir `docs/classeur.md`.
+- Logements loués (Bilans) : pour chaque logement, vide ou meublé, les loyers de l'année et les dépenses payées, rangées par nature avec ce qui se déduit (entretien, réparation, amélioration, rénovation énergétique, agrandissement, charges du locataire, assurance, taxe foncière, gestion, copropriété, intérêts). Location vide : travaux à déclarer, lignes de la 2044, déficit imputable (10 700 €, jusqu'à 21 400 € avec une rénovation énergétique) et reportable, comparaison avec le micro-foncier. Meublé : ce qui se déduit dans l'année, ce qui s'amortit, micro-BIC. Règles des revenus 2025 (impots.gouv.fr), aide au calcul et non conseil fiscal.
 
 - Scan de plusieurs pages : « Scanner » (photo d'un élément ou d'un papier, Android) ouvre le scanner de documents du téléphone, qui cadre, recadre et redresse chaque page ; le tout est gardé en un PDF chiffré, et le texte des pages est lu à l'ajout pour la recherche. Les images des pages sont effacées.
+
 - Pont PC : « Tout envoyer au PC » (Sauvegarde) dépose la sauvegarde chiffrée, le fichier des échéances et le journal des plantages sur un ordinateur du réseau de la maison, avec le récepteur de Home (`docs/pont-pc.md`). Adresse privée seulement, jeton gardé hors sauvegarde ; c'est le seul accès réseau de l'appli.
 
 - Recherche dans le texte des papiers : le texte lu sur la photo d'un papier est gardé chiffré à côté d'elle (lu à l'ajout, ou une fois pour les anciennes photos) ; la recherche trouve le papier par ce texte et montre le passage.

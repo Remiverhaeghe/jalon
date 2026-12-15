@@ -11,6 +11,7 @@ import '../storage/file_sharer.dart';
 import 'car_log_screen.dart';
 import 'costs_screen.dart';
 import 'home_cost_screen.dart';
+import 'rental_screen.dart';
 import 'incomplete_screen.dart';
 import 'inventory_screen.dart';
 import 'renegotiate_screen.dart';
@@ -86,6 +87,18 @@ class ReviewsScreen extends StatelessWidget {
               ),
             ),
           ),
+          if (settings case final SettingsController vSettings)
+            ListTile(
+              key: const Key('review-rental'),
+              leading: const Icon(Icons.real_estate_agent_outlined),
+              title: Text(vTexts.rentalTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => vNavigator.push(
+                MaterialPageRoute<void>(
+                  builder: (_) => RentalScreen(settings: vSettings, now: items.now),
+                ),
+              ),
+            ),
           ListTile(
             key: const Key('review-renegotiate'),
             leading: const Icon(Icons.price_change_outlined),
