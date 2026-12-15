@@ -36,7 +36,11 @@ class PapersController extends ChangeNotifier {
   }
 
   /// Identifiant neuf : l'heure en microsecondes, rendue unique si deux arrivent au même instant.
-  String newId() {
+  String newId() => idMaker()();
+
+  /// Fabrique d'identifiants neufs, tous différents entre eux : pour créer plusieurs éléments
+  /// d'un coup avant de les enregistrer.
+  String Function() idMaker() {
     var vId = _clock().microsecondsSinceEpoch;
     final vUsed = {
       for (final vFolder in _data.folders) vFolder.id,
@@ -44,11 +48,16 @@ class PapersController extends ChangeNotifier {
       for (final vPaper in _data.papers) vPaper.id,
       for (final vTodo in _data.todos) vTodo.id,
     };
-    while (vUsed.contains(vId.toString())) {
-      vId++;
-    }
 
-    return vId.toString();
+    return () {
+      while (vUsed.contains(vId.toString())) {
+        vId++;
+      }
+      final rId = vId.toString();
+      vUsed.add(rId);
+
+      return rId;
+    };
   }
 
   /// Papiers attendus et absents d'un dossier, du plus ancien au plus récent.
@@ -195,6 +204,18 @@ class PapersController extends ChangeNotifier {
 
     return rPhoto;
   }
+
+  /// Ajoute des papiers déjà préparés (point du Classeur), sans photo.
+  Future<void> addPapers(List<Paper> pPapers) => pPapers.isEmpty
+      ? Future<void>.value()
+      : _apply(
+          PaperData(
+            folders: _data.folders,
+            rules: _data.rules,
+            papers: [..._data.papers, ...pPapers],
+            todos: _data.todos,
+          ),
+        );
 
   Future<void> removePaper(String pPaperId) async {
     String? vProof;
