@@ -128,6 +128,28 @@ void _pdfTests() {
     expect(vSharer.sharedBytes.single.name, 'a-1.pdf');
     expect(vSharer.sharedBytes.single.mime, 'application/pdf');
   });
+
+  testWidgets('scanner un papier de plusieurs pages le joint en PDF', (pTester) async {
+    final vProofs = MemoryProofStore(next: 'a-2.pdf');
+    final vItems = ItemsController(
+      MemoryItemStore([sampleSubscription()]),
+      proofs: vProofs,
+      clock: () => fixedNow,
+    );
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(ItemDetailScreen(items: vItems, id: 'a')));
+
+    await pTester.tap(find.text('Ajouter une photo'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('proof-scan')));
+    await pTester.pumpAndSettle();
+
+    expect(vProofs.sources, [ProofSource.scan]);
+    expect(find.text('Fichier PDF joint'), findsOneWidget);
+  });
 }
 
 void invoiceTests() {

@@ -139,4 +139,57 @@ void main() {
     expect(await vStore.readPhoto(ProofSource.pdf), isNull);
     expect(vCalls, 0);
   });
+
+  test('un scan range son PDF chiffré, garde le texte des pages et efface leurs images', () async {
+    final vPages = [
+      for (final vName in ['p1.jpg', 'p2.jpg']) File('${vRoot.path}/$vName')..writeAsBytesSync([1]),
+    ];
+    final vStore = FileProofStore(
+      vProofs,
+      picker: (pSource) async => PickedProof(
+        'pdf',
+        () async => Uint8List.fromList([37, 80, 68, 70]),
+        pages: [for (final vPage in vPages) vPage.path],
+      ),
+      recognizer: (pPath) async => pPath.endsWith('p1.jpg') ? 'Page un' : 'Page deux',
+      vault: vVault,
+      clock: () => DateTime.fromMillisecondsSinceEpoch(1234),
+    );
+
+    final vName = (await vStore.add('papier', ProofSource.scan))!;
+
+    expect(vName, 'papier-1234.pdf');
+    expect(await vStore.read(vName), [37, 80, 68, 70]);
+    expect(vPages.any((pPage) => pPage.existsSync()), isFalse);
+    expect(await vStore.searchText(vName), 'Page un\n\nPage deux');
+    final vSidecar = File('${vProofs.path}/$vName${FileProofStore.textSuffix}');
+    expect(isSealedBytes(vSidecar.readAsBytesSync()), isTrue);
+
+    await vStore.remove(vName);
+    expect(vSidecar.existsSync(), isFalse);
+  });
+
+  test('un PDF importé n\'a pas de texte, une photo est lue une seule fois', () async {
+    var vCalls = 0;
+    final vStore = FileProofStore(
+      vProofs,
+      picker: (pSource) async =>
+          pSource == ProofSource.pdf ? PickedProof('pdf', () async => vPhoto) : photo(),
+      recognizer: (pPath) async {
+        vCalls++;
+
+        return 'Quittance';
+      },
+      vault: vVault,
+      clock: () => DateTime.fromMillisecondsSinceEpoch(vCalls),
+    );
+    final vPdf = (await vStore.add('a', ProofSource.pdf))!;
+    final vJpg = (await vStore.add('b', ProofSource.camera))!;
+
+    expect(await vStore.searchText(vPdf), isNull);
+    expect(await vStore.searchText(vJpg), 'Quittance');
+    expect(await vStore.searchText(vJpg), 'Quittance');
+    expect(vCalls, 1);
+    expect(await vStore.readPhoto(ProofSource.scan), isNull);
+  });
 }

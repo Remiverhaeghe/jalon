@@ -472,6 +472,7 @@
   "proofCamera": "Take a photo",
   "proofGallery": "Pick from the gallery",
   "proofPdf": "Import a PDF",
+  "proofScan": "Scan (several pages, cropped)",
   "proofOpen": "Open the photo full size",
   "proofMissing": "The photo is no longer on this phone.",
   "proofPdfAttached": "PDF file attached",
