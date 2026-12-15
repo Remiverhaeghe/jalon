@@ -211,9 +211,15 @@ void main() {
         pRents: {'v': 7200},
       );
       final vJson = vData.toJson();
-      vJson['units'] = <Object?>[...vJson['units']! as List, {'id': 3}];
+      vJson['units'] = <Object?>[
+        ...vJson['units']! as List,
+        {'id': 3},
+      ];
       vJson['expenses'] = <Object?>[...vJson['expenses']! as List, 'abîmé'];
-      vJson['rents'] = <Object?>[...vJson['rents']! as List, {'unit': 'v'}];
+      vJson['rents'] = <Object?>[
+        ...vJson['rents']! as List,
+        {'unit': 'v'},
+      ];
 
       final vBack = RentalData.fromJson(vJson);
 
