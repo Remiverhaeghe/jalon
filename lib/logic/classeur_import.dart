@@ -125,8 +125,24 @@ DateTime? classeurPeriod(Object? pRaw, PaperKind? pKind) {
 /// retrouvent.
 String simpleName(String pName) {
   const vAccents = {
-    'à': 'a', 'â': 'a', 'ä': 'a', 'é': 'e', 'è': 'e', 'ê': 'e', 'ë': 'e', 'î': 'i', 'ï': 'i',
-    'ô': 'o', 'ö': 'o', 'ù': 'u', 'û': 'u', 'ü': 'u', 'ç': 'c', 'ÿ': 'y', 'œ': 'oe', 'æ': 'ae',
+    'à': 'a',
+    'â': 'a',
+    'ä': 'a',
+    'é': 'e',
+    'è': 'e',
+    'ê': 'e',
+    'ë': 'e',
+    'î': 'i',
+    'ï': 'i',
+    'ô': 'o',
+    'ö': 'o',
+    'ù': 'u',
+    'û': 'u',
+    'ü': 'u',
+    'ç': 'c',
+    'ÿ': 'y',
+    'œ': 'oe',
+    'æ': 'ae',
   };
   final rName = StringBuffer();
   for (final vChar in pName.toLowerCase().split('')) {
