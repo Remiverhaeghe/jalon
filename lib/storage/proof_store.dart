@@ -211,7 +211,10 @@ class FileProofStore implements ProofStore {
     }
     final vSaved = _file('$pName$textSuffix');
     if (vSaved != null) {
-      await vSaved.writeAsBytes(await sealBytes(utf8.encode(vTexts.join('\n\n')), pKey), flush: true);
+      await vSaved.writeAsBytes(
+        await sealBytes(utf8.encode(vTexts.join('\n\n')), pKey),
+        flush: true,
+      );
     }
   }
 

@@ -142,8 +142,7 @@ void main() {
 
   test('un scan range son PDF chiffré, garde le texte des pages et efface leurs images', () async {
     final vPages = [
-      for (final vName in ['p1.jpg', 'p2.jpg'])
-        File('${vRoot.path}/$vName')..writeAsBytesSync([1]),
+      for (final vName in ['p1.jpg', 'p2.jpg']) File('${vRoot.path}/$vName')..writeAsBytesSync([1]),
     ];
     final vStore = FileProofStore(
       vProofs,
