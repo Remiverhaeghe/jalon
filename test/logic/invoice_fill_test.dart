@@ -4,7 +4,11 @@ import 'package:jalon/logic/invoice_fill.dart';
 import 'package:jalon/logic/invoice_reader.dart';
 
 void main() {
-  final vGuess = InvoiceGuess(date: DateTime(2026, 11, 4), amountCents: 3840, vendor: 'Fibre Exemple');
+  final vGuess = InvoiceGuess(
+    date: DateTime(2026, 11, 4),
+    amountCents: 3840,
+    vendor: 'Fibre Exemple',
+  );
 
   test('un abonnement prend le fournisseur pour nom et le montant', () {
     final vFill = invoiceFill(DueFamily.subscription, vGuess);
