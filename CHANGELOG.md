@@ -4,6 +4,10 @@
 
 ### Ajouté
 
+- Recherche dans le texte des papiers : le texte lu sur la photo d'un papier est gardé chiffré à côté d'elle (lu à l'ajout, ou une fois pour les anciennes photos) ; la recherche trouve le papier par ce texte et montre le passage.
+
+- Facture photographiée à la création : l'icône de scan du formulaire d'un nouvel élément prend ou choisit la photo d'une facture, la lit sur le téléphone et remplit le formulaire (abonnement : fournisseur et montant ; entretien : date du passage ; garantie : date d'achat et prix ; fournisseur en note). La photo n'est pas gardée, rien n'est enregistré avant validation.
+
 - Démarches : une notification prévient le jour où une démarche sans réponse atteint le délai de relance choisi ; elle se coupe dans les réglages d'affichage.
 
 - Visite guidée en cinq écrans, depuis le mot de bienvenue ou les bilans. Fiche Play Store mise à jour (papiers, comptes, maison, saisie rapide) et calendrier du test fermé de 14 jours.

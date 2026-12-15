@@ -6,7 +6,13 @@ enum SearchKind { item, folder, paper, todo }
 
 /// Un résultat : de quoi l'afficher et de quoi ouvrir la bonne fiche.
 class SearchHit {
-  const SearchHit({required this.kind, required this.id, required this.title, this.folderId});
+  const SearchHit({
+    required this.kind,
+    required this.id,
+    required this.title,
+    this.folderId,
+    this.excerpt,
+  });
 
   final SearchKind kind;
 
@@ -16,14 +22,39 @@ class SearchHit {
 
   /// Dossier de rattachement, pour ouvrir le papier ou l'à-faire dans son dossier.
   final String? folderId;
+
+  /// Passage du texte lu sur la photo d'un papier, quand c'est lui qui a été trouvé.
+  final String? excerpt;
+}
+
+/// Nombre de caractères gardés de chaque côté du mot trouvé dans un extrait.
+const excerptSide = 30;
+
+/// Passage de [pText] autour de [pQuery] (sans tenir compte des majuscules), sur une seule ligne,
+/// avec « … » quand il est coupé ; null quand [pQuery] n'y est pas.
+String? textExcerpt(String pText, String pQuery) {
+  final vText = pText.replaceAll(RegExp(r'\s+'), ' ').trim();
+  final vQuery = pQuery.trim().toLowerCase();
+  final vAt = vQuery.isEmpty ? -1 : vText.toLowerCase().indexOf(vQuery);
+  if (vAt < 0) {
+    return null;
+  }
+  final vFrom = vAt - excerptSide < 0 ? 0 : vAt - excerptSide;
+  final vEnd = vAt + vQuery.length + excerptSide;
+  final vTo = vEnd > vText.length ? vText.length : vEnd;
+  final rExcerpt =
+      '${vFrom > 0 ? '…' : ''}${vText.substring(vFrom, vTo).trim()}${vTo < vText.length ? '…' : ''}';
+
+  return rExcerpt;
 }
 
 /// Longueur minimale d'une recherche : un seul caractère ramènerait presque tout.
 const minSearchLength = 2;
 
-/// Cherche [pQuery] dans les éléments (nom, note, groupe), les dossiers, les papiers (type et mois)
-/// et les à-faire, sans tenir compte des majuscules. [pKindLabel] donne le libellé d'un type de
-/// papier, qui vit dans les textes de l'appli.
+/// Cherche [pQuery] dans les éléments (nom, note, groupe), les dossiers, les papiers (type, mois et
+/// texte lu sur leur photo, donné par [pPaperTexts] selon l'identifiant du papier) et les à-faire,
+/// sans tenir compte des majuscules. [pKindLabel] donne le libellé d'un type de papier, qui vit
+/// dans les textes de l'appli.
 List<SearchHit> searchAll({
   required String pQuery,
   required List<JalonItem> pItems,
@@ -31,6 +62,7 @@ List<SearchHit> searchAll({
   required List<Paper> pPapers,
   required List<PaperTodo> pTodos,
   required String Function(PaperKind) pKindLabel,
+  Map<String, String> pPaperTexts = const {},
 }) {
   final vQuery = pQuery.trim().toLowerCase();
   if (vQuery.length < minSearchLength) {
@@ -53,13 +85,15 @@ List<SearchHit> searchAll({
   for (final vPaper in pPapers) {
     final vMonth = _month(vPaper.period);
     final vLabel = pKindLabel(vPaper.kind);
-    if (has(vLabel) || has(vMonth) || has(vNames[vPaper.folderId] ?? '')) {
+    final vExcerpt = textExcerpt(pPaperTexts[vPaper.id] ?? '', vQuery);
+    if (has(vLabel) || has(vMonth) || has(vNames[vPaper.folderId] ?? '') || vExcerpt != null) {
       rHits.add(
         SearchHit(
           kind: SearchKind.paper,
           id: vPaper.id,
           title: '$vLabel $vMonth',
           folderId: vPaper.folderId,
+          excerpt: vExcerpt,
         ),
       );
     }

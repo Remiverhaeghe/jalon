@@ -113,6 +113,23 @@ class MemoryProofStore implements ProofStore {
   @override
   Future<String?> readText(String pName) async => names.contains(pName) ? text : null;
 
+  /// Noms dont le texte a été demandé pour la recherche, dans l'ordre.
+  final searched = <String>[];
+
+  @override
+  Future<String?> searchText(String pName) async {
+    searched.add(pName);
+
+    return names.contains(pName) ? text : null;
+  }
+
+  @override
+  Future<String?> readPhoto(ProofSource pSource) async {
+    sources.add(pSource);
+
+    return text;
+  }
+
   @override
   Future<void> put(String pName, Uint8List pBytes) async {
     names.add(pName);

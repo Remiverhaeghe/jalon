@@ -464,6 +464,8 @@
   "proofPdfAttached": "PDF file attached",
   "proofPdfOpen": "Open the PDF",
   "invoiceRead": "Read the invoice",
+  "invoiceFillTooltip": "Fill in from an invoice",
+  "invoiceFilled": "Filled in from the invoice: check before saving.",
   "invoiceTitle": "What I read",
   "invoiceNothing": "Nothing readable on this photo: take it closer, flat and well lit.",
   "invoiceDate": "Date: {date}",

@@ -464,6 +464,8 @@
   "proofPdfAttached": "Fichier PDF joint",
   "proofPdfOpen": "Ouvrir le PDF",
   "invoiceRead": "Lire la facture",
+  "invoiceFillTooltip": "Remplir depuis une facture",
+  "invoiceFilled": "Rempli d'après la facture : vérifie avant d'enregistrer.",
   "invoiceTitle": "Ce que j'ai lu",
   "invoiceNothing": "Rien de lisible sur cette photo : prends-la de plus près, bien à plat et bien éclairée.",
   "invoiceDate": "Date : {date}",

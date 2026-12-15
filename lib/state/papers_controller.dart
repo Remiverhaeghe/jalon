@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../logic/papers.dart';
@@ -168,6 +170,10 @@ class PapersController extends ChangeNotifier {
     if (pSource != null) {
       vProof = await proofs?.add(vId, pSource);
       rPhoto = vProof != null;
+      if (vProof != null) {
+        // Le texte de la photo est lu tout de suite, en arrière-plan, pour la recherche
+        unawaited(proofs?.searchText(vProof));
+      }
     }
     await _apply(
       PaperData(

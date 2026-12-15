@@ -48,4 +48,42 @@ void main() {
   test('rien de trouvé donne une liste vide', () {
     expect(find('zzz'), isEmpty);
   });
+
+  test('trouve un papier par le texte lu sur sa photo, avec l\'extrait', () {
+    final vHits = searchAll(
+      pQuery: 'SALAIRE',
+      pItems: vItems,
+      pFolders: vFolders,
+      pPapers: vPapers,
+      pTodos: vTodos,
+      pKindLabel: (pKind) => 'Fiche de paie',
+      pPaperTexts: {'p1': 'Bulletin de mars\nSalaire de base 1 800,00'},
+    );
+
+    expect(vHits.single.id, 'p1');
+    expect(vHits.single.excerpt, 'Bulletin de mars Salaire de base 1 800,00');
+    expect(find('paie').single.excerpt, isNull);
+  });
+
+  group('textExcerpt', () {
+    test('coupe autour du mot trouvé, avec des points de suspension', () {
+      final vText = '${'a' * 50} Net à payer ${'b' * 50}';
+
+      final vExcerpt = textExcerpt(vText, 'net à');
+
+      expect(vExcerpt, startsWith('…'));
+      expect(vExcerpt, endsWith('…'));
+      expect(vExcerpt, contains('Net à payer'));
+      expect(vExcerpt!.length, lessThanOrEqualTo(2 * excerptSide + 'net à'.length + 2));
+    });
+
+    test('garde le début et la fin quand le texte est court', () {
+      expect(textExcerpt('  Avis\td\'impôt  2026 ', 'IMPÔT'), 'Avis d\'impôt 2026');
+    });
+
+    test('rend null quand le mot n\'y est pas ou que la recherche est vide', () {
+      expect(textExcerpt('Quittance de loyer', 'facture'), isNull);
+      expect(textExcerpt('Quittance de loyer', '  '), isNull);
+    });
+  });
 }

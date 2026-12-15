@@ -102,4 +102,41 @@ void main() {
     await vStore.remove('../camera.jpg');
     expect(vOutside.existsSync(), isTrue);
   });
+
+  test('readPhoto lit la photo prise sans la ranger, et efface la copie de lecture', () async {
+    String? vReadPath;
+    final vStore = FileProofStore(
+      vProofs,
+      picker: (pSource) async => photo(),
+      recognizer: (pPath) async {
+        vReadPath = pPath;
+        expect(File(pPath).readAsBytesSync(), vPhoto);
+
+        return 'Facture du 04/11/2026';
+      },
+      vault: vVault,
+    );
+
+    expect(await vStore.readPhoto(ProofSource.gallery), 'Facture du 04/11/2026');
+    expect(File(vReadPath!).existsSync(), isFalse);
+    expect(vProofs.existsSync(), isFalse);
+  });
+
+  test('readPhoto rend null quand on renonce ou pour un PDF', () async {
+    var vCalls = 0;
+    final vStore = FileProofStore(
+      vProofs,
+      picker: (pSource) async => null,
+      recognizer: (pPath) async {
+        vCalls++;
+
+        return 'texte';
+      },
+      vault: vVault,
+    );
+
+    expect(await vStore.readPhoto(ProofSource.camera), isNull);
+    expect(await vStore.readPhoto(ProofSource.pdf), isNull);
+    expect(vCalls, 0);
+  });
 }

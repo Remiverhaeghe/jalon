@@ -10,7 +10,11 @@ import 'package:jalon/ui/search_screen.dart';
 import '../support/fakes.dart';
 import '../support/localized.dart';
 
-Future<void> open(WidgetTester pTester, {bool pWithPapers = true}) async {
+Future<void> open(
+  WidgetTester pTester, {
+  bool pWithPapers = true,
+  MemoryProofStore? pProofs,
+}) async {
   final vItems = ItemsController(
     MemoryItemStore([sampleUpkeep(), sampleSubscription()]),
     clock: () => fixedNow,
@@ -20,10 +24,19 @@ Future<void> open(WidgetTester pTester, {bool pWithPapers = true}) async {
     MemoryPaperStore(
       PaperData(
         folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
-        papers: [Paper(id: 'p', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2026, 9))],
+        papers: [
+          Paper(
+            id: 'p',
+            folderId: 'f',
+            kind: PaperKind.payslip,
+            period: DateTime(2026, 9),
+            proof: 'paie.jpg',
+          ),
+        ],
         todos: const [PaperTodo(id: 't', folderId: 'f', kind: TodoKind.pay, title: 'Facture test')],
       ),
     ),
+    proofs: pProofs,
     clock: () => fixedNow,
   );
   await vPapers.load();
@@ -106,5 +119,18 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('hit-item-u')), findsOneWidget);
+  });
+
+  testWidgets('trouve un papier par le texte de sa photo et montre le passage', (pTester) async {
+    final vProofs = MemoryProofStore()
+      ..names.add('paie.jpg')
+      ..text = 'Bulletin de septembre\nPrime exceptionnelle 250,00';
+    await open(pTester, pProofs: vProofs);
+
+    await type(pTester, 'prime');
+
+    expect(vProofs.searched, ['paie.jpg']);
+    expect(find.byKey(const Key('hit-paper-p')), findsOneWidget);
+    expect(find.textContaining('Prime exceptionnelle 250,00'), findsOneWidget);
   });
 }
