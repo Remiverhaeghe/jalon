@@ -62,6 +62,7 @@ Chaque fusion sur `main` publie l'APK dans une préversion `build-N`, que Obtain
 | [docs/confidentialite.md](docs/confidentialite.md) | Politique de confidentialité à publier en ligne |
 | [docs/decisions.md](docs/decisions.md) | Les choix qui ne se devinent pas dans le code |
 | [docs/pont-pc.md](docs/pont-pc.md) | Envoi des fichiers vers le PC de la maison |
+| [docs/classeur.md](docs/classeur.md) | Classeur : NAS simulé sur le PC, tri et renommage des papiers |
 
 ## Licence
 

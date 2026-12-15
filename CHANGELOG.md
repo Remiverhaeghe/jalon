@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Classeur (`tool/classeur`, PC) : NAS simulé dans `D:\NAS` ; les documents déposés dans `entree` sont lus (PDF, photos avec Tesseract), rangés par personne, année et type, renommés, les doublons écartés, ce qui n'est pas sûr mis à vérifier, les papiers manquants listés ; `echange/jalon-papiers.json` prépare l'import dans Jalon. Lancé automatiquement à l'ouverture de session (`installer.ps1`). Voir `docs/classeur.md`.
+
 - Scan de plusieurs pages : « Scanner » (photo d'un élément ou d'un papier, Android) ouvre le scanner de documents du téléphone, qui cadre, recadre et redresse chaque page ; le tout est gardé en un PDF chiffré, et le texte des pages est lu à l'ajout pour la recherche. Les images des pages sont effacées.
 - Pont PC : « Tout envoyer au PC » (Sauvegarde) dépose la sauvegarde chiffrée, le fichier des échéances et le journal des plantages sur un ordinateur du réseau de la maison, avec le récepteur de Home (`docs/pont-pc.md`). Adresse privée seulement, jeton gardé hors sauvegarde ; c'est le seul accès réseau de l'appli.
 
