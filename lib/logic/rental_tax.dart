@@ -76,13 +76,7 @@ class FoncierReturn {
 
   /// Ligne 240 : frais et charges, hors intérêts.
   int get charges =>
-      management +
-      flatManagement +
-      insurance +
-      works +
-      energyWorks +
-      propertyTax +
-      coproProvisions;
+      management + flatManagement + insurance + works + energyWorks + propertyTax + coproProvisions;
 
   /// Résultat foncier au réel : positif, c'est un bénéfice imposable ; négatif, un déficit.
   int get result => rents - charges - interest;
@@ -239,7 +233,8 @@ FurnishedReturn furnishedReturn(RentalData pData, int pYear) {
 ({int deductible, int notDeductible}) unitWorks(RentalData pData, RentalUnit pUnit, int pYear) {
   var vYes = 0;
   var vNo = 0;
-  for (final vExpense in pData.expensesOf(pUnit.id, pYear).where((pExpense) => pExpense.kind.isWork)) {
+  for (final vExpense
+      in pData.expensesOf(pUnit.id, pYear).where((pExpense) => pExpense.kind.isWork)) {
     final vCounts = switch (vExpense.kind) {
       RentalExpenseKind.enlargement || RentalExpenseKind.tenantCharge => false,
       // En meublé, l'amélioration s'amortit : elle compte, mais pas en une seule année

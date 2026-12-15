@@ -95,10 +95,13 @@ void main() {
 
     test('gros travaux : déficit imputé sur le revenu global jusqu\'à 10 700 €', () {
       final vReturn = foncierReturn(
-        _data([
-          _spend('v', RentalExpenseKind.repair, 20000),
-          _spend('v', RentalExpenseKind.loanInterest, 2000),
-        ], pRents: {'v': 5000}),
+        _data(
+          [
+            _spend('v', RentalExpenseKind.repair, 20000),
+            _spend('v', RentalExpenseKind.loanInterest, 2000),
+          ],
+          pRents: {'v': 5000},
+        ),
         2025,
       );
 
@@ -112,10 +115,13 @@ void main() {
 
     test('des intérêts plus grands que les loyers ne passent que dans le report', () {
       final vReturn = foncierReturn(
-        _data([
-          _spend('v', RentalExpenseKind.loanInterest, 3000),
-          _spend('v', RentalExpenseKind.repair, 5000),
-        ], pRents: {'v': 1000}),
+        _data(
+          [
+            _spend('v', RentalExpenseKind.loanInterest, 3000),
+            _spend('v', RentalExpenseKind.repair, 5000),
+          ],
+          pRents: {'v': 1000},
+        ),
         2025,
       );
 
@@ -172,7 +178,8 @@ void main() {
     });
 
     test('micro-BIC jusqu\'à 77 700 € de recettes', () {
-      RentalData rents(int pEuros) => const RentalData(units: [_meuble]).withRent('m', 2025, pEuros * 100);
+      RentalData rents(int pEuros) =>
+          const RentalData(units: [_meuble]).withRent('m', 2025, pEuros * 100);
 
       expect(furnishedReturn(rents(77700), 2025).microAllowed, isTrue);
       expect(furnishedReturn(rents(77701), 2025).microAllowed, isFalse);
@@ -219,7 +226,10 @@ void main() {
       expect(vBack.expenses.single.paidOn, DateTime(2025, 6));
       expect(vBack.rentOf('v', 2025), 720000);
       expect(RentalData.fromJson('rien').units, isEmpty);
-      expect(RentalUnit.fromJson({'id': 'x', 'name': 'X', 'kind': 'inconnu'})!.kind, RentalKind.unfurnished);
+      expect(
+        RentalUnit.fromJson({'id': 'x', 'name': 'X', 'kind': 'inconnu'})!.kind,
+        RentalKind.unfurnished,
+      );
       expect(RentalExpense.fromJson({'id': 'x'}), isNull);
     });
 

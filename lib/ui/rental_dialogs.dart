@@ -7,7 +7,10 @@ import '../logic/rental.dart';
 
 /// Nom et type d'un logement ; null si on annule.
 Future<RentalUnit?> askRentalUnit(BuildContext pContext, RentalUnit pUnit) =>
-    showDialog<RentalUnit>(context: pContext, builder: (_) => _UnitDialog(unit: pUnit));
+    showDialog<RentalUnit>(
+      context: pContext,
+      builder: (_) => _UnitDialog(unit: pUnit),
+    );
 
 /// Loyers d'une année, en centimes ; null si on annule.
 Future<int?> askRent(BuildContext pContext, int pYear, int pCents) => showDialog<int>(
@@ -17,7 +20,10 @@ Future<int?> askRent(BuildContext pContext, int pYear, int pCents) => showDialog
 
 /// Une dépense du logement ; null si on annule.
 Future<RentalExpense?> askRentalExpense(BuildContext pContext, RentalExpense pExpense) =>
-    showDialog<RentalExpense>(context: pContext, builder: (_) => _ExpenseDialog(expense: pExpense));
+    showDialog<RentalExpense>(
+      context: pContext,
+      builder: (_) => _ExpenseDialog(expense: pExpense),
+    );
 
 /// Montant écrit en centimes, sans décimales inutiles (« 38,40 », « 120 »).
 String plainEuros(int pCents) {
@@ -87,10 +93,7 @@ class _UnitDialogState extends State<_UnitDialog> {
           onPressed: () {
             final vName = _name.text.trim();
             if (vName.isNotEmpty) {
-              Navigator.pop(
-                pContext,
-                RentalUnit(id: widget.unit.id, name: vName, kind: _kind),
-              );
+              Navigator.pop(pContext, RentalUnit(id: widget.unit.id, name: vName, kind: _kind));
             }
           },
           child: Text(vTexts.save),

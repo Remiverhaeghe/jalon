@@ -9,7 +9,8 @@ enum RentalKind {
   unfurnished,
   furnished;
 
-  static RentalKind? fromName(Object? pName) => values.where((pKind) => pKind.name == pName).firstOrNull;
+  static RentalKind? fromName(Object? pName) =>
+      values.where((pKind) => pKind.name == pName).firstOrNull;
 }
 
 /// Nature d'une dépense : elle décide de la ligne de la 2044 et de ce qui se déduit.
@@ -175,7 +176,9 @@ class RentalData {
 
   /// Dépenses d'un logement payées pendant l'année, de la plus ancienne à la plus récente.
   List<RentalExpense> expensesOf(String pUnitId, int pYear) =>
-      expenses.where((pExpense) => pExpense.unitId == pUnitId && pExpense.paidOn.year == pYear).toList()
+      expenses
+          .where((pExpense) => pExpense.unitId == pUnitId && pExpense.paidOn.year == pYear)
+          .toList()
         ..sort((pA, pB) => pA.paidOn.compareTo(pB.paidOn));
 
   /// Années où quelque chose est saisi, de la plus récente à la plus ancienne.

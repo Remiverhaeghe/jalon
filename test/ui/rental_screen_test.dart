@@ -9,7 +9,10 @@ import 'package:jalon/ui/rental_screen.dart';
 import '../support/fakes.dart';
 import '../support/localized.dart';
 
-Future<SettingsController> open(WidgetTester pTester, [RentalData pData = const RentalData()]) async {
+Future<SettingsController> open(
+  WidgetTester pTester, [
+  RentalData pData = const RentalData(),
+]) async {
   final vSettings = SettingsController(MemorySettingsStore());
   await vSettings.load();
   await vSettings.setRental(pData);
@@ -64,7 +67,9 @@ void main() {
   testWidgets('une dépense change de nature et l\'aide suit', (pTester) async {
     final vSettings = await open(
       pTester,
-      const RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]),
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+      ),
     );
 
     await pTester.tap(find.byKey(const Key('rental-add-expense-v')));
@@ -82,7 +87,9 @@ void main() {
     expect(find.text('Travaux à déclarer : 0,00 €'), findsOneWidget);
     expect(find.text('Payé mais pas déductible : 9 000,00 €'), findsOneWidget);
 
-    await pTester.tap(find.byKey(Key('rental-expense-remove-${vSettings.rental.expenses.single.id}')));
+    await pTester.tap(
+      find.byKey(Key('rental-expense-remove-${vSettings.rental.expenses.single.id}')),
+    );
     await pTester.pumpAndSettle();
     expect(vSettings.rental.expenses, isEmpty);
   });
@@ -90,7 +97,9 @@ void main() {
   testWidgets('un logement meublé montre ce qui s\'amortit, l\'année se choisit', (pTester) async {
     final vSettings = await open(
       pTester,
-      const RentalData(units: [RentalUnit(id: 'm', name: 'Meublé fictif', kind: RentalKind.furnished)])
+      const RentalData(
+            units: [RentalUnit(id: 'm', name: 'Meublé fictif', kind: RentalKind.furnished)],
+          )
           .withRent('m', 2025, 900000)
           .withExpense(
             RentalExpense(
@@ -122,7 +131,9 @@ void main() {
   testWidgets('retirer un logement demande confirmation', (pTester) async {
     final vSettings = await open(
       pTester,
-      const RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]),
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+      ),
     );
 
     await pTester.tap(find.byKey(const Key('rental-remove-v')));
