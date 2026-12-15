@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Aucun accès réseau : les données restent sur le téléphone. Seules les notifications des
-         rappels sont demandées, et l'appli les reprogramme après un redémarrage. -->
+    <!-- Réseau : seulement pour « Tout envoyer au PC », vers un ordinateur du réseau de la maison
+         (adresse privée vérifiée avant chaque envoi, docs/pont-pc.md). Rien ne part sans geste. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Notifications des rappels, reprogrammées après un redémarrage. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- Empreinte : ouvre l'appli à la place du code, qui reste possible. -->

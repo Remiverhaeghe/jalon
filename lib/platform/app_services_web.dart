@@ -3,6 +3,7 @@ import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/browser_stores.dart';
+import '../storage/pc_bridge_store.dart';
 
 /// Web : les données restent dans le navigateur, sur l'appareil, jamais envoyées. Pas de
 /// notification programmée, de widget ni de photo : l'export vers l'agenda donne les rappels.
@@ -20,3 +21,6 @@ Future<(ItemsController, SettingsController, PapersController)> openAppServices(
 
 /// Web : le journal reste en mémoire le temps de la page.
 Future<CrashLog> openCrashLog() async => CrashLog();
+
+/// Web : pas de dépôt sur le PC, le navigateur n'ouvre pas de connexion vers la maison.
+Future<PcBridgeStore?> openPcBridge() async => null;

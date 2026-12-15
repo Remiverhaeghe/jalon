@@ -11,6 +11,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final (vItems, vSettings, vPapers) = await openAppServices();
   final vCrashLog = await openCrashLog();
+  final vPcBridge = await openPcBridge();
   // Un plantage est noté sur le téléphone, sans rien envoyer ; le message de l'erreur n'est pas gardé
   FlutterError.onError = (pDetails) {
     FlutterError.presentError(pDetails);
@@ -38,5 +39,13 @@ Future<void> main() async {
   applyFollowUps();
   vSettings.addListener(applyFollowUps);
   vPapers.addListener(applyFollowUps);
-  runApp(JalonApp(items: vItems, settings: vSettings, papers: vPapers, crashLog: vCrashLog));
+  runApp(
+    JalonApp(
+      items: vItems,
+      settings: vSettings,
+      papers: vPapers,
+      crashLog: vCrashLog,
+      pcBridge: vPcBridge,
+    ),
+  );
 }

@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Pont PC : « Tout envoyer au PC » (Sauvegarde) dépose la sauvegarde chiffrée, le fichier des échéances et le journal des plantages sur un ordinateur du réseau de la maison, avec le récepteur de Home (`docs/pont-pc.md`). Adresse privée seulement, jeton gardé hors sauvegarde ; c'est le seul accès réseau de l'appli.
+
 - Recherche dans le texte des papiers : le texte lu sur la photo d'un papier est gardé chiffré à côté d'elle (lu à l'ajout, ou une fois pour les anciennes photos) ; la recherche trouve le papier par ce texte et montre le passage.
 
 - Facture photographiée à la création : l'icône de scan du formulaire d'un nouvel élément prend ou choisit la photo d'une facture, la lit sur le téléphone et remplit le formulaire (abonnement : fournisseur et montant ; entretien : date du passage ; garantie : date d'achat et prix ; fournisseur en note). La photo n'est pas gardée, rien n'est enregistré avant validation.
