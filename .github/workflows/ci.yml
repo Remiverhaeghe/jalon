@@ -87,6 +87,18 @@ jobs:
               exit (vPercent < vMin)
             }' coverage/lcov.info
 
+  classeur:
+    name: Classeur (Python)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Tests du classeur
+        working-directory: tool/classeur
+        run: python3 -m unittest -v test_classeur
+
   apk:
     name: APK Android
     runs-on: ubuntu-latest

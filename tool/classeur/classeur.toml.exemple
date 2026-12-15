@@ -1,0 +1,18 @@
+# Copier en D:\NAS\classeur.toml et adapter. Les mots servent à reconnaître à qui est un papier :
+# nom et prénom tels qu'ils sont écrits sur les documents.
+
+[[personnes]]
+dossier = "moi"
+mots = ["Prénom Nom"]
+# Papiers attendus chaque mois (ou chaque année) depuis ce mois : ce qui manque est signalé
+attendus = ["payslip", "bankStatement", "energyBill"]
+depuis = "2026-01"
+
+[[personnes]]
+dossier = "frere"
+mots = ["Prénom Nom du frère"]
+attendus = ["payslip", "rentReceipt"]
+depuis = "2026-01"
+
+# Émetteurs à reconnaître en plus de ceux connus (EDF, Free, CAF…)
+emetteurs = ["Agence Exemple"]
