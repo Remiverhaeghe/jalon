@@ -10,11 +10,13 @@ import 'package:flutter/painting.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../logic/proof_crypto.dart';
+import 'document_scanner.dart';
 import 'key_vault.dart';
 import 'text_recognizer.dart';
 
-/// D'où vient la pièce jointe d'une facture ou d'une notice : une photo, ou un fichier PDF.
-enum ProofSource { camera, gallery, pdf }
+/// D'où vient la pièce jointe d'une facture ou d'une notice : une photo, un fichier PDF, ou un
+/// scan de plusieurs pages, recadrées par le téléphone et réunies en un PDF.
+enum ProofSource { camera, gallery, pdf, scan }
 
 /// Vrai quand le fichier [pName] est un PDF.
 bool isPdfProof(String pName) => pName.toLowerCase().endsWith('.pdf');
@@ -55,10 +57,13 @@ abstract interface class ProofStore {
 
 /// Ce que l'utilisateur a choisi : l'extension du fichier à ranger et son contenu.
 class PickedProof {
-  const PickedProof(this.extension, this.bytes);
+  const PickedProof(this.extension, this.bytes, {this.pages = const []});
 
   final String extension;
   final Future<Uint8List> Function() bytes;
+
+  /// Images des pages d'un scan, le temps de lire leur texte ; effacées ensuite.
+  final List<String> pages;
 }
 
 /// Choix d'une pièce : rend ce qui a été choisi, ou null quand on renonce.
@@ -68,6 +73,9 @@ typedef ProofPicker = Future<PickedProof?> Function(ProofSource pSource);
 /// permission, c'est l'application du système qui donne la photo ou le fichier. Les photos sont
 /// redimensionnées et compressées pour rester légères.
 Future<PickedProof?> pickSystemProof(ProofSource pSource) async {
+  if (pSource == ProofSource.scan) {
+    return scanSystemDocument();
+  }
   if (pSource == ProofSource.pdf) {
     final vFile = await FilePicker.pickFile();
     if (vFile == null) {
@@ -118,8 +126,12 @@ class FileProofStore implements ProofStore {
     }
     await folder.create(recursive: true);
     final rName = '$pItemId-${_clock().millisecondsSinceEpoch}.${vPicked.extension}';
-    final vSealed = await sealBytes(await vPicked.bytes(), await vault.key());
+    final vKey = await vault.key();
+    final vSealed = await sealBytes(await vPicked.bytes(), vKey);
     await File('${folder.path}/$rName').writeAsBytes(vSealed, flush: true);
+    if (vPicked.pages.isNotEmpty) {
+      await _keepScanText(rName, vPicked.pages, vKey);
+    }
 
     return rName;
   }
@@ -170,7 +182,7 @@ class FileProofStore implements ProofStore {
 
   @override
   Future<String?> readPhoto(ProofSource pSource) async {
-    if (pSource == ProofSource.pdf) {
+    if (pSource == ProofSource.pdf || pSource == ProofSource.scan) {
       return null;
     }
     final vPicked = await picker(pSource);
@@ -178,10 +190,35 @@ class FileProofStore implements ProofStore {
     return vPicked == null ? null : _recognize(await vPicked.bytes());
   }
 
+  /// Lit le texte de chaque page d'un scan et le garde chiffré pour la recherche, puis efface les
+  /// images des pages : seul le PDF chiffré reste sur le téléphone.
+  Future<void> _keepScanText(String pName, List<String> pPages, List<int> pKey) async {
+    final vTexts = <String>[];
+    for (final vPage in pPages) {
+      try {
+        final vText = await recognizer(vPage);
+        if (vText != null && vText.trim().isNotEmpty) {
+          vTexts.add(vText.trim());
+        }
+      } on Exception catch (pError) {
+        developer.log('Page du scan illisible : $pError', name: 'jalon.photos');
+      }
+      try {
+        await File(vPage).delete();
+      } on FileSystemException catch (pError) {
+        developer.log('Page du scan non effacée : $pError', name: 'jalon.photos');
+      }
+    }
+    final vSaved = _file('$pName$textSuffix');
+    if (vSaved != null) {
+      await vSaved.writeAsBytes(await sealBytes(utf8.encode(vTexts.join('\n\n')), pKey), flush: true);
+    }
+  }
+
   @override
   Future<String?> searchText(String pName) async {
     final vSaved = _file('$pName$textSuffix');
-    if (vSaved == null || isPdfProof(pName)) {
+    if (vSaved == null) {
       return null;
     }
     final vKey = await vault.key();
@@ -190,6 +227,10 @@ class FileProofStore implements ProofStore {
       final vText = vBytes == null ? '' : utf8.decode(vBytes, allowMalformed: true);
 
       return vText.isEmpty ? null : vText;
+    }
+    // Un PDF importé n'a pas d'image à lire ; celui d'un scan a gardé son texte à l'ajout
+    if (isPdfProof(pName)) {
+      return null;
     }
     final rText = await readText(pName);
     try {

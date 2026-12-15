@@ -459,6 +459,7 @@
   "proofCamera": "Prendre une photo",
   "proofGallery": "Choisir dans la galerie",
   "proofPdf": "Importer un PDF",
+  "proofScan": "Scanner (plusieurs pages, recadrées)",
   "proofOpen": "Ouvrir la photo en grand",
   "proofMissing": "La photo n'est plus sur ce téléphone.",
   "proofPdfAttached": "Fichier PDF joint",

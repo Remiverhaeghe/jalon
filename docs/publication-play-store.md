@@ -51,7 +51,7 @@ Le test dure 14 jours d'affilée avec 12 testeurs inscrits au moins. Repères à
 
 Le journal des plantages reste sur le téléphone (date, type d'erreur, quatre lignes de trace, jamais le message ni une donnée personnelle) ; il ne part que si l'utilisateur le partage lui-même depuis « Sauvegarde ».
 
-À revérifier à chaque nouvelle dépendance : `share_plus`, `file_picker` et `image_picker` passent par les applis du système et ne lisent que ce que l'utilisateur choisit.
+À revérifier à chaque nouvelle dépendance : `share_plus`, `file_picker` et `image_picker` passent par les applis du système et ne lisent que ce que l'utilisateur choisit. `google_mlkit_document_scanner` ouvre le scanner de documents des services Google Play : l'appli ne demande pas l'appareil photo et ne reçoit que les pages validées.
 
 ## Autorisations déclarées
 

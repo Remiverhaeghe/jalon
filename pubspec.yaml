@@ -23,6 +23,8 @@ dependencies:
   image_picker: ^1.1.2
   # Lecture du texte d'une facture photographiée : modèle embarqué, sur le téléphone, sans réseau
   google_mlkit_text_recognition: ^1.0.3
+  # Scan d'un papier de plusieurs pages, recadré et redressé par le téléphone (Android), sans réseau
+  google_mlkit_document_scanner: ^0.7.2
   # Chiffrement de la sauvegarde et du code (AES-GCM, PBKDF2), en Dart pur : rien d'autre à installer
   cryptography: ^2.7.0
   # Clé des pièces jointes dans le coffre d'Android (Keystore), sans réseau ni permission

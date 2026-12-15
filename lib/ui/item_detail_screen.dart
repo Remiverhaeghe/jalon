@@ -233,6 +233,13 @@ class ItemDetailScreen extends StatelessWidget {
               title: Text(vTexts.proofGallery),
               onTap: () => Navigator.of(pSheetContext).pop(ProofSource.gallery),
             ),
+            if (defaultTargetPlatform == TargetPlatform.android)
+              ListTile(
+                key: const Key('proof-scan'),
+                leading: const Icon(Icons.document_scanner_outlined),
+                title: Text(vTexts.proofScan),
+                onTap: () => Navigator.of(pSheetContext).pop(ProofSource.scan),
+              ),
             ListTile(
               key: const Key('proof-pdf'),
               leading: const Icon(Icons.picture_as_pdf_outlined),
