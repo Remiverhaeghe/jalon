@@ -3,10 +3,13 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
+import '../logic/invoice_fill.dart';
+import '../logic/invoice_reader.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
 import '../logic/quick_line.dart';
 import '../logic/templates.dart';
+import '../storage/proof_store.dart';
 import '../state/items_controller.dart';
 import 'due_text.dart';
 
@@ -128,6 +131,62 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       _period = vEntry.period ?? _period;
       _date = vEntry.renewal ?? _date;
     });
+  }
+
+  /// Prend ou choisit la photo d'une facture et remplit le formulaire avec ce qui a été lu ; rien
+  /// n'est enregistré avant que l'utilisateur valide.
+  Future<void> _fillFromInvoice(AppLocalizations pTexts, ProofStore pStore) async {
+    final vMessenger = ScaffoldMessenger.of(context);
+    final vSource = await showModalBottomSheet<ProofSource>(
+      context: context,
+      builder: (pSheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const Key('fill-camera'),
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(pTexts.proofCamera),
+              onTap: () => Navigator.of(pSheetContext).pop(ProofSource.camera),
+            ),
+            ListTile(
+              key: const Key('fill-gallery'),
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(pTexts.proofGallery),
+              onTap: () => Navigator.of(pSheetContext).pop(ProofSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (vSource == null) {
+      return;
+    }
+    final vText = await pStore.readPhoto(vSource);
+    final vFill = vText == null
+        ? const InvoiceFill()
+        : invoiceFill(_family, readInvoice(vText, widget.items.now));
+    if (!mounted) {
+      return;
+    }
+    if (vFill.isEmpty) {
+      vMessenger.showSnackBar(SnackBar(content: Text(pTexts.invoiceNothing)));
+
+      return;
+    }
+    setState(() {
+      if (vFill.name case final String vName when _name.text.trim().isEmpty) {
+        _name.text = vName;
+      }
+      if (vFill.amountCents case final int vCents) {
+        _amount.text = _plainAmount(vCents);
+      }
+      _date = vFill.date ?? _date;
+      if (vFill.noteLine case final String vLine when !_note.text.contains(vLine)) {
+        _note.text = _note.text.trim().isEmpty ? vLine : '${_note.text.trim()}\n$vLine';
+      }
+    });
+    vMessenger.showSnackBar(SnackBar(content: Text(pTexts.invoiceFilled)));
   }
 
   Future<void> _pickDate() async {
@@ -338,7 +397,18 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final vLocale = Localizations.localeOf(pContext).toString();
 
     return Scaffold(
-      appBar: AppBar(title: Text(_title(vTexts))),
+      appBar: AppBar(
+        title: Text(_title(vTexts)),
+        actions: [
+          if (widget.items.proofs case final ProofStore vStore when widget.existing == null)
+            IconButton(
+              key: const Key('invoice-fill'),
+              tooltip: vTexts.invoiceFillTooltip,
+              icon: const Icon(Icons.document_scanner_outlined),
+              onPressed: () => _fillFromInvoice(vTexts, vStore),
+            ),
+        ],
+      ),
       body: SafeArea(
         child: Form(
           key: _formKey,

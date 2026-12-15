@@ -35,6 +35,10 @@ abstract interface class ProofStore {
   /// photo sans texte lisible.
   Future<String?> readText(String pName);
 
+  /// Prend ou choisit une photo et rend le texte lu dessus, sans la ranger : sert à remplir un
+  /// nouvel élément depuis une facture. Null quand on renonce ou que rien n'est lisible.
+  Future<String?> readPhoto(ProofSource pSource);
+
   /// Range [pBytes] sous le nom [pName] (restauration d'une sauvegarde) ; sans effet pour un nom
   /// qui sortirait du dossier.
   Future<void> put(String pName, Uint8List pBytes);
@@ -151,12 +155,28 @@ class FileProofStore implements ProofStore {
     if (vBytes == null) {
       return null;
     }
+
+    return _recognize(vBytes);
+  }
+
+  @override
+  Future<String?> readPhoto(ProofSource pSource) async {
+    if (pSource == ProofSource.pdf) {
+      return null;
+    }
+    final vPicked = await picker(pSource);
+
+    return vPicked == null ? null : _recognize(await vPicked.bytes());
+  }
+
+  /// Texte de la photo [pBytes], lu par ML Kit.
+  Future<String?> _recognize(Uint8List pBytes) async {
     // ML Kit lit un fichier : la photo déchiffrée n'existe en clair que le temps de la lecture
     final vTemp = File(
       '${Directory.systemTemp.path}/jalon-lecture-${_clock().microsecondsSinceEpoch}.jpg',
     );
     try {
-      await vTemp.writeAsBytes(vBytes, flush: true);
+      await vTemp.writeAsBytes(pBytes, flush: true);
 
       return await recognizer(vTemp.path);
     } on Exception catch (pError) {

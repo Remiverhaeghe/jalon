@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Facture photographiée à la création : l'icône de scan du formulaire d'un nouvel élément prend ou choisit la photo d'une facture, la lit sur le téléphone et remplit le formulaire (abonnement : fournisseur et montant ; entretien : date du passage ; garantie : date d'achat et prix ; fournisseur en note). La photo n'est pas gardée, rien n'est enregistré avant validation.
+
 - Démarches : une notification prévient le jour où une démarche sans réponse atteint le délai de relance choisi ; elle se coupe dans les réglages d'affichage.
 
 - Visite guidée en cinq écrans, depuis le mot de bienvenue ou les bilans. Fiche Play Store mise à jour (papiers, comptes, maison, saisie rapide) et calendrier du test fermé de 14 jours.

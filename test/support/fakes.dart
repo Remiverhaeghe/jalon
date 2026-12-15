@@ -114,6 +114,13 @@ class MemoryProofStore implements ProofStore {
   Future<String?> readText(String pName) async => names.contains(pName) ? text : null;
 
   @override
+  Future<String?> readPhoto(ProofSource pSource) async {
+    sources.add(pSource);
+
+    return text;
+  }
+
+  @override
   Future<void> put(String pName, Uint8List pBytes) async {
     names.add(pName);
     restored[pName] = pBytes;
