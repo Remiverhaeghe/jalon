@@ -4,6 +4,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
+import '../logic/follow_up_reminders.dart';
 import '../logic/reminders.dart';
 
 /// Textes de l'appli dans la langue du téléphone, le français quand elle n'est pas gérée.
@@ -40,8 +41,11 @@ abstract interface class ReminderScheduler {
   /// Demande l'accord d'afficher des notifications (Android 13 et plus).
   Future<void> requestPermission();
 
-  /// Remplace tous les rappels programmés par [pReminders].
-  Future<void> replaceAll(List<PlannedReminder> pReminders);
+  /// Remplace tous les rappels programmés par [pReminders] et par les relances [pFollowUps].
+  Future<void> replaceAll(
+    List<PlannedReminder> pReminders, {
+    List<FollowUpReminder> pFollowUps = const [],
+  });
 }
 
 /// Notifications Android programmées à l'heure du rappel, sans réseau. Android les efface au
@@ -76,7 +80,10 @@ class LocalReminderScheduler implements ReminderScheduler {
   }
 
   @override
-  Future<void> replaceAll(List<PlannedReminder> pReminders) async {
+  Future<void> replaceAll(
+    List<PlannedReminder> pReminders, {
+    List<FollowUpReminder> pFollowUps = const [],
+  }) async {
     await _init();
     await _plugin.cancelAll();
     final vTexts = textsFor();
@@ -99,6 +106,9 @@ class LocalReminderScheduler implements ReminderScheduler {
           );
         }
       }
+    }
+    for (final vFollow in pFollowUps) {
+      await _show(vId++, vFollow.at, vFollow.title, vTexts.followUpReminderBody(vFollow.days));
     }
   }
 

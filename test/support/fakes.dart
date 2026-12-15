@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/painting.dart';
 import 'package:jalon/logic/due.dart';
+import 'package:jalon/logic/follow_up_reminders.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/reminders.dart';
 import 'package:jalon/notify/reminder_scheduler.dart';
@@ -54,18 +55,23 @@ JalonItem sampleWarranty({String pId = 'w', String pName = 'Lave-linge test'}) =
 class FakeScheduler implements ReminderScheduler {
   var permissionAsked = 0;
   final calls = <List<PlannedReminder>>[];
+  final followUpCalls = <List<FollowUpReminder>>[];
   bool failNext = false;
 
   @override
   Future<void> requestPermission() async => permissionAsked++;
 
   @override
-  Future<void> replaceAll(List<PlannedReminder> pReminders) async {
+  Future<void> replaceAll(
+    List<PlannedReminder> pReminders, {
+    List<FollowUpReminder> pFollowUps = const [],
+  }) async {
     if (failNext) {
       failNext = false;
       throw StateError('Programmation impossible');
     }
     calls.add(pReminders);
+    followUpCalls.add(pFollowUps);
   }
 }
 

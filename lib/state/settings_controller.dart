@@ -267,6 +267,15 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Vrai quand une notification prévient qu'une démarche sans réponse est à relancer.
+  bool get followUpNotify => _saved['followUpNotify'] != false;
+
+  Future<void> setFollowUpNotify({required bool pOn}) async {
+    _saved['followUpNotify'] = pOn;
+    notifyListeners();
+    await _write();
+  }
+
   /// Vrai quand le mot de bienvenue a été fermé.
   bool get helpSeen => _saved['helpSeen'] == true;
 
@@ -288,6 +297,7 @@ class SettingsController extends ChangeNotifier {
     'homeWorks',
     'equipmentYears',
     'followUpDays',
+    'followUpNotify',
     'payslips',
     'payslipLeave',
     'payslipMinBase',
