@@ -5,13 +5,21 @@ import 'logic/crash_log.dart';
 import 'state/items_controller.dart';
 import 'state/papers_controller.dart';
 import 'state/settings_controller.dart';
+import 'storage/pc_bridge_store.dart';
 import 'ui/home_screen.dart';
 import 'ui/lock_gate.dart';
 import 'ui/theme.dart';
 
 /// Racine de l'appli : thème, textes traduits, écran d'accueil.
 class JalonApp extends StatelessWidget {
-  const JalonApp({super.key, required this.items, this.settings, this.papers, this.crashLog});
+  const JalonApp({
+    super.key,
+    required this.items,
+    this.settings,
+    this.papers,
+    this.crashLog,
+    this.pcBridge,
+  });
 
   final ItemsController items;
 
@@ -23,6 +31,9 @@ class JalonApp extends StatelessWidget {
 
   /// Journal local des plantages, partageable depuis l'écran de sauvegarde.
   final CrashLog? crashLog;
+
+  /// Réglage du dépôt sur le PC ; absent sur la version web.
+  final PcBridgeStore? pcBridge;
 
   /// Derrière le code d'ouverture quand les réglages en ont un.
   Widget _guarded(Widget pChild) {
@@ -44,7 +55,13 @@ class JalonApp extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: _guarded(
-        HomeScreen(items: items, settings: settings, papers: papers, crashLog: crashLog),
+        HomeScreen(
+          items: items,
+          settings: settings,
+          papers: papers,
+          crashLog: crashLog,
+          pcBridge: pcBridge,
+        ),
       ),
     ),
   );

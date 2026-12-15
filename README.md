@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/Remiverhaeghe/jalon/actions/workflows/ci.yml/badge.svg)](https://github.com/Remiverhaeghe/jalon/actions/workflows/ci.yml)
 
-Application Android qui tient les échéances de la vie courante : abonnements et contrats, entretien qui revient (maison, voiture), garanties. Tout reste sur le téléphone : pas de compte, pas de serveur, aucune autorisation réseau (seules les notifications sont demandées).
+Application Android qui tient les échéances de la vie courante : abonnements et contrats, entretien qui revient (maison, voiture), garanties. Tout reste sur le téléphone : pas de compte, pas de serveur. Le seul accès réseau sert à « Tout envoyer au PC », vers un ordinateur de la maison et à ta demande ([docs/pont-pc.md](docs/pont-pc.md)).
 
 Un même écran « à venir » réunit les trois familles, trié par temps restant. Les 60 prochains jours se lisent sur un cadran : le haut est aujourd'hui, chaque échéance se pose sur l'anneau à sa date.
 
@@ -61,6 +61,7 @@ Chaque fusion sur `main` publie l'APK dans une préversion `build-N`, que Obtain
 | [docs/publication-play-store.md](docs/publication-play-store.md) | Liste à cocher avant un envoi sur le Play Store, fiche, formulaire de sécurité des données |
 | [docs/confidentialite.md](docs/confidentialite.md) | Politique de confidentialité à publier en ligne |
 | [docs/decisions.md](docs/decisions.md) | Les choix qui ne se devinent pas dans le code |
+| [docs/pont-pc.md](docs/pont-pc.md) | Envoi des fichiers vers le PC de la maison |
 
 ## Licence
 

@@ -45,8 +45,8 @@ Le test dure 14 jours d'affilée avec 12 testeurs inscrits au moins. Repères à
 | Question | Réponse | Pourquoi |
 |---|---|---|
 | L'appli collecte-t-elle des données ? | Non | Tout reste sur le téléphone, dans le dossier de l'appli. |
-| L'appli partage-t-elle des données ? | Non | Aucun accès réseau, aucune autorisation Internet. |
-| Les données sont-elles chiffrées en transit ? | Sans objet | Rien ne transite. |
+| L'appli partage-t-elle des données ? | Non | Le seul envoi va vers un ordinateur du réseau local de l'utilisateur, à sa demande : ce n'est ni l'auteur ni un tiers. |
+| Les données sont-elles chiffrées en transit ? | Oui pour la sauvegarde | La sauvegarde part chiffrée par le mot de passe de l'utilisateur ; le fichier des échéances et le journal des plantages partent en clair sur le réseau local. |
 | Peut-on demander la suppression ? | Oui | Désinstaller l'appli efface tout ; chaque élément et chaque photo se supprime depuis l'appli. |
 
 Le journal des plantages reste sur le téléphone (date, type d'erreur, quatre lignes de trace, jamais le message ni une donnée personnelle) ; il ne part que si l'utilisateur le partage lui-même depuis « Sauvegarde ».
@@ -59,8 +59,9 @@ Le journal des plantages reste sur le téléphone (date, type d'erreur, quatre l
 |---|---|
 | `POST_NOTIFICATIONS` | Rappels avant une échéance. |
 | `RECEIVE_BOOT_COMPLETED` | Reprogrammer les rappels après un redémarrage du téléphone (Android les efface). |
+| `INTERNET` | « Tout envoyer au PC » : dépôt sur un ordinateur du réseau local (adresse privée seulement), à la demande de l'utilisateur. |
 
-Aucune autorisation réseau, appareil photo, stockage, localisation ou contacts : la photo d'une facture est prise par l'application photo du système, et le fichier de sauvegarde passe par la feuille de partage et le sélecteur de fichiers.
+Aucune autorisation appareil photo, stockage, localisation ou contacts, et Internet seulement pour le réseau local : la photo d'une facture est prise par l'application photo du système, et le fichier de sauvegarde passe par la feuille de partage et le sélecteur de fichiers.
 
 ## Texte de la fiche
 
@@ -83,4 +84,4 @@ Jalon garde sur ton téléphone les dates qui coûtent de l'argent quand on les 
 - Saisie rapide d'une ligne (« Streaming 13,99 par mois le 20 ») et visite guidée de l'appli.
 - Sauvegarde chiffrée par fichier ou presse-papiers, export vers l'agenda et vers un tableur.
 
-Tes données restent sur ton téléphone : Jalon n'a aucun accès à Internet, aucun compte, aucune publicité.
+Tes données restent sur ton téléphone : aucun compte, aucune publicité ; un envoi vers ton PC, sur ton réseau, seulement si tu le demandes.
