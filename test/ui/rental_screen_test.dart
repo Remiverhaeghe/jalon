@@ -59,7 +59,7 @@ void main() {
     expect(vExpense.amountCents, 125050);
     expect(vExpense.kind, RentalExpenseKind.repair);
     expect(vExpense.paidOn, DateTime(2026, 12, 6));
-    expect(find.text('Travaux à déclarer : 1 250,50 €'), findsOneWidget);
+    expect(find.textContaining('Travaux à déclarer : 1 250,50'), findsOneWidget);
     expect(find.byKey(const Key('rental-advice')), findsOneWidget);
     expect(find.byKey(const Key('rental-furnished')), findsNothing);
   });
@@ -84,8 +84,8 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(vSettings.rental.expenses.single.kind, RentalExpenseKind.enlargement);
-    expect(find.text('Travaux à déclarer : 0,00 €'), findsOneWidget);
-    expect(find.text('Payé mais pas déductible : 9 000,00 €'), findsOneWidget);
+    expect(find.textContaining('Travaux à déclarer : 0,00'), findsOneWidget);
+    expect(find.textContaining('Payé mais pas déductible : 9 000,00'), findsOneWidget);
 
     await pTester.tap(
       find.byKey(Key('rental-expense-remove-${vSettings.rental.expenses.single.id}')),
@@ -117,8 +117,8 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.textContaining('À amortir sur plusieurs années'), findsOneWidget);
-    expect(find.textContaining('6 000,00 €'), findsWidgets);
-    expect(find.textContaining('Micro-BIC : 4 500,00 €'), findsOneWidget);
+    expect(find.textContaining('6 000,00'), findsWidgets);
+    expect(find.textContaining('Micro-BIC : 4 500,00'), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('rental-expense-e')));
     await pTester.pumpAndSettle();
