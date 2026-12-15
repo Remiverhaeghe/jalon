@@ -4,6 +4,8 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/procedures.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../storage/file_sharer.dart';
+import 'classeur_import_dialog.dart';
 import 'folder_screen.dart';
 import 'paper_text.dart';
 import 'payslips_screen.dart';
@@ -11,9 +13,17 @@ import 'people_screen.dart';
 
 /// Les dossiers de papiers : un par personne, avec ce qui manque et ce qu'il reste à faire.
 class PapersScreen extends StatelessWidget {
-  const PapersScreen({super.key, required this.papers, this.settings});
+  const PapersScreen({
+    super.key,
+    required this.papers,
+    this.settings,
+    this.pickFile = pickTextFile,
+  });
 
   final PapersController papers;
+
+  /// Choix du point du Classeur ; remplacé par un faux dans les tests.
+  final TextFilePicker pickFile;
 
   /// Réglages où se rangent les bulletins de paie saisis ; sans eux, le contrôle de paie n'est pas proposé.
   final SettingsController? settings;
@@ -79,6 +89,12 @@ class PapersScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(vTexts.papersTitle),
         actions: [
+          IconButton(
+            key: const Key('import-classeur'),
+            icon: const Icon(Icons.drive_folder_upload_outlined),
+            tooltip: vTexts.classeurImport,
+            onPressed: () => importClasseur(pContext, papers, pickFile),
+          ),
           IconButton(
             key: const Key('new-procedure'),
             icon: const Icon(Icons.playlist_add_check),

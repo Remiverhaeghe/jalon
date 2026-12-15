@@ -13,13 +13,17 @@ import 'package:jalon/ui/papers_screen.dart';
 import '../support/fakes.dart';
 import '../support/localized.dart';
 
-Future<PapersController> open(WidgetTester pTester, [PaperData pData = const PaperData()]) async {
+Future<PapersController> open(
+  WidgetTester pTester, [
+  PaperData pData = const PaperData(),
+  TextFilePicker pPickFile = pickTextFile,
+]) async {
   final vPapers = PapersController(MemoryPaperStore(pData), clock: () => fixedNow);
   await vPapers.load();
   pTester.view.physicalSize = const Size(800, 3200);
   pTester.view.devicePixelRatio = 1;
   addTearDown(pTester.view.reset);
-  await pTester.pumpWidget(localized(PapersScreen(papers: vPapers)));
+  await pTester.pumpWidget(localized(PapersScreen(papers: vPapers, pickFile: pPickFile)));
 
   return vPapers;
 }
@@ -308,5 +312,65 @@ void main() {
     expect(vLines.any((pLine) => pLine.contains('Demande test : Envoyé')), isTrue);
     expect(vLines.any((pLine) => pLine.contains('25/11/2026 : Relancé')), isTrue);
     expect(vLines.where((pLine) => pLine.startsWith('# ')).length, 3);
+  });
+
+  group('point du Classeur', () {
+    const vExchange =
+        '{"format": "jalon-papiers", "version": 1, "documents": ['
+        '{"personne": "dossier-test", "type": "payslip", "periode": "2026-09"},'
+        '{"personne": "dossier-test", "type": "payslip", "periode": "2026-10"},'
+        '{"personne": "inconnu", "type": "payslip", "periode": "2026-10"}],'
+        '"manquants": [{"personne": "dossier-test", "type": "payslip", "periode": "2026-11"}]}';
+
+    testWidgets('les papiers rangés sur le PC deviennent des papiers en main', (pTester) async {
+      final vPapers = await open(pTester, sample(), () async => vExchange);
+
+      await pTester.tap(find.byKey(const Key('import-classeur')));
+      await pTester.pumpAndSettle();
+
+      expect(find.text('1 papier rangé sur le PC à noter'), findsOneWidget);
+      expect(find.text('1 déjà noté'), findsOneWidget);
+      expect(find.text('Sans dossier du même nom : inconnu'), findsOneWidget);
+      expect(find.text('1 papier manquant selon le Classeur'), findsOneWidget);
+
+      await pTester.tap(find.byKey(const Key('classeur-confirm')));
+      await pTester.pumpAndSettle();
+
+      expect(vPapers.papersFor('f').length, 2);
+      expect(find.text('1 papier noté'), findsOneWidget);
+    });
+
+    testWidgets('un fichier qui n\'est pas un point du Classeur est refusé', (pTester) async {
+      final vPapers = await open(pTester, sample(), () async => '{"format": "autre"}');
+
+      await pTester.tap(find.byKey(const Key('import-classeur')));
+      await pTester.pumpAndSettle();
+
+      expect(find.textContaining("n'est pas un point du Classeur"), findsOneWidget);
+      expect(vPapers.papersFor('f').length, 1);
+    });
+
+    testWidgets('renoncer au choix du fichier ne change rien', (pTester) async {
+      final vPapers = await open(pTester, sample(), () async => null);
+
+      await pTester.tap(find.byKey(const Key('import-classeur')));
+      await pTester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(vPapers.papersFor('f').length, 1);
+    });
+
+    testWidgets('sans rien de neuf, on peut seulement fermer', (pTester) async {
+      await open(pTester, sample(), () async => '{"format": "jalon-papiers", "version": 1}');
+
+      await pTester.tap(find.byKey(const Key('import-classeur')));
+      await pTester.pumpAndSettle();
+
+      expect(find.text('Rien à importer : aucun document rangé.'), findsOneWidget);
+      expect(find.byKey(const Key('classeur-confirm')), findsNothing);
+      await pTester.tap(find.text('Annuler'));
+      await pTester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+    });
   });
 }
