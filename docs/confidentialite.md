@@ -10,12 +10,13 @@ Les éléments saisis (nom, montant, dates, notes, kilométrage, photo ou PDF d'
 
 ## Ce que Jalon n'envoie pas
 
-Rien. L'application n'a pas l'autorisation d'accéder à Internet, n'a pas de compte, ne contient ni publicité ni outil de mesure d'audience, et ne transmet aucune donnée à son auteur ni à un tiers.
+Rien à son auteur ni à un tiers. L'application n'a pas de compte, ne contient ni publicité ni outil de mesure d'audience. Son seul accès réseau sert à « Tout envoyer au PC » : quand tu le demandes, elle dépose ta sauvegarde (chiffrée par ton mot de passe), le fichier des échéances et le journal des plantages sur un ordinateur de ton réseau local, dont tu as saisi l'adresse. Une adresse d'Internet est refusée.
 
 ## Autorisations
 
 - Notifications : pour afficher les rappels avant une échéance.
 - Réception du démarrage : pour reprogrammer les rappels après un redémarrage du téléphone.
+- Internet : seulement pour l'envoi vers un ordinateur de ton réseau local, à ta demande.
 
 La photo d'une facture est prise ou choisie par l'application photo ou la galerie du système : Jalon ne reçoit que le fichier que tu valides. L'envoi d'une sauvegarde, d'un fichier d'agenda ou d'un tableur passe par la feuille de partage du système, vers l'application que tu choisis ; ce qu'elle en fait dépend de sa propre politique.
 

@@ -11,6 +11,7 @@ import '../state/settings_controller.dart';
 import '../storage/crash_store.dart';
 import '../storage/file_item_store.dart';
 import '../storage/paper_store.dart';
+import '../storage/pc_bridge_store.dart';
 import '../storage/proof_store.dart';
 import '../storage/settings_store.dart';
 import '../storage/system_biometrics.dart';
@@ -51,4 +52,11 @@ Future<CrashLog> openCrashLog() async {
   await vLog.load();
 
   return vLog;
+}
+
+/// Réglage du dépôt sur le PC de la maison (`pont-pc.json`, hors sauvegarde : il porte le jeton).
+Future<PcBridgeStore?> openPcBridge() async {
+  final vFolder = await getApplicationDocumentsDirectory();
+
+  return FilePcBridgeStore(File('${vFolder.path}/pont-pc.json'));
 }

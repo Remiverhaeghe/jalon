@@ -12,6 +12,7 @@ import '../logic/wheel.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../storage/pc_bridge_store.dart';
 import 'backup_screen.dart';
 import 'calendar_screen.dart';
 import 'due_row.dart';
@@ -32,7 +33,14 @@ import 'wheel_painter.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.items, this.settings, this.papers, this.crashLog});
+  const HomeScreen({
+    super.key,
+    required this.items,
+    this.settings,
+    this.papers,
+    this.crashLog,
+    this.pcBridge,
+  });
 
   final ItemsController items;
 
@@ -44,6 +52,9 @@ class HomeScreen extends StatelessWidget {
 
   /// Journal des plantages ; sans lui, le bouton de partage n'apparaît pas.
   final CrashLog? crashLog;
+
+  /// Réglage du dépôt sur le PC, transmis à l'écran de sauvegarde.
+  final PcBridgeStore? pcBridge;
 
   /// Le bouton « Ajouter » demande d'abord ce qu'on veut suivre, puis ouvre le bon formulaire.
   Future<void> _chooseFamily(BuildContext pContext) async {
@@ -169,6 +180,7 @@ class HomeScreen extends StatelessWidget {
                   papers: papers,
                   settings: settings,
                   crashLog: crashLog,
+                  pcBridge: pcBridge,
                 ),
               ),
             ),

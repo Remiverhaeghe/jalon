@@ -14,16 +14,20 @@ import '../logic/exchange.dart';
 import '../logic/ics.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
+import '../logic/pc_bridge.dart';
 import '../logic/papers.dart';
 import '../logic/recap.dart';
 import '../logic/secret_box.dart';
+import '../net/pc_link.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/paper_store.dart';
+import '../storage/pc_bridge_store.dart';
 import '../storage/proof_store.dart';
 import '../storage/text_clipboard.dart';
+import 'pc_bridge_dialog.dart';
 
 /// Sauvegarde et restauration par le presse-papiers : aucun réseau, aucune autorisation. On colle
 /// la sauvegarde dans une note, et on la recopie pour restaurer.
@@ -37,6 +41,8 @@ class BackupScreen extends StatefulWidget {
     this.papers,
     this.settings,
     this.crashLog,
+    this.pcBridge,
+    this.pcLink = const HttpPcLink(),
     this.sealIterations = defaultIterations,
   });
 
@@ -50,6 +56,11 @@ class BackupScreen extends StatefulWidget {
 
   /// Journal local des plantages ; sans lui, le bouton n'apparaît pas.
   final CrashLog? crashLog;
+
+  /// Réglage du dépôt sur le PC de la maison ; sans lui (version web), les boutons n'apparaissent
+  /// pas.
+  final PcBridgeStore? pcBridge;
+  final PcLink pcLink;
 
   /// Tours de la dérivation de clé ; réduits dans les tests pour qu'ils restent rapides.
   final int sealIterations;
@@ -224,9 +235,66 @@ class _BackupScreenState extends State<BackupScreen> {
   }
 
   Future<void> _shareSealed(AppLocalizations pTexts) async {
+    final vSealed = await _sealedBackup(pTexts);
+    if (vSealed == null) {
+      return;
+    }
+    await widget.sharer.shareText(
+      'jalon-sauvegarde-chiffree.json',
+      vSealed,
+      pMime: 'application/json',
+    );
+    if (mounted) {
+      setState(() => _message = pTexts.backupSealed);
+    }
+  }
+
+  /// Dépose sur le PC la sauvegarde chiffrée (mot de passe demandé), le fichier d'échange des
+  /// échéances et le journal des plantages, avec la date dans le nom. S'arrête au premier refus.
+  Future<void> _sendToPc(AppLocalizations pTexts, PcBridgeStore pStore) async {
+    final vBridge = await readyPcBridge(context, pStore);
+    if (vBridge == null || !mounted) {
+      return;
+    }
+    final vSealed = await _sealedBackup(pTexts);
+    if (vSealed == null) {
+      return;
+    }
+    final vNow = widget.items.now;
+    final vFiles = <String, String>{
+      bridgeFileName('sauvegarde-chiffree', 'json', vNow): vSealed,
+      bridgeFileName('echeances', 'json', vNow): exportExchange(widget.items.items, vNow),
+      if (widget.crashLog case final CrashLog vCrash when !vCrash.isEmpty)
+        bridgeFileName('plantages', 'txt', vNow): vCrash.text,
+    };
+    var vSent = 0;
+    String? vError;
+    for (final vFile in vFiles.entries) {
+      try {
+        await widget.pcLink.send(vBridge, vFile.key, utf8.encode(vFile.value));
+        vSent++;
+      } on PcLinkException catch (pError) {
+        vError = pError.reason;
+        break;
+      }
+    }
+    if (mounted) {
+      setState(() => _message = vError == null ? pTexts.pcSent(vSent) : pTexts.pcFailed(vError));
+    }
+  }
+
+  Future<void> _editPc(PcBridgeStore pStore) async {
+    final vNew = await askPcBridge(context, await pStore.load());
+    if (vNew != null) {
+      await pStore.save(vNew);
+    }
+  }
+
+  /// Sauvegarde complète chiffrée par un mot de passe demandé ici ; null si on renonce.
+  Future<String?> _sealedBackup(AppLocalizations pTexts) async {
     final vPassphrase = await _askPassphrase(pTexts, pCreating: true);
     if (vPassphrase == null) {
-      return;
+      return null;
     }
     final vItemProofs = await _readProofs(widget.items.proofs, [
       for (final vItem in widget.items.items) vItem.proof,
@@ -242,15 +310,9 @@ class _BackupScreenState extends State<BackupScreen> {
       if (vItemProofs.isNotEmpty) 'proofs': encodeProofs(vItemProofs),
       if (vPaperProofs.isNotEmpty) 'paperProofs': encodeProofs(vPaperProofs),
     });
-    final vSealed = await sealText(vClear, vPassphrase, pIterations: widget.sealIterations);
-    await widget.sharer.shareText(
-      'jalon-sauvegarde-chiffree.json',
-      vSealed,
-      pMime: 'application/json',
-    );
-    if (mounted) {
-      setState(() => _message = pTexts.backupSealed);
-    }
+    final rSealed = await sealText(vClear, vPassphrase, pIterations: widget.sealIterations);
+
+    return rSealed;
   }
 
   /// Contenu des pièces [pNames] qui existent encore dans [pStore].
@@ -417,6 +479,21 @@ class _BackupScreenState extends State<BackupScreen> {
                 onPressed: () => _shareCrashLog(vTexts, vCrash),
                 child: Text(vTexts.crashShare),
               ),
+            if (widget.pcBridge case final PcBridgeStore vStore) ...[
+              const SizedBox(height: 8),
+              FilledButton.tonalIcon(
+                key: const Key('backup-pc'),
+                onPressed: () => _sendToPc(vTexts, vStore),
+                icon: const Icon(Icons.computer),
+                label: Text(vTexts.pcSend),
+              ),
+              TextButton.icon(
+                key: const Key('backup-pc-settings'),
+                onPressed: () => _editPc(vStore),
+                icon: const Icon(Icons.settings_ethernet),
+                label: Text(vTexts.pcSettings),
+              ),
+            ],
             if (_message != null) ...[
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(_message!)),
