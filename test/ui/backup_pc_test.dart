@@ -15,8 +15,8 @@ import '../support/fakes.dart';
 import '../support/localized.dart';
 
 /// Récepteur en mémoire : garde ce qui est déposé, ou refuse à partir du dépôt [refuseFrom].
-class _MemoryPcLink implements PcLink {
-  _MemoryPcLink({this.refuseFrom});
+class MemoryPcLink implements PcLink {
+  MemoryPcLink({this.refuseFrom});
 
   final int? refuseFrom;
   final sent = <String, String>{};
@@ -35,7 +35,7 @@ const _ready = PcBridge(host: '192.168.1.20', token: 'jeton-fictif');
 Future<void> open(
   WidgetTester pTester, {
   required PcBridgeStore? pStore,
-  required _MemoryPcLink pLink,
+  required MemoryPcLink pLink,
   CrashLog? pCrashLog,
 }) async {
   final vItems = ItemsController(MemoryItemStore([sampleSubscription()]), clock: () => fixedNow);
@@ -66,7 +66,7 @@ void main() {
   testWidgets('tout envoyer dépose la sauvegarde chiffrée, les échéances et les plantages', (
     pTester,
   ) async {
-    final vLink = _MemoryPcLink();
+    final vLink = MemoryPcLink();
     final vCrash = CrashLog()..record(StateError('x'), StackTrace.current, fixedNow);
     await open(pTester, pStore: MemoryPcBridgeStore(_ready), pLink: vLink, pCrashLog: vCrash);
 
@@ -86,7 +86,7 @@ void main() {
   });
 
   testWidgets('sans plantage noté, le journal ne part pas', (pTester) async {
-    final vLink = _MemoryPcLink();
+    final vLink = MemoryPcLink();
     await open(pTester, pStore: MemoryPcBridgeStore(_ready), pLink: vLink, pCrashLog: CrashLog());
 
     await pTester.tap(find.byKey(const Key('backup-pc')));
@@ -98,7 +98,7 @@ void main() {
 
   testWidgets('au premier envoi, le réglage est demandé puis gardé', (pTester) async {
     final vStore = MemoryPcBridgeStore();
-    final vLink = _MemoryPcLink();
+    final vLink = MemoryPcLink();
     await open(pTester, pStore: vStore, pLink: vLink);
 
     await pTester.tap(find.byKey(const Key('backup-pc')));
@@ -119,7 +119,7 @@ void main() {
   });
 
   testWidgets('un refus arrête le dépôt et dit pourquoi', (pTester) async {
-    final vLink = _MemoryPcLink(refuseFrom: 1);
+    final vLink = MemoryPcLink(refuseFrom: 1);
     await open(pTester, pStore: MemoryPcBridgeStore(_ready), pLink: vLink);
 
     await pTester.tap(find.byKey(const Key('backup-pc')));
@@ -132,7 +132,7 @@ void main() {
 
   testWidgets('régler le PC change le réglage gardé, annuler ne change rien', (pTester) async {
     final vStore = MemoryPcBridgeStore(_ready);
-    await open(pTester, pStore: vStore, pLink: _MemoryPcLink());
+    await open(pTester, pStore: vStore, pLink: MemoryPcLink());
 
     await pTester.tap(find.byKey(const Key('backup-pc-settings')));
     await pTester.pumpAndSettle();
@@ -152,14 +152,14 @@ void main() {
   testWidgets('sans réglage possible (web), les boutons du PC n\'apparaissent pas', (
     pTester,
   ) async {
-    await open(pTester, pStore: null, pLink: _MemoryPcLink());
+    await open(pTester, pStore: null, pLink: MemoryPcLink());
 
     expect(find.byKey(const Key('backup-pc')), findsNothing);
     expect(find.byKey(const Key('backup-pc-settings')), findsNothing);
   });
 
   testWidgets('renoncer au mot de passe n\'envoie rien', (pTester) async {
-    final vLink = _MemoryPcLink();
+    final vLink = MemoryPcLink();
     await open(pTester, pStore: MemoryPcBridgeStore(_ready), pLink: vLink);
 
     await pTester.tap(find.byKey(const Key('backup-pc')));

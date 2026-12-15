@@ -284,7 +284,11 @@ class _BackupScreenState extends State<BackupScreen> {
   }
 
   Future<void> _editPc(PcBridgeStore pStore) async {
-    final vNew = await askPcBridge(context, await pStore.load());
+    final vCurrent = await pStore.load();
+    if (!mounted) {
+      return;
+    }
+    final vNew = await askPcBridge(context, vCurrent);
     if (vNew != null) {
       await pStore.save(vNew);
     }
