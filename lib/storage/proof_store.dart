@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -38,6 +39,11 @@ abstract interface class ProofStore {
   /// Prend ou choisit une photo et rend le texte lu dessus, sans la ranger : sert à remplir un
   /// nouvel élément depuis une facture. Null quand on renonce ou que rien n'est lisible.
   Future<String?> readPhoto(ProofSource pSource);
+
+  /// Texte de la photo [pName] pour la recherche : lu une seule fois puis gardé chiffré à côté
+  /// de la photo, pour ne pas relire l'image à chaque recherche. Null pour un PDF, un fichier
+  /// absent ou une photo sans texte lisible.
+  Future<String?> searchText(String pName);
 
   /// Range [pBytes] sous le nom [pName] (restauration d'une sauvegarde) ; sans effet pour un nom
   /// qui sortirait du dossier.
@@ -87,6 +93,9 @@ Future<PickedProof?> pickSystemProof(ProofSource pSource) async {
 /// Pièces jointes dans un dossier de l'appli, chiffrées en AES-256-GCM avec la clé du coffre. Une
 /// ancienne photo en clair reste lisible et se chiffre à sa première lecture.
 class FileProofStore implements ProofStore {
+  /// Suffixe du fichier chiffré qui garde le texte lu sur une photo, pour la recherche.
+  static const textSuffix = '.texte';
+
   FileProofStore(
     this.folder, {
     this.picker = pickSystemProof,
@@ -169,6 +178,32 @@ class FileProofStore implements ProofStore {
     return vPicked == null ? null : _recognize(await vPicked.bytes());
   }
 
+  @override
+  Future<String?> searchText(String pName) async {
+    final vSaved = _file('$pName$textSuffix');
+    if (vSaved == null || isPdfProof(pName)) {
+      return null;
+    }
+    final vKey = await vault.key();
+    if (await vSaved.exists()) {
+      final vBytes = await openBytes(await vSaved.readAsBytes(), vKey);
+      final vText = vBytes == null ? '' : utf8.decode(vBytes, allowMalformed: true);
+
+      return vText.isEmpty ? null : vText;
+    }
+    final rText = await readText(pName);
+    try {
+      if (await _file(pName)!.exists()) {
+        // Une photo sans texte garde un fichier vide : elle n'est pas relue à chaque recherche
+        await vSaved.writeAsBytes(await sealBytes(utf8.encode(rText ?? ''), vKey), flush: true);
+      }
+    } on FileSystemException catch (pError) {
+      developer.log('Texte de la photo non gardé : $pError', name: 'jalon.photos');
+    }
+
+    return rText;
+  }
+
   /// Texte de la photo [pBytes], lu par ML Kit.
   Future<String?> _recognize(Uint8List pBytes) async {
     // ML Kit lit un fichier : la photo déchiffrée n'existe en clair que le temps de la lecture
@@ -206,13 +241,14 @@ class FileProofStore implements ProofStore {
 
   @override
   Future<void> remove(String pName) async {
-    final vFile = _file(pName);
-    try {
-      if (vFile != null && await vFile.exists()) {
-        await vFile.delete();
+    for (final vFile in [_file(pName), _file('$pName$textSuffix')]) {
+      try {
+        if (vFile != null && await vFile.exists()) {
+          await vFile.delete();
+        }
+      } on FileSystemException catch (pError) {
+        developer.log('Pièce non effacée : $pError', name: 'jalon.photos');
       }
-    } on FileSystemException catch (pError) {
-      developer.log('Pièce non effacée : $pError', name: 'jalon.photos');
     }
   }
 

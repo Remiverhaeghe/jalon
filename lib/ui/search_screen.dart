@@ -9,7 +9,8 @@ import 'folder_screen.dart';
 import 'item_detail_screen.dart';
 import 'paper_text.dart';
 
-/// Recherche dans tout Jalon : éléments, dossiers, papiers et à-faire, au même endroit.
+/// Recherche dans tout Jalon : éléments, dossiers, papiers (texte de leur photo compris) et
+/// à-faire, au même endroit.
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key, required this.items, this.papers});
 
@@ -26,6 +27,35 @@ class _SearchScreenState extends State<SearchScreen> {
 
   /// Types de résultat gardés ; vide veut dire tous.
   final _kinds = <SearchKind>{};
+
+  /// Texte lu sur la photo de chaque papier, par identifiant de papier.
+  final _texts = <String, String>{};
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTexts();
+  }
+
+  /// Charge le texte des photos de papiers, une à une : celles jamais lues le sont ici, une seule
+  /// fois, et les résultats se complètent au fur et à mesure.
+  Future<void> _loadTexts() async {
+    final vPapers = widget.papers;
+    final vStore = vPapers?.proofs;
+    if (vPapers == null || vStore == null) {
+      return;
+    }
+    for (final vPaper in vPapers.data.papers) {
+      final vName = vPaper.proof;
+      final vText = vName == null ? null : await vStore.searchText(vName);
+      if (!mounted) {
+        return;
+      }
+      if (vText != null) {
+        setState(() => _texts[vPaper.id] = vText);
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -72,6 +102,7 @@ class _SearchScreenState extends State<SearchScreen> {
       pPapers: vData.papers,
       pTodos: vData.todos,
       pKindLabel: (pKind) => paperKindLabel(vTexts, pKind),
+      pPaperTexts: _texts,
     ).where((pHit) => _kinds.isEmpty || _kinds.contains(pHit.kind)).toList();
 
     return Scaffold(
@@ -117,7 +148,13 @@ class _SearchScreenState extends State<SearchScreen> {
                           key: Key('hit-${vHit.kind.name}-${vHit.id}'),
                           leading: Icon(_icon(vHit.kind)),
                           title: Text(vHit.title),
-                          subtitle: Text(_kindText(vTexts, vHit.kind)),
+                          subtitle: Text(
+                            vHit.excerpt == null
+                                ? _kindText(vTexts, vHit.kind)
+                                : '${_kindText(vTexts, vHit.kind)} · ${vHit.excerpt}',
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           onTap: () => _open(vHit),
                         ),
                     ],
