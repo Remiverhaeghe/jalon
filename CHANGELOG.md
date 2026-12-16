@@ -93,4 +93,5 @@
 
 ### Corrigé
 
+- Captures de l'accueil : l'aide du premier lancement ne recouvre plus le cadran.
 - Captures : la police d'icônes se choisit par son nom exact, sans quoi des carrés remplaçaient les icônes selon la variante trouvée.
