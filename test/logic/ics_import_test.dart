@@ -11,7 +11,10 @@ void main() {
       'SUMMARY:Contrôle technique',
       'END:VEVENT',
     ]);
-    expect(unescapeIcsText(r'Eau\, gaz\; électricité\\ et\nplus'), 'Eau, gaz; électricité\\ et\nplus');
+    expect(
+      unescapeIcsText(r'Eau\, gaz\; électricité\\ et\nplus'),
+      'Eau, gaz; électricité\\ et\nplus',
+    );
     expect(unescapeIcsText(foldIcsLine(escapeIcsText('a,b'))), 'a,b');
   });
 
