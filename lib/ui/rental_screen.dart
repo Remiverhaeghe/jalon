@@ -113,7 +113,11 @@ class _RentalScreenState extends State<RentalScreen> {
   }
 
   /// La fiche de l'année en PDF, à garder ou imprimer pour remplir la déclaration.
-  Future<void> _sharePdf(AppLocalizations pTexts, String pLocale, String Function(int) pMoney) async {
+  Future<void> _sharePdf(
+    AppLocalizations pTexts,
+    String pLocale,
+    String Function(int) pMoney,
+  ) async {
     final vLines = rentalPdfLines(pTexts, _settings.rental, _year, pLocale, pMoney);
     final vBytes = await buildTextPdf(pTexts.rentalPdfTitle(_year), vLines);
     await widget.sharer.shareBytes('logements-$_year.pdf', vBytes, pMime: 'application/pdf');
@@ -141,7 +145,9 @@ class _RentalScreenState extends State<RentalScreen> {
     final vDate = DateFormat.yMMMMd(Localizations.localeOf(context).toString());
     vMessenger.showSnackBar(
       SnackBar(
-        content: Text(pTexts.rentalReminderAdded(vDate.format(nextDeclarationDeadline(pItems.now, vZone)))),
+        content: Text(
+          pTexts.rentalReminderAdded(vDate.format(nextDeclarationDeadline(pItems.now, vZone))),
+        ),
       ),
     );
   }
