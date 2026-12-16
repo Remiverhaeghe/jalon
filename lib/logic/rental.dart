@@ -3,6 +3,7 @@
 library;
 
 import 'item.dart';
+import 'rental_lease.dart';
 
 /// Location vide (revenus fonciers, déclaration 2044) ou meublée (BIC, LMNP).
 enum RentalKind {
@@ -44,7 +45,12 @@ enum RentalExpenseKind {
   coproProvision,
 
   /// Intérêts d'emprunt (ligne 250).
-  loanInterest;
+  loanInterest,
+
+  /// Charges récupérables payées pour le locataire (eau, ordures ménagères, parties communes) :
+  /// remboursées par ses provisions, ni déductibles ni imposables ; elles servent à la
+  /// régularisation annuelle des charges.
+  recoverable;
 
   static RentalExpenseKind? fromName(Object? pName) =>
       values.where((pKind) => pKind.name == pName).firstOrNull;
@@ -163,11 +169,23 @@ class RentalRent {
 }
 
 class RentalData {
-  const RentalData({this.units = const [], this.expenses = const [], this.rents = const []});
+  const RentalData({
+    this.units = const [],
+    this.expenses = const [],
+    this.rents = const [],
+    this.leases = const [],
+    this.landlord = const Landlord(),
+  });
 
   final List<RentalUnit> units;
   final List<RentalExpense> expenses;
   final List<RentalRent> rents;
+
+  /// Baux, en cours ou finis : un logement peut en avoir eu plusieurs.
+  final List<RentalLease> leases;
+
+  /// Le bailleur, pour les quittances.
+  final Landlord landlord;
 
   /// Loyers d'un logement pour une année ; 0 quand rien n'est saisi.
   int rentOf(String pUnitId, int pYear) => rents
@@ -191,10 +209,30 @@ class RentalData {
     List<RentalUnit>? units,
     List<RentalExpense>? expenses,
     List<RentalRent>? rents,
+    List<RentalLease>? leases,
+    Landlord? landlord,
   }) => RentalData(
     units: units ?? this.units,
     expenses: expenses ?? this.expenses,
     rents: rents ?? this.rents,
+    leases: leases ?? this.leases,
+    landlord: landlord ?? this.landlord,
+  );
+
+  /// Ajoute ou remplace un bail, reconnu à son logement et à sa date d'entrée.
+  RentalData withLease(RentalLease pLease) => copyWith(
+    leases: [
+      for (final vLease in leases)
+        if (vLease.unitId != pLease.unitId || vLease.start != pLease.start) vLease,
+      pLease,
+    ],
+  );
+
+  RentalData withoutLease(RentalLease pLease) => copyWith(
+    leases: [
+      for (final vLease in leases)
+        if (vLease.unitId != pLease.unitId || vLease.start != pLease.start) vLease,
+    ],
   );
 
   /// Ajoute ou remplace un logement.
@@ -206,8 +244,13 @@ class RentalData {
     ],
   );
 
-  /// Retire un logement avec ses loyers et ses dépenses.
+  /// Retire un logement avec ses loyers, ses dépenses et ses baux.
   RentalData withoutUnit(String pUnitId) => RentalData(
+    landlord: landlord,
+    leases: [
+      for (final vLease in leases)
+        if (vLease.unitId != pUnitId) vLease,
+    ],
     units: [
       for (final vUnit in units)
         if (vUnit.id != pUnitId) vUnit,
@@ -251,6 +294,8 @@ class RentalData {
     'units': [for (final vUnit in units) vUnit.toJson()],
     'expenses': [for (final vExpense in expenses) vExpense.toJson()],
     'rents': [for (final vRent in rents) vRent.toJson()],
+    if (leases.isNotEmpty) 'leases': [for (final vLease in leases) vLease.toJson()],
+    if (!landlord.isEmpty) 'landlord': landlord.toJson(),
   };
 
   /// Relit les données ; une entrée abîmée est ignorée, le reste est gardé.
@@ -268,6 +313,8 @@ class RentalData {
       units: read(pJson['units'], RentalUnit.fromJson),
       expenses: read(pJson['expenses'], RentalExpense.fromJson),
       rents: read(pJson['rents'], RentalRent.fromJson),
+      leases: read(pJson['leases'], RentalLease.fromJson),
+      landlord: Landlord.fromJson(pJson['landlord']),
     );
   }
 }

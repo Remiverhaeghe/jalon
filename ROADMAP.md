@@ -34,6 +34,47 @@ Cahier des charges complet : `D:\Projet_dev\_idees\jalon-cahier-des-charges.md`.
 | K | Relevés de compte : lecture CSV et PDF, familles de dépenses, abonnements repérés (logique faite) ; écran « Relevés », outil PC et dossier chiffré à déposer sur le téléphone, à faire | Logique faite |
 | 5 | Version web installable pour l'iPhone, sans compte Apple Developer | Fait ; à activer : Pages (Settings, Pages, source « GitHub Actions ») |
 
+## File validée le 16 décembre 2026
+
+Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le même jour) :
+
+1. Bailleur, bail et quittances : fiche du bail par logement, quittance du mois en PDF, révision du loyer à l'IRL à la date anniversaire, régularisation des charges, dépôt de garantie
+2. Bailleur, rendement : rendement brut et net, vacance locative, attestation d'assurance du locataire à redemander
+3. Loyers mois par mois : loyer coché reçu, retard au 10 du mois, lettres de relance et de mise en demeure, loyers de l'année repris pour la 2044
+4. Export pour le comptable : recettes et dépenses par logement en CSV et PDF, factures jointes dans un dossier chiffré
+5. Classeur et échéances : montants et émetteurs du Classeur repris dans les abonnements, fichier `jalon-echeances` lu par Home et Atelier
+6. Tuiles chiffrées comme dans Home : bilans, logements loués, relevés de compte
+7. Impôts du foyer : déclaration, acomptes, taxe foncière, avis d'impôt manquant
+8. Voiture complète : contrôle technique (4 ans puis 2 ans), Crit'Air, pneus, carnet de pleins et coût au km
+9. Pièces d'identité : fin de validité, rappel 3 mois avant, pièces à fournir
+10. Papiers gérés pour quelqu'un : dossier à part, rappels marqués, export PDF du dossier
+11. Compteurs de la maison : relevés d'eau, d'électricité et de gaz, consommation, fuite repérée
+12. Santé et animaux : rendez-vous qui reviennent, ordonnances à renouveler, vétérinaire et vaccins
+13. Budget du foyer : dépenses rapportées aux revenus, part par famille, objectif d'économie
+14. Garanties et SAV : lettre de SAV avant la fin de garantie, suivi de la réparation, garantie légale
+15. Sauvegarde automatique vers le PC, une fois par semaine
+16. Mode lecture seule pour un proche, saisie à la voix (nouvelle dépendance à accepter)
+17. Assurances : habitation, auto et emprunteur, franchise et plafonds de chaque contrat, comparaison à l'échéance, rappel de la loi Hamon (résiliation après un an)
+18. Énergie : changement de fournisseur comparé au tarif réglementé, rappel de la fin d'une offre à prix fixe
+19. Prêts immobiliers : tableau d'amortissement, capital restant, intérêts de l'année repris dans la 2044, rappel de renégociation
+20. Diagnostics des logements loués : DPE, électricité, gaz, plomb, amiante, ERP, avec leur fin de validité et le DPE minimum pour louer (G interdit à la location depuis 2025)
+21. Travaux d'un logement sur plusieurs années : historique par logement, déficit reporté suivi année par année
+22. Entretien obligatoire du bailleur : chaudière chaque année, ramonage, détecteur de fumée, attestations à garder
+23. Abonnements oubliés : paiement qui revient dans les relevés sans élément Jalon, proposé à l'ajout
+24. Hausse de prix repérée sur un relevé de compte : changement de prix noté seul sur l'abonnement
+25. Résiliation guidée : préavis, lettre, envoi en recommandé électronique ou papier, suivi jusqu'au dernier prélèvement
+26. Calendrier de l'année : vue annuelle des grosses dépenses (taxe foncière, assurances, entretien) pour lisser le budget
+27. Provisions mensuelles : montant à mettre de côté chaque mois pour couvrir les dépenses annuelles à venir
+28. Widget d'écran d'accueil enrichi : prochaine échéance, loyers du mois reçus, papiers manquants
+29. Recherche par la voix et par photo d'un document dans les papiers rangés
+30. Partage d'un élément ou d'un dossier en PDF chiffré avec un proche
+31. Historique des prix d'un abonnement en courbe, avec l'inflation du moment pour comparer
+32. Contrat de travail et fiche de paie : congés restants, ancienneté, rappel de l'entretien annuel
+33. Retraite : relevé de carrière à vérifier, trimestres par année, rappel des points à corriger
+34. Dons et crédits d'impôt : reçus fiscaux rangés, total de l'année pour la déclaration (dons, emploi à domicile, garde d'enfant)
+35. Archivage : durée de conservation de chaque papier (factures, avis d'impôt, bulletins de salaire), papiers à jeter ou à archiver
+36. Tableau de bord du foyer : une page de chiffres clés (dépenses fixes, loyers, papiers, échéances du mois) à partager en PDF
+
 ## À prévoir
 
 - Captures dans le README : les images de `docs/captures` n'existent qu'après la première fusion sur main ; ajouter alors le tableau d'images.

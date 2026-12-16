@@ -11,6 +11,7 @@ import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'rental_dialogs.dart';
+import 'rental_lease_section.dart';
 import 'rental_pdf.dart';
 
 /// Logements loués : loyers et dépenses de chaque logement, puis ce qu'il faut déclarer pour
@@ -278,6 +279,13 @@ class _RentalScreenState extends State<RentalScreen> {
               trailing: const Icon(Icons.edit_outlined),
               onTap: () => _editRent(pUnit),
             ),
+            RentalLeaseSection(
+              settings: _settings,
+              unit: pUnit,
+              year: _year,
+              now: widget.now,
+              sharer: widget.sharer,
+            ),
             for (final vExpense in pData.expensesOf(pUnit.id, _year))
               ListTile(
                 key: Key('rental-expense-${vExpense.id}'),
@@ -334,6 +342,7 @@ IconData _kindIcon(RentalExpenseKind pKind) => switch (pKind) {
   RentalExpenseKind.management => Icons.business_center_outlined,
   RentalExpenseKind.coproProvision => Icons.apartment_outlined,
   RentalExpenseKind.loanInterest => Icons.percent,
+  RentalExpenseKind.recoverable => Icons.water_drop_outlined,
 };
 
 /// Location vide : les travaux à déclarer en grand, puis les lignes de la 2044 qui ne sont pas

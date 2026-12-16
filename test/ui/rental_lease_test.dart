@@ -1,0 +1,119 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/rental.dart';
+import 'package:jalon/logic/rental_lease.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/file_sharer.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/rental_screen.dart';
+
+import '../support/fakes.dart';
+import '../support/localized.dart';
+
+Future<SettingsController> open(
+  WidgetTester pTester,
+  RentalData pData, {
+  FileSharer pSharer = const SystemFileSharer(),
+}) async {
+  final vSettings = SettingsController(MemorySettingsStore());
+  await vSettings.load();
+  await vSettings.setRental(pData);
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
+  await pTester.pumpWidget(
+    localized(RentalScreen(settings: vSettings, now: fixedNow, sharer: pSharer)),
+  );
+
+  return vSettings;
+}
+
+void main() {
+  const vStudio = RentalData(
+    units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+  );
+  final vLease = RentalLease(
+    unitId: 'v',
+    tenant: 'Locataire fictif',
+    start: DateTime(2024, 9, 1),
+    rentCents: 65000,
+    chargesCents: 5000,
+    depositCents: 65000,
+    irl: 142.06,
+  );
+
+  testWidgets('le bail se saisit depuis la fiche du logement', (pTester) async {
+    final vSettings = await open(pTester, vStudio);
+
+    await pTester.tap(find.byKey(const Key('lease-add-v')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('lease-tenant')), 'Locataire fictif');
+    await pTester.enterText(find.byKey(const Key('lease-rent')), '650');
+    await pTester.enterText(find.byKey(const Key('lease-charges')), '50');
+    await pTester.enterText(find.byKey(const Key('lease-irl')), '142,06');
+    await pTester.tap(find.byKey(const Key('lease-save')));
+    await pTester.pumpAndSettle();
+
+    final vSaved = vSettings.rental.leases.single;
+    expect(vSaved.rentCents, 65000);
+    expect(vSaved.chargesCents, 5000);
+    expect(vSaved.irl, 142.06);
+    expect(find.text('Locataire fictif'), findsOneWidget);
+    expect(find.byKey(const Key('lease-insurance-v')), findsOneWidget);
+  });
+
+  testWidgets('la quittance demande le bailleur une fois puis part en PDF', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    final vSettings = await open(pTester, vStudio.withLease(vLease), pSharer: vSharer);
+
+    await pTester.tap(find.byKey(const Key('lease-receipt-v')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('landlord-name')), 'Bailleur fictif');
+    await pTester.tap(find.byKey(const Key('landlord-save')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('receipt-month-0')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.rental.landlord.name, 'Bailleur fictif');
+    expect(vSharer.sharedBytes.single.name, 'quittance-2026-12.pdf');
+  });
+
+  testWidgets('la révision à l\'IRL change le loyer', (pTester) async {
+    final vSettings = await open(pTester, vStudio.withLease(vLease));
+
+    expect(find.byKey(const Key('lease-revision-v')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('lease-revise-v')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('lease-irl-new')), '145,17');
+    await pTester.pump();
+    expect(find.byKey(const Key('lease-irl-result')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('lease-irl-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.rental.leases.single.rentCents, 66423);
+    expect(vSettings.rental.leases.single.irl, 145.17);
+  });
+
+  testWidgets('régularisation et dépôt se lisent ; un bail fini propose un nouveau locataire', (
+    pTester,
+  ) async {
+    final vData = vStudio
+        .withLease(vLease.copyWith(end: DateTime(2026, 6, 30)))
+        .withExpense(
+          RentalExpense(
+            id: 'e',
+            unitId: 'v',
+            kind: RentalExpenseKind.recoverable,
+            amountCents: 20000,
+            paidOn: DateTime(2026, 3, 1),
+          ),
+        );
+    await open(pTester, vData);
+
+    expect(find.byKey(const Key('lease-regul-v')), findsOneWidget);
+    expect(find.textContaining('à rendre au locataire'), findsOneWidget);
+    expect(find.byKey(const Key('lease-deposit-v')), findsOneWidget);
+    expect(find.byKey(const Key('lease-receipt-v')), findsNothing);
+    expect(find.byKey(const Key('lease-new-v')), findsOneWidget);
+  });
+}
