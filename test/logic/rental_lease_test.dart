@@ -105,7 +105,9 @@ void main() {
   });
 
   test('retirer le logement retire ses baux, retirer un bail le retire seul', () {
-    final vData = const RentalData(units: [RentalUnit(id: 'v', name: 'Studio')]).withLease(vLease);
+    final vData = const RentalData(
+      units: [RentalUnit(id: 'v', name: 'Studio')],
+    ).withLease(vLease);
 
     expect(vData.withoutLease(vLease).leases, isEmpty);
     expect(vData.withoutUnit('v').leases, isEmpty);

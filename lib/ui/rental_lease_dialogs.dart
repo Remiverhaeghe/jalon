@@ -7,8 +7,10 @@ import '../logic/rental_lease.dart';
 import 'rental_dialogs.dart' show plainEuros;
 
 /// Le bail d'un logement ; null si on annule.
-Future<RentalLease?> askLease(BuildContext pContext, RentalLease pLease) =>
-    showDialog<RentalLease>(context: pContext, builder: (_) => _LeaseDialog(lease: pLease));
+Future<RentalLease?> askLease(BuildContext pContext, RentalLease pLease) => showDialog<RentalLease>(
+  context: pContext,
+  builder: (_) => _LeaseDialog(lease: pLease),
+);
 
 /// Nom et adresse du bailleur ; null si on annule.
 Future<Landlord?> askLandlord(BuildContext pContext, Landlord pLandlord) {
@@ -41,7 +43,10 @@ Future<Landlord?> askLandlord(BuildContext pContext, Landlord pLandlord) {
           key: const Key('landlord-save'),
           onPressed: () {
             if (vName.text.trim().isNotEmpty) {
-              Navigator.pop(pDialog, Landlord(name: vName.text.trim(), address: vAddress.text.trim()));
+              Navigator.pop(
+                pDialog,
+                Landlord(name: vName.text.trim(), address: vAddress.text.trim()),
+              );
             }
           },
           child: Text(vTexts.save),

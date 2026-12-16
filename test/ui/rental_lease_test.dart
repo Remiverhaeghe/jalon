@@ -29,7 +29,9 @@ Future<SettingsController> open(
 }
 
 void main() {
-  const vStudio = RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]);
+  const vStudio = RentalData(
+    units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+  );
   final vLease = RentalLease(
     unitId: 'v',
     tenant: 'Locataire fictif',
