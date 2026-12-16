@@ -114,4 +114,22 @@ void main() {
     expect(find.byKey(const Key('lease-receipt-v')), findsNothing);
     expect(find.byKey(const Key('lease-new-v')), findsOneWidget);
   });
+
+  testWidgets('le rendement et la vacance s\'affichent sur la fiche', (pTester) async {
+    await open(
+      pTester,
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif', priceCents: 12000000)],
+      ).withRent('v', 2026, 780000).withLease(
+        RentalLease(
+          unitId: 'v',
+          tenant: 'Locataire fictif',
+          start: DateTime(2026, 3, 1),
+          rentCents: 65000,
+        ),
+      ),
+    );
+
+    expect(find.text('Rendement 2026 : brut 6,5 %, net 6,5 % · 2 mois sans locataire'), findsOneWidget);
+  });
 }

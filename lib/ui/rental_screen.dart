@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
 import '../logic/rental.dart';
 import '../logic/rental_tax.dart';
+import '../logic/rental_yield.dart';
 import '../logic/rental_reminder.dart';
 import '../logic/text_pdf.dart';
 import '../state/items_controller.dart';
@@ -312,6 +313,21 @@ class _RentalScreenState extends State<RentalScreen> {
                 ),
                 onTap: () => _editExpense(vExpense),
               ),
+            if (unitYield(pData, pUnit, _year) case final vYield
+                when vYield.gross != null || vYield.vacantMonths != null)
+              Text(
+                [
+                  if (vYield.gross != null)
+                    pTexts.rentalYield(
+                      _year,
+                      _percent(vYield.gross!),
+                      _percent(vYield.net!),
+                    ),
+                  if (vYield.vacantMonths case final int vMonths when vMonths > 0)
+                    pTexts.rentalVacancy(vMonths),
+                ].join(' · '),
+                key: Key('rental-yield-${pUnit.id}'),
+              ),
             if (vWorks.deductible + vWorks.notDeductible > 0)
               Text(
                 pTexts.rentalWorks(pMoney(vWorks.deductible), pMoney(vWorks.notDeductible)),
@@ -329,6 +345,9 @@ class _RentalScreenState extends State<RentalScreen> {
     );
   }
 }
+
+/// Part écrite en pour cent avec une décimale : 0,0623 donne « 6,2 % ».
+String _percent(double pShare) => '${(pShare * 100).toStringAsFixed(1).replaceAll('.', ',')} %';
 
 /// Icône de chaque nature de dépense, pour la reconnaître dans la liste.
 IconData _kindIcon(RentalExpenseKind pKind) => switch (pKind) {

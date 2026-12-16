@@ -65,13 +65,27 @@ enum RentalExpenseKind {
 }
 
 class RentalUnit {
-  const RentalUnit({required this.id, required this.name, this.kind = RentalKind.unfurnished});
+  const RentalUnit({
+    required this.id,
+    required this.name,
+    this.kind = RentalKind.unfurnished,
+    this.priceCents = 0,
+  });
 
   final String id;
   final String name;
   final RentalKind kind;
 
-  Map<String, Object?> toJson() => {'id': id, 'name': name, 'kind': kind.name};
+  /// Prix de revient du logement (achat, frais de notaire et d'agence, gros travaux) pour le
+  /// rendement ; 0 quand il n'est pas saisi.
+  final int priceCents;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'kind': kind.name,
+    if (priceCents > 0) 'price': priceCents,
+  };
 
   static RentalUnit? fromJson(Object? pJson) {
     if (pJson is! Map<String, Object?>) {
@@ -83,10 +97,13 @@ class RentalUnit {
       return null;
     }
 
+    final vPrice = pJson['price'];
+
     return RentalUnit(
       id: vId,
       name: vName,
       kind: RentalKind.fromName(pJson['kind']) ?? RentalKind.unfurnished,
+      priceCents: vPrice is int ? vPrice : 0,
     );
   }
 }

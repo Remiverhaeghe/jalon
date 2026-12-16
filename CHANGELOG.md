@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Logements loués, rendement : prix de revient du logement, rendement brut et net de l'année (charges courantes retirées, hors crédit et gros travaux), mois sans locataire.
 - Logements loués, bail : locataire, loyer et provisions de charges, dépôt de garantie, IRL ; quittance du mois en PDF (le bailleur est demandé une fois) ; révision du loyer à l'IRL à la date anniversaire ; régularisation des charges de l'année d'après une nouvelle nature de dépense, « Charges récupérables » ; date limite de restitution du dépôt ; attestation d'assurance du locataire à redemander. File de 36 évolutions validées notée dans la ROADMAP.
 - Logements loués : fiche de l'année en PDF (logements, loyers, dépenses, lignes de la 2044, déficit, micro ou réel, meublé) et rappel annuel de la déclaration, posé dans les échéances à la date limite estimée de la zone du département (calendrier de 2026 : 21 mai, 28 mai, 4 juin).
 - Logements loués : une photo de facture remplit le montant, la date et le libellé d'une dépense.
