@@ -5,16 +5,33 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
 import '../logic/rental.dart';
 import '../logic/rental_tax.dart';
+import '../logic/rental_reminder.dart';
+import '../logic/text_pdf.dart';
+import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
+import '../storage/file_sharer.dart';
 import 'rental_dialogs.dart';
+import 'rental_pdf.dart';
 
 /// Logements loués : loyers et dépenses de chaque logement, puis ce qu'il faut déclarer pour
 /// l'année choisie (lignes de la 2044, déficit, micro ou réel ; partage des dépenses en meublé).
 class RentalScreen extends StatefulWidget {
-  const RentalScreen({super.key, required this.settings, required this.now});
+  const RentalScreen({
+    super.key,
+    required this.settings,
+    required this.now,
+    this.items,
+    this.sharer = const SystemFileSharer(),
+  });
 
   final SettingsController settings;
   final DateTime now;
+
+  /// Échéances, pour y poser le rappel de déclaration ; sans elles, pas de rappel.
+  final ItemsController? items;
+
+  /// Partage de la fiche PDF ; remplacé par un faux dans les tests.
+  final FileSharer sharer;
 
   @override
   State<RentalScreen> createState() => _RentalScreenState();
@@ -46,6 +63,8 @@ class _RentalScreenState extends State<RentalScreen> {
     final vToday = widget.now;
     final vExpense = await askRentalExpense(
       context,
+      pProofs: widget.items?.proofs,
+      pNow: widget.now,
       RentalExpense(
         id: _newId(),
         unitId: pUnit.id,
@@ -62,7 +81,12 @@ class _RentalScreenState extends State<RentalScreen> {
   }
 
   Future<void> _editExpense(RentalExpense pExpense) async {
-    final vExpense = await askRentalExpense(context, pExpense);
+    final vExpense = await askRentalExpense(
+      context,
+      pExpense,
+      pProofs: widget.items?.proofs,
+      pNow: widget.now,
+    );
     if (vExpense != null) {
       await _settings.setRental(_settings.rental.withExpense(vExpense));
     }
@@ -88,14 +112,69 @@ class _RentalScreenState extends State<RentalScreen> {
     }
   }
 
+  /// La fiche de l'année en PDF, à garder ou imprimer pour remplir la déclaration.
+  Future<void> _sharePdf(AppLocalizations pTexts, String pLocale, String Function(int) pMoney) async {
+    final vLines = rentalPdfLines(pTexts, _settings.rental, _year, pLocale, pMoney);
+    final vBytes = await buildTextPdf(pTexts.rentalPdfTitle(_year), vLines);
+    await widget.sharer.shareBytes('logements-$_year.pdf', vBytes, pMime: 'application/pdf');
+  }
+
+  /// Pose le rappel annuel de la déclaration dans les échéances, une fois la zone choisie.
+  Future<void> _addReminder(AppLocalizations pTexts, ItemsController pItems) async {
+    final vMessenger = ScaffoldMessenger.of(context);
+    final vZone = await askDeclarationZone(context);
+    if (vZone == null) {
+      return;
+    }
+    final vItem = declarationReminder(
+      pId: pItems.newId(),
+      pName: pTexts.rentalReminderName,
+      pNote: pTexts.rentalReminderNote,
+      pNow: pItems.now,
+      pZone: vZone,
+    );
+    await pItems.save(vItem);
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+    final vDate = DateFormat.yMMMMd(Localizations.localeOf(context).toString());
+    vMessenger.showSnackBar(
+      SnackBar(
+        content: Text(pTexts.rentalReminderAdded(vDate.format(nextDeclarationDeadline(pItems.now, vZone)))),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vLanguage = Localizations.localeOf(pContext).languageCode;
+    final vLocale = Localizations.localeOf(pContext).toString();
     String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
+    final vItems = widget.items;
+    final vHasReminder =
+        vItems?.items.any((pItem) => pItem.name == vTexts.rentalReminderName) ?? true;
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.rentalTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.rentalTitle),
+        actions: [
+          if (vItems != null && !vHasReminder)
+            IconButton(
+              key: const Key('rental-reminder'),
+              tooltip: vTexts.rentalReminder,
+              icon: const Icon(Icons.alarm_add_outlined),
+              onPressed: () => _addReminder(vTexts, vItems),
+            ),
+          IconButton(
+            key: const Key('rental-pdf'),
+            tooltip: vTexts.rentalPdf,
+            icon: const Icon(Icons.picture_as_pdf_outlined),
+            onPressed: () => _sharePdf(vTexts, vLocale, money),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('rental-add-unit'),
         onPressed: _addUnit,
@@ -263,17 +342,7 @@ class _FoncierCard extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vTheme = Theme.of(pContext).textTheme;
-    final vRows = [
-      ('211', vTexts.rentalLine211, lines.rents),
-      ('221', vTexts.rentalLine221, lines.management),
-      ('222', vTexts.rentalLine222, lines.flatManagement),
-      ('223', vTexts.rentalLine223, lines.insurance),
-      ('224', vTexts.rentalLine224, lines.works),
-      ('224 bis', vTexts.rentalLine224b, lines.energyWorks),
-      ('227', vTexts.rentalLine227, lines.propertyTax),
-      ('229', vTexts.rentalLine229, lines.coproProvisions),
-      ('250', vTexts.rentalLine250, lines.interest),
-    ];
+    final vRows = foncierRows(vTexts, lines);
 
     return Card(
       key: const Key('rental-foncier'),

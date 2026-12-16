@@ -95,7 +95,12 @@ class ReviewsScreen extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => vNavigator.push(
                 MaterialPageRoute<void>(
-                  builder: (_) => RentalScreen(settings: vSettings, now: items.now),
+                  builder: (_) => RentalScreen(
+                    settings: vSettings,
+                    now: items.now,
+                    items: items,
+                    sharer: sharer,
+                  ),
                 ),
               ),
             ),

@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/invoice_reader.dart';
 import '../logic/money.dart';
 import '../logic/rental.dart';
+import '../logic/rental_reminder.dart';
+import '../storage/proof_store.dart';
 
 /// Nom et type d'un logement ; null si on annule.
 Future<RentalUnit?> askRentalUnit(BuildContext pContext, RentalUnit pUnit) =>
@@ -12,18 +15,47 @@ Future<RentalUnit?> askRentalUnit(BuildContext pContext, RentalUnit pUnit) =>
       builder: (_) => _UnitDialog(unit: pUnit),
     );
 
+/// Zone de la date limite de la déclaration en ligne ; null si on annule.
+Future<DeclarationZone?> askDeclarationZone(BuildContext pContext) {
+  final vTexts = AppLocalizations.of(pContext);
+
+  return showDialog<DeclarationZone>(
+    context: pContext,
+    builder: (pDialog) => SimpleDialog(
+      title: Text(vTexts.rentalReminderZone),
+      children: [
+        for (final (vZone, vLabel) in [
+          (DeclarationZone.first, vTexts.rentalZoneFirst),
+          (DeclarationZone.second, vTexts.rentalZoneSecond),
+          (DeclarationZone.third, vTexts.rentalZoneThird),
+        ])
+          SimpleDialogOption(
+            key: Key('rental-zone-${vZone.name}'),
+            onPressed: () => Navigator.pop(pDialog, vZone),
+            child: Text(vLabel),
+          ),
+      ],
+    ),
+  );
+}
+
 /// Loyers d'une année, en centimes ; null si on annule.
 Future<int?> askRent(BuildContext pContext, int pYear, int pCents) => showDialog<int>(
   context: pContext,
   builder: (_) => _RentDialog(year: pYear, cents: pCents),
 );
 
-/// Une dépense du logement ; null si on annule.
-Future<RentalExpense?> askRentalExpense(BuildContext pContext, RentalExpense pExpense) =>
-    showDialog<RentalExpense>(
-      context: pContext,
-      builder: (_) => _ExpenseDialog(expense: pExpense),
-    );
+/// Une dépense du logement ; null si on annule. Avec [pProofs], une photo de facture remplit le
+/// montant, la date et le libellé.
+Future<RentalExpense?> askRentalExpense(
+  BuildContext pContext,
+  RentalExpense pExpense, {
+  ProofStore? pProofs,
+  DateTime? pNow,
+}) => showDialog<RentalExpense>(
+  context: pContext,
+  builder: (_) => _ExpenseDialog(expense: pExpense, proofs: pProofs, now: pNow),
+);
 
 /// Montant écrit en centimes, sans décimales inutiles (« 38,40 », « 120 »).
 String plainEuros(int pCents) {
@@ -149,9 +181,11 @@ class _RentDialogState extends State<_RentDialog> {
 }
 
 class _ExpenseDialog extends StatefulWidget {
-  const _ExpenseDialog({required this.expense});
+  const _ExpenseDialog({required this.expense, this.proofs, this.now});
 
   final RentalExpense expense;
+  final ProofStore? proofs;
+  final DateTime? now;
 
   @override
   State<_ExpenseDialog> createState() => _ExpenseDialogState();
@@ -172,6 +206,59 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
     super.dispose();
   }
 
+  /// Prend ou choisit la photo d'une facture et remplit ce qui a été lu ; rien n'est enregistré
+  /// avant « Enregistrer ».
+  Future<void> _fillFromInvoice(AppLocalizations pTexts, ProofStore pStore) async {
+    final vMessenger = ScaffoldMessenger.of(context);
+    final vSource = await showModalBottomSheet<ProofSource>(
+      context: context,
+      builder: (pSheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const Key('rental-invoice-camera'),
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(pTexts.proofCamera),
+              onTap: () => Navigator.pop(pSheet, ProofSource.camera),
+            ),
+            ListTile(
+              key: const Key('rental-invoice-gallery'),
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(pTexts.proofGallery),
+              onTap: () => Navigator.pop(pSheet, ProofSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (vSource == null) {
+      return;
+    }
+    final vText = await pStore.readPhoto(vSource);
+    final vGuess = vText == null
+        ? const InvoiceGuess()
+        : readInvoice(vText, widget.now ?? DateTime.now());
+    if (!mounted) {
+      return;
+    }
+    if (vGuess.isEmpty) {
+      vMessenger.showSnackBar(SnackBar(content: Text(pTexts.invoiceNothing)));
+
+      return;
+    }
+    setState(() {
+      if (vGuess.amountCents case final int vCents) {
+        _amount.text = plainEuros(vCents);
+      }
+      _paidOn = vGuess.date ?? _paidOn;
+      if (vGuess.vendor case final String vVendor when _label.text.trim().isEmpty) {
+        _label.text = vVendor;
+      }
+    });
+    vMessenger.showSnackBar(SnackBar(content: Text(pTexts.invoiceFilled)));
+  }
+
   Future<void> _pickDate() async {
     final vPicked = await showDatePicker(
       context: context,
@@ -189,8 +276,21 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
     final vTexts = AppLocalizations.of(pContext);
     final vLanguage = Localizations.localeOf(pContext).toString();
 
+    final vProofs = widget.proofs;
+
     return AlertDialog(
-      title: Text(vTexts.rentalAddExpense),
+      title: Row(
+        children: [
+          Expanded(child: Text(vTexts.rentalAddExpense)),
+          if (vProofs != null)
+            IconButton(
+              key: const Key('rental-invoice'),
+              tooltip: vTexts.invoiceFillTooltip,
+              icon: const Icon(Icons.document_scanner_outlined),
+              onPressed: () => _fillFromInvoice(vTexts, vProofs),
+            ),
+        ],
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
