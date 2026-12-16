@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/rental.dart';
+import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/file_sharer.dart';
+import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/proof_store.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/rental_dialogs.dart';
 import 'package:jalon/ui/rental_screen.dart';
@@ -12,6 +16,8 @@ import '../support/localized.dart';
 Future<SettingsController> open(
   WidgetTester pTester, [
   RentalData pData = const RentalData(),
+  ItemsController? pItems,
+  FileSharer pSharer = const SystemFileSharer(),
 ]) async {
   final vSettings = SettingsController(MemorySettingsStore());
   await vSettings.load();
@@ -19,7 +25,9 @@ Future<SettingsController> open(
   pTester.view.physicalSize = const Size(800, 3200);
   pTester.view.devicePixelRatio = 1;
   addTearDown(pTester.view.reset);
-  await pTester.pumpWidget(localized(RentalScreen(settings: vSettings, now: fixedNow)));
+  await pTester.pumpWidget(
+    localized(RentalScreen(settings: vSettings, now: fixedNow, items: pItems, sharer: pSharer)),
+  );
 
   return vSettings;
 }
@@ -152,5 +160,106 @@ void main() {
   test('un montant se réécrit sans décimales inutiles', () {
     expect(plainEuros(3840), '38,40');
     expect(plainEuros(12000), '120');
+  });
+
+  RentalData both() =>
+      const RentalData(
+            units: [
+              RentalUnit(id: 'v', name: 'Studio fictif'),
+              RentalUnit(id: 'm', name: 'Meublé fictif', kind: RentalKind.furnished),
+            ],
+          )
+          .withRent('v', 2026, 720000)
+          .withRent('m', 2026, 900000)
+          .withExpense(
+            RentalExpense(
+              id: 'e',
+              unitId: 'v',
+              kind: RentalExpenseKind.repair,
+              amountCents: 120000,
+              paidOn: DateTime(2026, 3, 2),
+              label: 'Chaudière fictive',
+            ),
+          );
+
+  testWidgets('la fiche de l\'année se partage en PDF', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(pTester, both(), null, vSharer);
+
+    expect(find.byKey(const Key('rental-reminder')), findsNothing);
+    await pTester.tap(find.byKey(const Key('rental-pdf')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes.single.name, 'logements-2026.pdf');
+    expect(vSharer.sharedBytes.single.mime, 'application/pdf');
+  });
+
+  testWidgets('le rappel de déclaration se pose une fois, à la date de la zone', (pTester) async {
+    final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
+    await vItems.load();
+    await open(pTester, both(), vItems);
+
+    await pTester.tap(find.byKey(const Key('rental-reminder')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('rental-zone-third')));
+    await pTester.pumpAndSettle();
+
+    final vItem = vItems.items.single;
+    expect(vItem.name, 'Déclarer les loyers (2044)');
+    expect(vItem.everyMonths, 12);
+    expect(find.text('Rappel posé pour le 3 juin 2027'), findsOneWidget);
+    expect(find.byKey(const Key('rental-reminder')), findsNothing);
+  });
+
+  testWidgets('renoncer au choix de la zone ne pose pas de rappel', (pTester) async {
+    final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
+    await vItems.load();
+    await open(pTester, both(), vItems);
+
+    await pTester.tap(find.byKey(const Key('rental-reminder')));
+    await pTester.pumpAndSettle();
+    await pTester.tapAt(const Offset(5, 5));
+    await pTester.pumpAndSettle();
+
+    expect(vItems.items, isEmpty);
+  });
+
+  testWidgets('une facture photographiée remplit la dépense du logement', (pTester) async {
+    final vProofs = MemoryProofStore()
+      ..text = 'Plomberie Exemple\nDate : 14/11/2026\nTotal TTC                149,90 €\n';
+    final vItems = ItemsController(MemoryItemStore(), proofs: vProofs, clock: () => fixedNow);
+    await vItems.load();
+    final vSettings = await open(pTester, both(), vItems);
+
+    await pTester.tap(find.byKey(const Key('rental-add-expense-v')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('rental-invoice')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('rental-invoice-gallery')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('rental-expense-save')));
+    await pTester.pumpAndSettle();
+
+    final vExpense = vSettings.rental.expenses.firstWhere((pExpense) => pExpense.id != 'e');
+    expect(vExpense.amountCents, 14990);
+    expect(vExpense.paidOn, DateTime(2026, 11, 14));
+    expect(vExpense.label, 'Plomberie Exemple');
+  });
+
+  testWidgets('une photo illisible ne change rien à la dépense', (pTester) async {
+    final vProofs = MemoryProofStore();
+    final vItems = ItemsController(MemoryItemStore(), proofs: vProofs, clock: () => fixedNow);
+    await vItems.load();
+    await open(pTester, both(), vItems);
+
+    await pTester.tap(find.byKey(const Key('rental-add-expense-v')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('rental-invoice')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('rental-invoice-camera')));
+    await pTester.pumpAndSettle();
+
+    expect(vProofs.sources, [ProofSource.camera]);
+    expect(find.textContaining('Rien de lisible'), findsOneWidget);
   });
 }
