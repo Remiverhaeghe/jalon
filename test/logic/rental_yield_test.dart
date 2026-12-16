@@ -32,14 +32,17 @@ void main() {
   });
 
   test('sans prix de revient, pas de rendement ; la vacance compte les mois sans bail', () {
-    final vData = const RentalData(units: [RentalUnit(id: 'v', name: 'Studio')]).withLease(
-      RentalLease(
-        unitId: 'v',
-        tenant: 'Locataire fictif',
-        start: DateTime(2026, 3, 15),
-        rentCents: 65000,
-      ),
-    );
+    final vData =
+        const RentalData(
+          units: [RentalUnit(id: 'v', name: 'Studio')],
+        ).withLease(
+          RentalLease(
+            unitId: 'v',
+            tenant: 'Locataire fictif',
+            start: DateTime(2026, 3, 15),
+            rentCents: 65000,
+          ),
+        );
 
     final vYield = unitYield(vData, vData.units.single, 2026);
 

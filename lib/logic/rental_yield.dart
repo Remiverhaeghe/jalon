@@ -17,7 +17,13 @@ const _netCosts = {
 };
 
 class RentalYield {
-  const RentalYield({required this.rents, required this.costs, this.gross, this.net, this.vacantMonths});
+  const RentalYield({
+    required this.rents,
+    required this.costs,
+    this.gross,
+    this.net,
+    this.vacantMonths,
+  });
 
   final int rents;
   final int costs;

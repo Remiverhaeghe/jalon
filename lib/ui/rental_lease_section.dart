@@ -106,7 +106,8 @@ class RentalLeaseSection extends StatelessWidget {
     final vDate = DateFormat.yMMMd(Localizations.localeOf(pContext).toString());
     final vTheme = Theme.of(pContext);
     String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
-    final vLease = currentLease(_data.leases, unit.id, now) ??
+    final vLease =
+        currentLease(_data.leases, unit.id, now) ??
         _data.leases.where((pLease) => pLease.unitId == unit.id).lastOrNull;
     if (vLease == null) {
       return Align(
@@ -157,8 +158,18 @@ class RentalLeaseSection extends StatelessWidget {
         if (vRegul != null)
           Text(
             vRegul.balance >= 0
-                ? vTexts.leaseRegulDue(year, money(vRegul.provisions), money(vRegul.actual), money(vRegul.balance))
-                : vTexts.leaseRegulBack(year, money(vRegul.provisions), money(vRegul.actual), money(-vRegul.balance)),
+                ? vTexts.leaseRegulDue(
+                    year,
+                    money(vRegul.provisions),
+                    money(vRegul.actual),
+                    money(vRegul.balance),
+                  )
+                : vTexts.leaseRegulBack(
+                    year,
+                    money(vRegul.provisions),
+                    money(vRegul.actual),
+                    money(-vRegul.balance),
+                  ),
             key: Key('lease-regul-${unit.id}'),
           ),
         if (vLease.depositCents > 0)

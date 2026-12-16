@@ -29,7 +29,9 @@ Future<SettingsController> open(
 }
 
 void main() {
-  const vStudio = RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]);
+  const vStudio = RentalData(
+    units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+  );
   final vLease = RentalLease(
     unitId: 'v',
     tenant: 'Locataire fictif',
@@ -119,17 +121,22 @@ void main() {
     await open(
       pTester,
       const RentalData(
-        units: [RentalUnit(id: 'v', name: 'Studio fictif', priceCents: 12000000)],
-      ).withRent('v', 2026, 780000).withLease(
-        RentalLease(
-          unitId: 'v',
-          tenant: 'Locataire fictif',
-          start: DateTime(2026, 3, 1),
-          rentCents: 65000,
-        ),
-      ),
+            units: [RentalUnit(id: 'v', name: 'Studio fictif', priceCents: 12000000)],
+          )
+          .withRent('v', 2026, 780000)
+          .withLease(
+            RentalLease(
+              unitId: 'v',
+              tenant: 'Locataire fictif',
+              start: DateTime(2026, 3, 1),
+              rentCents: 65000,
+            ),
+          ),
     );
 
-    expect(find.text('Rendement 2026 : brut 6,5 %, net 6,5 % · 2 mois sans locataire'), findsOneWidget);
+    expect(
+      find.text('Rendement 2026 : brut 6,5 %, net 6,5 % · 2 mois sans locataire'),
+      findsOneWidget,
+    );
   });
 }

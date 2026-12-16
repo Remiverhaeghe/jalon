@@ -318,11 +318,7 @@ class _RentalScreenState extends State<RentalScreen> {
               Text(
                 [
                   if (vYield.gross != null)
-                    pTexts.rentalYield(
-                      _year,
-                      _percent(vYield.gross!),
-                      _percent(vYield.net!),
-                    ),
+                    pTexts.rentalYield(_year, _percent(vYield.gross!), _percent(vYield.net!)),
                   if (vYield.vacantMonths case final int vMonths when vMonths > 0)
                     pTexts.rentalVacancy(vMonths),
                 ].join(' · '),
