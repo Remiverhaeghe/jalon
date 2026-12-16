@@ -399,4 +399,53 @@ void main() {
     expect(vSharer.shared.single.name, 'jalon-plantages.txt');
     expect(vSharer.shared.single.content, contains('StateError'));
   });
+
+  group('import d\'un agenda', () {
+    const vAgenda =
+        'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:Ramonage\r\nDTSTART;VALUE=DATE:20250915\r\n'
+        'RRULE:FREQ=YEARLY\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nSUMMARY:Rendez-vous unique\r\n'
+        'DTSTART:20261220T090000Z\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n';
+
+    testWidgets('les événements qui reviennent deviennent des entretiens', (pTester) async {
+      final vItems = await open(pTester, MemoryClipboard(), pPick: () async => vAgenda);
+
+      await pTester.tap(find.byKey(const Key('ics-import')));
+      await pTester.pumpAndSettle();
+      expect(find.text('Ramonage : tous les 12 mois'), findsOneWidget);
+      expect(find.textContaining('1 événement laissé de côté'), findsOneWidget);
+      await pTester.tap(find.byKey(const Key('ics-import-confirm')));
+      await pTester.pumpAndSettle();
+
+      expect(vItems.items.map((pItem) => pItem.name), contains('Ramonage'));
+      expect(find.text('1 entretien ajouté'), findsOneWidget);
+    });
+
+    testWidgets('sans événement qui revient, rien n\'est proposé', (pTester) async {
+      final vItems = await open(
+        pTester,
+        MemoryClipboard(),
+        pPick: () async =>
+            'BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nSUMMARY:Unique\r\nDTSTART:20261220\r\n'
+            'END:VEVENT\r\nEND:VCALENDAR\r\n',
+      );
+
+      await pTester.tap(find.byKey(const Key('ics-import')));
+      await pTester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.textContaining('Rien à ajouter'), findsOneWidget);
+      expect(vItems.items.length, 1);
+    });
+
+    testWidgets('renoncer au fichier ou à l\'ajout ne change rien', (pTester) async {
+      final vItems = await open(pTester, MemoryClipboard(), pPick: () async => vAgenda);
+
+      await pTester.tap(find.byKey(const Key('ics-import')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.text('Annuler'));
+      await pTester.pumpAndSettle();
+
+      expect(vItems.items.length, 1);
+    });
+  });
 }

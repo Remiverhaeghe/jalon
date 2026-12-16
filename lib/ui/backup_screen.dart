@@ -12,6 +12,7 @@ import '../logic/csv.dart';
 import '../logic/crash_log.dart';
 import '../logic/exchange.dart';
 import '../logic/ics.dart';
+import '../logic/ics_import.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
 import '../logic/pc_bridge.dart';
@@ -98,6 +99,64 @@ class _BackupScreenState extends State<BackupScreen> {
     );
 
     return widget.sharer.shareText('jalon.ics', vContent, pMime: 'text/calendar');
+  }
+
+  /// Relit un agenda (.ics) : les événements qui reviennent tous les mois ou tous les ans
+  /// deviennent des entretiens, après confirmation.
+  Future<void> _importIcs(AppLocalizations pTexts) async {
+    final vText = await widget.pickFile();
+    if (vText == null || !mounted) {
+      return;
+    }
+    var vNext = int.parse(widget.items.newId());
+    final vPlan = planIcsImport(
+      parseIcs(vText),
+      widget.items.items,
+      widget.items.now,
+      () => '${vNext++}',
+    );
+    if (vPlan.items.isEmpty) {
+      setState(() => _message = pTexts.icsImportNothing(vPlan.skipped));
+
+      return;
+    }
+    final vOk = await showDialog<bool>(
+      context: context,
+      builder: (pDialog) => AlertDialog(
+        title: Text(pTexts.icsImportTitle),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (final vItem in vPlan.items)
+                Text(pTexts.icsImportLine(vItem.name, vItem.everyMonths ?? 0)),
+              if (vPlan.skipped > 0) ...[
+                const SizedBox(height: 8),
+                Text(pTexts.icsImportSkipped(vPlan.skipped)),
+              ],
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(pDialog, false), child: Text(pTexts.cancel)),
+          FilledButton(
+            key: const Key('ics-import-confirm'),
+            onPressed: () => Navigator.pop(pDialog, true),
+            child: Text(pTexts.icsImportConfirm(vPlan.items.length)),
+          ),
+        ],
+      ),
+    );
+    if (vOk != true) {
+      return;
+    }
+    for (final vItem in vPlan.items) {
+      await widget.items.save(vItem);
+    }
+    if (mounted) {
+      setState(() => _message = pTexts.icsImportDone(vPlan.items.length));
+    }
   }
 
   Future<void> _shareRecap(AppLocalizations pTexts) {
@@ -462,6 +521,11 @@ class _BackupScreenState extends State<BackupScreen> {
             const SizedBox(height: 8),
             TextButton(onPressed: () => _copyCsv(vTexts), child: Text(vTexts.csvCopy)),
             TextButton(onPressed: () => _shareIcs(vTexts), child: Text(vTexts.icsButton)),
+            TextButton(
+              key: const Key('ics-import'),
+              onPressed: () => _importIcs(vTexts),
+              child: Text(vTexts.icsImport),
+            ),
             TextButton(
               key: const Key('backup-recap'),
               onPressed: () => _shareRecap(vTexts),
