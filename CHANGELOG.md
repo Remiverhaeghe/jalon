@@ -107,5 +107,6 @@
 
 ### Corrigé
 
+- Icône : bords lisses. Le dôme et le « J » de la borne sont tracés point par point et dessinés huit fois plus grands avant réduction, au lieu des arcs épais de PIL qui laissaient des marches et un crochet inégal.
 - Captures de l'accueil : l'aide du premier lancement ne recouvre plus le cadran.
 - Captures : la police d'icônes se choisit par son nom exact, sans quoi des carrés remplaçaient les icônes selon la variante trouvée.
