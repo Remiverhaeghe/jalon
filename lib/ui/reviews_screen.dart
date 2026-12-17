@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
+import '../logic/key_figures.dart';
+import '../logic/money.dart';
 import '../logic/text_pdf.dart';
 import '../logic/upcoming.dart';
 import '../state/items_controller.dart';
@@ -13,10 +15,12 @@ import 'car_log_screen.dart';
 import 'costs_screen.dart';
 import 'home_cost_screen.dart';
 import 'household_tax_screen.dart';
-import 'rental_screen.dart';
 import 'incomplete_screen.dart';
 import 'inventory_screen.dart';
+import 'key_tiles.dart';
 import 'renegotiate_screen.dart';
+import 'rental_screen.dart';
+import 'theme.dart';
 import 'tour_screen.dart';
 
 /// Les bilans tirés des éléments : carnet d'entretien, ce que coûte la maison, contrats à regarder.
@@ -63,6 +67,46 @@ class ReviewsScreen extends StatelessWidget {
     await sharer.shareBytes('echeances-30-jours.pdf', vBytes, pMime: 'application/pdf');
   }
 
+  /// Coût de l'année, économies, échéances proches et éléments à compléter, en tuiles.
+  Widget _figures(BuildContext pContext, AppLocalizations pTexts) {
+    final vColors = JalonColors.of(pContext);
+    final vLanguage = Localizations.localeOf(pContext).languageCode;
+    final vFigures = reviewFigures(items.items, items.now);
+
+    return KeyTileGrid(
+      tiles: [
+        KeyTile(
+          icon: Icons.payments_outlined,
+          label: pTexts.tileYearly,
+          value: formatMoney(vFigures.yearlyCents, pLanguage: vLanguage),
+          valueKey: const Key('tile-yearly'),
+        ),
+        KeyTile(
+          icon: Icons.savings_outlined,
+          label: pTexts.tileSaved,
+          value: formatMoney(vFigures.savedYearlyCents, pLanguage: vLanguage),
+          color: vColors.upkeep,
+          valueKey: const Key('tile-saved'),
+        ),
+        KeyTile(
+          icon: Icons.event_outlined,
+          label: pTexts.tileUpcoming,
+          value: '${vFigures.upcoming}',
+          detail: pTexts.tileUpcomingCount(vFigures.upcoming),
+          color: vColors.warranty,
+          valueKey: const Key('tile-upcoming'),
+        ),
+        KeyTile(
+          icon: Icons.edit_note_outlined,
+          label: pTexts.tileIncomplete,
+          value: '${vFigures.incomplete}',
+          color: vColors.muted,
+          valueKey: const Key('tile-incomplete'),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -73,6 +117,10 @@ class ReviewsScreen extends StatelessWidget {
       appBar: AppBar(title: Text(vTexts.reviewsTitle)),
       body: ListView(
         children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+            child: _figures(pContext, vTexts),
+          ),
           ListTile(
             key: const Key('review-car'),
             leading: const Icon(Icons.directions_car_outlined),

@@ -2,19 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/key_figures.dart';
 import '../logic/money.dart';
 import '../logic/rental.dart';
+import '../logic/rental_reminder.dart';
 import '../logic/rental_tax.dart';
 import '../logic/rental_yield.dart';
-import '../logic/rental_reminder.dart';
 import '../logic/text_pdf.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
+import 'key_tiles.dart';
 import 'rental_accounting_export.dart';
 import 'rental_dialogs.dart';
 import 'rental_lease_section.dart';
 import 'rental_pdf.dart';
+import 'theme.dart';
 
 /// Logements loués : loyers et dépenses de chaque logement, puis ce qu'il faut déclarer pour
 /// l'année choisie (lignes de la 2044, déficit, micro ou réel ; partage des dépenses en meublé).
@@ -228,6 +231,7 @@ class _RentalScreenState extends State<RentalScreen> {
                 ],
               ),
               const SizedBox(height: 8),
+              if (vData.units.isNotEmpty) _figures(pBuilderContext, vTexts, vData, money),
               if (vData.units.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24),
@@ -242,6 +246,49 @@ class _RentalScreenState extends State<RentalScreen> {
           );
         },
       ),
+    );
+  }
+
+  /// Loyers, dépenses et solde de l'année, mois de loyer en retard, en tuiles.
+  Widget _figures(
+    BuildContext pContext,
+    AppLocalizations pTexts,
+    RentalData pData,
+    String Function(int) pMoney,
+  ) {
+    final vColors = JalonColors.of(pContext);
+    final vFigures = rentalFigures(pData, _year, widget.now);
+
+    return KeyTileGrid(
+      tiles: [
+        KeyTile(
+          icon: Icons.euro,
+          label: pTexts.tileRents,
+          value: pMoney(vFigures.rents),
+          color: vColors.upkeep,
+          valueKey: const Key('tile-rents'),
+        ),
+        KeyTile(
+          icon: Icons.construction_outlined,
+          label: pTexts.tileExpenses,
+          value: pMoney(vFigures.expenses),
+          valueKey: const Key('tile-expenses'),
+        ),
+        KeyTile(
+          icon: Icons.account_balance_wallet_outlined,
+          label: pTexts.tileBalance,
+          value: pMoney(vFigures.balance),
+          color: vFigures.balance < 0 ? Theme.of(pContext).colorScheme.error : vColors.warranty,
+          valueKey: const Key('tile-balance'),
+        ),
+        KeyTile(
+          icon: Icons.schedule_outlined,
+          label: pTexts.tileLate,
+          value: '${vFigures.late}',
+          color: vFigures.late > 0 ? Theme.of(pContext).colorScheme.error : vColors.muted,
+          valueKey: const Key('tile-late'),
+        ),
+      ],
     );
   }
 

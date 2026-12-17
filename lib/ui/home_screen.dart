@@ -31,6 +31,7 @@ import 'theme_sheet.dart';
 import 'theme.dart';
 import 'wheel_painter.dart';
 import 'borne_mark.dart';
+import 'home_menu_bar.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
 class HomeScreen extends StatelessWidget {
@@ -99,6 +100,10 @@ class HomeScreen extends StatelessWidget {
     }
   }
 
+  /// Ouvre un écran par-dessus l'accueil.
+  void _push(BuildContext pContext, Widget pScreen) =>
+      Navigator.of(pContext).push(MaterialPageRoute<void>(builder: (_) => pScreen));
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -114,75 +119,46 @@ class HomeScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            key: const Key('open-reviews'),
-            icon: const Icon(Icons.insights_outlined),
-            tooltip: vTexts.reviewsOpen,
-            onPressed: () => Navigator.of(pContext).push(
-              MaterialPageRoute<void>(
-                builder: (_) => ReviewsScreen(items: items, settings: settings),
-              ),
-            ),
-          ),
-          if (settings case final SettingsController vSettings)
-            IconButton(
-              icon: const Icon(Icons.brightness_6_outlined),
-              tooltip: vTexts.themeTitle,
-              onPressed: () => showThemeSheet(pContext, vSettings),
-            ),
-          if (settings case final SettingsController vSettings)
-            ListenableBuilder(
-              listenable: vSettings,
-              builder: (pBuilder, _) => IconButton(
-                key: const Key('open-lock'),
-                icon: Icon(vSettings.hasPin ? Icons.lock : Icons.lock_open),
-                tooltip: vTexts.lockSetup,
-                onPressed: () => showSecuritySheet(pContext, vSettings),
-              ),
-            ),
-          if (papers case final PapersController vPapers)
-            IconButton(
-              key: const Key('open-papers'),
-              icon: const Icon(Icons.folder_copy_outlined),
-              tooltip: vTexts.papersTitle,
-              onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => PapersScreen(papers: vPapers, settings: settings),
-                ),
-              ),
-            ),
-          IconButton(
             key: const Key('open-search'),
             icon: const Icon(Icons.search),
             tooltip: vTexts.globalSearchTitle,
-            onPressed: () => Navigator.of(pContext).push(
-              MaterialPageRoute<void>(
-                builder: (_) => SearchScreen(items: items, papers: papers),
-              ),
+            onPressed: () => _push(pContext, SearchScreen(items: items, papers: papers)),
+          ),
+        ],
+        bottom: HomeMenuBar(
+          entries: [
+            HomeMenuEntry(
+              key: const Key('open-reviews'),
+              icon: Icons.insights_outlined,
+              label: vTexts.reviewsOpen,
+              onTap: () => _push(pContext, ReviewsScreen(items: items, settings: settings, papers: papers)),
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.calendar_month),
-            tooltip: vTexts.calendarTitle,
-            onPressed: () => Navigator.of(
-              pContext,
-            ).push(MaterialPageRoute<void>(builder: (_) => CalendarScreen(items: items))),
-          ),
-          IconButton(
-            key: const Key('open-statements'),
-            icon: const Icon(Icons.account_balance_outlined),
-            tooltip: vTexts.statementsTitle,
-            onPressed: () => Navigator.of(pContext).push(
-              MaterialPageRoute<void>(
-                builder: (_) => StatementsScreen(items: items, settings: settings),
+            if (papers case final PapersController vPapers)
+              HomeMenuEntry(
+                key: const Key('open-papers'),
+                icon: Icons.folder_copy_outlined,
+                label: vTexts.papersTitle,
+                onTap: () => _push(pContext, PapersScreen(papers: vPapers, settings: settings)),
               ),
+            HomeMenuEntry(
+              key: const Key('open-statements'),
+              icon: Icons.account_balance_outlined,
+              label: vTexts.statementsTitle,
+              onTap: () => _push(pContext, StatementsScreen(items: items, settings: settings)),
             ),
-          ),
-          IconButton(
-            icon: const Icon(Icons.save_alt),
-            tooltip: vTexts.backupTitle,
-            onPressed: () => Navigator.of(pContext).push(
-              MaterialPageRoute<void>(
-                builder: (_) => BackupScreen(
+            HomeMenuEntry(
+              key: const Key('open-calendar'),
+              icon: Icons.calendar_month,
+              label: vTexts.calendarTitle,
+              onTap: () => _push(pContext, CalendarScreen(items: items)),
+            ),
+            HomeMenuEntry(
+              key: const Key('open-backup'),
+              icon: Icons.save_alt,
+              label: vTexts.backupTitle,
+              onTap: () => _push(
+                pContext,
+                BackupScreen(
                   items: items,
                   papers: papers,
                   settings: settings,
@@ -191,8 +167,22 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ],
+            if (settings case final SettingsController vSettings) ...[
+              HomeMenuEntry(
+                key: const Key('open-theme'),
+                icon: Icons.brightness_6_outlined,
+                label: vTexts.themeTitle,
+                onTap: () => showThemeSheet(pContext, vSettings),
+              ),
+              HomeMenuEntry(
+                key: const Key('open-lock'),
+                icon: Icons.lock_outline,
+                label: vTexts.menuLock,
+                onTap: () => showSecuritySheet(pContext, vSettings),
+              ),
+            ],
+          ],
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _chooseFamily(pContext),

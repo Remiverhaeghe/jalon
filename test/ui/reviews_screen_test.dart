@@ -152,6 +152,13 @@ void main() {
     ]);
     await pTester.pumpWidget(localized(ReviewsScreen(items: vItems)));
 
+    // Les tuiles chiffrées passent en tête : l'entrée est plus bas dans la liste
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('review-incomplete')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('review-incomplete')));
     await pTester.pumpAndSettle();
 

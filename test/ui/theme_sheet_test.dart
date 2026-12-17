@@ -27,6 +27,8 @@ void main() {
   ) async {
     final vSettings = await open(pTester);
 
+    await pTester.ensureVisible(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byTooltip('Apparence'));
     await pTester.pumpAndSettle();
     expect(find.text('Comme le téléphone'), findsOneWidget);
@@ -47,6 +49,8 @@ void main() {
   testWidgets('couper les rappels d\'une famille le range dans les réglages', (pTester) async {
     final vSettings = await open(pTester);
 
+    await pTester.ensureVisible(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byTooltip('Apparence'));
     await pTester.pumpAndSettle();
     await pTester.scrollUntilVisible(
@@ -68,6 +72,8 @@ void main() {
     final vSettings = await open(pTester);
     expect(vSettings.followUpDays, 15);
 
+    await pTester.ensureVisible(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byTooltip('Apparence'));
     await pTester.pumpAndSettle();
     await pTester.scrollUntilVisible(
@@ -86,6 +92,8 @@ void main() {
   ) async {
     final vSettings = await open(pTester);
 
+    await pTester.ensureVisible(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byTooltip('Apparence'));
     await pTester.pumpAndSettle();
     await pTester.scrollUntilVisible(
