@@ -10,6 +10,7 @@ import 'folder_screen.dart';
 import 'paper_text.dart';
 import 'payslips_screen.dart';
 import 'people_screen.dart';
+import 'borne_mark.dart';
 
 /// Les dossiers de papiers : un par personne, avec ce qui manque et ce qu'il reste à faire.
 class PapersScreen extends StatelessWidget {
@@ -133,12 +134,7 @@ class PapersScreen extends StatelessWidget {
         listenable: papers,
         builder: (pBuilder, _) {
           if (papers.folders.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(vTexts.papersEmpty, textAlign: TextAlign.center),
-              ),
-            );
+            return Center(child: EmptyNote(text: vTexts.papersEmpty));
           }
 
           return ListView(

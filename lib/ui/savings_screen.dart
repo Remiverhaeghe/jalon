@@ -6,6 +6,7 @@ import '../logic/money.dart';
 import '../logic/savings.dart';
 import '../logic/statement.dart' show parseSignedCents;
 import '../state/settings_controller.dart';
+import 'borne_mark.dart';
 
 /// Objectifs d'épargne : combien de côté, combien par mois, et le mois où la somme sera atteinte si
 /// le rythme tient. Tout reste sur le téléphone.
@@ -73,8 +74,7 @@ class SavingsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
             children: [
-              if (vGoals.isEmpty)
-                Padding(padding: const EdgeInsets.all(16), child: Text(vTexts.savingsEmpty)),
+              if (vGoals.isEmpty) EmptyNote(text: vTexts.savingsEmpty),
               for (final vGoal in vGoals)
                 ListTile(
                   key: Key('goal-${vGoal.id}'),

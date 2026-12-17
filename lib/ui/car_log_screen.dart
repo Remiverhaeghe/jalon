@@ -7,6 +7,7 @@ import '../logic/money.dart';
 import '../logic/text_pdf.dart';
 import '../state/items_controller.dart';
 import '../storage/file_sharer.dart';
+import 'borne_mark.dart';
 
 /// Une ligne du carnet en texte : « 12 mars 2026 : Vidange, 85 000 km, 120,00 € ».
 String logLine(AppLocalizations pTexts, String pLanguage, LogEntry pEntry) {
@@ -57,7 +58,7 @@ class _CarLogScreenState extends State<CarLogScreen> {
         builder: (pBuilder, _) {
           final vGroups = groupsWithUpkeep(widget.items.items);
           if (vGroups.isEmpty) {
-            return Padding(padding: const EdgeInsets.all(16), child: Text(vTexts.carLogEmpty));
+            return EmptyNote(text: vTexts.carLogEmpty);
           }
           final vGroup = vGroups.contains(_group) ? _group! : vGroups.first;
           final vLog = maintenanceLog(widget.items.items, vGroup);

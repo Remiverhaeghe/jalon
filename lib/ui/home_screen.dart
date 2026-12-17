@@ -30,6 +30,7 @@ import 'statements_screen.dart';
 import 'theme_sheet.dart';
 import 'theme.dart';
 import 'wheel_painter.dart';
+import 'borne_mark.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
 class HomeScreen extends StatelessWidget {
@@ -104,7 +105,13 @@ class HomeScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(vTexts.appTitle),
+        title: Row(
+          children: [
+            const BorneMark(size: 28),
+            const SizedBox(width: 10),
+            Flexible(child: Text(vTexts.appTitle, overflow: TextOverflow.ellipsis)),
+          ],
+        ),
         actions: [
           IconButton(
             key: const Key('open-reviews'),
@@ -355,15 +362,8 @@ class _BodyState extends State<_Body> {
           LatePapersSection(papers: vPapers),
         ],
         const SizedBox(height: 16),
-        if (vAllEvents.isEmpty && items.stopped.isEmpty) ...[
-          Text(vTexts.homeEmptyTitle, textAlign: TextAlign.center, style: vStyles.headlineSmall),
-          const SizedBox(height: 8),
-          Text(
-            vTexts.homeEmptyBody,
-            textAlign: TextAlign.center,
-            style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
-          ),
-        ],
+        if (vAllEvents.isEmpty && items.stopped.isEmpty)
+          EmptyNote(title: vTexts.homeEmptyTitle, text: vTexts.homeEmptyBody),
         if (items.items.length >= _filterThreshold) ..._filters(vTexts),
         if (vFiltering && vEvents.isEmpty && vStopped.isEmpty)
           Padding(

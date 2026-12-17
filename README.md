@@ -1,5 +1,7 @@
 # Jalon
 
+<img src="assets/icon/icon.png" alt="Logo de Jalon : une borne kilométrique à chapeau laiton marquée d'un J" width="96">
+
 [![CI](https://github.com/Remiverhaeghe/jalon/actions/workflows/ci.yml/badge.svg)](https://github.com/Remiverhaeghe/jalon/actions/workflows/ci.yml)
 
 Application Android qui tient les échéances de la vie courante : abonnements et contrats, entretien qui revient (maison, voiture), garanties. Tout reste sur le téléphone : pas de compte, pas de serveur. Le seul accès réseau sert à « Tout envoyer au PC », vers un ordinateur de la maison et à ta demande ([docs/pont-pc.md](docs/pont-pc.md)).
