@@ -6,6 +6,7 @@
 
 - Logements loués, rendement : prix de revient du logement, rendement brut et net de l'année (charges courantes retirées, hors crédit et gros travaux), mois sans locataire.
 - Logements loués, bail : locataire, loyer et provisions de charges, dépôt de garantie, IRL ; quittance du mois en PDF (le bailleur est demandé une fois) ; révision du loyer à l'IRL à la date anniversaire ; régularisation des charges de l'année d'après une nouvelle nature de dépense, « Charges récupérables » ; date limite de restitution du dépôt ; attestation d'assurance du locataire à redemander. File de 36 évolutions validées notée dans la ROADMAP.
+- Import d'un agenda (.ics), dans Sauvegarde : chaque événement qui revient tous les mois ou tous les ans devient un entretien, avec la prochaine date de l'agenda pour échéance ; événements uniques, noms déjà présents et exports de Jalon laissés de côté.
 - Logements loués : fiche de l'année en PDF (logements, loyers, dépenses, lignes de la 2044, déficit, micro ou réel, meublé) et rappel annuel de la déclaration, posé dans les échéances à la date limite estimée de la zone du département (calendrier de 2026 : 21 mai, 28 mai, 4 juin).
 - Logements loués : une photo de facture remplit le montant, la date et le libellé d'une dépense.
 - Point du Classeur (Papiers) : « Importer le point du Classeur » relit `jalon-papiers.json` du PC, montre ce qui serait ajouté (papiers rangés à noter, déjà notés, personnes sans dossier, papiers manquants selon le Classeur), puis note les nouveaux papiers en main. Personnes retrouvées par le nom du dossier, sans accent ni majuscule. Voir `docs/classeur.md`.
@@ -95,4 +96,5 @@
 
 ### Corrigé
 
+- Captures de l'accueil : l'aide du premier lancement ne recouvre plus le cadran.
 - Captures : la police d'icônes se choisit par son nom exact, sans quoi des carrés remplaçaient les icônes selon la variante trouvée.

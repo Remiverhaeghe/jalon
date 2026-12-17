@@ -64,7 +64,10 @@ Future<void> _open(WidgetTester pTester, {ThemeMode pTheme = ThemeMode.dark}) as
 
   final vItems = ItemsController(MemoryItemStore(demoItems()), clock: () => demoNow);
   await vItems.load();
-  final vSettings = SettingsController(MemorySettingsStore({'theme': pTheme.name}));
+  // Aide du premier lancement déjà vue : elle cacherait l'accueil sur les captures
+  final vSettings = SettingsController(
+    MemorySettingsStore({'theme': pTheme.name, 'helpSeen': true}),
+  );
   await vSettings.load();
   await pTester.pumpWidget(JalonApp(items: vItems, settings: vSettings));
   await pTester.pumpAndSettle();
