@@ -67,8 +67,8 @@ void main() {
         'Studio repair -12040',
         'Studio Loyer 52000',
         'Studio Provisions sur charges 4000',
-        'Maison Loyer 900000',
         'Maison propertyTax -85000',
+        'Maison Loyer 900000',
       ],
     );
     expect(vRows[1].label, 'Loyer de 3/2026');
