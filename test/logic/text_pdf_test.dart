@@ -17,4 +17,12 @@ void main() {
     expect(vBytes.take(4), [0x25, 0x50, 0x44, 0x46]);
     expect(vBytes.length, greaterThan(1000));
   });
+
+  test('un saut de page ouvre une nouvelle page', () async {
+    final vOne = await buildTextPdf('Titre', const ['a', 'b']);
+    final vTwo = await buildTextPdf('Titre', const ['a', pdfPageBreak, 'b']);
+
+    // Une page de plus pèse plus lourd
+    expect(vTwo.length, greaterThan(vOne.length));
+  });
 }

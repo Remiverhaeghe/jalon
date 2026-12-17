@@ -3,12 +3,14 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
+import '../logic/rent_receipt.dart';
 import '../logic/rental.dart';
 import '../logic/rental_lease.dart';
 import '../logic/rental_payments.dart';
 import '../logic/text_pdf.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
+import 'rent_receipt_pdf.dart';
 import 'rental_lease_dialogs.dart';
 
 /// Le bail d'un logement dans sa fiche : locataire et loyer, révision à l'IRL, régularisation des
@@ -52,52 +54,91 @@ class RentalLeaseSection extends StatelessWidget {
     );
   }
 
-  Future<void> _receipt(BuildContext pContext, RentalLease pLease) async {
-    final vTexts = AppLocalizations.of(pContext);
-    final vLocale = Localizations.localeOf(pContext).toString();
-    final vLanguage = Localizations.localeOf(pContext).languageCode;
-    var vLandlord = _data.landlord;
-    if (vLandlord.isEmpty) {
-      final vAsked = await askLandlord(pContext, vLandlord);
-      if (vAsked == null) {
-        return;
-      }
-      vLandlord = vAsked;
+  /// Bailleur des quittances et des lettres, demandé une seule fois ; null si on renonce.
+  Future<Landlord?> _landlord(BuildContext pContext) async {
+    final vLandlord = _data.landlord;
+    if (!vLandlord.isEmpty) {
+      return vLandlord;
+    }
+    final vAsked = await askLandlord(pContext, vLandlord);
+    if (vAsked != null) {
       await settings.setRental(_data.copyWith(landlord: vAsked));
     }
-    if (!pContext.mounted) {
+
+    return vAsked;
+  }
+
+  /// Quittance d'un mois choisi, seulement pour un mois payé.
+  Future<void> _receipt(BuildContext pContext, RentalLease pLease) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vLandlord = await _landlord(pContext);
+    if (vLandlord == null || !pContext.mounted) {
       return;
     }
     final vMonth = await askReceiptMonth(pContext, now);
-    if (vMonth == null) {
+    if (vMonth == null || !pContext.mounted) {
       return;
     }
-    String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
-    final vDate = DateFormat.yMMMMd(vLocale);
-    final vPeriod = DateFormat.yMMMM(vLocale).format(vMonth);
-    final vLines = [
-      vTexts.receiptLandlord(vLandlord.name, vLandlord.address),
-      vTexts.receiptTenant(pLease.tenant),
-      vTexts.receiptHome(pLease.address.isEmpty ? unit.name : pLease.address),
-      vTexts.receiptPeriod(
-        vDate.format(vMonth),
-        vDate.format(DateTime(vMonth.year, vMonth.month + 1, 0)),
-      ),
-      '',
-      vTexts.receiptRent(money(pLease.rentCents)),
-      vTexts.receiptCharges(money(pLease.chargesCents)),
-      vTexts.receiptTotal(money(pLease.totalCents)),
-      '',
-      vTexts.receiptStatement(vLandlord.name, pLease.tenant, money(pLease.totalCents)),
-      '',
-      vTexts.receiptDone(vDate.format(now)),
-    ];
-    final vBytes = await buildTextPdf(vTexts.receiptTitle(vPeriod), vLines);
-    await sharer.shareBytes(
-      'quittance-${vMonth.year}-${vMonth.month.toString().padLeft(2, '0')}.pdf',
-      vBytes,
-      pMime: 'application/pdf',
-    );
+    final vReceipt = rentReceipt(pLease, _data.payments, vMonth);
+    if (vReceipt == null) {
+      final vName = DateFormat.yMMMM(Localizations.localeOf(pContext).toString());
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.receiptNotPaid(vName.format(vMonth)))));
+
+      return;
+    }
+    await shareReceipt(pContext, sharer, vLandlord, pLease, unit.name, vReceipt, now);
+  }
+
+  /// Quittances de tous les mois payés de l'année affichée, en un PDF.
+  Future<void> _yearReceipts(BuildContext pContext, RentalLease pLease) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vReceipts = yearReceipts(pLease, _data.payments, year);
+    if (vReceipts.isEmpty) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.receiptsNone)));
+
+      return;
+    }
+    final vLandlord = await _landlord(pContext);
+    if (vLandlord == null || !pContext.mounted) {
+      return;
+    }
+    await shareYearReceipts(pContext, sharer, vLandlord, pLease, unit.name, vReceipts, year, now);
+  }
+
+  /// Note un mois payé ou non ; un mois qui vient d'être payé propose sa quittance.
+  Future<void> _toggle(
+    BuildContext pContext,
+    RentalLease pLease,
+    DateTime pMonth, {
+    required bool pPaid,
+  }) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    await _togglePayment(pLease, pMonth, pPaid: pPaid);
+    if (pPaid || !pContext.mounted) {
+      return;
+    }
+    final vName = DateFormat.yMMMM(Localizations.localeOf(pContext).toString());
+    vMessenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(vName.format(pMonth)),
+          action: SnackBarAction(
+            key: const Key('receipt-after-pay'),
+            label: vTexts.receiptAfterPay,
+            onPressed: () async {
+              final vReceipt = rentReceipt(pLease, _data.payments, pMonth);
+              final vLandlord = await _landlord(pContext);
+              if (vReceipt != null && vLandlord != null && pContext.mounted) {
+                await shareReceipt(pContext, sharer, vLandlord, pLease, unit.name, vReceipt, now);
+              }
+            },
+          ),
+        ),
+      );
   }
 
   Future<void> _togglePayment(RentalLease pLease, DateTime pMonth, {required bool pPaid}) =>
@@ -250,7 +291,7 @@ class RentalLeaseSection extends StatelessWidget {
           payments: _data.payments,
           year: year,
           now: now,
-          onToggle: (pMonth, pPaid) => _togglePayment(vLease, pMonth, pPaid: pPaid),
+          onToggle: (pMonth, pPaid) => _toggle(pContext, vLease, pMonth, pPaid: pPaid),
         ),
         if (lateMonths(vLease, _data.payments, now) case final vLate when vLate.isNotEmpty) ...[
           Text(
@@ -292,6 +333,12 @@ class RentalLeaseSection extends StatelessWidget {
                 icon: const Icon(Icons.receipt_long_outlined),
                 label: Text(vTexts.leaseReceipt),
               ),
+            TextButton.icon(
+              key: Key('lease-receipts-year-${unit.id}'),
+              onPressed: () => _yearReceipts(pContext, vLease),
+              icon: const Icon(Icons.library_books_outlined),
+              label: Text(vTexts.receiptsYear),
+            ),
             if (vEnd == null && vLease.irl != null)
               TextButton.icon(
                 key: Key('lease-revise-${unit.id}'),

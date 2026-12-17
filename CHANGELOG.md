@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Quittances de loyer : chaque quittance reprend le loyer et les charges réellement reçus et le jour du paiement, la période suit les dates du bail en début et fin de location ; un mois impayé n'en a pas (article 21 de la loi de 1989). Un mois noté payé propose sa quittance d'un toucher, et « Quittances de l'année » réunit tous les mois payés en un PDF, une page par mois.
 - Export pour le comptable (Logements loués) : recettes et dépenses de l'année par logement, loyers mois par mois avec les provisions sur charges, en tableau CSV ou en dossier PDF chiffré (AES 256, mot de passe de 8 caractères au moins) avec les totaux par logement et les factures : photos à la suite, PDF joints au document. Une dépense garde sa facture (photo, PDF ou scan), chiffrée sur le téléphone et reprise dans la sauvegarde.
 - Nouvelle identité : la borne kilométrique à chapeau laiton et son « J » remplace le cadran. Icône Android et web, écran de lancement bleu nuit, borne en tête de l'accueil, sur les écrans vides (accueil, papiers, coffre, personnes, carnet, épargne, bulletins, inventaire), sur le widget et en tête des PDF. Un seul dessin, dans un carré de 100 : `tool/dessiner_icone.py`, `BorneMark`, `drawPdfBorne`.
 - Logements loués, loyers mois par mois : chaque mois du bail se coche reçu, un loyer non reçu après le 10 passe en retard ; lettre de relance et mise en demeure en PDF ; les loyers reçus font le total de l'année pour la 2044.
