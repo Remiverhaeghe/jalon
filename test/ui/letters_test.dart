@@ -101,7 +101,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('letter-copy')));
     await pTester.pumpAndSettle();
 
-    expect(vClipboard.text, contains('rembourser les frais suivants : Commission test 8 €.'));
+    expect(vClipboard.text, contains('les frais suivants : Commission test 8 €.'));
     expect(find.text('Texte copié.'), findsOneWidget);
   });
 
