@@ -7,8 +7,7 @@ import 'package:syncfusion_flutter_pdf/pdf.dart';
 void drawPdfBorne(PdfGraphics pGraphics, double pLeft, double pTop, double pSide) {
   final vScale = pSide / 100;
   Offset p(double pX, double pY) => Offset(pLeft + pX * vScale, pTop + pY * vScale);
-  Rect box(double pL, double pT, double pR, double pB) =>
-      Rect.fromPoints(p(pL, pT), p(pR, pB));
+  Rect box(double pL, double pT, double pR, double pB) => Rect.fromPoints(p(pL, pT), p(pR, pB));
 
   final vStone = PdfSolidBrush(PdfColor(234, 240, 247));
   final vCap = PdfSolidBrush(PdfColor(224, 178, 74));

@@ -74,8 +74,7 @@ class SavingsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
             children: [
-              if (vGoals.isEmpty)
-                EmptyNote(text: vTexts.savingsEmpty),
+              if (vGoals.isEmpty) EmptyNote(text: vTexts.savingsEmpty),
               for (final vGoal in vGoals)
                 ListTile(
                   key: Key('goal-${vGoal.id}'),

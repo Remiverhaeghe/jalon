@@ -66,8 +66,7 @@ class _VaultScreenState extends State<VaultScreen> {
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
             children: [
               Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.vaultHint)),
-              if (vEntries.isEmpty)
-                EmptyNote(text: vTexts.vaultEmpty),
+              if (vEntries.isEmpty) EmptyNote(text: vTexts.vaultEmpty),
               for (final vEntry in vEntries)
                 ListTile(
                   key: Key('vault-${vEntry.id}'),

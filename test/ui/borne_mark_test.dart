@@ -8,7 +8,9 @@ void main() {
     await pTester.pumpWidget(
       MaterialApp(
         theme: buildTheme(),
-        home: const Scaffold(body: EmptyNote(title: 'Rien encore', text: 'Ajoute une échéance.')),
+        home: const Scaffold(
+          body: EmptyNote(title: 'Rien encore', text: 'Ajoute une échéance.'),
+        ),
       ),
     );
 
@@ -18,9 +20,24 @@ void main() {
   });
 
   test('la borne ne se repeint que si une couleur change', () {
-    const vA = BornePainter(stone: Colors.white, cap: Colors.amber, letter: Colors.black, base: Colors.teal);
-    const vB = BornePainter(stone: Colors.white, cap: Colors.amber, letter: Colors.black, base: Colors.teal);
-    const vC = BornePainter(stone: Colors.white, cap: Colors.red, letter: Colors.black, base: Colors.teal);
+    const vA = BornePainter(
+      stone: Colors.white,
+      cap: Colors.amber,
+      letter: Colors.black,
+      base: Colors.teal,
+    );
+    const vB = BornePainter(
+      stone: Colors.white,
+      cap: Colors.amber,
+      letter: Colors.black,
+      base: Colors.teal,
+    );
+    const vC = BornePainter(
+      stone: Colors.white,
+      cap: Colors.red,
+      letter: Colors.black,
+      base: Colors.teal,
+    );
 
     expect(vA.shouldRepaint(vB), isFalse);
     expect(vA.shouldRepaint(vC), isTrue);

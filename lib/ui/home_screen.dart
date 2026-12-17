@@ -106,11 +106,7 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Row(
-          children: [
-            const BorneMark(size: 28),
-            const SizedBox(width: 10),
-            Text(vTexts.appTitle),
-          ],
+          children: [const BorneMark(size: 28), const SizedBox(width: 10), Text(vTexts.appTitle)],
         ),
         actions: [
           IconButton(
