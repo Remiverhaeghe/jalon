@@ -11,6 +11,7 @@ import '../logic/text_pdf.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
+import 'rental_accounting_export.dart';
 import 'rental_dialogs.dart';
 import 'rental_lease_section.dart';
 import 'rental_pdf.dart';
@@ -175,6 +176,19 @@ class _RentalScreenState extends State<RentalScreen> {
               icon: const Icon(Icons.alarm_add_outlined),
               onPressed: () => _addReminder(vTexts, vItems),
             ),
+          IconButton(
+            key: const Key('rental-accounting'),
+            tooltip: vTexts.accountingExport,
+            icon: const Icon(Icons.work_outline),
+            onPressed: () => exportForAccountant(
+              pContext,
+              pData: _settings.rental,
+              pYear: _year,
+              pSharer: widget.sharer,
+              pMoney: money,
+              pProofs: widget.items?.proofs,
+            ),
+          ),
           IconButton(
             key: const Key('rental-pdf'),
             tooltip: vTexts.rentalPdf,
