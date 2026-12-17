@@ -97,6 +97,11 @@
 - Calcul des jours restants avant une échéance et position d'une échéance sur le cadran (`lib/logic/due.dart`).
 - CI : mise en forme, analyse, tests avec couverture des règles (95 % au moins), APK, recherche de secrets ; préversion pour Obtainium à chaque fusion sur `main`.
 
+### Modifié
+
+- Tuiles chiffrées comme dans Home : coût de l'année, économies, échéances à 30 jours et éléments à compléter dans les Bilans ; loyers, dépenses, solde et mois en retard dans les Logements loués ; entrées, sorties, solde et sorties par mois dans les Relevés.
+- Accueil : le menu sous la barre de titre défile au doigt et dit chaque entrée en toutes lettres (Bilans, Papiers, Relevés, Calendrier, Sauvegarde, Apparence, Verrou), au lieu d'une rangée d'icônes qui débordait sans pouvoir défiler.
+
 ### Corrigé
 
 - Captures de l'accueil : l'aide du premier lancement ne recouvre plus le cadran.

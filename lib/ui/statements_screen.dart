@@ -2,8 +2,11 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/key_figures.dart';
+import '../logic/money.dart';
 import '../logic/secret_box.dart';
 import '../logic/statement.dart';
 import '../logic/statement_item.dart';
@@ -16,10 +19,12 @@ import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pdf_text.dart';
 import '../storage/text_clipboard.dart';
+import 'key_tiles.dart';
 import 'letters_screen.dart';
 import 'statements_advice_sections.dart';
 import 'statements_money_sections.dart';
 import 'statements_sections.dart';
+import 'theme.dart';
 
 /// Analyse de relevés de compte (export CSV ou PDF) : dépenses par famille, budgets, paiements
 /// qui reviennent, doublons, tendances. Rien n'est enregistré sauf les choix de famille et les
@@ -203,6 +208,49 @@ class _StatementsScreenState extends State<StatementsScreen> {
     setState(() => _added.add(pFound.id));
   }
 
+  /// Entrées, sorties, solde et dépense moyenne d'un mois sur la période lue, en tuiles.
+  Widget _figures(BuildContext pContext, AppLocalizations pTexts, StatementFigures pFigures) {
+    final vColors = JalonColors.of(pContext);
+    final vLocale = Localizations.localeOf(pContext);
+    String money(int pCents) => formatMoney(pCents, pLanguage: vLocale.languageCode);
+    final vDate = DateFormat.yMMMd(vLocale.toString());
+    final vPeriod = pTexts.tilePeriod(vDate.format(pFigures.first), vDate.format(pFigures.last));
+
+    return KeyTileGrid(
+      tiles: [
+        KeyTile(
+          icon: Icons.south_west,
+          label: pTexts.tileIncome,
+          value: money(pFigures.income),
+          detail: vPeriod,
+          color: vColors.upkeep,
+          valueKey: const Key('tile-income'),
+        ),
+        KeyTile(
+          icon: Icons.north_east,
+          label: pTexts.tileSpending,
+          value: money(pFigures.spending),
+          detail: vPeriod,
+          valueKey: const Key('tile-spending'),
+        ),
+        KeyTile(
+          icon: Icons.account_balance_wallet_outlined,
+          label: pTexts.tileBalance,
+          value: money(pFigures.balance),
+          color: pFigures.balance < 0 ? Theme.of(pContext).colorScheme.error : vColors.warranty,
+          valueKey: const Key('tile-statement-balance'),
+        ),
+        KeyTile(
+          icon: Icons.calendar_month_outlined,
+          label: pTexts.tilePerMonth,
+          value: money(pFigures.spendingPerMonth),
+          color: vColors.muted,
+          valueKey: const Key('tile-per-month'),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -244,6 +292,11 @@ class _StatementsScreenState extends State<StatementsScreen> {
             ),
             if (_message != null)
               Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
+            if (statementFigures(vLines) case final vFigures?)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: _figures(pContext, vTexts, vFigures),
+              ),
             if (vLines.isNotEmpty)
               ...StatementsSections(
                 lines: vLines,
