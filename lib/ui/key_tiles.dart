@@ -43,7 +43,10 @@ class KeyTileGrid extends StatelessWidget {
         runSpacing: vGap,
         children: [
           for (final vTile in tiles)
-            SizedBox(width: vWidth, child: _TileView(tile: vTile)),
+            SizedBox(
+              width: vWidth,
+              child: _TileView(tile: vTile),
+            ),
         ],
       );
     },

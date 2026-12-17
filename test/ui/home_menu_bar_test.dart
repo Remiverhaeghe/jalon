@@ -16,7 +16,15 @@ void main() {
           appBar: AppBar(
             bottom: HomeMenuBar(
               entries: [
-                for (final vName in ['Bilans', 'Papiers', 'Relevés', 'Calendrier', 'Sauvegarde', 'Apparence', 'Verrou'])
+                for (final vName in [
+                  'Bilans',
+                  'Papiers',
+                  'Relevés',
+                  'Calendrier',
+                  'Sauvegarde',
+                  'Apparence',
+                  'Verrou',
+                ])
                   HomeMenuEntry(
                     key: Key('menu-$vName'),
                     icon: Icons.circle_outlined,
