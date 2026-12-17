@@ -386,7 +386,9 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
                 key: const Key('rental-expense-invoice'),
                 contentPadding: EdgeInsets.zero,
                 leading: Icon(_proof == null ? Icons.receipt_long_outlined : Icons.lock_outline),
-                title: Text(_proof == null ? vTexts.rentalInvoiceNone : vTexts.rentalInvoiceAttached),
+                title: Text(
+                  _proof == null ? vTexts.rentalInvoiceNone : vTexts.rentalInvoiceAttached,
+                ),
                 trailing: _proof == null
                     ? TextButton(
                         key: const Key('rental-invoice-attach'),

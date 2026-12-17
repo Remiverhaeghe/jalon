@@ -155,10 +155,8 @@ Future<bool> exportForAccountant(
 }
 
 /// Mot de passe du dossier chiffré, 8 caractères au moins ; null si on renonce.
-Future<String?> askAccountingPassword(BuildContext pContext) => showDialog<String>(
-  context: pContext,
-  builder: (_) => const _PasswordDialog(),
-);
+Future<String?> askAccountingPassword(BuildContext pContext) =>
+    showDialog<String>(context: pContext, builder: (_) => const _PasswordDialog());
 
 class _PasswordDialog extends StatefulWidget {
   const _PasswordDialog();

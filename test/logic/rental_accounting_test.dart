@@ -61,13 +61,16 @@ void main() {
   test('les lignes suivent les logements puis les dates, recettes et dépenses signées', () {
     final vRows = accountingRows(vData, 2026, vWords);
 
-    expect([for (final vRow in vRows) '${vRow.unit} ${vRow.nature} ${vRow.cents}'], [
-      'Studio repair -12040',
-      'Studio Loyer 52000',
-      'Studio Provisions sur charges 4000',
-      'Maison Loyer 900000',
-      'Maison propertyTax -85000',
-    ]);
+    expect(
+      [for (final vRow in vRows) '${vRow.unit} ${vRow.nature} ${vRow.cents}'],
+      [
+        'Studio repair -12040',
+        'Studio Loyer 52000',
+        'Studio Provisions sur charges 4000',
+        'Maison Loyer 900000',
+        'Maison propertyTax -85000',
+      ],
+    );
     expect(vRows[1].label, 'Loyer de 3/2026');
     expect(vRows[3].label, 'Loyers de 2026');
     expect(vRows[3].date, DateTime(2026, 12, 31));
@@ -88,7 +91,10 @@ void main() {
     final vLines = vCsv.trim().split('\n');
 
     expect(vLines.first, 'date;logement;sens;nature;libelle;montant;facture');
-    expect(vLines[1], '2026-02-10;Studio;dépense;repair;"Plombier; fuite";-120,40;2026-02-10 Studio 1.jpg');
+    expect(
+      vLines[1],
+      '2026-02-10;Studio;dépense;repair;"Plombier; fuite";-120,40;2026-02-10 Studio 1.jpg',
+    );
     expect(vLines[2], '2026-03-04;Studio;recette;Loyer;Loyer de 3/2026;520,00;');
     expect(vLines, hasLength(6));
   });
