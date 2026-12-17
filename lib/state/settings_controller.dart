@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 
+import '../logic/car.dart';
 import '../logic/declarations.dart';
 import '../logic/rental.dart';
 import '../logic/due.dart';
@@ -264,6 +265,15 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Voitures du foyer : contrôle technique, pneus et pleins.
+  List<Car> get cars => carsFromJson(_saved['cars']);
+
+  Future<void> setCars(List<Car> pCars) async {
+    _saved['cars'] = carsToJson(pCars);
+    notifyListeners();
+    await _write();
+  }
+
   /// Jours sans réponse avant que la démarche propose une relance (15 par défaut).
   int get followUpDays {
     final vSaved = _saved['followUpDays'];
@@ -315,6 +325,7 @@ class SettingsController extends ChangeNotifier {
     'statementBudgets',
     'statementRules',
     'rental',
+    'cars',
   ];
 
   /// Les données saisies, prêtes pour la sauvegarde chiffrée.

@@ -47,7 +47,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 5. Classeur et échéances : montants et émetteurs du Classeur repris dans les abonnements, fichier `jalon-echeances` lu par Home et Atelier
 6. Tuiles chiffrées comme dans Home : bilans, logements loués, relevés de compte
 7. Impôts du foyer : déclaration, acomptes, taxe foncière, avis d'impôt manquant
-8. Voiture complète : contrôle technique (4 ans puis 2 ans), Crit'Air, pneus, carnet de pleins et coût au km
+8. Voiture complète : contrôle technique (4 ans puis 2 ans), Crit'Air, pneus, carnet de pleins et coût au km (fait)
 9. Pièces d'identité : fin de validité, rappel 3 mois avant, pièces à fournir
 10. Papiers gérés pour quelqu'un : dossier à part, rappels marqués, export PDF du dossier
 11. Compteurs de la maison : relevés d'eau, d'électricité et de gaz, consommation, fuite repérée

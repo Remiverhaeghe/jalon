@@ -6,8 +6,10 @@ import '../logic/car_log.dart';
 import '../logic/money.dart';
 import '../logic/text_pdf.dart';
 import '../state/items_controller.dart';
+import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'borne_mark.dart';
+import 'car_screen.dart';
 
 /// Une ligne du carnet en texte : « 12 mars 2026 : Vidange, 85 000 km, 120,00 € ».
 String logLine(AppLocalizations pTexts, String pLanguage, LogEntry pEntry) {
@@ -23,9 +25,17 @@ String logLine(AppLocalizations pTexts, String pLanguage, LogEntry pEntry) {
 /// Carnet d'entretien d'un groupe (une voiture, la maison) : les passages faits, le coût noté et les
 /// kilomètres parcourus, à partager en PDF.
 class CarLogScreen extends StatefulWidget {
-  const CarLogScreen({super.key, required this.items, this.sharer = const SystemFileSharer()});
+  const CarLogScreen({
+    super.key,
+    required this.items,
+    this.settings,
+    this.sharer = const SystemFileSharer(),
+  });
 
   final ItemsController items;
+
+  /// Réglages, où vivent les voitures ; sans eux, pas de bouton des voitures.
+  final SettingsController? settings;
   final FileSharer sharer;
 
   @override
@@ -52,7 +62,22 @@ class _CarLogScreenState extends State<CarLogScreen> {
     final vLanguage = Localizations.localeOf(pContext).languageCode;
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.carLogTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.carLogTitle),
+        actions: [
+          if (widget.settings case final SettingsController vSettings)
+            IconButton(
+              key: const Key('open-cars'),
+              tooltip: vTexts.carsOpen,
+              icon: const Icon(Icons.directions_car_outlined),
+              onPressed: () => Navigator.of(pContext).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => CarScreen(settings: vSettings, items: widget.items),
+                ),
+              ),
+            ),
+        ],
+      ),
       body: ListenableBuilder(
         listenable: widget.items,
         builder: (pBuilder, _) {
