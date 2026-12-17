@@ -21,7 +21,14 @@ Future<void> importClasseur(
   }
   final vExchange = ClasseurExchange.parse(vText);
   if (vExchange == null) {
-    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.classeurInvalid)));
+    // Un document choisi ici au lieu du fichier du Classeur : dire où l'importer
+    vMessenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          vText.trimLeft().startsWith('%PDF') ? vTexts.classeurIsDocument : vTexts.classeurInvalid,
+        ),
+      ),
+    );
 
     return;
   }

@@ -373,4 +373,61 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
     });
   });
+
+  testWidgets('un document importé est lu, rangé dans le dossier de la personne', (pTester) async {
+    final vProofs = MemoryProofStore(next: 'doc.pdf')
+      ..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        const PaperData(folders: [PaperFolder(id: 'p', name: 'Paul Fictif')]),
+      ),
+      proofs: vProofs,
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await initializeDateFormatting('fr');
+    await pTester.pumpWidget(localized(PapersScreen(papers: vPapers)));
+
+    await pTester.tap(find.byKey(const Key('import-paper')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('import-pdf')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Lu dans le document : vérifie puis range.'), findsOneWidget);
+    expect(find.text('novembre 2026'), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('import-save')));
+    await pTester.pumpAndSettle();
+
+    final vPaper = vPapers.data.papers.single;
+    expect(vPaper.folderId, 'p');
+    expect(vPaper.kind, PaperKind.payslip);
+    expect(vPaper.period, DateTime(2026, 11));
+    expect(vPaper.proof, 'doc.pdf');
+    expect(find.text('Rangé dans Paul Fictif'), findsOneWidget);
+  });
+
+  testWidgets('renoncer à l\'import efface le document rangé', (pTester) async {
+    final vProofs = MemoryProofStore(next: 'doc.pdf');
+    final vPapers = PapersController(
+      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'p', name: 'Paul')])),
+      proofs: vProofs,
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    await pTester.pumpWidget(localized(PapersScreen(papers: vPapers)));
+
+    await pTester.tap(find.byKey(const Key('import-paper')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('import-pdf')));
+    await pTester.pumpAndSettle();
+    expect(find.textContaining('Pas de texte lisible'), findsOneWidget);
+    await pTester.tap(find.text('Annuler'));
+    await pTester.pumpAndSettle();
+
+    expect(vProofs.removed, ['doc.pdf']);
+    expect(vPapers.data.papers, isEmpty);
+  });
 }

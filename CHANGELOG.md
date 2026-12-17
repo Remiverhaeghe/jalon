@@ -96,6 +96,10 @@
 - Calcul des jours restants avant une échéance et position d'une échéance sur le cadran (`lib/logic/due.dart`).
 - CI : mise en forme, analyse, tests avec couverture des règles (95 % au moins), APK, recherche de secrets ; préversion pour Obtainium à chaque fusion sur `main`.
 
+### Modifié
+
+- Papiers : « Importer un document » (PDF, photo ou scan) lit le document sur le téléphone, en déduit la sorte, le mois et la personne d'après le nom du dossier (mêmes règles que le Classeur du PC), puis range le papier dans son dossier après confirmation ; renoncer efface le document. Le texte des PDF importés sert aussi à la recherche, l'en-tête d'un PDF est cherché dans son premier kilo-octet, et un PDF choisi par erreur dans « Importer le point du Classeur » renvoie vers le bon bouton.
+
 ### Corrigé
 
 - Captures de l'accueil : l'aide du premier lancement ne recouvre plus le cadran.

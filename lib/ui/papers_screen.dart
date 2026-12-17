@@ -7,6 +7,7 @@ import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'classeur_import_dialog.dart';
 import 'folder_screen.dart';
+import 'paper_import.dart';
 import 'paper_text.dart';
 import 'payslips_screen.dart';
 import 'people_screen.dart';
@@ -140,6 +141,15 @@ class PapersScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.only(bottom: 96),
             children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+                child: FilledButton.icon(
+                  key: const Key('import-paper'),
+                  onPressed: () => importPaper(pContext, papers),
+                  icon: const Icon(Icons.upload_file_outlined),
+                  label: Text(vTexts.importTitle),
+                ),
+              ),
               for (final vFolder in papers.folders)
                 ListTile(
                   key: Key('folder-${vFolder.id}'),

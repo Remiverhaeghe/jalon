@@ -1,0 +1,245 @@
+/// Lecture d'un papier importé : à partir de son texte, sa sorte, son mois et la personne à qui il
+/// appartient, pour le ranger dans le bon dossier. Règles simples et lisibles, les mêmes que le
+/// Classeur du PC (`tool/classeur/regles.py`) : des mots-clés par sorte, des dates en chiffres ou
+/// en lettres, le nom du dossier cherché dans le texte.
+library;
+
+import 'papers.dart';
+
+/// Mots-clés de chaque sorte, écrits sans accent ni majuscule.
+const paperKeywords = <PaperKind, List<String>>{
+  PaperKind.payslip: [
+    'bulletin de paie',
+    'bulletin de salaire',
+    'salaire brut',
+    'net a payer avant impot',
+    'net social',
+    'cotisations salariales',
+  ],
+  PaperKind.rentReceipt: ['quittance de loyer', 'quittance', "avis d'echeance loyer"],
+  PaperKind.energyBill: [
+    'edf',
+    'engie',
+    'totalenergies',
+    'kwh',
+    'electricite',
+    'consommation de gaz',
+    'point de livraison',
+  ],
+  PaperKind.phoneBill: [
+    'free mobile',
+    'freebox',
+    'orange',
+    'sfr',
+    'bouygues telecom',
+    'sosh',
+    'forfait mobile',
+    'abonnement internet',
+    'box internet',
+  ],
+  PaperKind.bankStatement: [
+    'releve de compte',
+    'extrait de compte',
+    'releve bancaire',
+    'solde crediteur',
+    'solde debiteur',
+    'ancien solde',
+    'nouveau solde',
+  ],
+  PaperKind.taxNotice: [
+    "avis d'impot",
+    'impot sur le revenu',
+    'taxe fonciere',
+    'avis de situation declarative',
+    'direction generale des finances publiques',
+    'revenu fiscal de reference',
+  ],
+  PaperKind.insuranceCertificate: [
+    "attestation d'assurance",
+    'assurance habitation',
+    'responsabilite civile',
+    'attestation multirisque',
+  ],
+  PaperKind.energyCheque: ['cheque energie', 'chequeenergie'],
+  PaperKind.identity: ["carte nationale d'identite", 'passeport', 'permis de conduire'],
+  PaperKind.other: ['facture', 'devis', 'contrat', 'attestation'],
+};
+
+const _months = {
+  'janvier': 1,
+  'fevrier': 2,
+  'mars': 3,
+  'avril': 4,
+  'mai': 5,
+  'juin': 6,
+  'juillet': 7,
+  'aout': 8,
+  'septembre': 9,
+  'octobre': 10,
+  'novembre': 11,
+  'decembre': 12,
+};
+
+const _accents = {
+  'à': 'a',
+  'â': 'a',
+  'ä': 'a',
+  'ç': 'c',
+  'é': 'e',
+  'è': 'e',
+  'ê': 'e',
+  'ë': 'e',
+  'î': 'i',
+  'ï': 'i',
+  'ô': 'o',
+  'ö': 'o',
+  'ù': 'u',
+  'û': 'u',
+  'ü': 'u',
+  'ÿ': 'y',
+  'œ': 'oe',
+  '’': "'",
+};
+
+/// Texte sans accent ni majuscule, espaces réduits, pour comparer sans souci d'écriture.
+String plainText(String pText) {
+  final vBuffer = StringBuffer();
+  for (final vChar in pText.toLowerCase().split('')) {
+    vBuffer.write(_accents[vChar] ?? vChar);
+  }
+
+  return vBuffer.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
+}
+
+/// Ce qui a été compris d'un papier ; un champ nul quand rien de sûr n'a été trouvé.
+class PaperReading {
+  const PaperReading({this.kind, this.period, this.folderId});
+
+  final PaperKind? kind;
+
+  /// Mois du papier (1er du mois), janvier pour un papier annuel.
+  final DateTime? period;
+
+  /// Dossier de la personne dont le nom apparaît dans le texte.
+  final String? folderId;
+
+  bool get isEmpty => kind == null && period == null && folderId == null;
+}
+
+/// Sorte au plus grand nombre de mots-clés trouvés ; « autre » ne gagne que si elle est seule, et
+/// rien n'est choisi à égalité entre deux sortes.
+PaperKind? readPaperKind(String pPlain) {
+  final vScores = <PaperKind, int>{};
+  for (final MapEntry(key: vKind, value: vWords) in paperKeywords.entries) {
+    final vFound = vWords.where(pPlain.contains).length;
+    if (vFound > 0) {
+      vScores[vKind] = vFound;
+    }
+  }
+  final vPrecise = {
+    for (final vEntry in vScores.entries)
+      if (vEntry.key != PaperKind.other) vEntry.key: vEntry.value,
+  };
+  if (vPrecise.isNotEmpty) {
+    final vBest = vPrecise.values.reduce((pA, pB) => pA > pB ? pA : pB);
+    final vWinners = [
+      for (final vEntry in vPrecise.entries)
+        if (vEntry.value == vBest) vEntry.key,
+    ];
+
+    return vWinners.length == 1 ? vWinners.single : null;
+  }
+
+  return vScores.containsKey(PaperKind.other) ? PaperKind.other : null;
+}
+
+/// Mois du papier : la période annoncée d'abord (« période du 01/03/2026 »), puis un mois écrit en
+/// lettres (« mars 2026 »), puis la date la plus citée, puis l'année la plus citée (janvier).
+DateTime? readPaperPeriod(String pPlain) {
+  final vAnnounced = RegExp(
+    r'(periode|mois de|du)\s*:?\s*(\d{1,2})[/.\-](\d{1,2})[/.\-](20\d{2})',
+  ).firstMatch(pPlain);
+  if (vAnnounced != null) {
+    final vMonth = int.parse(vAnnounced.group(3)!);
+    if (vMonth >= 1 && vMonth <= 12) {
+      return DateTime(int.parse(vAnnounced.group(4)!), vMonth);
+    }
+  }
+  final vWritten = RegExp(
+    r'\b(janvier|fevrier|mars|avril|mai|juin|juillet|aout|septembre|octobre|novembre|decembre)\s+(20\d{2})\b',
+  ).firstMatch(pPlain);
+  if (vWritten != null) {
+    return DateTime(int.parse(vWritten.group(2)!), _months[vWritten.group(1)]!);
+  }
+  final vCounts = <DateTime, int>{};
+  for (final vMatch in RegExp(
+    r'(?<!\d)(\d{1,2})[/.\-](\d{1,2})[/.\-](20\d{2})(?!\d)',
+  ).allMatches(pPlain)) {
+    final vMonth = int.parse(vMatch.group(2)!);
+    if (vMonth >= 1 && vMonth <= 12) {
+      final vKey = DateTime(int.parse(vMatch.group(3)!), vMonth);
+      vCounts[vKey] = (vCounts[vKey] ?? 0) + 1;
+    }
+  }
+  if (vCounts.isNotEmpty) {
+    return _mostCited(vCounts);
+  }
+  final vYears = <DateTime, int>{};
+  for (final vMatch in RegExp(r'\b(20\d{2})\b').allMatches(pPlain)) {
+    final vKey = DateTime(int.parse(vMatch.group(1)!));
+    vYears[vKey] = (vYears[vKey] ?? 0) + 1;
+  }
+
+  return vYears.isEmpty ? null : _mostCited(vYears);
+}
+
+/// La clé la plus citée ; à égalité, la première rencontrée.
+DateTime _mostCited(Map<DateTime, int> pCounts) {
+  var rBest = pCounts.keys.first;
+  for (final vEntry in pCounts.entries) {
+    if (vEntry.value > pCounts[rBest]!) {
+      rBest = vEntry.key;
+    }
+  }
+
+  return rBest;
+}
+
+/// Dossier dont tous les mots du nom (trois lettres au moins) apparaissent dans le texte ; le plus
+/// précis gagne (le plus de mots), rien à égalité.
+String? readPaperFolder(String pPlain, List<PaperFolder> pFolders) {
+  final vWords = pPlain.split(RegExp(r"[^a-z0-9']+")).toSet();
+  String? rId;
+  var vBest = 0;
+  var vTie = false;
+  for (final vFolder in pFolders) {
+    final vNameWords = plainText(
+      vFolder.name,
+    ).split(RegExp(r"[^a-z0-9']+")).where((pWord) => pWord.length >= 3).toList();
+    if (vNameWords.isEmpty || !vNameWords.every(vWords.contains)) {
+      continue;
+    }
+    if (vNameWords.length > vBest) {
+      rId = vFolder.id;
+      vBest = vNameWords.length;
+      vTie = false;
+    } else if (vNameWords.length == vBest) {
+      vTie = true;
+    }
+  }
+
+  return vTie ? null : rId;
+}
+
+/// Ce que dit le texte [pText] d'un papier, avec les dossiers [pFolders] où le ranger.
+PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
+  final vPlain = plainText(pText);
+  final vKind = readPaperKind(vPlain);
+  final vPeriod = readPaperPeriod(vPlain);
+
+  return PaperReading(
+    kind: vKind,
+    period: vPeriod == null || vKind == null ? vPeriod : periodOf(vPeriod, vKind.cadence),
+    folderId: readPaperFolder(vPlain, pFolders),
+  );
+}

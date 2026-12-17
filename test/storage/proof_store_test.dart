@@ -169,7 +169,7 @@ void main() {
     expect(vSidecar.existsSync(), isFalse);
   });
 
-  test('un PDF importé n\'a pas de texte, une photo est lue une seule fois', () async {
+  test('un PDF importé se lit par son texte, une photo est lue une seule fois', () async {
     var vCalls = 0;
     final vStore = FileProofStore(
       vProofs,
@@ -181,15 +181,35 @@ void main() {
         return 'Quittance';
       },
       vault: vVault,
+      pdfReader: (pBytes) => 'Bulletin de paie',
       clock: () => DateTime.fromMillisecondsSinceEpoch(vCalls),
     );
     final vPdf = (await vStore.add('a', ProofSource.pdf))!;
     final vJpg = (await vStore.add('b', ProofSource.camera))!;
 
-    expect(await vStore.searchText(vPdf), isNull);
+    expect(await vStore.searchText(vPdf), 'Bulletin de paie');
     expect(await vStore.searchText(vJpg), 'Quittance');
     expect(await vStore.searchText(vJpg), 'Quittance');
     expect(vCalls, 1);
     expect(await vStore.readPhoto(ProofSource.scan), isNull);
+  });
+
+  test('un PDF sans texte ou illisible ne donne rien', () async {
+    final vStore = FileProofStore(
+      vProofs,
+      picker: (pSource) async => PickedProof('pdf', () async => vPhoto),
+      vault: vVault,
+      pdfReader: (pBytes) => throw const FormatException('abîmé'),
+    );
+    final vPdf = (await vStore.add('a', ProofSource.pdf))!;
+
+    expect(await vStore.searchText(vPdf), isNull);
+  });
+
+  test('l\'en-tête d\'un PDF se cherche dans le premier kilo-octet', () {
+    expect(looksLikePdf('%PDF-1.7'.codeUnits), isTrue);
+    expect(looksLikePdf([0xEF, 0xBB, 0xBF, ...'%PDF-1.4'.codeUnits]), isTrue);
+    expect(looksLikePdf('GIF89a'.codeUnits), isFalse);
+    expect(looksLikePdf(const []), isFalse);
   });
 }

@@ -1,0 +1,68 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/paper_reader.dart';
+import 'package:jalon/logic/papers.dart';
+
+void main() {
+  const vFolders = [
+    PaperFolder(id: 'p', name: 'Paul Fictif'),
+    PaperFolder(id: 'm', name: 'Marie Exemple'),
+  ];
+
+  test('un bulletin de paie est reconnu avec son mois et sa personne', () {
+    final vReading = readPaper(
+      'BULLETIN DE SALAIRE\nPériode du 01/03/2026 au 31/03/2026\nM. Paul FICTIF\nSalaire brut 2 100,00',
+      vFolders,
+    );
+
+    expect(vReading.kind, PaperKind.payslip);
+    expect(vReading.period, DateTime(2026, 3));
+    expect(vReading.folderId, 'p');
+    expect(vReading.isEmpty, isFalse);
+  });
+
+  test('un mois écrit en lettres et un papier annuel gardent la bonne période', () {
+    expect(readPaperPeriod(plainText('Quittance de loyer — Mars 2026')), DateTime(2026, 3));
+    final vTax = readPaper('Avis d’impôt 2026 sur les revenus 2025, Marie Exemple', vFolders);
+    expect(vTax.kind, PaperKind.taxNotice);
+    expect(vTax.period, DateTime(2026));
+    expect(vTax.folderId, 'm');
+  });
+
+  test('la date la plus citée, puis l\'année la plus citée', () {
+    expect(
+      readPaperPeriod('echeance 12/05/2026, paye le 12/05/2026, edite le 02/06/2026'),
+      DateTime(2026, 5),
+    );
+    expect(readPaperPeriod('exercice 2025 et 2025, edite en 2026'), DateTime(2025));
+    expect(readPaperPeriod('sans date'), isNull);
+    expect(readPaperPeriod('du 01/13/2026'), DateTime(2026));
+  });
+
+  test('« autre » ne gagne que seul, rien à égalité', () {
+    expect(readPaperKind('facture n 12'), PaperKind.other);
+    expect(readPaperKind('facture edf kwh'), PaperKind.energyBill);
+    expect(readPaperKind('quittance, releve de compte'), isNull);
+    expect(readPaperKind('rien de connu'), isNull);
+  });
+
+  test('le dossier se trouve par tous les mots de son nom, rien à égalité', () {
+    expect(readPaperFolder('paul fictif', vFolders), 'p');
+    expect(readPaperFolder('paul seulement', vFolders), isNull);
+    expect(
+      readPaperFolder('paul fictif et marie exemple', vFolders),
+      isNull,
+    );
+    expect(
+      readPaperFolder('paul fictif junior', const [
+        PaperFolder(id: 'a', name: 'Paul Fictif'),
+        PaperFolder(id: 'b', name: 'Paul Fictif Junior'),
+      ]),
+      'b',
+    );
+    expect(readPaperFolder('x', const [PaperFolder(id: 'c', name: 'Al')]), isNull);
+  });
+
+  test('un texte vide ne donne rien', () {
+    expect(readPaper('', vFolders).isEmpty, isTrue);
+  });
+}
