@@ -12,11 +12,19 @@ import 'package:image_picker/image_picker.dart';
 import '../logic/proof_crypto.dart';
 import 'document_scanner.dart';
 import 'key_vault.dart';
+import 'pdf_text.dart';
 import 'text_recognizer.dart';
 
 /// D'où vient la pièce jointe d'une facture ou d'une notice : une photo, un fichier PDF, ou un
 /// scan de plusieurs pages, recadrées par le téléphone et réunies en un PDF.
 enum ProofSource { camera, gallery, pdf, scan }
+
+/// Vrai quand [pBytes] porte l'en-tête d'un PDF dans son premier kilo-octet.
+bool looksLikePdf(List<int> pBytes) {
+  final vHead = String.fromCharCodes(pBytes.take(1024));
+
+  return vHead.contains('%PDF');
+}
 
 /// Vrai quand le fichier [pName] est un PDF.
 bool isPdfProof(String pName) => pName.toLowerCase().endsWith('.pdf');
@@ -82,8 +90,9 @@ Future<PickedProof?> pickSystemProof(ProofSource pSource) async {
       return null;
     }
     final vBytes = await vFile.readAsBytes();
-    // Un PDF commence par « %PDF » : tout autre fichier choisi par erreur est refusé
-    if (vBytes.length < 4 || String.fromCharCodes(vBytes.sublist(0, 4)) != '%PDF') {
+    // Un PDF porte « %PDF » dans son premier kilo-octet (certains logiciels écrivent quelques
+    // octets avant) : tout autre fichier choisi par erreur est refusé
+    if (!looksLikePdf(vBytes)) {
       return null;
     }
 
@@ -109,8 +118,12 @@ class FileProofStore implements ProofStore {
     this.picker = pickSystemProof,
     this.recognizer = recognizeSystemText,
     this.vault = const SecureKeyVault(),
+    this.pdfReader = readPdfText,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
+
+  /// Lecture du texte d'un PDF importé, sur le téléphone.
+  final PdfTextReader pdfReader;
 
   final Directory folder;
   final ProofPicker picker;
@@ -231,11 +244,8 @@ class FileProofStore implements ProofStore {
 
       return vText.isEmpty ? null : vText;
     }
-    // Un PDF importé n'a pas d'image à lire ; celui d'un scan a gardé son texte à l'ajout
-    if (isPdfProof(pName)) {
-      return null;
-    }
-    final rText = await readText(pName);
+    // Un PDF importé se lit par son texte ; celui d'un scan a gardé son texte à l'ajout
+    final rText = isPdfProof(pName) ? await _pdfText(pName) : await readText(pName);
     try {
       if (await _file(pName)!.exists()) {
         // Une photo sans texte garde un fichier vide : elle n'est pas relue à chaque recherche
@@ -246,6 +256,23 @@ class FileProofStore implements ProofStore {
     }
 
     return rText;
+  }
+
+  /// Texte d'un PDF rangé ; null quand il n'a pas de texte (PDF d'images) ou qu'il est illisible.
+  Future<String?> _pdfText(String pName) async {
+    final vBytes = await read(pName);
+    if (vBytes == null) {
+      return null;
+    }
+    try {
+      final vText = pdfReader(vBytes).trim();
+
+      return vText.isEmpty ? null : vText;
+    } on Object catch (pError) {
+      developer.log('Lecture du PDF impossible : ${pError.runtimeType}', name: 'jalon.photos');
+
+      return null;
+    }
   }
 
   /// Texte de la photo [pBytes], lu par ML Kit.
