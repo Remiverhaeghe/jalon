@@ -91,7 +91,9 @@ class _CarDialogState extends State<_CarDialog> {
             ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(vTexts.carLastInspection),
-              subtitle: Text(_inspection == null ? vTexts.carNoInspection : vDate.format(_inspection!)),
+              subtitle: Text(
+                _inspection == null ? vTexts.carNoInspection : vDate.format(_inspection!),
+              ),
               onTap: () async {
                 final vPicked = await _pick(_inspection ?? widget.now);
                 if (vPicked != null) {

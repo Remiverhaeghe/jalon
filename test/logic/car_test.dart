@@ -86,6 +86,11 @@ void main() {
     expect(vBack.tyresKm, 40000);
     expect(vBack.fills.single.costCents, 7000);
     expect(carsFromJson('abîmé'), isEmpty);
-    expect(carsFromJson([{'id': 1}]), isEmpty);
+    expect(
+      carsFromJson([
+        {'id': 1},
+      ]),
+      isEmpty,
+    );
   });
 }
