@@ -28,12 +28,12 @@ void main() {
       ).body;
 
   test('la contestation cite le prélèvement, avec ou sans date', () {
-    expect(body(LetterKind.dispute), contains('Je conteste le prélèvement suivant : Détail test.'));
+    expect(body(LetterKind.dispute), contains('que je ne m\'explique pas : Détail test.'));
     expect(
       body(LetterKind.dispute, pDate: DateTime(2026, 12, 2)),
-      contains('Détail test, effectué le 2 décembre 2026.'),
+      contains('effectué le 2 décembre 2026, que je ne m\'explique pas : Détail test.'),
     );
-    expect(body(LetterKind.dispute), contains('m\'en justifier par écrit'));
+    expect(body(LetterKind.dispute), contains('m\'en indiquer le motif'));
   });
 
   test('la relance rappelle la demande et sa date d\'envoi', () {
@@ -42,11 +42,11 @@ void main() {
       body(LetterKind.followUp, pDate: DateTime(2026, 11, 20)),
       contains('de ma demande du 20 novembre 2026 : Détail test.'),
     );
-    expect(body(LetterKind.followUp), contains('où en est ma demande'));
+    expect(body(LetterKind.followUp), contains('où en est son traitement'));
   });
 
   test('la demande de remboursement cite les frais', () {
-    expect(body(LetterKind.fees), contains('rembourser les frais suivants : Détail test.'));
+    expect(body(LetterKind.fees), contains('les frais suivants : Détail test.'));
     expect(
       body(LetterKind.fees, pDate: DateTime(2026, 12, 2)),
       contains('prélevés le 2 décembre 2026'),
@@ -54,10 +54,10 @@ void main() {
   });
 
   test('le changement d\'adresse donne la nouvelle adresse et la date d\'effet', () {
-    expect(body(LetterKind.address), contains('Ma nouvelle adresse est : Détail test.'));
+    expect(body(LetterKind.address), contains('Voici ma nouvelle adresse : Détail test.'));
     expect(
       body(LetterKind.address, pDate: DateTime(2027, 1, 5)),
-      contains('à compter du 5 janvier 2027. Ma nouvelle adresse est : Détail test.'),
+      contains('à compter du 5 janvier 2027. Voici ma nouvelle adresse : Détail test.'),
     );
   });
 
@@ -72,7 +72,8 @@ void main() {
     );
 
     expect(vMail.subject, 'Demande de remboursement de frais');
-    expect(vMail.body, startsWith('Madame, Monsieur,'));
+    expect(vMail.body, startsWith('Bonjour,'));
+    expect(vMail.body, contains('Bien cordialement,'));
   });
 
   Future<(MemoryClipboard, MemoryFileSharer)> open(WidgetTester pTester) async {
