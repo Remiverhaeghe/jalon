@@ -75,11 +75,15 @@ class _UnitDialog extends StatefulWidget {
 
 class _UnitDialogState extends State<_UnitDialog> {
   late final _name = TextEditingController(text: widget.unit.name);
+  late final _price = TextEditingController(
+    text: widget.unit.priceCents == 0 ? '' : plainEuros(widget.unit.priceCents),
+  );
   late var _kind = widget.unit.kind;
 
   @override
   void dispose() {
     _name.dispose();
+    _price.dispose();
     super.dispose();
   }
 
@@ -116,6 +120,12 @@ class _UnitDialogState extends State<_UnitDialog> {
             selected: {_kind},
             onSelectionChanged: (pKinds) => setState(() => _kind = pKinds.single),
           ),
+          TextField(
+            key: const Key('rental-unit-price'),
+            controller: _price,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: vTexts.rentalUnitPrice),
+          ),
         ],
       ),
       actions: [
@@ -125,7 +135,15 @@ class _UnitDialogState extends State<_UnitDialog> {
           onPressed: () {
             final vName = _name.text.trim();
             if (vName.isNotEmpty) {
-              Navigator.pop(pContext, RentalUnit(id: widget.unit.id, name: vName, kind: _kind));
+              Navigator.pop(
+                pContext,
+                RentalUnit(
+                  id: widget.unit.id,
+                  name: vName,
+                  kind: _kind,
+                  priceCents: parseCents(_price.text) ?? 0,
+                ),
+              );
             }
           },
           child: Text(vTexts.save),
