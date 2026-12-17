@@ -45,16 +45,14 @@ class HomeMenuBar extends StatelessWidget implements PreferredSizeWidget {
           itemBuilder: (pItem, pIndex) {
             final vEntry = entries[pIndex];
 
-            return Tooltip(
-              message: vEntry.label,
-              child: ActionChip(
-                key: vEntry.key,
-                avatar: Icon(vEntry.icon, size: 18, color: vColors.subscription),
-                label: Text(vEntry.label),
-                backgroundColor: vColors.surface,
-                side: BorderSide(color: vColors.track),
-                onPressed: vEntry.onTap,
-              ),
+            return ActionChip(
+              key: vEntry.key,
+              tooltip: vEntry.label,
+              avatar: Icon(vEntry.icon, size: 18, color: vColors.subscription),
+              label: Text(vEntry.label),
+              backgroundColor: vColors.surface,
+              side: BorderSide(color: vColors.track),
+              onPressed: vEntry.onTap,
             );
           },
         ),

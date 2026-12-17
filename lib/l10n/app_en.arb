@@ -614,7 +614,7 @@
   "tileUpcoming": "In 30 days",
   "tileUpcomingCount": "{count} due date(s)",
   "@tileUpcomingCount": {"placeholders": {"count": {"type": "int"}}},
-  "tileIncomplete": "To complete",
+  "tileIncomplete": "Missing details",
   "tileRents": "Rents",
   "tileExpenses": "Expenses",
   "tileBalance": "Balance",

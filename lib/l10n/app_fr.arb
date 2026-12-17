@@ -614,7 +614,7 @@
   "tileUpcoming": "Dans 30 jours",
   "tileUpcomingCount": "{count} échéance(s)",
   "@tileUpcomingCount": {"placeholders": {"count": {"type": "int"}}},
-  "tileIncomplete": "À compléter",
+  "tileIncomplete": "Infos manquantes",
   "tileRents": "Loyers",
   "tileExpenses": "Dépenses",
   "tileBalance": "Solde",

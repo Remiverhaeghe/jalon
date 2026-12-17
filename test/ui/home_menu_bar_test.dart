@@ -46,6 +46,7 @@ void main() {
         matching: find.byType(Scrollable),
       ),
     );
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('menu-Verrou')));
     await pTester.pump();
 
