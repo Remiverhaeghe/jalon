@@ -189,7 +189,10 @@ FoncierReturn foncierReturn(RentalData pData, int pYear) {
     propertyTax: vSums[RentalExpenseKind.propertyTax]!,
     coproProvisions: vSums[RentalExpenseKind.coproProvision]!,
     interest: vSums[RentalExpenseKind.loanInterest]!,
-    notDeductible: vSums[RentalExpenseKind.enlargement]! + vSums[RentalExpenseKind.tenantCharge]!,
+    notDeductible:
+        vSums[RentalExpenseKind.enlargement]! +
+        vSums[RentalExpenseKind.tenantCharge]! +
+        vSums[RentalExpenseKind.recoverable]!,
   );
 }
 
@@ -207,7 +210,7 @@ FurnishedReturn furnishedReturn(RentalData pData, int pYear) {
             RentalExpenseKind.energyRenovation ||
             RentalExpenseKind.enlargement:
           vLater += vExpense.amountCents;
-        case RentalExpenseKind.tenantCharge:
+        case RentalExpenseKind.tenantCharge || RentalExpenseKind.recoverable:
           vNever += vExpense.amountCents;
         case RentalExpenseKind.repair ||
             RentalExpenseKind.insurance ||

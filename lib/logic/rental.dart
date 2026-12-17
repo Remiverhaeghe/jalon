@@ -3,6 +3,8 @@
 library;
 
 import 'item.dart';
+import 'rental_lease.dart';
+import 'rental_payments.dart';
 
 /// Location vide (revenus fonciers, déclaration 2044) ou meublée (BIC, LMNP).
 enum RentalKind {
@@ -44,7 +46,12 @@ enum RentalExpenseKind {
   coproProvision,
 
   /// Intérêts d'emprunt (ligne 250).
-  loanInterest;
+  loanInterest,
+
+  /// Charges récupérables payées pour le locataire (eau, ordures ménagères, parties communes) :
+  /// remboursées par ses provisions, ni déductibles ni imposables ; elles servent à la
+  /// régularisation annuelle des charges.
+  recoverable;
 
   static RentalExpenseKind? fromName(Object? pName) =>
       values.where((pKind) => pKind.name == pName).firstOrNull;
@@ -59,13 +66,27 @@ enum RentalExpenseKind {
 }
 
 class RentalUnit {
-  const RentalUnit({required this.id, required this.name, this.kind = RentalKind.unfurnished});
+  const RentalUnit({
+    required this.id,
+    required this.name,
+    this.kind = RentalKind.unfurnished,
+    this.priceCents = 0,
+  });
 
   final String id;
   final String name;
   final RentalKind kind;
 
-  Map<String, Object?> toJson() => {'id': id, 'name': name, 'kind': kind.name};
+  /// Prix de revient du logement (achat, frais de notaire et d'agence, gros travaux) pour le
+  /// rendement ; 0 quand il n'est pas saisi.
+  final int priceCents;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'kind': kind.name,
+    if (priceCents > 0) 'price': priceCents,
+  };
 
   static RentalUnit? fromJson(Object? pJson) {
     if (pJson is! Map<String, Object?>) {
@@ -77,10 +98,13 @@ class RentalUnit {
       return null;
     }
 
+    final vPrice = pJson['price'];
+
     return RentalUnit(
       id: vId,
       name: vName,
       kind: RentalKind.fromName(pJson['kind']) ?? RentalKind.unfurnished,
+      priceCents: vPrice is int ? vPrice : 0,
     );
   }
 }
@@ -163,11 +187,27 @@ class RentalRent {
 }
 
 class RentalData {
-  const RentalData({this.units = const [], this.expenses = const [], this.rents = const []});
+  const RentalData({
+    this.units = const [],
+    this.expenses = const [],
+    this.rents = const [],
+    this.leases = const [],
+    this.landlord = const Landlord(),
+    this.payments = const [],
+  });
 
   final List<RentalUnit> units;
   final List<RentalExpense> expenses;
   final List<RentalRent> rents;
+
+  /// Baux, en cours ou finis : un logement peut en avoir eu plusieurs.
+  final List<RentalLease> leases;
+
+  /// Le bailleur, pour les quittances.
+  final Landlord landlord;
+
+  /// Loyers reçus mois par mois.
+  final List<RentPayment> payments;
 
   /// Loyers d'un logement pour une année ; 0 quand rien n'est saisi.
   int rentOf(String pUnitId, int pYear) => rents
@@ -191,10 +231,47 @@ class RentalData {
     List<RentalUnit>? units,
     List<RentalExpense>? expenses,
     List<RentalRent>? rents,
+    List<RentalLease>? leases,
+    Landlord? landlord,
+    List<RentPayment>? payments,
   }) => RentalData(
     units: units ?? this.units,
     expenses: expenses ?? this.expenses,
     rents: rents ?? this.rents,
+    leases: leases ?? this.leases,
+    landlord: landlord ?? this.landlord,
+    payments: payments ?? this.payments,
+  );
+
+  /// Note le loyer d'un mois reçu, ou l'efface ([pPayment] avec [pRemove]) ; les loyers de l'année
+  /// du logement deviennent la somme des loyers reçus, pour la 2044.
+  RentalData withPayment(RentPayment pPayment, {bool pRemove = false}) {
+    final vPayments = [
+      for (final vPay in payments)
+        if (vPay.unitId != pPayment.unitId || vPay.month != pPayment.month) vPay,
+      if (!pRemove) pPayment,
+    ];
+    final vYear = pPayment.month.year;
+
+    return copyWith(
+      payments: vPayments,
+    ).withRent(pPayment.unitId, vYear, rentsReceived(vPayments, pPayment.unitId, vYear) ?? 0);
+  }
+
+  /// Ajoute ou remplace un bail, reconnu à son logement et à sa date d'entrée.
+  RentalData withLease(RentalLease pLease) => copyWith(
+    leases: [
+      for (final vLease in leases)
+        if (vLease.unitId != pLease.unitId || vLease.start != pLease.start) vLease,
+      pLease,
+    ],
+  );
+
+  RentalData withoutLease(RentalLease pLease) => copyWith(
+    leases: [
+      for (final vLease in leases)
+        if (vLease.unitId != pLease.unitId || vLease.start != pLease.start) vLease,
+    ],
   );
 
   /// Ajoute ou remplace un logement.
@@ -206,8 +283,17 @@ class RentalData {
     ],
   );
 
-  /// Retire un logement avec ses loyers et ses dépenses.
+  /// Retire un logement avec ses loyers, ses dépenses et ses baux.
   RentalData withoutUnit(String pUnitId) => RentalData(
+    landlord: landlord,
+    payments: [
+      for (final vPay in payments)
+        if (vPay.unitId != pUnitId) vPay,
+    ],
+    leases: [
+      for (final vLease in leases)
+        if (vLease.unitId != pUnitId) vLease,
+    ],
     units: [
       for (final vUnit in units)
         if (vUnit.id != pUnitId) vUnit,
@@ -251,6 +337,9 @@ class RentalData {
     'units': [for (final vUnit in units) vUnit.toJson()],
     'expenses': [for (final vExpense in expenses) vExpense.toJson()],
     'rents': [for (final vRent in rents) vRent.toJson()],
+    if (leases.isNotEmpty) 'leases': [for (final vLease in leases) vLease.toJson()],
+    if (!landlord.isEmpty) 'landlord': landlord.toJson(),
+    if (payments.isNotEmpty) 'payments': [for (final vPay in payments) vPay.toJson()],
   };
 
   /// Relit les données ; une entrée abîmée est ignorée, le reste est gardé.
@@ -268,6 +357,9 @@ class RentalData {
       units: read(pJson['units'], RentalUnit.fromJson),
       expenses: read(pJson['expenses'], RentalExpense.fromJson),
       rents: read(pJson['rents'], RentalRent.fromJson),
+      leases: read(pJson['leases'], RentalLease.fromJson),
+      landlord: Landlord.fromJson(pJson['landlord']),
+      payments: read(pJson['payments'], RentPayment.fromJson),
     );
   }
 }
