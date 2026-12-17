@@ -35,7 +35,7 @@ void main() {
     expect(vText, startsWith('Camille Test\n1 rue Test\n\nFait à Lille, le 14 décembre 2026'));
     expect(vText, contains('« Streaming test »'));
     expect(vText, contains('Référence : AB123'));
-    expect(vText, contains('prend effet le 20 janvier 2027'));
+    expect(vText, contains('prenne effet le 20 janvier 2027'));
     expect(vText, endsWith('Camille Test'));
   });
 
@@ -47,7 +47,8 @@ void main() {
     final vText = build(pMail: true, pName: 'Camille Test');
 
     expect(vText.subject, 'Résiliation de mon contrat Streaming test');
-    expect(vText.body, startsWith('Madame, Monsieur,'));
+    expect(vText.body, startsWith('Bonjour,'));
+    expect(vText.body, contains('pour tout renseignement complémentaire'));
     expect(vText.body, contains('Camille Test'));
     expect(vText.body, isNot(contains('Fait à')));
   });

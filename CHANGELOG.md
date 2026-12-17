@@ -5,6 +5,7 @@
 ### Ajouté
 
 - Quittances de loyer : chaque quittance reprend le loyer et les charges réellement reçus et le jour du paiement, la période suit les dates du bail en début et fin de location ; un mois impayé n'en a pas (article 21 de la loi de 1989). Un mois noté payé propose sa quittance d'un toucher, et « Quittances de l'année » réunit tous les mois payés en un PDF, une page par mois.
+- Courriers types plus courtois (contestation de prélèvement, remboursement de frais, changement d'adresse, relance, résiliation, relance et mise en demeure de loyer) : on expose les faits avant de demander, « je vous remercie de bien vouloir » plutôt que « je vous demande », une phrase de disponibilité et la formule de politesse complète ; un mail commence par « Bonjour, » et finit par « Bien cordialement, ». La relance de loyer propose de trouver une solution ensemble ; la mise en demeure garde son délai de huit jours.
 - Export pour le comptable (Logements loués) : recettes et dépenses de l'année par logement, loyers mois par mois avec les provisions sur charges, en tableau CSV ou en dossier PDF chiffré (AES 256, mot de passe de 8 caractères au moins) avec les totaux par logement et les factures : photos à la suite, PDF joints au document. Une dépense garde sa facture (photo, PDF ou scan), chiffrée sur le téléphone et reprise dans la sauvegarde.
 - Nouvelle identité : la borne kilométrique à chapeau laiton et son « J » remplace le cadran. Icône Android et web, écran de lancement bleu nuit, borne en tête de l'accueil, sur les écrans vides (accueil, papiers, coffre, personnes, carnet, épargne, bulletins, inventaire), sur le widget et en tête des PDF. Un seul dessin, dans un carré de 100 : `tool/dessiner_icone.py`, `BorneMark`, `drawPdfBorne`.
 - Logements loués, loyers mois par mois : chaque mois du bail se coche reçu, un loyer non reçu après le 10 passe en retard ; lettre de relance et mise en demeure en PDF ; les loyers reçus font le total de l'année pour la 2044.
@@ -97,6 +98,12 @@
 - Squelette de l'appli : écran d'accueil avec le cadran des 60 prochains jours (vide), thème sombre « Roue », textes en français et en anglais.
 - Calcul des jours restants avant une échéance et position d'une échéance sur le cadran (`lib/logic/due.dart`).
 - CI : mise en forme, analyse, tests avec couverture des règles (95 % au moins), APK, recherche de secrets ; préversion pour Obtainium à chaque fusion sur `main`.
+
+### Modifié
+
+- Papiers : « Importer un document » (PDF, photo ou scan) lit le document sur le téléphone, en déduit la sorte, le mois et la personne d'après le nom du dossier (mêmes règles que le Classeur du PC), puis range le papier dans son dossier après confirmation ; renoncer efface le document. Le texte des PDF importés sert aussi à la recherche, l'en-tête d'un PDF est cherché dans son premier kilo-octet, et un PDF choisi par erreur dans « Importer le point du Classeur » renvoie vers le bon bouton.
+- Tuiles chiffrées comme dans Home : coût de l'année, économies, échéances à 30 jours et éléments à compléter dans les Bilans ; loyers, dépenses, solde et mois en retard dans les Logements loués ; entrées, sorties, solde et sorties par mois dans les Relevés.
+- Accueil : le menu sous la barre de titre défile au doigt et dit chaque entrée en toutes lettres (Bilans, Papiers, Relevés, Calendrier, Sauvegarde, Apparence, Verrou), au lieu d'une rangée d'icônes qui débordait sans pouvoir défiler.
 
 ### Corrigé
 
