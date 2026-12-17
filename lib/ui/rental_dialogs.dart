@@ -216,6 +216,40 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
     text: widget.expense.amountCents == 0 ? '' : plainEuros(widget.expense.amountCents),
   );
   late final _label = TextEditingController(text: widget.expense.label);
+  late var _proof = widget.expense.proof;
+
+  /// Joint la facture (photo, PDF ou scan), rangée chiffrée avec les pièces jointes de l'appli.
+  Future<void> _attachInvoice(AppLocalizations pTexts, ProofStore pStore) async {
+    final vSource = await showModalBottomSheet<ProofSource>(
+      context: context,
+      builder: (pSheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (vPick, vIcon, vLabel) in [
+              (ProofSource.camera, Icons.photo_camera_outlined, pTexts.proofCamera),
+              (ProofSource.gallery, Icons.photo_library_outlined, pTexts.proofGallery),
+              (ProofSource.pdf, Icons.picture_as_pdf_outlined, pTexts.proofPdf),
+              (ProofSource.scan, Icons.document_scanner_outlined, pTexts.proofScan),
+            ])
+              ListTile(
+                key: Key('rental-attach-${vPick.name}'),
+                leading: Icon(vIcon),
+                title: Text(vLabel),
+                onTap: () => Navigator.pop(pSheet, vPick),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (vSource == null) {
+      return;
+    }
+    final vName = await pStore.add(widget.expense.id, vSource);
+    if (vName != null && mounted) {
+      setState(() => _proof = vName);
+    }
+  }
 
   @override
   void dispose() {
@@ -347,6 +381,25 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
               title: Text(vTexts.rentalExpensePaid(DateFormat.yMMMMd(vLanguage).format(_paidOn))),
               trailing: TextButton(onPressed: _pickDate, child: Text(vTexts.pickDate)),
             ),
+            if (vProofs != null)
+              ListTile(
+                key: const Key('rental-expense-invoice'),
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(_proof == null ? Icons.receipt_long_outlined : Icons.lock_outline),
+                title: Text(_proof == null ? vTexts.rentalInvoiceNone : vTexts.rentalInvoiceAttached),
+                trailing: _proof == null
+                    ? TextButton(
+                        key: const Key('rental-invoice-attach'),
+                        onPressed: () => _attachInvoice(vTexts, vProofs),
+                        child: Text(vTexts.rentalInvoiceAttach),
+                      )
+                    : IconButton(
+                        key: const Key('rental-invoice-remove'),
+                        tooltip: vTexts.rentalInvoiceRemove,
+                        icon: const Icon(Icons.close),
+                        onPressed: () => setState(() => _proof = null),
+                      ),
+              ),
           ],
         ),
       ),
@@ -366,6 +419,7 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
                   amountCents: vCents,
                   paidOn: _paidOn,
                   label: _label.text.trim(),
+                  proof: _proof,
                 ),
               );
             }
