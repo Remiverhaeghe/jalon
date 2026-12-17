@@ -4,6 +4,7 @@ library;
 
 import 'item.dart';
 import 'rental_lease.dart';
+import 'rental_payments.dart';
 
 /// Location vide (revenus fonciers, déclaration 2044) ou meublée (BIC, LMNP).
 enum RentalKind {
@@ -192,6 +193,7 @@ class RentalData {
     this.rents = const [],
     this.leases = const [],
     this.landlord = const Landlord(),
+    this.payments = const [],
   });
 
   final List<RentalUnit> units;
@@ -203,6 +205,9 @@ class RentalData {
 
   /// Le bailleur, pour les quittances.
   final Landlord landlord;
+
+  /// Loyers reçus mois par mois.
+  final List<RentPayment> payments;
 
   /// Loyers d'un logement pour une année ; 0 quand rien n'est saisi.
   int rentOf(String pUnitId, int pYear) => rents
@@ -228,13 +233,32 @@ class RentalData {
     List<RentalRent>? rents,
     List<RentalLease>? leases,
     Landlord? landlord,
+    List<RentPayment>? payments,
   }) => RentalData(
     units: units ?? this.units,
     expenses: expenses ?? this.expenses,
     rents: rents ?? this.rents,
     leases: leases ?? this.leases,
     landlord: landlord ?? this.landlord,
+    payments: payments ?? this.payments,
   );
+
+  /// Note le loyer d'un mois reçu, ou l'efface ([pPayment] avec [pRemove]) ; les loyers de l'année
+  /// du logement deviennent la somme des loyers reçus, pour la 2044.
+  RentalData withPayment(RentPayment pPayment, {bool pRemove = false}) {
+    final vPayments = [
+      for (final vPay in payments)
+        if (vPay.unitId != pPayment.unitId || vPay.month != pPayment.month) vPay,
+      if (!pRemove) pPayment,
+    ];
+    final vYear = pPayment.month.year;
+
+    return copyWith(payments: vPayments).withRent(
+      pPayment.unitId,
+      vYear,
+      rentsReceived(vPayments, pPayment.unitId, vYear) ?? 0,
+    );
+  }
 
   /// Ajoute ou remplace un bail, reconnu à son logement et à sa date d'entrée.
   RentalData withLease(RentalLease pLease) => copyWith(
@@ -264,6 +288,10 @@ class RentalData {
   /// Retire un logement avec ses loyers, ses dépenses et ses baux.
   RentalData withoutUnit(String pUnitId) => RentalData(
     landlord: landlord,
+    payments: [
+      for (final vPay in payments)
+        if (vPay.unitId != pUnitId) vPay,
+    ],
     leases: [
       for (final vLease in leases)
         if (vLease.unitId != pUnitId) vLease,
@@ -313,6 +341,7 @@ class RentalData {
     'rents': [for (final vRent in rents) vRent.toJson()],
     if (leases.isNotEmpty) 'leases': [for (final vLease in leases) vLease.toJson()],
     if (!landlord.isEmpty) 'landlord': landlord.toJson(),
+    if (payments.isNotEmpty) 'payments': [for (final vPay in payments) vPay.toJson()],
   };
 
   /// Relit les données ; une entrée abîmée est ignorée, le reste est gardé.
@@ -332,6 +361,7 @@ class RentalData {
       rents: read(pJson['rents'], RentalRent.fromJson),
       leases: read(pJson['leases'], RentalLease.fromJson),
       landlord: Landlord.fromJson(pJson['landlord']),
+      payments: read(pJson['payments'], RentPayment.fromJson),
     );
   }
 }

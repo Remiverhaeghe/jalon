@@ -139,4 +139,33 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('un loyer se coche reçu ; un retard propose relance et mise en demeure', (
+    pTester,
+  ) async {
+    final vSharer = MemoryFileSharer();
+    final vSettings = await open(
+      pTester,
+      vStudio
+          .withLease(vLease.copyWith())
+          .copyWith(landlord: const Landlord(name: 'Bailleur fictif', address: '2 rue Exemple')),
+      pSharer: vSharer,
+    );
+
+    expect(find.byKey(const Key('lease-late-v')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('rent-v-2026-11')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.rental.payments.single.month, DateTime(2026, 11));
+    expect(vSettings.rental.rentOf('v', 2026), 65000);
+
+    await pTester.tap(find.byKey(const Key('lease-reminder-v')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('lease-formal-v')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes.map((pFile) => pFile.name), [
+      'relance-loyer.pdf',
+      'mise-en-demeure.pdf',
+    ]);
+  });
 }

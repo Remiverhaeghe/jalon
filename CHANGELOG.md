@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Logements loués, loyers mois par mois : chaque mois du bail se coche reçu, un loyer non reçu après le 10 passe en retard ; lettre de relance et mise en demeure en PDF ; les loyers reçus font le total de l'année pour la 2044.
 - Logements loués, rendement : prix de revient du logement, rendement brut et net de l'année (charges courantes retirées, hors crédit et gros travaux), mois sans locataire.
 - Logements loués, bail : locataire, loyer et provisions de charges, dépôt de garantie, IRL ; quittance du mois en PDF (le bailleur est demandé une fois) ; révision du loyer à l'IRL à la date anniversaire ; régularisation des charges de l'année d'après une nouvelle nature de dépense, « Charges récupérables » ; date limite de restitution du dépôt ; attestation d'assurance du locataire à redemander. File de 36 évolutions validées notée dans la ROADMAP.
 - Import d'un agenda (.ics), dans Sauvegarde : chaque événement qui revient tous les mois ou tous les ans devient un entretien, avec la prochaine date de l'agenda pour échéance ; événements uniques, noms déjà présents et exports de Jalon laissés de côté.

@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
 import '../logic/rental.dart';
 import '../logic/rental_lease.dart';
+import '../logic/rental_payments.dart';
 import '../logic/text_pdf.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
@@ -99,6 +100,65 @@ class RentalLeaseSection extends StatelessWidget {
     );
   }
 
+  Future<void> _togglePayment(RentalLease pLease, DateTime pMonth, {required bool pPaid}) =>
+      settings.setRental(
+        _data.withPayment(
+          RentPayment(
+            unitId: pLease.unitId,
+            month: pMonth,
+            receivedOn: DateTime(now.year, now.month, now.day),
+            rentCents: pLease.rentCents,
+            chargesCents: pLease.chargesCents,
+          ),
+          pRemove: pPaid,
+        ),
+      );
+
+  /// Lettre de relance, ou de mise en demeure pour plusieurs mois, en PDF.
+  Future<void> _letter(
+    BuildContext pContext,
+    RentalLease pLease,
+    List<DateTime> pLate, {
+    required bool pFormal,
+  }) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLocale = Localizations.localeOf(pContext).toString();
+    final vLanguage = Localizations.localeOf(pContext).languageCode;
+    var vLandlord = _data.landlord;
+    if (vLandlord.isEmpty) {
+      final vAsked = await askLandlord(pContext, vLandlord);
+      if (vAsked == null) {
+        return;
+      }
+      vLandlord = vAsked;
+      await settings.setRental(_data.copyWith(landlord: vAsked));
+    }
+    final vMonthName = DateFormat.yMMMM(vLocale);
+    final vMonths = pLate.map(vMonthName.format).join(', ');
+    final vTotal = formatMoney(pLease.totalCents * pLate.length, pLanguage: vLanguage);
+    final vLines = [
+      '${vLandlord.name}, ${vLandlord.address}',
+      vTexts.rentLetterTo(pLease.tenant, pLease.address.isEmpty ? unit.name : pLease.address),
+      vTexts.rentLetterDate(DateFormat.yMMMMd(vLocale).format(now)),
+      '',
+      pFormal ? vTexts.rentLetterFormalSubject : vTexts.rentLetterReminderSubject,
+      '',
+      pFormal ? vTexts.rentLetterFormalBody(vMonths, vTotal) : vTexts.rentLetterReminderBody(vMonths, vTotal),
+      '',
+      vLandlord.name,
+      if (pFormal) ...['', vTexts.rentLetterFormalSend],
+    ];
+    final vBytes = await buildTextPdf(
+      pFormal ? vTexts.rentLetterFormalSubject : vTexts.rentLetterReminderSubject,
+      vLines,
+    );
+    await sharer.shareBytes(
+      pFormal ? 'mise-en-demeure.pdf' : 'relance-loyer.pdf',
+      vBytes,
+      pMime: 'application/pdf',
+    );
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -183,6 +243,37 @@ class RentalLeaseSection extends StatelessWidget {
                   ),
             key: Key('lease-deposit-${unit.id}'),
           ),
+        _MonthsRow(
+          lease: vLease,
+          payments: _data.payments,
+          year: year,
+          now: now,
+          onToggle: (pMonth, pPaid) => _togglePayment(vLease, pMonth, pPaid: pPaid),
+        ),
+        if (lateMonths(vLease, _data.payments, now) case final vLate when vLate.isNotEmpty) ...[
+          Text(
+            vTexts.leaseLate(vLate.length),
+            key: Key('lease-late-${unit.id}'),
+            style: TextStyle(color: vTheme.colorScheme.error),
+          ),
+          Wrap(
+            spacing: 8,
+            children: [
+              TextButton.icon(
+                key: Key('lease-reminder-${unit.id}'),
+                onPressed: () => _letter(pContext, vLease, vLate, pFormal: false),
+                icon: const Icon(Icons.mail_outline),
+                label: Text(vTexts.leaseReminderLetter),
+              ),
+              TextButton.icon(
+                key: Key('lease-formal-${unit.id}'),
+                onPressed: () => _letter(pContext, vLease, vLate, pFormal: true),
+                icon: const Icon(Icons.gavel),
+                label: Text(vTexts.leaseFormalLetter),
+              ),
+            ],
+          ),
+        ],
         if (vEnd == null && insuranceDue(vLease, now))
           Text(
             vTexts.leaseInsuranceDue,
@@ -228,6 +319,50 @@ class RentalLeaseSection extends StatelessWidget {
               ),
           ],
         ),
+      ],
+    );
+  }
+}
+
+/// Les douze mois de l'année du bail : coché quand le loyer est reçu, en rouge quand il est en
+/// retard ; un appui note ou efface le paiement.
+class _MonthsRow extends StatelessWidget {
+  const _MonthsRow({
+    required this.lease,
+    required this.payments,
+    required this.year,
+    required this.now,
+    required this.onToggle,
+  });
+
+  final RentalLease lease;
+  final List<RentPayment> payments;
+  final int year;
+  final DateTime now;
+  final void Function(DateTime pMonth, bool pPaid) onToggle;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vScheme = Theme.of(pContext).colorScheme;
+    final vName = DateFormat.MMM(Localizations.localeOf(pContext).toString());
+
+    return Wrap(
+      spacing: 4,
+      runSpacing: 4,
+      children: [
+        for (var vMonth = 1; vMonth <= 12; vMonth++)
+          if (rentStatus(lease, payments, DateTime(year, vMonth), now) case final vStatus
+              when vStatus != RentStatus.outside)
+            FilterChip(
+              key: Key('rent-${lease.unitId}-$year-$vMonth'),
+              visualDensity: VisualDensity.compact,
+              label: Text(vName.format(DateTime(year, vMonth))),
+              selected: vStatus == RentStatus.paid,
+              avatar: vStatus == RentStatus.late
+                  ? Icon(Icons.priority_high, size: 16, color: vScheme.error)
+                  : null,
+              onSelected: (_) => onToggle(DateTime(year, vMonth), vStatus == RentStatus.paid),
+            ),
       ],
     );
   }
