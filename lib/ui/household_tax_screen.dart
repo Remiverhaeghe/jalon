@@ -15,12 +15,7 @@ import 'theme.dart';
 /// Impôts du foyer : le calendrier fiscal de l'année selon la zone du département, les dates à
 /// poser dans les échéances d'un toucher, et les dossiers à qui manque l'avis d'impôt de l'année.
 class HouseholdTaxScreen extends StatelessWidget {
-  const HouseholdTaxScreen({
-    super.key,
-    required this.items,
-    required this.settings,
-    this.papers,
-  });
+  const HouseholdTaxScreen({super.key, required this.items, required this.settings, this.papers});
 
   final ItemsController items;
   final SettingsController settings;
@@ -176,11 +171,8 @@ class HouseholdTaxScreen extends StatelessWidget {
           subtitle: Text(pTexts.taxMissingLine(items.now.year)),
           trailing: TextButton(
             key: Key('tax-noted-${vFolder.id}'),
-            onPressed: () => pPapers.addPaper(
-              vFolder.id,
-              PaperKind.taxNotice,
-              DateTime(items.now.year),
-            ),
+            onPressed: () =>
+                pPapers.addPaper(vFolder.id, PaperKind.taxNotice, DateTime(items.now.year)),
             child: Text(pTexts.taxNoted),
           ),
         ),

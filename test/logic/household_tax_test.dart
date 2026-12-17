@@ -32,8 +32,10 @@ void main() {
   });
 
   test('la prochaine date suit aujourd\'hui, puis passe à l\'année suivante', () {
-    expect(nextTaxEvent(DateTime(2026, 10, 20, 9), DeclarationZone.first).kind,
-        TaxEventKind.propertyDeadline);
+    expect(
+      nextTaxEvent(DateTime(2026, 10, 20, 9), DeclarationZone.first).kind,
+      TaxEventKind.propertyDeadline,
+    );
     final vNext = nextTaxEvent(DateTime(2026, 12, 29), DeclarationZone.first);
     expect(vNext.kind, TaxEventKind.declaration);
     expect(vNext.date.year, 2027);
@@ -49,7 +51,10 @@ void main() {
       Paper(id: 'q', folderId: 'a', kind: PaperKind.taxNotice, period: DateTime(2025)),
     ];
 
-    expect(missingTaxNotices(vFolders, vPapers, DateTime(2026, 7, 1), DeclarationZone.first), isEmpty);
+    expect(
+      missingTaxNotices(vFolders, vPapers, DateTime(2026, 7, 1), DeclarationZone.first),
+      isEmpty,
+    );
     expect(
       missingTaxNotices(
         vFolders,
