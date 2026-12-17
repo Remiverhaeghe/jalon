@@ -7,6 +7,7 @@ import '../state/settings_controller.dart';
 import '../storage/text_clipboard.dart';
 import 'savs_screen.dart';
 import 'vault_screen.dart';
+import 'borne_mark.dart';
 
 String personRoleLabel(AppLocalizations pTexts, PersonRole pRole) => switch (pRole) {
   PersonRole.concerned => pTexts.peopleRoleConcerned,
@@ -129,7 +130,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
             children: [
               if (vPeople.isEmpty)
-                Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.peopleEmpty)),
+                EmptyNote(text: vTexts.peopleEmpty),
               for (final vPerson in vPeople)
                 Card(
                   child: ListTile(

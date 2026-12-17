@@ -3,6 +3,7 @@ import 'dart:ui' show Rect;
 
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
+import 'pdf_borne.dart';
 import 'savs_pdf.dart' show pdfSafe;
 
 const _margin = 40.0;
@@ -54,7 +55,15 @@ Future<Uint8List> buildTextPdf(String pTitle, List<String> pLines) async {
     vY += pHeight;
   }
 
-  write(pTitle, vTitle, 28);
+  // En-tête : la borne de Jalon à gauche du titre
+  drawPdfBorne(vPage.graphics, _margin - 6, vY - 6, 32);
+  vPage.graphics.drawString(
+    pdfSafe(pTitle),
+    vTitle,
+    brush: PdfBrushes.black,
+    bounds: Rect.fromLTWH(_margin + 34, vY, _pageWidth - 2 * _margin - 34, 28),
+  );
+  vY += 28;
   for (final vLine in pLines) {
     if (vLine.isEmpty) {
       vY += 8;

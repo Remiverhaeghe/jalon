@@ -7,6 +7,14 @@
     android:orientation="vertical"
     android:padding="12dp">
 
+    <ImageView
+        android:id="@+id/jalon_mark"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginBottom="4dp"
+        android:importantForAccessibility="no"
+        android:src="@mipmap/ic_launcher" />
+
     <TextView
         android:id="@+id/jalon_line1"
         android:layout_width="match_parent"

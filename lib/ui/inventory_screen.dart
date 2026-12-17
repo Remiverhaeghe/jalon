@@ -7,6 +7,7 @@ import '../logic/money.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import 'item_detail_screen.dart';
+import 'borne_mark.dart';
 
 /// Les appareils de la maison avec leur âge et leur prix d'achat ; ceux d'un certain âge sont
 /// signalés pour y penser avant qu'ils ne lâchent.
@@ -35,7 +36,7 @@ class InventoryScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             children: [
               if (vRows.isEmpty)
-                Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.inventoryNone))
+                EmptyNote(text: vTexts.inventoryNone)
               else if (vTotal > 0)
                 Padding(
                   padding: const EdgeInsets.all(8),

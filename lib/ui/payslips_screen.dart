@@ -8,6 +8,7 @@ import '../logic/payslip_codec.dart';
 import '../logic/payslips.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import 'borne_mark.dart';
 
 /// Contrôle des bulletins de paie : on saisit ce qu'on lit sur chacun, l'écran signale ce qui bouge
 /// d'un mois sur l'autre (taux, primes, congés). Les bulletins restent sur le téléphone.
@@ -150,7 +151,7 @@ class PayslipsScreen extends StatelessWidget {
               Text(vTexts.payslipsIntro),
               const SizedBox(height: 16),
               if (vSlips.isEmpty)
-                Text(vTexts.payslipsEmpty)
+                EmptyNote(text: vTexts.payslipsEmpty)
               else ...[
                 Text(vTexts.payslipsFindings, style: Theme.of(pContext).textTheme.titleMedium),
                 const SizedBox(height: 8),
