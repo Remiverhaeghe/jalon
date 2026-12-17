@@ -72,8 +72,9 @@ void main() {
       ],
     );
     expect(vRows[1].label, 'Loyer de 3/2026');
-    expect(vRows[3].label, 'Loyers de 2026');
-    expect(vRows[3].date, DateTime(2026, 12, 31));
+    // Sans loyers du mois, le loyer de l'année se range au 31 décembre, après la taxe foncière
+    expect(vRows[4].label, 'Loyers de 2026');
+    expect(vRows[4].date, DateTime(2026, 12, 31));
     expect(vRows.first.proof, 'e1.jpg');
   });
 
