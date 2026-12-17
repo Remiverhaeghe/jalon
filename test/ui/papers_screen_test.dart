@@ -379,7 +379,9 @@ void main() {
       ..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
     final vPapers = PapersController(
       MemoryPaperStore(
-        const PaperData(folders: [PaperFolder(id: 'p', name: 'Paul Fictif')]),
+        const PaperData(
+          folders: [PaperFolder(id: 'p', name: 'Paul Fictif')],
+        ),
       ),
       proofs: vProofs,
       clock: () => fixedNow,
@@ -412,7 +414,11 @@ void main() {
   testWidgets('renoncer à l\'import efface le document rangé', (pTester) async {
     final vProofs = MemoryProofStore(next: 'doc.pdf');
     final vPapers = PapersController(
-      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'p', name: 'Paul')])),
+      MemoryPaperStore(
+        const PaperData(
+          folders: [PaperFolder(id: 'p', name: 'Paul')],
+        ),
+      ),
       proofs: vProofs,
       clock: () => fixedNow,
     );

@@ -141,7 +141,11 @@ class _ImportDialogState extends State<_ImportDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(vHint, key: const Key('import-hint'), style: Theme.of(pContext).textTheme.bodySmall),
+            Text(
+              vHint,
+              key: const Key('import-hint'),
+              style: Theme.of(pContext).textTheme.bodySmall,
+            ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
               key: const Key('import-folder'),

@@ -48,10 +48,7 @@ void main() {
   test('le dossier se trouve par tous les mots de son nom, rien à égalité', () {
     expect(readPaperFolder('paul fictif', vFolders), 'p');
     expect(readPaperFolder('paul seulement', vFolders), isNull);
-    expect(
-      readPaperFolder('paul fictif et marie exemple', vFolders),
-      isNull,
-    );
+    expect(readPaperFolder('paul fictif et marie exemple', vFolders), isNull);
     expect(
       readPaperFolder('paul fictif junior', const [
         PaperFolder(id: 'a', name: 'Paul Fictif'),
