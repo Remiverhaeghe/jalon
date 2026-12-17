@@ -1,3 +1,9 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
 import '../l10n/gen/app_localizations.dart';
 import '../logic/key_figures.dart';
 import '../logic/money.dart';
@@ -13,8 +19,6 @@ import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pdf_text.dart';
 import '../storage/text_clipboard.dart';
-import 'dart:convert';
-import 'dart:typed_data';
 import 'key_tiles.dart';
 import 'letters_screen.dart';
 import 'statements_advice_sections.dart';
