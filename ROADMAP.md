@@ -43,7 +43,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 1. (fait) Bailleur, bail et quittances : fiche du bail par logement, quittance du mois en PDF, révision du loyer à l'IRL à la date anniversaire, régularisation des charges, dépôt de garantie
 2. (fait) Bailleur, rendement : rendement brut et net, vacance locative, attestation d'assurance du locataire à redemander
 3. (fait) Loyers mois par mois : loyer coché reçu, retard au 10 du mois, lettres de relance et de mise en demeure, loyers de l'année repris pour la 2044
-4. Export pour le comptable : recettes et dépenses par logement en CSV et PDF, factures jointes dans un dossier chiffré
+4. Export pour le comptable : recettes et dépenses par logement en CSV et PDF, factures jointes dans un dossier chiffré (fait)
 5. Classeur et échéances : montants et émetteurs du Classeur repris dans les abonnements, fichier `jalon-echeances` lu par Home et Atelier
 6. Tuiles chiffrées comme dans Home : bilans, logements loués, relevés de compte (fait)
 7. Impôts du foyer : déclaration, acomptes, taxe foncière, avis d'impôt manquant

@@ -118,6 +118,7 @@ class RentalExpense {
     required this.amountCents,
     required this.paidOn,
     this.label = '',
+    this.proof,
   });
 
   final String id;
@@ -127,6 +128,9 @@ class RentalExpense {
   final DateTime paidOn;
   final String label;
 
+  /// Facture jointe : nom du fichier chiffré dans les pièces jointes de l'appli.
+  final String? proof;
+
   Map<String, Object?> toJson() => {
     'id': id,
     'unit': unitId,
@@ -134,6 +138,7 @@ class RentalExpense {
     'amount': amountCents,
     'paid': dateToJson(paidOn),
     if (label.isNotEmpty) 'label': label,
+    if (proof != null) 'proof': proof,
   };
 
   static RentalExpense? fromJson(Object? pJson) {
@@ -146,6 +151,7 @@ class RentalExpense {
     final vAmount = pJson['amount'];
     final vPaid = dateFromJson(pJson['paid']);
     final vLabel = pJson['label'];
+    final vProof = pJson['proof'];
     if (vId is! String || vUnit is! String || vKind == null || vAmount is! int || vPaid == null) {
       return null;
     }
@@ -157,6 +163,7 @@ class RentalExpense {
       amountCents: vAmount,
       paidOn: vPaid,
       label: vLabel is String ? vLabel : '',
+      proof: vProof is String && vProof.isNotEmpty ? vProof : null,
     );
   }
 }

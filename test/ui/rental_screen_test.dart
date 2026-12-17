@@ -194,6 +194,40 @@ void main() {
     expect(vSharer.sharedBytes.single.mime, 'application/pdf');
   });
 
+  testWidgets('l\'export pour le comptable part en CSV', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(pTester, both(), null, vSharer);
+
+    await pTester.tap(find.byKey(const Key('rental-accounting')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('accounting-csv')));
+    await pTester.pumpAndSettle();
+
+    final vShared = vSharer.shared.single;
+    expect(vShared.name, 'comptable-2026.csv');
+    expect(vShared.content, contains('Chaudière fictive;-1200,00'));
+  });
+
+  testWidgets('le dossier du comptable demande un mot de passe de 8 caractères', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(pTester, both(), null, vSharer);
+
+    await pTester.tap(find.byKey(const Key('rental-accounting')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('accounting-pdf')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('accounting-password')), 'court');
+    await pTester.tap(find.byKey(const Key('accounting-password-ok')));
+    await pTester.pumpAndSettle();
+    expect(vSharer.sharedBytes, isEmpty);
+
+    await pTester.enterText(find.byKey(const Key('accounting-password')), 'motdepasse');
+    await pTester.tap(find.byKey(const Key('accounting-password-ok')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes.single.name, 'comptable-2026.pdf');
+  });
+
   testWidgets('le rappel de déclaration se pose une fois, à la date de la zone', (pTester) async {
     final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
     await vItems.load();

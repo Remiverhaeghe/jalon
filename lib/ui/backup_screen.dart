@@ -18,6 +18,7 @@ import '../logic/money.dart';
 import '../logic/pc_bridge.dart';
 import '../logic/papers.dart';
 import '../logic/recap.dart';
+import '../logic/rental.dart';
 import '../logic/secret_box.dart';
 import '../net/pc_link.dart';
 import '../state/items_controller.dart';
@@ -361,6 +362,9 @@ class _BackupScreenState extends State<BackupScreen> {
     }
     final vItemProofs = await _readProofs(widget.items.proofs, [
       for (final vItem in widget.items.items) vItem.proof,
+      // Factures jointes aux dépenses des logements loués, rangées avec celles des éléments
+      for (final vExpense in widget.settings?.rental.expenses ?? const <RentalExpense>[])
+        vExpense.proof,
     ]);
     final vPaperProofs = await _readProofs(widget.papers?.proofs, [
       for (final vPaper in widget.papers?.data.papers ?? const <Paper>[]) vPaper.proof,
