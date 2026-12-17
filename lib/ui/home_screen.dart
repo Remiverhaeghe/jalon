@@ -131,7 +131,8 @@ class HomeScreen extends StatelessWidget {
               key: const Key('open-reviews'),
               icon: Icons.insights_outlined,
               label: vTexts.reviewsOpen,
-              onTap: () => _push(pContext, ReviewsScreen(items: items, settings: settings, papers: papers)),
+              onTap: () =>
+                  _push(pContext, ReviewsScreen(items: items, settings: settings, papers: papers)),
             ),
             if (papers case final PapersController vPapers)
               HomeMenuEntry(
