@@ -27,7 +27,10 @@ void main() {
     expect(rentStatus(vLease, vPayments, DateTime(2026, 9), vNow), RentStatus.paid);
     expect(rentStatus(vLease, vPayments, DateTime(2026, 11), vNow), RentStatus.late);
     expect(rentStatus(vLease, vPayments, DateTime(2026, 12), vNow), RentStatus.due);
-    expect(rentStatus(vLease, vPayments, DateTime(2026, 12), DateTime(2026, 12, 11)), RentStatus.late);
+    expect(
+      rentStatus(vLease, vPayments, DateTime(2026, 12), DateTime(2026, 12, 11)),
+      RentStatus.late,
+    );
     expect(
       rentStatus(vLease.copyWith(end: DateTime(2026, 10, 31)), vPayments, DateTime(2026, 11), vNow),
       RentStatus.outside,
@@ -48,9 +51,9 @@ void main() {
   });
 
   test('noter un paiement met à jour les loyers de l\'année ; l\'effacer aussi', () {
-    final vData = const RentalData(units: [RentalUnit(id: 'v', name: 'Studio')])
-        .withPayment(paid(9))
-        .withPayment(paid(10));
+    final vData = const RentalData(
+      units: [RentalUnit(id: 'v', name: 'Studio')],
+    ).withPayment(paid(9)).withPayment(paid(10));
 
     expect(vData.rentOf('v', 2026), 130000);
     expect(RentalData.fromJson(vData.toJson()).payments.length, 2);

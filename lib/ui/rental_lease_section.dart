@@ -143,7 +143,9 @@ class RentalLeaseSection extends StatelessWidget {
       '',
       pFormal ? vTexts.rentLetterFormalSubject : vTexts.rentLetterReminderSubject,
       '',
-      pFormal ? vTexts.rentLetterFormalBody(vMonths, vTotal) : vTexts.rentLetterReminderBody(vMonths, vTotal),
+      pFormal
+          ? vTexts.rentLetterFormalBody(vMonths, vTotal)
+          : vTexts.rentLetterReminderBody(vMonths, vTotal),
       '',
       vLandlord.name,
       if (pFormal) ...['', vTexts.rentLetterFormalSend],

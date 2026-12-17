@@ -148,7 +148,9 @@ void main() {
       pTester,
       vStudio
           .withLease(vLease.copyWith())
-          .copyWith(landlord: const Landlord(name: 'Bailleur fictif', address: '2 rue Exemple')),
+          .copyWith(
+            landlord: const Landlord(name: 'Bailleur fictif', address: '2 rue Exemple'),
+          ),
       pSharer: vSharer,
     );
 

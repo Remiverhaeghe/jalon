@@ -253,11 +253,9 @@ class RentalData {
     ];
     final vYear = pPayment.month.year;
 
-    return copyWith(payments: vPayments).withRent(
-      pPayment.unitId,
-      vYear,
-      rentsReceived(vPayments, pPayment.unitId, vYear) ?? 0,
-    );
+    return copyWith(
+      payments: vPayments,
+    ).withRent(pPayment.unitId, vYear, rentsReceived(vPayments, pPayment.unitId, vYear) ?? 0);
   }
 
   /// Ajoute ou remplace un bail, reconnu à son logement et à sa date d'entrée.
