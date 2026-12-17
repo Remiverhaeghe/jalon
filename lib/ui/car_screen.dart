@@ -46,7 +46,7 @@ class CarScreen extends StatelessWidget {
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vName = pTexts.carInspectionItem(pCar.name);
     if (items.items.any((pItem) => pItem.name == vName)) {
-      vMessenger.showSnackBar(SnackBar(content: Text(pTexts.taxAlready(vName))));
+      vMessenger.showSnackBar(SnackBar(content: Text(pTexts.carAlready(vName))));
 
       return;
     }
@@ -62,7 +62,7 @@ class CarScreen extends StatelessWidget {
         history: [DoneEntry(date: DateTime(vNext.year - 2, vNext.month, vNext.day))],
       ),
     );
-    vMessenger.showSnackBar(SnackBar(content: Text(pTexts.taxAdded(vName))));
+    vMessenger.showSnackBar(SnackBar(content: Text(pTexts.carAdded(vName))));
   }
 
   @override

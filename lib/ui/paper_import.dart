@@ -1,0 +1,209 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/paper_reader.dart';
+import '../logic/papers.dart';
+import '../state/papers_controller.dart';
+import '../storage/proof_store.dart';
+import 'paper_text.dart';
+
+/// Importe un document (PDF, photo ou scan) : il est rangé chiffré, son texte est lu sur le
+/// téléphone, la sorte, le mois et la personne en sont déduits, puis l'utilisateur confirme ou
+/// corrige avant que le papier soit rangé dans le dossier. Rend vrai quand un papier est rangé.
+Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async {
+  final vTexts = AppLocalizations.of(pContext);
+  final vMessenger = ScaffoldMessenger.of(pContext);
+  final vProofs = pPapers.proofs;
+  if (vProofs == null || pPapers.folders.isEmpty) {
+    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importNoFolder)));
+
+    return false;
+  }
+  final vSource = await showModalBottomSheet<ProofSource>(
+    context: pContext,
+    builder: (pSheet) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (final (vPick, vIcon, vLabel) in [
+            (ProofSource.pdf, Icons.picture_as_pdf_outlined, vTexts.proofPdf),
+            (ProofSource.camera, Icons.photo_camera_outlined, vTexts.proofCamera),
+            (ProofSource.gallery, Icons.photo_library_outlined, vTexts.proofGallery),
+            if (defaultTargetPlatform == TargetPlatform.android)
+              (ProofSource.scan, Icons.document_scanner_outlined, vTexts.proofScan),
+          ])
+            ListTile(
+              key: Key('import-${vPick.name}'),
+              leading: Icon(vIcon),
+              title: Text(vLabel),
+              onTap: () => Navigator.pop(pSheet, vPick),
+            ),
+        ],
+      ),
+    ),
+  );
+  if (vSource == null) {
+    return false;
+  }
+  final vId = pPapers.newId();
+  final vName = await vProofs.add(vId, vSource);
+  if (vName == null) {
+    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importNotRead)));
+
+    return false;
+  }
+  final vText = await vProofs.searchText(vName);
+  final vReading = readPaper(vText ?? '', pPapers.folders);
+  if (!pContext.mounted) {
+    await vProofs.remove(vName);
+
+    return false;
+  }
+  final vPaper = await showDialog<Paper>(
+    context: pContext,
+    builder: (_) => _ImportDialog(
+      id: vId,
+      proof: vName,
+      reading: vReading,
+      textFound: vText != null,
+      folders: pPapers.folders,
+      now: pPapers.now,
+    ),
+  );
+  if (vPaper == null) {
+    await vProofs.remove(vName);
+
+    return false;
+  }
+  await pPapers.addPapers([vPaper]);
+  final vFolder = pPapers.folders.firstWhere((pFolder) => pFolder.id == vPaper.folderId);
+  vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importDone(vFolder.name))));
+
+  return true;
+}
+
+/// Ce qui a été lu, à confirmer ou corriger : le dossier, la sorte et le mois.
+class _ImportDialog extends StatefulWidget {
+  const _ImportDialog({
+    required this.id,
+    required this.proof,
+    required this.reading,
+    required this.textFound,
+    required this.folders,
+    required this.now,
+  });
+
+  final String id;
+  final String proof;
+  final PaperReading reading;
+  final bool textFound;
+  final List<PaperFolder> folders;
+  final DateTime now;
+
+  @override
+  State<_ImportDialog> createState() => _ImportDialogState();
+}
+
+class _ImportDialogState extends State<_ImportDialog> {
+  late String? _folder = widget.reading.folderId;
+  late var _kind = widget.reading.kind ?? PaperKind.other;
+  late var _period = widget.reading.period ?? DateTime(widget.now.year, widget.now.month);
+
+  Future<void> _pickMonth() async {
+    final vPicked = await showDatePicker(
+      context: context,
+      initialDate: _period,
+      firstDate: DateTime(2000),
+      lastDate: DateTime(2100),
+    );
+    if (vPicked != null) {
+      setState(() => _period = DateTime(vPicked.year, vPicked.month));
+    }
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLocale = Localizations.localeOf(pContext).toString();
+    final vReading = widget.reading;
+    final vHint = !widget.textFound
+        ? vTexts.importNoText
+        : vReading.isEmpty
+        ? vTexts.importNothingFound
+        : vTexts.importFound;
+
+    return AlertDialog(
+      title: Text(vTexts.importTitle),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              vHint,
+              key: const Key('import-hint'),
+              style: Theme.of(pContext).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              key: const Key('import-folder'),
+              initialValue: _folder,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: vTexts.importFolder,
+                helperText: vReading.folderId == null ? vTexts.importChooseFolder : null,
+              ),
+              items: [
+                for (final vFolder in widget.folders)
+                  DropdownMenuItem(value: vFolder.id, child: Text(vFolder.name)),
+              ],
+              onChanged: (pId) => setState(() => _folder = pId),
+            ),
+            DropdownButtonFormField<PaperKind>(
+              key: const Key('import-kind'),
+              initialValue: _kind,
+              isExpanded: true,
+              decoration: InputDecoration(labelText: vTexts.papersKindLabel),
+              items: [
+                for (final vKind in PaperKind.values)
+                  DropdownMenuItem(value: vKind, child: Text(paperKindLabel(vTexts, vKind))),
+              ],
+              onChanged: (pKind) => setState(() => _kind = pKind ?? _kind),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                _kind.cadence == PaperCadence.monthly
+                    ? DateFormat.yMMMM(vLocale).format(_period)
+                    : '${_period.year}',
+                key: const Key('import-period'),
+              ),
+              trailing: TextButton(onPressed: _pickMonth, child: Text(vTexts.pickDate)),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        FilledButton(
+          key: const Key('import-save'),
+          onPressed: _folder == null
+              ? null
+              : () => Navigator.pop(
+                  pContext,
+                  Paper(
+                    id: widget.id,
+                    folderId: _folder!,
+                    kind: _kind,
+                    period: periodOf(_period, _kind.cadence),
+                    proof: widget.proof,
+                  ),
+                ),
+          child: Text(vTexts.importSave),
+        ),
+      ],
+    );
+  }
+}

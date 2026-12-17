@@ -31,8 +31,12 @@ List<String> wrapText(String pText, {int pWidth = _wrapAt}) {
   return rLines;
 }
 
+/// Saut de page dans les lignes de [buildTextPdf].
+const pdfPageBreak = '\f';
+
 /// Écrit un PDF de texte : un titre, puis des lignes ; une ligne qui commence par « # » est un
-/// intertitre, une ligne vide laisse un blanc. Les lignes trop longues passent à la ligne.
+/// intertitre, une ligne vide laisse un blanc, [pdfPageBreak] passe à la page suivante. Les lignes
+/// trop longues passent à la ligne.
 Future<Uint8List> buildTextPdf(String pTitle, List<String> pLines) async {
   final vDocument = PdfDocument();
   final vFont = PdfStandardFont(PdfFontFamily.helvetica, 10);
@@ -65,7 +69,10 @@ Future<Uint8List> buildTextPdf(String pTitle, List<String> pLines) async {
   );
   vY += 28;
   for (final vLine in pLines) {
-    if (vLine.isEmpty) {
+    if (vLine == pdfPageBreak) {
+      vPage = vDocument.pages.add();
+      vY = _margin;
+    } else if (vLine.isEmpty) {
       vY += 8;
     } else if (vLine.startsWith('# ')) {
       vY += 6;

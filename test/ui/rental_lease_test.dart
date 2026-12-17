@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/rental_lease.dart';
+import 'package:jalon/logic/rental_payments.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/settings_store.dart';
@@ -27,6 +28,14 @@ Future<SettingsController> open(
 
   return vSettings;
 }
+
+RentPayment paid(int pMonth) => RentPayment(
+  unitId: 'v',
+  month: DateTime(2026, pMonth),
+  receivedOn: DateTime(2026, pMonth, 4),
+  rentCents: 65000,
+  chargesCents: 5000,
+);
 
 void main() {
   const vStudio = RentalData(
@@ -64,7 +73,11 @@ void main() {
 
   testWidgets('la quittance demande le bailleur une fois puis part en PDF', (pTester) async {
     final vSharer = MemoryFileSharer();
-    final vSettings = await open(pTester, vStudio.withLease(vLease), pSharer: vSharer);
+    final vSettings = await open(
+      pTester,
+      vStudio.withLease(vLease).withPayment(paid(12)),
+      pSharer: vSharer,
+    );
 
     await pTester.tap(find.byKey(const Key('lease-receipt-v')));
     await pTester.pumpAndSettle();
@@ -76,6 +89,57 @@ void main() {
 
     expect(vSettings.rental.landlord.name, 'Bailleur fictif');
     expect(vSharer.sharedBytes.single.name, 'quittance-2026-12.pdf');
+  });
+
+  testWidgets('un mois impayé n\'a pas de quittance', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(
+      pTester,
+      vStudio.withLease(vLease).copyWith(landlord: const Landlord(name: 'Bailleur fictif')),
+      pSharer: vSharer,
+    );
+
+    await pTester.tap(find.byKey(const Key('lease-receipt-v')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('receipt-month-0')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes, isEmpty);
+    expect(find.textContaining('pas noté payé'), findsOneWidget);
+  });
+
+  testWidgets('les quittances de l\'année partent en un PDF', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(
+      pTester,
+      vStudio
+          .withLease(vLease)
+          .copyWith(landlord: const Landlord(name: 'Bailleur fictif'))
+          .withPayment(paid(10))
+          .withPayment(paid(11)),
+      pSharer: vSharer,
+    );
+
+    await pTester.tap(find.byKey(const Key('lease-receipts-year-v')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes.single.name, 'quittances-2026.pdf');
+  });
+
+  testWidgets('un mois noté payé propose sa quittance', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(
+      pTester,
+      vStudio.withLease(vLease).copyWith(landlord: const Landlord(name: 'Bailleur fictif')),
+      pSharer: vSharer,
+    );
+
+    await pTester.tap(find.byKey(const Key('rent-v-2026-11')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('receipt-after-pay')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes.single.name, 'quittance-2026-11.pdf');
   });
 
   testWidgets('la révision à l\'IRL change le loyer', (pTester) async {
