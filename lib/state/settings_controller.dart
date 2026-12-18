@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../logic/car.dart';
 import '../logic/declarations.dart';
 import '../logic/rental.dart';
+import '../logic/rental_reminder.dart';
 import '../logic/due.dart';
 import '../logic/home_cost.dart';
 import '../logic/payslip_codec.dart';
@@ -274,6 +275,19 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Zone de la date limite de déclaration (selon le département du foyer), null avant le choix.
+  DeclarationZone? get taxZone {
+    final vSaved = _saved['taxZone'];
+
+    return DeclarationZone.values.where((pZone) => pZone.name == vSaved).firstOrNull;
+  }
+
+  Future<void> setTaxZone(DeclarationZone pZone) async {
+    _saved['taxZone'] = pZone.name;
+    notifyListeners();
+    await _write();
+  }
+
   /// Jours sans réponse avant que la démarche propose une relance (15 par défaut).
   int get followUpDays {
     final vSaved = _saved['followUpDays'];
@@ -326,6 +340,7 @@ class SettingsController extends ChangeNotifier {
     'statementRules',
     'rental',
     'cars',
+    'taxZone',
   ];
 
   /// Les données saisies, prêtes pour la sauvegarde chiffrée.

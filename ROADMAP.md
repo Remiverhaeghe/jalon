@@ -46,7 +46,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 4. Export pour le comptable : recettes et dépenses par logement en CSV et PDF, factures jointes dans un dossier chiffré (fait)
 5. Classeur et échéances : montants et émetteurs du Classeur repris dans les abonnements, fichier `jalon-echeances` lu par Home et Atelier
 6. Tuiles chiffrées comme dans Home : bilans, logements loués, relevés de compte (fait)
-7. Impôts du foyer : déclaration, acomptes, taxe foncière, avis d'impôt manquant
+7. Impôts du foyer : déclaration, acomptes, taxe foncière, avis d'impôt manquant (fait, sauf les acomptes mensuels du prélèvement à la source)
 8. Voiture complète : contrôle technique (4 ans puis 2 ans), Crit'Air, pneus, carnet de pleins et coût au km (fait)
 9. Pièces d'identité : fin de validité, rappel 3 mois avant, pièces à fournir
 10. Papiers gérés pour quelqu'un : dossier à part, rappels marqués, export PDF du dossier
