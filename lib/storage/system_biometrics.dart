@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:local_auth/local_auth.dart';
 
 import 'biometrics.dart';
+import '../logic/activity_log.dart';
 
 /// Empreinte du téléphone par `local_auth`. Toute erreur du système (pas de lecteur, trop
 /// d'essais, activité non prête) vaut un refus : le code d'ouverture reste toujours possible.
@@ -17,6 +18,7 @@ class SystemBiometrics implements Biometrics {
       return await _auth.canCheckBiometrics && (await _auth.getAvailableBiometrics()).isNotEmpty;
     } on Object catch (pError) {
       developer.log('Empreinte indisponible : $pError', name: 'jalon.empreinte');
+      noteActivity('empreinte', 'Empreinte indisponible : ${pError.runtimeType}');
 
       return false;
     }
@@ -31,6 +33,7 @@ class SystemBiometrics implements Biometrics {
       );
     } on Object catch (pError) {
       developer.log('Empreinte refusée : $pError', name: 'jalon.empreinte');
+      noteActivity('empreinte', 'Empreinte refusée : ${pError.runtimeType}');
 
       return false;
     }

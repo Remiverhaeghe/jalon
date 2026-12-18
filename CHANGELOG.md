@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Journal de l'appli (Sauvegarde → Journal de l'appli), comme le journal détaillé de Home : ce que Jalon a tenté (rappels programmés, imports, sauvegardes et restaurations, dépôts sur le PC, photos, empreinte), filtrable par sujet, à partager ou effacer ; jamais de nom, de montant ni d'adresse, seulement des nombres et des types d'erreur. Il part avec « Tout envoyer au PC ».
 - Relevé de compte rangé dans un dossier : « Lire » sur un relevé en PDF ouvre l'analyse de l'écran Relevés (familles de dépenses, paiements qui reviennent, budgets) au lieu de le lire comme une facture ; un PDF sans texte lisible le dit, au lieu de parler d'une photo floue.
 - Pièces d'identité (dans chaque dossier de papiers) : carte d'identité, passeport, permis ou autre pièce, avec sa fin de validité (jamais le numéro). Une pièce à moins de trois mois de la fin passe « à renouveler » et montre ce qu'il faut réunir (pré-demande, rendez-vous, photo de moins de 6 mois, justificatif de domicile, timbre fiscal de 86 € pour le passeport, démarche en ligne pour le permis), d'après service-public.fr. Notification trois mois puis un mois avant ; les pièces entrent dans le PDF du dossier et dans la sauvegarde.
 - Papiers gérés pour quelqu'un : les rappels des papiers portent le nom de la personne (« Marie · Passeport »), y compris pour une démarche datée, rappelée trois jours avant puis le jour même.
