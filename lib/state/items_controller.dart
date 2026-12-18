@@ -13,6 +13,7 @@ import '../storage/item_store.dart';
 import '../storage/proof_store.dart';
 import '../storage/widget_store.dart';
 import '../logic/activity_log.dart';
+import '../logic/paper_reminders.dart';
 
 /// Éléments suivis, leur rangement et les rappels qui en découlent.
 class ItemsController extends ChangeNotifier {
@@ -65,6 +66,18 @@ class ItemsController extends ChangeNotifier {
       return;
     }
     _followUps = [...pFollowUps];
+    await _sync();
+  }
+
+  var _papers = const <PaperReminder>[];
+
+  /// Remplace les rappels des papiers (pièces d'identité, démarches datées) et reprogramme ; sans
+  /// effet si la liste ne change pas.
+  Future<void> setPaperReminders(List<PaperReminder> pPapers) async {
+    if (listEquals(pPapers, _papers)) {
+      return;
+    }
+    _papers = [...pPapers];
     await _sync();
   }
 
@@ -188,7 +201,7 @@ class ItemsController extends ChangeNotifier {
         for (final vEvent in events)
           if (!_muted.contains(vEvent.item.family)) vEvent,
       ], now);
-      await vScheduler.replaceAll(vPlanned, pFollowUps: _followUps);
+      await vScheduler.replaceAll(vPlanned, pFollowUps: _followUps, pPapers: _papers);
       noteActivity(
         'rappels',
         '${vPlanned.length} rappel(s) et ${_followUps.length} relance(s) programmés',
