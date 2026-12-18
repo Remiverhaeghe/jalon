@@ -171,12 +171,6 @@ class HomeScreen extends StatelessWidget {
             ),
             if (settings case final SettingsController vSettings) ...[
               HomeMenuEntry(
-                key: const Key('open-meters'),
-                icon: Icons.speed_outlined,
-                label: vTexts.metersOpen,
-                onTap: () => _push(pContext, MetersScreen(settings: vSettings)),
-              ),
-              HomeMenuEntry(
                 key: const Key('open-theme'),
                 icon: Icons.brightness_6_outlined,
                 label: vTexts.themeTitle,
@@ -187,6 +181,12 @@ class HomeScreen extends StatelessWidget {
                 icon: Icons.lock_outline,
                 label: vTexts.menuLock,
                 onTap: () => showSecuritySheet(pContext, vSettings),
+              ),
+              HomeMenuEntry(
+                key: const Key('open-meters'),
+                icon: Icons.speed_outlined,
+                label: vTexts.metersOpen,
+                onTap: () => _push(pContext, MetersScreen(settings: vSettings)),
               ),
             ],
           ],
