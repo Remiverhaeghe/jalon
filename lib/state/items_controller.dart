@@ -224,10 +224,14 @@ class ItemsController extends ChangeNotifier {
       if (askPermission) {
         await vScheduler.requestPermission();
       }
-      final vPlanned = plannedReminders([
-        for (final vEvent in events)
-          if (!_muted.contains(vEvent.item.family)) vEvent,
-      ], now, pHour: _hour);
+      final vPlanned = plannedReminders(
+        [
+          for (final vEvent in events)
+            if (!_muted.contains(vEvent.item.family)) vEvent,
+        ],
+        now,
+        pHour: _hour,
+      );
       final vSummaries = sundaySummaries([
         for (final vEvent in events)
           if (!_muted.contains(vEvent.item.family)) vEvent,

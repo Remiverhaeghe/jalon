@@ -283,20 +283,23 @@ void main() {
     expect(vScheduler.calls, hasLength(vCalls));
   });
 
-  test('l\'heure des rappels déplace tous les rappels, sans reprogrammer si elle ne change pas', () async {
-    final vScheduler = FakeScheduler();
-    final vItems = build(MemoryItemStore([sampleSubscription()]), pScheduler: vScheduler);
-    await vItems.load();
-    expect(vScheduler.calls.last.every((pOne) => pOne.at.hour == 9), isTrue);
+  test(
+    'l\'heure des rappels déplace tous les rappels, sans reprogrammer si elle ne change pas',
+    () async {
+      final vScheduler = FakeScheduler();
+      final vItems = build(MemoryItemStore([sampleSubscription()]), pScheduler: vScheduler);
+      await vItems.load();
+      expect(vScheduler.calls.last.every((pOne) => pOne.at.hour == 9), isTrue);
 
-    await vItems.setReminderHour(18);
+      await vItems.setReminderHour(18);
 
-    expect(vScheduler.calls.last, isNotEmpty);
-    expect(vScheduler.calls.last.every((pOne) => pOne.at.hour == 18), isTrue);
-    final vCalls = vScheduler.calls.length;
-    await vItems.setReminderHour(18);
-    expect(vScheduler.calls, hasLength(vCalls));
-  });
+      expect(vScheduler.calls.last, isNotEmpty);
+      expect(vScheduler.calls.last.every((pOne) => pOne.at.hour == 18), isTrue);
+      final vCalls = vScheduler.calls.length;
+      await vItems.setReminderHour(18);
+      expect(vScheduler.calls, hasLength(vCalls));
+    },
+  );
 
   test('les relances de démarches sont programmées avec les rappels, une fois chacune', () async {
     final vScheduler = FakeScheduler();
