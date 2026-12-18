@@ -86,7 +86,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 44. Bailleur : départ d'un locataire (préavis, relocation, restitution du dépôt)
 45. Bailleur : copropriété (appels de fonds, assemblée, charges récupérables)
 46. Bailleur : taxe foncière par logement
-47. Voiture : coût total au kilomètre
+47. Voiture : coût total au kilomètre (fait)
 48. Sinistres : déclaration, chronologie, photos
 49. Remboursements de santé : reste à charge
 50. Bilan de l'année en PDF

@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/car.dart';
+import 'package:jalon/logic/due.dart';
+import 'package:jalon/logic/item.dart';
 
 void main() {
   Car car({CarFuel pFuel = CarFuel.diesel, DateTime? pCt, List<FuelFill> pFills = const []}) => Car(
@@ -92,5 +94,43 @@ void main() {
       ]),
       isEmpty,
     );
+  });
+
+  test('le coût complet au km ajoute les entretiens de la période au carburant', () {
+    final vCar = car(
+      pFills: [
+        FuelFill(date: DateTime(2026, 1, 2), km: 50000, centiliters: 4000, costCents: 7000),
+        FuelFill(date: DateTime(2026, 1, 20), km: 50600, centiliters: 3600, costCents: 6300),
+        FuelFill(date: DateTime(2026, 2, 8), km: 51200, centiliters: 3600, costCents: 6300),
+      ],
+    );
+    JalonItem upkeep(String pId, String pGroup, List<DoneEntry> pHistory) => JalonItem(
+      id: pId,
+      family: DueFamily.upkeep,
+      name: 'Vidange',
+      group: pGroup,
+      history: pHistory,
+    );
+    final vItems = [
+      upkeep('a', 'Citadine fictive', [
+        DoneEntry(date: DateTime(2026, 1, 10), costCents: 8000, km: 50500),
+        DoneEntry(date: DateTime(2025, 6, 1), costCents: 9000, km: 49000),
+        DoneEntry(date: DateTime(2026, 1, 25), costCents: 2000),
+        DoneEntry(date: DateTime(2025, 12, 1), costCents: 5000),
+        DoneEntry(date: DateTime(2026, 1, 30)),
+      ]),
+      upkeep('b', 'Autre voiture', [
+        DoneEntry(date: DateTime(2026, 1, 10), costCents: 4000, km: 50500),
+      ]),
+    ];
+
+    final vTotal = totalCostPerKm(vCar, vItems)!;
+
+    expect(vTotal.fuelCents, 12600);
+    expect(vTotal.upkeepCents, 10000);
+    expect(vTotal.km, 1200);
+    expect(vTotal.centsPerKm, 19);
+    expect(totalCostPerKm(vCar, const []), isNull);
+    expect(totalCostPerKm(car(), vItems), isNull);
   });
 }
