@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'due.dart';
+import 'item.dart' show dateToJson;
 import 'meters.dart';
 
 /// Nom du format d'échange des compteurs avec Home (voir `docs/echange-jalon.md`).
