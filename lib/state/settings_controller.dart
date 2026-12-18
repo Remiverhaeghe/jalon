@@ -19,6 +19,7 @@ import '../logic/statement_review.dart';
 import '../logic/vault.dart';
 import '../storage/biometrics.dart';
 import '../storage/settings_store.dart';
+import '../logic/meters.dart';
 import '../logic/activity_log.dart';
 
 /// Délais de verrouillage proposés, en minutes : 0 verrouille dès qu'on quitte l'appli.
@@ -276,6 +277,15 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Compteurs d'eau, d'électricité et de gaz, avec leurs relevés.
+  List<Meter> get meters => metersFromJson(_saved['meters']);
+
+  Future<void> setMeters(List<Meter> pMeters) async {
+    _saved['meters'] = metersToJson(pMeters);
+    notifyListeners();
+    await _write();
+  }
+
   /// Zone de la date limite de déclaration (selon le département du foyer), null avant le choix.
   DeclarationZone? get taxZone {
     final vSaved = _saved['taxZone'];
@@ -342,6 +352,7 @@ class SettingsController extends ChangeNotifier {
     'rental',
     'cars',
     'taxZone',
+    'meters',
   ];
 
   /// Les données saisies, prêtes pour la sauvegarde chiffrée.
