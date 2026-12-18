@@ -28,10 +28,7 @@ class SubscriptionUpdate {
       amountCents: amountCents,
       priceChanges: vOld == null
           ? null
-          : [
-              ...item.priceChanges,
-              PriceChange(date: since, fromCents: vOld, toCents: amountCents),
-            ],
+          : [...item.priceChanges, PriceChange(date: since, fromCents: vOld, toCents: amountCents)],
     );
   }
 }
@@ -82,16 +79,16 @@ ClasseurSubscriptionPlan planClasseurSubscriptions(
   final rUpdates = <SubscriptionUpdate>[];
   final rUnmatched = <String>[];
   for (final vEntry in vLatest.entries) {
-    final vItem = vSubscriptions
-        .where((pItem) => _matches(pItem, vEntry.key))
-        .firstOrNull;
+    final vItem = vSubscriptions.where((pItem) => _matches(pItem, vEntry.key)).firstOrNull;
     if (vItem == null) {
       rUnmatched.add(vNames[vEntry.key]!);
       continue;
     }
     final vAmount = vEntry.value.amountCents!;
     if (vItem.amountCents != vAmount) {
-      rUpdates.add(SubscriptionUpdate(item: vItem, amountCents: vAmount, since: vEntry.value.period));
+      rUpdates.add(
+        SubscriptionUpdate(item: vItem, amountCents: vAmount, since: vEntry.value.period),
+      );
     }
   }
   rUnmatched.sort();

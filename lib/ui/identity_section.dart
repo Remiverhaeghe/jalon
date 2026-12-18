@@ -59,10 +59,8 @@ class IdentitySection extends StatelessWidget {
                 _ => vTexts.identityExpiresOn(vDate.format(vDocument.expires!)),
               };
               final (vIcon, vColor) = switch (vState) {
-                IdentityState.valid || IdentityState.noEnd => (
-                  Icons.verified_outlined,
-                  vScheme.primary,
-                ),
+                IdentityState.valid ||
+                IdentityState.noEnd => (Icons.verified_outlined, vScheme.primary),
                 IdentityState.renewSoon => (Icons.update, vScheme.tertiary),
                 IdentityState.expired => (Icons.error_outline, vScheme.error),
               };
@@ -79,7 +77,10 @@ class IdentitySection extends StatelessWidget {
                 expandedCrossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (vPieces.isNotEmpty) ...[
-                    Text(vTexts.identityPiecesTitle, style: Theme.of(pContext).textTheme.titleSmall),
+                    Text(
+                      vTexts.identityPiecesTitle,
+                      style: Theme.of(pContext).textTheme.titleSmall,
+                    ),
                     for (final vPiece in vPieces)
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
@@ -93,7 +94,10 @@ class IdentitySection extends StatelessWidget {
                         ),
                       ),
                     const SizedBox(height: 4),
-                    Text(vTexts.identityPiecesSource, style: Theme.of(pContext).textTheme.bodySmall),
+                    Text(
+                      vTexts.identityPiecesSource,
+                      style: Theme.of(pContext).textTheme.bodySmall,
+                    ),
                   ],
                   Align(
                     alignment: Alignment.centerRight,

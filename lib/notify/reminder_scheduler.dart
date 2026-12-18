@@ -132,7 +132,12 @@ class LocalReminderScheduler implements ReminderScheduler {
       await _show(vId++, vFollow.at, vFollow.title, vTexts.followUpReminderBody(vFollow.days));
     }
     for (final vPaper in pPapers) {
-      await _show(vId++, vPaper.at, paperReminderTitle(vTexts, vPaper), paperReminderBody(vTexts, vPaper));
+      await _show(
+        vId++,
+        vPaper.at,
+        paperReminderTitle(vTexts, vPaper),
+        paperReminderBody(vTexts, vPaper),
+      );
     }
   }
 

@@ -349,11 +349,13 @@ class PapersController extends ChangeNotifier {
   Future<void> saveIdentity(IdentityDocument pDocument) {
     final vKnown = _data.identities.any((pItem) => pItem.id == pDocument.id);
 
-    return _apply(_withIdentities([
-      for (final vIdentity in _data.identities)
-        if (vIdentity.id == pDocument.id) pDocument else vIdentity,
-      if (!vKnown) pDocument,
-    ]));
+    return _apply(
+      _withIdentities([
+        for (final vIdentity in _data.identities)
+          if (vIdentity.id == pDocument.id) pDocument else vIdentity,
+        if (!vKnown) pDocument,
+      ]),
+    );
   }
 
   Future<void> removeIdentity(String pId) => _apply(

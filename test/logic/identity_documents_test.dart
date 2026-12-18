@@ -46,11 +46,29 @@ void main() {
       pIdentities: [
         card(DateTime(2027, 6, 1)),
         card(null),
-        IdentityDocument(id: 'o', folderId: 'inconnu', kind: IdentityKind.idCard, expires: DateTime(2027)),
+        IdentityDocument(
+          id: 'o',
+          folderId: 'inconnu',
+          kind: IdentityKind.idCard,
+          expires: DateTime(2027),
+        ),
       ],
       pTodos: [
-        PaperTodo(id: 't', folderId: 'f', kind: TodoKind.ask, title: 'Mutuelle', due: DateTime(2027, 1, 10)),
-        PaperTodo(id: 'd', folderId: 'f', kind: TodoKind.ask, title: 'Fait', due: DateTime(2027, 1, 10), done: true),
+        PaperTodo(
+          id: 't',
+          folderId: 'f',
+          kind: TodoKind.ask,
+          title: 'Mutuelle',
+          due: DateTime(2027, 1, 10),
+        ),
+        PaperTodo(
+          id: 'd',
+          folderId: 'f',
+          kind: TodoKind.ask,
+          title: 'Fait',
+          due: DateTime(2027, 1, 10),
+          done: true,
+        ),
         const PaperTodo(id: 's', folderId: 'f', kind: TodoKind.ask, title: 'Sans date'),
       ],
       pNow: vNow,
