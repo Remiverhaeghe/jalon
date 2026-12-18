@@ -1,0 +1,63 @@
+import 'dart:convert';
+
+import '../logic/activity_log.dart';
+import '../logic/exchange.dart';
+import '../logic/pc_bridge.dart';
+import '../logic/recovery_crypto.dart';
+import '../logic/weekly_send.dart';
+import '../net/pc_link.dart';
+import '../storage/pc_bridge_store.dart';
+import '../storage/weekly_send_store.dart';
+import 'backup_data.dart';
+import 'items_controller.dart';
+import 'papers_controller.dart';
+import 'settings_controller.dart';
+
+/// Ce qu'a donné l'envoi de la semaine.
+enum WeeklySendResult { notDue, noBridge, sent, failed }
+
+/// Envoie la sauvegarde chiffrée et le fichier d'échéances au PC quand la semaine est passée.
+/// Appelé à l'ouverture de l'appli : sans réseau de la maison ou PC éteint, l'envoi échoue sans
+/// bruit et sera retenté à la prochaine ouverture ; la date du dernier envoi ne bouge qu'après
+/// un dépôt réussi.
+Future<WeeklySendResult> runWeeklySend({
+  required WeeklySendStore pStore,
+  required PcBridgeStore pBridgeStore,
+  required PcLink pLink,
+  required ItemsController pItems,
+  PapersController? pPapers,
+  SettingsController? pSettings,
+  DateTime? pNow,
+}) async {
+  final vNow = pNow ?? pItems.now;
+  final vSend = await pStore.load();
+  if (!weeklySendDue(vSend, vNow)) {
+    return WeeklySendResult.notDue;
+  }
+  final vBridge = await pBridgeStore.load();
+  if (!vBridge.isValid) {
+    return WeeklySendResult.noBridge;
+  }
+  try {
+    final vClear = await buildBackupClear(pItems: pItems, pPapers: pPapers, pSettings: pSettings);
+    final vSealed = await encryptForRecovery(vClear, vSend.publicKey);
+    await pLink.send(
+      vBridge,
+      bridgeFileName('sauvegarde-hebdo', 'json', vNow),
+      utf8.encode(vSealed),
+    );
+    await pLink.send(
+      vBridge,
+      bridgeFileName('echeances', 'json', vNow),
+      utf8.encode(exportExchange(pItems.items, vNow)),
+    );
+  } on Object catch (pError) {
+    noteActivity('envoi-semaine', 'Envoi hebdomadaire impossible : ${pError.runtimeType}');
+
+    return WeeklySendResult.failed;
+  }
+  await pStore.save(vSend.copyWith(lastSent: vNow));
+  noteActivity('envoi-semaine', 'Sauvegarde hebdomadaire déposée sur le PC');
+
+  return WeeklySendResult.sent;
+}

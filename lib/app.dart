@@ -6,6 +6,7 @@ import 'state/items_controller.dart';
 import 'state/papers_controller.dart';
 import 'state/settings_controller.dart';
 import 'storage/pc_bridge_store.dart';
+import 'storage/weekly_send_store.dart';
 import 'ui/home_screen.dart';
 import 'ui/lock_gate.dart';
 import 'ui/theme.dart';
@@ -19,6 +20,7 @@ class JalonApp extends StatelessWidget {
     this.papers,
     this.crashLog,
     this.pcBridge,
+    this.weeklySend,
   });
 
   final ItemsController items;
@@ -34,6 +36,7 @@ class JalonApp extends StatelessWidget {
 
   /// Réglage du dépôt sur le PC ; absent sur la version web.
   final PcBridgeStore? pcBridge;
+  final WeeklySendStore? weeklySend;
 
   /// Derrière le code d'ouverture quand les réglages en ont un.
   Widget _guarded(Widget pChild) {
@@ -61,6 +64,7 @@ class JalonApp extends StatelessWidget {
           papers: papers,
           crashLog: crashLog,
           pcBridge: pcBridge,
+          weeklySend: weeklySend,
         ),
       ),
     ),

@@ -13,6 +13,7 @@ import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/pc_bridge_store.dart';
+import '../storage/weekly_send_store.dart';
 import 'backup_screen.dart';
 import 'calendar_screen.dart';
 import 'due_row.dart';
@@ -44,6 +45,7 @@ class HomeScreen extends StatelessWidget {
     this.papers,
     this.crashLog,
     this.pcBridge,
+    this.weeklySend,
   });
 
   final ItemsController items;
@@ -59,6 +61,7 @@ class HomeScreen extends StatelessWidget {
 
   /// Réglage du dépôt sur le PC, transmis à l'écran de sauvegarde.
   final PcBridgeStore? pcBridge;
+  final WeeklySendStore? weeklySend;
 
   /// Le bouton « Ajouter » demande d'abord ce qu'on veut suivre, puis ouvre le bon formulaire.
   Future<void> _chooseFamily(BuildContext pContext) async {
@@ -170,6 +173,7 @@ class HomeScreen extends StatelessWidget {
                   settings: settings,
                   crashLog: crashLog,
                   pcBridge: pcBridge,
+                  weeklySend: weeklySend,
                 ),
               ),
             ),

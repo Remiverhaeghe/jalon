@@ -154,7 +154,7 @@ void main() {
     await pTester.enterText(find.byKey(const Key('passphrase')), 'mauvais mot de passe');
     await pTester.tap(find.byKey(const Key('passphrase-ok')));
     await pTester.pumpAndSettle();
-    expect(find.text('Mot de passe incorrect ou fichier abîmé'), findsOneWidget);
+    expect(find.text('Mot de passe ou clé incorrect, ou fichier abîmé'), findsOneWidget);
     expect(vItems.items.single.id, 'a');
 
     await pTester.tap(find.text('Restaurer depuis le presse-papiers'));

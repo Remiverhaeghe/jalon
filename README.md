@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/Remiverhaeghe/jalon/actions/workflows/ci.yml/badge.svg)](https://github.com/Remiverhaeghe/jalon/actions/workflows/ci.yml)
 
-Application Android qui tient les échéances de la vie courante : abonnements et contrats, entretien qui revient (maison, voiture), garanties. Tout reste sur le téléphone : pas de compte, pas de serveur. Le seul accès réseau sert à « Tout envoyer au PC », vers un ordinateur de la maison et à ta demande ([docs/pont-pc.md](docs/pont-pc.md)).
+Application Android qui tient les échéances de la vie courante : abonnements et contrats, entretien qui revient (maison, voiture), garanties. Tout reste sur le téléphone : pas de compte, pas de serveur. Le seul accès réseau sert à « Tout envoyer au PC » et à l'envoi hebdomadaire de la sauvegarde chiffrée, vers un ordinateur de la maison ([docs/pont-pc.md](docs/pont-pc.md)).
 
 Un même écran « à venir » réunit les trois familles, trié par temps restant. Les 60 prochains jours se lisent sur un cadran : le haut est aujourd'hui, chaque échéance se pose sur l'anneau à sa date.
 
