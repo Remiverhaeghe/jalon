@@ -1,3 +1,4 @@
+import '../logic/activity_log.dart';
 import '../logic/crash_log.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
@@ -18,6 +19,9 @@ Future<(ItemsController, SettingsController, PapersController)> openAppServices(
 
   return (vItems, vSettings, vPapers);
 }
+
+/// Web : le journal de l'appli reste en mémoire le temps de la page.
+Future<ActivityLog> openActivityLog() async => ActivityLog.current;
 
 /// Web : le journal reste en mémoire le temps de la page.
 Future<CrashLog> openCrashLog() async => CrashLog();

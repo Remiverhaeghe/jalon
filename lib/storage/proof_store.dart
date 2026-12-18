@@ -14,6 +14,7 @@ import 'document_scanner.dart';
 import 'key_vault.dart';
 import 'pdf_text.dart';
 import 'text_recognizer.dart';
+import '../logic/activity_log.dart';
 
 /// D'où vient la pièce jointe d'une facture ou d'une notice : une photo, un fichier PDF, ou un
 /// scan de plusieurs pages, recadrées par le téléphone et réunies en un PDF.
@@ -175,6 +176,7 @@ class FileProofStore implements ProofStore {
       await vFile.writeAsBytes(await sealBytes(vStored, vKey), flush: true);
     } on FileSystemException catch (pError) {
       developer.log('Pièce non chiffrée : $pError', name: 'jalon.photos');
+      noteActivity('photos', 'Pièce non chiffrée : ${pError.runtimeType}');
     }
 
     return vStored;
@@ -215,11 +217,13 @@ class FileProofStore implements ProofStore {
         }
       } on Exception catch (pError) {
         developer.log('Page du scan illisible : $pError', name: 'jalon.photos');
+        noteActivity('photos', 'Page du scan illisible : ${pError.runtimeType}');
       }
       try {
         await File(vPage).delete();
       } on FileSystemException catch (pError) {
         developer.log('Page du scan non effacée : $pError', name: 'jalon.photos');
+        noteActivity('photos', 'Page du scan non effacée : ${pError.runtimeType}');
       }
     }
     final vSaved = _file('$pName$textSuffix');
@@ -253,6 +257,7 @@ class FileProofStore implements ProofStore {
       }
     } on FileSystemException catch (pError) {
       developer.log('Texte de la photo non gardé : $pError', name: 'jalon.photos');
+      noteActivity('photos', 'Texte de la photo non gardé : ${pError.runtimeType}');
     }
 
     return rText;
@@ -270,6 +275,7 @@ class FileProofStore implements ProofStore {
       return vText.isEmpty ? null : vText;
     } on Object catch (pError) {
       developer.log('Lecture du PDF impossible : ${pError.runtimeType}', name: 'jalon.photos');
+      noteActivity('photos', 'Lecture du PDF impossible : ${pError.runtimeType}');
 
       return null;
     }
@@ -287,6 +293,7 @@ class FileProofStore implements ProofStore {
       return await recognizer(vTemp.path);
     } on Exception catch (pError) {
       developer.log('Lecture de la photo impossible : $pError', name: 'jalon.photos');
+      noteActivity('photos', 'Lecture de la photo impossible : ${pError.runtimeType}');
 
       return null;
     } finally {
@@ -296,6 +303,7 @@ class FileProofStore implements ProofStore {
         }
       } on FileSystemException catch (pError) {
         developer.log('Copie de lecture non effacée : $pError', name: 'jalon.photos');
+        noteActivity('photos', 'Copie de lecture non effacée : ${pError.runtimeType}');
       }
     }
   }
@@ -319,6 +327,7 @@ class FileProofStore implements ProofStore {
         }
       } on FileSystemException catch (pError) {
         developer.log('Pièce non effacée : $pError', name: 'jalon.photos');
+        noteActivity('photos', 'Pièce non effacée : ${pError.runtimeType}');
       }
     }
   }
