@@ -23,6 +23,14 @@ enum TemplateId {
   mdphRights,
   mobilityCard,
   solidarityHealth,
+  dentist,
+  eyeExam,
+  healthCheckup,
+  prescriptionRenewal,
+  petVaccine,
+  petDewormer,
+  petFleaTick,
+  vetCheckup,
 }
 
 class ItemTemplate {
@@ -100,6 +108,22 @@ const itemTemplates = [
     warrantyMonths: 12,
     remindDays: [120, 60, 30],
   ),
+  // Santé : le nom de la personne se met dans le groupe, une échéance par personne
+  ItemTemplate(TemplateId.dentist, DueFamily.upkeep, everyMonths: 12),
+  ItemTemplate(TemplateId.eyeExam, DueFamily.upkeep, everyMonths: 24),
+  ItemTemplate(TemplateId.healthCheckup, DueFamily.upkeep, everyMonths: 12),
+  // Ordonnance à renouveler : prévenir assez tôt pour obtenir un rendez-vous
+  ItemTemplate(
+    TemplateId.prescriptionRenewal,
+    DueFamily.upkeep,
+    everyMonths: 3,
+    remindDays: [14, 7, 3],
+  ),
+  // Animaux : le nom de l'animal se met dans le groupe
+  ItemTemplate(TemplateId.petVaccine, DueFamily.upkeep, everyMonths: 12, remindDays: [30, 7]),
+  ItemTemplate(TemplateId.petDewormer, DueFamily.upkeep, everyMonths: 3),
+  ItemTemplate(TemplateId.petFleaTick, DueFamily.upkeep, everyMonths: 1, remindDays: [3, 1]),
+  ItemTemplate(TemplateId.vetCheckup, DueFamily.upkeep, everyMonths: 12),
 ];
 
 /// Modèles d'une famille.
