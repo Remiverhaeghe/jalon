@@ -59,6 +59,17 @@ class ItemsController extends ChangeNotifier {
     await _sync();
   }
 
+  var _hour = 9;
+
+  /// Heure des rappels d'échéance ; reprogramme quand elle change.
+  Future<void> setReminderHour(int pHour) async {
+    if (pHour == _hour) {
+      return;
+    }
+    _hour = pHour;
+    await _sync();
+  }
+
   var _followUps = const <FollowUpReminder>[];
 
   /// Remplace les rappels de relance des démarches en attente et reprogramme ; sans effet si la
@@ -216,7 +227,7 @@ class ItemsController extends ChangeNotifier {
       final vPlanned = plannedReminders([
         for (final vEvent in events)
           if (!_muted.contains(vEvent.item.family)) vEvent,
-      ], now);
+      ], now, pHour: _hour);
       final vSummaries = sundaySummaries([
         for (final vEvent in events)
           if (!_muted.contains(vEvent.item.family)) vEvent,
