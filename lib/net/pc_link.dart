@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'dart:io';
 
 import '../logic/pc_bridge.dart';
+import '../logic/activity_log.dart';
 
 /// Pourquoi un dépôt a échoué, dans une phrase que l'on peut afficher.
 class PcLinkException implements Exception {
@@ -52,15 +53,20 @@ class HttpPcLink implements PcLink {
       final vResponse = await vRequest.close().timeout(_timeout);
       await vResponse.drain<void>();
       if (vResponse.statusCode == 401) {
+        noteActivity('pont', 'jeton refusé par le récepteur');
         throw const PcLinkException('jeton refusé par le récepteur');
       }
       if (vResponse.statusCode != 200) {
+        noteActivity('pont', 'le récepteur a répondu ${vResponse.statusCode}');
         throw PcLinkException('le récepteur a répondu ${vResponse.statusCode}');
       }
       developer.log('$pFileName déposé (${pBytes.length} octets)', name: 'jalon.pont');
+      noteActivity('pont', '$pFileName déposé (${pBytes.length} octets)');
     } on SocketException catch (pError) {
+      noteActivity('pont', 'récepteur injoignable (code ${pError.osError?.errorCode})');
       throw PcLinkException('injoignable (${pError.osError?.message ?? pError.message})');
     } on TimeoutException {
+      noteActivity('pont', 'pas de réponse du récepteur');
       throw const PcLinkException('pas de réponse (le récepteur tourne-t-il ?)');
     } finally {
       vClient.close(force: true);

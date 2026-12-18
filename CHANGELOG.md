@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Journal de l'appli (Sauvegarde → Journal de l'appli), comme le journal détaillé de Home : ce que Jalon a tenté (rappels programmés, imports, sauvegardes et restaurations, dépôts sur le PC, photos, empreinte), filtrable par sujet, à partager ou effacer ; jamais de nom, de montant ni d'adresse, seulement des nombres et des types d'erreur. Il part avec « Tout envoyer au PC ».
 - Voitures (Carnet d'entretien → Voitures) : vignette Crit'Air d'après le carburant et l'année d'immatriculation, date du prochain contrôle technique (4 ans puis tous les 2 ans) à poser dans les échéances, pneus à vérifier après 6 ans ou 40 000 km, carnet de pleins avec consommation en L/100 et coût du carburant au kilomètre. Voitures reprises dans la sauvegarde.
 - Impôts du foyer (Bilans) : calendrier de l'année selon le département (déclaration en ligne, avis d'impôt sur le revenu, solde en quatre échéances, avis et paiement de la taxe foncière, d'après le calendrier de 2026, week-ends reportés au lundi), chaque date se pose dans les échéances d'un toucher, et les dossiers de papiers sans avis d'impôt de l'année sont signalés une fois l'avis paru.
 - Quittances de loyer : chaque quittance reprend le loyer et les charges réellement reçus et le jour du paiement, la période suit les dates du bail en début et fin de location ; un mois impayé n'en a pas (article 21 de la loi de 1989). Un mois noté payé propose sa quittance d'un toucher, et « Quittances de l'année » réunit tous les mois payés en un PDF, une page par mois.

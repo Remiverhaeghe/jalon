@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 
 import 'proof_store.dart';
+import '../logic/activity_log.dart';
 
 /// Nombre de pages d'un même scan : assez pour un bulletin ou un contrat, sans fichier énorme.
 const scanPageLimit = 10;
@@ -32,6 +33,7 @@ Future<PickedProof?> scanSystemDocument() async {
       await vFile.delete();
     } on FileSystemException catch (pError) {
       developer.log('PDF du scan non effacé : $pError', name: 'jalon.photos');
+      noteActivity('photos', 'PDF du scan non effacé : ${pError.runtimeType}');
     }
 
     final List<String>? vImages = vResult.images;
@@ -44,6 +46,7 @@ Future<PickedProof?> scanSystemDocument() async {
   } on Exception catch (pError) {
     // Scan annulé, ou scanner absent du téléphone (services Google manquants)
     developer.log('Scan non fait : $pError', name: 'jalon.photos');
+    noteActivity('photos', 'Scan non fait : ${pError.runtimeType}');
 
     return null;
   } finally {

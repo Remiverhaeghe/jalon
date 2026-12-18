@@ -19,6 +19,7 @@ import '../logic/statement_review.dart';
 import '../logic/vault.dart';
 import '../storage/biometrics.dart';
 import '../storage/settings_store.dart';
+import '../logic/activity_log.dart';
 
 /// Délais de verrouillage proposés, en minutes : 0 verrouille dès qu'on quitte l'appli.
 const lockDelays = [0, 1, 5, 15];
@@ -578,6 +579,7 @@ class SettingsController extends ChangeNotifier {
     } on Object catch (pError) {
       // Le choix reste valable jusqu'à la fermeture de l'appli
       developer.log('Réglages non rangés : $pError', name: 'jalon.reglages');
+      noteActivity('reglages', 'Réglages non rangés : ${pError.runtimeType}');
     }
   }
 }
