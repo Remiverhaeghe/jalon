@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'app.dart';
 import 'logic/follow_up_reminders.dart';
+import 'logic/paper_reminders.dart';
 import 'logic/pending.dart';
 import 'platform/app_services.dart';
 
@@ -39,6 +40,17 @@ Future<void> main() async {
   applyFollowUps();
   vSettings.addListener(applyFollowUps);
   vPapers.addListener(applyFollowUps);
+  // Pièces d'identité et démarches datées, rappelées avec le nom de la personne
+  void applyPaperReminders() => vItems.setPaperReminders(
+    paperReminders(
+      pFolders: vPapers.data.folders,
+      pIdentities: vPapers.data.identities,
+      pTodos: vPapers.data.todos,
+      pNow: DateTime.now(),
+    ),
+  );
+  applyPaperReminders();
+  vPapers.addListener(applyPaperReminders);
   runApp(
     JalonApp(
       items: vItems,

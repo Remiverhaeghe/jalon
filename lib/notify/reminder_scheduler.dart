@@ -5,6 +5,8 @@ import 'package:timezone/timezone.dart' as tz;
 import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
 import '../logic/follow_up_reminders.dart';
+import '../logic/paper_reminders.dart';
+import '../ui/paper_text.dart' show identityKindText;
 import '../logic/reminders.dart';
 
 /// Textes de l'appli dans la langue du téléphone, le français quand elle n'est pas gérée.
@@ -36,6 +38,23 @@ String digestBody(AppLocalizations pTexts, ReminderGroup pGroup) => [
     '${vReminder.event.item.name} : ${reminderBody(pTexts, vReminder)}',
 ].join('\n');
 
+/// Titre d'un rappel de papier, marqué du nom de la personne : « Marie · Passeport ».
+String paperReminderTitle(AppLocalizations pTexts, PaperReminder pReminder) {
+  final vWhat = switch (pReminder.kind) {
+    PaperReminderKind.identityExpiry => identityKindText(pTexts, pReminder.identity!),
+    PaperReminderKind.todoDue => pReminder.title,
+  };
+
+  return pTexts.paperReminderTitle(pReminder.person, vWhat);
+}
+
+/// Phrase d'un rappel de papier : « Expire dans 90 jours : prépare le renouvellement ».
+String paperReminderBody(AppLocalizations pTexts, PaperReminder pReminder) =>
+    switch (pReminder.kind) {
+      PaperReminderKind.identityExpiry => pTexts.identityReminderBody(pReminder.days),
+      PaperReminderKind.todoDue => pTexts.todoReminderBody(pReminder.days),
+    };
+
 /// Programme les rappels sur le téléphone ; remplacé par un faux dans les tests.
 abstract interface class ReminderScheduler {
   /// Demande l'accord d'afficher des notifications (Android 13 et plus).
@@ -45,6 +64,7 @@ abstract interface class ReminderScheduler {
   Future<void> replaceAll(
     List<PlannedReminder> pReminders, {
     List<FollowUpReminder> pFollowUps = const [],
+    List<PaperReminder> pPapers = const [],
   });
 }
 
@@ -83,6 +103,7 @@ class LocalReminderScheduler implements ReminderScheduler {
   Future<void> replaceAll(
     List<PlannedReminder> pReminders, {
     List<FollowUpReminder> pFollowUps = const [],
+    List<PaperReminder> pPapers = const [],
   }) async {
     await _init();
     await _plugin.cancelAll();
@@ -109,6 +130,9 @@ class LocalReminderScheduler implements ReminderScheduler {
     }
     for (final vFollow in pFollowUps) {
       await _show(vId++, vFollow.at, vFollow.title, vTexts.followUpReminderBody(vFollow.days));
+    }
+    for (final vPaper in pPapers) {
+      await _show(vId++, vPaper.at, paperReminderTitle(vTexts, vPaper), paperReminderBody(vTexts, vPaper));
     }
   }
 

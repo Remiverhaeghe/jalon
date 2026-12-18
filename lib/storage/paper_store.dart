@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../logic/papers.dart';
+import '../logic/identity_documents.dart';
 
 /// Tout ce que l'appli sait des papiers : dossiers, papiers attendus, papiers en main, à-faire.
 class PaperData {
@@ -10,6 +11,7 @@ class PaperData {
     this.rules = const [],
     this.papers = const [],
     this.todos = const [],
+    this.identities = const [],
   });
 
   final List<PaperFolder> folders;
@@ -17,12 +19,16 @@ class PaperData {
   final List<Paper> papers;
   final List<PaperTodo> todos;
 
+  /// Pièces d'identité des dossiers, avec leur fin de validité.
+  final List<IdentityDocument> identities;
+
   Map<String, Object?> toJson() => {
     'v': 1,
     'folders': [for (final vItem in folders) vItem.toJson()],
     'rules': [for (final vItem in rules) vItem.toJson()],
     'papers': [for (final vItem in papers) vItem.toJson()],
     'todos': [for (final vItem in todos) vItem.toJson()],
+    'identities': [for (final vItem in identities) vItem.toJson()],
   };
 
   /// Relit un contenu ; ce qui est abîmé est laissé de côté, le reste est gardé.
@@ -45,6 +51,7 @@ class PaperData {
       rules: read('rules', PaperRule.fromJson),
       papers: read('papers', Paper.fromJson),
       todos: read('todos', PaperTodo.fromJson),
+      identities: read('identities', IdentityDocument.fromJson),
     );
   }
 }

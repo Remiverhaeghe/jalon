@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../logic/papers.dart';
 import '../storage/paper_store.dart';
 import '../storage/proof_store.dart';
+import '../logic/identity_documents.dart';
 
 /// Dossiers de papiers, ce qui manque et ce qu'il reste à faire.
 class PapersController extends ChangeNotifier {
@@ -47,6 +48,7 @@ class PapersController extends ChangeNotifier {
       for (final vRule in _data.rules) vRule.id,
       for (final vPaper in _data.papers) vPaper.id,
       for (final vTodo in _data.todos) vTodo.id,
+      for (final vIdentity in _data.identities) vIdentity.id,
     };
 
     return () {
@@ -95,6 +97,7 @@ class PapersController extends ChangeNotifier {
     await _apply(
       PaperData(
         folders: [..._data.folders, vFolder],
+        identities: _data.identities,
         rules: _data.rules,
         papers: _data.papers,
         todos: _data.todos,
@@ -124,6 +127,10 @@ class PapersController extends ChangeNotifier {
           for (final vTodo in _data.todos)
             if (vTodo.folderId != pFolderId) vTodo,
         ],
+        identities: [
+          for (final vIdentity in _data.identities)
+            if (vIdentity.folderId != pFolderId) vIdentity,
+        ],
       ),
     );
     for (final vPaper in vPapers) {
@@ -138,6 +145,7 @@ class PapersController extends ChangeNotifier {
       _apply(
         PaperData(
           folders: _data.folders,
+          identities: _data.identities,
           rules: [
             ..._data.rules,
             PaperRule(
@@ -156,6 +164,7 @@ class PapersController extends ChangeNotifier {
   Future<void> removeRule(String pRuleId) => _apply(
     PaperData(
       folders: _data.folders,
+      identities: _data.identities,
       rules: [
         for (final vRule in _data.rules)
           if (vRule.id != pRuleId) vRule,
@@ -187,6 +196,7 @@ class PapersController extends ChangeNotifier {
     await _apply(
       PaperData(
         folders: _data.folders,
+        identities: _data.identities,
         rules: _data.rules,
         papers: [
           ..._data.papers,
@@ -211,6 +221,7 @@ class PapersController extends ChangeNotifier {
       : _apply(
           PaperData(
             folders: _data.folders,
+            identities: _data.identities,
             rules: _data.rules,
             papers: [..._data.papers, ...pPapers],
             todos: _data.todos,
@@ -227,6 +238,7 @@ class PapersController extends ChangeNotifier {
     await _apply(
       PaperData(
         folders: _data.folders,
+        identities: _data.identities,
         rules: _data.rules,
         papers: [
           for (final vPaper in _data.papers)
@@ -243,6 +255,7 @@ class PapersController extends ChangeNotifier {
   Future<void> addTodo(String pFolderId, TodoKind pKind, String pTitle, {DateTime? pDue}) => _apply(
     PaperData(
       folders: _data.folders,
+      identities: _data.identities,
       rules: _data.rules,
       papers: _data.papers,
       todos: [
@@ -255,6 +268,7 @@ class PapersController extends ChangeNotifier {
   Future<void> setTodoDone(String pTodoId, {required bool pDone}) => _apply(
     PaperData(
       folders: _data.folders,
+      identities: _data.identities,
       rules: _data.rules,
       papers: _data.papers,
       todos: [
@@ -268,6 +282,7 @@ class PapersController extends ChangeNotifier {
   Future<void> setTodoStage(String pTodoId, TodoStage pStage) => _apply(
     PaperData(
       folders: _data.folders,
+      identities: _data.identities,
       rules: _data.rules,
       papers: _data.papers,
       todos: [
@@ -288,6 +303,7 @@ class PapersController extends ChangeNotifier {
     return _apply(
       PaperData(
         folders: _data.folders,
+        identities: _data.identities,
         rules: _data.rules,
         papers: _data.papers,
         todos: [
@@ -307,6 +323,7 @@ class PapersController extends ChangeNotifier {
   Future<void> removeTodo(String pTodoId) => _apply(
     PaperData(
       folders: _data.folders,
+      identities: _data.identities,
       rules: _data.rules,
       papers: _data.papers,
       todos: [
@@ -314,6 +331,44 @@ class PapersController extends ChangeNotifier {
           if (vTodo.id != pTodoId) vTodo,
       ],
     ),
+  );
+
+  /// Pièces d'identité de [pFolderId], la fin de validité la plus proche d'abord.
+  List<IdentityDocument> identitiesFor(String pFolderId) {
+    final vList = [
+      for (final vIdentity in _data.identities)
+        if (vIdentity.folderId == pFolderId) vIdentity,
+    ];
+    final vFar = DateTime(9999);
+    vList.sort((pA, pB) => (pA.expires ?? vFar).compareTo(pB.expires ?? vFar));
+
+    return vList;
+  }
+
+  /// Ajoute une pièce d'identité, ou remplace celle du même identifiant.
+  Future<void> saveIdentity(IdentityDocument pDocument) {
+    final vKnown = _data.identities.any((pItem) => pItem.id == pDocument.id);
+
+    return _apply(_withIdentities([
+      for (final vIdentity in _data.identities)
+        if (vIdentity.id == pDocument.id) pDocument else vIdentity,
+      if (!vKnown) pDocument,
+    ]));
+  }
+
+  Future<void> removeIdentity(String pId) => _apply(
+    _withIdentities([
+      for (final vIdentity in _data.identities)
+        if (vIdentity.id != pId) vIdentity,
+    ]),
+  );
+
+  PaperData _withIdentities(List<IdentityDocument> pIdentities) => PaperData(
+    folders: _data.folders,
+    rules: _data.rules,
+    papers: _data.papers,
+    todos: _data.todos,
+    identities: pIdentities,
   );
 
   Future<void> _apply(PaperData pNext) async {

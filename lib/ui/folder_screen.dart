@@ -13,6 +13,7 @@ import '../storage/proof_store.dart';
 import 'letter_text.dart';
 import 'letters_screen.dart';
 import 'paper_text.dart';
+import 'identity_section.dart';
 
 /// Un dossier : ce qui manque en tête, puis les choses à faire et les papiers attendus.
 class FolderScreen extends StatelessWidget {
@@ -499,6 +500,8 @@ class FolderScreen extends StatelessWidget {
                         )
                       : null,
                 ),
+              _Heading(vTexts.identityTitle),
+              IdentitySection(papers: papers, folderId: folderId),
             ],
           ),
         );

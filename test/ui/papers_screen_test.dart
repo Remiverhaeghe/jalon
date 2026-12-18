@@ -337,7 +337,7 @@ void main() {
       await pTester.pumpAndSettle();
 
       expect(vPapers.papersFor('f').length, 2);
-      expect(find.text('1 papier noté'), findsOneWidget);
+      expect(find.text('1 élément repris'), findsOneWidget);
     });
 
     testWidgets('un fichier qui n\'est pas un point du Classeur est refusé', (pTester) async {
