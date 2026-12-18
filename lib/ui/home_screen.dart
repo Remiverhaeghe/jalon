@@ -32,6 +32,7 @@ import 'theme.dart';
 import 'wheel_painter.dart';
 import 'borne_mark.dart';
 import 'home_menu_bar.dart';
+import 'meters_screen.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
 class HomeScreen extends StatelessWidget {
@@ -169,6 +170,12 @@ class HomeScreen extends StatelessWidget {
               ),
             ),
             if (settings case final SettingsController vSettings) ...[
+              HomeMenuEntry(
+                key: const Key('open-meters'),
+                icon: Icons.speed_outlined,
+                label: vTexts.metersOpen,
+                onTap: () => _push(pContext, MetersScreen(settings: vSettings)),
+              ),
               HomeMenuEntry(
                 key: const Key('open-theme'),
                 icon: Icons.brightness_6_outlined,
