@@ -13,6 +13,8 @@ import 'state/weekly_send_runner.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Le journal s'ouvre d'abord : la première programmation des rappels y est notée
+  await openActivityLog();
   final (vItems, vSettings, vPapers) = await openAppServices();
   final vCrashLog = await openCrashLog();
   final vPcBridge = await openPcBridge();

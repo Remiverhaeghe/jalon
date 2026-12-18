@@ -29,6 +29,7 @@ Avec la date dans le nom, pour ne rien écraser :
   chiffrée par fichier ;
 - `jalon-echeances-…json` : le fichier d'échange lu par Home et Atelier ;
 - `jalon-plantages-…txt` : le journal des plantages, s'il n'est pas vide.
+- `jalon-journal-…txt` : le journal de l'appli (rappels programmés, imports, sauvegardes, dépôts, photos ; ni nom, ni montant, ni adresse) ;
 
 Le dépôt s'arrête au premier refus et le message dit pourquoi.
 

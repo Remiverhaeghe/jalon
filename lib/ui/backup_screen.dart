@@ -32,6 +32,8 @@ import '../storage/text_clipboard.dart';
 import '../storage/weekly_send_store.dart';
 import 'pc_bridge_dialog.dart';
 import 'weekly_send_section.dart';
+import '../logic/activity_log.dart';
+import 'activity_screen.dart';
 
 /// Sauvegarde et restauration par le presse-papiers : aucun réseau, aucune autorisation. On colle
 /// la sauvegarde dans une note, et on la recopie pour restaurer.
@@ -122,6 +124,7 @@ class _BackupScreenState extends State<BackupScreen> {
       widget.items.now,
       () => '${vNext++}',
     );
+    noteActivity('import', 'agenda : ${vPlan.items.length} à ajouter, ${vPlan.skipped} laissé(s)');
     if (vPlan.items.isEmpty) {
       setState(() => _message = pTexts.icsImportNothing(vPlan.skipped));
 
@@ -228,11 +231,13 @@ class _BackupScreenState extends State<BackupScreen> {
     }
     final vRead = importExchange(vText);
     if (vRead == null) {
+      noteActivity('import', 'fichier d\'échéances illisible');
       setState(() => _message = pTexts.exchangeInvalid);
 
       return;
     }
     final vNew = newFromExchange(widget.items.items, vRead);
+    noteActivity('import', 'fichier d\'échéances : ${vNew.length} élément(s) ajouté(s)');
     for (final vItem in vNew) {
       await widget.items.save(vItem);
     }
@@ -332,6 +337,8 @@ class _BackupScreenState extends State<BackupScreen> {
       bridgeFileName('echeances', 'json', vNow): exportExchange(widget.items.items, vNow),
       if (widget.crashLog case final CrashLog vCrash when !vCrash.isEmpty)
         bridgeFileName('plantages', 'txt', vNow): vCrash.text,
+      if (!ActivityLog.current.isEmpty)
+        bridgeFileName('journal', 'txt', vNow): ActivityLog.current.text,
     };
     var vSent = 0;
     String? vError;
@@ -344,6 +351,7 @@ class _BackupScreenState extends State<BackupScreen> {
         break;
       }
     }
+    noteActivity('pont', vError == null ? '$vSent fichier(s) déposé(s)' : 'envoi arrêté');
     if (mounted) {
       setState(() => _message = vError == null ? pTexts.pcSent(vSent) : pTexts.pcFailed(vError));
     }
@@ -444,6 +452,7 @@ class _BackupScreenState extends State<BackupScreen> {
       vItems = importBackup(vText ?? '');
     }
     if (vItems == null) {
+      noteActivity('sauvegarde', 'restauration : fichier illisible');
       setState(() => _message = pTexts.backupInvalid);
 
       return;
@@ -483,6 +492,7 @@ class _BackupScreenState extends State<BackupScreen> {
       for (final vEntry in (vOpened?.paperProofs ?? const <String, Uint8List>{}).entries) {
         await widget.papers?.proofs?.put(vEntry.key, vEntry.value);
       }
+      noteActivity('sauvegarde', 'restauration : ${vRestored.length} élément(s)');
       setState(() => _message = pTexts.backupRestored(pTexts.itemsCount(vRestored.length)));
     }
   }
@@ -547,6 +557,16 @@ class _BackupScreenState extends State<BackupScreen> {
                 onPressed: () => _shareCrashLog(vTexts, vCrash),
                 child: Text(vTexts.crashShare),
               ),
+            TextButton.icon(
+              key: const Key('backup-activity'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => ActivityScreen(log: ActivityLog.current, sharer: widget.sharer),
+                ),
+              ),
+              icon: const Icon(Icons.receipt_long_outlined),
+              label: Text(vTexts.activityOpen),
+            ),
             if (widget.pcBridge case final PcBridgeStore vStore) ...[
               const SizedBox(height: 8),
               FilledButton.tonalIcon(

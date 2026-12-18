@@ -12,6 +12,7 @@ import '../notify/reminder_scheduler.dart';
 import '../storage/item_store.dart';
 import '../storage/proof_store.dart';
 import '../storage/widget_store.dart';
+import '../logic/activity_log.dart';
 import '../logic/paper_reminders.dart';
 
 /// Éléments suivis, leur rangement et les rappels qui en découlent.
@@ -186,6 +187,7 @@ class ItemsController extends ChangeNotifier {
       await widget?.write(widgetPayload(events));
     } on Object catch (pError) {
       developer.log('Widget non mis à jour : $pError', name: 'jalon.widget');
+      noteActivity('widget', 'Widget non mis à jour : ${pError.runtimeType}');
     }
     final vScheduler = scheduler;
     if (vScheduler == null) {
@@ -195,16 +197,18 @@ class ItemsController extends ChangeNotifier {
       if (askPermission) {
         await vScheduler.requestPermission();
       }
-      await vScheduler.replaceAll(
-        plannedReminders([
-          for (final vEvent in events)
-            if (!_muted.contains(vEvent.item.family)) vEvent,
-        ], now),
-        pFollowUps: _followUps,
-        pPapers: _papers,
+      final vPlanned = plannedReminders([
+        for (final vEvent in events)
+          if (!_muted.contains(vEvent.item.family)) vEvent,
+      ], now);
+      await vScheduler.replaceAll(vPlanned, pFollowUps: _followUps, pPapers: _papers);
+      noteActivity(
+        'rappels',
+        '${vPlanned.length} rappel(s) et ${_followUps.length} relance(s) programmés',
       );
     } on Object catch (pError) {
       developer.log('Rappels non programmés : $pError', name: 'jalon.rappels');
+      noteActivity('rappels', 'Rappels non programmés : ${pError.runtimeType}');
     }
   }
 }

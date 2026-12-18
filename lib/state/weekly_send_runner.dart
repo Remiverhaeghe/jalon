@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../logic/activity_log.dart';
 import '../logic/exchange.dart';
 import '../logic/pc_bridge.dart';
 import '../logic/recovery_crypto.dart';
@@ -50,10 +51,13 @@ Future<WeeklySendResult> runWeeklySend({
       bridgeFileName('echeances', 'json', vNow),
       utf8.encode(exportExchange(pItems.items, vNow)),
     );
-  } on Object {
+  } on Object catch (pError) {
+    noteActivity('envoi-semaine', 'Envoi hebdomadaire impossible : ${pError.runtimeType}');
+
     return WeeklySendResult.failed;
   }
   await pStore.save(vSend.copyWith(lastSent: vNow));
+  noteActivity('envoi-semaine', 'Sauvegarde hebdomadaire déposée sur le PC');
 
   return WeeklySendResult.sent;
 }

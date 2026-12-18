@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:path_provider/path_provider.dart';
 
+import '../logic/activity_log.dart';
 import '../logic/crash_log.dart';
 import '../notify/reminder_scheduler.dart';
 import '../state/items_controller.dart';
@@ -44,6 +45,16 @@ Future<(ItemsController, SettingsController, PapersController)> openAppServices(
   await vPapers.load();
 
   return (vItems, vSettings, vPapers);
+}
+
+/// Journal de l'appli (`journal.txt`), dans le dossier de l'appli ; il devient le journal courant.
+Future<ActivityLog> openActivityLog() async {
+  final vFolder = await getApplicationDocumentsDirectory();
+  final vLog = ActivityLog(store: FileCrashStore(File('${vFolder.path}/journal.txt')));
+  await vLog.load();
+  ActivityLog.current = vLog;
+
+  return vLog;
 }
 
 /// Journal local des plantages, dans le dossier de l'appli.
