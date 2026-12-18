@@ -43,7 +43,7 @@ void main() {
       expect(weeklySendLateBy(vOn.copyWith(lastSent: DateTime(2026, 11, 27)), vNow), 21);
       expect(weeklySendLateBy(vOn.copyWith(lastSent: DateTime(2026, 11, 28)), vNow), isNull);
       expect(weeklySendLateBy(vOn, vNow), isNull);
-      expect(weeklySendLateBy(const WeeklySend(lastSent: DateTime(2026)), vNow), isNull);
+      expect(weeklySendLateBy(WeeklySend(lastSent: DateTime(2026)), vNow), isNull);
       expect(weeklySendLateBy(vOn.copyWith(lastSent: DateTime(2027, 1, 1)), vNow), isNull);
     });
   });

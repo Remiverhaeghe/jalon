@@ -35,7 +35,6 @@ import 'wheel_painter.dart';
 import 'borne_mark.dart';
 import 'home_menu_bar.dart';
 import 'meters_screen.dart';
-import 'weekly_send_late_banner.dart';
 import '../storage/proof_store.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
