@@ -21,8 +21,18 @@ void main() {
   });
 
   test('contrats en cours avec référence ou contact, par nom', () {
-    const vB = JalonItem(id: '1', family: DueFamily.subscription, name: 'Électricité', reference: 'N-1');
-    const vA = JalonItem(id: '2', family: DueFamily.subscription, name: 'assurance', contact: '0100000000');
+    const vB = JalonItem(
+      id: '1',
+      family: DueFamily.subscription,
+      name: 'Électricité',
+      reference: 'N-1',
+    );
+    const vA = JalonItem(
+      id: '2',
+      family: DueFamily.subscription,
+      name: 'assurance',
+      contact: '0100000000',
+    );
     const vNone = JalonItem(id: '3', family: DueFamily.subscription, name: 'Sans');
     const vStopped = JalonItem(
       id: '4',
