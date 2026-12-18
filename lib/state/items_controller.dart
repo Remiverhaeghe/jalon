@@ -6,6 +6,7 @@ import '../logic/agenda.dart';
 import '../logic/due.dart';
 import '../logic/follow_up_reminders.dart';
 import '../logic/item.dart';
+import '../logic/promo.dart';
 import '../logic/reminders.dart';
 import '../logic/sunday_summary.dart';
 import '../logic/widget_data.dart';
@@ -105,7 +106,21 @@ class ItemsController extends ChangeNotifier {
   String newId() => _clock().microsecondsSinceEpoch.toString();
 
   Future<void> load() async {
-    _items = await _store.load();
+    final vLoaded = await _store.load();
+    // Une promotion finie laisse place au nouveau prix, noté comme changement de prix
+    final vToday = now;
+    var vApplied = false;
+    final vNext = <JalonItem>[];
+    for (final vItem in vLoaded) {
+      final vAfter = promoApplied(vItem, vToday);
+      vApplied = vApplied || vAfter != null;
+      vNext.add(vAfter ?? vItem);
+    }
+    _items = vNext;
+    if (vApplied) {
+      await _store.save(_items);
+      noteActivity('promotion', 'fin de promotion appliquée');
+    }
     notifyListeners();
     await _sync();
   }

@@ -27,6 +27,29 @@ void main() {
     expect(vScheduler.permissionAsked, 0);
   });
 
+  test('load applique une promotion finie : nouveau prix et changement noté', () async {
+    final vStore = MemoryItemStore([
+      JalonItem(
+        id: 'p',
+        family: DueFamily.subscription,
+        name: 'Box',
+        amountCents: 1999,
+        period: BillingPeriod.monthly,
+        promoUntil: DateTime(2026, 12, 5),
+        promoNextCents: 2999,
+      ),
+    ]);
+    final vItems = build(vStore);
+
+    await vItems.load();
+
+    final vItem = vItems.byId('p')!;
+    expect(vItem.amountCents, 2999);
+    expect(vItem.promoUntil, isNull);
+    expect(vItem.priceChanges.single.toCents, 2999);
+    expect((await vStore.load()).single.amountCents, 2999);
+  });
+
   test('load programme le résumé du dimanche avec les échéances des 30 jours', () async {
     final vScheduler = FakeScheduler();
     final vItems = build(MemoryItemStore([sampleSubscription()]), pScheduler: vScheduler);

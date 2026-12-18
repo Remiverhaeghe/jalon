@@ -101,6 +101,8 @@ class JalonItem {
     this.priceChanges = const [],
     this.reference = '',
     this.contact = '',
+    this.promoUntil,
+    this.promoNextCents,
   });
 
   /// Rappels de départ : 14 jours et 3 jours avant l'échéance.
@@ -170,6 +172,13 @@ class JalonItem {
   /// Contrat : interlocuteur ou service à joindre (nom, téléphone, adresse mail) ; vide sans contact.
   final String contact;
 
+  /// Abonnement en promotion : dernier jour du tarif actuel, après lequel le prix passe à
+  /// [promoNextCents].
+  final DateTime? promoUntil;
+
+  /// Abonnement en promotion : montant d'un paiement une fois la promotion finie, en centimes.
+  final int? promoNextCents;
+
   /// Regroupement libre (une voiture, la maison) pour chiffrer ce que coûte chacun ; vide sans groupe.
   final String group;
 
@@ -207,6 +216,9 @@ class JalonItem {
     List<PriceChange>? priceChanges,
     DateTime? purchased,
     String? note,
+    DateTime? promoUntil,
+    int? promoNextCents,
+    bool clearPromo = false,
   }) => JalonItem(
     id: id,
     family: family,
@@ -231,6 +243,8 @@ class JalonItem {
     group: group,
     reference: reference,
     contact: contact,
+    promoUntil: clearPromo ? null : (promoUntil ?? this.promoUntil),
+    promoNextCents: clearPromo ? null : (promoNextCents ?? this.promoNextCents),
   );
 
   Map<String, Object?> toJson() => {
@@ -256,6 +270,8 @@ class JalonItem {
     if (proof != null) 'proof': proof,
     if (odometerKm != null) 'odometerKm': odometerKm,
     if (odometerOn != null) 'odometerOn': dateToJson(odometerOn!),
+    if (promoUntil != null) 'promoUntil': dateToJson(promoUntil!),
+    if (promoNextCents != null) 'promoNext': promoNextCents,
     if (priceChanges.isNotEmpty)
       'priceChanges': [for (final vChange in priceChanges) vChange.toJson()],
   };
@@ -282,6 +298,7 @@ class JalonItem {
     final vProof = pJson['proof'];
     final vOdometer = pJson['odometerKm'];
     final vChanges = pJson['priceChanges'];
+    final vPromoNext = pJson['promoNext'];
 
     return JalonItem(
       id: vId,
@@ -311,6 +328,8 @@ class JalonItem {
       priceChanges: vChanges is List
           ? vChanges.map(PriceChange.fromJson).whereType<PriceChange>().toList()
           : const [],
+      promoUntil: dateFromJson(pJson['promoUntil']),
+      promoNextCents: vPromoNext is int ? vPromoNext : null,
     );
   }
 }

@@ -9,12 +9,14 @@ import '../logic/invoice_apply.dart';
 import '../logic/invoice_reader.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
+import '../logic/promo.dart';
 import '../state/items_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/proof_store.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
 import 'item_form_screen.dart';
+import 'promo_dialog.dart';
 import 'termination_screen.dart';
 import 'theme.dart';
 
@@ -120,6 +122,14 @@ class ItemDetailScreen extends StatelessWidget {
             ),
         ],
         if (pItem.priceChanges.isNotEmpty) ..._priceFacts(pTexts, pDate, pLanguage, pItem),
+        if (hasPromo(pItem))
+          _Fact(
+            label: pTexts.factPromo,
+            value: pTexts.promoValue(
+              pDate.format(pItem.promoUntil!),
+              formatMoney(pItem.promoNextCents!, pLanguage: pLanguage),
+            ),
+          ),
         if (nextRenewal(pItem, vNow) case final DateTime vNext when vActive) ...[
           _Fact(label: pTexts.factRenewal, value: pDate.format(vNext)),
           if (pItem.noticeDays case final int vDays)
@@ -396,6 +406,17 @@ class ItemDetailScreen extends StatelessWidget {
     );
   }
 
+  /// Note que le tarif est une promotion : à sa fin, le prix d'après s'applique tout seul.
+  Future<void> _setPromo(BuildContext pContext, JalonItem pItem) async {
+    final vChoice = await askPromo(pContext);
+    if (vChoice == null) {
+      return;
+    }
+    final vNow = items.now;
+    final vUntil = addMonths(DateTime(vNow.year, vNow.month, vNow.day), vChoice.months);
+    await items.save(pItem.copyWith(promoUntil: vUntil, promoNextCents: vChoice.nextCents));
+  }
+
   /// Relève le compteur : le kilométrage actuel sert à savoir s'il reste moins de 1 000 km.
   Future<void> _readOdometer(BuildContext pContext, JalonItem pItem) async {
     final vKm = await showDialog<int>(
@@ -493,6 +514,14 @@ class ItemDetailScreen extends StatelessWidget {
                 OutlinedButton(
                   onPressed: () => _changePrice(pContext, pItem),
                   child: Text(vTexts.priceChangeButton),
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  key: const Key('detail-promo'),
+                  onPressed: () => hasPromo(pItem)
+                      ? items.save(pItem.copyWith(clearPromo: true))
+                      : _setPromo(pContext, pItem),
+                  child: Text(hasPromo(pItem) ? vTexts.promoClear : vTexts.promoButton),
                 ),
                 const SizedBox(height: 8),
               ],

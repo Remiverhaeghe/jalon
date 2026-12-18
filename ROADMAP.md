@@ -79,9 +79,9 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 37. Déchiffrer une sauvegarde sur le PC avec la clé de récupération (fait)
 38. Alerte quand l'envoi hebdomadaire est en retard (fait)
 39. Fiche d'urgence en PDF pour un proche (fait)
-40. Résumé du dimanche : échéances des 30 jours, loyers en retard, papiers à renouveler
+40. Résumé du dimanche : échéances des 30 jours (fait ; loyers en retard et papiers à renouveler à ajouter)
 41. Reporter un rappel, heures calmes
-42. Fin de promotion : prix qui change après N mois
+42. Fin de promotion : prix qui change après N mois (fait : prix appliqué à l'ouverture ; rappel avant la fin à ajouter)
 43. Bailleur : états des lieux avec photos et PDF
 44. Bailleur : départ d'un locataire (préavis, relocation, restitution du dépôt)
 45. Bailleur : copropriété (appels de fonds, assemblée, charges récupérables)
