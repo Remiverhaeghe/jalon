@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/activity_log.dart';
 import 'package:jalon/logic/crash_log.dart';
 import 'package:jalon/logic/pc_bridge.dart';
 import 'package:jalon/logic/secret_box.dart';
@@ -63,6 +64,9 @@ Future<void> passphrase(WidgetTester pTester) async {
 }
 
 void main() {
+  // Le journal de l'appli est commun : chaque test part d'un journal vide
+  setUp(() => ActivityLog.current = ActivityLog());
+
   testWidgets('tout envoyer dépose la sauvegarde chiffrée, les échéances et les plantages', (
     pTester,
   ) async {
@@ -94,6 +98,19 @@ void main() {
     await passphrase(pTester);
 
     expect(vLink.sent, hasLength(2));
+  });
+
+  testWidgets('le journal de l\'appli part quand il a des lignes', (pTester) async {
+    final vLink = MemoryPcLink();
+    noteActivity('rappels', '3 rappel(s) programmés');
+    await open(pTester, pStore: MemoryPcBridgeStore(_ready), pLink: vLink, pCrashLog: CrashLog());
+
+    await pTester.tap(find.byKey(const Key('backup-pc')));
+    await pTester.pumpAndSettle();
+    await passphrase(pTester);
+
+    expect(vLink.sent.keys.last, 'jalon-journal-20261206-100000.txt');
+    expect(vLink.sent.values.last, contains('3 rappel(s) programmés'));
   });
 
   testWidgets('au premier envoi, le réglage est demandé puis gardé', (pTester) async {
