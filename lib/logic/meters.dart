@@ -110,8 +110,7 @@ class Meter {
       label: vLabel is String ? vLabel : '',
       readings: [
         if (vRaw is List<Object?>)
-          for (final vItem in vRaw)
-            ?MeterReading.fromJson(vItem),
+          for (final vItem in vRaw) ?MeterReading.fromJson(vItem),
       ]..sort((pA, pB) => pA.date.compareTo(pB.date)),
     );
   }
@@ -122,8 +121,7 @@ bool _sameDay(DateTime pA, DateTime pB) =>
 
 List<Meter> metersFromJson(Object? pJson) => [
   if (pJson is List<Object?>)
-    for (final vItem in pJson)
-      ?Meter.fromJson(vItem),
+    for (final vItem in pJson) ?Meter.fromJson(vItem),
 ];
 
 Object metersToJson(List<Meter> pMeters) => [for (final vMeter in pMeters) vMeter.toJson()];
