@@ -23,15 +23,16 @@ EmergencySheet buildEmergencySheet(Iterable<JalonItem> pItems, Iterable<Person> 
       if (vPerson.phone.isNotEmpty || vPerson.mobile.isNotEmpty || vPerson.email.isNotEmpty)
         vPerson,
   ]);
-  final vContracts = pItems
-      .where(
-        (vItem) =>
-            vItem.family == DueFamily.subscription &&
-            !vItem.stopped &&
-            (vItem.reference.isNotEmpty || vItem.contact.isNotEmpty),
-      )
-      .toList()
-    ..sort((pA, pB) => pA.name.toLowerCase().compareTo(pB.name.toLowerCase()));
+  final vContracts =
+      pItems
+          .where(
+            (vItem) =>
+                vItem.family == DueFamily.subscription &&
+                !vItem.stopped &&
+                (vItem.reference.isNotEmpty || vItem.contact.isNotEmpty),
+          )
+          .toList()
+        ..sort((pA, pB) => pA.name.toLowerCase().compareTo(pB.name.toLowerCase()));
 
   return EmergencySheet(people: vPeople, contracts: vContracts);
 }

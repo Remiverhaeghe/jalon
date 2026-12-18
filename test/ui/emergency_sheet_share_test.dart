@@ -28,7 +28,9 @@ void main() {
                     contact: '0100000000',
                   ),
                 ],
-                const [Person(id: 'a', role: PersonRole.spouse, firstName: 'Alex', mobile: '0600000000')],
+                const [
+                  Person(id: 'a', role: PersonRole.spouse, firstName: 'Alex', mobile: '0600000000'),
+                ],
               ),
               '18/12/2026',
             );

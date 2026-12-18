@@ -45,7 +45,13 @@ void main() {
   test('le dimanche même, avant l\'heure, compte ; après l\'heure, on passe au suivant', () {
     final vEvents = [event('a', DateTime(2026, 12, 27))];
 
-    expect(sundaySummaries(vEvents, DateTime(2026, 12, 20, 9)).first.at, DateTime(2026, 12, 20, 18));
-    expect(sundaySummaries(vEvents, DateTime(2026, 12, 20, 19)).first.at, DateTime(2026, 12, 27, 18));
+    expect(
+      sundaySummaries(vEvents, DateTime(2026, 12, 20, 9)).first.at,
+      DateTime(2026, 12, 20, 18),
+    );
+    expect(
+      sundaySummaries(vEvents, DateTime(2026, 12, 20, 19)).first.at,
+      DateTime(2026, 12, 27, 18),
+    );
   });
 }
