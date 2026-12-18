@@ -127,7 +127,9 @@ class ReviewsScreen extends StatelessWidget {
             title: Text(vTexts.carLogTitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
-              MaterialPageRoute<void>(builder: (_) => CarLogScreen(items: items)),
+              MaterialPageRoute<void>(
+                builder: (_) => CarLogScreen(items: items, settings: settings),
+              ),
             ),
           ),
           ListTile(

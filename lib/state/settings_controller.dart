@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 
+import '../logic/car.dart';
 import '../logic/declarations.dart';
 import '../logic/rental.dart';
 import '../logic/rental_reminder.dart';
@@ -265,6 +266,15 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Voitures du foyer : contrôle technique, pneus et pleins.
+  List<Car> get cars => carsFromJson(_saved['cars']);
+
+  Future<void> setCars(List<Car> pCars) async {
+    _saved['cars'] = carsToJson(pCars);
+    notifyListeners();
+    await _write();
+  }
+
   /// Zone de la date limite de déclaration (selon le département du foyer), null avant le choix.
   DeclarationZone? get taxZone {
     final vSaved = _saved['taxZone'];
@@ -329,6 +339,7 @@ class SettingsController extends ChangeNotifier {
     'statementBudgets',
     'statementRules',
     'rental',
+    'cars',
     'taxZone',
   ];
 
