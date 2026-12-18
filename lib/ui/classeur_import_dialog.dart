@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/classeur_import.dart';
+import '../logic/classeur_subscriptions.dart';
+import '../logic/money.dart';
+import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../storage/file_sharer.dart';
 import 'paper_text.dart';
@@ -11,8 +14,9 @@ import 'paper_text.dart';
 Future<void> importClasseur(
   BuildContext pContext,
   PapersController pPapers,
-  TextFilePicker pPickFile,
-) async {
+  TextFilePicker pPickFile, {
+  ItemsController? pItems,
+}) async {
   final vTexts = AppLocalizations.of(pContext);
   final vMessenger = ScaffoldMessenger.of(pContext);
   final vText = await pPickFile();
@@ -38,21 +42,26 @@ Future<void> importClasseur(
     pPapers.data.papers,
     pPapers.idMaker(),
   );
+  final vPrices = pItems == null
+      ? const ClasseurSubscriptionPlan()
+      : planClasseurSubscriptions(vExchange, pItems.items);
   final vConfirmed = await showDialog<bool>(
     context: pContext,
     builder: (pDialog) => AlertDialog(
       title: Text(vTexts.classeurTitle),
-      content: SingleChildScrollView(child: _PlanSummary(plan: vPlan)),
+      content: SingleChildScrollView(
+        child: _PlanSummary(plan: vPlan, prices: vPrices),
+      ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(pDialog, false),
           child: Text(vTexts.papersCancel),
         ),
-        if (vPlan.added.isNotEmpty)
+        if (vPlan.added.isNotEmpty || vPrices.updates.isNotEmpty)
           FilledButton(
             key: const Key('classeur-confirm'),
             onPressed: () => Navigator.pop(pDialog, true),
-            child: Text(vTexts.classeurConfirm(vPlan.added.length)),
+            child: Text(vTexts.classeurConfirm(vPlan.added.length + vPrices.updates.length)),
           ),
       ],
     ),
@@ -60,14 +69,22 @@ Future<void> importClasseur(
   if (vConfirmed != true) {
     return;
   }
-  await pPapers.addPapers(vPlan.added);
-  vMessenger.showSnackBar(SnackBar(content: Text(vTexts.classeurDone(vPlan.added.length))));
+  if (vPlan.added.isNotEmpty) {
+    await pPapers.addPapers(vPlan.added);
+  }
+  for (final vUpdate in vPrices.updates) {
+    await pItems!.save(vUpdate.apply());
+  }
+  vMessenger.showSnackBar(
+    SnackBar(content: Text(vTexts.classeurDone(vPlan.added.length + vPrices.updates.length))),
+  );
 }
 
 class _PlanSummary extends StatelessWidget {
-  const _PlanSummary({required this.plan});
+  const _PlanSummary({required this.plan, required this.prices});
 
   final ClasseurImport plan;
+  final ClasseurSubscriptionPlan prices;
 
   @override
   Widget build(BuildContext pContext) {
@@ -78,7 +95,7 @@ class _PlanSummary extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (plan.isEmpty) Text(vTexts.classeurNothing),
+        if (plan.isEmpty && prices.isEmpty) Text(vTexts.classeurNothing),
         if (plan.added.isNotEmpty)
           ListTile(
             contentPadding: EdgeInsets.zero,
@@ -96,6 +113,25 @@ class _PlanSummary extends StatelessWidget {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(Icons.person_off_outlined),
             title: Text(vTexts.classeurUnknown(plan.unknownPeople.join(', '))),
+          ),
+        for (final vUpdate in prices.updates)
+          ListTile(
+            key: Key('classeur-price-${vUpdate.item.id}'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.euro),
+            title: Text(
+              vTexts.classeurPrice(
+                vUpdate.item.name,
+                formatMoney(vUpdate.amountCents, pLanguage: vLocale),
+              ),
+            ),
+          ),
+        if (prices.unmatched.isNotEmpty)
+          ListTile(
+            key: const Key('classeur-unmatched'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.help_outline),
+            title: Text(vTexts.classeurNoSubscription(prices.unmatched.join(', '))),
           ),
         if (plan.missing.isNotEmpty) ...[
           ListTile(

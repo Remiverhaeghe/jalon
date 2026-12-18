@@ -141,7 +141,10 @@ class HomeScreen extends StatelessWidget {
                 key: const Key('open-papers'),
                 icon: Icons.folder_copy_outlined,
                 label: vTexts.papersTitle,
-                onTap: () => _push(pContext, PapersScreen(papers: vPapers, settings: settings)),
+                onTap: () => _push(
+                  pContext,
+                  PapersScreen(papers: vPapers, settings: settings, items: items),
+                ),
               ),
             HomeMenuEntry(
               key: const Key('open-statements'),

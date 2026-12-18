@@ -5,6 +5,7 @@ import '../logic/papers.dart';
 import '../logic/people.dart';
 import '../logic/procedures.dart';
 import '../storage/paper_store.dart';
+import '../logic/identity_documents.dart';
 
 String paperKindLabel(AppLocalizations pTexts, PaperKind pKind) => switch (pKind) {
   PaperKind.payslip => pTexts.paperKindPayslip,
@@ -93,6 +94,10 @@ List<String> folderSummaryLines(
     for (final vTodo in pData.todos)
       if (vTodo.folderId == pFolderId) vTodo,
   ];
+  final vIdentities = [
+    for (final vDocument in pData.identities)
+      if (vDocument.folderId == pFolderId) vDocument,
+  ];
   String paperLine(PaperKind pKind, DateTime pPeriod, PaperCadence pCadence) =>
       '- ${pTexts.folderExportPaper(paperKindLabel(pTexts, pKind), periodText(pLocale, pPeriod, pCadence))}';
 
@@ -115,5 +120,21 @@ List<String> folderSummaryLines(
           '${vTodo.sentOn == null ? '' : ' (${pTexts.folderExportSent(formatFrenchDate(vTodo.sentOn!))})'}',
       for (final vNote in vTodo.notes) '    ${formatFrenchDate(vNote.on)} : ${vNote.text}',
     ],
+    if (vIdentities.isNotEmpty) ...[
+      '',
+      '# ${pTexts.identityTitle}',
+      for (final vDocument in vIdentities)
+        '- ${identityKindText(pTexts, vDocument.kind)}'
+            '${vDocument.label.isEmpty ? '' : ' · ${vDocument.label}'} : '
+            '${vDocument.expires == null ? pTexts.identityNoEnd : pTexts.identityExpiresOn(formatFrenchDate(vDocument.expires!))}',
+    ],
   ];
 }
+
+/// Nom d'un type de pièce d'identité.
+String identityKindText(AppLocalizations pTexts, IdentityKind pKind) => switch (pKind) {
+  IdentityKind.idCard => pTexts.identityKindIdCard,
+  IdentityKind.passport => pTexts.identityKindPassport,
+  IdentityKind.drivingLicence => pTexts.identityKindLicence,
+  IdentityKind.other => pTexts.identityKindOther,
+};

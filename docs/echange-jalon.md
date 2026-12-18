@@ -26,4 +26,4 @@ Jalon, Home et Atelier gardent chacune leurs données sur le téléphone. Pour n
 
 ## Côté Home et Atelier
 
-Jalon lit ce format dès maintenant. Home et Atelier peuvent l'écrire (par exemple l'entretien des climatisations de Home) et lire celui de Jalon quand elles voudront montrer l'entretien de la maison ; aucun changement n'est nécessaire chez elles pour que Jalon fonctionne.
+Jalon lit ce format. Home l'écrit (entretien des climatisations, « Partager vers Jalon » dans ses rappels) et le lit : « Ajouter l'entretien d'un fichier Jalon » ajoute aux rappels de Home chaque entretien qui revient, depuis son dernier passage, sans toucher un rappel du même nom. Atelier peut faire de même ; aucun changement n'est nécessaire chez elles pour que Jalon fonctionne.
