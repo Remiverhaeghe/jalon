@@ -7,12 +7,13 @@ assets/icon/foreground.png (transparent, pour l'icône adaptative) et les icône
 version web. Lancer : python3 tool/dessiner_icone.py
 """
 
+import math
 from pathlib import Path
 
 from PIL import Image, ImageDraw
 
 SIZE = 1024
-SCALE = 3  # dessin trois fois plus grand, réduit ensuite pour lisser les bords
+SCALE = 8  # dessin huit fois plus grand, réduit ensuite pour des bords lisses
 NIGHT = (15, 27, 45, 255)
 BRASS = (224, 178, 74, 255)
 TEAL = (68, 194, 178, 255)
@@ -24,6 +25,33 @@ BODY_LEFT, BODY_RIGHT, DOME_Y, CAP_Y, FOOT_Y = 30, 70, 44, 50, 84
 J_X, J_TOP, J_BOTTOM, J_RADIUS, J_STROKE = 57, 55, 69, 7, 7
 
 
+def _dome(pCx, pCy, pRadius, pBottom, pSteps=720):
+    """Contour fermé d'un dôme : demi-cercle du haut puis côtés droits jusqu'à pBottom."""
+
+    vPoints = [
+        (
+            pCx - pRadius * math.cos(math.pi * vStep / pSteps),
+            pCy - pRadius * math.sin(math.pi * vStep / pSteps),
+        )
+        for vStep in range(pSteps + 1)
+    ]
+
+    return [*vPoints, (pCx + pRadius, pBottom), (pCx - pRadius, pBottom)]
+
+
+def _stroke(pDraw, pPath, pWidth, pFill):
+    """Trait épais à bouts ronds le long des points pPath, posé disque après disque pour un bord
+    régulier (le trait épais de PIL dessine des angles et des arcs inégaux)."""
+
+    vRadius = pWidth / 2
+    for (vX0, vY0), (vX1, vY1) in zip(pPath, pPath[1:]):
+        vSteps = max(1, int(math.hypot(vX1 - vX0, vY1 - vY0) / 2))
+        for vStep in range(vSteps + 1):
+            x = vX0 + (vX1 - vX0) * vStep / vSteps
+            y = vY0 + (vY1 - vY0) * vStep / vSteps
+            pDraw.ellipse([x - vRadius, y - vRadius, x + vRadius, y + vRadius], fill=pFill)
+
+
 def draw_borne(pDraw, pLeft, pTop, pSide):
     """Borne dessinée dans le carré de côté pSide dont le coin haut gauche est (pLeft, pTop)."""
 
@@ -33,24 +61,23 @@ def draw_borne(pDraw, pLeft, pTop, pSide):
     def u(v):
         return v * pSide / 100
 
-    vDome = [*p(BODY_LEFT, DOME_Y - 20), *p(BODY_RIGHT, DOME_Y + 20)]
-    # Corps blanc : dôme puis rectangle jusqu'au pied
-    pDraw.pieslice(vDome, 180, 360, fill=STONE)
-    pDraw.rectangle([*p(BODY_LEFT, DOME_Y), *p(BODY_RIGHT, FOOT_Y)], fill=STONE)
-    # Chapeau laiton : le dôme et une bande jusqu'à CAP_Y
-    pDraw.pieslice(vDome, 180, 360, fill=BRASS)
-    pDraw.rectangle([*p(BODY_LEFT, DOME_Y), *p(BODY_RIGHT, CAP_Y)], fill=BRASS)
-    # « J » : jambage puis crochet en demi-cercle vers la gauche
-    vStroke = int(u(J_STROKE))
-    pDraw.line([p(J_X, J_TOP), p(J_X, J_BOTTOM)], fill=NIGHT, width=vStroke)
-    vHook = [*p(J_X - 2 * J_RADIUS, J_BOTTOM - J_RADIUS), *p(J_X, J_BOTTOM + J_RADIUS)]
-    pDraw.arc(vHook, 0, 180, fill=NIGHT, width=vStroke)
-    vEnd = u(J_STROKE) / 2
-    for vX, vY in ((J_X, J_TOP), (J_X - 2 * J_RADIUS, J_BOTTOM)):
-        x, y = p(vX, vY)
-        pDraw.ellipse([x - vEnd, y - vEnd, x + vEnd, y + vEnd], fill=NIGHT)
+    vCx, vCy = p((BODY_LEFT + BODY_RIGHT) / 2, DOME_Y)
+    vRadius = u((BODY_RIGHT - BODY_LEFT) / 2)
+    # Corps blanc : dôme et côtés jusqu'au pied
+    pDraw.polygon(_dome(vCx, vCy, vRadius, p(0, FOOT_Y)[1]), fill=STONE)
+    # Chapeau laiton : le même dôme, arrêté à CAP_Y
+    pDraw.polygon(_dome(vCx, vCy, vRadius, p(0, CAP_Y)[1]), fill=BRASS)
+    # « J » : jambage puis crochet en demi-cercle vers la gauche, en un seul trait
+    vPath = [p(J_X, J_TOP), p(J_X, J_BOTTOM)]
+    vHookX, vHookY = p(J_X - J_RADIUS, J_BOTTOM)
+    for vStep in range(1, 181):
+        vAngle = math.pi * vStep / 180
+        vPath.append(
+            (vHookX + u(J_RADIUS) * math.cos(vAngle), vHookY + u(J_RADIUS) * math.sin(vAngle))
+        )
+    _stroke(pDraw, vPath, u(J_STROKE), NIGHT)
     # Socle turquoise
-    pDraw.rounded_rectangle([*p(22, FOOT_Y), *p(78, FOOT_Y + 5)], radius=u(2), fill=TEAL)
+    pDraw.rounded_rectangle([*p(22, FOOT_Y), *p(78, FOOT_Y + 5)], radius=u(2.5), fill=TEAL)
 
 
 def render(pSize, pBackground, pShare):
