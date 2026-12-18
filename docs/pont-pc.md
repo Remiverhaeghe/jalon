@@ -49,7 +49,9 @@ Jalon dépose :
 
 Hors du Wi-Fi de la maison ou PC éteint, l'envoi échoue sans bruit et se retente à l'ouverture
 suivante ; la date du dernier envoi ne change qu'après un dépôt réussi. Pour restaurer :
-Sauvegarde → Restaurer (presse-papiers ou fichier), puis saisir la clé de récupération. Éteindre
+Sauvegarde → Restaurer (presse-papiers ou fichier), puis saisir la clé de récupération. Sur le PC, `python3 tool/sauvegarde/dechiffrer_sauvegarde.py fichier.json` déchiffre le fichier
+avec la clé (saisie sans écho) et écrit la sauvegarde en clair, lisible par le seul propriétaire.
+Éteindre
 le réglage oublie la clé publique ; la réactiver crée une nouvelle clé.
 
 ## Ce qui est protégé

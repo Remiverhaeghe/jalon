@@ -76,6 +76,36 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 34. Dons et crédits d'impôt : reçus fiscaux rangés, total de l'année pour la déclaration (dons, emploi à domicile, garde d'enfant)
 35. Archivage : durée de conservation de chaque papier (factures, avis d'impôt, bulletins de salaire), papiers à jeter ou à archiver
 36. Tableau de bord du foyer : une page de chiffres clés (dépenses fixes, loyers, papiers, échéances du mois) à partager en PDF
+37. Déchiffrer une sauvegarde sur le PC avec la clé de récupération (fait)
+38. Alerte quand l'envoi hebdomadaire est en retard (fait)
+39. Fiche d'urgence en PDF pour un proche (fait)
+40. Résumé du dimanche : échéances des 30 jours, loyers en retard, papiers à renouveler
+41. Reporter un rappel, heures calmes
+42. Fin de promotion : prix qui change après N mois
+43. Bailleur : états des lieux avec photos et PDF
+44. Bailleur : départ d'un locataire (préavis, relocation, restitution du dépôt)
+45. Bailleur : copropriété (appels de fonds, assemblée, charges récupérables)
+46. Bailleur : taxe foncière par logement
+47. Voiture : coût total au kilomètre
+48. Sinistres : déclaration, chronologie, photos
+49. Remboursements de santé : reste à charge
+50. Bilan de l'année en PDF
+51. Travaux et garanties transmis à Atelier et Home
+52. Ajout par photo d'un courrier
+53. Ajout par partage depuis une autre appli
+54. Lecture d'un contrat PDF : durée, préavis, reconduction
+55. Import d'un agenda ICS
+56. Simulateur « et si je résilie »
+57. Contrats à renégocier
+58. Comparaison d'une année à l'autre
+59. Objectifs d'épargne
+60. Courses de l'entretien
+61. Famille et enfants
+62. Voyages
+63. Fin de vie des équipements
+64. Apparence : thème, taille du texte, anglais complet
+65. Synchronisation téléphone et web par le PC
+66. Journal des modifications d'un élément
 
 ## À prévoir
 

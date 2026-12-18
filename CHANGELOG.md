@@ -4,6 +4,9 @@
 
 ### Ajouté
 
+- Fiche d'urgence (Sauvegarde → Fiche d'urgence pour un proche) : un PDF des personnes à joindre (téléphones, courriel) et des contrats en cours avec leur référence et leur contact, à confier à un proche.
+- Bandeau « sauvegarde en retard » en haut de l'accueil quand l'envoi hebdomadaire est actif mais que le dernier dépôt date de plus de trois semaines.
+- Déchiffrement sur le PC : `tool/sauvegarde/dechiffrer_sauvegarde.py` relit une sauvegarde hebdomadaire avec la clé de récupération, sans l'appli ; testé en CI.
 - Envoi automatique chaque semaine vers le PC (Sauvegarde → Envoi automatique chaque semaine) : à l'ouverture de l'appli sur le Wi-Fi de la maison, la sauvegarde complète et le fichier d'échéances partent une fois par semaine. La sauvegarde est chiffrée pour une clé de récupération montrée une seule fois ; le téléphone ne garde que la clé publique et ne peut pas la relire. La restauration demande la clé de récupération.
 - Compteurs de la maison (menu de l'accueil → Compteurs) : eau, électricité et gaz relevés à la main ; consommation moyenne par jour, total de l'année et barres par mois (chaque période répartie au prorata de ses jours) ; fuite d'eau probable quand la dernière période consomme une fois et demie l'habitude, hausse signalée pour l'électricité et le gaz, index qui baisse et relevé à faire après 35 jours. Compteurs repris dans la sauvegarde. Un relevé peut se lire sur une photo du compteur (lecture sur le téléphone, l'index proposé suit le dernier relevé, à vérifier avant d'enregistrer).
 - Journal de l'appli (Sauvegarde → Journal de l'appli), comme le journal détaillé de Home : ce que Jalon a tenté (rappels programmés, imports, sauvegardes et restaurations, dépôts sur le PC, photos, empreinte), filtrable par sujet, à partager ou effacer ; jamais de nom, de montant ni d'adresse, seulement des nombres et des types d'erreur. Il part avec « Tout envoyer au PC ».

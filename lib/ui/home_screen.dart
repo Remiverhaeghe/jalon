@@ -29,11 +29,13 @@ import 'search_screen.dart';
 import 'security_sheet.dart';
 import 'statements_screen.dart';
 import 'theme_sheet.dart';
+import 'weekly_send_late_banner.dart';
 import 'theme.dart';
 import 'wheel_painter.dart';
 import 'borne_mark.dart';
 import 'home_menu_bar.dart';
 import 'meters_screen.dart';
+import 'weekly_send_late_banner.dart';
 import '../storage/proof_store.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
@@ -215,9 +217,18 @@ class HomeScreen extends StatelessWidget {
         label: Text(vTexts.addItem),
       ),
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: items,
-          builder: (pBuilderContext, _) => _Body(items: items, papers: papers, settings: settings),
+        child: Column(
+          children: [
+            if (weeklySend case final WeeklySendStore vWeekly)
+              WeeklySendLateBanner(store: vWeekly, now: () => items.now),
+            Expanded(
+              child: ListenableBuilder(
+                listenable: items,
+                builder: (pBuilderContext, _) =>
+                    _Body(items: items, papers: papers, settings: settings),
+              ),
+            ),
+          ],
         ),
       ),
     );
