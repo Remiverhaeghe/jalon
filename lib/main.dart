@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/widgets.dart';
@@ -6,13 +7,16 @@ import 'app.dart';
 import 'logic/follow_up_reminders.dart';
 import 'logic/paper_reminders.dart';
 import 'logic/pending.dart';
+import 'net/pc_link.dart';
 import 'platform/app_services.dart';
+import 'state/weekly_send_runner.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final (vItems, vSettings, vPapers) = await openAppServices();
   final vCrashLog = await openCrashLog();
   final vPcBridge = await openPcBridge();
+  final vWeekly = await openWeeklySend();
   // Un plantage est noté sur le téléphone, sans rien envoyer ; le message de l'erreur n'est pas gardé
   FlutterError.onError = (pDetails) {
     FlutterError.presentError(pDetails);
@@ -51,6 +55,20 @@ Future<void> main() async {
   );
   applyPaperReminders();
   vPapers.addListener(applyPaperReminders);
+  // Une fois par semaine, la sauvegarde chiffrée part sur le PC de la maison si l'envoi est actif
+  if (vWeekly != null && vPcBridge != null) {
+    unawaited(
+      runWeeklySend(
+        pStore: vWeekly,
+        pBridgeStore: vPcBridge,
+        pLink: const HttpPcLink(),
+        pItems: vItems,
+        pPapers: vPapers,
+        pSettings: vSettings,
+        pNow: DateTime.now(),
+      ),
+    );
+  }
   runApp(
     JalonApp(
       items: vItems,
@@ -58,6 +76,7 @@ Future<void> main() async {
       papers: vPapers,
       crashLog: vCrashLog,
       pcBridge: vPcBridge,
+      weeklySend: vWeekly,
     ),
   );
 }

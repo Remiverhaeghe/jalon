@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Envoi automatique chaque semaine vers le PC (Sauvegarde → Envoi automatique chaque semaine) : à l'ouverture de l'appli sur le Wi-Fi de la maison, la sauvegarde complète et le fichier d'échéances partent une fois par semaine. La sauvegarde est chiffrée pour une clé de récupération montrée une seule fois ; le téléphone ne garde que la clé publique et ne peut pas la relire. La restauration demande la clé de récupération.
 - Relevé de compte rangé dans un dossier : « Lire » sur un relevé en PDF ouvre l'analyse de l'écran Relevés (familles de dépenses, paiements qui reviennent, budgets) au lieu de le lire comme une facture ; un PDF sans texte lisible le dit, au lieu de parler d'une photo floue.
 - Pièces d'identité (dans chaque dossier de papiers) : carte d'identité, passeport, permis ou autre pièce, avec sa fin de validité (jamais le numéro). Une pièce à moins de trois mois de la fin passe « à renouveler » et montre ce qu'il faut réunir (pré-demande, rendez-vous, photo de moins de 6 mois, justificatif de domicile, timbre fiscal de 86 € pour le passeport, démarche en ligne pour le permis), d'après service-public.fr. Notification trois mois puis un mois avant ; les pièces entrent dans le PDF du dossier et dans la sauvegarde.
 - Papiers gérés pour quelqu'un : les rappels des papiers portent le nom de la personne (« Marie · Passeport »), y compris pour une démarche datée, rappelée trois jours avant puis le jour même.

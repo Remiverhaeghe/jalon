@@ -54,7 +54,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 12. Santé et animaux : rendez-vous qui reviennent, ordonnances à renouveler, vétérinaire et vaccins
 13. Budget du foyer : dépenses rapportées aux revenus, part par famille, objectif d'économie
 14. Garanties et SAV : lettre de SAV avant la fin de garantie, suivi de la réparation, garantie légale
-15. Sauvegarde automatique vers le PC, une fois par semaine
+15. Sauvegarde automatique vers le PC, une fois par semaine (fait : clé de récupération, envoi à l'ouverture)
 16. Mode lecture seule pour un proche, saisie à la voix (nouvelle dépendance à accepter)
 17. Assurances : habitation, auto et emprunteur, franchise et plafonds de chaque contrat, comparaison à l'échéance, rappel de la loi Hamon (résiliation après un an)
 18. Énergie : changement de fournisseur comparé au tarif réglementé, rappel de la fin d'une offre à prix fixe

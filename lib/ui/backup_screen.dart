@@ -18,18 +18,20 @@ import '../logic/money.dart';
 import '../logic/pc_bridge.dart';
 import '../logic/papers.dart';
 import '../logic/recap.dart';
-import '../logic/rental.dart';
+import '../logic/recovery_crypto.dart';
 import '../logic/secret_box.dart';
 import '../net/pc_link.dart';
+import '../state/backup_data.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/paper_store.dart';
 import '../storage/pc_bridge_store.dart';
-import '../storage/proof_store.dart';
 import '../storage/text_clipboard.dart';
+import '../storage/weekly_send_store.dart';
 import 'pc_bridge_dialog.dart';
+import 'weekly_send_section.dart';
 
 /// Sauvegarde et restauration par le presse-papiers : aucun réseau, aucune autorisation. On colle
 /// la sauvegarde dans une note, et on la recopie pour restaurer.
@@ -44,6 +46,7 @@ class BackupScreen extends StatefulWidget {
     this.settings,
     this.crashLog,
     this.pcBridge,
+    this.weeklySend,
     this.pcLink = const HttpPcLink(),
     this.sealIterations = defaultIterations,
   });
@@ -62,6 +65,9 @@ class BackupScreen extends StatefulWidget {
   /// Réglage du dépôt sur le PC de la maison ; sans lui (version web), les boutons n'apparaissent
   /// pas.
   final PcBridgeStore? pcBridge;
+
+  /// Réglage de l'envoi hebdomadaire vers le PC ; sans lui, la section n'apparaît pas.
+  final WeeklySendStore? weeklySend;
   final PcLink pcLink;
 
   /// Tours de la dérivation de clé ; réduits dans les tests pour qu'ils restent rapides.
@@ -360,39 +366,14 @@ class _BackupScreenState extends State<BackupScreen> {
     if (vPassphrase == null) {
       return null;
     }
-    final vItemProofs = await _readProofs(widget.items.proofs, [
-      for (final vItem in widget.items.items) vItem.proof,
-      // Factures jointes aux dépenses des logements loués, rangées avec celles des éléments
-      for (final vExpense in widget.settings?.rental.expenses ?? const <RentalExpense>[])
-        vExpense.proof,
-    ]);
-    final vPaperProofs = await _readProofs(widget.papers?.proofs, [
-      for (final vPaper in widget.papers?.data.papers ?? const <Paper>[]) vPaper.proof,
-    ]);
-    final vClear = jsonEncode({
-      'items': exportBackup(widget.items.items, widget.items.now),
-      if (widget.papers case final PapersController vPapers) 'papers': vPapers.data.toJson(),
-      if (widget.settings case final SettingsController vSettings)
-        if (vSettings.backupData.isNotEmpty) 'settings': vSettings.backupData,
-      if (vItemProofs.isNotEmpty) 'proofs': encodeProofs(vItemProofs),
-      if (vPaperProofs.isNotEmpty) 'paperProofs': encodeProofs(vPaperProofs),
-    });
+    final vClear = await buildBackupClear(
+      pItems: widget.items,
+      pPapers: widget.papers,
+      pSettings: widget.settings,
+    );
     final rSealed = await sealText(vClear, vPassphrase, pIterations: widget.sealIterations);
 
     return rSealed;
-  }
-
-  /// Contenu des pièces [pNames] qui existent encore dans [pStore].
-  Future<Map<String, Uint8List>> _readProofs(ProofStore? pStore, List<String?> pNames) async {
-    final rProofs = <String, Uint8List>{};
-    for (final vName in pNames.whereType<String>()) {
-      final vBytes = await pStore?.read(vName);
-      if (vBytes != null) {
-        rProofs[vName] = vBytes;
-      }
-    }
-
-    return rProofs;
   }
 
   /// Ouvre une sauvegarde chiffrée : les éléments et, s'il y en a, les papiers et les pièces.
@@ -401,10 +382,23 @@ class _BackupScreenState extends State<BackupScreen> {
     if (vPassphrase == null) {
       return null;
     }
-    final vClear = await openText(pText, vPassphrase);
+    return _parseClear(pTexts, await openText(pText, vPassphrase));
+  }
+
+  /// Ouvre une sauvegarde de l'envoi hebdomadaire, chiffrée pour la clé de récupération.
+  Future<_Opened?> _openRecovery(AppLocalizations pTexts, String pText) async {
+    final vKey = await askRecoveryKey(context);
+    if (vKey == null) {
+      return null;
+    }
+
+    return _parseClear(pTexts, await decryptWithRecovery(pText, vKey));
+  }
+
+  _Opened? _parseClear(AppLocalizations pTexts, String? pClear) {
     Object? vJson;
     try {
-      vJson = vClear == null ? null : jsonDecode(vClear);
+      vJson = pClear == null ? null : jsonDecode(pClear);
     } on FormatException {
       vJson = null;
     }
@@ -436,8 +430,10 @@ class _BackupScreenState extends State<BackupScreen> {
     Object? vSettingsData;
     List<JalonItem>? vItems;
     _Opened? vOpened;
-    if (isSealed(vText ?? '')) {
-      vOpened = await _openSealed(pTexts, vText!);
+    if (isSealed(vText ?? '') || isRecoveryEncrypted(vText ?? '')) {
+      vOpened = isRecoveryEncrypted(vText!)
+          ? await _openRecovery(pTexts, vText)
+          : await _openSealed(pTexts, vText);
       vItems = vOpened?.items;
       vPapers = vOpened?.papers;
       vSettingsData = vOpened?.settings;
@@ -566,6 +562,8 @@ class _BackupScreenState extends State<BackupScreen> {
                 label: Text(vTexts.pcSettings),
               ),
             ],
+            if (widget.weeklySend case final WeeklySendStore vWeekly)
+              if (widget.pcBridge != null) WeeklySendSection(store: vWeekly),
             if (_message != null) ...[
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(_message!)),

@@ -12,6 +12,7 @@ import '../storage/crash_store.dart';
 import '../storage/file_item_store.dart';
 import '../storage/paper_store.dart';
 import '../storage/pc_bridge_store.dart';
+import '../storage/weekly_send_store.dart';
 import '../storage/proof_store.dart';
 import '../storage/settings_store.dart';
 import '../storage/system_biometrics.dart';
@@ -59,4 +60,11 @@ Future<PcBridgeStore?> openPcBridge() async {
   final vFolder = await getApplicationDocumentsDirectory();
 
   return FilePcBridgeStore(File('${vFolder.path}/pont-pc.json'));
+}
+
+/// Réglage de l'envoi hebdomadaire (`envoi-semaine.json`, clé publique seulement, hors sauvegarde).
+Future<WeeklySendStore?> openWeeklySend() async {
+  final vFolder = await getApplicationDocumentsDirectory();
+
+  return FileWeeklySendStore(File('${vFolder.path}/envoi-semaine.json'));
 }

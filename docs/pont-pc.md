@@ -32,13 +32,33 @@ Avec la date dans le nom, pour ne rien écraser :
 
 Le dépôt s'arrête au premier refus et le message dit pourquoi.
 
+## Envoi automatique chaque semaine
+
+Sauvegarde → « Envoi automatique chaque semaine » (réglé seulement quand le PC l'est). À
+l'activation, Jalon crée une **clé de récupération** et l'affiche une seule fois : à noter en
+lieu sûr. Le téléphone ne garde que la **clé publique** (`envoi-semaine.json`, hors sauvegarde) ;
+il peut donc chiffrer la sauvegarde sans pouvoir la relire (échange de clés X25519 éphémère,
+HKDF-SHA256, AES-256-GCM, comme l'archive de Home).
+
+À l'ouverture de l'appli, si le dernier envoi date d'au moins sept jours (ou n'a jamais eu lieu),
+Jalon dépose :
+
+- `jalon-sauvegarde-hebdo-…json` : la sauvegarde complète chiffrée pour la clé de récupération ;
+- `jalon-echeances-…json` : le fichier d'échange des échéances.
+
+Hors du Wi-Fi de la maison ou PC éteint, l'envoi échoue sans bruit et se retente à l'ouverture
+suivante ; la date du dernier envoi ne change qu'après un dépôt réussi. Pour restaurer :
+Sauvegarde → Restaurer (presse-papiers ou fichier), puis saisir la clé de récupération. Éteindre
+le réglage oublie la clé publique ; la réactiver crée une nouvelle clé.
+
 ## Ce qui est protégé
 
 - Jalon n'envoie qu'à une adresse du réseau privé (`isPrivateAddress`), jamais à Internet, et
-  seulement quand on appuie sur le bouton.
+  quand on appuie sur le bouton, ou une fois par semaine à l'ouverture si l'envoi automatique est
+  activé.
 - Le récepteur refuse toute machine hors du réseau privé, exige le jeton, limite chaque fichier à
   25 Mo et nettoie le nom du fichier.
 - Le jeton ne s'écrit dans aucun journal. La sauvegarde, qui contient les papiers et le coffre,
   part chiffrée ; le fichier des échéances et le journal des plantages partent en clair sur le
   Wi-Fi de la maison.
-- La version web n'a pas ce bouton.
+- La version web n'a ni ce bouton ni l'envoi automatique.
