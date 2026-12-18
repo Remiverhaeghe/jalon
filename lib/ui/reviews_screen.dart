@@ -8,11 +8,13 @@ import '../logic/money.dart';
 import '../logic/text_pdf.dart';
 import '../logic/upcoming.dart';
 import '../state/items_controller.dart';
+import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'car_log_screen.dart';
 import 'costs_screen.dart';
 import 'home_cost_screen.dart';
+import 'household_tax_screen.dart';
 import 'incomplete_screen.dart';
 import 'inventory_screen.dart';
 import 'key_tiles.dart';
@@ -27,11 +29,15 @@ class ReviewsScreen extends StatelessWidget {
     super.key,
     required this.items,
     this.settings,
+    this.papers,
     this.sharer = const SystemFileSharer(),
   });
 
   final ItemsController items;
   final SettingsController? settings;
+
+  /// Dossiers de papiers, pour les avis d'impôt manquants.
+  final PapersController? papers;
   final FileSharer sharer;
 
   /// Nombre de jours que couvre le résumé pour un aidant.
@@ -135,6 +141,19 @@ class ReviewsScreen extends StatelessWidget {
               ),
             ),
           ),
+          if (settings case final SettingsController vSettings)
+            ListTile(
+              key: const Key('review-tax'),
+              leading: const Icon(Icons.account_balance_outlined),
+              title: Text(vTexts.taxTitle),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => vNavigator.push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      HouseholdTaxScreen(items: items, settings: vSettings, papers: papers),
+                ),
+              ),
+            ),
           if (settings case final SettingsController vSettings)
             ListTile(
               key: const Key('review-rental'),
