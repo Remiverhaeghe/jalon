@@ -550,6 +550,8 @@
   "invoiceFilled": "Filled in from the invoice: check before saving.",
   "invoiceTitle": "What I read",
   "invoiceNothing": "Nothing readable on this photo: take it closer, flat and well lit.",
+  "invoiceNothingPdf": "Nothing readable in this PDF: if it is a scan, take a photo of each page instead.",
+  "statementOpenFromStatements": "To analyse this statement, open it from the Statements screen.",
   "invoiceDate": "Date: {date}",
   "@invoiceDate": {"placeholders": {"date": {"type": "String"}}},
   "invoiceAmount": "Amount: {amount}",

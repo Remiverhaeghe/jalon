@@ -169,7 +169,12 @@ class PapersScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(pContext).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => FolderScreen(papers: papers, folderId: vFolder.id),
+                      builder: (_) => FolderScreen(
+                        papers: papers,
+                        folderId: vFolder.id,
+                        items: items,
+                        settings: settings,
+                      ),
                     ),
                   ),
                 ),

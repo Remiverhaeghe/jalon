@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/ui/statements_screen.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:jalon/l10n/gen/app_localizations_fr.dart';
 import 'package:jalon/logic/papers.dart';
@@ -435,5 +438,42 @@ void main() {
 
     expect(vProofs.removed, ['doc.pdf']);
     expect(vPapers.data.papers, isEmpty);
+  });
+
+  testWidgets('un relevé de compte en PDF s\'ouvre dans l\'analyse des relevés', (pTester) async {
+    final vProofs = MemoryProofStore(next: 'releve.pdf')..names.add('releve.pdf');
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        PaperData(
+          folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+          papers: [
+            Paper(
+              id: 'p',
+              folderId: 'f',
+              kind: PaperKind.bankStatement,
+              period: DateTime(2026, 9),
+              proof: 'releve.pdf',
+            ),
+          ],
+        ),
+      ),
+      proofs: vProofs,
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(
+      localized(FolderScreen(papers: vPapers, folderId: 'f', items: vItems)),
+    );
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('paper-read-p')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byType(StatementsScreen), findsOneWidget);
   });
 }

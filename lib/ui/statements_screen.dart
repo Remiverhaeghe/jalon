@@ -39,6 +39,7 @@ class StatementsScreen extends StatefulWidget {
     this.sharer = const SystemFileSharer(),
     this.clipboard = const SystemClipboard(),
     this.sealIterations = defaultIterations,
+    this.initialBytes,
   });
 
   final ItemsController items;
@@ -61,6 +62,9 @@ class StatementsScreen extends StatefulWidget {
   /// Tours de la dérivation de clé ; réduits dans les tests.
   final int sealIterations;
 
+  /// Relevé à analyser dès l'ouverture (un relevé rangé dans un dossier de papiers).
+  final Uint8List? initialBytes;
+
   @override
   State<StatementsScreen> createState() => _StatementsScreenState();
 }
@@ -80,11 +84,29 @@ class _StatementsScreenState extends State<StatementsScreen> {
       pBytes[2] == 0x44 &&
       pBytes[3] == 0x46;
 
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialBytes case final vBytes?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _load(AppLocalizations.of(context), vBytes, pAppend: false);
+        }
+      });
+    }
+  }
+
   Future<void> _choose(AppLocalizations pTexts, {required bool pAppend}) async {
     final vBytes = await widget.pickFile();
     if (vBytes == null) {
       return;
     }
+    await _load(pTexts, vBytes, pAppend: pAppend);
+  }
+
+  /// Lit un relevé (PDF, CSV ou dossier chiffré) et l'ajoute à l'analyse.
+  Future<void> _load(AppLocalizations pTexts, Uint8List pBytes, {required bool pAppend}) async {
+    final vBytes = pBytes;
     final String vText;
     if (_isPdf(vBytes)) {
       try {

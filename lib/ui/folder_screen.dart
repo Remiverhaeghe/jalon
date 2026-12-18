@@ -14,6 +14,9 @@ import 'letter_text.dart';
 import 'letters_screen.dart';
 import 'paper_text.dart';
 import 'identity_section.dart';
+import 'statements_screen.dart';
+import '../state/settings_controller.dart';
+import '../state/items_controller.dart';
 
 /// Un dossier : ce qui manque en tête, puis les choses à faire et les papiers attendus.
 class FolderScreen extends StatelessWidget {
@@ -22,11 +25,18 @@ class FolderScreen extends StatelessWidget {
     required this.papers,
     required this.folderId,
     this.sharer = const SystemFileSharer(),
+    this.items,
+    this.settings,
   });
 
   final PapersController papers;
   final FileSharer sharer;
   final String folderId;
+
+  /// Pour analyser un relevé de compte rangé ici comme dans l'écran Relevés ; sans eux, il se lit
+  /// comme une facture.
+  final ItemsController? items;
+  final SettingsController? settings;
 
   Future<void> _export(BuildContext pContext, PaperFolder pFolder) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -289,10 +299,37 @@ class FolderScreen extends StatelessWidget {
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vLanguage = _locale(pContext);
     final vName = pPaper.proof;
+    // Un relevé de compte en PDF s'analyse comme dans l'écran Relevés : familles de dépenses,
+    // paiements qui reviennent, budgets
+    if (pPaper.kind == PaperKind.bankStatement && vName != null && isPdfProof(vName)) {
+      final vItems = items;
+      final vBytes = await papers.proofs?.read(vName);
+      if (!pContext.mounted) {
+        return;
+      }
+      if (vItems == null || vBytes == null) {
+        vMessenger.showSnackBar(SnackBar(content: Text(vTexts.statementOpenFromStatements)));
+
+        return;
+      }
+      await Navigator.of(pContext).push(
+        MaterialPageRoute<void>(
+          builder: (_) => StatementsScreen(items: vItems, settings: settings, initialBytes: vBytes),
+        ),
+      );
+
+      return;
+    }
     final vText = vName == null ? null : await papers.proofs?.readText(vName);
     final vGuess = vText == null ? null : readInvoice(vText, papers.now);
     if (vGuess == null || vGuess.isEmpty) {
-      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.invoiceNothing)));
+      vMessenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            vName != null && isPdfProof(vName) ? vTexts.invoiceNothingPdf : vTexts.invoiceNothing,
+          ),
+        ),
+      );
 
       return;
     }
