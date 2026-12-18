@@ -16,7 +16,6 @@ import '../logic/ics_import.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
 import '../logic/pc_bridge.dart';
-import '../logic/papers.dart';
 import '../logic/recap.dart';
 import '../logic/recovery_crypto.dart';
 import '../logic/secret_box.dart';
