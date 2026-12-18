@@ -25,29 +25,35 @@ void main() {
     vKeys = await newRecoveryKeys();
   });
 
-  Future<WeeklySendResult> run(MemoryWeeklySendStore pStore, MemoryPcLink pLink, PcBridge pBridge) =>
-      runWeeklySend(
-        pStore: pStore,
-        pBridgeStore: MemoryPcBridgeStore(pBridge),
-        pLink: pLink,
-        pItems: vItems,
-        pNow: fixedNow,
-      );
+  Future<WeeklySendResult> run(
+    MemoryWeeklySendStore pStore,
+    MemoryPcLink pLink,
+    PcBridge pBridge,
+  ) => runWeeklySend(
+    pStore: pStore,
+    pBridgeStore: MemoryPcBridgeStore(pBridge),
+    pLink: pLink,
+    pItems: vItems,
+    pNow: fixedNow,
+  );
 
-  test('l\'envoi dépose la sauvegarde chiffrée pour la clé et les échéances, puis date l\'envoi', () async {
-    final vStore = MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey));
-    final vLink = MemoryPcLink();
+  test(
+    'l\'envoi dépose la sauvegarde chiffrée pour la clé et les échéances, puis date l\'envoi',
+    () async {
+      final vStore = MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey));
+      final vLink = MemoryPcLink();
 
-    expect(await run(vStore, vLink, _ready), WeeklySendResult.sent);
+      expect(await run(vStore, vLink, _ready), WeeklySendResult.sent);
 
-    final vNames = vLink.sent.keys.toList();
-    expect(vNames, hasLength(2));
-    expect(vNames.first, startsWith('jalon-sauvegarde-hebdo-'));
-    expect(vNames.last, startsWith('jalon-echeances-'));
-    final vClear = await decryptWithRecovery(vLink.sent[vNames.first]!, vKeys.recovery);
-    expect(jsonDecode(vClear!) as Map, contains('items'));
-    expect(vStore.saved.lastSent, fixedNow);
-  });
+      final vNames = vLink.sent.keys.toList();
+      expect(vNames, hasLength(2));
+      expect(vNames.first, startsWith('jalon-sauvegarde-hebdo-'));
+      expect(vNames.last, startsWith('jalon-echeances-'));
+      final vClear = await decryptWithRecovery(vLink.sent[vNames.first]!, vKeys.recovery);
+      expect(jsonDecode(vClear!) as Map, contains('items'));
+      expect(vStore.saved.lastSent, fixedNow);
+    },
+  );
 
   test('rien ne part quand l\'envoi est éteint ou qu\'il date de moins d\'une semaine', () async {
     final vLink = MemoryPcLink();
@@ -74,10 +80,7 @@ void main() {
   test('un PC qui refuse ou une clé illisible laissent la date, pour réessayer', () async {
     final vStore = MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey));
 
-    expect(
-      await run(vStore, MemoryPcLink(refuseFrom: 1), _ready),
-      WeeklySendResult.failed,
-    );
+    expect(await run(vStore, MemoryPcLink(refuseFrom: 1), _ready), WeeklySendResult.failed);
     final vBad = MemoryWeeklySendStore(const WeeklySend(enabled: true, publicKey: 'illisible'));
 
     expect(await run(vBad, MemoryPcLink(), _ready), WeeklySendResult.failed);
