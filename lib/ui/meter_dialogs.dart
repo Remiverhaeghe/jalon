@@ -98,7 +98,8 @@ class _ReadingDialogState extends State<_ReadingDialog> {
   late var _date = DateTime(widget.today.year, widget.today.month, widget.today.day);
   final _value = TextEditingController();
 
-  double? get _parsed => double.tryParse(_value.text.trim().replaceAll(' ', '').replaceAll(',', '.'));
+  double? get _parsed =>
+      double.tryParse(_value.text.trim().replaceAll(' ', '').replaceAll(',', '.'));
 
   @override
   void dispose() {

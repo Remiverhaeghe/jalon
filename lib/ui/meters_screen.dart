@@ -22,11 +22,7 @@ class MetersScreen extends StatelessWidget {
     }
     await settings.setMeters([
       ...settings.meters,
-      Meter(
-        id: clock().microsecondsSinceEpoch.toString(),
-        kind: vChoice.$1,
-        label: vChoice.$2,
-      ),
+      Meter(id: clock().microsecondsSinceEpoch.toString(), kind: vChoice.$1, label: vChoice.$2),
     ]);
   }
 
@@ -131,7 +127,10 @@ class _MeterCard extends StatelessWidget {
     final vAlert = meterAlert(meter, now);
     final vMonths = monthlyUse(meter, now.year);
     final vYear = vMonths.whereType<double>().fold<double>(0, (pSum, pValue) => pSum + pValue);
-    final vMax = vMonths.whereType<double>().fold<double>(0, (pMax, pValue) => pValue > pMax ? pValue : pMax);
+    final vMax = vMonths.whereType<double>().fold<double>(
+      0,
+      (pMax, pValue) => pValue > pMax ? pValue : pMax,
+    );
     final vName = [
       meterKindText(vTexts, meter.kind),
       if (meter.label.isNotEmpty) meter.label,
@@ -159,7 +158,11 @@ class _MeterCard extends StatelessWidget {
             ),
             if (meter.last case final vLast?)
               Text(
-                vTexts.meterLast(vNumber.format(vLast.value), meter.kind.unit, vDate.format(vLast.date)),
+                vTexts.meterLast(
+                  vNumber.format(vLast.value),
+                  meter.kind.unit,
+                  vDate.format(vLast.date),
+                ),
               )
             else
               Text(vTexts.meterNoReading),
@@ -168,8 +171,7 @@ class _MeterCard extends StatelessWidget {
                 vTexts.meterPerDay(vNumber.format(vPerDay), meter.kind.unit),
                 key: Key('meter-per-day-${meter.id}'),
               ),
-            if (vYear > 0)
-              Text(vTexts.meterYear(now.year, vNumber.format(vYear), meter.kind.unit)),
+            if (vYear > 0) Text(vTexts.meterYear(now.year, vNumber.format(vYear), meter.kind.unit)),
             if (vAlert != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),

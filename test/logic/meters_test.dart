@@ -34,7 +34,14 @@ void main() {
     expect(vBack.readings.single.value, 1234.5);
     expect(
       metersFromJson([
-        {'id': 'x', 'kind': 'gas', 'readings': ['abîmé', {'date': '2026-01-01', 'value': 'x'}]},
+        {
+          'id': 'x',
+          'kind': 'gas',
+          'readings': [
+            'abîmé',
+            {'date': '2026-01-01', 'value': 'x'},
+          ],
+        },
         {'id': 'y', 'kind': 'inconnu'},
         'rien',
       ]).single.readings,
@@ -62,7 +69,10 @@ void main() {
   });
 
   test('une période à cheval sur deux mois est répartie au prorata', () {
-    final vMonths = monthlyUse(water([(DateTime(2026, 1, 20), 0), (DateTime(2026, 2, 10), 42)]), 2026);
+    final vMonths = monthlyUse(
+      water([(DateTime(2026, 1, 20), 0), (DateTime(2026, 2, 10), 42)]),
+      2026,
+    );
     expect(vMonths[0], closeTo(24, 1e-9));
     expect(vMonths[1], closeTo(18, 1e-9));
   });
@@ -74,12 +84,18 @@ void main() {
       (DateTime(2026, 9, 21), 102.0),
       (DateTime(2026, 10, 1), 103.0),
     ];
-    final vLeak = meterAlert(water([...vBase, (DateTime(2026, 10, 11), 106.0)]), DateTime(2026, 10, 12))!;
+    final vLeak = meterAlert(
+      water([...vBase, (DateTime(2026, 10, 11), 106.0)]),
+      DateTime(2026, 10, 12),
+    )!;
     expect(vLeak.kind, MeterAlertKind.surge);
     expect(vLeak.perDay, closeTo(0.3, 1e-9));
     expect(vLeak.usual, closeTo(0.1, 1e-9));
 
-    expect(meterAlert(water([...vBase, (DateTime(2026, 10, 11), 104.4)]), DateTime(2026, 10, 12)), isNull);
+    expect(
+      meterAlert(water([...vBase, (DateTime(2026, 10, 11), 104.4)]), DateTime(2026, 10, 12)),
+      isNull,
+    );
   });
 
   test('un index qui baisse ou un relevé trop ancien sont signalés', () {

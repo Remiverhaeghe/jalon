@@ -43,7 +43,9 @@ class MeterReading {
     final vDate = dateFromJson(pJson['date']);
     final vValue = pJson['value'];
 
-    return vDate != null && vValue is num ? MeterReading(date: vDate, value: vValue.toDouble()) : null;
+    return vDate != null && vValue is num
+        ? MeterReading(date: vDate, value: vValue.toDouble())
+        : null;
   }
 }
 
@@ -136,9 +138,11 @@ class MeterPeriod {
   /// Négatif quand l'index a baissé : compteur changé ou relevé mal saisi.
   final double used;
 
-  int get days => DateTime.utc(to.year, to.month, to.day)
-      .difference(DateTime.utc(from.year, from.month, from.day))
-      .inDays;
+  int get days => DateTime.utc(
+    to.year,
+    to.month,
+    to.day,
+  ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
   double get perDay => days <= 0 ? 0 : used / days;
 
@@ -239,9 +243,11 @@ MeterAlert? meterAlert(Meter pMeter, DateTime pNow) {
   }
   final vLast = pMeter.last;
   if (vLast != null) {
-    final vDays = DateTime.utc(pNow.year, pNow.month, pNow.day)
-        .difference(DateTime.utc(vLast.date.year, vLast.date.month, vLast.date.day))
-        .inDays;
+    final vDays = DateTime.utc(
+      pNow.year,
+      pNow.month,
+      pNow.day,
+    ).difference(DateTime.utc(vLast.date.year, vLast.date.month, vLast.date.day)).inDays;
     if (vDays >= meterStaleDays) {
       return MeterAlert(kind: MeterAlertKind.stale, days: vDays);
     }
