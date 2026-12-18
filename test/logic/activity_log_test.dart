@@ -4,7 +4,11 @@ import 'package:jalon/storage/crash_store.dart';
 
 void main() {
   test('une ligne s\'écrit, se relit et garde son sujet', () {
-    final vLine = activityLine(DateTime(2026, 12, 18, 10, 4, 5, 123), 'rappels', '12 programmés\nok');
+    final vLine = activityLine(
+      DateTime(2026, 12, 18, 10, 4, 5, 123),
+      'rappels',
+      '12 programmés\nok',
+    );
     expect(vLine, '2026-12-18T10:04:05 | rappels | 12 programmés ok');
     final vEntry = parseActivityLine(vLine)!;
     expect(vEntry.at, DateTime(2026, 12, 18, 10, 4, 5));

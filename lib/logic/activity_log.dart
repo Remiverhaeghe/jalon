@@ -74,8 +74,7 @@ class ActivityLog {
   ];
 
   /// Sujets présents, dans l'ordre alphabétique.
-  List<String> get topics =>
-      {for (final vEntry in entries()) vEntry.topic}.toList()..sort();
+  List<String> get topics => {for (final vEntry in entries()) vEntry.topic}.toList()..sort();
 
   Future<void> clear() async {
     _lines.clear();
