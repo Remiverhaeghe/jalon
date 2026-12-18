@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/procedures.dart';
+import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
@@ -19,6 +20,7 @@ class PapersScreen extends StatelessWidget {
     super.key,
     required this.papers,
     this.settings,
+    this.items,
     this.pickFile = pickTextFile,
   });
 
@@ -29,6 +31,9 @@ class PapersScreen extends StatelessWidget {
 
   /// Réglages où se rangent les bulletins de paie saisis ; sans eux, le contrôle de paie n'est pas proposé.
   final SettingsController? settings;
+
+  /// Abonnements dont le point du Classeur met les montants à jour ; sans eux, seuls les papiers.
+  final ItemsController? items;
 
   Future<void> _newFolder(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -95,7 +100,7 @@ class PapersScreen extends StatelessWidget {
             key: const Key('import-classeur'),
             icon: const Icon(Icons.drive_folder_upload_outlined),
             tooltip: vTexts.classeurImport,
-            onPressed: () => importClasseur(pContext, papers, pickFile),
+            onPressed: () => importClasseur(pContext, papers, pickFile, pItems: items),
           ),
           IconButton(
             key: const Key('new-procedure'),
@@ -164,7 +169,12 @@ class PapersScreen extends StatelessWidget {
                   trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(pContext).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => FolderScreen(papers: papers, folderId: vFolder.id),
+                      builder: (_) => FolderScreen(
+                        papers: papers,
+                        folderId: vFolder.id,
+                        items: items,
+                        settings: settings,
+                      ),
                     ),
                   ),
                 ),
