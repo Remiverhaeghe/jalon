@@ -70,7 +70,12 @@ void main() {
     await vItems.load();
     final vKeys = (await pTester.runAsync(newRecoveryKeys))!;
     final vSealed = (await pTester.runAsync(
-      () => encryptForRecovery(jsonEncode({'items': exportBackup([sampleSubscription()], fixedNow)}), vKeys.publicKey),
+      () => encryptForRecovery(
+        jsonEncode({
+          'items': exportBackup([sampleSubscription()], fixedNow),
+        }),
+        vKeys.publicKey,
+      ),
     ))!;
     pTester.view.physicalSize = const Size(800, 3200);
     pTester.view.devicePixelRatio = 1;
