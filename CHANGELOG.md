@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Bilan de l'année en PDF (Sauvegarde → Bilan de l'année) : coût des abonnements sur une année, passages d'entretien de l'année avec la dépense par groupe, et prix qui ont changé.
 - Coût complet au kilomètre d'une voiture : le carburant des pleins notés plus les entretiens du groupe du même nom faits pendant la même période, avec la part d'entretien en détail.
 - Heure des rappels (Apparence) : 8 h, 9 h, 12 h ou 18 h ; tous les rappels d'échéance sont reprogrammés à l'heure choisie (9 h par défaut).
 - Fin de promotion (fiche d'un abonnement → Noter une promotion) : le prix d'après et le nombre de mois restants ; la fiche montre « Jusqu'au … puis … » et, la promotion finie, Jalon passe tout seul au nouveau prix à l'ouverture suivante et note le changement de prix (écart par paiement et par an). La promotion se retire d'un toucher.

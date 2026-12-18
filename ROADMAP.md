@@ -89,7 +89,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 47. Voiture : coût total au kilomètre (fait)
 48. Sinistres : déclaration, chronologie, photos
 49. Remboursements de santé : reste à charge
-50. Bilan de l'année en PDF
+50. Bilan de l'année en PDF (fait)
 51. Travaux et garanties transmis à Atelier et Home
 52. Ajout par photo d'un courrier
 53. Ajout par partage depuis une autre appli

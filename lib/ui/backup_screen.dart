@@ -30,6 +30,7 @@ import '../storage/pc_bridge_store.dart';
 import '../storage/text_clipboard.dart';
 import '../storage/weekly_send_store.dart';
 import 'emergency_sheet_share.dart';
+import 'year_review_share.dart';
 import 'pc_bridge_dialog.dart';
 import 'weekly_send_section.dart';
 import '../logic/activity_log.dart';
@@ -179,6 +180,20 @@ class _BackupScreenState extends State<BackupScreen> {
     );
     if (!vDone && mounted) {
       setState(() => _message = pTexts.emergencyEmpty);
+    }
+  }
+
+  Future<void> _shareYearReview(AppLocalizations pTexts) async {
+    final vNow = widget.items.now;
+    final vDone = await shareYearReview(
+      context,
+      pItems: widget.items.items,
+      pYear: vNow.year,
+      pNow: vNow,
+      pSharer: widget.sharer,
+    );
+    if (!vDone && mounted) {
+      setState(() => _message = pTexts.yearReviewEmpty);
     }
   }
 
@@ -553,6 +568,11 @@ class _BackupScreenState extends State<BackupScreen> {
               key: const Key('backup-recap'),
               onPressed: () => _shareRecap(vTexts),
               child: Text(vTexts.recapButton),
+            ),
+            TextButton(
+              key: const Key('backup-year-review'),
+              onPressed: () => _shareYearReview(vTexts),
+              child: Text(vTexts.yearReviewButton),
             ),
             if (widget.settings case final SettingsController vSettings)
               TextButton(
