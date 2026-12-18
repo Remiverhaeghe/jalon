@@ -42,8 +42,7 @@ class YearReview {
   /// Changements de prix de l'année, du plus ancien au plus récent.
   final List<YearPriceChange> priceChanges;
 
-  bool get isEmpty =>
-      subscriptionsYearlyCents == 0 && doneCount == 0 && priceChanges.isEmpty;
+  bool get isEmpty => subscriptionsYearlyCents == 0 && doneCount == 0 && priceChanges.isEmpty;
 }
 
 /// Bilan de l'année [pYear] d'après les éléments ; [pNow] date le coût des abonnements.
