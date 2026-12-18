@@ -27,6 +27,18 @@ void main() {
     expect(vScheduler.permissionAsked, 0);
   });
 
+  test('load programme le résumé du dimanche avec les échéances des 30 jours', () async {
+    final vScheduler = FakeScheduler();
+    final vItems = build(MemoryItemStore([sampleSubscription()]), pScheduler: vScheduler);
+
+    await vItems.load();
+
+    final vSummary = vScheduler.summaryCalls.single.first;
+    expect(vSummary.at, DateTime(2026, 12, 6, 18));
+    expect(vSummary.count, 1);
+    expect(vSummary.first.item.id, 'a');
+  });
+
   test(
     'save ajoute puis remplace, et demande l\'accord aux notifications une seule fois',
     () async {

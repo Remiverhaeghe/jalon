@@ -7,6 +7,7 @@ import '../logic/due.dart';
 import '../logic/follow_up_reminders.dart';
 import '../logic/item.dart';
 import '../logic/reminders.dart';
+import '../logic/sunday_summary.dart';
 import '../logic/widget_data.dart';
 import '../notify/reminder_scheduler.dart';
 import '../storage/item_store.dart';
@@ -201,7 +202,16 @@ class ItemsController extends ChangeNotifier {
         for (final vEvent in events)
           if (!_muted.contains(vEvent.item.family)) vEvent,
       ], now);
-      await vScheduler.replaceAll(vPlanned, pFollowUps: _followUps, pPapers: _papers);
+      final vSummaries = sundaySummaries([
+        for (final vEvent in events)
+          if (!_muted.contains(vEvent.item.family)) vEvent,
+      ], now);
+      await vScheduler.replaceAll(
+        vPlanned,
+        pFollowUps: _followUps,
+        pPapers: _papers,
+        pSummaries: vSummaries,
+      );
       noteActivity(
         'rappels',
         '${vPlanned.length} rappel(s) et ${_followUps.length} relance(s) programmés',
