@@ -72,11 +72,14 @@ class MetersScreen extends StatelessWidget {
       appBar: AppBar(
         title: Text(vTexts.metersTitle),
         actions: [
-          IconButton(
-            key: const Key('meters-share'),
-            tooltip: vTexts.metersShare,
-            icon: const Icon(Icons.ios_share),
-            onPressed: settings.meters.isEmpty ? null : _share,
+          ListenableBuilder(
+            listenable: settings,
+            builder: (_, _) => IconButton(
+              key: const Key('meters-share'),
+              tooltip: vTexts.metersShare,
+              icon: const Icon(Icons.ios_share),
+              onPressed: settings.meters.isEmpty ? null : _share,
+            ),
           ),
         ],
       ),
