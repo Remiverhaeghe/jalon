@@ -3,7 +3,9 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/meters.dart';
+import '../logic/meters_exchange.dart';
 import '../state/settings_controller.dart';
+import '../storage/file_sharer.dart';
 import 'borne_mark.dart';
 import 'meter_dialogs.dart';
 
@@ -14,6 +16,7 @@ class MetersScreen extends StatelessWidget {
     super.key,
     required this.settings,
     this.readPhoto,
+    this.sharer = const SystemFileSharer(),
     this.clock = DateTime.now,
   });
 
@@ -21,6 +24,9 @@ class MetersScreen extends StatelessWidget {
 
   /// Photo du compteur lue sur le téléphone ; absente sur la version web.
   final Future<String?> Function()? readPhoto;
+
+  /// Partage du fichier des compteurs avec Home.
+  final FileSharer sharer;
   final DateTime Function() clock;
 
   Future<void> _add(BuildContext pContext) async {
@@ -52,12 +58,28 @@ class MetersScreen extends StatelessWidget {
       if (vMeter.id != pMeter.id) vMeter,
   ]);
 
+  Future<void> _share() => sharer.shareText(
+    'jalon-compteurs.json',
+    exportMetersExchange(settings.meters, clock()),
+    pMime: 'application/json',
+  );
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.metersTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.metersTitle),
+        actions: [
+          IconButton(
+            key: const Key('meters-share'),
+            tooltip: vTexts.metersShare,
+            icon: const Icon(Icons.ios_share),
+            onPressed: settings.meters.isEmpty ? null : _share,
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('meter-add'),
         onPressed: () => _add(pContext),

@@ -758,6 +758,7 @@
   "carsOpen": "Cars",
   "metersOpen": "Meters",
   "metersTitle": "House meters",
+  "metersShare": "Share with Home",
   "metersEmpty": "Add the water, electricity or gas meter, then a reading now and then: usage and any unusual rise will show up on their own.",
   "meterAdd": "Add a meter",
   "meterSave": "Save",

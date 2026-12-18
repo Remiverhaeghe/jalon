@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/meters.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/meters_screen.dart';
 
 import '../support/localized.dart';
 
 void main() {
-  Future<SettingsController> open(WidgetTester pTester, {String? pPhoto}) async {
+  Future<SettingsController> open(
+    WidgetTester pTester, {
+    String? pPhoto,
+    FileSharer? pSharer,
+  }) async {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     await pTester.pumpWidget(
@@ -17,6 +22,7 @@ void main() {
           settings: vSettings,
           clock: () => DateTime(2026, 10, 12),
           readPhoto: pPhoto == null ? null : () async => pPhoto,
+          sharer: pSharer ?? MemoryFileSharer(),
         ),
       ),
     );
@@ -85,5 +91,27 @@ void main() {
 
     expect(find.text('1234.5'), findsOneWidget);
     expect(find.byKey(const Key('reading-photo-message')), findsOneWidget);
+  });
+
+  testWidgets('le fichier des compteurs se partage avec Home, sauf sans compteur', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    final vSettings = await open(pTester, pSharer: vSharer);
+    expect(pTester.widget<IconButton>(find.byKey(const Key('meters-share'))).onPressed, isNull);
+
+    await vSettings.setMeters([
+      Meter(
+        id: 'e',
+        kind: MeterKind.electricity,
+        readings: [MeterReading(date: DateTime(2026, 10, 1), value: 1200)],
+      ),
+    ]);
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('meters-share')));
+    await pTester.pumpAndSettle();
+
+    final vFile = vSharer.shared.single;
+    expect(vFile.name, 'jalon-compteurs.json');
+    expect(vFile.content, contains('"format": "jalon-compteurs"'));
+    expect(vFile.content, contains('"electricity"'));
   });
 }

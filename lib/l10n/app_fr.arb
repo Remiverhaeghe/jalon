@@ -758,6 +758,7 @@
   "carsOpen": "Voitures",
   "metersOpen": "Compteurs",
   "metersTitle": "Compteurs de la maison",
+  "metersShare": "Partager avec Home",
   "metersEmpty": "Ajoute le compteur d'eau, d'électricité ou de gaz, puis un relevé de temps en temps : la consommation et une hausse anormale ressortiront d'elles-mêmes.",
   "meterAdd": "Ajouter un compteur",
   "meterSave": "Enregistrer",

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../logic/activity_log.dart';
 import '../logic/exchange.dart';
+import '../logic/meters_exchange.dart';
 import '../logic/pc_bridge.dart';
 import '../logic/recovery_crypto.dart';
 import '../logic/weekly_send.dart';
@@ -51,6 +52,13 @@ Future<WeeklySendResult> runWeeklySend({
       bridgeFileName('echeances', 'json', vNow),
       utf8.encode(exportExchange(pItems.items, vNow)),
     );
+    if (pSettings != null && pSettings.meters.isNotEmpty) {
+      await pLink.send(
+        vBridge,
+        bridgeFileName('compteurs', 'json', vNow),
+        utf8.encode(exportMetersExchange(pSettings.meters, vNow)),
+      );
+    }
   } on Object catch (pError) {
     noteActivity('envoi-semaine', 'Envoi hebdomadaire impossible : ${pError.runtimeType}');
 
