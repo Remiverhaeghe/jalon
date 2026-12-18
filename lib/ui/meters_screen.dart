@@ -10,9 +10,17 @@ import 'meter_dialogs.dart';
 /// Compteurs de la maison : un relevé de temps en temps suffit à voir la consommation par jour et
 /// par mois, et une hausse anormale (fuite d'eau probable) ressort d'elle-même.
 class MetersScreen extends StatelessWidget {
-  const MetersScreen({super.key, required this.settings, this.clock = DateTime.now});
+  const MetersScreen({
+    super.key,
+    required this.settings,
+    this.readPhoto,
+    this.clock = DateTime.now,
+  });
 
   final SettingsController settings;
+
+  /// Photo du compteur lue sur le téléphone ; absente sur la version web.
+  final Future<String?> Function()? readPhoto;
   final DateTime Function() clock;
 
   Future<void> _add(BuildContext pContext) async {
@@ -27,7 +35,7 @@ class MetersScreen extends StatelessWidget {
   }
 
   Future<void> _read(BuildContext pContext, Meter pMeter) async {
-    final vReading = await askReading(pContext, pMeter, clock());
+    final vReading = await askReading(pContext, pMeter, clock(), pReadPhoto: readPhoto);
     if (vReading == null) {
       return;
     }

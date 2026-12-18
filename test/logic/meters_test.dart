@@ -124,4 +124,14 @@ void main() {
     )!;
     expect(vAlert.usual, closeTo(0.1, 1e-9));
   });
+
+  test('l\'index se lit sur le texte d\'une photo de compteur', () {
+    expect(meterIndexFromText('Compteur 0 1 2 3 4,56 m3'), 1234.56);
+    expect(meterIndexFromText('N° 12\n04567\nkWh'), 4567);
+    // Le numéro de série est plus long, mais l'index suit le dernier relevé
+    expect(meterIndexFromText('Série 98765432\n04567', pLast: 4500), 4567);
+    expect(meterIndexFromText('12 kWh'), isNull);
+    expect(meterIndexFromText('aucun chiffre'), isNull);
+    expect(meterIndexFromText('123.4 et 55555', pLast: 999999), 55555);
+  });
 }

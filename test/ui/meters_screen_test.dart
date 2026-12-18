@@ -8,11 +8,17 @@ import 'package:jalon/ui/meters_screen.dart';
 import '../support/localized.dart';
 
 void main() {
-  Future<SettingsController> open(WidgetTester pTester) async {
+  Future<SettingsController> open(WidgetTester pTester, {String? pPhoto}) async {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     await pTester.pumpWidget(
-      localized(MetersScreen(settings: vSettings, clock: () => DateTime(2026, 10, 12))),
+      localized(
+        MetersScreen(
+          settings: vSettings,
+          clock: () => DateTime(2026, 10, 12),
+          readPhoto: pPhoto == null ? null : () async => pPhoto,
+        ),
+      ),
     );
     await pTester.pumpAndSettle();
 
@@ -63,5 +69,21 @@ void main() {
 
     expect(find.textContaining('Fuite probable'), findsOneWidget);
     expect(find.byKey(const Key('meter-per-day-m')), findsOneWidget);
+  });
+
+  testWidgets('l\'index se lit sur une photo du compteur', (pTester) async {
+    final vSettings = await open(pTester, pPhoto: 'Compteur\n0 1 2 3 4,5\nm3');
+    await pTester.runAsync(
+      () => vSettings.setMeters([const Meter(id: 'm', kind: MeterKind.water)]),
+    );
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('meter-read-m')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('reading-photo')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('1234.5'), findsOneWidget);
+    expect(find.byKey(const Key('reading-photo-message')), findsOneWidget);
   });
 }

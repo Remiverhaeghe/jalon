@@ -78,17 +78,24 @@ class _MeterDialogState extends State<_MeterDialog> {
 }
 
 /// Nouveau relevé : l'index lu et le jour ; null si on renonce.
-Future<MeterReading?> askReading(BuildContext pContext, Meter pMeter, DateTime pToday) =>
-    showDialog<MeterReading>(
-      context: pContext,
-      builder: (_) => _ReadingDialog(meter: pMeter, today: pToday),
-    );
+/// [pReadPhoto] prend une photo du compteur et rend le texte lu dessus ; sans lui (version web),
+/// pas de bouton photo.
+Future<MeterReading?> askReading(
+  BuildContext pContext,
+  Meter pMeter,
+  DateTime pToday, {
+  Future<String?> Function()? pReadPhoto,
+}) => showDialog<MeterReading>(
+  context: pContext,
+  builder: (_) => _ReadingDialog(meter: pMeter, today: pToday, readPhoto: pReadPhoto),
+);
 
 class _ReadingDialog extends StatefulWidget {
-  const _ReadingDialog({required this.meter, required this.today});
+  const _ReadingDialog({required this.meter, required this.today, this.readPhoto});
 
   final Meter meter;
   final DateTime today;
+  final Future<String?> Function()? readPhoto;
 
   @override
   State<_ReadingDialog> createState() => _ReadingDialogState();
@@ -101,10 +108,29 @@ class _ReadingDialogState extends State<_ReadingDialog> {
   double? get _parsed =>
       double.tryParse(_value.text.trim().replaceAll(' ', '').replaceAll(',', '.'));
 
+  String? _photoMessage;
+
   @override
   void dispose() {
     _value.dispose();
     super.dispose();
+  }
+
+  /// Photo du compteur : l'index lu remplit le champ, à vérifier avant d'enregistrer.
+  Future<void> _fromPhoto(AppLocalizations pTexts) async {
+    final vText = await widget.readPhoto!();
+    if (!mounted || vText == null) {
+      return;
+    }
+    final vIndex = meterIndexFromText(vText, pLast: widget.meter.last?.value);
+    setState(() {
+      if (vIndex == null) {
+        _photoMessage = pTexts.meterPhotoNothing;
+      } else {
+        _value.text = vIndex.toString().replaceAll(RegExp(r'\.0$'), '');
+        _photoMessage = pTexts.meterPhotoCheck;
+      }
+    });
   }
 
   @override
@@ -133,6 +159,18 @@ class _ReadingDialogState extends State<_ReadingDialog> {
                     : vTexts.meterLastIndex(widget.meter.last!.value.toString()),
               ),
             ),
+            if (widget.readPhoto != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('reading-photo'),
+                  onPressed: () => _fromPhoto(vTexts),
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: Text(vTexts.meterPhoto),
+                ),
+              ),
+            if (_photoMessage case final vMessage?)
+              Text(vMessage, key: const Key('reading-photo-message')),
             ListTile(
               key: const Key('reading-date'),
               contentPadding: EdgeInsets.zero,

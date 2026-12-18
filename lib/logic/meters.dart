@@ -253,3 +253,46 @@ MeterAlert? meterAlert(Meter pMeter, DateTime pNow) {
 
   return null;
 }
+
+/// Index lu sur la photo d'un compteur : parmi les nombres du texte reconnu, celui d'au moins trois
+/// chiffres qui suit le mieux le dernier relevé [pLast] (le plus proche au-dessus), ou le plus long
+/// sans relevé. Les chiffres d'un compteur sont souvent séparés par des espaces ; une virgule ou un
+/// point marque les décimales. Null quand rien ne ressemble à un index.
+double? meterIndexFromText(String pText, {double? pLast}) {
+  final vCandidates = <double>[];
+  for (final vMatch in RegExp(r'\d[\d .,]*\d|\d').allMatches(pText)) {
+    final vRaw = vMatch.group(0)!.trim();
+    final vSeparator = vRaw.lastIndexOf(RegExp('[.,]'));
+    final vWhole = (vSeparator < 0 ? vRaw : vRaw.substring(0, vSeparator)).replaceAll(
+      RegExp('[^0-9]'),
+      '',
+    );
+    final vDecimals = vSeparator < 0
+        ? ''
+        : vRaw.substring(vSeparator + 1).replaceAll(RegExp('[^0-9]'), '');
+    if (vWhole.length < 3) {
+      continue;
+    }
+    final vValue = double.tryParse(vDecimals.isEmpty ? vWhole : '$vWhole.$vDecimals');
+    if (vValue != null) {
+      vCandidates.add(vValue);
+    }
+  }
+  if (vCandidates.isEmpty) {
+    return null;
+  }
+  if (pLast != null) {
+    final vAbove = [
+      for (final vValue in vCandidates)
+        if (vValue >= pLast) vValue,
+    ]..sort();
+    if (vAbove.isNotEmpty) {
+      return vAbove.first;
+    }
+  }
+  vCandidates.sort(
+    (pA, pB) => pB.truncate().toString().length.compareTo(pA.truncate().toString().length),
+  );
+
+  return vCandidates.first;
+}
