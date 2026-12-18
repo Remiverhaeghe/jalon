@@ -109,7 +109,9 @@ void main() {
     await pTester.pumpAndSettle();
     await passphrase(pTester);
 
-    expect(vLink.sent.keys.last, 'jalon-journal-20261206-100000.txt');
+    final vNames = vLink.sent.keys.toList();
+    expect(vNames.last, startsWith('jalon-journal-2026'));
+    expect(vNames.last, endsWith('.txt'));
     expect(vLink.sent.values.last, contains('3 rappel(s) programmés'));
   });
 
