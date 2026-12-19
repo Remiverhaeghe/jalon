@@ -5,7 +5,9 @@ import 'package:jalon/logic/app_version.dart';
 
 void main() {
   test('la version affichée est celle de pubspec.yaml', () {
-    final vLine = File('pubspec.yaml').readAsLinesSync().firstWhere((pLine) => pLine.startsWith('version:'));
+    final vLine = File(
+      'pubspec.yaml',
+    ).readAsLinesSync().firstWhere((pLine) => pLine.startsWith('version:'));
 
     expect(vLine.split(':').last.trim().split('+').first, appVersion);
   });
