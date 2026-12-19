@@ -37,7 +37,9 @@ void main() {
       ['c'],
     );
     expect(tripsFromJson('rien'), isEmpty);
-    expect(tripsFromJson(tripsToJson([vTrip.copyWith(travellers: const [])])).single.travellers, ['']);
+    expect(tripsFromJson(tripsToJson([vTrip.copyWith(travellers: const [])])).single.travellers, [
+      '',
+    ]);
   });
 
   test('à venir d\'abord, puis les finis du plus récent au plus ancien', () {
@@ -56,10 +58,12 @@ void main() {
       end: DateTime(2027, 8, 8),
     );
 
-    expect(
-      sortedTrips([vOlder, vLater, vOld, vTrip], vNow).map((v) => v.id),
-      [vTrip.id, 'l', vOld.id, 'o'],
-    );
+    expect(sortedTrips([vOlder, vLater, vOld, vTrip], vNow).map((v) => v.id), [
+      vTrip.id,
+      'l',
+      vOld.id,
+      'o',
+    ]);
   });
 
   test('alertes : pièce absente, expirée avant le retour, expirant peu après, valable', () {
@@ -90,14 +94,14 @@ void main() {
         kind: IdentityKind.idCard,
         expires: DateTime(2030, 1, 1),
       ),
-      IdentityDocument(id: 'd3', folderId: 'f2', kind: IdentityKind.drivingLicence),
+      const IdentityDocument(id: 'd3', folderId: 'f2', kind: IdentityKind.drivingLicence),
     ]);
     expect(vAlerts.single.problem, TripProblem.expiresSoonAfterReturn);
     expect(vAlerts.single.document?.id, 'd1');
 
     expect(
       tripAlerts(vTrip, vFolders, [
-        IdentityDocument(id: 'd1', folderId: 'f1', kind: IdentityKind.passport),
+        const IdentityDocument(id: 'd1', folderId: 'f1', kind: IdentityKind.passport),
         IdentityDocument(
           id: 'd2',
           folderId: 'f2',
