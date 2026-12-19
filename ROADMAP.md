@@ -74,7 +74,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 32. Contrat de travail et fiche de paie : congés restants, ancienneté, rappel de l'entretien annuel
 33. Retraite : relevé de carrière à vérifier, trimestres par année, rappel des points à corriger
 34. Dons et crédits d'impôt : reçus fiscaux rangés, total de l'année pour la déclaration (dons, emploi à domicile, garde d'enfant)
-35. Archivage : durée de conservation de chaque papier (factures, avis d'impôt, bulletins de salaire), papiers à jeter ou à archiver
+35. Archivage : durée de conservation de chaque papier (factures, avis d'impôt, bulletins de salaire), papiers à jeter ou à archiver (fait : durée affichée sous chaque papier ; liste d'ensemble et retrait en un geste faits)
 36. Tableau de bord du foyer : une page de chiffres clés (dépenses fixes, loyers, papiers, échéances du mois) à partager en PDF
 37. Déchiffrer une sauvegarde sur le PC avec la clé de récupération (fait)
 38. Alerte quand l'envoi hebdomadaire est en retard (fait)

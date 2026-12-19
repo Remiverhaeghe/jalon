@@ -663,6 +663,77 @@ void main() {
       expect(vPapers.data.papers.single.proof, 'doc.pdf');
     });
   });
+
+  testWidgets('chaque papier dit jusqu\'à quand le garder, ou qu\'on peut le jeter', (
+    pTester,
+  ) async {
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        PaperData(
+          folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+          papers: [
+            Paper(id: 'vieux', folderId: 'f', kind: PaperKind.phoneBill, period: DateTime(2024)),
+            Paper(
+              id: 'loyer',
+              folderId: 'f',
+              kind: PaperKind.rentReceipt,
+              period: DateTime(2026, 6),
+            ),
+            Paper(id: 'paie', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2020)),
+          ],
+        ),
+      ),
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(FolderScreen(papers: vPapers, folderId: 'f')));
+    await pTester.pump();
+
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('paper-vieux')),
+        matching: find.text('Délai de conservation passé : à jeter ou à archiver'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('À garder jusqu\'en 2029'), findsOneWidget);
+    expect(find.byKey(const Key('paper-keep-paie')), findsNothing);
+  });
+
+  testWidgets('les papiers au délai passé se retirent d\'un coup, sur confirmation', (
+    pTester,
+  ) async {
+    final vPapers = await open(
+      pTester,
+      PaperData(
+        folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+        papers: [
+          Paper(id: 'a', folderId: 'f', kind: PaperKind.phoneBill, period: DateTime(2023)),
+          Paper(id: 'b', folderId: 'f', kind: PaperKind.phoneBill, period: DateTime(2024)),
+          Paper(id: 'c', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2020)),
+        ],
+      ),
+    );
+    await pTester.pump();
+
+    expect(find.text('2 papiers à jeter ou à archiver'), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('retention-open')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('retention-close')));
+    await pTester.pumpAndSettle();
+    expect(vPapers.data.papers, hasLength(3));
+
+    await pTester.tap(find.byKey(const Key('retention-open')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('retention-remove')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.data.papers.map((v) => v.id), ['c']);
+    expect(find.byKey(const Key('retention-open')), findsNothing);
+  });
 }
 
 class _Sharer implements FileSharer {
