@@ -94,4 +94,48 @@ void main() {
 
     expect(vShapes, ['en-tête : a a a a a', 'en-tête : a a a 99/99/9999 9.999,99']);
   });
+  test('une opération dont le montant vient seul sur la ligne suivante est lue', () {
+    final vRead = parseFlatStatement(
+      statementText([
+        'SOLDE PRECEDENT AU 30/11/2026 - 100,00',
+        '02/12/2026 02/12/2026 PAIEMENT CB1234 02/12 BOULANGERIE PARIS 5,99',
+        '03/12/2026 03/12/2026 VIR SEPA RECU EMPLOYEUR',
+        'DE: EMPLOYEUR FICTIF',
+        '1 500,00',
+        '05/12/2026 05/12/2026 PRLV SEPA ABONNEMENT',
+        '12,00',
+        '*** NOUVEAU SOLDE AU 31/12/2026 + 1 382,01 ***',
+      ]),
+    );
+
+    expect(vRead.statement.lines.map((v) => v.cents), [-599, 150000, -1200]);
+    expect(vRead.checked, 1);
+    expect(vRead.failed, 0);
+    expect(vRead.unread, isEmpty);
+  });
+
+  test('une opération sans montant jamais trouvé est signalée par sa forme, sans contenu', () {
+    final vRead = parseFlatStatement(
+      statementText([
+        '02/12/2026 02/12/2026 PAIEMENT SANS MONTANT',
+        '03/12/2026 03/12/2026 PAIEMENT CB1234 BOULANGERIE 5,99',
+        '04/12/2026 04/12/2026 AUTRE SANS MONTANT',
+      ]),
+    );
+
+    expect(vRead.statement.lines, hasLength(1));
+    expect(vRead.unread, ['a a a']);
+  });
+
+  test(
+    'un montant seul sans opération en attente est ignoré, une opération sur titres écartée',
+    () {
+      final vRead = parseFlatStatement(
+        statementText(['12,00', '02/12/2026 02/12/2026 ACHAT TITRES FICTIFS', '300,00']),
+      );
+
+      expect(vRead.statement.lines, isEmpty);
+      expect(vRead.statement.skipped, 1);
+    },
+  );
 }
