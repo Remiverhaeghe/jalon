@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
+import '../logic/money.dart';
+import '../logic/profiles.dart';
+import '../logic/year_budget.dart';
+import '../state/items_controller.dart';
+import 'borne_mark.dart';
+
+/// Les grosses dépenses d'une année, mois par mois, et ce qu'il faut mettre de côté chaque mois
+/// pour les couvrir.
+class YearBudgetScreen extends StatefulWidget {
+  const YearBudgetScreen({super.key, required this.items});
+
+  final ItemsController items;
+
+  @override
+  State<YearBudgetScreen> createState() => _YearBudgetScreenState();
+}
+
+class _YearBudgetScreenState extends State<YearBudgetScreen> {
+  late int _year = widget.items.now.year;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLanguage = Localizations.localeOf(pContext).languageCode;
+    final vDay = DateFormat.MMMd(vLanguage);
+    final vMonth = DateFormat.MMMM(vLanguage);
+    String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(vTexts.yearBudgetTitle)),
+      body: ListenableBuilder(
+        listenable: widget.items,
+        builder: (pContext, _) {
+          final vExpenses = bigExpensesOfYear(widget.items.items, _year);
+          final vProvision = provisionFor(vExpenses, _year, widget.items.now);
+          final vTotals = monthTotals(vExpenses);
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 32),
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    key: const Key('budget-previous'),
+                    tooltip: vTexts.receiptsPreviousYear,
+                    icon: const Icon(Icons.chevron_left),
+                    onPressed: () => setState(() => _year--),
+                  ),
+                  Text(vTexts.receiptsYear(_year), style: Theme.of(pContext).textTheme.titleMedium),
+                  IconButton(
+                    key: const Key('budget-next'),
+                    tooltip: vTexts.receiptsNextYear,
+                    icon: const Icon(Icons.chevron_right),
+                    onPressed: () => setState(() => _year++),
+                  ),
+                ],
+              ),
+              if (vExpenses.isEmpty)
+                EmptyNote(
+                  text: vTexts.yearBudgetEmpty,
+                  icon: Icons.event_note_outlined,
+                  family: DueFamily.subscription,
+                )
+              else ...[
+                ListTile(
+                  key: const Key('budget-total'),
+                  title: Text(vTexts.yearBudgetTotal(money(vProvision.totalCents))),
+                  subtitle: Text(vTexts.yearBudgetMonthly(money(vProvision.monthlyCents))),
+                ),
+                if (vProvision.monthsLeft > 0 && vProvision.remainingCents > 0)
+                  ListTile(
+                    key: const Key('budget-remaining'),
+                    title: Text(
+                      vTexts.yearBudgetRemaining(
+                        money(vProvision.remainingCents),
+                        vProvision.monthsLeft,
+                      ),
+                    ),
+                    subtitle: Text(
+                      vTexts.yearBudgetRemainingMonthly(money(vProvision.remainingMonthlyCents)),
+                    ),
+                  ),
+                for (var vIndex = 0; vIndex < 12; vIndex++)
+                  if (vTotals[vIndex] > 0) ...[
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                      child: Text(
+                        '${toBeginningOfSentenceCase(vMonth.format(DateTime(_year, vIndex + 1)))}'
+                        ' - ${money(vTotals[vIndex])}',
+                        key: Key('budget-month-${vIndex + 1}'),
+                        style: Theme.of(pContext).textTheme.titleSmall,
+                      ),
+                    ),
+                    for (final vExpense in vExpenses)
+                      if (vExpense.date.month == vIndex + 1)
+                        ListTile(
+                          dense: true,
+                          title: Text(vExpense.item.name),
+                          subtitle: Text(vDay.format(vExpense.date)),
+                          trailing: Text(money(vExpense.cents)),
+                        ),
+                  ],
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                  child: Text(
+                    vTexts.yearBudgetHint,
+                    style: Theme.of(pContext).textTheme.bodySmall,
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
