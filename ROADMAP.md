@@ -82,7 +82,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 40. Résumé du dimanche : échéances des 30 jours (fait : échéances, loyers en retard et papiers attendus)
 41. Reporter un rappel, heures calmes (fait : heure des rappels au choix, report des rappels d'un élément)
 42. Fin de promotion : prix qui change après N mois (fait : prix appliqué à l'ouverture, rappel avant la fin)
-43. Bailleur : états des lieux avec photos et PDF
+43. Bailleur : états des lieux avec photos et PDF (fait : entrée et sortie pièce par pièce, comparaison, PDF)
 44. Bailleur : départ d'un locataire (préavis, restitution du dépôt avec pénalité de retard, relocation : durée de vacance et loyer non perçu : fait)
 45. Bailleur : copropriété (appels de fonds, assemblée, charges récupérables)
 46. Bailleur : taxe foncière par logement (fait : montant, variation, part des loyers)
