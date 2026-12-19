@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- La fin d'une promotion devient une échéance : l'accueil, l'export ICS et les rappels la montrent avant que le prix change.
 - La fin de vie prévue d'un équipement devient une échéance : elle figure à l'accueil, dans le calendrier, l'export ICS et les rappels, comme la fin de garantie.
 - Fin de vie des équipements : une garantie peut porter une durée de vie attendue en années ; la fiche affiche la fin de vie prévue (achat plus durée), « dans moins d'un an : pense au remplacement » puis « dépassée : à remplacer ? ».
 - Apparence : taille du texte (90, 100, 115 ou 130 % de celle du téléphone) et langue de l'appli (téléphone, français ou anglais), choisies dans la feuille Apparence et appliquées tout de suite.
