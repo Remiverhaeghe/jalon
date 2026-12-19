@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/profiles.dart';
 import 'package:jalon/logic/tax_receipts.dart';
+import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/tax_receipts_screen.dart';
 
+import '../support/fakes.dart';
 import '../support/localized.dart';
 
 void main() {
@@ -106,5 +109,91 @@ void main() {
     await addReceipt(pTester, ReceiptKind.donation, '10');
 
     expect(vSettings.taxReceipts.single.ownerId, 'paul');
+  });
+  Future<void> openWithPhoto(WidgetTester pTester, String? pText) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await pTester.pumpWidget(
+      localized(
+        TaxReceiptsScreen(
+          settings: vSettings,
+          clock: () => DateTime(2026, 12, 19, 10),
+          readPhoto: () async => pText,
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('receipt-add')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('receipt-photo')));
+    await pTester.pumpAndSettle();
+  }
+
+  testWidgets('la photo d\'un reçu remplit la famille, le montant et la date', (pTester) async {
+    await openWithPhoto(
+      pTester,
+      'Crèche fictive\nAttestation de garde d\'enfant de moins de 6 ans\n'
+      'Somme versée : 310,00 €\nLe 05/02/2026',
+    );
+
+    expect(find.byKey(const Key('receipt-photo-message')), findsOneWidget);
+    expect(find.text('310,00'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('receipt-save')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('receipt-total-childcare')), findsOneWidget);
+  });
+
+  testWidgets('une photo illisible ne change rien et le dit', (pTester) async {
+    await openWithPhoto(pTester, 'bonjour');
+
+    expect(find.byKey(const Key('receipt-photo-message')), findsOneWidget);
+    expect(find.text('310,00'), findsNothing);
+  });
+
+  testWidgets('sans photo prise, rien n\'est modifié', (pTester) async {
+    await openWithPhoto(pTester, null);
+
+    expect(find.byKey(const Key('receipt-photo-message')), findsNothing);
+  });
+  testWidgets('un don de l\'an dernier sans don cette année est rappelé', (pTester) async {
+    final vSettings = await open(pTester);
+    await vSettings.setTaxReceipts([
+      TaxReceipt(id: 'a', kind: ReceiptKind.donation, date: DateTime(2025, 6, 1), cents: 5000),
+    ]);
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('receipts-missing')), findsOneWidget);
+
+    await vSettings.setTaxReceipts([
+      TaxReceipt(id: 'a', kind: ReceiptKind.donation, date: DateTime(2025, 6, 1), cents: 5000),
+      TaxReceipt(id: 'b', kind: ReceiptKind.donation, date: DateTime(2026, 6, 1), cents: 5000),
+    ]);
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('receipts-missing')), findsNothing);
+  });
+  testWidgets('le rappel de décembre se pose une seule fois dans les échéances', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+    await vItems.load();
+    await pTester.pumpWidget(
+      localized(
+        TaxReceiptsScreen(
+          settings: vSettings,
+          clock: () => DateTime(2026, 12, 19, 10),
+          items: vItems,
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('receipts-reminder')));
+    await pTester.pumpAndSettle();
+
+    expect(vItems.items, hasLength(1));
+    expect(find.byKey(const Key('receipts-reminder')), findsNothing);
   });
 }

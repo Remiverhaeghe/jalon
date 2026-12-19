@@ -10,6 +10,7 @@ import 'home_cost_screen.dart';
 import 'incidents_screen.dart';
 import 'meters_screen.dart';
 import 'rental_screen.dart';
+import 'declaration_screen.dart';
 import 'tax_receipts_screen.dart';
 import 'trips_screen.dart';
 import 'year_budget_screen.dart';
@@ -91,17 +92,32 @@ class HouseScreen extends StatelessWidget {
             ),
             _tile(
               pContext,
+              pKey: const Key('house-declaration'),
+              pIcon: Icons.fact_check_outlined,
+              pTitle: vTexts.declTitle,
+              pBuilder: (_) => DeclarationScreen(settings: vSettings, clock: () => items.now),
+            ),
+            _tile(
+              pContext,
               pKey: const Key('house-budget'),
               pIcon: Icons.event_note_outlined,
               pTitle: vTexts.yearBudgetTitle,
-              pBuilder: (_) => YearBudgetScreen(items: items),
+              pBuilder: (_) => YearBudgetScreen(items: items, settings: vSettings),
             ),
             _tile(
               pContext,
               pKey: const Key('house-receipts'),
               pIcon: Icons.receipt_long_outlined,
               pTitle: vTexts.receiptsTitle,
-              pBuilder: (_) => TaxReceiptsScreen(settings: vSettings, clock: () => items.now),
+              pBuilder: (_) => TaxReceiptsScreen(
+                settings: vSettings,
+                clock: () => items.now,
+                items: items,
+                readPhoto: switch (items.proofs) {
+                  final ProofStore vProofs => () => vProofs.readPhoto(ProofSource.camera),
+                  null => null,
+                },
+              ),
             ),
             _tile(
               pContext,
