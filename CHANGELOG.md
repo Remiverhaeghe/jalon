@@ -2,6 +2,10 @@
 
 ## Non publié
 
+### Modifié
+
+- CI : sur une pull request, l'APK Android ne se construit qu'avec l'étiquette « apk » (les constructions en parallèle se heurtaient aux limites de débit de Maven Central).
+
 ### Ajouté
 
 - Budget de l'année : la taxe foncière de chaque logement loué y figure, à son jour de paiement quand elle est saisie, sinon prévue le 15 octobre au montant de l'an dernier.
