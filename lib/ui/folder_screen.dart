@@ -380,7 +380,7 @@ class FolderScreen extends StatelessWidget {
     // qui reviennent, budgets
     if (vPdf && vIsStatement) {
       final vItems = items;
-      final vBytes = await papers.proofs?.read(vName!);
+      final vBytes = await papers.proofs?.read(vName);
       if (!pContext.mounted) {
         return;
       }
