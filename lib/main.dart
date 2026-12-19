@@ -1,9 +1,10 @@
-import 'dart:async';
 import 'dart:ui' show PlatformDispatcher;
 
 import 'package:flutter/widgets.dart';
 
 import 'app.dart';
+import 'logic/activity_log.dart';
+import 'logic/fire_and_log.dart';
 import 'logic/follow_up_reminders.dart';
 import 'logic/paper_reminders.dart';
 import 'logic/pending.dart';
@@ -23,9 +24,11 @@ Future<void> main() async {
   FlutterError.onError = (pDetails) {
     FlutterError.presentError(pDetails);
     vCrashLog.record(pDetails.exception, pDetails.stack ?? StackTrace.empty, DateTime.now());
+    noteActivity('erreurs', 'Erreur de l\'appli : ${pDetails.exception.runtimeType}');
   };
   PlatformDispatcher.instance.onError = (pError, pStack) {
     vCrashLog.record(pError, pStack, DateTime.now());
+    noteActivity('erreurs', 'Erreur non rattrapée : ${pError.runtimeType}');
 
     return true;
   };
@@ -63,7 +66,8 @@ Future<void> main() async {
   vPapers.addListener(applyPaperReminders);
   // Une fois par semaine, la sauvegarde chiffrée part sur le PC de la maison si l'envoi est actif
   if (vWeekly != null && vPcBridge != null) {
-    unawaited(
+    fireAndLog(
+      'envoi de la semaine',
       runWeeklySend(
         pStore: vWeekly,
         pBridgeStore: vPcBridge,

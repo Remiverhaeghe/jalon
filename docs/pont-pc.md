@@ -30,7 +30,7 @@ Avec la date dans le nom, pour ne rien écraser :
 - `jalon-echeances-…json` : le fichier d'échange lu par Home et Atelier ;
 - `jalon-compteurs-…json` : les relevés des compteurs, s'il y en a (Home en tire la consommation d'électricité réelle) ;
 - `jalon-plantages-…txt` : le journal des plantages, s'il n'est pas vide.
-- `jalon-journal-…txt` : le journal de l'appli (rappels programmés, imports, sauvegardes, dépôts, photos ; ni nom, ni montant, ni adresse) ;
+- `jalon-journal-…txt` : le journal de l'appli (éléments, papiers, réglages, imports, lectures de papiers et de relevés, rappels programmés, sauvegardes, dépôts, photos, erreurs ; version de l'APK en tête ; ni nom, ni montant, ni adresse) ;
 
 Le dépôt s'arrête au premier refus et le message dit pourquoi.
 

@@ -35,6 +35,7 @@ import 'year_review_share.dart';
 import 'pc_bridge_dialog.dart';
 import 'weekly_send_section.dart';
 import '../logic/activity_log.dart';
+import '../logic/app_version.dart';
 import 'activity_screen.dart';
 
 /// Sauvegarde et restauration par le presse-papiers : aucun réseau, aucune autorisation. On colle
@@ -333,7 +334,11 @@ class _BackupScreenState extends State<BackupScreen> {
 
       return;
     }
-    await widget.sharer.shareText('jalon-plantages.txt', pLog.text, pMime: 'text/plain');
+    await widget.sharer.shareText(
+      'jalon-plantages.txt',
+      withVersionHeader(pLog.text),
+      pMime: 'text/plain',
+    );
   }
 
   Future<void> _shareSealed(AppLocalizations pTexts) async {
@@ -370,9 +375,9 @@ class _BackupScreenState extends State<BackupScreen> {
         if (vSettings.meters.isNotEmpty)
           bridgeFileName('compteurs', 'json', vNow): exportMetersExchange(vSettings.meters, vNow),
       if (widget.crashLog case final CrashLog vCrash when !vCrash.isEmpty)
-        bridgeFileName('plantages', 'txt', vNow): vCrash.text,
+        bridgeFileName('plantages', 'txt', vNow): withVersionHeader(vCrash.text),
       if (!ActivityLog.current.isEmpty)
-        bridgeFileName('journal', 'txt', vNow): ActivityLog.current.text,
+        bridgeFileName('journal', 'txt', vNow): withVersionHeader(ActivityLog.current.text),
     };
     var vSent = 0;
     String? vError;

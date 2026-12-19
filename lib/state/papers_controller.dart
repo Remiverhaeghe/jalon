@@ -1,7 +1,7 @@
-import 'dart:async';
-
 import 'package:flutter/foundation.dart';
 
+import '../logic/activity_log.dart';
+import '../logic/fire_and_log.dart';
 import '../logic/papers.dart';
 import '../storage/paper_store.dart';
 import '../storage/proof_store.dart';
@@ -190,7 +190,7 @@ class PapersController extends ChangeNotifier {
       rPhoto = vProof != null;
       if (vProof != null) {
         // Le texte de la photo est lu tout de suite, en arrière-plan, pour la recherche
-        unawaited(proofs?.searchText(vProof));
+        fireAndLog('lecture du papier', proofs?.searchText(vProof) ?? Future<void>.value());
       }
     }
     await _apply(
@@ -374,8 +374,19 @@ class PapersController extends ChangeNotifier {
   );
 
   Future<void> _apply(PaperData pNext) async {
+    final vBefore = _data;
     await _store.save(pNext);
     _data = pNext;
     notifyListeners();
+    noteActivity(
+      'papiers',
+      'Papiers rangés : ${pNext.folders.length} dossiers (${_delta(vBefore.folders.length, pNext.folders.length)}), '
+          '${pNext.papers.length} papiers (${_delta(vBefore.papers.length, pNext.papers.length)}), '
+          '${pNext.todos.length} à-faire (${_delta(vBefore.todos.length, pNext.todos.length)}), '
+          '${pNext.rules.length} règles (${_delta(vBefore.rules.length, pNext.rules.length)})',
+    );
   }
+
+  String _delta(int pBefore, int pAfter) =>
+      pAfter == pBefore ? '=' : (pAfter > pBefore ? '+${pAfter - pBefore}' : '${pAfter - pBefore}');
 }

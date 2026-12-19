@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/activity_log.dart';
 import '../logic/key_figures.dart';
 import '../logic/money.dart';
 import '../logic/secret_box.dart';
@@ -111,7 +112,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
     if (_isPdf(vBytes)) {
       try {
         vText = widget.pdfReader(vBytes);
-      } on Object {
+      } on Object catch (pError) {
+        noteActivity('releves', 'Lecture du PDF impossible : ${pError.runtimeType}');
         setState(() => _message = pTexts.statementsPdfFailed);
 
         return;
@@ -127,6 +129,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
     final vLayout = isLayoutStatement(vText);
     final vImport = vLayout ? parseLayoutStatement(vText) : parseStatementCsv(vText);
     final vCheck = vLayout ? checkLayoutBalances(vText) : null;
+    noteActivity(
+      'releves',
+      'Relevé ${vLayout ? 'en mise en page' : 'CSV'} : ${vImport.lines.length} opérations lues, '
+          '${vImport.skipped} écartées'
+          '${vCheck == null ? '' : ', soldes ${vCheck.checked} contrôlés / ${vCheck.failed} faux'}',
+    );
     setState(() {
       if (!pAppend) {
         _sources.clear();
