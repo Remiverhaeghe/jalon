@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/profiles.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 
 void main() {
+  profilesTests();
   group('code d\'ouverture', () {
     var vNow = DateTime(2026, 12, 7, 10);
 
@@ -178,4 +180,28 @@ class _BrokenSettingsStore implements SettingsStore {
 
   @override
   Future<void> save(Map<String, Object?> pSettings) async => throw StateError('disque plein');
+}
+
+void profilesTests() {
+  test('les proches et le profil montré se rangent, et un proche retiré rend la main à « moi »', () async {
+    final vStore = MemorySettingsStore();
+    final vSettings = SettingsController(vStore);
+    await vSettings.load();
+    expect(vSettings.profileView.ownerId, Profile.meId);
+
+    await vSettings.setProfile(const Profile(id: 'frere', name: 'Frère'));
+    await vSettings.setProfile(const Profile(id: 'frere', name: 'Mon frère'));
+    await vSettings.setProfileView(const ProfileView.only('frere'));
+
+    final vAgain = SettingsController(vStore);
+    await vAgain.load();
+    expect(vAgain.profiles.single.name, 'Mon frère');
+    expect(vAgain.profileView.ownerId, 'frere');
+    expect(SettingsController.backupKeys, contains('profiles'));
+    expect(SettingsController.backupKeys, isNot(contains('profileView')));
+
+    await vAgain.removeProfile('frere');
+    expect(vAgain.profiles, isEmpty);
+    expect(vAgain.profileView.ownerId, Profile.meId);
+  });
 }
