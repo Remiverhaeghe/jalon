@@ -99,6 +99,9 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(vSettings.taxZone, DeclarationZone.third);
-    expect(find.text('Touchez pour choisir votre zone : la date change selon le département.'), findsNothing);
+    expect(
+      find.text('Touchez pour choisir votre zone : la date change selon le département.'),
+      findsNothing,
+    );
   });
 }
