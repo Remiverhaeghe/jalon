@@ -89,7 +89,7 @@ void main() {
 
     final vMeeting = vSettings.rental.coproMeetings.single;
     expect(vMeeting.note, 'Toiture votée');
-    expect(find.byKey(Key('copro-next-v')), findsOneWidget);
+    expect(find.byKey(const Key('copro-next-v')), findsOneWidget);
 
     await pTester.tap(find.byKey(Key('copro-meeting-remove-${vMeeting.id}')));
     await pTester.pumpAndSettle();
