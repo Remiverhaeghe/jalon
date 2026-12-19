@@ -38,6 +38,7 @@ class Incident {
     this.declaredOn,
     this.closedOn,
     this.receivedCents,
+    this.photos = const [],
   });
 
   final String id;
@@ -52,6 +53,9 @@ class Incident {
 
   /// Indemnité reçue à la clôture, en centimes.
   final int? receivedCents;
+
+  /// Photos et PDF du sinistre (dégâts, constat, courrier de l'assureur), par nom de fichier.
+  final List<String> photos;
 
   bool get isDeclared => declaredOn != null;
   bool get isClosed => closedOn != null;
@@ -74,7 +78,12 @@ class Incident {
     ).difference(DateTime(pNow.year, pNow.month, pNow.day)).inDays;
   }
 
-  Incident copyWith({DateTime? declaredOn, DateTime? closedOn, int? receivedCents}) => Incident(
+  Incident copyWith({
+    DateTime? declaredOn,
+    DateTime? closedOn,
+    int? receivedCents,
+    List<String>? photos,
+  }) => Incident(
     id: id,
     title: title,
     kind: kind,
@@ -83,6 +92,7 @@ class Incident {
     declaredOn: declaredOn ?? this.declaredOn,
     closedOn: closedOn ?? this.closedOn,
     receivedCents: receivedCents ?? this.receivedCents,
+    photos: photos ?? this.photos,
   );
 
   Map<String, Object?> toJson() => {
@@ -94,6 +104,7 @@ class Incident {
     if (declaredOn != null) 'declared': dateToJson(declaredOn!),
     if (closedOn != null) 'closed': dateToJson(closedOn!),
     if (receivedCents != null) 'received': receivedCents,
+    if (photos.isNotEmpty) 'photos': photos,
   };
 
   static Incident? fromJson(Object? pJson) {
@@ -106,6 +117,7 @@ class Incident {
     final vDiscovered = dateFromJson(pJson['discovered']);
     final vInsurer = pJson['insurer'];
     final vReceived = pJson['received'];
+    final vPhotos = pJson['photos'];
     if (vId is! String || vTitle is! String || vKind == null || vDiscovered == null) {
       return null;
     }
@@ -119,6 +131,12 @@ class Incident {
       declaredOn: dateFromJson(pJson['declared']),
       closedOn: dateFromJson(pJson['closed']),
       receivedCents: vReceived is int && vReceived >= 0 ? vReceived : null,
+      photos: vPhotos is List
+          ? [
+              for (final vName in vPhotos)
+                if (vName is String) vName,
+            ]
+          : const [],
     );
   }
 }

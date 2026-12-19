@@ -68,12 +68,7 @@ void main() {
   testWidgets('un relevé scanné est lu par reconnaissance de texte, avec un avertissement', (
     pTester,
   ) async {
-    await _open(
-      pTester,
-      () async => _pdf(),
-      pReader: (_) => '  ',
-      pOcr: (_) async => _csv(),
-    );
+    await _open(pTester, () async => _pdf(), pReader: (_) => '  ', pOcr: (_) async => _csv());
     await pTester.tap(find.byKey(const Key('statements-pick')));
     await pTester.pumpAndSettle();
 

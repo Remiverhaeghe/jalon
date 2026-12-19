@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import '../logic/backup.dart';
 import '../logic/backup_proofs.dart';
+import '../logic/incidents.dart';
 import '../logic/papers.dart';
 import '../logic/rental.dart';
 import '../storage/proof_store.dart';
@@ -21,6 +22,8 @@ Future<String> buildBackupClear({
     for (final vItem in pItems.items) vItem.proof,
     // Factures jointes aux dépenses des logements loués, rangées avec celles des éléments
     for (final vExpense in pSettings?.rental.expenses ?? const <RentalExpense>[]) vExpense.proof,
+    // Photos des sinistres
+    for (final vIncident in pSettings?.incidents ?? const <Incident>[]) ...vIncident.photos,
   ]);
   final vPaperProofs = await _readProofs(pPapers?.proofs, [
     for (final vPaper in pPapers?.data.papers ?? const <Paper>[]) vPaper.proof,
