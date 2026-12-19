@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/pc_bridge.dart';
+import 'package:jalon/logic/profiles.dart';
 import 'package:jalon/logic/recovery_crypto.dart';
 import 'package:jalon/logic/weekly_send.dart';
 import 'package:jalon/state/items_controller.dart';
@@ -86,5 +87,33 @@ void main() {
     expect(await run(vBad, MemoryPcLink(), _ready), WeeklySendResult.failed);
     expect(vStore.saved.lastSent, isNull);
     expect(vBad.saved.lastSent, isNull);
+  });
+
+  test('la sauvegarde envoyée garde les éléments de tous les profils, quel que soit celui montré', () async {
+    final vTwo = ItemsController(
+      MemoryItemStore([
+        sampleSubscription(),
+        sampleSubscription(pId: 'autre').copyWith(ownerId: 'paul'),
+      ]),
+      clock: () => fixedNow,
+    );
+    await vTwo.load();
+    vTwo.view = const ProfileView.only('paul');
+    final vStore = MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey));
+    final vLink = MemoryPcLink();
+
+    await runWeeklySend(
+      pStore: vStore,
+      pBridgeStore: MemoryPcBridgeStore(_ready),
+      pLink: vLink,
+      pItems: vTwo,
+      pNow: fixedNow,
+    );
+
+    final vClear = await decryptWithRecovery(vLink.sent.values.first, vKeys.recovery);
+    final vBackup = jsonDecode(vClear!) as Map<String, Object?>;
+    final vItemsText = jsonEncode(vBackup['items']);
+    expect(vItemsText, contains('autre'));
+    expect(vItemsText, contains('Streaming test'));
   });
 }

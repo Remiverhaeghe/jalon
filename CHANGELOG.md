@@ -166,6 +166,7 @@
 
 ### Corrigé
 
+- Sauvegarde et envoi hebdomadaire : quand un profil était montré, la sauvegarde complète, l'envoi au PC et le fichier d'échange n'emportaient que ses éléments ; ils prennent maintenant ceux de tous les profils.
 - Lecture des PDF : « Lire le papier » lisait seulement les photos ; elle lit maintenant aussi les PDF, y compris ceux dont les mots sont collés, et un PDF illisible n'est plus gardé vide (il est relu la fois suivante).
 - Analyse bancaire : un relevé PDF dont l'en-tête est « Débit / Crédit » (sans « EUROS ») est reconnu, les montants à milliers séparés par une espace aussi ; un relevé rangé s'ouvre toujours dans l'analyse des relevés.
 - Icône : bords lisses. Le dôme et le « J » de la borne sont tracés point par point et dessinés huit fois plus grands avant réduction, au lieu des arcs épais de PIL qui laissaient des marches et un crochet inégal.

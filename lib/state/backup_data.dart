@@ -19,7 +19,7 @@ Future<String> buildBackupClear({
   SettingsController? pSettings,
 }) async {
   final vItemProofs = await _readProofs(pItems.proofs, [
-    for (final vItem in pItems.items) vItem.proof,
+    for (final vItem in pItems.allItems) vItem.proof,
     // Factures jointes aux dépenses des logements loués, rangées avec celles des éléments
     for (final vExpense in pSettings?.rental.expenses ?? const <RentalExpense>[]) vExpense.proof,
     // Photos des sinistres
@@ -30,7 +30,7 @@ Future<String> buildBackupClear({
   ]);
 
   return jsonEncode({
-    'items': exportBackup(pItems.items, pItems.now),
+    'items': exportBackup(pItems.allItems, pItems.now),
     if (pPapers != null) 'papers': pPapers.data.toJson(),
     if (pSettings != null)
       if (pSettings.backupData.isNotEmpty) 'settings': pSettings.backupData,
