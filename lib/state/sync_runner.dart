@@ -17,7 +17,14 @@ enum SyncStatus { done, noBridge, wrongPassphrase, failed }
 
 /// Ce qu'a donné une synchronisation : l'état, ce qui est venu de l'autre côté, la raison d'un échec.
 class SyncOutcome {
-  const SyncOutcome(this.status, {this.added = 0, this.updated = 0, this.removed = 0, this.extras = 0, this.reason});
+  const SyncOutcome(
+    this.status, {
+    this.added = 0,
+    this.updated = 0,
+    this.removed = 0,
+    this.extras = 0,
+    this.reason,
+  });
 
   final SyncStatus status;
   final int added;
@@ -74,10 +81,7 @@ Future<SyncOutcome> runSync({
       }
       final vRemoteMap = jsonDecode(vClear) as Map<String, Object?>;
       if (pPapers != null && vRemoteMap['papers'] != null) {
-        final vPapersMerge = mergePapers(
-          pPapers.data,
-          PaperData.fromJson(vRemoteMap['papers']),
-        );
+        final vPapersMerge = mergePapers(pPapers.data, PaperData.fromJson(vRemoteMap['papers']));
         if (vPapersMerge.added > 0) {
           await pPapers.replaceAll(vPapersMerge.data);
           rExtras += vPapersMerge.added;
@@ -108,7 +112,13 @@ Future<SyncOutcome> runSync({
       'fusion faite : $rAdded ajouté(s), $rUpdated mis à jour, $rRemoved retiré(s)',
     );
 
-    return SyncOutcome(SyncStatus.done, added: rAdded, updated: rUpdated, removed: rRemoved, extras: rExtras);
+    return SyncOutcome(
+      SyncStatus.done,
+      added: rAdded,
+      updated: rUpdated,
+      removed: rRemoved,
+      extras: rExtras,
+    );
   } on PcLinkException catch (pError) {
     return SyncOutcome(SyncStatus.failed, reason: pError.reason);
   }

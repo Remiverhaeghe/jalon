@@ -25,16 +25,19 @@ void main() {
     expect(vPlanned.last.due, isNull);
   });
 
-  test('les démarches de la naissance se terminent après trois mois et un délai dépassé s\'oublie', () {
-    // Né il y a 5 mois : plus de naissance, Caf ni mutuelle
-    expect(tasksOf(DateTime(2026, 7, 1)), [
-      ChildTask.childcare,
-      ChildTask.schoolEnrolment,
-      ChildTask.idCard,
-    ]);
-    // Né il y a 70 jours : la déclaration (5 jours) est dépassée de plus de 60 jours
-    expect(tasksOf(DateTime(2026, 9, 27)), isNot(contains(ChildTask.birthDeclaration)));
-  });
+  test(
+    'les démarches de la naissance se terminent après trois mois et un délai dépassé s\'oublie',
+    () {
+      // Né il y a 5 mois : plus de naissance, Caf ni mutuelle
+      expect(tasksOf(DateTime(2026, 7, 1)), [
+        ChildTask.childcare,
+        ChildTask.schoolEnrolment,
+        ChildTask.idCard,
+      ]);
+      // Né il y a 70 jours : la déclaration (5 jours) est dépassée de plus de 60 jours
+      expect(tasksOf(DateTime(2026, 9, 27)), isNot(contains(ChildTask.birthDeclaration)));
+    },
+  );
 
   test('à l\'école : assurance scolaire dès 2 ans, certificat de sport dès 5 ans', () {
     final vAt4 = tasksOf(DateTime(2022, 5, 10));

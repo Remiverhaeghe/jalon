@@ -189,14 +189,13 @@ void main() {
     final vPapers = PapersController(MemoryPaperStore(), clock: () => fixedNow);
     await vPapers.load();
     await vPapers.addFolder('Local');
-    final vPayload = jsonDecode(exportBackup([sampleSubscription()], fixedNow)) as Map<String, Object?>
-      ..['papers'] = const PaperData(
-        folders: [PaperFolder(id: 'lointain', name: 'Distant')],
-      ).toJson()
-      ..['settings'] = {'cars': <Object?>[]};
-    final vLink = _MemorySyncLink(
-      await sealText(jsonEncode(vPayload), _phrase, pIterations: 1000),
-    );
+    final vPayload =
+        jsonDecode(exportBackup([sampleSubscription()], fixedNow)) as Map<String, Object?>
+          ..['papers'] = const PaperData(
+            folders: [PaperFolder(id: 'lointain', name: 'Distant')],
+          ).toJson()
+          ..['settings'] = {'cars': <Object?>[]};
+    final vLink = _MemorySyncLink(await sealText(jsonEncode(vPayload), _phrase, pIterations: 1000));
 
     final vOutcome = await runSync(
       pLink: vLink,

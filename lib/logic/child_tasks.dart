@@ -42,7 +42,10 @@ List<PlannedChildTask> plannedChildTasks(DateTime pBirth, DateTime pNow, {int pG
   final vLimit = DateTime(vToday.year, vToday.month, vToday.day - pGraceDays);
   // Mois entiers écoulés depuis la naissance
   final vMonths =
-      (vToday.year - vBirth.year) * 12 + vToday.month - vBirth.month - (vToday.day < vBirth.day ? 1 : 0);
+      (vToday.year - vBirth.year) * 12 +
+      vToday.month -
+      vBirth.month -
+      (vToday.day < vBirth.day ? 1 : 0);
   final vYears = vMonths ~/ 12;
   final rTasks = <PlannedChildTask>[];
   void add(ChildTask pTask, DateTime? pDue) {
