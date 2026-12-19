@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/late_papers.dart';
+import '../logic/profiles.dart';
 import '../state/papers_controller.dart';
 import 'folder_screen.dart';
 import 'paper_text.dart';
@@ -9,9 +10,16 @@ import 'paper_text.dart';
 /// Papiers attendus depuis au moins deux mois, sur l'accueil : une ligne par papier, qui ouvre le
 /// dossier. Rien ne s'affiche quand rien n'est en retard.
 class LatePapersSection extends StatelessWidget {
-  const LatePapersSection({super.key, required this.papers});
+  const LatePapersSection({
+    super.key,
+    required this.papers,
+    this.view = const ProfileView.all(),
+  });
 
   final PapersController papers;
+
+  /// Profil montré : seuls ses dossiers comptent.
+  final ProfileView view;
 
   @override
   Widget build(BuildContext pContext) {
@@ -21,7 +29,10 @@ class LatePapersSection extends StatelessWidget {
     return ListenableBuilder(
       listenable: papers,
       builder: (pBuilder, _) {
-        final vLate = latePapers(papers.data, papers.now);
+        final vLate = [
+          for (final vPaper in latePapers(papers.data, papers.now))
+            if (view.shows(vPaper.folder.ownerId)) vPaper,
+        ];
         if (vLate.isEmpty) {
           return const SizedBox.shrink();
         }

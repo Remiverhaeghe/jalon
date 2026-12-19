@@ -183,6 +183,8 @@
   "profileEdit": "Edit relative",
   "profileRemove": "Remove",
   "profileRemoveHint": "Their items go back to « Me », nothing is deleted.",
+  "profileMoveTitle": "Move “{name}” to",
+  "@profileMoveTitle": {"placeholders": {"name": {"type": "String"}}},
   "peopleEmpty": "No card yet. Add the person you support, parents, brothers and sisters: their details can be copied into any file.",
   "peopleAdd": "Add a person",
   "peopleRole": "Relationship",

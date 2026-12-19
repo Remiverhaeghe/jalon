@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/item.dart';
+import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/profiles.dart';
 
 import '../support/fakes.dart';
@@ -77,6 +78,18 @@ void main() {
       final vCounts = countByOwner([vMine, vHis, vLost], [vFrere]);
 
       expect(vCounts, {Profile.meId: 2, 'frere': 1});
+    });
+  });
+
+  group('dossiers de papiers', () {
+    test('le propriétaire se range et se relit, vide pour « moi »', () {
+      const vMine = PaperFolder(id: 'a', name: 'Moi');
+      final vHis = vMine.withOwner('frere');
+
+      expect(vMine.toJson().containsKey('owner'), isFalse);
+      expect(PaperFolder.fromJson(vHis.toJson())!.ownerId, 'frere');
+      expect(PaperFolder.fromJson(vMine.toJson())!.ownerId, '');
+      expect(PaperFolder.fromJson({'id': 'a', 'name': 'x', 'owner': 2})!.ownerId, '');
     });
   });
 }

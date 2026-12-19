@@ -183,6 +183,8 @@
   "profileEdit": "Modifier le proche",
   "profileRemove": "Retirer",
   "profileRemoveHint": "Ses éléments repassent à « Moi », rien n'est effacé.",
+  "profileMoveTitle": "Ranger « {name} » chez",
+  "@profileMoveTitle": {"placeholders": {"name": {"type": "String"}}},
   "peopleEmpty": "Aucune fiche. Ajoute la personne accompagnée, ses parents, ses frères et sœurs : leurs coordonnées se recopient dans chaque dossier.",
   "peopleAdd": "Ajouter une personne",
   "peopleRole": "Lien",

@@ -33,12 +33,21 @@ enum PaperKind {
 
 /// Une personne dont on tient les papiers : soi-même, un proche.
 class PaperFolder {
-  const PaperFolder({required this.id, required this.name});
+  const PaperFolder({required this.id, required this.name, this.ownerId = ''});
 
   final String id;
   final String name;
 
-  Map<String, Object?> toJson() => {'id': id, 'name': name};
+  /// Profil à qui appartient le dossier ; vide pour « moi » (voir `Profile.meId`).
+  final String ownerId;
+
+  PaperFolder withOwner(String pOwnerId) => PaperFolder(id: id, name: name, ownerId: pOwnerId);
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    if (ownerId.isNotEmpty) 'owner': ownerId,
+  };
 
   static PaperFolder? fromJson(Object? pJson) {
     if (pJson is! Map<String, Object?>) {
@@ -47,7 +56,11 @@ class PaperFolder {
     final vId = pJson['id'];
     final vName = pJson['name'];
 
-    return vId is String && vName is String ? PaperFolder(id: vId, name: vName) : null;
+    final vOwner = pJson['owner'];
+
+    return vId is String && vName is String
+        ? PaperFolder(id: vId, name: vName, ownerId: vOwner is String ? vOwner : '')
+        : null;
   }
 }
 

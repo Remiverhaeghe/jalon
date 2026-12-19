@@ -3,15 +3,19 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/profiles.dart';
 import '../state/items_controller.dart';
+import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 
 /// Rangée de pastilles « Moi / proches / Tous » en haut de l'accueil : elle change le profil dont on
 /// voit les échéances, les totaux et les listes. Sans proche, seule une pastille « + » apparaît.
 class ProfilePicker extends StatefulWidget {
-  const ProfilePicker({super.key, required this.settings, required this.items});
+  const ProfilePicker({super.key, required this.settings, required this.items, this.papers});
 
   final SettingsController settings;
   final ItemsController items;
+
+  /// Dossiers de papiers : ceux d'un proche retiré repassent à « moi ».
+  final PapersController? papers;
 
   @override
   State<ProfilePicker> createState() => _ProfilePickerState();
@@ -73,6 +77,12 @@ class _ProfilePickerState extends State<ProfilePicker> {
     vName.dispose();
     if (vAction == 'remove' && pProfile != null) {
       await widget.items.replaceAll(reassignOwner(widget.items.allItems, pProfile.id));
+      final vPapers = widget.papers;
+      if (vPapers != null) {
+        for (final vFolder in vPapers.folders.where((pFolder) => pFolder.ownerId == pProfile.id)) {
+          await vPapers.setFolderOwner(vFolder.id, Profile.meId);
+        }
+      }
       await widget.settings.removeProfile(pProfile.id);
       widget.items.view = widget.settings.profileView;
     } else if (vAction == 'save' && vNewName.isNotEmpty) {

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/procedures.dart';
+import '../logic/papers.dart';
+import '../logic/profiles.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
@@ -35,6 +37,39 @@ class PapersScreen extends StatelessWidget {
   /// Abonnements dont le point du Classeur met les montants à jour ; sans eux, seuls les papiers.
   final ItemsController? items;
 
+  /// Change un dossier de profil : « Moi » ou l'un des proches.
+  Future<void> _moveFolder(BuildContext pContext, PaperFolder pFolder) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vOwner = await showModalBottomSheet<String>(
+      context: pContext,
+      builder: (pSheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(title: Text(vTexts.profileMoveTitle(pFolder.name))),
+            for (final vOption in [
+              Profile(id: Profile.meId, name: vTexts.profileMe),
+              ...settings!.profiles,
+            ])
+              ListTile(
+                key: Key('move-to-${vOption.id.isEmpty ? 'me' : vOption.id}'),
+                leading: Icon(
+                  vOption.id == pFolder.ownerId
+                      ? Icons.radio_button_checked
+                      : Icons.radio_button_unchecked,
+                ),
+                title: Text(vOption.name),
+                onTap: () => Navigator.pop(pSheet, vOption.id),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (vOwner != null && vOwner != pFolder.ownerId) {
+      await papers.setFolderOwner(pFolder.id, vOwner);
+    }
+  }
+
   Future<void> _newFolder(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
     final vController = TextEditingController();
@@ -59,7 +94,7 @@ class PapersScreen extends StatelessWidget {
       ),
     );
     if (vName != null && vName.isNotEmpty) {
-      await papers.addFolder(vName);
+      await papers.addFolder(vName, pOwnerId: items?.view.ownerId ?? '');
     }
   }
 
@@ -139,7 +174,8 @@ class PapersScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: papers,
         builder: (pBuilder, _) {
-          if (papers.folders.isEmpty) {
+          final vFolders = papers.foldersOfView(items?.view ?? const ProfileView.all());
+          if (vFolders.isEmpty) {
             return Center(child: EmptyNote(text: vTexts.papersEmpty));
           }
 
@@ -155,9 +191,10 @@ class PapersScreen extends StatelessWidget {
                   label: Text(vTexts.importTitle),
                 ),
               ),
-              for (final vFolder in papers.folders)
+              for (final vFolder in vFolders)
                 ListTile(
                   key: Key('folder-${vFolder.id}'),
+                  onLongPress: settings == null ? null : () => _moveFolder(pContext, vFolder),
                   leading: const Icon(Icons.folder_outlined),
                   title: Text(vFolder.name),
                   subtitle: Text(

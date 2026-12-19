@@ -237,7 +237,7 @@ class HomeScreen extends StatelessWidget {
             if (weeklySend case final WeeklySendStore vWeekly)
               WeeklySendLateBanner(store: vWeekly, now: () => items.now),
             if (settings case final SettingsController vSettings)
-              ProfilePicker(settings: vSettings, items: items),
+              ProfilePicker(settings: vSettings, items: items, papers: papers),
             Expanded(
               child: ListenableBuilder(
                 listenable: items,
@@ -402,7 +402,7 @@ class _BodyState extends State<_Body> {
             papers: vPapers,
             followUpDays: widget.settings?.followUpDays ?? followUpAfterDays,
           ),
-          LatePapersSection(papers: vPapers),
+          LatePapersSection(papers: vPapers, view: items.view),
         ],
         const SizedBox(height: 16),
         if (vAllEvents.isEmpty && items.stopped.isEmpty)
