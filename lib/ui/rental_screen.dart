@@ -7,6 +7,7 @@ import '../logic/money.dart';
 import '../logic/rental.dart';
 import '../logic/rental_reminder.dart';
 import '../logic/rental_tax.dart';
+import '../logic/property_tax.dart';
 import '../logic/rental_yield.dart';
 import '../logic/text_pdf.dart';
 import '../state/items_controller.dart';
@@ -385,6 +386,19 @@ class _RentalScreenState extends State<RentalScreen> {
                 ].join(' · '),
                 key: Key('rental-yield-${pUnit.id}'),
               ),
+            if (propertyTaxOf(pData, pUnit, _year) case final vTax when !vTax.isEmpty)
+              Text(
+                vTax.missing
+                    ? pTexts.rentalPropertyTaxMissing(_year, pMoney(vTax.previousCents), _year - 1)
+                    : [
+                        pTexts.rentalPropertyTax(_year, pMoney(vTax.cents)),
+                        if (vTax.change case final double vChange)
+                          pTexts.rentalPropertyTaxRise(_signedPercent(vChange), _year - 1),
+                        if (vTax.rentShare case final double vShare)
+                          pTexts.rentalPropertyTaxShare(_percent(vShare)),
+                      ].join(' · '),
+                key: Key('rental-property-tax-${pUnit.id}'),
+              ),
             if (vWorks.deductible + vWorks.notDeductible > 0)
               Text(
                 pTexts.rentalWorks(pMoney(vWorks.deductible), pMoney(vWorks.notDeductible)),
@@ -405,6 +419,9 @@ class _RentalScreenState extends State<RentalScreen> {
 
 /// Part écrite en pour cent avec une décimale : 0,0623 donne « 6,2 % ».
 String _percent(double pShare) => '${(pShare * 100).toStringAsFixed(1).replaceAll('.', ',')} %';
+
+/// Variation écrite avec son signe : 0,087 donne « +8,7 % », -0,02 donne « -2,0 % ».
+String _signedPercent(double pShare) => '${pShare >= 0 ? '+' : ''}${_percent(pShare)}';
 
 /// Icône de chaque nature de dépense, pour la reconnaître dans la liste.
 IconData _kindIcon(RentalExpenseKind pKind) => switch (pKind) {
