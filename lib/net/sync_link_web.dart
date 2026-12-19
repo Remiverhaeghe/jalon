@@ -28,11 +28,7 @@ class BrowserSyncLink implements SyncLink {
     }
     final vHeaders = {'Authorization': 'Bearer ${pBridge.token.trim()}'}.jsify()! as JSObject;
     try {
-      final vInit = web.RequestInit(
-        method: pMethod,
-        headers: vHeaders,
-        body: pBody?.toJS,
-      );
+      final vInit = web.RequestInit(method: pMethod, headers: vHeaders, body: pBody?.toJS);
       final vResponse = await web.window.fetch('/synchro?appli=$bridgeApp'.toJS, vInit).toDart;
       final vText = (await vResponse.text().toDart).toDart;
 
