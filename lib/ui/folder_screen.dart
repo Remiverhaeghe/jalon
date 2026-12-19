@@ -319,7 +319,10 @@ class FolderScreen extends StatelessWidget {
       return;
     }
     final vBytes = await vStore.read(vName);
-    noteActivity('papiers', 'Ouverture d\'un PDF : ${vBytes == null ? 'fichier absent' : '${vBytes.length} octets'}');
+    noteActivity(
+      'papiers',
+      'Ouverture d\'un PDF : ${vBytes == null ? 'fichier absent' : '${vBytes.length} octets'}',
+    );
     if (vBytes == null) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.proofMissing)));
 
@@ -348,7 +351,10 @@ class FolderScreen extends StatelessWidget {
         ],
       ),
     );
-    noteActivity('papiers', 'Suppression d\'un papier : ${(vOk ?? false) ? 'confirmée' : 'annulée'}');
+    noteActivity(
+      'papiers',
+      'Suppression d\'un papier : ${(vOk ?? false) ? 'confirmée' : 'annulée'}',
+    );
     if (vOk ?? false) {
       await papers.removePaper(pPaper.id);
     }
