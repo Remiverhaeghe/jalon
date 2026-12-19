@@ -18,6 +18,8 @@ Rien à son auteur ni à un tiers. L'application n'a pas de compte, ne contient 
 - Réception du démarrage : pour reprogrammer les rappels après un redémarrage du téléphone.
 - Internet : seulement pour l'envoi vers un ordinateur de ton réseau local, à ta demande.
 
+Ce qu'une autre appli partage avec Jalon (texte, PDF ou image) est copié dans le dossier privé de l'application, lu sur le téléphone, puis effacé ; rien ne part sur Internet.
+
 La photo d'une facture est prise ou choisie par l'application photo ou la galerie du système : Jalon ne reçoit que le fichier que tu valides. L'envoi d'une sauvegarde, d'un fichier d'agenda ou d'un tableur passe par la feuille de partage du système, vers l'application que tu choisis ; ce qu'elle en fait dépend de sa propre politique.
 
 ## Supprimer ses données
