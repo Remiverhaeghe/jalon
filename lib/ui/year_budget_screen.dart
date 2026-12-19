@@ -52,7 +52,10 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                     icon: const Icon(Icons.chevron_left),
                     onPressed: () => setState(() => _year--),
                   ),
-                  Text(vTexts.receiptsOfYear(_year), style: Theme.of(pContext).textTheme.titleMedium),
+                  Text(
+                    vTexts.receiptsOfYear(_year),
+                    style: Theme.of(pContext).textTheme.titleMedium,
+                  ),
                   IconButton(
                     key: const Key('budget-next'),
                     tooltip: vTexts.receiptsNextYear,
