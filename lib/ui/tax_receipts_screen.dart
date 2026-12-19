@@ -32,6 +32,7 @@ class TaxReceiptsScreen extends StatefulWidget {
 
   /// Envoi du fichier CSV de l'année vers une autre appli.
   final FileSharer sharer;
+
   /// Échéances où poser le rappel de décembre ; sans elles, pas de bouton de rappel.
   final ItemsController? items;
 
@@ -78,6 +79,7 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
     ),
     pMime: 'text/csv',
   );
+
   /// Pose le rappel annuel de décembre dans les échéances.
   Future<void> _addReminder(BuildContext pContext, ItemsController pItems) async {
     final vTexts = AppLocalizations.of(pContext);
