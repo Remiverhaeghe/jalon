@@ -30,7 +30,11 @@ Avec la date dans le nom, pour ne rien écraser :
 - `jalon-echeances-…json` : le fichier d'échange lu par Home et Atelier ;
 - `jalon-compteurs-…json` : les relevés des compteurs, s'il y en a (Home en tire la consommation d'électricité réelle) ;
 - `jalon-plantages-…txt` : le journal des plantages, s'il n'est pas vide.
-- `jalon-journal-…txt` : le journal de l'appli (éléments, papiers, réglages, imports, lectures de papiers et de relevés, rappels programmés, sauvegardes, dépôts, photos, erreurs ; version de l'APK en tête ; ni nom, ni montant, ni adresse) ;
+- `jalon-journal-…txt` : le journal complet de l'appli (version de l'APK en tête ; ni nom, ni montant, ni adresse), puis le même journal découpé pour ne rien manquer :
+  - `jalon-journal-erreurs-…txt` : seulement les avertissements et les erreurs (le fichier dit « aucun » quand il n'y en a pas) ;
+  - `jalon-journal-detail-…txt` : les lignes très fines du journal détaillé, quand il est activé ;
+  - `jalon-journal-reglages-…txt`, `jalon-journal-reseau-…txt` (pont PC, synchronisation, partage, envoi hebdomadaire), `jalon-journal-donnees-…txt` (éléments, imports, relevés, sauvegardes, photos), `jalon-journal-ecrans-…txt` : un fichier par famille de sujets, s'il a des lignes ;
+- `jalon-etat-…txt` : l'état des données en nombres seulement ;
 - `jalon-rapport-…txt` : le rapport de problème (version, état des données en nombres, derniers avertissements et erreurs, plantages, dernières lignes du journal), quand le journal n'est pas vide ;
 
 Le dépôt s'arrête au premier refus et le message dit pourquoi.

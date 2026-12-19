@@ -81,12 +81,13 @@ void main() {
     expect(vLink.sent.keys, [
       'jalon-sauvegarde-chiffree-20261206-100000.json',
       'jalon-echeances-20261206-100000.json',
+      'jalon-etat-20261206-100000.txt',
       'jalon-plantages-20261206-100000.txt',
     ]);
     final vBackup = vLink.sent.values.first;
     expect(isSealed(vBackup), isTrue);
     expect(vBackup, isNot(contains('Streaming test')));
-    expect(find.text('3 fichiers déposés sur le PC.'), findsOneWidget);
+    expect(find.text('4 fichiers déposés sur le PC.'), findsOneWidget);
   });
 
   testWidgets('sans plantage noté, le journal ne part pas', (pTester) async {
@@ -113,8 +114,9 @@ void main() {
     final vJournal = vNames.firstWhere((pName) => pName.startsWith('jalon-journal-2026'));
     expect(vJournal, endsWith('.txt'));
     expect(vLink.sent[vJournal], contains('3 rappel(s) programmés'));
-    expect(vNames.last, startsWith('jalon-rapport-2026'));
-    expect(vLink.sent.values.last, contains('3 rappel(s) programmés'));
+    final vReport = vNames.firstWhere((pName) => pName.startsWith('jalon-rapport-2026'));
+    expect(vLink.sent[vReport], contains('3 rappel(s) programmés'));
+    expect(vNames.any((pName) => pName.startsWith('jalon-journal-erreurs-2026')), isTrue);
   });
 
   testWidgets('au premier envoi, le réglage est demandé puis gardé', (pTester) async {
