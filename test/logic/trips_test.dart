@@ -90,14 +90,14 @@ void main() {
         kind: IdentityKind.idCard,
         expires: DateTime(2030, 1, 1),
       ),
-      IdentityDocument(id: 'd3', folderId: 'f2', kind: IdentityKind.drivingLicence),
+      const IdentityDocument(id: 'd3', folderId: 'f2', kind: IdentityKind.drivingLicence),
     ]);
     expect(vAlerts.single.problem, TripProblem.expiresSoonAfterReturn);
     expect(vAlerts.single.document?.id, 'd1');
 
     expect(
       tripAlerts(vTrip, vFolders, [
-        IdentityDocument(id: 'd1', folderId: 'f1', kind: IdentityKind.passport),
+        const IdentityDocument(id: 'd1', folderId: 'f1', kind: IdentityKind.passport),
         IdentityDocument(
           id: 'd2',
           folderId: 'f2',
