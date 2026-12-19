@@ -19,27 +19,25 @@ void main() {
     expect(find.text('Ajoute une échéance.'), findsOneWidget);
   });
 
-  test('la borne ne se repeint que si une couleur change', () {
-    const vA = BornePainter(
-      stone: Colors.white,
-      cap: Colors.amber,
-      letter: Colors.black,
-      base: Colors.teal,
-    );
-    const vB = BornePainter(
-      stone: Colors.white,
-      cap: Colors.amber,
-      letter: Colors.black,
-      base: Colors.teal,
-    );
-    const vC = BornePainter(
-      stone: Colors.white,
-      cap: Colors.red,
-      letter: Colors.black,
-      base: Colors.teal,
+  test('la roue ne se repeint que si une couleur change', () {
+    BornePainter make(Color pGold) => BornePainter(
+      marker: Colors.white,
+      track: Colors.grey,
+      subscription: pGold,
+      upkeep: Colors.teal,
+      warranty: Colors.blue,
     );
 
-    expect(vA.shouldRepaint(vB), isFalse);
-    expect(vA.shouldRepaint(vC), isTrue);
+    expect(make(Colors.amber).shouldRepaint(make(Colors.amber)), isFalse);
+    expect(make(Colors.amber).shouldRepaint(make(Colors.red)), isTrue);
+  });
+
+  testWidgets('la roue se peint dans toute sa taille', (pTester) async {
+    await pTester.pumpWidget(
+      MaterialApp(theme: buildTheme(), home: const Scaffold(body: BorneMark(size: 72))),
+    );
+
+    expect(find.byType(BorneMark), findsOneWidget);
+    expect(wheelArcs, hasLength(3));
   });
 }

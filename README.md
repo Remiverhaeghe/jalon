@@ -1,6 +1,6 @@
 # Jalon
 
-<img src="assets/icon/icon.png" alt="Logo de Jalon : une borne kilométrique à chapeau laiton marquée d'un J" width="96">
+<img src="assets/icon/icon.png" alt="Logo de Jalon : une roue en trois arcs or, turquoise et bleu, avec un repère blanc" width="96">
 
 [![CI](https://github.com/Remiverhaeghe/jalon/actions/workflows/ci.yml/badge.svg)](https://github.com/Remiverhaeghe/jalon/actions/workflows/ci.yml)
 
