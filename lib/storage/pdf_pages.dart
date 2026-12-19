@@ -10,6 +10,9 @@ typedef PdfPageRasterizer = Future<List<Uint8List>> Function(Uint8List pPdf, {in
 /// chaque page prend du temps.
 const ocrMaxPages = 4;
 
+/// Pages affichées au plus dans la visionneuse.
+const viewerMaxPages = 30;
+
 /// Largeur des images, en pixels : assez fine pour lire un texte courant, assez légère pour la
 /// mémoire.
 const _targetWidth = 1600.0;

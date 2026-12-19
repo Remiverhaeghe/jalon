@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/ui/folder_screen.dart';
 import 'package:jalon/ui/paper_text.dart';
 import 'package:jalon/ui/papers_screen.dart';
+import 'package:jalon/ui/pdf_viewer_screen.dart';
 import 'package:jalon/ui/proof_viewer.dart';
 
 import '../support/fakes.dart';
@@ -66,6 +68,10 @@ Future<void> openFolderWithPhoto(WidgetTester pTester, MemoryProofStore pProofs)
   addTearDown(pTester.view.reset);
   await pTester.pumpWidget(localized(FolderScreen(papers: vPapers, folderId: 'f')));
 }
+
+final _onePixelPng = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+);
 
 void main() {
   setUpAll(() => initializeDateFormatting('fr'));
@@ -556,7 +562,7 @@ void main() {
       expect(find.byType(SnackBar), findsOneWidget);
     });
 
-    testWidgets('voir un PDF l\'envoie à l\'appli choisie', (pTester) async {
+    testWidgets('voir un PDF l\'affiche page par page, avec un bouton d\'envoi', (pTester) async {
       final vProofs = MemoryProofStore()..names.add('doc.pdf');
       final vSharer = _Sharer();
       final vPapers = PapersController(
@@ -582,12 +588,27 @@ void main() {
       pTester.view.devicePixelRatio = 1;
       addTearDown(pTester.view.reset);
       await pTester.pumpWidget(
-        localized(FolderScreen(papers: vPapers, folderId: 'f', sharer: vSharer)),
+        localized(
+          FolderScreen(
+            papers: vPapers,
+            folderId: 'f',
+            sharer: vSharer,
+            rasterizer: (pPdf, {int pMaxPages = 4}) async => [_onePixelPng],
+          ),
+        ),
       );
 
       await pTester.tap(find.byKey(const Key('paper-open-d')));
       await pTester.pumpAndSettle();
+      expect(find.byType(PdfViewerScreen), findsOneWidget);
+      expect(find.byKey(const Key('pdf-page-0')), findsOneWidget);
+      expect(vSharer.names, isEmpty);
+
+      await pTester.tap(find.byKey(const Key('pdf-share')));
+      await pTester.pumpAndSettle();
       expect(vSharer.names, ['doc.pdf']);
+      Navigator.of(pTester.element(find.byType(PdfViewerScreen))).pop();
+      await pTester.pumpAndSettle();
 
       vProofs.text = 'Bulletin de salaire\nPériode du 01/09/2026\nDossier test';
       await pTester.tap(find.byKey(const Key('paper-read-d')));
@@ -595,6 +616,43 @@ void main() {
       expect(find.byKey(const Key('paper-read-close')), findsOneWidget);
       expect(find.textContaining('Sorte'), findsOneWidget);
       expect(find.byKey(const Key('paper-read-differs')), findsNothing);
+    });
+
+    testWidgets('un PDF qui ne se dessine pas se propose à l\'envoi', (pTester) async {
+      final vProofs = MemoryProofStore()..names.add('doc.pdf');
+      final vPapers = PapersController(
+        MemoryPaperStore(
+          PaperData(
+            folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+            papers: [
+              Paper(
+                id: 'd',
+                folderId: 'f',
+                kind: PaperKind.payslip,
+                period: DateTime(2026, 9),
+                proof: 'doc.pdf',
+              ),
+            ],
+          ),
+        ),
+        proofs: vProofs,
+        clock: () => fixedNow,
+      );
+      await vPapers.load();
+      await pTester.pumpWidget(
+        localized(
+          FolderScreen(
+            papers: vPapers,
+            folderId: 'f',
+            rasterizer: (pPdf, {int pMaxPages = 4}) async => throw StateError('illisible'),
+          ),
+        ),
+      );
+      await pTester.tap(find.byKey(const Key('paper-open-d')));
+      await pTester.pumpAndSettle();
+
+      expect(find.byKey(const Key('pdf-unreadable')), findsOneWidget);
+      expect(find.byKey(const Key('pdf-share')), findsOneWidget);
     });
 
     testWidgets('une sorte lue différente de la sorte rangée est signalée', (pTester) async {

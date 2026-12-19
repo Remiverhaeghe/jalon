@@ -168,6 +168,8 @@
   "papersDeletePaper": "Supprimer ce papier",
   "papersDeletePaperAsk": "Supprimer ce papier et son fichier ?",
   "papersOpenPaper": "Voir le papier",
+  "pdfViewerShare": "Envoyer vers une autre appli",
+  "pdfViewerUnreadable": "Ce PDF ne peut pas s'afficher ici : envoyez-le vers une autre appli avec le bouton en haut.",
   "papersNoFile": "Sans fichier",
   "papersKeepUntil": "À garder jusqu'en {year}",
   "@papersKeepUntil": {"placeholders": {"year": {"type": "int"}}},
