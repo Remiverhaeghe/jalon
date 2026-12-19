@@ -3,8 +3,8 @@
 ## Non publié
 
 ### Ajouté
-- Journal des modifications d'un élément : à chaque enregistrement, ce qui change (nom, montant, échéance, préavis, rythme, arrêt, pause) est noté avec le jour, l'ancienne et la nouvelle valeur ; la fiche l'affiche, le plus récent en haut, dans une section « Modifications » repliée (40 entrées gardées, comprises dans la sauvegarde)
 
+- Journal des modifications d'un élément : à chaque enregistrement, ce qui change (nom, montant, échéance, préavis, rythme, arrêt, pause) est noté avec le jour, l'ancienne et la nouvelle valeur ; la fiche l'affiche, le plus récent en haut, dans une section « Modifications » repliée (40 entrées gardées, comprises dans la sauvegarde)
 - Bilan de l'année en PDF (Sauvegarde → Bilan de l'année) : coût des abonnements sur une année, passages d'entretien de l'année avec la dépense par groupe, et prix qui ont changé.
 - Coût complet au kilomètre d'une voiture : le carburant des pleins notés plus les entretiens du groupe du même nom faits pendant la même période, avec la part d'entretien en détail.
 - Heure des rappels (Apparence) : 8 h, 9 h, 12 h ou 18 h ; tous les rappels d'échéance sont reprogrammés à l'heure choisie (9 h par défaut).
