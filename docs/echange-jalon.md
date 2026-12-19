@@ -27,3 +27,7 @@ Jalon, Home et Atelier gardent chacune leurs données sur le téléphone. Pour n
 ## Côté Home et Atelier
 
 Jalon lit ce format. Home l'écrit (entretien des climatisations, « Partager vers Jalon » dans ses rappels) et le lit : « Ajouter l'entretien d'un fichier Jalon » ajoute aux rappels de Home chaque entretien qui revient, depuis son dernier passage, sans toucher un rappel du même nom. Atelier peut faire de même ; aucun changement n'est nécessaire chez elles pour que Jalon fonctionne.
+
+## Format `jalon-compteurs`, version 1
+
+Jalon écrit, Home lit (« Lire le compteur de Jalon » dans le bilan chauffage). Les champs `format` (`jalon-compteurs`), `version` (1), `source` (`jalon`) et `exportedAt` (`AAAA-MM-JJ`) ouvrent le fichier ; `meters` liste les compteurs : `id`, `kind` (`water`, `electricity` ou `gas`), `label` facultatif et `readings`, des relevés d'index `{ "date": "AAAA-MM-JJ", "value": 1234.5 }` (m³ pour l'eau et le gaz, kWh pour l'électricité). Home n'en garde que l'électricité, le compteur le mieux relevé, et ne donne de consommation que pour un mois que les relevés couvrent en entier. Aucun montant, nom ni adresse ne part.

@@ -28,6 +28,7 @@ Avec la date dans le nom, pour ne rien écraser :
   photos), chiffrée par le mot de passe demandé à chaque envoi, la même que la sauvegarde
   chiffrée par fichier ;
 - `jalon-echeances-…json` : le fichier d'échange lu par Home et Atelier ;
+- `jalon-compteurs-…json` : les relevés des compteurs, s'il y en a (Home en tire la consommation d'électricité réelle) ;
 - `jalon-plantages-…txt` : le journal des plantages, s'il n'est pas vide.
 - `jalon-journal-…txt` : le journal de l'appli (rappels programmés, imports, sauvegardes, dépôts, photos ; ni nom, ni montant, ni adresse) ;
 
@@ -45,7 +46,8 @@ HKDF-SHA256, AES-256-GCM, comme l'archive de Home).
 Jalon dépose :
 
 - `jalon-sauvegarde-hebdo-…json` : la sauvegarde complète chiffrée pour la clé de récupération ;
-- `jalon-echeances-…json` : le fichier d'échange des échéances.
+- `jalon-echeances-…json` : le fichier d'échange des échéances ;
+- `jalon-compteurs-…json` : les relevés des compteurs, s'il y en a.
 
 Hors du Wi-Fi de la maison ou PC éteint, l'envoi échoue sans bruit et se retente à l'ouverture
 suivante ; la date du dernier envoi ne change qu'après un dépôt réussi. Pour restaurer :
