@@ -8,17 +8,63 @@ import 'agenda.dart';
 import 'due.dart';
 import 'item.dart';
 import 'money.dart';
+import 'rental.dart';
 
 /// Montant minimal pour compter comme une grosse dépense, en centimes.
 const bigExpenseMinCents = 5000;
 
-/// Une dépense de l'année : l'élément, le jour prévu et le montant.
-class BigExpense {
-  const BigExpense({required this.item, required this.date, required this.cents});
+/// Jour prévu de la taxe foncière quand elle n'est pas encore payée : le 15 octobre.
+const propertyTaxMonth = 10;
+const propertyTaxDay = 15;
 
-  final JalonItem item;
+/// Une dépense de l'année : l'élément (ou le logement loué pour sa taxe foncière), le jour prévu et
+/// le montant.
+class BigExpense {
+  const BigExpense({this.item, this.propertyTaxUnit, required this.date, required this.cents});
+
+  final JalonItem? item;
+
+  /// Nom du logement loué quand la dépense est sa taxe foncière.
+  final String? propertyTaxUnit;
   final DateTime date;
   final int cents;
+
+  String get name => item?.name ?? propertyTaxUnit ?? '';
+}
+
+/// Taxe foncière de chaque logement loué pour [pYear] : celle déjà payée, avec son jour, ou, à
+/// défaut, celle de l'année d'avant prévue le 15 octobre.
+List<BigExpense> propertyTaxExpenses(RentalData pRental, int pYear) {
+  final rList = <BigExpense>[];
+  for (final vUnit in pRental.units) {
+    final vPaid = pRental
+        .expensesOf(vUnit.id, pYear)
+        .where((pExpense) => pExpense.kind == RentalExpenseKind.propertyTax)
+        .toList();
+    if (vPaid.isNotEmpty) {
+      for (final vExpense in vPaid) {
+        rList.add(
+          BigExpense(propertyTaxUnit: vUnit.name, date: vExpense.paidOn, cents: vExpense.amountCents),
+        );
+      }
+      continue;
+    }
+    final vLast = pRental
+        .expensesOf(vUnit.id, pYear - 1)
+        .where((pExpense) => pExpense.kind == RentalExpenseKind.propertyTax)
+        .fold<int>(0, (pSum, pExpense) => pSum + pExpense.amountCents);
+    if (vLast > 0) {
+      rList.add(
+        BigExpense(
+          propertyTaxUnit: vUnit.name,
+          date: DateTime(pYear, propertyTaxMonth, propertyTaxDay),
+          cents: vLast,
+        ),
+      );
+    }
+  }
+
+  return rList;
 }
 
 int _floorDiv(int pA, int pB) => (pA / pB).floor();
@@ -54,8 +100,11 @@ List<BigExpense> bigExpensesOfYear(
   Iterable<JalonItem> pItems,
   int pYear, {
   int pMinCents = bigExpenseMinCents,
+  RentalData? pRental,
 }) {
-  final rList = <BigExpense>[];
+  final rList = <BigExpense>[
+    if (pRental != null) ...propertyTaxExpenses(pRental, pYear),
+  ];
   for (final vItem in pItems) {
     if (vItem.stopped) {
       continue;

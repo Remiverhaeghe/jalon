@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Budget de l'année : la taxe foncière de chaque logement loué y figure, à son jour de paiement quand elle est saisie, sinon prévue le 15 octobre au montant de l'an dernier.
 - Budget de l'année : dans « Ma maison », les grosses dépenses de l'année mois par mois (assurances et contrats payés par trimestre ou par an, entretiens au coût moyen de leurs passages), le total, ce qu'il faut mettre de côté chaque mois pour tout couvrir et, en cours d'année, ce qu'il reste à payer réparti sur les mois qui restent.
 - Dons et crédits d'impôt : dans « Ma maison », un écran range les reçus de dons, d'emploi à domicile et de garde d'enfant par année et par profil, avec le total de chaque famille, la case de la déclaration où le reporter (7UF, 7DB, 7GA) et l'avantage estimé (66 % des dons, 50 % de l'emploi à domicile jusqu'à 12 000 € et de la garde jusqu'à 3 500 €). Les reçus font partie de la sauvegarde.
 - Relevés bancaires : la banque est reconnue d'après son nom, son adresse ou son code BIC (dix-sept banques connues) et écrite au journal avec la lecture retenue. Chaque lecture (en mise en page, à plat) essaie le texte et celle dont les soldes tombent le mieux est gardée : un format de banque inconnu ne passe plus inaperçu.
