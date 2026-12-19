@@ -67,4 +67,24 @@ void main() {
       expect(vRead.checked, 0);
     });
   });
+  test('un relevé Société Générale à plat, montants sur la ligne suivante, est lu et contrôlé', () {
+    final vRead = readPdfStatement(
+      [
+        'Société Générale',
+        'Date Date Nature de l\'opération Débit Crédit',
+        'SOLDE PRECEDENT AU 30/11/2026 - 100,00',
+        '02/12/2026 02/12/2026 PAIEMENT CB1234 02/12 BOULANGERIE 5,99',
+        '03/12/2026 03/12/2026 VIR SEPA RECU EMPLOYEUR',
+        '1 500,00',
+        '*** NOUVEAU SOLDE AU 31/12/2026 + 1 394,01 ***',
+      ].join('\n'),
+    );
+
+    expect(vRead.bank, StatementBank.societeGenerale);
+    expect(vRead.reader, StatementReader.flat);
+    expect(vRead.statement.lines.map((v) => v.cents), [-599, 150000]);
+    expect(vRead.checked, 1);
+    expect(vRead.failed, 0);
+    expect(vRead.unread, isEmpty);
+  });
 }

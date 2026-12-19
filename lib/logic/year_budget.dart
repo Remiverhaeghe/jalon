@@ -20,17 +20,36 @@ const propertyTaxDay = 15;
 /// Une dépense de l'année : l'élément (ou le logement loué pour sa taxe foncière), le jour prévu et
 /// le montant.
 class BigExpense {
-  const BigExpense({this.item, this.propertyTaxUnit, required this.date, required this.cents});
+  const BigExpense({
+    this.item,
+    this.propertyTaxUnit,
+    this.installment = false,
+    required this.date,
+    required this.cents,
+  });
 
   final JalonItem? item;
 
   /// Nom du logement loué quand la dépense est sa taxe foncière.
   final String? propertyTaxUnit;
+
+  /// Acompte mensuel du prélèvement à la source.
+  final bool installment;
   final DateTime date;
   final int cents;
 
   String get name => item?.name ?? propertyTaxUnit ?? '';
 }
+
+/// Le jour du mois où l'acompte du prélèvement à la source est prélevé.
+const installmentDay = 15;
+
+/// Les douze acomptes mensuels de [pYear] ; aucun sans montant.
+List<BigExpense> installmentExpenses(int pCents, int pYear) => [
+  if (pCents > 0)
+    for (var vMonth = 1; vMonth <= 12; vMonth++)
+      BigExpense(installment: true, date: DateTime(pYear, vMonth, installmentDay), cents: pCents),
+];
 
 /// Taxe foncière de chaque logement loué pour [pYear] : celle déjà payée, avec son jour, ou, à
 /// défaut, celle de l'année d'avant prévue le 15 octobre.
@@ -105,8 +124,12 @@ List<BigExpense> bigExpensesOfYear(
   int pYear, {
   int pMinCents = bigExpenseMinCents,
   RentalData? pRental,
+  int pInstallmentCents = 0,
 }) {
-  final rList = <BigExpense>[if (pRental != null) ...propertyTaxExpenses(pRental, pYear)];
+  final rList = <BigExpense>[
+    if (pRental != null) ...propertyTaxExpenses(pRental, pYear),
+    ...installmentExpenses(pInstallmentCents, pYear),
+  ];
   for (final vItem in pItems) {
     if (vItem.stopped) {
       continue;
