@@ -18,7 +18,10 @@ typedef ReceiptChoice = ({ReceiptKind kind, DateTime date, int cents, String lab
 /// Demande un reçu à ranger, daté par défaut de [pToday] ; null quand on renonce ou que la saisie
 /// est inutilisable.
 Future<ReceiptChoice?> askReceipt(BuildContext pContext, DateTime pToday) =>
-    showDialog<ReceiptChoice>(context: pContext, builder: (_) => _ReceiptDialog(today: pToday));
+    showDialog<ReceiptChoice>(
+      context: pContext,
+      builder: (_) => _ReceiptDialog(today: pToday),
+    );
 
 class _ReceiptDialog extends StatefulWidget {
   const _ReceiptDialog({required this.today});

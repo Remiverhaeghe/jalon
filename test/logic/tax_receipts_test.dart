@@ -24,12 +24,10 @@ void main() {
       isEmpty,
     );
     expect(receiptsFromJson(null), isEmpty);
-    expect(TaxReceipt(id: 'z', kind: ReceiptKind.homeHelp, date: DateTime(2026), cents: 1).toJson(), {
-      'id': 'z',
-      'kind': 'homeHelp',
-      'date': '2026-01-01',
-      'cents': 1,
-    });
+    expect(
+      TaxReceipt(id: 'z', kind: ReceiptKind.homeHelp, date: DateTime(2026), cents: 1).toJson(),
+      {'id': 'z', 'kind': 'homeHelp', 'date': '2026-01-01', 'cents': 1},
+    );
   });
 
   test('les totaux sont de l\'année demandée, trois familles toujours présentes', () {
