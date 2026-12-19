@@ -106,7 +106,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 64. Apparence : thème, taille du texte, langue (fait)
 65. Synchronisation téléphone et web par le PC
 66. Journal des modifications d'un élément (fait : nom, montant, échéance, préavis, rythme, arrêt, pause ; reste les passages d'entretien et les renouvellements groupés)
-67. Profils et navigation en onglets (maquettes validées ; étape 1 faite : propriétaire par élément, proches et profil montré dans les réglages ; reste le sélecteur et le filtrage des écrans, les cinq onglets avec Plus et Paramètres, l'icône et les états vides)
+67. Profils et navigation en onglets (maquettes validées ; faits : propriétaire par élément, proches, sélecteur de l'accueil et filtrage des éléments ; reste le filtrage des papiers et des relevés, les cinq onglets avec Plus et Paramètres, l'icône et les états vides)
 
 ## À prévoir
 

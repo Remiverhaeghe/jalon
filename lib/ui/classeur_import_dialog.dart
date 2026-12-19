@@ -44,7 +44,7 @@ Future<void> importClasseur(
   );
   final vPrices = pItems == null
       ? const ClasseurSubscriptionPlan()
-      : planClasseurSubscriptions(vExchange, pItems.items);
+      : planClasseurSubscriptions(vExchange, pItems.allItems);
   final vConfirmed = await showDialog<bool>(
     context: pContext,
     builder: (pDialog) => AlertDialog(

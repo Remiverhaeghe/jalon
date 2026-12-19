@@ -17,6 +17,7 @@ import '../storage/proof_store.dart';
 import '../storage/widget_store.dart';
 import '../logic/activity_log.dart';
 import '../logic/paper_reminders.dart';
+import '../logic/profiles.dart';
 
 /// Éléments suivis, leur rangement et les rappels qui en découlent.
 class ItemsController extends ChangeNotifier {
@@ -43,7 +44,25 @@ class ItemsController extends ChangeNotifier {
   var _items = const <JalonItem>[];
   var _muted = const <DueFamily>{};
 
-  List<JalonItem> get items => _items;
+  var _view = const ProfileView.only(Profile.meId);
+
+  /// Profil montré : tout ce qui s'affiche (échéances, totaux, listes) se limite à lui. Les rappels
+  /// et la sauvegarde gardent tous les profils.
+  ProfileView get view => _view;
+
+  set view(ProfileView pView) {
+    if (pView.ownerId == _view.ownerId) {
+      return;
+    }
+    _view = pView;
+    notifyListeners();
+  }
+
+  /// Éléments du profil montré.
+  List<JalonItem> get items => itemsOfView(_items, _view);
+
+  /// Éléments de tous les profils : sauvegarde, échange et recherche de doublons.
+  List<JalonItem> get allItems => _items;
 
   DateTime get now => _clock();
 
@@ -118,11 +137,14 @@ class ItemsController extends ChangeNotifier {
   }
 
   /// Échéances à venir des éléments en cours.
-  List<DueEvent> get events => dueEvents(_items, now);
+  List<DueEvent> get events => dueEvents(items, now);
+
+  /// Échéances de tous les profils, pour les rappels et le widget.
+  List<DueEvent> get allEvents => dueEvents(_items, now);
 
   /// Éléments arrêtés ou résiliés, que l'utilisateur peut reprendre ou supprimer.
   List<JalonItem> get stopped => [
-    for (final vItem in _items)
+    for (final vItem in items)
       if (vItem.stopped) vItem,
   ];
 
@@ -164,7 +186,9 @@ class ItemsController extends ChangeNotifier {
     final vNext = [..._items];
     final vIndex = vNext.indexWhere((pOther) => pOther.id == pItem.id);
     if (vIndex < 0) {
-      vNext.add(pItem);
+      // Un élément neuf revient au profil montré, sauf s'il en a déjà un
+      final vOwner = _view.ownerId;
+      vNext.add(pItem.ownerId.isEmpty && vOwner != null ? pItem.copyWith(ownerId: vOwner) : pItem);
     } else {
       vNext[vIndex] = withChanges(vNext[vIndex], pItem, now);
     }
@@ -243,7 +267,7 @@ class ItemsController extends ChangeNotifier {
   /// jamais l'appli : le widget et les rappels sont une aide, les données comptent d'abord.
   Future<void> _sync({bool askPermission = false}) async {
     try {
-      await widget?.write(widgetPayload(events));
+      await widget?.write(widgetPayload(allEvents));
     } on Object catch (pError) {
       developer.log('Widget non mis à jour : $pError', name: 'jalon.widget');
       noteActivity(
@@ -263,7 +287,7 @@ class ItemsController extends ChangeNotifier {
       final vPlanned = [
         for (final vReminder in plannedReminders(
           [
-            for (final vEvent in events)
+            for (final vEvent in allEvents)
               if (!_muted.contains(vEvent.item.family)) vEvent,
           ],
           now,
@@ -274,7 +298,7 @@ class ItemsController extends ChangeNotifier {
       ];
       final vSummaries = sundaySummaries(
         [
-          for (final vEvent in events)
+          for (final vEvent in allEvents)
             if (!_muted.contains(vEvent.item.family)) vEvent,
         ],
         now,

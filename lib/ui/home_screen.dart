@@ -24,6 +24,7 @@ import 'item_form_screen.dart';
 import 'late_papers_section.dart';
 import 'papers_screen.dart';
 import 'pending_section.dart';
+import 'profile_picker.dart';
 import 'reviews_screen.dart';
 import 'search_screen.dart';
 import 'security_sheet.dart';
@@ -235,6 +236,8 @@ class HomeScreen extends StatelessWidget {
           children: [
             if (weeklySend case final WeeklySendStore vWeekly)
               WeeklySendLateBanner(store: vWeekly, now: () => items.now),
+            if (settings case final SettingsController vSettings)
+              ProfilePicker(settings: vSettings, items: items),
             Expanded(
               child: ListenableBuilder(
                 listenable: items,

@@ -42,7 +42,7 @@ class HouseholdTaxScreen extends StatelessWidget {
   Future<void> _addReminder(BuildContext pContext, AppLocalizations pTexts, TaxEvent pEvent) async {
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vName = eventLabel(pTexts, pEvent);
-    if (items.items.any((pItem) => pItem.name == vName)) {
+    if (items.allItems.any((pItem) => pItem.name == vName)) {
       vMessenger.showSnackBar(SnackBar(content: Text(pTexts.taxAlready(vName))));
 
       return;

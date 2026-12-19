@@ -95,19 +95,19 @@ class _BackupScreenState extends State<BackupScreen> {
   String? _message;
 
   Future<void> _copy(AppLocalizations pTexts) async {
-    final vItems = widget.items.items;
+    final vItems = widget.items.allItems;
     await widget.clipboard.write(exportBackup(vItems, widget.items.now));
     setState(() => _message = pTexts.backupCopied(pTexts.itemsCount(vItems.length)));
   }
 
   Future<void> _copyCsv(AppLocalizations pTexts) async {
-    final vItems = widget.items.items;
+    final vItems = widget.items.allItems;
     await widget.clipboard.write(exportCsv(vItems));
     setState(() => _message = pTexts.csvCopied(pTexts.itemsCount(vItems.length)));
   }
 
   Future<void> _shareIcs(AppLocalizations pTexts) {
-    final vEvents = widget.items.events;
+    final vEvents = widget.items.allEvents;
     final vContent = exportIcs(
       vEvents,
       widget.items.now,
@@ -127,7 +127,7 @@ class _BackupScreenState extends State<BackupScreen> {
     var vNext = int.parse(widget.items.newId());
     final vPlan = planIcsImport(
       parseIcs(vText),
-      widget.items.items,
+      widget.items.allItems,
       widget.items.now,
       () => '${vNext++}',
     );
@@ -179,7 +179,7 @@ class _BackupScreenState extends State<BackupScreen> {
   Future<void> _shareEmergency(AppLocalizations pTexts, SettingsController pSettings) async {
     final vDone = await shareEmergencySheet(
       context,
-      pItems: widget.items.items,
+      pItems: widget.items.allItems,
       pPeople: pSettings.people,
       pNow: widget.items.now,
       pSharer: widget.sharer,
@@ -193,7 +193,7 @@ class _BackupScreenState extends State<BackupScreen> {
     final vNow = widget.items.now;
     final vDone = await shareYearReview(
       context,
-      pItems: widget.items.items,
+      pItems: widget.items.allItems,
       pYear: vNow.year,
       pNow: vNow,
       pSharer: widget.sharer,
@@ -207,7 +207,7 @@ class _BackupScreenState extends State<BackupScreen> {
     final vLanguage = Localizations.localeOf(context).languageCode;
     final vFormat = DateFormat.yMd(vLanguage);
     String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
-    final vRecap = buildRecap(widget.items.items, widget.items.now);
+    final vRecap = buildRecap(widget.items.allItems, widget.items.now);
     final vLines = [
       pTexts.recapTitle(vFormat.format(widget.items.now)),
       pTexts.recapSubscriptions(money(vRecap.monthlyCents), money(vRecap.yearlyCents)),
@@ -242,7 +242,7 @@ class _BackupScreenState extends State<BackupScreen> {
   };
 
   Future<void> _shareBackup(AppLocalizations pTexts) async {
-    final vItems = widget.items.items;
+    final vItems = widget.items.allItems;
     await widget.sharer.shareText(
       'jalon-sauvegarde.json',
       exportBackup(vItems, widget.items.now),
@@ -253,7 +253,7 @@ class _BackupScreenState extends State<BackupScreen> {
   Future<void> _shareExchange() async {
     await widget.sharer.shareText(
       'jalon-echeances.json',
-      exportExchange(widget.items.items, widget.items.now),
+      exportExchange(widget.items.allItems, widget.items.now),
       pMime: 'application/json',
     );
   }
@@ -272,7 +272,7 @@ class _BackupScreenState extends State<BackupScreen> {
 
       return;
     }
-    final vNew = newFromExchange(widget.items.items, vRead);
+    final vNew = newFromExchange(widget.items.allItems, vRead);
     noteActivity('import', 'fichier d\'échéances : ${vNew.length} élément(s) ajouté(s)');
     for (final vItem in vNew) {
       await widget.items.save(vItem);
@@ -363,7 +363,7 @@ class _BackupScreenState extends State<BackupScreen> {
   /// Dépose sur le PC la sauvegarde chiffrée (mot de passe demandé), le fichier d'échange des
   /// Faits sur les données (des nombres, jamais de contenu) pour le rapport de problème.
   List<String> _reportFacts() => [
-    'éléments : ${widget.items.items.length}',
+    'éléments : ${widget.items.allItems.length}',
     if (widget.papers case final PapersController vPapers) ...[
       'dossiers : ${vPapers.data.folders.length}',
       'papiers : ${vPapers.data.papers.length}',
@@ -381,7 +381,7 @@ class _BackupScreenState extends State<BackupScreen> {
 
   /// Vérifications de « Tout tester » : données, lecteur de PDF, journal, photos.
   List<SelfCheck> _selfChecks() => [
-    SelfCheck('data', () async => '${widget.items.items.length}'),
+    SelfCheck('data', () async => '${widget.items.allItems.length}'),
     SelfCheck('pdf', () async {
       final vText = readPdfText(buildSelfTestPdf());
       if (!vText.contains('Jalon')) {
@@ -421,7 +421,7 @@ class _BackupScreenState extends State<BackupScreen> {
     final vNow = widget.items.now;
     final vFiles = <String, String>{
       bridgeFileName('sauvegarde-chiffree', 'json', vNow): vSealed,
-      bridgeFileName('echeances', 'json', vNow): exportExchange(widget.items.items, vNow),
+      bridgeFileName('echeances', 'json', vNow): exportExchange(widget.items.allItems, vNow),
       if (widget.settings case final SettingsController vSettings)
         if (vSettings.meters.isNotEmpty)
           bridgeFileName('compteurs', 'json', vNow): exportMetersExchange(vSettings.meters, vNow),
