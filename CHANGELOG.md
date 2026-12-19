@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Voitures par profil : chaque voiture a un propriétaire, une voiture neuve va au profil montré, et la liste du carnet de la voiture suit le profil choisi.
+- Écrans vides illustrés : papiers, compteurs, sinistres, soins, épargne, coffre, proches, voiture, fiches de paie et inventaire ont chacun leur dessin dans un disque à la couleur de leur famille, avec la petite forme de la famille (rond, losange, carré). L'accueil garde la roue.
 - Paramètres : « Envoyer le journal au PC » dépose le journal de l'appli et celui des plantages sur l'ordinateur de la maison, sans la sauvegarde ni tes données. Le choix de la langue et de la taille du texte reste dans « Apparence ».
 - Remboursements de santé, objectifs d'épargne et coffre par profil : chaque ligne a un propriétaire, un ajout va au profil montré, et les écrans montrent le profil choisi (ou tous).
 - Nouvelle identité visuelle : l'icône, l'écran de lancement, l'en-tête de l'appli, les PDF et les écrans vides montrent la roue en trois arcs (or pour les abonnements, turquoise pour l'entretien, bleu pour les garanties) et son repère blanc, à la place de la borne.

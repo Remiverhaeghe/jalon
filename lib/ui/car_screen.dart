@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/profiles.dart';
 import '../logic/car.dart';
 import '../logic/due.dart';
 import '../logic/item.dart';
@@ -29,7 +30,7 @@ class CarScreen extends StatelessWidget {
   Future<void> _addCar(BuildContext pContext) async {
     final vCar = await askCar(pContext, id: items.newId(), now: items.now);
     if (vCar != null) {
-      await _save(vCar);
+      await _save(vCar.copyWith(ownerId: ownerForNew(settings.profileView)));
     }
   }
 
@@ -80,7 +81,7 @@ class CarScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: settings,
         builder: (pBuilder, _) {
-          final vCars = settings.cars;
+          final vCars = inView(settings.cars, settings.profileView, (pCar) => pCar.ownerId);
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),

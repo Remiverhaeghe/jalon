@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/item.dart';
+import 'package:jalon/logic/car.dart';
 import 'package:jalon/logic/health_claims.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/savings.dart';
@@ -114,6 +115,21 @@ void main() {
       expect(SavingsGoal.fromJson(vGoal.copyWith(name: 'X').toJson())!.ownerId, 'frere');
       expect(VaultEntry.fromJson(vEntry.toJson())!.ownerId, 'frere');
       expect(vEntry.toJson()['owner'], 'frere');
+    });
+
+    test('une voiture garde son propriétaire, même modifiée', () {
+      final vCar = Car(
+        id: 'c',
+        name: 'Clio',
+        fuel: CarFuel.values.first,
+        firstRegistration: DateTime(2018, 5, 4),
+        ownerId: 'frere',
+      );
+
+      expect(Car.fromJson(vCar.toJson())!.ownerId, 'frere');
+      expect(vCar.copyWith(name: 'Zoé').ownerId, 'frere');
+      expect(vCar.copyWith(ownerId: '').ownerId, '');
+      expect(Car.fromJson({...vCar.toJson()}..remove('owner'))!.ownerId, '');
     });
 
     test('sans propriétaire noté, c\'est « moi »', () {

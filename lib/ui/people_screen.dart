@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
 import '../logic/people.dart';
 import '../logic/savs_form.dart';
 import '../state/settings_controller.dart';
@@ -129,7 +130,12 @@ class _PeopleScreenState extends State<PeopleScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
             children: [
-              if (vPeople.isEmpty) EmptyNote(text: vTexts.peopleEmpty),
+              if (vPeople.isEmpty)
+                EmptyNote(
+                  text: vTexts.peopleEmpty,
+                  icon: Icons.groups_outlined,
+                  family: DueFamily.subscription,
+                ),
               for (final vPerson in vPeople)
                 Card(
                   child: ListTile(

@@ -122,6 +122,7 @@ class _CarDialogState extends State<_CarDialog> {
                 lastInspection: _inspection,
                 tyresOn: widget.car?.tyresOn,
                 tyresKm: widget.car?.tyresKm,
+                ownerId: widget.car?.ownerId ?? '',
               ),
             );
           },
