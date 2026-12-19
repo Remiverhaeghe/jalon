@@ -14,7 +14,9 @@ import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
+import 'activity_screen.dart';
 import 'backup_screen.dart';
+import 'diagnostics.dart';
 import 'legal_screen.dart';
 import 'pc_bridge_dialog.dart';
 import 'people_screen.dart';
@@ -133,13 +135,28 @@ class SettingsScreen extends StatelessWidget {
             pTitle: vTexts.peopleTitle,
             pBuilder: (_) => PeopleScreen(settings: settings),
           ),
-          _header(pContext, vTexts.settingsJournal),
+          _header(pContext, vTexts.settingsData),
           _push(
             pContext,
             pKey: const Key('settings-journal'),
             pIcon: Icons.receipt_long_outlined,
             pTitle: vTexts.settingsJournal,
             pSubtitle: vTexts.settingsJournalHint,
+            pBuilder: (_) => ActivityScreen(
+              log: ActivityLog.current,
+              settings: settings,
+              facts: reportFacts(items, papers, settings),
+              crashLines: crashLog?.lines ?? const [],
+              checks: selfChecks(items, papers),
+              clock: () => items.now,
+            ),
+          ),
+          _push(
+            pContext,
+            pKey: const Key('settings-backup'),
+            pIcon: Icons.backup_outlined,
+            pTitle: vTexts.settingsBackup,
+            pSubtitle: vTexts.settingsBackupHint,
             pBuilder: (_) => BackupScreen(
               items: items,
               papers: papers,

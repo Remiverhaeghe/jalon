@@ -167,6 +167,7 @@
 
 ### Modifié
 
+- Paramètres : « Journal de l'appli » ouvre directement le journal (rapport de problème, tout tester) et « Sauvegarde et échange » reprend la sauvegarde, l'échange et la synchronisation, au lieu d'un seul écran qui mélangeait tout.
 - Papiers : « Importer un document » (PDF, photo ou scan) lit le document sur le téléphone, en déduit la sorte, le mois et la personne d'après le nom du dossier (mêmes règles que le Classeur du PC), puis range le papier dans son dossier après confirmation ; renoncer efface le document. Le texte des PDF importés sert aussi à la recherche, l'en-tête d'un PDF est cherché dans son premier kilo-octet, et un PDF choisi par erreur dans « Importer le point du Classeur » renvoie vers le bon bouton.
 - Tuiles chiffrées comme dans Home : coût de l'année, économies, échéances à 30 jours et éléments à compléter dans les Bilans ; loyers, dépenses, solde et mois en retard dans les Logements loués ; entrées, sorties, solde et sorties par mois dans les Relevés.
 - Accueil : le menu sous la barre de titre défile au doigt et dit chaque entrée en toutes lettres (Bilans, Papiers, Relevés, Calendrier, Sauvegarde, Apparence, Verrou), au lieu d'une rangée d'icônes qui débordait sans pouvoir défiler.

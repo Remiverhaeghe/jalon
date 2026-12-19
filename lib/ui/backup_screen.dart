@@ -41,10 +41,9 @@ import 'weekly_send_section.dart';
 import '../logic/activity_log.dart';
 import '../logic/app_version.dart';
 import 'activity_screen.dart';
+import 'diagnostics.dart';
 import '../logic/problem_report.dart';
 import '../logic/self_test.dart';
-import '../storage/pdf_text.dart';
-import '../storage/self_test_pdf.dart';
 
 /// Sauvegarde et restauration par le presse-papiers : aucun réseau, aucune autorisation. On colle
 /// la sauvegarde dans une note, et on la recopie pour restaurer.
@@ -398,15 +397,7 @@ class _BackupScreenState extends State<BackupScreen> {
 
   /// Dépose sur le PC la sauvegarde chiffrée (mot de passe demandé), le fichier d'échange des
   /// Faits sur les données (des nombres, jamais de contenu) pour le rapport de problème.
-  List<String> _reportFacts() => [
-    'éléments : ${widget.items.allItems.length}',
-    if (widget.papers case final PapersController vPapers) ...[
-      'dossiers : ${vPapers.data.folders.length}',
-      'papiers : ${vPapers.data.papers.length}',
-    ],
-    if (widget.settings case final SettingsController vSettings)
-      'réglages écrits : ${vSettings.savedKeys.join(', ')}',
-  ];
+  List<String> _reportFacts() => reportFacts(widget.items, widget.papers, widget.settings);
 
   String _problemReport(DateTime pNow) => buildProblemReport(
     pLog: ActivityLog.current,
@@ -415,34 +406,7 @@ class _BackupScreenState extends State<BackupScreen> {
     pCrashLines: widget.crashLog?.lines ?? const [],
   );
 
-  /// Vérifications de « Tout tester » : données, lecteur de PDF, journal, photos.
-  List<SelfCheck> _selfChecks() => [
-    SelfCheck('data', () async => '${widget.items.allItems.length}'),
-    SelfCheck('pdf', () async {
-      final vText = readPdfText(buildSelfTestPdf());
-      if (!vText.contains('Jalon')) {
-        throw StateError('lecture');
-      }
-
-      return '${vText.length}';
-    }),
-    SelfCheck('journal', () async {
-      final vBefore = ActivityLog.current.entries().length;
-      noteActivity('test', 'vérification du journal');
-      if (ActivityLog.current.entries().length < vBefore) {
-        throw StateError('journal');
-      }
-
-      return '${ActivityLog.current.entries().length}';
-    }),
-    SelfCheck('photos', () async {
-      if (widget.papers?.proofs == null) {
-        throw StateError('photos');
-      }
-
-      return 'ok';
-    }),
-  ];
+  List<SelfCheck> _selfChecks() => selfChecks(widget.items, widget.papers);
 
   /// échéances et le journal des plantages, avec la date dans le nom. S'arrête au premier refus.
   Future<void> _sendToPc(AppLocalizations pTexts, PcBridgeStore pStore) async {
