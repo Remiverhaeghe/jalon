@@ -632,6 +632,8 @@
   "invoiceFilled": "Filled in from the invoice: check before saving.",
   "invoiceTitle": "What I read",
   "invoiceNothing": "Nothing readable on this photo: take it closer, flat and well lit.",
+  "shareChooseFamily": "Add this share as…",
+  "shareNothing": "Nothing readable in this share.",
   "invoiceNothingPdf": "Nothing readable in this PDF: if it is a scan, take a photo of each page instead.",
   "contractFillTooltip": "Fill from a PDF contract",
   "contractFilled": "Filled from the contract: check the notice and the billing period before saving.",

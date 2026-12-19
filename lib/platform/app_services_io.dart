@@ -16,6 +16,7 @@ import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
 import '../storage/proof_store.dart';
 import '../storage/settings_store.dart';
+import '../storage/share_inbox.dart';
 import '../storage/system_biometrics.dart';
 import '../storage/widget_store.dart';
 
@@ -78,4 +79,11 @@ Future<WeeklySendStore?> openWeeklySend() async {
   final vFolder = await getApplicationDocumentsDirectory();
 
   return FileWeeklySendStore(File('${vFolder.path}/envoi-semaine.json'));
+}
+
+/// Boîte des partages venus d'une autre appli (`partage/`, remplie par `ShareActivity`).
+Future<ShareInbox?> openShareInbox() async {
+  final vFolder = await getApplicationDocumentsDirectory();
+
+  return FileShareInbox(Directory('${vFolder.path}/partage'));
 }

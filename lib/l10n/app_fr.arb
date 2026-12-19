@@ -632,6 +632,8 @@
   "invoiceFilled": "Rempli d'après la facture : vérifie avant d'enregistrer.",
   "invoiceTitle": "Ce que j'ai lu",
   "invoiceNothing": "Rien de lisible sur cette photo : prends-la de plus près, bien à plat et bien éclairée.",
+  "shareChooseFamily": "Ajouter ce partage comme…",
+  "shareNothing": "Rien de lisible dans ce partage.",
   "invoiceNothingPdf": "Rien de lisible dans ce PDF : s'il est scanné, prends plutôt une photo de chaque page.",
   "contractFillTooltip": "Remplir depuis un contrat PDF",
   "contractFilled": "Rempli d'après le contrat : vérifie le préavis et le rythme avant d'enregistrer.",

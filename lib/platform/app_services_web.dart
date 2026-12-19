@@ -5,6 +5,7 @@ import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/browser_stores.dart';
 import '../storage/pc_bridge_store.dart';
+import '../storage/share_inbox.dart';
 import '../storage/weekly_send_store.dart';
 
 /// Web : les données restent dans le navigateur, sur l'appareil, jamais envoyées. Pas de
@@ -31,3 +32,6 @@ Future<CrashLog> openCrashLog() async => CrashLog();
 Future<PcBridgeStore?> openPcBridge() async => null;
 
 Future<WeeklySendStore?> openWeeklySend() async => null;
+
+/// Web : pas de partage venu d'une autre appli.
+Future<ShareInbox?> openShareInbox() async => null;

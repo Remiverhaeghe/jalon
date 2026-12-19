@@ -17,11 +17,21 @@ import 'due_text.dart';
 /// Formulaire d'un élément : création, ou modification quand [existing] est donné. Les champs
 /// suivent la famille : abonnement, entretien ou garantie.
 class ItemFormScreen extends StatefulWidget {
-  const ItemFormScreen({super.key, required this.items, required this.family, this.existing});
+  const ItemFormScreen({
+    super.key,
+    required this.items,
+    required this.family,
+    this.existing,
+    this.initialText,
+  });
 
   final ItemsController items;
   final DueFamily family;
   final JalonItem? existing;
+
+  /// Texte d'un courrier ou d'une facture reçu par le partage d'une autre appli : il remplit le
+  /// formulaire à l'ouverture, comme la lecture d'une photo.
+  final String? initialText;
 
   @override
   State<ItemFormScreen> createState() => _ItemFormScreenState();
@@ -63,6 +73,17 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _group = TextEditingController(text: vOld?.group ?? '');
     _reference = TextEditingController(text: vOld?.reference ?? '');
     _quick = TextEditingController();
+    if (widget.initialText case final String vShared when widget.existing == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _applyInvoiceText(
+            AppLocalizations.of(context),
+            ScaffoldMessenger.of(context),
+            vShared,
+          );
+        }
+      });
+    }
     _contact = TextEditingController(text: vOld?.contact ?? '');
     _everyMonths = TextEditingController(text: vOld?.everyMonths?.toString() ?? '');
     _everyKm = TextEditingController(text: vOld?.everyKm?.toString() ?? '');
@@ -166,7 +187,17 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     if (vSource == null) {
       return;
     }
-    final vText = await pStore.readPhoto(vSource);
+    _applyInvoiceText(pTexts, vMessenger, await pStore.readPhoto(vSource));
+  }
+
+  /// Remplit le formulaire d'après le texte lu d'une facture ou d'un courrier ; rien n'est
+  /// enregistré avant que l'utilisateur valide.
+  void _applyInvoiceText(
+    AppLocalizations pTexts,
+    ScaffoldMessengerState pMessenger,
+    String? vText,
+  ) {
+    final vMessenger = pMessenger;
     final vFill = vText == null
         ? const InvoiceFill()
         : invoiceFill(_family, readInvoice(vText, widget.items.now));
