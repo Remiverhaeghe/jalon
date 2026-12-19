@@ -7,7 +7,6 @@ import '../logic/declaration_gaps.dart';
 import '../logic/declaration_sheet.dart';
 import '../logic/money.dart';
 import '../logic/profiles.dart';
-import '../logic/tax_receipts.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
