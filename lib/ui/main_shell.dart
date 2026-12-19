@@ -1,0 +1,118 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/crash_log.dart';
+import '../state/items_controller.dart';
+import '../state/papers_controller.dart';
+import '../state/settings_controller.dart';
+import '../storage/pc_bridge_store.dart';
+import '../storage/weekly_send_store.dart';
+import 'calendar_screen.dart';
+import 'home_screen.dart';
+import 'house_screen.dart';
+import 'more_screen.dart';
+import 'papers_screen.dart';
+
+/// Cadre de l'appli : cinq onglets en bas (Aujourd'hui, Agenda, Papiers, Maison, Plus). Un onglet
+/// n'est construit qu'à sa première visite, puis garde son état.
+class MainShell extends StatefulWidget {
+  const MainShell({
+    super.key,
+    required this.items,
+    this.settings,
+    this.papers,
+    this.crashLog,
+    this.pcBridge,
+    this.weeklySend,
+  });
+
+  final ItemsController items;
+  final SettingsController? settings;
+  final PapersController? papers;
+  final CrashLog? crashLog;
+  final PcBridgeStore? pcBridge;
+  final WeeklySendStore? weeklySend;
+
+  @override
+  State<MainShell> createState() => _MainShellState();
+}
+
+enum _Tab { today, agenda, papers, house, more }
+
+class _MainShellState extends State<MainShell> {
+  var _index = 0;
+  final _visited = <_Tab>{_Tab.today};
+
+  /// Les onglets proposés : sans dossiers de papiers, l'onglet Papiers n'existe pas.
+  List<_Tab> get _tabs => [
+    for (final vTab in _Tab.values)
+      if (vTab != _Tab.papers || widget.papers != null) vTab,
+  ];
+
+  Widget _build(_Tab pTab) => switch (pTab) {
+    _Tab.today => HomeScreen(
+      items: widget.items,
+      settings: widget.settings,
+      papers: widget.papers,
+      crashLog: widget.crashLog,
+      pcBridge: widget.pcBridge,
+      weeklySend: widget.weeklySend,
+      showMenu: false,
+    ),
+    _Tab.agenda => CalendarScreen(items: widget.items),
+    _Tab.papers => PapersScreen(
+      papers: widget.papers!,
+      settings: widget.settings,
+      items: widget.items,
+    ),
+    _Tab.house => HouseScreen(items: widget.items, settings: widget.settings),
+    _Tab.more => MoreScreen(
+      items: widget.items,
+      settings: widget.settings,
+      papers: widget.papers,
+      crashLog: widget.crashLog,
+      pcBridge: widget.pcBridge,
+      weeklySend: widget.weeklySend,
+    ),
+  };
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vTabs = _tabs;
+    final vLabels = {
+      _Tab.today: (Icons.today_outlined, Icons.today, vTexts.navToday),
+      _Tab.agenda: (Icons.calendar_month_outlined, Icons.calendar_month, vTexts.calendarTitle),
+      _Tab.papers: (Icons.folder_copy_outlined, Icons.folder_copy, vTexts.papersTitle),
+      _Tab.house: (Icons.house_outlined, Icons.house, vTexts.navHouse),
+      _Tab.more: (Icons.more_horiz, Icons.more_horiz, vTexts.navMore),
+    };
+
+    return Scaffold(
+      body: IndexedStack(
+        index: _index,
+        children: [
+          for (final vTab in vTabs)
+            _visited.contains(vTab) ? _build(vTab) : const SizedBox.shrink(),
+        ],
+      ),
+      bottomNavigationBar: NavigationBar(
+        key: const Key('main-tabs'),
+        selectedIndex: _index,
+        onDestinationSelected: (pIndex) => setState(() {
+          _index = pIndex;
+          _visited.add(vTabs[pIndex]);
+        }),
+        destinations: [
+          for (final vTab in vTabs)
+            NavigationDestination(
+              key: Key('tab-${vTab.name}'),
+              icon: Icon(vLabels[vTab]!.$1),
+              selectedIcon: Icon(vLabels[vTab]!.$2),
+              label: vLabels[vTab]!.$3,
+            ),
+        ],
+      ),
+    );
+  }
+}

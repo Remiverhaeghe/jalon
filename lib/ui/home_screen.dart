@@ -47,6 +47,7 @@ class HomeScreen extends StatelessWidget {
     required this.items,
     this.settings,
     this.papers,
+    this.showMenu = true,
     this.crashLog,
     this.pcBridge,
     this.weeklySend,
@@ -56,6 +57,9 @@ class HomeScreen extends StatelessWidget {
 
   /// Réglages de l'appli ; sans eux, le bouton du thème n'apparaît pas.
   final SettingsController? settings;
+
+  /// Menu de pastilles sous la barre de titre ; coupé quand la barre d'onglets du bas le remplace.
+  final bool showMenu;
 
   /// Dossiers de papiers ; sans eux, le bouton « Papiers » n'apparaît pas.
   final PapersController? papers;
@@ -134,7 +138,9 @@ class HomeScreen extends StatelessWidget {
             onPressed: () => _push(pContext, SearchScreen(items: items, papers: papers)),
           ),
         ],
-        bottom: HomeMenuBar(
+        bottom: !showMenu
+            ? null
+            : HomeMenuBar(
           entries: [
             HomeMenuEntry(
               key: const Key('open-reviews'),

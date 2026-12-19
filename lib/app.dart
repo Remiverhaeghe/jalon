@@ -8,7 +8,7 @@ import 'state/settings_controller.dart';
 import 'storage/pc_bridge_store.dart';
 import 'storage/share_inbox.dart';
 import 'storage/weekly_send_store.dart';
-import 'ui/home_screen.dart';
+import 'ui/main_shell.dart';
 import 'ui/lock_gate.dart';
 import 'ui/share_listener.dart';
 import 'ui/theme.dart';
@@ -89,7 +89,7 @@ class JalonApp extends StatelessWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       home: _guarded(
         _shared(
-          HomeScreen(
+          MainShell(
             items: items,
             settings: settings,
             papers: papers,
