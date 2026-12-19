@@ -181,6 +181,10 @@ void main() {
     final vSharer = MemoryFileSharer();
     await pTester.pumpWidget(localized(ReviewsScreen(items: vItems, sharer: vSharer)));
     await pTester.scrollUntilVisible(find.byKey(const Key('review-summary')), 200);
+    await pTester.ensureVisible(find.byKey(const Key('review-summary')));
+    await pTester.pump();
+    await pTester.ensureVisible(find.byKey(const Key('review-summary')));
+    await pTester.pump();
 
     await pTester.runAsync(() async {
       await pTester.tap(find.byKey(const Key('review-summary')));
