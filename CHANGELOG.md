@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Relevés bancaires : la banque est reconnue d'après son nom, son adresse ou son code BIC (dix-sept banques connues) et écrite au journal avec la lecture retenue. Chaque lecture (en mise en page, à plat) essaie le texte et celle dont les soldes tombent le mieux est gardée : un format de banque inconnu ne passe plus inaperçu.
 - Relevés bancaires : un PDF dont le texte n'a plus de colonnes (une seule espace avant le montant) est maintenant lu : le sens de chaque opération se devine au libellé puis se corrige avec les soldes du relevé, une ou deux opérations retournées au plus ; quand la somme ne tombe juste d'aucune façon, le journal le signale. Sans opération lue, le journal note aussi la forme des lignes d'en-tête et de solde.
 - Synchronisation : les photos et pièces jointes (factures, papiers, sinistres) voyagent aussi, chiffrées avec le reste ; celles qui manquent d'un côté sont ajoutées depuis l'autre, sans rien écraser. Le message dit combien de photos sont arrivées.
 - Envoi hebdomadaire : les journaux découpés (erreurs, réglages, réseau, données, état) partent aussi sur le PC avec la sauvegarde.

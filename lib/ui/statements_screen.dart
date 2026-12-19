@@ -12,7 +12,7 @@ import '../logic/secret_box.dart';
 import '../logic/statement.dart';
 import '../logic/statement_item.dart';
 import '../logic/statement_pack.dart';
-import '../logic/statement_flat.dart';
+import '../logic/statement_read.dart';
 import '../logic/statement_pdf.dart';
 import '../logic/statement_shape.dart';
 import '../logic/statement_recurring.dart';
@@ -148,18 +148,20 @@ class _StatementsScreenState extends State<StatementsScreen> {
     var vCheck = vLayout ? checkLayoutBalances(vText) : null;
     var vKind = vLayout ? 'en mise en page' : 'CSV';
     var vFixed = 0;
-    if (vLayout && vImport.lines.isEmpty) {
-      // Texte sans colonnes (une seule espace avant le montant) : lecture de secours
-      final vFlat = parseFlatStatement(vText);
-      if (vFlat.statement.lines.isNotEmpty) {
-        vImport = vFlat.statement;
-        vCheck = BalanceCheck(checked: vFlat.checked, failed: vFlat.failed, unknown: 0);
-        vKind = 'à plat';
-        vFixed = vFlat.corrected;
+    var vBank = '';
+    if (vLayout || _isPdf(vBytes)) {
+      // Banque reconnue, puis la lecture dont les soldes tombent le mieux
+      final vRead = readPdfStatement(vText);
+      vBank = ', banque ${vRead.bank.id}';
+      if (vRead.statement.lines.isNotEmpty || vLayout) {
+        vImport = vRead.statement;
+        vCheck = BalanceCheck(checked: vRead.checked, failed: vRead.failed, unknown: 0);
+        vKind = vRead.reader.label;
+        vFixed = vRead.corrected;
       }
     }
     vSpan.end(
-      'relevé $vKind : ${vImport.lines.length} opérations lues, '
+      'relevé $vKind$vBank : ${vImport.lines.length} opérations lues, '
       '${vImport.skipped} écartées'
       '${vCheck == null ? '' : ', soldes ${vCheck.checked} contrôlés / ${vCheck.failed} faux'}'
       '${vFixed > 0 ? ', sens corrigé pour $vFixed' : ''}',

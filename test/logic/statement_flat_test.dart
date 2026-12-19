@@ -4,12 +4,12 @@ import 'package:jalon/logic/statement_shape.dart';
 
 const _header = 'Date Date Libellé Débit Crédit';
 
-String relevé(List<String> pRows) => [_header, ...pRows].join('\n');
+String statementText(List<String> pRows) => [_header, ...pRows].join('\n');
 
 void main() {
   test('les opérations à une seule espace avant le montant sont lues, le sens vient du libellé', () {
     final vRead = parseFlatStatement(
-      relevé([
+      statementText([
         'SOLDE PRÉCÉDENT AU 30/11/2026 1.000,00',
         '02/12/2026 02/12/2026 PAIEMENT CB1234 02/12 BOULANGERIE PARIS 5,99',
         '03/12/2026 03/12/2026 VIREMENT SEPA RECU EMPLOYEUR 1.500,00',
@@ -27,7 +27,7 @@ void main() {
 
   test('une opération au sens mal deviné est retournée quand les soldes l\'exigent', () {
     final vRead = parseFlatStatement(
-      relevé([
+      statementText([
         'SOLDE PRÉCÉDENT AU 30/11/2026 1.000,00',
         '02/12/2026 02/12/2026 PAIEMENT CB1234 02/12 BOULANGERIE PARIS 5,99',
         '03/12/2026 03/12/2026 VIR INSTANTANE MARC 200,00',
@@ -42,7 +42,7 @@ void main() {
 
   test('deux opérations retournées d\'un coup', () {
     final vRead = parseFlatStatement(
-      relevé([
+      statementText([
         'SOLDE PRÉCÉDENT AU 30/11/2026 100,00',
         '02/12/2026 02/12/2026 VIR INSTANTANE A 10,00',
         '03/12/2026 03/12/2026 VIR INSTANTANE B 20,00',
@@ -57,7 +57,7 @@ void main() {
 
   test('une somme qui ne tombe juste d\'aucune façon est comptée comme fausse', () {
     final vRead = parseFlatStatement(
-      relevé([
+      statementText([
         'SOLDE PRÉCÉDENT AU 30/11/2026 100,00',
         '02/12/2026 02/12/2026 PRLV SEPA A 10,00',
         'NOUVEAU SOLDE AU 31/12/2026 7,00',
@@ -71,7 +71,7 @@ void main() {
 
   test('titres, lignes sans montant et relevé sans solde', () {
     final vRead = parseFlatStatement(
-      relevé([
+      statementText([
         '02/12/2026 02/12/2026 ACHAT 10 TITRES 1.234,50',
         '03/12/2026 03/12/2026 VIREMENT SEPA 123456789',
         '04/12/2026 04/12/2026 PAIEMENT CB 12 3,45',
