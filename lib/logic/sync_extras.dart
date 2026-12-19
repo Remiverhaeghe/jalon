@@ -1,9 +1,12 @@
 /// Papiers et réglages dans la synchronisation : sans date d'enregistrement par ligne, on ne peut
-/// pas dire laquelle des deux versions est la plus récente. La fusion ne fait donc qu'ajouter ce
-/// qui manque ici ; ce qui existe déjà des deux côtés garde la version locale, rien n'est écrasé
-/// ni retiré.
+/// pas dire laquelle des deux versions est la plus récente. La fusion ajoute donc ce qui manque ici
+/// et ne complète ce qui existe des deux côtés que dans un seul sens possible (une démarche plus
+/// avancée, une photo prise, une règle arrêtée), et garde la version la plus récente d'un dossier ou
+/// d'une pièce d'identité d'après sa date de modification ; sans date, la version locale reste,
+/// rien n'est retiré.
 library;
 
+import 'identity_documents.dart';
 import 'papers.dart';
 import '../storage/paper_store.dart';
 
@@ -60,41 +63,117 @@ bool _sameTodo(PaperTodo pA, PaperTodo pB) =>
     pA.due == pB.due &&
     pA.notes.length == pB.notes.length;
 
-(List<T>, int) _union<T>(List<T> pLocal, List<T> pRemote, String Function(T) pId) {
-  final vIds = {for (final vItem in pLocal) pId(vItem)};
-  final vNew = [
-    for (final vItem in pRemote)
-      if (vIds.add(pId(vItem))) vItem,
-  ];
+/// Vrai quand la version distante, datée, est plus récente que la locale (ou que la locale, jamais
+/// modifiée depuis que les dates existent, n'en a pas).
+bool _remoteIsNewer(DateTime? pLocal, DateTime? pRemote) =>
+    pRemote != null && (pLocal == null || pRemote.isAfter(pLocal));
 
-  return ([...pLocal, ...vNew], vNew.length);
+/// Un dossier présent des deux côtés : la version modifiée en dernier l'emporte, la locale à défaut
+/// de date.
+PaperFolder mergeFolder(PaperFolder pLocal, PaperFolder pRemote) =>
+    _remoteIsNewer(pLocal.updatedAt, pRemote.updatedAt) ? pRemote : pLocal;
+
+/// Une pièce d'identité présente des deux côtés : la version modifiée en dernier l'emporte, la
+/// locale à défaut de date.
+IdentityDocument mergeIdentity(IdentityDocument pLocal, IdentityDocument pRemote) =>
+    _remoteIsNewer(pLocal.updatedAt, pRemote.updatedAt) ? pRemote : pLocal;
+
+/// Un papier présent des deux côtés : la photo prise d'un seul côté est gardée.
+Paper mergePaper(Paper pLocal, Paper pRemote) => Paper(
+  id: pLocal.id,
+  folderId: pLocal.folderId,
+  kind: pLocal.kind,
+  period: pLocal.period,
+  proof: pLocal.proof ?? pRemote.proof,
+);
+
+/// Une règle présente des deux côtés : une règle arrêtée d'un seul côté reste arrêtée, et le rythme
+/// choisi d'un seul côté est gardé.
+PaperRule mergeRule(PaperRule pLocal, PaperRule pRemote) => PaperRule(
+  id: pLocal.id,
+  folderId: pLocal.folderId,
+  kind: pLocal.kind,
+  from: pLocal.from,
+  to: pLocal.to ?? pRemote.to,
+  cadence: pLocal.cadence ?? pRemote.cadence,
+);
+
+/// Ajoute à [pLocal] les éléments de [pRemote] qui n'y sont pas et fusionne par [pMerge] ceux qui
+/// existent des deux côtés ; renvoie la liste, le nombre d'ajoutés et le nombre de complétés.
+(List<T>, int, int) _mergeById<T>(
+  List<T> pLocal,
+  List<T> pRemote,
+  String Function(T) pId,
+  T Function(T, T) pMerge,
+  bool Function(T, T) pSame,
+) {
+  final vRemote = {for (final vItem in pRemote) pId(vItem): vItem};
+  final vLocalIds = {for (final vItem in pLocal) pId(vItem)};
+  var vUpdated = 0;
+  final rList = <T>[];
+  for (final vItem in pLocal) {
+    final vOther = vRemote[pId(vItem)];
+    if (vOther == null) {
+      rList.add(vItem);
+      continue;
+    }
+    final vMerged = pMerge(vItem, vOther);
+    if (!pSame(vMerged, vItem)) {
+      vUpdated++;
+    }
+    rList.add(vMerged);
+  }
+  final vNew = <T>[];
+  for (final vItem in pRemote) {
+    if (!vLocalIds.contains(pId(vItem)) && !vNew.any((v) => pId(v) == pId(vItem))) {
+      vNew.add(vItem);
+    }
+  }
+
+  return ([...rList, ...vNew], vNew.length, vUpdated);
 }
 
 /// Ajoute à [pLocal] les dossiers, règles, papiers, à-faire et pièces d'identité de [pRemote] qui
-/// n'y sont pas (même identifiant). Une démarche présente des deux côtés est fusionnée par
-/// [mergeTodo] : l'avancement le plus avancé et toutes les notes sont gardés.
+/// n'y sont pas (même identifiant). Ce qui existe des deux côtés est fusionné sans rien perdre :
+/// [mergeTodo] pour une démarche, [mergePaper] pour la photo d'un papier, [mergeRule] pour la fin
+/// d'une règle. Un dossier ou une pièce d'identité présent des deux côtés garde la version modifiée
+/// en dernier ([mergeFolder], [mergeIdentity]) ; sans date, la version locale.
 PapersMerge mergePapers(PaperData pLocal, PaperData pRemote) {
-  final (vFolders, vA) = _union(pLocal.folders, pRemote.folders, (v) => v.id);
-  final (vRules, vB) = _union(pLocal.rules, pRemote.rules, (v) => v.id);
-  final (vPapers, vC) = _union(pLocal.papers, pRemote.papers, (v) => v.id);
-  final (vTodosUnion, vD) = _union(pLocal.todos, pRemote.todos, (v) => v.id);
-  final vRemoteTodos = {for (final vTodo in pRemote.todos) vTodo.id: vTodo};
-  var vUpdated = 0;
-  final vLocalIds = {for (final vTodo in pLocal.todos) vTodo.id};
-  final vTodos = <PaperTodo>[];
-  for (final vTodo in vTodosUnion) {
-    final vRemote = vRemoteTodos[vTodo.id];
-    if (vRemote == null || !vLocalIds.contains(vTodo.id)) {
-      vTodos.add(vTodo);
-      continue;
-    }
-    final vMerged = mergeTodo(vTodo, vRemote);
-    if (!_sameTodo(vMerged, vTodo)) {
-      vUpdated++;
-    }
-    vTodos.add(vMerged);
-  }
-  final (vIdentities, vE) = _union(pLocal.identities, pRemote.identities, (v) => v.id);
+  final (vFolders, vA, vFolderUpdates) = _mergeById(
+    pLocal.folders,
+    pRemote.folders,
+    (v) => v.id,
+    mergeFolder,
+    (pA, pB) => identical(pA, pB),
+  );
+  final (vRules, vB, vRuleUpdates) = _mergeById(
+    pLocal.rules,
+    pRemote.rules,
+    (v) => v.id,
+    mergeRule,
+    (pA, pB) => pA.to == pB.to && pA.cadence == pB.cadence,
+  );
+  final (vPapers, vC, vPaperUpdates) = _mergeById(
+    pLocal.papers,
+    pRemote.papers,
+    (v) => v.id,
+    mergePaper,
+    (pA, pB) => pA.proof == pB.proof,
+  );
+  final (vTodos, vD, vTodoUpdates) = _mergeById(
+    pLocal.todos,
+    pRemote.todos,
+    (v) => v.id,
+    mergeTodo,
+    _sameTodo,
+  );
+  final (vIdentities, vE, vIdentityUpdates) = _mergeById(
+    pLocal.identities,
+    pRemote.identities,
+    (v) => v.id,
+    mergeIdentity,
+    (pA, pB) => identical(pA, pB),
+  );
 
   return PapersMerge(
     PaperData(
@@ -105,7 +184,7 @@ PapersMerge mergePapers(PaperData pLocal, PaperData pRemote) {
       identities: vIdentities,
     ),
     vA + vB + vC + vD + vE,
-    updated: vUpdated,
+    updated: vFolderUpdates + vRuleUpdates + vPaperUpdates + vTodoUpdates + vIdentityUpdates,
   );
 }
 

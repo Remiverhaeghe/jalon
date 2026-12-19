@@ -30,11 +30,24 @@ class IdentityDocument {
     required this.kind,
     this.expires,
     this.label = '',
+    this.updatedAt,
   });
 
   final String id;
   final String folderId;
   final IdentityKind kind;
+
+  /// Dernière modification, pour que la synchronisation garde la version la plus récente.
+  final DateTime? updatedAt;
+
+  IdentityDocument withUpdatedAt(DateTime pAt) => IdentityDocument(
+    id: id,
+    folderId: folderId,
+    kind: kind,
+    expires: expires,
+    label: label,
+    updatedAt: pAt,
+  );
 
   /// Fin de validité ; null pour une pièce sans fin (ancien permis rose, par exemple).
   final DateTime? expires;
@@ -48,6 +61,7 @@ class IdentityDocument {
     'kind': kind.name,
     if (expires case final vDate?) 'expires': dateToJson(vDate),
     if (label.isNotEmpty) 'label': label,
+    if (updatedAt case final vAt?) 'at': vAt.toIso8601String(),
   };
 
   static IdentityDocument? fromJson(Object? pJson) {
@@ -58,6 +72,7 @@ class IdentityDocument {
     final vFolder = pJson['folder'];
     final vKind = IdentityKind.fromName(pJson['kind']);
     final vLabel = pJson['label'];
+    final vAt = pJson['at'];
     if (vId is! String || vFolder is! String || vKind == null) {
       return null;
     }
@@ -68,6 +83,7 @@ class IdentityDocument {
       kind: vKind,
       expires: dateFromJson(pJson['expires']),
       label: vLabel is String ? vLabel : '',
+      updatedAt: vAt is String ? DateTime.tryParse(vAt) : null,
     );
   }
 }

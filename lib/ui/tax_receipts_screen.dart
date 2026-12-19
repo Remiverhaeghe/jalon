@@ -6,6 +6,7 @@ import '../logic/due.dart';
 import '../logic/money.dart';
 import '../logic/profiles.dart';
 import '../logic/tax_receipts.dart';
+import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'borne_mark.dart';
@@ -20,6 +21,7 @@ class TaxReceiptsScreen extends StatefulWidget {
     this.clock = DateTime.now,
     this.readPhoto,
     this.sharer = const SystemFileSharer(),
+    this.items,
   });
 
   final SettingsController settings;
@@ -30,6 +32,8 @@ class TaxReceiptsScreen extends StatefulWidget {
 
   /// Envoi du fichier CSV de l'année vers une autre appli.
   final FileSharer sharer;
+  /// Échéances où poser le rappel de décembre ; sans elles, pas de bouton de rappel.
+  final ItemsController? items;
 
   @override
   State<TaxReceiptsScreen> createState() => _TaxReceiptsScreenState();
@@ -74,6 +78,29 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
     ),
     pMime: 'text/csv',
   );
+  /// Pose le rappel annuel de décembre dans les échéances.
+  Future<void> _addReminder(BuildContext pContext, ItemsController pItems) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vDate = DateFormat.yMMMMd(Localizations.localeOf(pContext).toString());
+    await pItems.save(
+      receiptsReminder(
+        pId: pItems.newId(),
+        pName: vTexts.receiptsReminderName,
+        pNote: vTexts.receiptsReminderNote,
+        pNow: pItems.now,
+      ),
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(() {});
+    vMessenger.showSnackBar(
+      SnackBar(
+        content: Text(vTexts.receiptsReminderAdded(vDate.format(nextReceiptsReminder(pItems.now)))),
+      ),
+    );
+  }
 
   Future<void> _remove(TaxReceipt pReceipt) => widget.settings.setTaxReceipts([
     for (final vReceipt in widget.settings.taxReceipts)
@@ -97,6 +124,14 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
             icon: const Icon(Icons.ios_share),
             onPressed: _share,
           ),
+          if (widget.items case final ItemsController vItems
+              when !vItems.items.any((pItem) => pItem.name == vTexts.receiptsReminderName))
+            IconButton(
+              key: const Key('receipts-reminder'),
+              tooltip: vTexts.receiptsReminder,
+              icon: const Icon(Icons.alarm_add_outlined),
+              onPressed: () => _addReminder(pContext, vItems),
+            ),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -149,6 +184,22 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
                   ),
                 ],
               ),
+              if (_year == widget.clock().year && missingReceiptKinds(vAll, _year).isNotEmpty)
+                Card(
+                  key: const Key('receipts-missing'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      vTexts.receiptsMissing(
+                        missingReceiptKinds(
+                          vAll,
+                          _year,
+                        ).map((pKind) => receiptKindLabel(vTexts, pKind)).join(', '),
+                        _year,
+                      ),
+                    ),
+                  ),
+                ),
               for (final vTotal in receiptTotals(vAll, _year))
                 if (vTotal.count > 0)
                   ListTile(
