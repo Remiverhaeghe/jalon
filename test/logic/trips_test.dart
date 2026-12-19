@@ -37,7 +37,9 @@ void main() {
       ['c'],
     );
     expect(tripsFromJson('rien'), isEmpty);
-    expect(tripsFromJson(tripsToJson([vTrip.copyWith(travellers: const [])])).single.travellers, ['']);
+    expect(tripsFromJson(tripsToJson([vTrip.copyWith(travellers: const [])])).single.travellers, [
+      '',
+    ]);
   });
 
   test('à venir d\'abord, puis les finis du plus récent au plus ancien', () {
@@ -56,10 +58,12 @@ void main() {
       end: DateTime(2027, 8, 8),
     );
 
-    expect(
-      sortedTrips([vOlder, vLater, vOld, vTrip], vNow).map((v) => v.id),
-      [vTrip.id, 'l', vOld.id, 'o'],
-    );
+    expect(sortedTrips([vOlder, vLater, vOld, vTrip], vNow).map((v) => v.id), [
+      vTrip.id,
+      'l',
+      vOld.id,
+      'o',
+    ]);
   });
 
   test('alertes : pièce absente, expirée avant le retour, expirant peu après, valable', () {

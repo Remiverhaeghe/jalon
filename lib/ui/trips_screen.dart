@@ -85,8 +85,7 @@ class TripsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
             children: [
-              for (final vTrip in vTrips)
-                _tile(pContext, vTexts, vTrip, vNow),
+              for (final vTrip in vTrips) _tile(pContext, vTexts, vTrip, vNow),
               Padding(
                 padding: const EdgeInsets.all(16),
                 child: Text(vTexts.tripChecklist, style: Theme.of(pContext).textTheme.bodySmall),
