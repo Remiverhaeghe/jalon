@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Photos des sinistres : chaque sinistre peut recevoir des photos ou des PDF (dégâts, constat, courrier de l'assureur), affichés en miniatures et repris dans la sauvegarde chiffrée ; effacés avec le sinistre.
 - Report des rappels d'un élément : depuis sa fiche, « Reporter les rappels » (jusqu'à demain, 3 jours, une semaine) fait taire les notifications de cet élément jusqu'au jour choisi, sans bouger l'échéance ; la fiche indique le report et permet de le rétablir.
 - Résumé du dimanche : il cite aussi les loyers en retard et les papiers attendus depuis plusieurs mois, et part même sans échéance dans les 30 jours quand il y a un retard.
 - Lecture d'un contrat PDF : à la création d'un abonnement, un bouton lit le texte du PDF sur le téléphone et propose le préavis (jours, semaines ou mois), le rythme de paiement et une note d'engagement (durée, reconduction tacite ou non). Rien n'est enregistré avant ta validation.

@@ -862,6 +862,7 @@
   "incidentKindTheft": "Theft or vandalism",
   "incidentKindDisaster": "Natural disaster",
   "incidentDeclareToday": "Reported today",
+  "incidentPhotoAdd": "Add a photo or a document",
   "incidentCloseTitle": "Close the claim",
   "incidentReceivedField": "Payout received (leave empty if none)",
   "incidentDeadline": "Minimum deadline: until {date} ({days, plural, =0{last day} =1{1 day left} other{{days} days left}}); check your contract's deadline",
