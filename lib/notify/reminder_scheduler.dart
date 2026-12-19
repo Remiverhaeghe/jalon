@@ -150,12 +150,16 @@ class LocalReminderScheduler implements ReminderScheduler {
   }
 
   /// Phrase du résumé du dimanche : le nombre d'échéances et la première.
-  static String summaryBody(AppLocalizations pTexts, SundaySummary pSummary) =>
+  static String summaryBody(AppLocalizations pTexts, SundaySummary pSummary) => [
+    if (pSummary.first case final DueEvent vFirst when pSummary.count > 0)
       pTexts.sundaySummaryBody(
         pSummary.count,
-        pSummary.first.item.name,
-        pTexts.whenDays(pSummary.firstDays),
-      );
+        vFirst.item.name,
+        pTexts.whenDays(pSummary.firstDays ?? 0),
+      ),
+    if (pSummary.lateRents > 0) pTexts.sundaySummaryLateRents(pSummary.lateRents),
+    if (pSummary.latePapers > 0) pTexts.sundaySummaryLatePapers(pSummary.latePapers),
+  ].join(' ');
 
   Future<void> _show(int pId, DateTime pAt, String pTitle, String pBody) {
     final vUtc = pAt.toUtc();

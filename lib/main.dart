@@ -4,6 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import 'app.dart';
 import 'logic/activity_log.dart';
+import 'logic/late_papers.dart';
+import 'logic/rental_payments.dart';
 import 'logic/app_version.dart';
 import 'logic/fire_and_log.dart';
 import 'logic/follow_up_reminders.dart';
@@ -79,6 +81,21 @@ Future<void> main() async {
   );
   applyPaperReminders();
   vPapers.addListener(applyPaperReminders);
+  // Le résumé du dimanche cite aussi les loyers en retard et les papiers attendus
+  void applySummaryAlerts() {
+    final vNow = DateTime.now();
+    final vRental = vSettings.rental;
+    vItems.setSummaryAlerts(
+      lateRents: [
+        for (final vLease in vRental.leases) ...lateMonths(vLease, vRental.payments, vNow),
+      ].length,
+      latePapers: latePapers(vPapers.data, vNow).length,
+    );
+  }
+
+  applySummaryAlerts();
+  vSettings.addListener(applySummaryAlerts);
+  vPapers.addListener(applySummaryAlerts);
   // Une fois par semaine, la sauvegarde chiffrée part sur le PC de la maison si l'envoi est actif
   if (vWeekly != null && vPcBridge != null) {
     fireAndLog(

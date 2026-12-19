@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Résumé du dimanche : il cite aussi les loyers en retard et les papiers attendus depuis plusieurs mois, et part même sans échéance dans les 30 jours quand il y a un retard.
 - Lecture d'un contrat PDF : à la création d'un abonnement, un bouton lit le texte du PDF sur le téléphone et propose le préavis (jours, semaines ou mois), le rythme de paiement et une note d'engagement (durée, reconduction tacite ou non). Rien n'est enregistré avant ta validation.
 - Taxe foncière par logement : sous chaque logement loué, le montant de l'année, la variation sur l'année précédente et sa part dans les loyers ; un rappel discret quand celle de l'an dernier n'est pas encore saisie cette année.
 - Simulateur « Et si je résilie ? » (dans les revues) : on coche des abonnements, l'écran additionne l'économie par an, par mois et sur dix ans, et donne la date où l'arrêt prend effet, avec la date limite du préavis (ou le renouvellement suivant si elle est passée). Rien n'est modifié.
