@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Relevés bancaires : les soldes écrits avec un « + » ou entre étoiles (Société Générale) sont lus, et une opération dont le montant vient seul sur la ligne suivante est reprise ; le journal note la forme des lignes à date restées sans opération.
 - Aide à la déclaration : « PDF chiffré pour le comptable » envoie la même page protégée par un mot de passe d'au moins 8 caractères.
 - Synchronisation : un dossier ou une pièce d'identité modifié sur deux appareils garde la version la plus récente (date de modification par fiche) au lieu de la version locale ; sans date, la version locale reste.
 - Budget de l'année : avec le taux de prélèvement de l'avis d'impôt, l'acompte mensuel est estimé d'après le revenu imposable des loyers de l'an dernier (micro ou réel, micro-BIC en meublé) et peut être repris en un geste.

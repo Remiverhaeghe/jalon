@@ -148,6 +148,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
     var vCheck = vLayout ? checkLayoutBalances(vText) : null;
     var vKind = vLayout ? 'en mise en page' : 'CSV';
     var vFixed = 0;
+    var vUnread = const <String>[];
     var vBank = '';
     if (vLayout || _isPdf(vBytes)) {
       // Banque reconnue, puis la lecture dont les soldes tombent le mieux
@@ -158,6 +159,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
         vCheck = BalanceCheck(checked: vRead.checked, failed: vRead.failed, unknown: 0);
         vKind = vRead.reader.label;
         vFixed = vRead.corrected;
+        vUnread = vRead.unread;
       }
     }
     vSpan.end(
@@ -167,6 +169,9 @@ class _StatementsScreenState extends State<StatementsScreen> {
       '${vFixed > 0 ? ', sens corrigé pour $vFixed' : ''}',
       pLevel: vImport.lines.isEmpty || (vCheck?.failed ?? 0) > 0 ? LogLevel.warning : LogLevel.info,
     );
+    for (final vShape in vUnread) {
+      noteDetail('releves', 'ligne à date non lue : $vShape');
+    }
     // Sans opération lue, la forme des lignes (jamais leur contenu) dit ce que le lecteur ne reconnaît pas
     for (final vShape
         in vImport.lines.isEmpty || ActivityLog.detailed
