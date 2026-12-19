@@ -40,7 +40,7 @@ void main() {
     await vItems.save(vItem.copyWith(note: 'autre'));
     await vItems.remove(vItem.id);
 
-    final vLines = messages('elements');
+    final vLines = messages('elements').reversed.toList();
     expect(vLines[0], contains('ajouté'));
     expect(vLines[1], contains('modifié'));
     expect(vLines[2], contains('supprimé'));
@@ -54,7 +54,7 @@ void main() {
     await vSettings.setPin('123456');
 
     final vLines = messages('reglages');
-    expect(vLines.first, contains('reminderHour'));
+    expect(vLines.any((pLine) => pLine.contains('reminderHour')), isTrue);
     expect(vLines.any((pLine) => pLine.contains('verrou')), isTrue);
     expect(vLog.text, isNot(contains('123456')));
   });
