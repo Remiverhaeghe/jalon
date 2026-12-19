@@ -1,5 +1,6 @@
 import '../l10n/gen/app_localizations.dart';
 import '../logic/child_checkups.dart';
+import '../logic/child_prescriptions.dart';
 import '../logic/child_tasks.dart';
 import '../logic/child_vaccines.dart';
 import '../logic/papers.dart';
@@ -128,5 +129,26 @@ Future<int> addChildTasks(AppLocalizations pTexts, PapersController pPapers, Pro
   return _addTodos(pPapers, pChild, [
     for (final vPlanned in plannedChildTasks(vBirth, pPapers.now))
       (childTaskTitle(pTexts, vPlanned.task), TodoKind.ask, vPlanned.due),
+  ]);
+}
+
+/// Range dans le dossier de [pChild] le rappel de renouvellement d'une ordonnance commencée
+/// aujourd'hui pour [pMonths] mois. Rend 1 quand le rappel est ajouté, 0 s'il y est déjà.
+Future<int> addPrescriptionReminder(
+  AppLocalizations pTexts,
+  PapersController pPapers,
+  Profile pChild,
+  String pLabel,
+  int pMonths,
+) {
+  final vStart = pPapers.now;
+  final vEnd = prescriptionEnd(vStart, pMonths);
+
+  return _addTodos(pPapers, pChild, [
+    (
+      pTexts.prescriptionTitle(pLabel.trim(), prescriptionStamp(vEnd)),
+      TodoKind.appointment,
+      prescriptionReminder(vStart, pMonths),
+    ),
   ]);
 }
