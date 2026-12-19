@@ -1043,6 +1043,8 @@
   "@yearBudgetRemaining": {"placeholders": {"amount": {"type": "String"}, "months": {"type": "int"}}},
   "yearBudgetRemainingMonthly": "Soit {amount} à mettre de côté chaque mois jusqu'à la fin de l'année",
   "@yearBudgetRemainingMonthly": {"placeholders": {"amount": {"type": "String"}}},
+  "yearBudgetPropertyTax": "Taxe foncière · {unit}",
+  "@yearBudgetPropertyTax": {"placeholders": {"unit": {"type": "String"}}},
   "yearBudgetHint": "Montants notés dans Jalon, sans hausse de prix : abonnements trimestriels ou annuels de 50 € et plus, entretiens au coût moyen de leurs passages.",
   "receiptsTitle": "Dons et crédits d'impôt",
   "receiptsEmpty": "Range ici tes reçus de dons, d'emploi à domicile et de garde d'enfant : le total de l'année et la case de la déclaration sont prêts au printemps.",
