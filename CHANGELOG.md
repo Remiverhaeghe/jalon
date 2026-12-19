@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Textes : un test vérifie que chaque texte existe en français et en anglais et que l'anglais emploie les paramètres déclarés en français.
 - Relevés bancaires : les soldes écrits avec un « + » ou entre étoiles (Société Générale) sont lus, et une opération dont le montant vient seul sur la ligne suivante est reprise ; le journal note la forme des lignes à date restées sans opération.
 - Aide à la déclaration : « PDF chiffré pour le comptable » envoie la même page protégée par un mot de passe d'au moins 8 caractères.
 - Synchronisation : un dossier ou une pièce d'identité modifié sur deux appareils garde la version la plus récente (date de modification par fiche) au lieu de la version locale ; sans date, la version locale reste.
