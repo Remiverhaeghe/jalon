@@ -152,7 +152,10 @@ class _StatementsScreenState extends State<StatementsScreen> {
       pLevel: vImport.lines.isEmpty || (vCheck?.failed ?? 0) > 0 ? LogLevel.warning : LogLevel.info,
     );
     // Sans opération lue, la forme des lignes (jamais leur contenu) dit ce que le lecteur ne reconnaît pas
-    for (final vShape in vImport.lines.isEmpty || ActivityLog.detailed ? statementShape(vText) : const <String>[]) {
+    for (final vShape
+        in vImport.lines.isEmpty || ActivityLog.detailed
+            ? statementShape(vText)
+            : const <String>[]) {
       if (vImport.lines.isEmpty) {
         noteActivity('releves', 'forme : $vShape', pLevel: LogLevel.warning);
       } else {
