@@ -132,11 +132,9 @@ class _StatementsScreenState extends State<StatementsScreen> {
     final vCheck = vLayout ? checkLayoutBalances(vText) : null;
     vSpan.end(
       'relevé ${vLayout ? 'en mise en page' : 'CSV'} : ${vImport.lines.length} opérations lues, '
-          '${vImport.skipped} écartées'
-          '${vCheck == null ? '' : ', soldes ${vCheck.checked} contrôlés / ${vCheck.failed} faux'}',
-      pLevel: vImport.lines.isEmpty || (vCheck?.failed ?? 0) > 0
-          ? LogLevel.warning
-          : LogLevel.info,
+      '${vImport.skipped} écartées'
+      '${vCheck == null ? '' : ', soldes ${vCheck.checked} contrôlés / ${vCheck.failed} faux'}',
+      pLevel: vImport.lines.isEmpty || (vCheck?.failed ?? 0) > 0 ? LogLevel.warning : LogLevel.info,
     );
     setState(() {
       if (!pAppend) {

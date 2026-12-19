@@ -60,7 +60,11 @@ Future<WeeklySendResult> runWeeklySend({
       );
     }
   } on Object catch (pError) {
-    noteActivity('envoi-semaine', 'Envoi hebdomadaire impossible : ${pError.runtimeType}', pLevel: LogLevel.error);
+    noteActivity(
+      'envoi-semaine',
+      'Envoi hebdomadaire impossible : ${pError.runtimeType}',
+      pLevel: LogLevel.error,
+    );
 
     return WeeklySendResult.failed;
   }

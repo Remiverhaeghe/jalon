@@ -61,8 +61,8 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
   final vReading = readPaper(vText ?? '', pPapers.folders);
   vSpan.note(
     '${vText == null ? 'aucun texte' : '${vText.length} caractères'}, '
-        'sorte ${vReading.kind?.name ?? 'non lue'}, mois ${vReading.period == null ? 'non lu' : 'lu'}, '
-        'dossier ${vReading.folderId == null ? 'non lu' : 'lu'}',
+    'sorte ${vReading.kind?.name ?? 'non lue'}, mois ${vReading.period == null ? 'non lu' : 'lu'}, '
+    'dossier ${vReading.folderId == null ? 'non lu' : 'lu'}',
   );
   if (!pContext.mounted) {
     await vProofs.remove(vName);

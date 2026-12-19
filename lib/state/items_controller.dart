@@ -224,7 +224,11 @@ class ItemsController extends ChangeNotifier {
       await widget?.write(widgetPayload(events));
     } on Object catch (pError) {
       developer.log('Widget non mis à jour : $pError', name: 'jalon.widget');
-      noteActivity('widget', 'Widget non mis à jour : ${pError.runtimeType}', pLevel: LogLevel.error);
+      noteActivity(
+        'widget',
+        'Widget non mis à jour : ${pError.runtimeType}',
+        pLevel: LogLevel.error,
+      );
     }
     final vScheduler = scheduler;
     if (vScheduler == null) {
@@ -258,7 +262,11 @@ class ItemsController extends ChangeNotifier {
       );
     } on Object catch (pError) {
       developer.log('Rappels non programmés : $pError', name: 'jalon.rappels');
-      noteActivity('rappels', 'Rappels non programmés : ${pError.runtimeType}', pLevel: LogLevel.error);
+      noteActivity(
+        'rappels',
+        'Rappels non programmés : ${pError.runtimeType}',
+        pLevel: LogLevel.error,
+      );
     }
   }
 }
