@@ -1003,6 +1003,7 @@
   "declSummaryTaxableReal": "Taxable rental income (actual, the better option)",
   "declSummaryBenefit": "Estimated tax reductions and credits",
   "declSummaryInstallment": "Installment paid over the year",
+  "declShareSealed": "Encrypted PDF for the accountant",
   "declPdfTitle": "Tax return help {year}",
   "declForm2044": "Form 2044: property income",
   "declForm2042": "Form 2042: to report",
