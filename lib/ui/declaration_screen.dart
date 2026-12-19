@@ -120,7 +120,7 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-        child: Text(pTexts.declSummaryTitle, style: Theme.of(this.context).textTheme.titleSmall),
+        child: Text(pTexts.declSummaryTitle, style: Theme.of(context).textTheme.titleSmall),
       ),
       if (vSummary.rents > 0) ...[
         line('rents', pTexts.declSummaryRents, money(vSummary.rents)),
