@@ -158,7 +158,64 @@ void main() {
       vProofs,
       picker: (pSource) async => PickedProof('pdf', () async => Uint8List.fromList([1])),
       pdfReader: (pBytes) => '   ',
+      pdfRasterizer: (pBytes, {pMaxPages = 4}) async => const [],
       recognizer: (pPath) async => null,
+      vault: vVault,
+    );
+
+    expect(await vStore.readPhoto(ProofSource.pdf), isNull);
+  });
+
+  test('un PDF scanné sans texte est lu page par page par la reconnaissance de texte', () async {
+    final vRead = <int>[];
+    final vStore = FileProofStore(
+      vProofs,
+      picker: (pSource) async => PickedProof('pdf', () async => Uint8List.fromList([1])),
+      pdfReader: (pBytes) => '',
+      pdfRasterizer: (pBytes, {pMaxPages = 4}) async => [
+        Uint8List.fromList([10]),
+        Uint8List.fromList([20]),
+      ],
+      recognizer: (pPath) async {
+        vRead.add(File(pPath).readAsBytesSync().first);
+
+        return 'Page ${vRead.length} : préavis de 2 mois';
+      },
+      vault: vVault,
+    );
+
+    final vText = await vStore.readPhoto(ProofSource.pdf);
+
+    expect(vText, 'Page 1 : préavis de 2 mois\nPage 2 : préavis de 2 mois');
+    expect(vRead, [10, 20]);
+  });
+
+  test('un PDF qui a du texte n\'est pas dessiné', () async {
+    var vDrawn = 0;
+    final vStore = FileProofStore(
+      vProofs,
+      picker: (pSource) async => PickedProof('pdf', () async => Uint8List.fromList([1])),
+      pdfReader: (pBytes) => 'Texte déjà présent',
+      pdfRasterizer: (pBytes, {pMaxPages = 4}) async {
+        vDrawn++;
+
+        return const [];
+      },
+      recognizer: (pPath) async => 'inutile',
+      vault: vVault,
+    );
+
+    expect(await vStore.readPhoto(ProofSource.pdf), 'Texte déjà présent');
+    expect(vDrawn, 0);
+  });
+
+  test('un échec du dessin d\'un PDF scanné ne rend rien et ne plante pas', () async {
+    final vStore = FileProofStore(
+      vProofs,
+      picker: (pSource) async => PickedProof('pdf', () async => Uint8List.fromList([1])),
+      pdfReader: (pBytes) => '',
+      pdfRasterizer: (pBytes, {pMaxPages = 4}) async => throw StateError('moteur'),
+      recognizer: (pPath) async => 'inutile',
       vault: vVault,
     );
 
