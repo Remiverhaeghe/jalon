@@ -67,11 +67,15 @@ class Car {
     this.tyresOn,
     this.tyresKm,
     this.fills = const [],
+    this.ownerId = '',
   });
 
   final String id;
   final String name;
   final CarFuel fuel;
+
+  /// Profil à qui appartient la voiture ; vide pour « moi ».
+  final String ownerId;
 
   /// Date de première immatriculation (case B de la carte grise).
   final DateTime firstRegistration;
@@ -93,6 +97,7 @@ class Car {
     DateTime? tyresOn,
     int? tyresKm,
     List<FuelFill>? fills,
+    String? ownerId,
   }) => Car(
     id: id,
     name: name ?? this.name,
@@ -102,6 +107,7 @@ class Car {
     tyresOn: tyresOn ?? this.tyresOn,
     tyresKm: tyresKm ?? this.tyresKm,
     fills: fills ?? this.fills,
+    ownerId: ownerId ?? this.ownerId,
   );
 
   Map<String, Object?> toJson() => {
@@ -112,6 +118,7 @@ class Car {
     if (lastInspection != null) 'ct': dateToJson(lastInspection!),
     if (tyresOn != null) 'tyres': dateToJson(tyresOn!),
     if (tyresKm != null) 'tyresKm': tyresKm,
+    if (ownerId.isNotEmpty) 'owner': ownerId,
     if (fills.isNotEmpty) 'fills': [for (final vFill in fills) vFill.toJson()],
   };
 
@@ -137,6 +144,7 @@ class Car {
       lastInspection: dateFromJson(pJson['ct']),
       tyresOn: dateFromJson(pJson['tyres']),
       tyresKm: vKm is int ? vKm : null,
+      ownerId: pJson['owner'] is String ? (pJson['owner']! as String) : '',
       fills: [
         if (vFills is List)
           for (final vFill in vFills) ?FuelFill.fromJson(vFill),
