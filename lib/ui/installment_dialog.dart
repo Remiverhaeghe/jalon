@@ -5,7 +5,7 @@ import '../logic/money.dart';
 import '../logic/tax_installment.dart';
 
 /// Acompte noté et taux de prélèvement du foyer.
-typedef InstallmentChoice = ({int cents, double rate});
+typedef InstallmentChoice = ({int cents, double rate, double spouseRate, double spouseShare});
 
 /// Demande l'acompte mensuel du prélèvement à la source, pré-rempli avec [pCents], et le taux de
 /// prélèvement [pRate] (en pourcent) qui sert à l'estimer d'après [pBaseCents], le revenu imposable
@@ -16,9 +16,17 @@ Future<InstallmentChoice?> askInstallment(
   required int pCents,
   required double pRate,
   required int pBaseCents,
+  double pSpouseRate = 0,
+  double pSpouseShare = 0,
 }) => showDialog<InstallmentChoice>(
   context: pContext,
-  builder: (_) => _InstallmentDialog(cents: pCents, rate: pRate, baseCents: pBaseCents),
+  builder: (_) => _InstallmentDialog(
+    cents: pCents,
+    rate: pRate,
+    baseCents: pBaseCents,
+    spouseRate: pSpouseRate,
+    spouseShare: pSpouseShare,
+  ),
 );
 
 String _plain(int pCents) => (pCents / 100).toStringAsFixed(2).replaceAll('.', ',');
@@ -30,11 +38,19 @@ double? _parseRate(String pText) {
 }
 
 class _InstallmentDialog extends StatefulWidget {
-  const _InstallmentDialog({required this.cents, required this.rate, required this.baseCents});
+  const _InstallmentDialog({
+    required this.cents,
+    required this.rate,
+    required this.baseCents,
+    required this.spouseRate,
+    required this.spouseShare,
+  });
 
   final int cents;
   final double rate;
   final int baseCents;
+  final double spouseRate;
+  final double spouseShare;
 
   @override
   State<_InstallmentDialog> createState() => _InstallmentDialogState();
@@ -46,14 +62,28 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
     text: widget.rate == 0 ? '' : widget.rate.toString().replaceAll('.', ','),
   );
 
+  late final _spouseRate = TextEditingController(
+    text: widget.spouseRate == 0 ? '' : widget.spouseRate.toString().replaceAll('.', ','),
+  );
+  late final _spouseShare = TextEditingController(
+    text: widget.spouseShare == 0 ? '' : widget.spouseShare.toString().replaceAll('.', ','),
+  );
+
   @override
   void dispose() {
     _amount.dispose();
     _rate.dispose();
+    _spouseRate.dispose();
+    _spouseShare.dispose();
     super.dispose();
   }
 
-  int get _estimate => installmentEstimate(widget.baseCents, _parseRate(_rate.text) ?? 0);
+  int get _estimate => installmentEstimate(
+    widget.baseCents,
+    _parseRate(_rate.text) ?? 0,
+    pSpouseRate: _parseRate(_spouseRate.text) ?? 0,
+    pSpouseSharePercent: _parseRate(_spouseShare.text) ?? 0,
+  );
 
   @override
   Widget build(BuildContext pContext) {
@@ -63,7 +93,7 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
       title: Text(vTexts.yearBudgetInstallment),
       content: SingleChildScrollView(
         child: ListenableBuilder(
-          listenable: _rate,
+          listenable: Listenable.merge([_rate, _spouseRate, _spouseShare]),
           builder: (pContext, _) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,6 +115,22 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
                 decoration: InputDecoration(
                   labelText: vTexts.yearBudgetRate,
                   helperText: vTexts.yearBudgetRateHelp,
+                  helperMaxLines: 3,
+                ),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              ),
+              TextField(
+                key: const Key('installment-spouse-rate'),
+                controller: _spouseRate,
+                decoration: InputDecoration(labelText: vTexts.yearBudgetSpouseRate),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              ),
+              TextField(
+                key: const Key('installment-spouse-share'),
+                controller: _spouseShare,
+                decoration: InputDecoration(
+                  labelText: vTexts.yearBudgetSpouseShare,
+                  helperText: vTexts.yearBudgetSpouseHelp,
                   helperMaxLines: 3,
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
@@ -114,9 +160,18 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
             final vText = _amount.text.trim();
             final vCents = vText.isEmpty ? 0 : parseCents(vText);
             final vRate = _parseRate(_rate.text);
-            Navigator.of(
-              pContext,
-            ).pop(vCents == null || vRate == null ? null : (cents: vCents, rate: vRate));
+            final vSpouseRate = _parseRate(_spouseRate.text);
+            final vSpouseShare = _parseRate(_spouseShare.text);
+            Navigator.of(pContext).pop(
+              vCents == null || vRate == null || vSpouseRate == null || vSpouseShare == null
+                  ? null
+                  : (
+                      cents: vCents,
+                      rate: vRate,
+                      spouseRate: vSpouseRate,
+                      spouseShare: vSpouseShare,
+                    ),
+            );
           },
           child: Text(vTexts.save),
         ),

@@ -6,6 +6,7 @@ import '../logic/declaration_sheet.dart';
 import '../logic/money.dart';
 import '../logic/tax_receipts.dart';
 import '../logic/text_pdf.dart';
+import '../logic/year_tax_summary.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'receipt_dialog.dart';
@@ -38,13 +39,49 @@ String declarationFormLabel(AppLocalizations pTexts, DeclarationForm pForm) => s
   DeclarationForm.f2042c => pTexts.declForm2042c,
 };
 
+/// Lignes du bilan de l'année (clé, libellé, montant) ; vide quand il n'y a rien à résumer.
+List<(String, String, String)> declarationSummaryRows(
+  AppLocalizations pTexts,
+  YearTaxSummary pSummary,
+  String Function(int) pMoney,
+) {
+  if (pSummary.isEmpty) {
+    return const [];
+  }
+
+  return [
+    if (pSummary.rents > 0) ...[
+      ('rents', pTexts.declSummaryRents, pMoney(pSummary.rents)),
+      if (pSummary.charges > 0) ('charges', pTexts.declSummaryCharges, pMoney(pSummary.charges)),
+      (
+        'taxable',
+        pSummary.microBetter ? pTexts.declSummaryTaxableMicro : pTexts.declSummaryTaxableReal,
+        pMoney(pSummary.taxable),
+      ),
+    ],
+    if (pSummary.receiptsBenefit > 0)
+      ('benefit', pTexts.declSummaryBenefit, pMoney(pSummary.receiptsBenefit)),
+    if (pSummary.installmentPaid > 0)
+      ('installment', pTexts.declSummaryInstallment, pMoney(pSummary.installmentPaid)),
+  ];
+}
+
 /// La page à imprimer : un intertitre par formulaire, une ligne par case (`#` = intertitre).
 List<String> declarationPdfLines(
   AppLocalizations pTexts,
   List<DeclarationBox> pBoxes,
-  String Function(int) pMoney,
-) {
+  String Function(int) pMoney, {
+  YearTaxSummary? pSummary,
+}) {
   final rLines = <String>[];
+  final vSummary = pSummary == null ? const [] : declarationSummaryRows(pTexts, pSummary, pMoney);
+  if (vSummary.isNotEmpty) {
+    rLines.add('# ${pTexts.declSummaryTitle}');
+    for (final (_, vLabel, vValue) in vSummary) {
+      rLines.add('$vLabel : $vValue');
+    }
+    rLines.add('');
+  }
   for (final vForm in DeclarationForm.values) {
     final vOfForm = [
       for (final vBox in pBoxes)
@@ -89,14 +126,49 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
   List<DeclarationBox> get _boxes =>
       declarationBoxes(widget.settings.rental, widget.settings.taxReceipts, _year);
 
+  YearTaxSummary get _summary => yearTaxSummary(
+    widget.settings.rental,
+    widget.settings.taxReceipts,
+    widget.settings.taxInstallmentCents,
+    _year,
+  );
+
   Future<void> _share(AppLocalizations pTexts, String pLanguage) async {
     final vLines = declarationPdfLines(
       pTexts,
       _boxes,
       (pCents) => formatMoney(pCents, pLanguage: pLanguage),
+      pSummary: _summary,
     );
     final vBytes = await buildTextPdf(pTexts.declPdfTitle(_year), vLines);
     await widget.sharer.shareBytes('declaration-$_year.pdf', vBytes, pMime: 'application/pdf');
+  }
+
+  /// Les chiffres clés de l'année, en tête de page.
+  List<Widget> _summaryTiles(AppLocalizations pTexts, String pLanguage) {
+    final vRows = declarationSummaryRows(
+      pTexts,
+      _summary,
+      (pCents) => formatMoney(pCents, pLanguage: pLanguage),
+    );
+    if (vRows.isEmpty) {
+      return const [];
+    }
+
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        child: Text(pTexts.declSummaryTitle, style: Theme.of(context).textTheme.titleSmall),
+      ),
+      for (final (vKey, vLabel, vValue) in vRows)
+        ListTile(
+          key: Key('decl-summary-$vKey'),
+          dense: true,
+          title: Text(vLabel),
+          trailing: Text(vValue),
+        ),
+      const Divider(),
+    ];
   }
 
   /// La même page en PDF chiffré par un mot de passe, pour l'envoyer au comptable.
@@ -161,6 +233,7 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
                   ),
                 ],
               ),
+              ..._summaryTiles(vTexts, vLanguage),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Text(vTexts.declHint, style: Theme.of(pContext).textTheme.bodySmall),
