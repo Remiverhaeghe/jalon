@@ -607,7 +607,7 @@ void main() {
       await pTester.tap(find.byKey(const Key('pdf-share')));
       await pTester.pumpAndSettle();
       expect(vSharer.names, ['doc.pdf']);
-      await pTester.pageBack();
+      Navigator.of(pTester.element(find.byType(PdfViewerScreen))).pop();
       await pTester.pumpAndSettle();
 
       vProofs.text = 'Bulletin de salaire\nPériode du 01/09/2026\nDossier test';
