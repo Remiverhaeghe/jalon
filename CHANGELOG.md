@@ -13,6 +13,7 @@
 
 ### Ajouté
 
+- Impôts : la date limite annoncée suit la zone choisie dans le calendrier fiscal ; sans zone, on la choisit d'un geste sur l'annonce.
 - Impôts : un bilan par logement loué (loyers, dépenses et solde de l'année, année par année).
 - Impôts : à l'approche du printemps, l'écran annonce la date limite de déclaration au plus tôt et le nombre de jours restants.
 - Budget de l'année : « Lire le taux sur l'avis (photo) » remplit le taux de prélèvement d'après le texte de l'avis d'impôt, à vérifier avant d'enregistrer.

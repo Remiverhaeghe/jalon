@@ -14,6 +14,7 @@ import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'declaration_screen.dart';
 import 'receipt_dialog.dart';
+import 'rental_dialogs.dart';
 import 'rental_accounting_export.dart';
 import 'tax_receipts_screen.dart';
 import 'unit_year_screen.dart';
@@ -80,7 +81,10 @@ class TaxHubScreen extends StatelessWidget {
         builder: (pContext, _) {
           final vGaps = declarationGaps(settings.rental, settings.taxReceipts, vYear);
 
-          final vDeadline = nextDeclarationDeadline(items.now, DeclarationZone.first);
+          final vDeadline = nextDeclarationDeadline(
+            items.now,
+            settings.taxZone ?? DeclarationZone.first,
+          );
           final vDays = daysUntil(vDeadline, items.now);
 
           return ListView(
@@ -89,6 +93,13 @@ class TaxHubScreen extends StatelessWidget {
                 ListTile(
                   key: const Key('tax-deadline'),
                   leading: const Icon(Icons.event_outlined),
+                  subtitle: settings.taxZone == null ? Text(vTexts.taxHubDeadlineZone) : null,
+                  onTap: () async {
+                    final vZone = await askDeclarationZone(pContext);
+                    if (vZone != null) {
+                      await settings.setTaxZone(vZone);
+                    }
+                  },
                   title: Text(
                     vTexts.taxHubDeadline(
                       DateFormat.yMMMMd(

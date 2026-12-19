@@ -1003,6 +1003,7 @@
   "taxHubAccountantNote": "This year's declaration and receipts in one password-encrypted PDF.",
   "taxHubUnits": "Summary by rental",
   "taxHubDeadline": "Online declaration: earliest deadline {date}, D-{days}.",
+  "taxHubDeadlineZone": "Tap to choose your zone: the date depends on the department.",
   "unitYearTitle": "Summary by rental",
   "unitYearOf": "Year {year}",
   "unitYearLine": "Rents {rents}, expenses {expenses}, balance {net}",
