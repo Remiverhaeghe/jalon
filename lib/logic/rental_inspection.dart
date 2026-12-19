@@ -128,9 +128,16 @@ class RentalInspection {
       kind: vKind,
       date: vDate,
       tenant: vTenant is String ? vTenant : '',
-      rooms: vRooms is List ? vRooms.map(RoomCheck.fromJson).whereType<RoomCheck>().toList() : const [],
+      rooms: vRooms is List
+          ? vRooms.map(RoomCheck.fromJson).whereType<RoomCheck>().toList()
+          : const [],
       notes: vNotes is String ? vNotes : '',
-      photos: vPhotos is List ? [for (final vName in vPhotos) if (vName is String) vName] : const [],
+      photos: vPhotos is List
+          ? [
+              for (final vName in vPhotos)
+                if (vName is String) vName,
+            ]
+          : const [],
     );
   }
 }

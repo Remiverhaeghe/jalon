@@ -38,7 +38,10 @@ class _RentalInspectionScreenState extends State<RentalInspectionScreen> {
   late final _notes = TextEditingController(text: widget.inspection.notes);
   late final _rooms = [
     for (final vRoom in widget.inspection.rooms)
-      (name: TextEditingController(text: vRoom.name), note: TextEditingController(text: vRoom.note)),
+      (
+        name: TextEditingController(text: vRoom.name),
+        note: TextEditingController(text: vRoom.note),
+      ),
   ];
   late final _states = [for (final vRoom in widget.inspection.rooms) vRoom.state];
   late var _photos = [...widget.inspection.photos];
@@ -112,7 +115,11 @@ class _RentalInspectionScreenState extends State<RentalInspectionScreen> {
     rooms: [
       for (final (vAt, vRoom) in _rooms.indexed)
         if (vRoom.name.text.trim().isNotEmpty)
-          RoomCheck(name: vRoom.name.text.trim(), state: _states[vAt], note: vRoom.note.text.trim()),
+          RoomCheck(
+            name: vRoom.name.text.trim(),
+            state: _states[vAt],
+            note: vRoom.note.text.trim(),
+          ),
     ],
   );
 

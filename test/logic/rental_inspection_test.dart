@@ -30,15 +30,24 @@ void main() {
     expect(vWorse.map((pRoom) => pRoom.name.trim()), ['salon', 'Chambre']);
   });
 
-  test('l\'entrée retenue est la plus récente du même logement, au plus tard le jour de la sortie', () {
-    final vLater = inspection('e2', InspectionKind.entry, DateTime(2025, 9, 1), const []);
-    final vFuture = inspection('e3', InspectionKind.entry, DateTime(2027, 1, 1), const []);
-    final vOther = inspection('e4', InspectionKind.entry, DateTime(2026, 1, 1), const [], pUnit: 'x');
-    final vExit = inspection('s', InspectionKind.exit, DateTime(2026, 8, 31), const []);
+  test(
+    'l\'entrée retenue est la plus récente du même logement, au plus tard le jour de la sortie',
+    () {
+      final vLater = inspection('e2', InspectionKind.entry, DateTime(2025, 9, 1), const []);
+      final vFuture = inspection('e3', InspectionKind.entry, DateTime(2027, 1, 1), const []);
+      final vOther = inspection(
+        'e4',
+        InspectionKind.entry,
+        DateTime(2026, 1, 1),
+        const [],
+        pUnit: 'x',
+      );
+      final vExit = inspection('s', InspectionKind.exit, DateTime(2026, 8, 31), const []);
 
-    expect(entryFor([vEntry, vLater, vFuture, vOther, vExit], vExit)?.id, 'e2');
-    expect(entryFor([vFuture, vOther], vExit), isNull);
-  });
+      expect(entryFor([vEntry, vLater, vFuture, vOther, vExit], vExit)?.id, 'e2');
+      expect(entryFor([vFuture, vOther], vExit), isNull);
+    },
+  );
 
   test('un état des lieux passe par le JSON, et les lignes illisibles sont écartées', () {
     final vOne = RentalInspection(
@@ -71,10 +80,15 @@ void main() {
 
   test('les états des lieux se retrouvent par logement, du plus récent au plus ancien', () {
     final vNew = inspection('n', InspectionKind.exit, DateTime(2026, 8, 31), const []);
-    final vData = const RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')])
-        .withInspection(vEntry)
-        .withInspection(vNew)
-        .withInspection(inspection('o', InspectionKind.entry, DateTime(2020, 1, 1), const [], pUnit: 'x'));
+    final vData =
+        const RentalData(
+              units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+            )
+            .withInspection(vEntry)
+            .withInspection(vNew)
+            .withInspection(
+              inspection('o', InspectionKind.entry, DateTime(2020, 1, 1), const [], pUnit: 'x'),
+            );
 
     expect(vData.inspectionsOf('v').map((pOne) => pOne.id), ['n', 'e']);
     expect(vData.withoutInspection('n').inspectionsOf('v').map((pOne) => pOne.id), ['e']);

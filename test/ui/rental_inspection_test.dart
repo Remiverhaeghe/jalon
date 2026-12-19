@@ -59,7 +59,9 @@ void main() {
   testWidgets('un état des lieux se saisit pièce par pièce', (pTester) async {
     final vSettings = await open(
       pTester,
-      const RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]),
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+      ),
     );
 
     await pTester.tap(find.byKey(const Key('inspection-add-v')));

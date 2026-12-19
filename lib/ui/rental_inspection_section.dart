@@ -149,9 +149,9 @@ class RentalInspectionSection extends StatelessWidget {
               ),
             ),
             subtitle: switch (vOne.kind == InspectionKind.exit ? entryFor(vAll, vOne) : null) {
-              final RentalInspection vEntry
-                  when worsenedRooms(vEntry, vOne).isNotEmpty =>
-                Text(vTexts.inspectionWorse(worsenedRooms(vEntry, vOne).length)),
+              final RentalInspection vEntry when worsenedRooms(vEntry, vOne).isNotEmpty => Text(
+                vTexts.inspectionWorse(worsenedRooms(vEntry, vOne).length),
+              ),
               _ => null,
             },
             trailing: IconButton(

@@ -379,8 +379,7 @@ class RentalData {
     if (leases.isNotEmpty) 'leases': [for (final vLease in leases) vLease.toJson()],
     if (!landlord.isEmpty) 'landlord': landlord.toJson(),
     if (payments.isNotEmpty) 'payments': [for (final vPay in payments) vPay.toJson()],
-    if (inspections.isNotEmpty)
-      'inspections': [for (final vOne in inspections) vOne.toJson()],
+    if (inspections.isNotEmpty) 'inspections': [for (final vOne in inspections) vOne.toJson()],
   };
 
   /// Relit les données ; une entrée abîmée est ignorée, le reste est gardé.
