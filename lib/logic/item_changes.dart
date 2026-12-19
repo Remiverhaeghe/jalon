@@ -48,12 +48,12 @@ List<ItemChange> diffItem(JalonItem pOld, JalonItem pNew, DateTime pNow) {
   final vNewKeys = pNew.history.map(key).toSet();
   for (final vEntry in pNew.history) {
     if (!vOldKeys.contains(key(vEntry))) {
-      note(ItemChangeKind.done, null, dateToJson(vEntry.date), same);
+      note<String>(ItemChangeKind.done, null, dateToJson(vEntry.date), same);
     }
   }
   for (final vEntry in pOld.history) {
     if (!vNewKeys.contains(key(vEntry))) {
-      note(ItemChangeKind.done, dateToJson(vEntry.date), null, same);
+      note<String>(ItemChangeKind.done, dateToJson(vEntry.date), null, same);
     }
   }
 
