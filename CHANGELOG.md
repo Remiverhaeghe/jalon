@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Analyse bancaire : quand un relevé PDF ne donne aucune opération, le journal note la forme de ses lignes (chiffres et mots remplacés par des signes, rien du contenu) pour comprendre ce que le lecteur ne reconnaît pas ; avec le journal détaillé, la forme est aussi notée pour les relevés lus.
 - Voyages : depuis la liste « Avant de partir », « Mettre des abonnements en pause » propose les abonnements des voyageurs (tous cochés, on décoche ceux qu'on garde) et les met en pause jusqu'au jour du retour ; la pause entre au journal de chaque abonnement.
 - Voyages : une liste « Avant de partir » à cocher par voyage (assurance voyage, carte européenne d'assurance maladie, visa, courrier, abonnements, médicaments), avec l'avancement sur la ligne du voyage.
 - Démarches d'un enfant : sur ses papiers, « Démarches de … » range dans son dossier les démarches de son âge : déclaration de naissance (5 jours), Caf et mutuelle (30 jours), mode de garde, inscription à l'école, carte d'identité, puis à chaque rentrée l'assurance scolaire et le certificat médical de sport. Sans doublon, avec un jour conseillé quand il existe.
