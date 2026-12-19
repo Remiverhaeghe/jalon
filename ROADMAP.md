@@ -83,7 +83,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 41. Reporter un rappel, heures calmes (fait : heure des rappels au choix ; report d'un rappel à ajouter)
 42. Fin de promotion : prix qui change après N mois (fait : prix appliqué à l'ouverture ; rappel avant la fin à ajouter)
 43. Bailleur : états des lieux avec photos et PDF
-44. Bailleur : départ d'un locataire (préavis, relocation, restitution du dépôt)
+44. Bailleur : départ d'un locataire (préavis, restitution du dépôt avec pénalité de retard : fait ; relocation à ajouter)
 45. Bailleur : copropriété (appels de fonds, assemblée, charges récupérables)
 46. Bailleur : taxe foncière par logement
 47. Voiture : coût total au kilomètre (fait)
