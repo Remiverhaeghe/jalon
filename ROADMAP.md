@@ -91,7 +91,6 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 47. Voiture : coût total au kilomètre (fait)
 48. Sinistres : déclaration, chronologie, photos et PDF joints (fait)
 49. Remboursements de santé : reste à charge (fait)
-50. Aide à la déclaration : toutes les cases de l'année (2044, 2042, 5ND, 7UF, 7DB, 7GA) en une page à imprimer (fait)
 50. Bilan de l'année en PDF (fait)
 51. Travaux et garanties transmis à Atelier et Home (fait : fichier jalon-echeances, lu par Atelier pour les garanties et par Home pour l'entretien)
 52. Ajout par photo d'un courrier (fait : fournisseur, montant, date, préavis, rythme, reconduction proposés)
@@ -112,6 +111,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 65. Synchronisation téléphone et web par le PC (choix : fusion manuelle chiffrée par le PC, web sur le Wi-Fi de la maison ; fait : date d'enregistrement, fusion, récepteur du PC et bouton sur le téléphone ; web faite par la page servie depuis le PC ; suppressions propagées ; papiers et réglages ajoutés quand ils manquent ; photos et pièces jointes ajoutées ; démarches fusionnées sans perte ; reste la fusion fine des dossiers et papiers)
 66. Journal des modifications d'un élément (fait : nom, montant, échéance, préavis, rythme, arrêt, pause ; passages d'entretien faits ; reste les renouvellements groupés)
 67. Profils et navigation en onglets (maquettes validées ; faits : propriétaire par élément, proches, sélecteur de l'accueil et filtrage des éléments ; faits aussi : dossiers de papiers par profil ; faits aussi : cinq onglets, Maison, Plus et Paramètres avec mentions légales ; faits aussi : icône roue, écran de lancement, marque des PDF et des écrans vides ; reste le filtrage des relevés, des illustrations propres à chaque écran vide, l'icône et les états vides)
+68. Aide à la déclaration : toutes les cases de l'année (2044, 2042, 5ND, 7UF, 7DB, 7GA) en une page à imprimer (fait)
 
 ## À prévoir
 
