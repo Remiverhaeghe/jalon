@@ -45,7 +45,12 @@ void main() {
   test('la durée de vie est gardée dans le JSON', () {
     final vBack = JalonItem.fromJson(_item('a', bought: DateTime(2020, 3, 1), years: 10).toJson());
     expect(vBack!.lifeYears, 10);
-    final vBad = JalonItem.fromJson({'id': 'a', 'family': 'warranty', 'name': 'a', 'lifeYears': -3});
+    final vBad = JalonItem.fromJson({
+      'id': 'a',
+      'family': 'warranty',
+      'name': 'a',
+      'lifeYears': -3,
+    });
     expect(vBad!.lifeYears, isNull);
   });
 }
