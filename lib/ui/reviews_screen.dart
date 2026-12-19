@@ -18,6 +18,7 @@ import 'household_tax_screen.dart';
 import 'incomplete_screen.dart';
 import 'inventory_screen.dart';
 import 'key_tiles.dart';
+import 'cancel_sim_screen.dart';
 import 'renegotiate_screen.dart';
 import 'rental_screen.dart';
 import 'theme.dart';
@@ -182,6 +183,15 @@ class ReviewsScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(builder: (_) => RenegotiateScreen(items: items)),
+            ),
+          ),
+          ListTile(
+            key: const Key('review-cancel-sim'),
+            leading: const Icon(Icons.content_cut_outlined),
+            title: Text(vTexts.cancelSimTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => vNavigator.push(
+              MaterialPageRoute<void>(builder: (_) => CancelSimScreen(items: items)),
             ),
           ),
           ListTile(

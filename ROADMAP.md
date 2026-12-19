@@ -95,7 +95,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 53. Ajout par partage depuis une autre appli
 54. Lecture d'un contrat PDF : durée, préavis, reconduction
 55. Import d'un agenda ICS (déjà fait)
-56. Simulateur « et si je résilie »
+56. Simulateur « et si je résilie » (fait : économie, date d'arrêt et préavis)
 57. Contrats à renégocier (déjà fait)
 58. Comparaison d'une année à l'autre (déjà fait pour les factures)
 59. Objectifs d'épargne (déjà fait)
