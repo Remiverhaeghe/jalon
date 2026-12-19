@@ -90,4 +90,73 @@ void main() {
       expect(vMerge.data.todos.single.stage, TodoStage.accepted);
     });
   });
+  group('papiers et règles présents des deux côtés', () {
+    Paper paper({String? proof}) => Paper(
+      id: 'p',
+      folderId: 'f',
+      kind: PaperKind.payslip,
+      period: DateTime(2026, 1),
+      proof: proof,
+    );
+    PaperRule rule({DateTime? to, PaperCadence? cadence}) => PaperRule(
+      id: 'r',
+      folderId: 'f',
+      kind: PaperKind.payslip,
+      from: DateTime(2026, 1),
+      to: to,
+      cadence: cadence,
+    );
+
+    test('la photo prise d\'un seul côté est gardée, celle du local passe avant', () {
+      final vMerge = mergePapers(
+        PaperData(papers: [paper()]),
+        PaperData(papers: [paper(proof: 'distant.jpg')]),
+      );
+
+      expect(vMerge.data.papers.single.proof, 'distant.jpg');
+      expect(vMerge.updated, 1);
+      expect(vMerge.added, 0);
+      expect(
+        mergePapers(
+          PaperData(papers: [paper(proof: 'local.jpg')]),
+          PaperData(papers: [paper(proof: 'distant.jpg')]),
+        ).data.papers.single.proof,
+        'local.jpg',
+      );
+      expect(
+        mergePapers(PaperData(papers: [paper()]), PaperData(papers: [paper()])).updated,
+        0,
+      );
+    });
+
+    test('une règle arrêtée d\'un seul côté reste arrêtée', () {
+      final vMerge = mergePapers(
+        PaperData(rules: [rule()]),
+        PaperData(rules: [rule(to: DateTime(2026, 6), cadence: PaperCadence.yearly)]),
+      );
+
+      expect(vMerge.data.rules.single.to, DateTime(2026, 6));
+      expect(vMerge.data.rules.single.cadence, PaperCadence.yearly);
+      expect(vMerge.updated, 1);
+      expect(
+        mergePapers(
+          PaperData(rules: [rule(to: DateTime(2026, 3))]),
+          PaperData(rules: [rule(to: DateTime(2026, 6))]),
+        ).data.rules.single.to,
+        DateTime(2026, 3),
+      );
+      expect(mergePapers(PaperData(rules: [rule()]), PaperData(rules: [rule()])).updated, 0);
+    });
+
+    test('un papier ou une règle nouveaux de l\'autre côté s\'ajoutent une seule fois', () {
+      final vMerge = mergePapers(
+        const PaperData(),
+        PaperData(papers: [paper(), paper()], rules: [rule(), rule()]),
+      );
+
+      expect(vMerge.data.papers, hasLength(1));
+      expect(vMerge.data.rules, hasLength(1));
+      expect(vMerge.added, 2);
+    });
+  });
 }
