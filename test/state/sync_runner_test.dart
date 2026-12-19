@@ -39,10 +39,7 @@ const _ready = PcBridge(host: '192.168.1.20', token: 'jeton-fictif');
 const _phrase = 'phrase-de-synchro';
 
 Future<ItemsController> _open(List<JalonItem> pItems) async {
-  final vItems = ItemsController(
-    MemoryItemStore(pItems),
-    clock: () => fixedNow,
-  );
+  final vItems = ItemsController(MemoryItemStore(pItems), clock: () => fixedNow);
   await vItems.load();
 
   return vItems;
@@ -79,34 +76,39 @@ void main() {
     expect(importBackup((await openText(vLink.held!, _phrase))!), hasLength(1));
   });
 
-  test('la fusion ramène ce qui manque et garde le plus récent, puis le PC reçoit le tout', () async {
-    final vRemoteItems = [
-      sampleSubscription(pName: 'Nom récent').copyWith(updatedAt: DateTime.utc(2026, 12, 10)),
-      sampleSubscription(pId: 'b', pName: 'Venu du web'),
-    ];
-    final vLink = _MemorySyncLink(
-      await sealText(exportBackup(vRemoteItems, fixedNow), _phrase, pIterations: 1000),
-    );
-    final vLocal = await _open([
-      sampleSubscription().copyWith(updatedAt: DateTime.utc(2026, 12, 1)),
-    ]);
+  test(
+    'la fusion ramène ce qui manque et garde le plus récent, puis le PC reçoit le tout',
+    () async {
+      final vRemoteItems = [
+        sampleSubscription(pName: 'Nom récent').copyWith(updatedAt: DateTime.utc(2026, 12, 10)),
+        sampleSubscription(pId: 'b', pName: 'Venu du web'),
+      ];
+      final vLink = _MemorySyncLink(
+        await sealText(exportBackup(vRemoteItems, fixedNow), _phrase, pIterations: 1000),
+      );
+      final vLocal = await _open([
+        sampleSubscription().copyWith(updatedAt: DateTime.utc(2026, 12, 1)),
+      ]);
 
-    final vOutcome = await runSync(
-      pLink: vLink,
-      pBridgeStore: MemoryPcBridgeStore(_ready),
-      pItems: vLocal,
-      pPassphrase: _phrase,
-      pIterations: 1000,
-    );
+      final vOutcome = await runSync(
+        pLink: vLink,
+        pBridgeStore: MemoryPcBridgeStore(_ready),
+        pItems: vLocal,
+        pPassphrase: _phrase,
+        pIterations: 1000,
+      );
 
-    expect((vOutcome.added, vOutcome.updated), (1, 1));
-    expect(vLocal.allItems.map((v) => v.name).toSet(), {'Nom récent', 'Venu du web'});
-    final vHeld = importBackup((await openText(vLink.held!, _phrase))!)!;
-    expect(vHeld, hasLength(2));
-  });
+      expect((vOutcome.added, vOutcome.updated), (1, 1));
+      expect(vLocal.allItems.map((v) => v.name).toSet(), {'Nom récent', 'Venu du web'});
+      final vHeld = importBackup((await openText(vLink.held!, _phrase))!)!;
+      expect(vHeld, hasLength(2));
+    },
+  );
 
   test('un mauvais mot de passe ne change rien ni ici ni sur le PC', () async {
-    final vLink = _MemorySyncLink(await sealText(exportBackup([sampleSubscription()], fixedNow), _phrase, pIterations: 1000));
+    final vLink = _MemorySyncLink(
+      await sealText(exportBackup([sampleSubscription()], fixedNow), _phrase, pIterations: 1000),
+    );
     final vBefore = vLink.held;
     final vLocal = await _open([sampleSubscription(pId: 'z')]);
 
