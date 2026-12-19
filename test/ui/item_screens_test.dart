@@ -387,7 +387,7 @@ void main() {
     await tapText(pTester, 'Lave-linge test');
     await tapText(pTester, 'Modifier');
     expect(find.text('30, 7'), findsOneWidget);
-    await pTester.enterText(find.byType(TextFormField).at(3), '60, 14');
+    await pTester.enterText(find.byType(TextFormField).at(4), '60, 14');
     await tapText(pTester, 'Enregistrer');
 
     expect(vStore.saved.single.remindDays, [60, 14]);

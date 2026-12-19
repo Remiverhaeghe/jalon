@@ -136,6 +136,7 @@ class JalonItem {
     this.history = const [],
     this.purchased,
     this.warrantyMonths,
+    this.lifeYears,
     this.pausedUntil,
     this.proof,
     this.odometerKm,
@@ -195,6 +196,9 @@ class JalonItem {
 
   /// Garantie : durée en mois à partir de l'achat.
   final int? warrantyMonths;
+
+  /// Durée de vie attendue d'un équipement, en années depuis l'achat.
+  final int? lifeYears;
 
   /// Abonnement suspendu : jour de reprise des paiements, qui ne comptent pas d'ici là.
   final DateTime? pausedUntil;
@@ -282,6 +286,7 @@ class JalonItem {
     history: history ?? this.history,
     purchased: purchased ?? this.purchased,
     warrantyMonths: warrantyMonths,
+    lifeYears: lifeYears,
     pausedUntil: clearPause ? null : (pausedUntil ?? this.pausedUntil),
     proof: clearProof ? null : (proof ?? this.proof),
     odometerKm: odometerKm ?? this.odometerKm,
@@ -314,6 +319,7 @@ class JalonItem {
     if (history.isNotEmpty) 'history': [for (final vEntry in history) vEntry.toJson()],
     if (purchased != null) 'purchased': dateToJson(purchased!),
     if (warrantyMonths != null) 'warrantyMonths': warrantyMonths,
+    if (lifeYears != null) 'lifeYears': lifeYears,
     if (pausedUntil != null) 'pausedUntil': dateToJson(pausedUntil!),
     if (proof != null) 'proof': proof,
     if (odometerKm != null) 'odometerKm': odometerKm,
@@ -344,6 +350,7 @@ class JalonItem {
     final vEveryKm = pJson['everyKm'];
     final vHistory = pJson['history'];
     final vWarranty = pJson['warrantyMonths'];
+    final vLife = pJson['lifeYears'];
     final vProof = pJson['proof'];
     final vOdometer = pJson['odometerKm'];
     final vChanges = pJson['priceChanges'];
@@ -371,6 +378,7 @@ class JalonItem {
           : const [],
       purchased: dateFromJson(pJson['purchased']),
       warrantyMonths: vWarranty is int ? vWarranty : null,
+      lifeYears: vLife is int && vLife > 0 ? vLife : null,
       pausedUntil: dateFromJson(pJson['pausedUntil']),
       proof: vProof is String && vProof.isNotEmpty ? vProof : null,
       odometerKm: vOdometer is int ? vOdometer : null,

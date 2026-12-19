@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
 import '../logic/due.dart';
+import '../logic/end_of_life.dart';
 import '../logic/invoice_apply.dart';
 import '../logic/invoice_reader.dart';
 import '../logic/item.dart';
@@ -165,6 +166,15 @@ class ItemDetailScreen extends StatelessWidget {
           _Fact(label: pTexts.factPurchased, value: pDate.format(pItem.purchased!)),
         if (warrantyEnd(pItem) case final DateTime vEnd)
           _Fact(label: pTexts.factWarrantyEnd, value: pDate.format(vEnd)),
+        if (endOfLife(pItem) case final DateTime vLife)
+          _Fact(
+            label: pTexts.factLifeEnd,
+            value: switch (lifeStage(pItem, items.now)) {
+              LifeStage.over => pTexts.lifeOver(pDate.format(vLife)),
+              LifeStage.soon => pTexts.lifeSoon(pDate.format(vLife)),
+              _ => pDate.format(vLife),
+            },
+          ),
         if (pItem.amountCents != null)
           _Fact(
             label: pTexts.fieldPrice,

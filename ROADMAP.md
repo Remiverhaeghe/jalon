@@ -102,7 +102,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 60. Courses de l'entretien
 61. Famille et enfants
 62. Voyages
-63. Fin de vie des équipements
+63. Fin de vie des équipements (fait : durée de vie attendue, fiche ; rappel de remplacement à faire)
 64. Apparence : thème, taille du texte, langue (fait)
 65. Synchronisation téléphone et web par le PC
 66. Journal des modifications d'un élément (fait : nom, montant, échéance, préavis, rythme, arrêt, pause ; reste les passages d'entretien et les renouvellements groupés)
