@@ -379,6 +379,7 @@
   "statementsChoose": "Choisir un relevé",
   "statementsPdfFailed": "Ce PDF n'a pas pu être lu : essaie l'export CSV de ta banque.",
   "statementsScanned": "Ce relevé est un scan, lu par reconnaissance de texte : un chiffre peut être mal lu, vérifie les soldes avant de t'y fier.",
+  "statementsScannedUnchecked": "Ce relevé est un scan lu par reconnaissance de texte, et aucun solde n'a pu être contrôlé : relis les montants avant de t'y fier.",
   "statementsEmpty": "Aucune opération reconnue dans ce fichier.",
   "statementsSummary": "{count} opérations lues, {skipped} ignorées, du {from} au {to}",
   "@statementsSummary": {"placeholders": {"count": {"type": "int"}, "skipped": {"type": "int"}, "from": {"type": "String"}, "to": {"type": "String"}}},

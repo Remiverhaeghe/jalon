@@ -343,7 +343,11 @@ class _StatementsScreenState extends State<StatementsScreen> {
               Padding(
                 key: const Key('statements-scanned'),
                 padding: const EdgeInsets.only(top: 12),
-                child: Text(AppLocalizations.of(context).statementsScanned),
+                child: Text(
+                  _checked == 0
+                      ? AppLocalizations.of(context).statementsScannedUnchecked
+                      : AppLocalizations.of(context).statementsScanned,
+                ),
               ),
             if (statementFigures(vLines) case final vFigures?)
               Padding(

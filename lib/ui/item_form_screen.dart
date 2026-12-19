@@ -170,10 +170,14 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final vFill = vText == null
         ? const InvoiceFill()
         : invoiceFill(_family, readInvoice(vText, widget.items.now));
+    // Un courrier d'abonnement peut aussi dire le préavis ou le rythme de paiement
+    final vGuess = vText != null && _family == DueFamily.subscription
+        ? readContract(vText)
+        : const ContractGuess();
     if (!mounted) {
       return;
     }
-    if (vFill.isEmpty) {
+    if (vFill.isEmpty && vGuess.isEmpty) {
       vMessenger.showSnackBar(SnackBar(content: Text(pTexts.invoiceNothing)));
 
       return;
@@ -189,6 +193,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       if (vFill.noteLine case final String vLine when !_note.text.contains(vLine)) {
         _note.text = _note.text.trim().isEmpty ? vLine : '${_note.text.trim()}\n$vLine';
       }
+      _applyGuess(pTexts, vGuess);
     });
     vMessenger.showSnackBar(SnackBar(content: Text(pTexts.invoiceFilled)));
   }
@@ -207,26 +212,29 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
 
       return;
     }
+    setState(() => _applyGuess(pTexts, vGuess));
+    vMessenger.showSnackBar(SnackBar(content: Text(pTexts.contractFilled)));
+  }
+
+  /// Reporte dans le formulaire ce qu'un texte dit du préavis, du rythme et de l'engagement.
+  void _applyGuess(AppLocalizations pTexts, ContractGuess pGuess) {
     final vParts = [
-      if (vGuess.commitmentMonths case final int vMonths) pTexts.contractNoteCommitment(vMonths),
-      if (vGuess.autoRenew case final bool vAuto)
+      if (pGuess.commitmentMonths case final int vMonths) pTexts.contractNoteCommitment(vMonths),
+      if (pGuess.autoRenew case final bool vAuto)
         vAuto ? pTexts.contractNoteAuto : pTexts.contractNoteNoAuto,
     ];
-    setState(() {
-      if (vGuess.noticeDays case final int vDays) {
-        _notice.text = vDays.toString();
+    if (pGuess.noticeDays case final int vDays) {
+      _notice.text = vDays.toString();
+    }
+    for (final vPeriod in BillingPeriod.values) {
+      if (vPeriod.months == pGuess.periodMonths) {
+        _period = vPeriod;
       }
-      for (final vPeriod in BillingPeriod.values) {
-        if (vPeriod.months == vGuess.periodMonths) {
-          _period = vPeriod;
-        }
-      }
-      final vLine = vParts.join(' · ');
-      if (vLine.isNotEmpty && !_note.text.contains(vLine)) {
-        _note.text = _note.text.trim().isEmpty ? vLine : '${_note.text.trim()}\n$vLine';
-      }
-    });
-    vMessenger.showSnackBar(SnackBar(content: Text(pTexts.contractFilled)));
+    }
+    final vLine = vParts.join(' · ');
+    if (vLine.isNotEmpty && !_note.text.contains(vLine)) {
+      _note.text = _note.text.trim().isEmpty ? vLine : '${_note.text.trim()}\n$vLine';
+    }
   }
 
   Future<void> _pickDate() async {

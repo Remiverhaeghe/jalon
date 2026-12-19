@@ -78,6 +78,7 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('statements-scanned')), findsOneWidget);
+    expect(find.textContaining('aucun solde'), findsOneWidget);
     expect(find.text('Streaming test'), findsOneWidget);
   });
 
