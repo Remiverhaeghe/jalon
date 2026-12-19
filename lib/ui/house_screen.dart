@@ -12,6 +12,7 @@ import 'meters_screen.dart';
 import 'rental_screen.dart';
 import 'tax_receipts_screen.dart';
 import 'trips_screen.dart';
+import 'year_budget_screen.dart';
 import '../storage/proof_store.dart';
 
 /// Onglet Maison : tout ce qui touche aux lieux et aux biens (logements loués, voiture, coût de la
@@ -87,6 +88,13 @@ class HouseScreen extends StatelessWidget {
               pIcon: Icons.report_problem_outlined,
               pTitle: vTexts.incidentsOpen,
               pBuilder: (_) => IncidentsScreen(settings: vSettings, proofs: items.proofs),
+            ),
+            _tile(
+              pContext,
+              pKey: const Key('house-budget'),
+              pIcon: Icons.event_note_outlined,
+              pTitle: vTexts.yearBudgetTitle,
+              pBuilder: (_) => YearBudgetScreen(items: items),
             ),
             _tile(
               pContext,

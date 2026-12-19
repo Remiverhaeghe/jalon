@@ -65,8 +65,8 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 23. Abonnements oubliés : paiement qui revient dans les relevés sans élément Jalon, proposé à l'ajout
 24. Hausse de prix repérée sur un relevé de compte : changement de prix noté seul sur l'abonnement
 25. Résiliation guidée : préavis, lettre, envoi en recommandé électronique ou papier, suivi jusqu'au dernier prélèvement
-26. Calendrier de l'année : vue annuelle des grosses dépenses (taxe foncière, assurances, entretien) pour lisser le budget
-27. Provisions mensuelles : montant à mettre de côté chaque mois pour couvrir les dépenses annuelles à venir
+26. Calendrier de l'année : vue annuelle des grosses dépenses (taxe foncière, assurances, entretien) pour lisser le budget (fait : écran Budget de l'année ; reste la taxe foncière des logements loués)
+27. Provisions mensuelles : montant à mettre de côté chaque mois pour couvrir les dépenses annuelles à venir (fait : dans le Budget de l'année)
 28. Widget d'écran d'accueil enrichi : prochaine échéance, loyers du mois reçus, papiers manquants
 29. Recherche par la voix et par photo d'un document dans les papiers rangés
 30. Partage d'un élément ou d'un dossier en PDF chiffré avec un proche
