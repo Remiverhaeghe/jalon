@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Calendrier vaccinal des enfants : un proche peut avoir une date de naissance (jj/mm/aaaa). Sur ses papiers, « Calendrier vaccinal » crée son dossier et un rendez-vous par étape à venir (2, 3, 4, 5, 6, 11, 12 et 16 mois, 6 ans, 11 ans), d'après le calendrier officiel, sans doublon. Les étapes passées depuis plus de deux mois sont réputées faites. Rappels seulement : le carnet de santé fait foi.
 - Voitures par profil : chaque voiture a un propriétaire, une voiture neuve va au profil montré, et la liste du carnet de la voiture suit le profil choisi.
 - Écrans vides illustrés : papiers, compteurs, sinistres, soins, épargne, coffre, proches, voiture, fiches de paie et inventaire ont chacun leur dessin dans un disque à la couleur de leur famille, avec la petite forme de la famille (rond, losange, carré). L'accueil garde la roue.
 - Paramètres : « Envoyer le journal au PC » dépose le journal de l'appli et celui des plantages sur l'ordinateur de la maison, sans la sauvegarde ni tes données. Le choix de la langue et de la taille du texte reste dans « Apparence ».

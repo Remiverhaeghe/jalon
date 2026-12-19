@@ -3,7 +3,7 @@ import 'item.dart';
 /// Un proche dont on suit aussi les papiers et les échéances (un frère, un parent). « Moi » n'est
 /// pas rangé : c'est le profil de départ, d'identifiant vide, qui reçoit tout ce qui existait avant.
 class Profile {
-  const Profile({required this.id, required this.name});
+  const Profile({required this.id, required this.name, this.birthDate});
 
   /// Identifiant du profil « moi » : vide, pour que les données d'avant les profils s'y rattachent
   /// sans migration.
@@ -12,7 +12,16 @@ class Profile {
   final String id;
   final String name;
 
-  Map<String, Object?> toJson() => {'id': id, 'name': name};
+  /// Date de naissance d'un enfant : sans elle, le profil est celui d'un adulte.
+  final DateTime? birthDate;
+
+  bool get isChild => birthDate != null;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    if (birthDate != null) 'birth': dateToJson(birthDate!),
+  };
 
   static Profile? fromJson(Object? pJson) {
     if (pJson is! Map<String, Object?>) {
@@ -24,7 +33,7 @@ class Profile {
       return null;
     }
 
-    return Profile(id: vId, name: vName.trim());
+    return Profile(id: vId, name: vName.trim(), birthDate: dateFromJson(pJson['birth']));
   }
 }
 

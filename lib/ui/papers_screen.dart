@@ -9,6 +9,7 @@ import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
+import 'child_vaccines_action.dart';
 import 'classeur_import_dialog.dart';
 import 'folder_screen.dart';
 import 'paper_import.dart';
@@ -37,6 +38,46 @@ class PapersScreen extends StatelessWidget {
 
   /// Abonnements dont le point du Classeur met les montants à jour ; sans eux, seuls les papiers.
   final ItemsController? items;
+
+  /// L'enfant dont on voit les papiers : le profil montré, quand il a une date de naissance.
+  Profile? _viewedChild() {
+    final vOwner = items?.view.ownerId;
+    if (vOwner == null || settings == null) {
+      return null;
+    }
+    for (final vProfile in settings!.profiles) {
+      if (vProfile.id == vOwner && vProfile.isChild) {
+        return vProfile;
+      }
+    }
+
+    return null;
+  }
+
+  Widget _vaccineButton(BuildContext pContext, AppLocalizations pTexts, Profile pChild) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FilledButton.tonalIcon(
+          key: const Key('vaccine-schedule'),
+          onPressed: () async {
+            final vMessenger = ScaffoldMessenger.of(pContext);
+            final vAdded = await addVaccineSchedule(pTexts, papers, pChild);
+            vMessenger.showSnackBar(
+              SnackBar(content: Text(pTexts.vaccineAdded(vAdded, pChild.name))),
+            );
+          },
+          icon: const Icon(Icons.vaccines_outlined),
+          label: Text(pTexts.vaccineFolderAction(pChild.name)),
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Text(pTexts.vaccineDisclaimer, style: Theme.of(pContext).textTheme.bodySmall),
+        ),
+      ],
+    ),
+  );
 
   /// Change un dossier de profil : « Moi » ou l'un des proches.
   Future<void> _moveFolder(BuildContext pContext, PaperFolder pFolder) async {
@@ -176,7 +217,8 @@ class PapersScreen extends StatelessWidget {
         listenable: Listenable.merge([papers, ?items]),
         builder: (pBuilder, _) {
           final vFolders = papers.foldersOfView(items?.view ?? const ProfileView.all());
-          if (vFolders.isEmpty) {
+          final vChild = _viewedChild();
+          if (vFolders.isEmpty && vChild == null) {
             return Center(
               child: EmptyNote(
                 text: vTexts.papersEmpty,
@@ -189,6 +231,7 @@ class PapersScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.only(bottom: 96),
             children: [
+              if (vChild != null) _vaccineButton(pContext, vTexts, vChild),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: FilledButton.icon(
