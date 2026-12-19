@@ -72,7 +72,10 @@ Future<SyncOutcome> runSync({
       pIterations: pIterations,
     );
     await pLink.store(vBridge, vSealed);
-    noteActivity('synchro', 'fusion faite : $rAdded ajouté(s), $rUpdated mis à jour, $rRemoved retiré(s)');
+    noteActivity(
+      'synchro',
+      'fusion faite : $rAdded ajouté(s), $rUpdated mis à jour, $rRemoved retiré(s)',
+    );
 
     return SyncOutcome(SyncStatus.done, added: rAdded, updated: rUpdated, removed: rRemoved);
   } on PcLinkException catch (pError) {

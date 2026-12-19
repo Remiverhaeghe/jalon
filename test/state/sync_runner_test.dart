@@ -160,9 +160,7 @@ void main() {
     ];
     final vPayload = jsonDecode(exportBackup(vRemoteItems, fixedNow)) as Map<String, Object?>
       ..['deleted'] = {'b': DateTime.utc(2026, 12, 5).toIso8601String()};
-    final vLink = _MemorySyncLink(
-      await sealText(jsonEncode(vPayload), _phrase, pIterations: 1000),
-    );
+    final vLink = _MemorySyncLink(await sealText(jsonEncode(vPayload), _phrase, pIterations: 1000));
     await vLocal.remove('a');
 
     final vOutcome = await runSync(

@@ -51,7 +51,11 @@ void main() {
 
   test('une suppression retire l\'élément partout, sauf s\'il a été enregistré après', () {
     final vResult = mergeItems(
-      [_at('a', 'supprimé ailleurs', vOld), _at('b', 'refait ensuite', vNew), _at('c', 'reste', vOld)],
+      [
+        _at('a', 'supprimé ailleurs', vOld),
+        _at('b', 'refait ensuite', vNew),
+        _at('c', 'reste', vOld),
+      ],
       [_at('d', 'supprimé ici', vOld), _at('e', 'inconnu', null)],
       pLocalDeleted: {'d': vNew},
       pRemoteDeleted: {'a': vNew, 'b': vOld, 'zz': vOld},
