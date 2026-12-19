@@ -122,6 +122,9 @@ int? _balanceValue(String pRow) {
   return vNamed[1] != null || vSuffix.startsWith('D') ? -vAbs : vAbs;
 }
 
+/// Valeur en centimes d'une ligne de solde (négative si débiteur) ; null si ce n'est pas un solde.
+int? statementBalanceOf(String pRow) => _balanceValue(pRow);
+
 /// Résultat du contrôle des soldes d'un relevé : combien d'intervalles entre deux soldes
 /// concordent avec les opérations lues, combien ne concordent pas, combien ne se jugent pas.
 class BalanceCheck {

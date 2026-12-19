@@ -8,6 +8,7 @@ import '../logic/invoice_reader.dart';
 import '../logic/money.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
+import '../logic/retention.dart';
 import '../logic/statement_pdf.dart';
 import '../logic/text_pdf.dart';
 import '../state/papers_controller.dart';
@@ -635,7 +636,7 @@ class FolderScreen extends StatelessWidget {
                   title: Text(
                     '${paperKindLabel(vTexts, vPaper.kind)} ${periodText(vLocale, vPaper.period, vPaper.kind.cadence)}',
                   ),
-                  subtitle: vPaper.proof == null ? Text(vTexts.papersNoFile) : null,
+                  subtitle: _paperSubtitle(vTexts, vPaper),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -668,6 +669,28 @@ class FolderScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  /// Sous le papier : l'absence de fichier et la durée de conservation, quand il y en a une.
+  Widget? _paperSubtitle(AppLocalizations pTexts, Paper pPaper) {
+    final vLast = keepUntil(pPaper);
+    if (pPaper.proof != null && vLast == null) {
+      return null;
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (pPaper.proof == null) Text(pTexts.papersNoFile),
+        if (vLast != null)
+          Text(
+            isPastRetention(pPaper, papers.now)
+                ? pTexts.papersKeepExpired
+                : pTexts.papersKeepUntil(vLast.year),
+            key: Key('paper-keep-${pPaper.id}'),
+          ),
+      ],
     );
   }
 

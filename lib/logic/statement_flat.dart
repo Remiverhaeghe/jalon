@@ -1,0 +1,142 @@
+/// Relevé PDF dont le texte a perdu sa mise en page : une opération par ligne, « date date libellé
+/// montant » séparés par une seule espace, sans colonne « Débit » ni « Crédit » à comparer. Le sens
+/// de chaque opération se devine alors au libellé (paiement, prélèvement : débit ; virement reçu,
+/// remise : crédit), puis se corrige avec les soldes du relevé : entre deux soldes, la somme des
+/// opérations doit retomber sur l'écart. Quand elle ne tombe juste ni après le libellé ni après
+/// le retournement d'une ou de deux opérations, l'intervalle est compté « non résolu » et
+/// l'appelant le signale.
+library;
+
+import 'statement.dart';
+import 'statement_pdf.dart';
+
+final _flatTransaction = RegExp(
+  r'^\s*(\d{2}/\d{2}/\d{4})\s+\d{2}/\d{2}/\d{4}\s+(.+?)\s+'
+  r'(\d{1,3}(?:[.\u00a0]\d{3})*,\d{2}|\d+,\d{2})\s*$',
+);
+
+final _creditWords = RegExp(
+  r'\b(VIR(?:EMENT)?\s+(?:SEPA\s+|INST(?:ANTANE)?\s+)?RE[CÇ]U|VIR(?:EMENT)?\s+DE\b|REMISE|'
+  r'REMBOURSEMENT|AVOIR|DEPOT|D[ÉE]P[ÔO]T|SALAIRE|ANNULATION|ENCAISSEMENT|'
+  r'INT[ÉE]R[ÊE]TS?\s+CR[ÉE]DITEURS?|VERSEMENT)\b',
+  caseSensitive: false,
+);
+
+final _titles = RegExp(r'^(ACHAT|VENTE|COUPONS?|DIVIDENDES?|SOUSCRIPTION)\b');
+
+/// Lecture d'un relevé sans mise en page, avec ce que le contrôle des soldes en dit.
+class FlatStatement {
+  const FlatStatement({
+    required this.statement,
+    required this.checked,
+    required this.failed,
+    required this.corrected,
+  });
+
+  final StatementImport statement;
+
+  /// Intervalles entre deux soldes dont la somme est juste.
+  final int checked;
+
+  /// Intervalles dont la somme ne tombe juste d'aucune façon.
+  final int failed;
+
+  /// Opérations dont le sens a été retourné pour faire tomber la somme juste.
+  final int corrected;
+}
+
+class _Row {
+  _Row(this.date, this.label, this.cents, this.credit);
+
+  final DateTime date;
+  final String label;
+  final int cents;
+  bool credit;
+
+  int get signed => credit ? cents : -cents;
+}
+
+/// Retourne le sens d'une ou deux opérations de [pRows] pour que leur somme soit [pTarget] ; rend
+/// le nombre retourné, ou -1 quand rien ne convient.
+int _fix(List<_Row> pRows, int pTarget) {
+  final vSum = pRows.fold<int>(0, (pAcc, pRow) => pAcc + pRow.signed);
+  final vGap = pTarget - vSum;
+  if (vGap == 0) {
+    return 0;
+  }
+  for (final vRow in pRows) {
+    if (vGap == -2 * vRow.signed) {
+      vRow.credit = !vRow.credit;
+
+      return 1;
+    }
+  }
+  for (var vA = 0; vA < pRows.length; vA++) {
+    for (var vB = vA + 1; vB < pRows.length; vB++) {
+      if (vGap == -2 * (pRows[vA].signed + pRows[vB].signed)) {
+        pRows[vA].credit = !pRows[vA].credit;
+        pRows[vB].credit = !pRows[vB].credit;
+
+        return 2;
+      }
+    }
+  }
+
+  return -1;
+}
+
+/// Lit [pText] ligne à ligne ; les opérations sur titres sont écartées, comme en mise en page.
+FlatStatement parseFlatStatement(String pText) {
+  final vAll = <_Row>[];
+  var vSegment = <_Row>[];
+  var vSkipped = 0;
+  var vChecked = 0;
+  var vFailed = 0;
+  var vCorrected = 0;
+  int? vPrevious;
+  for (final vRaw in pText.split(RegExp(r'\r?\n'))) {
+    final vRow = vRaw.trimRight();
+    final vBalance = statementBalanceOf(vRow);
+    if (vBalance != null) {
+      if (vPrevious != null && vSegment.isNotEmpty) {
+        final vFlips = _fix(vSegment, vBalance - vPrevious);
+        if (vFlips < 0) {
+          vFailed++;
+        } else {
+          vChecked++;
+          vCorrected += vFlips;
+        }
+      }
+      vPrevious = vBalance;
+      vSegment = [];
+      continue;
+    }
+    final vMatch = _flatTransaction.firstMatch(vRow);
+    if (vMatch == null) {
+      continue;
+    }
+    final vLabel = vMatch[2]!.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final vDate = parseStatementDate(vMatch[1]!);
+    final vAbs = parseSignedCents(vMatch[3]!);
+    if (vDate == null || vAbs == null || _titles.hasMatch(vLabel)) {
+      vSkipped++;
+      continue;
+    }
+    final vParsed = _Row(vDate, vLabel, vAbs, _creditWords.hasMatch(vLabel));
+    vAll.add(vParsed);
+    vSegment.add(vParsed);
+  }
+
+  return FlatStatement(
+    statement: StatementImport(
+      lines: [
+        for (final vRow in vAll)
+          StatementLine(date: vRow.date, label: vRow.label, cents: vRow.signed),
+      ],
+      skipped: vSkipped,
+    ),
+    checked: vChecked,
+    failed: vFailed,
+    corrected: vCorrected,
+  );
+}
