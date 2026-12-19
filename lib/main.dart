@@ -10,6 +10,7 @@ import 'logic/paper_reminders.dart';
 import 'logic/pending.dart';
 import 'net/pc_link.dart';
 import 'platform/app_services.dart';
+import 'ui/trace_observer.dart';
 import 'state/weekly_send_runner.dart';
 
 Future<void> main() async {
@@ -32,6 +33,7 @@ Future<void> main() async {
 
     return true;
   };
+  WidgetsBinding.instance.addObserver(LifecycleTrace());
   // Les familles coupées dans les réglages le sont aussi pour les rappels
   void applyMuted() {
     vItems.setMutedFamilies(vSettings.mutedFamilies);

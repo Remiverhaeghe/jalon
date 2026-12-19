@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Journal des écrans : chaque écran ou fenêtre ouvert et fermé est noté par son nom de classe et le temps passé dessus, avec les passages de l'appli au premier plan et en arrière-plan ; jamais le contenu.
 - Journal de l'appli plus complet, pour retrouver la cause d'un problème : chaque ajout, modification ou suppression d'élément, chaque changement de papiers (avec ce qui a changé), chaque réglage changé (par son nom, jamais sa valeur), chaque import (caractères lus, sorte, mois, dossier, doublon), chaque lecture de papier ou de relevé, et les erreurs de l'appli. La version de l'APK (version, build, commit) est en tête de chaque export et affichée dans le journal, et l'échec d'une tâche lancée sans attente est noté avec son contexte. Aucun nom, montant ni message d'erreur n'est écrit.
 - La fin d'une promotion devient une échéance : l'accueil, l'export ICS et les rappels la montrent avant que le prix change.
 - La fin de vie prévue d'un équipement devient une échéance : elle figure à l'accueil, dans le calendrier, l'export ICS et les rappels, comme la fin de garantie.
