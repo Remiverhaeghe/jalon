@@ -2,9 +2,14 @@
 
 ## Non publié
 
+### Modifié
+
+- CI : sur une pull request, l'APK Android ne se construit qu'avec l'étiquette « apk » (les constructions en parallèle se heurtaient aux limites de débit de Maven Central).
+
 ### Ajouté
 
 - Relevés bancaires : « Exporter en CSV » partage les lignes lues (date, libellé, montant) pour un tableur ou le comptable ; le fichier n'est pas chiffré, à la différence du dossier chiffré.
+- Bilans : deux tuiles de budget, la somme à mettre de côté chaque mois et ce qu'il reste à payer cette année pour les grosses dépenses (assurances, entretiens, taxe foncière, acompte).
 - Aide à la déclaration : le bilan de l'année ouvre aussi le PDF à imprimer ou à envoyer chiffré au comptable.
 - Budget de l'année : le taux du conjoint et sa part des loyers se notent pour l'estimation de l'acompte, qui répartit les loyers entre les deux taux.
 - Aide à la déclaration : un bilan de l'année en tête de page (loyers encaissés, charges, revenu imposable au régime le plus favorable, réductions et crédits estimés, acompte versé).
