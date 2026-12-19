@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Copropriété du bailleur : sous chaque logement, les appels de fonds du syndic (libellé, montant, échéance, en retard signalé) et les assemblées générales (date, décisions, prochaine assemblée). Un appel marqué payé devient la charge de copropriété de l'année pour la déclaration, et la retire s'il est remis non payé.
 - Partage depuis une autre appli : Jalon apparaît dans « Partager » pour un texte, un PDF ou une image (courrier, facture, contrat). Le contenu est lu sur le téléphone (reconnaissance de texte pour un scan), on choisit la famille, et le formulaire s'ouvre prérempli ; rien n'est enregistré avant validation.
 - Photo d'un courrier d'abonnement : en plus du fournisseur, du montant et de la date, la lecture propose le préavis de résiliation, le rythme de paiement et la reconduction quand le courrier les mentionne ; un relevé scanné sans solde contrôlable est signalé plus nettement.
 - Relevés bancaires scannés : un PDF de relevé sans texte est dessiné page par page (douze au plus) et lu par la reconnaissance de texte du téléphone ; l'écran prévient que le relevé est un scan et qu'il faut vérifier les soldes.
