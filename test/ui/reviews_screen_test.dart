@@ -212,7 +212,10 @@ void main() {
     expect(find.byKey(const Key('tile-provision')), findsOneWidget);
     expect(find.byKey(const Key('tile-remaining')), findsOneWidget);
     expect(pTester.widget<Text>(find.byKey(const Key('tile-provision'))).data, contains('100,00'));
-    expect(pTester.widget<Text>(find.byKey(const Key('tile-remaining'))).data, contains('1 200,00'));
+    expect(
+      pTester.widget<Text>(find.byKey(const Key('tile-remaining'))).data,
+      contains('1 200,00'),
+    );
   });
 
   testWidgets('sans grosse dépense ni réglages, pas de tuile de budget', (pTester) async {
