@@ -417,6 +417,32 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Acompte mensuel du prélèvement à la source sur les loyers, en centimes ; 0 sans acompte.
+  int get taxInstallmentCents {
+    final vValue = _saved['taxInstallment'];
+
+    return vValue is int && vValue > 0 ? vValue : 0;
+  }
+
+  Future<void> setTaxInstallmentCents(int pCents) async {
+    _saved['taxInstallment'] = pCents < 0 ? 0 : pCents;
+    notifyListeners();
+    await _write();
+  }
+
+  /// Taux de prélèvement à la source du foyer, en pourcent ; 0 s'il n'est pas noté.
+  double get taxRatePercent {
+    final vValue = _saved['taxRate'];
+
+    return vValue is num && vValue > 0 ? vValue.toDouble() : 0;
+  }
+
+  Future<void> setTaxRatePercent(double pRate) async {
+    _saved['taxRate'] = pRate < 0 ? 0 : pRate;
+    notifyListeners();
+    await _write();
+  }
+
   /// Soins en attente de remboursement ou remboursés, le plus récent en premier.
   List<HealthClaim> get claims => claimsFromJson(_saved['claims']);
 
@@ -505,6 +531,8 @@ class SettingsController extends ChangeNotifier {
     'meters',
     'incidents',
     'taxReceipts',
+    'taxInstallment',
+    'taxRate',
     'claims',
     'deletedItems',
   ];

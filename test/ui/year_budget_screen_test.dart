@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
+import 'package:jalon/logic/rental.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/ui/year_budget_screen.dart';
 
@@ -62,5 +65,98 @@ void main() {
 
     expect(find.text('Année 2025'), findsOneWidget);
     expect(find.byKey(const Key('budget-month-12')), findsOneWidget);
+  });
+  testWidgets('la taxe foncière d\'un logement loué est prévue en octobre', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRental(
+      RentalData(
+        units: const [RentalUnit(id: 'u', name: 'Studio fictif')],
+        expenses: [
+          RentalExpense(
+            id: 't',
+            unitId: 'u',
+            kind: RentalExpenseKind.propertyTax,
+            amountCents: 90000,
+            paidOn: DateTime(2025, 10, 20),
+          ),
+        ],
+      ),
+    );
+    final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(YearBudgetScreen(items: vItems, settings: vSettings)));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Studio fictif'), findsOneWidget);
+    expect(find.byKey(const Key('budget-month-10')), findsOneWidget);
+  });
+  testWidgets('l\'acompte noté ajoute une ligne chaque mois', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(YearBudgetScreen(items: vItems, settings: vSettings)));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('budget-month-1')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('budget-installment')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('installment-amount')), '80');
+    await pTester.tap(find.byKey(const Key('installment-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.taxInstallmentCents, 8000);
+    expect(find.byKey(const Key('budget-month-1')), findsOneWidget);
+    expect(find.byKey(const Key('budget-month-12')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('budget-installment')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('installment-amount')), '');
+    await pTester.tap(find.byKey(const Key('installment-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.taxInstallmentCents, 0);
+  });
+  testWidgets('le taux de prélèvement estime l\'acompte d\'après les loyers de l\'an dernier', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRental(
+      const RentalData(
+        units: [RentalUnit(id: 'u', name: 'Studio fictif')],
+        rents: [RentalRent(unitId: 'u', year: 2025, cents: 600000)],
+      ),
+    );
+    final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(YearBudgetScreen(items: vItems, settings: vSettings)));
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('budget-installment')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('installment-use')), findsNothing);
+
+    await pTester.enterText(find.byKey(const Key('installment-rate')), '12');
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('installment-use')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('installment-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.taxRatePercent, 12);
+    expect(vSettings.taxInstallmentCents, 4200);
   });
 }
