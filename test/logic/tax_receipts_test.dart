@@ -51,4 +51,17 @@ void main() {
     expect(const ReceiptTotal(ReceiptKind.childcare, 1, 100001).benefitCents, 50000);
     expect(ReceiptKind.childcare.box, '7GA');
   });
+  test('une famille notée l\'an dernier et pas cette année est signalée', () {
+    TaxReceipt receipt(ReceiptKind pKind, int pYear) =>
+        TaxReceipt(id: '$pKind$pYear', kind: pKind, date: DateTime(pYear, 5, 1), cents: 1000);
+    final vReceipts = [
+      receipt(ReceiptKind.donation, 2025),
+      receipt(ReceiptKind.homeHelp, 2025),
+      receipt(ReceiptKind.homeHelp, 2026),
+    ];
+
+    expect(missingReceiptKinds(vReceipts, 2026), [ReceiptKind.donation]);
+    expect(missingReceiptKinds(vReceipts, 2025), isEmpty);
+    expect(missingReceiptKinds(const [], 2026), isEmpty);
+  });
 }

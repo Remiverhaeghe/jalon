@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Dons et crédits d'impôt : un rappel signale les familles de reçus (dons, emploi à domicile, garde d'enfant) notées l'an dernier et pas encore cette année, avant la déclaration.
 - Budget de l'année : la taxe foncière de chaque logement loué y figure, à son jour de paiement quand elle est saisie, sinon prévue le 15 octobre au montant de l'an dernier.
 - Dons et crédits d'impôt : « Lire une photo du reçu » remplit la famille (don, emploi à domicile, garde d'enfant), le montant, la date et l'émetteur d'après le texte du reçu ; tout reste à vérifier avant d'enregistrer.
 - Aide à la déclaration : dans « Ma maison », toutes les cases de l'année réunies en une page (lignes de la 2044, report 4BA, 4BC, 4BB et 4BE, recettes meublées 5ND, dons et crédits d'impôt 7UF, 7DB et 7GA), à imprimer ou partager en PDF.

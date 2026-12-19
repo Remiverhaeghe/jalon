@@ -128,3 +128,12 @@ List<ReceiptTotal> receiptTotals(Iterable<TaxReceipt> pReceipts, int pYear) => [
           .fold(0, (pSum, v) => pSum + v.cents),
     ),
 ];
+
+/// Familles qui avaient des reçus l'année d'avant et aucun cette année : un oubli probable avant
+/// la déclaration.
+List<ReceiptKind> missingReceiptKinds(Iterable<TaxReceipt> pReceipts, int pYear) => [
+  for (final vKind in ReceiptKind.values)
+    if (pReceipts.any((v) => v.kind == vKind && v.date.year == pYear - 1) &&
+        !pReceipts.any((v) => v.kind == vKind && v.date.year == pYear))
+      vKind,
+];

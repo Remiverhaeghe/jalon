@@ -154,4 +154,21 @@ void main() {
 
     expect(find.byKey(const Key('receipt-photo-message')), findsNothing);
   });
+  testWidgets('un don de l\'an dernier sans don cette année est rappelé', (pTester) async {
+    final vSettings = await open(pTester);
+    await vSettings.setTaxReceipts([
+      TaxReceipt(id: 'a', kind: ReceiptKind.donation, date: DateTime(2025, 6, 1), cents: 5000),
+    ]);
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('receipts-missing')), findsOneWidget);
+
+    await vSettings.setTaxReceipts([
+      TaxReceipt(id: 'a', kind: ReceiptKind.donation, date: DateTime(2025, 6, 1), cents: 5000),
+      TaxReceipt(id: 'b', kind: ReceiptKind.donation, date: DateTime(2026, 6, 1), cents: 5000),
+    ]);
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('receipts-missing')), findsNothing);
+  });
 }

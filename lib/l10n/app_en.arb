@@ -1029,6 +1029,7 @@
   "receiptLabelField": "Charity or employee (optional)",
   "receiptTotalLine": "{kind}: {amount}",
   "receiptBenefitLine": "Tax form box {box}, estimated benefit {benefit} ({rate}%)",
+  "receiptsMissing": "Last year you had receipts for: {kinds}. None noted for {year}: add them before filing your return.",
   "receiptsDisclaimer": "Estimate from common rates and spending ceilings, without the income ceiling or increases: the tax office calculation prevails.",
   "claimsOpen": "Health reimbursements",
   "claimsTitle": "Health reimbursements",
