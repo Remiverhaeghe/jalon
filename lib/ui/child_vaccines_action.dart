@@ -1,5 +1,6 @@
 import '../l10n/gen/app_localizations.dart';
 import '../logic/child_checkups.dart';
+import '../logic/child_tasks.dart';
 import '../logic/child_vaccines.dart';
 import '../logic/papers.dart';
 import '../logic/profiles.dart';
@@ -45,14 +46,14 @@ Future<PaperFolder> _folderOf(PapersController pPapers, Profile pChild) async =>
     pPapers.folders.where((pFolder) => pFolder.ownerId == pChild.id).firstOrNull ??
     await pPapers.addFolder(pChild.name, pOwnerId: pChild.id);
 
-/// Range des rendez-vous (titre, jour) dans le dossier de [pChild], créé au besoin, sans doublon de
-/// titre. Rend le nombre de rendez-vous ajoutés ; sans rendez-vous, aucun dossier n'est créé.
-Future<int> _addAppointments(
+/// Range des démarches (titre, nature, jour) dans le dossier de [pChild], créé au besoin, sans doublon
+/// de titre. Rend le nombre de démarches ajoutées ; sans démarche, aucun dossier n'est créé.
+Future<int> _addTodos(
   PapersController pPapers,
   Profile pChild,
-  List<(String, DateTime)> pAppointments,
+  List<(String, TodoKind, DateTime?)> pTodos,
 ) async {
-  if (pAppointments.isEmpty) {
+  if (pTodos.isEmpty) {
     return 0;
   }
   final vFolder = await _folderOf(pPapers, pChild);
@@ -61,11 +62,11 @@ Future<int> _addAppointments(
       if (vTodo.folderId == vFolder.id) vTodo.title,
   };
   var vAdded = 0;
-  for (final (vTitle, vDue) in pAppointments) {
+  for (final (vTitle, vKind, vDue) in pTodos) {
     if (vKnown.contains(vTitle)) {
       continue;
     }
-    await pPapers.addTodo(vFolder.id, TodoKind.appointment, vTitle, pDue: vDue);
+    await pPapers.addTodo(vFolder.id, vKind, vTitle, pDue: vDue);
     vAdded++;
   }
 
@@ -83,9 +84,9 @@ Future<int> addVaccineSchedule(
     return 0;
   }
 
-  return _addAppointments(pPapers, pChild, [
+  return _addTodos(pPapers, pChild, [
     for (final vStep in plannedVaccineSteps(vBirth, pPapers.now))
-      (vaccineTitle(pTexts, vStep), vaccineDue(vBirth, vStep.ageMonths)),
+      (vaccineTitle(pTexts, vStep), TodoKind.appointment, vaccineDue(vBirth, vStep.ageMonths)),
   ]);
 }
 
@@ -100,8 +101,32 @@ Future<int> addCheckupSchedule(
     return 0;
   }
 
-  return _addAppointments(pPapers, pChild, [
+  return _addTodos(pPapers, pChild, [
     for (final vStep in plannedCheckups(vBirth, pPapers.now))
-      (checkupTitle(pTexts, vStep), checkupDue(vBirth, vStep)),
+      (checkupTitle(pTexts, vStep), TodoKind.appointment, checkupDue(vBirth, vStep)),
+  ]);
+}
+
+String childTaskTitle(AppLocalizations pTexts, ChildTask pTask) => switch (pTask) {
+  ChildTask.birthDeclaration => pTexts.childTaskBirth,
+  ChildTask.familyBenefits => pTexts.childTaskBenefits,
+  ChildTask.healthInsurance => pTexts.childTaskInsurance,
+  ChildTask.childcare => pTexts.childTaskChildcare,
+  ChildTask.schoolEnrolment => pTexts.childTaskEnrolment,
+  ChildTask.idCard => pTexts.childTaskIdCard,
+  ChildTask.schoolInsurance => pTexts.childTaskSchoolInsurance,
+  ChildTask.sportCertificate => pTexts.childTaskSport,
+};
+
+/// Range les démarches de l'âge de [pChild] dans son dossier.
+Future<int> addChildTasks(AppLocalizations pTexts, PapersController pPapers, Profile pChild) async {
+  final vBirth = pChild.birthDate;
+  if (vBirth == null) {
+    return 0;
+  }
+
+  return _addTodos(pPapers, pChild, [
+    for (final vPlanned in plannedChildTasks(vBirth, pPapers.now))
+      (childTaskTitle(pTexts, vPlanned.task), TodoKind.ask, vPlanned.due),
   ]);
 }
