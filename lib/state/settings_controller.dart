@@ -24,6 +24,7 @@ import '../logic/vault.dart';
 import '../storage/biometrics.dart';
 import '../storage/settings_store.dart';
 import '../logic/incidents.dart';
+import '../logic/tax_receipts.dart';
 import '../logic/health_claims.dart';
 import '../logic/appearance.dart';
 import '../logic/meters.dart';
@@ -407,6 +408,15 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Reçus fiscaux (dons, emploi à domicile, garde d'enfant), le plus récent en premier.
+  List<TaxReceipt> get taxReceipts => receiptsFromJson(_saved['taxReceipts']);
+
+  Future<void> setTaxReceipts(List<TaxReceipt> pReceipts) async {
+    _saved['taxReceipts'] = receiptsToJson(pReceipts);
+    notifyListeners();
+    await _write();
+  }
+
   /// Soins en attente de remboursement ou remboursés, le plus récent en premier.
   List<HealthClaim> get claims => claimsFromJson(_saved['claims']);
 
@@ -494,6 +504,7 @@ class SettingsController extends ChangeNotifier {
     'taxZone',
     'meters',
     'incidents',
+    'taxReceipts',
     'claims',
     'deletedItems',
   ];

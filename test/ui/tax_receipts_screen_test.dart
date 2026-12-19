@@ -1,0 +1,110 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/profiles.dart';
+import 'package:jalon/logic/tax_receipts.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/tax_receipts_screen.dart';
+
+import '../support/localized.dart';
+
+void main() {
+  Future<SettingsController> open(WidgetTester pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await pTester.pumpWidget(
+      localized(TaxReceiptsScreen(settings: vSettings, clock: () => DateTime(2026, 12, 19, 10))),
+    );
+    await pTester.pumpAndSettle();
+
+    return vSettings;
+  }
+
+  Future<void> addReceipt(
+    WidgetTester pTester,
+    ReceiptKind pKind,
+    String pAmount, {
+    String pLabel = '',
+  }) async {
+    await pTester.tap(find.byKey(const Key('receipt-add')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(Key('receipt-kind-${pKind.name}')));
+    await pTester.enterText(find.byKey(const Key('receipt-amount')), pAmount);
+    await pTester.enterText(find.byKey(const Key('receipt-label')), pLabel);
+    await pTester.tap(find.byKey(const Key('receipt-save')));
+    await pTester.pumpAndSettle();
+  }
+
+  testWidgets('sans reçu, l\'écran explique à quoi il sert', (pTester) async {
+    await open(pTester);
+
+    expect(find.textContaining('Range ici tes reçus'), findsOneWidget);
+  });
+
+  testWidgets('un don et une garde donnent chacun leur total, leur case et leur avantage', (
+    pTester,
+  ) async {
+    final vSettings = await open(pTester);
+
+    await addReceipt(pTester, ReceiptKind.donation, '100', pLabel: 'Asso');
+    await addReceipt(pTester, ReceiptKind.childcare, '4000');
+
+    expect(vSettings.taxReceipts, hasLength(2));
+    expect(vSettings.taxReceipts.last.label, 'Asso');
+    expect(find.text('Année 2026'), findsOneWidget);
+    expect(find.textContaining('Case 7UF'), findsOneWidget);
+    expect(find.textContaining('66,00'), findsOneWidget);
+    expect(find.textContaining('Case 7GA'), findsOneWidget);
+    expect(find.textContaining('750,00'), findsOneWidget);
+    expect(find.textContaining('Estimation d\'après'), findsOneWidget);
+  });
+
+  testWidgets('une saisie sans montant n\'ajoute rien, un reçu se supprime', (pTester) async {
+    final vSettings = await open(pTester);
+
+    await addReceipt(pTester, ReceiptKind.homeHelp, '');
+    expect(vSettings.taxReceipts, isEmpty);
+
+    await addReceipt(pTester, ReceiptKind.homeHelp, '80');
+    final vId = vSettings.taxReceipts.single.id;
+    await pTester.tap(find.byKey(Key('receipt-remove-$vId')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.taxReceipts, isEmpty);
+  });
+
+  testWidgets('les années se parcourent, chaque année a ses reçus', (pTester) async {
+    final vSettings = await open(pTester);
+    await vSettings.setTaxReceipts([
+      TaxReceipt(
+        id: 'vieux',
+        kind: ReceiptKind.donation,
+        date: DateTime(2025, 6),
+        cents: 2000,
+        label: 'Ancien',
+      ),
+    ]);
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('receipt-vieux')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('receipts-previous')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Année 2025'), findsOneWidget);
+    expect(find.byKey(const Key('receipt-vieux')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('receipts-next')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('receipt-vieux')), findsNothing);
+  });
+
+  testWidgets('un reçu va au profil montré', (pTester) async {
+    final vSettings = await open(pTester);
+    await vSettings.setProfile(const Profile(id: 'paul', name: 'Paul'));
+    await vSettings.setProfileView(const ProfileView.only('paul'));
+
+    await addReceipt(pTester, ReceiptKind.donation, '10');
+
+    expect(vSettings.taxReceipts.single.ownerId, 'paul');
+  });
+}

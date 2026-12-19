@@ -1,0 +1,54 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/tax_receipts.dart';
+
+TaxReceipt receipt(ReceiptKind pKind, DateTime pDate, int pCents, {String pId = 'x'}) =>
+    TaxReceipt(id: pId, kind: pKind, date: pDate, cents: pCents, label: 'Asso', ownerId: 'paul');
+
+void main() {
+  test('un reçu s\'écrit et se relit, un reçu abîmé est ignoré', () {
+    final vReceipt = receipt(ReceiptKind.donation, DateTime(2026, 5, 3), 5000);
+
+    final vBack = receiptsFromJson(receiptsToJson([vReceipt]));
+
+    expect(vBack.single.kind, ReceiptKind.donation);
+    expect(vBack.single.date, DateTime(2026, 5, 3));
+    expect(vBack.single.cents, 5000);
+    expect(vBack.single.label, 'Asso');
+    expect(vBack.single.ownerId, 'paul');
+    expect(
+      receiptsFromJson([
+        {'id': 'a', 'kind': 'inconnu', 'date': '2026-01-01', 'cents': 1},
+        {'id': 'b', 'kind': 'donation', 'date': '2026-01-01', 'cents': 0},
+        'bruit',
+      ]),
+      isEmpty,
+    );
+    expect(receiptsFromJson(null), isEmpty);
+    expect(
+      TaxReceipt(id: 'z', kind: ReceiptKind.homeHelp, date: DateTime(2026), cents: 1).toJson(),
+      {'id': 'z', 'kind': 'homeHelp', 'date': '2026-01-01', 'cents': 1},
+    );
+  });
+
+  test('les totaux sont de l\'année demandée, trois familles toujours présentes', () {
+    final vTotals = receiptTotals([
+      receipt(ReceiptKind.donation, DateTime(2026, 1, 5), 3000),
+      receipt(ReceiptKind.donation, DateTime(2026, 12, 20), 2000),
+      receipt(ReceiptKind.donation, DateTime(2025, 12, 20), 9900),
+    ], 2026);
+
+    expect(vTotals.map((v) => v.kind), ReceiptKind.values);
+    expect(vTotals.first.count, 2);
+    expect(vTotals.first.spentCents, 5000);
+    expect(vTotals.last.count, 0);
+  });
+
+  test('le plafond retient une part de la dépense et le taux donne l\'avantage', () {
+    expect(const ReceiptTotal(ReceiptKind.donation, 1, 10000).benefitCents, 6600);
+    expect(const ReceiptTotal(ReceiptKind.homeHelp, 1, 1500000).keptCents, 1200000);
+    expect(const ReceiptTotal(ReceiptKind.homeHelp, 1, 1500000).benefitCents, 600000);
+    expect(const ReceiptTotal(ReceiptKind.childcare, 1, 400000).benefitCents, 175000);
+    expect(const ReceiptTotal(ReceiptKind.childcare, 1, 100001).benefitCents, 50000);
+    expect(ReceiptKind.childcare.box, '7GA');
+  });
+}
