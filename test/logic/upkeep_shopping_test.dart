@@ -23,20 +23,30 @@ void main() {
     expect(supplyLines('  '), isEmpty);
   });
 
-  test('seuls les entretiens proches avec des fournitures sont listés, du plus proche au plus loin', () {
-    final vLate = upkeep('a', 'Filtre', DateTime(2025, 11, 1));
-    final vSoon = upkeep('b', 'Ampoule\nVis', DateTime(2025, 12, 20));
-    final vFar = upkeep('c', 'Joint', DateTime(2026, 6, 1));
-    final vNone = upkeep('d', '', DateTime(2025, 12, 20));
-    final vStopped = upkeep('e', 'Cire', DateTime(2025, 12, 20), pStopped: true);
+  test(
+    'seuls les entretiens proches avec des fournitures sont listés, du plus proche au plus loin',
+    () {
+      final vLate = upkeep('a', 'Filtre', DateTime(2025, 11, 1));
+      final vSoon = upkeep('b', 'Ampoule\nVis', DateTime(2025, 12, 20));
+      final vFar = upkeep('c', 'Joint', DateTime(2026, 6, 1));
+      final vNone = upkeep('d', '', DateTime(2025, 12, 20));
+      final vStopped = upkeep('e', 'Cire', DateTime(2025, 12, 20), pStopped: true);
 
-    final vList = shoppingList([vFar, vSoon, vNone, vStopped, vLate, sampleSubscription()], fixedNow);
+      final vList = shoppingList([
+        vFar,
+        vSoon,
+        vNone,
+        vStopped,
+        vLate,
+        sampleSubscription(),
+      ], fixedNow);
 
-    expect(vList.map((pGroup) => pGroup.item.id), ['a', 'b']);
-    expect(vList.first.isLate(fixedNow), isTrue);
-    expect(vList.last.isLate(fixedNow), isFalse);
-    expect(vList.last.supplies, ['Ampoule', 'Vis']);
-  });
+      expect(vList.map((pGroup) => pGroup.item.id), ['a', 'b']);
+      expect(vList.first.isLate(fixedNow), isTrue);
+      expect(vList.last.isLate(fixedNow), isFalse);
+      expect(vList.last.supplies, ['Ampoule', 'Vis']);
+    },
+  );
 
   test('l\'horizon se règle', () {
     final vFar = upkeep('c', 'Joint', DateTime(2026, 1, 20));
