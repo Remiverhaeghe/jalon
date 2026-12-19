@@ -50,6 +50,24 @@ class ClaimsScreen extends StatelessWidget {
       if (vClaim.id != pClaim.id) vClaim,
   ]);
 
+  String _status(
+    AppLocalizations pTexts,
+    HealthClaim pClaim,
+    DateFormat pFormat,
+    String Function(int) pMoney,
+    bool pLate,
+  ) {
+    final vDate = pFormat.format(pClaim.date);
+    final vOut = pClaim.outOfPocketCents;
+    if (vOut != null) {
+      return pTexts.claimDone(vDate, pMoney(pClaim.paidCents), pMoney(vOut));
+    }
+
+    return pLate
+        ? pTexts.claimLate(vDate, pMoney(pClaim.paidCents))
+        : pTexts.claimWaiting(vDate, pMoney(pClaim.paidCents));
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -92,17 +110,7 @@ class ClaimsScreen extends StatelessWidget {
                 ListTile(
                   key: Key('claim-${vClaim.id}'),
                   title: Text(vClaim.who.isEmpty ? vClaim.label : '${vClaim.label} (${vClaim.who})'),
-                  subtitle: Text(
-                    vClaim.outOfPocketCents case final int vOut
-                        ? vTexts.claimDone(
-                            vFormat.format(vClaim.date),
-                            money(vClaim.paidCents),
-                            money(vOut),
-                          )
-                        : vLate.contains(vClaim.id)
-                        ? vTexts.claimLate(vFormat.format(vClaim.date), money(vClaim.paidCents))
-                        : vTexts.claimWaiting(vFormat.format(vClaim.date), money(vClaim.paidCents)),
-                  ),
+                  subtitle: Text(_status(vTexts, vClaim, vFormat, money, vLate.contains(vClaim.id))),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
