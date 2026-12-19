@@ -81,4 +81,26 @@ void main() {
 
     expect(vPapers.folders, isEmpty);
   });
+
+  testWidgets('les visites et bilans d\'un nouveau-né vont dans son dossier, sans doublon', (
+    pTester,
+  ) async {
+    final (vPapers, _, _) = await open(pTester, vBaby);
+
+    await pTester.tap(find.byKey(const Key('checkup-schedule')));
+    await pTester.pumpAndSettle();
+
+    final vTodos = vPapers.data.todos;
+    expect(vTodos, hasLength(21));
+    expect(vTodos.first.title, 'Visite médicale obligatoire à 8 jours');
+    expect(vTodos.first.due, DateTime(2026, 11, 28));
+    expect(vTodos.any((vTodo) => vTodo.title == 'Bilan bucco-dentaire à 3 ans'), isTrue);
+    expect(find.text('21 visites et bilans ajoutés pour Léa.'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('checkup-schedule')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.data.todos, hasLength(21));
+    expect(find.textContaining('déjà dans ses démarches'), findsOneWidget);
+  });
 }

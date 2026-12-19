@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/child_checkups.dart';
 import 'package:jalon/logic/child_vaccines.dart';
 import 'package:jalon/logic/profiles.dart';
 
@@ -49,5 +50,26 @@ void main() {
     expect(const Profile(id: 'q', name: 'Paul').isChild, isFalse);
     expect(Profile.fromJson(vChild.toJson())!.birthDate, DateTime(2024, 5, 3));
     expect(Profile.fromJson(const Profile(id: 'q', name: 'Paul').toJson())!.birthDate, isNull);
+  });
+
+  group('visites et bilans', () {
+    test('les jours et les mois s\'additionnent à la naissance', () {
+      final vBirth = DateTime(2026, 12, 25);
+
+      expect(checkupDue(vBirth, checkupSteps[0]), DateTime(2027, 1, 2));
+      expect(checkupDue(vBirth, checkupSteps[1]), DateTime(2027, 1, 8));
+      expect(checkupDue(vBirth, checkupSteps[2]), DateTime(2027, 1, 25));
+    });
+
+    test('un nouveau-né a tout, un enfant de sept ans n\'a plus que les bilans dentaires', () {
+      expect(
+        plannedCheckups(DateTime(2026, 12, 1), DateTime(2026, 12, 19)),
+        hasLength(checkupSteps.length),
+      );
+      final vLater = plannedCheckups(DateTime(2019, 12, 1), DateTime(2026, 12, 19));
+
+      expect(vLater.every((vStep) => vStep.kind == CheckupKind.dental), isTrue);
+      expect([for (final vStep in vLater) vStep.ageMonths], [108, 144, 180, 216]);
+    });
   });
 }

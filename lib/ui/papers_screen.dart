@@ -71,6 +71,19 @@ class PapersScreen extends StatelessWidget {
           icon: const Icon(Icons.vaccines_outlined),
           label: Text(pTexts.vaccineFolderAction(pChild.name)),
         ),
+        const SizedBox(height: 8),
+        FilledButton.tonalIcon(
+          key: const Key('checkup-schedule'),
+          onPressed: () async {
+            final vMessenger = ScaffoldMessenger.of(pContext);
+            final vAdded = await addCheckupSchedule(pTexts, papers, pChild);
+            vMessenger.showSnackBar(
+              SnackBar(content: Text(pTexts.checkupAdded(vAdded, pChild.name))),
+            );
+          },
+          icon: const Icon(Icons.medical_services_outlined),
+          label: Text(pTexts.checkupFolderAction(pChild.name)),
+        ),
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(pTexts.vaccineDisclaimer, style: Theme.of(pContext).textTheme.bodySmall),
