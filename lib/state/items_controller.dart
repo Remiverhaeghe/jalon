@@ -6,7 +6,9 @@ import '../logic/agenda.dart';
 import '../logic/due.dart';
 import '../logic/follow_up_reminders.dart';
 import '../logic/item.dart';
+import '../logic/promo.dart';
 import '../logic/reminders.dart';
+import '../logic/sunday_summary.dart';
 import '../logic/widget_data.dart';
 import '../notify/reminder_scheduler.dart';
 import '../storage/item_store.dart';
@@ -57,6 +59,17 @@ class ItemsController extends ChangeNotifier {
     await _sync();
   }
 
+  var _hour = 9;
+
+  /// Heure des rappels d'échéance ; reprogramme quand elle change.
+  Future<void> setReminderHour(int pHour) async {
+    if (pHour == _hour) {
+      return;
+    }
+    _hour = pHour;
+    await _sync();
+  }
+
   var _followUps = const <FollowUpReminder>[];
 
   /// Remplace les rappels de relance des démarches en attente et reprogramme ; sans effet si la
@@ -104,7 +117,21 @@ class ItemsController extends ChangeNotifier {
   String newId() => _clock().microsecondsSinceEpoch.toString();
 
   Future<void> load() async {
-    _items = await _store.load();
+    final vLoaded = await _store.load();
+    // Une promotion finie laisse place au nouveau prix, noté comme changement de prix
+    final vToday = now;
+    var vApplied = false;
+    final vNext = <JalonItem>[];
+    for (final vItem in vLoaded) {
+      final vAfter = promoApplied(vItem, vToday);
+      vApplied = vApplied || vAfter != null;
+      vNext.add(vAfter ?? vItem);
+    }
+    _items = vNext;
+    if (vApplied) {
+      await _store.save(_items);
+      noteActivity('promotion', 'fin de promotion appliquée');
+    }
     notifyListeners();
     await _sync();
   }
@@ -197,11 +224,24 @@ class ItemsController extends ChangeNotifier {
       if (askPermission) {
         await vScheduler.requestPermission();
       }
-      final vPlanned = plannedReminders([
+      final vPlanned = plannedReminders(
+        [
+          for (final vEvent in events)
+            if (!_muted.contains(vEvent.item.family)) vEvent,
+        ],
+        now,
+        pHour: _hour,
+      );
+      final vSummaries = sundaySummaries([
         for (final vEvent in events)
           if (!_muted.contains(vEvent.item.family)) vEvent,
       ], now);
-      await vScheduler.replaceAll(vPlanned, pFollowUps: _followUps, pPapers: _papers);
+      await vScheduler.replaceAll(
+        vPlanned,
+        pFollowUps: _followUps,
+        pPapers: _papers,
+        pSummaries: vSummaries,
+      );
       noteActivity(
         'rappels',
         '${vPlanned.length} rappel(s) et ${_followUps.length} relance(s) programmés',

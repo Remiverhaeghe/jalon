@@ -27,6 +27,41 @@ void main() {
     expect(vScheduler.permissionAsked, 0);
   });
 
+  test('load applique une promotion finie : nouveau prix et changement noté', () async {
+    final vStore = MemoryItemStore([
+      JalonItem(
+        id: 'p',
+        family: DueFamily.subscription,
+        name: 'Box',
+        amountCents: 1999,
+        period: BillingPeriod.monthly,
+        promoUntil: DateTime(2026, 12, 5),
+        promoNextCents: 2999,
+      ),
+    ]);
+    final vItems = build(vStore);
+
+    await vItems.load();
+
+    final vItem = vItems.byId('p')!;
+    expect(vItem.amountCents, 2999);
+    expect(vItem.promoUntil, isNull);
+    expect(vItem.priceChanges.single.toCents, 2999);
+    expect((await vStore.load()).single.amountCents, 2999);
+  });
+
+  test('load programme le résumé du dimanche avec les échéances des 30 jours', () async {
+    final vScheduler = FakeScheduler();
+    final vItems = build(MemoryItemStore([sampleSubscription()]), pScheduler: vScheduler);
+
+    await vItems.load();
+
+    final vSummary = vScheduler.summaryCalls.single.first;
+    expect(vSummary.at, DateTime(2026, 12, 6, 18));
+    expect(vSummary.count, 1);
+    expect(vSummary.first.item.id, 'a');
+  });
+
   test(
     'save ajoute puis remplace, et demande l\'accord aux notifications une seule fois',
     () async {
@@ -247,6 +282,24 @@ void main() {
     await vItems.setMutedFamilies({DueFamily.warranty});
     expect(vScheduler.calls, hasLength(vCalls));
   });
+
+  test(
+    'l\'heure des rappels déplace tous les rappels, sans reprogrammer si elle ne change pas',
+    () async {
+      final vScheduler = FakeScheduler();
+      final vItems = build(MemoryItemStore([sampleSubscription()]), pScheduler: vScheduler);
+      await vItems.load();
+      expect(vScheduler.calls.last.every((pOne) => pOne.at.hour == 9), isTrue);
+
+      await vItems.setReminderHour(18);
+
+      expect(vScheduler.calls.last, isNotEmpty);
+      expect(vScheduler.calls.last.every((pOne) => pOne.at.hour == 18), isTrue);
+      final vCalls = vScheduler.calls.length;
+      await vItems.setReminderHour(18);
+      expect(vScheduler.calls, hasLength(vCalls));
+    },
+  );
 
   test('les relances de démarches sont programmées avec les rappels, une fois chacune', () async {
     final vScheduler = FakeScheduler();

@@ -54,6 +54,28 @@ Future<void> showThemeSheet(BuildContext pContext, SettingsController pSettings)
                     value: !pSettings.mutedFamilies.contains(vFamily),
                     onChanged: (pOn) => pSettings.setFamilyMuted(vFamily, pMuted: !pOn),
                   ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    vTexts.reminderHourTitle,
+                    style: Theme.of(pSheetContext).textTheme.titleMedium,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final vHour in const [8, 9, 12, 18])
+                        ChoiceChip(
+                          key: Key('reminder-hour-$vHour'),
+                          label: Text(vTexts.reminderHourOption(vHour)),
+                          selected: pSettings.reminderHour == vHour,
+                          onSelected: (_) => pSettings.setReminderHour(vHour),
+                        ),
+                    ],
+                  ),
+                ),
                 const Divider(),
                 Padding(
                   padding: const EdgeInsets.all(16),

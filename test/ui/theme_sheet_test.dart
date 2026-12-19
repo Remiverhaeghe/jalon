@@ -68,6 +68,25 @@ void main() {
     expect(vSettings.mutedFamilies, isEmpty);
   });
 
+  testWidgets('l\'heure des rappels se choisit parmi 8, 9, 12 et 18 h', (pTester) async {
+    final vSettings = await open(pTester);
+    expect(vSettings.reminderHour, 9);
+
+    await pTester.ensureVisible(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('reminder-hour-18')),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await pTester.tap(find.byKey(const Key('reminder-hour-18')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.reminderHour, 18);
+  });
+
   testWidgets('le délai de relance se choisit parmi 7, 15 et 30 jours', (pTester) async {
     final vSettings = await open(pTester);
     expect(vSettings.followUpDays, 15);

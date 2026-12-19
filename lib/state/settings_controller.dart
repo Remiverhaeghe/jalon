@@ -269,6 +269,19 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Heure à laquelle sonnent les rappels d'échéance (9 h par défaut).
+  int get reminderHour {
+    final vSaved = _saved['reminderHour'];
+
+    return vSaved is int && vSaved >= 0 && vSaved < 24 ? vSaved : 9;
+  }
+
+  Future<void> setReminderHour(int pHour) async {
+    _saved['reminderHour'] = pHour;
+    notifyListeners();
+    await _write();
+  }
+
   /// Voitures du foyer : contrôle technique, pneus et pleins.
   List<Car> get cars => carsFromJson(_saved['cars']);
 

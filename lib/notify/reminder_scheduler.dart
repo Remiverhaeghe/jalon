@@ -8,6 +8,7 @@ import '../logic/follow_up_reminders.dart';
 import '../logic/paper_reminders.dart';
 import '../ui/paper_text.dart' show identityKindText;
 import '../logic/reminders.dart';
+import '../logic/sunday_summary.dart';
 
 /// Textes de l'appli dans la langue du téléphone, le français quand elle n'est pas gérée.
 AppLocalizations reminderTexts(Locale pLocale) {
@@ -65,6 +66,7 @@ abstract interface class ReminderScheduler {
     List<PlannedReminder> pReminders, {
     List<FollowUpReminder> pFollowUps = const [],
     List<PaperReminder> pPapers = const [],
+    List<SundaySummary> pSummaries = const [],
   });
 }
 
@@ -104,6 +106,7 @@ class LocalReminderScheduler implements ReminderScheduler {
     List<PlannedReminder> pReminders, {
     List<FollowUpReminder> pFollowUps = const [],
     List<PaperReminder> pPapers = const [],
+    List<SundaySummary> pSummaries = const [],
   }) async {
     await _init();
     await _plugin.cancelAll();
@@ -139,7 +142,18 @@ class LocalReminderScheduler implements ReminderScheduler {
         paperReminderBody(vTexts, vPaper),
       );
     }
+    for (final vSummary in pSummaries) {
+      await _show(vId++, vSummary.at, vTexts.sundaySummaryTitle, summaryBody(vTexts, vSummary));
+    }
   }
+
+  /// Phrase du résumé du dimanche : le nombre d'échéances et la première.
+  static String summaryBody(AppLocalizations pTexts, SundaySummary pSummary) =>
+      pTexts.sundaySummaryBody(
+        pSummary.count,
+        pSummary.first.item.name,
+        pTexts.whenDays(pSummary.firstDays),
+      );
 
   Future<void> _show(int pId, DateTime pAt, String pTitle, String pBody) {
     final vUtc = pAt.toUtc();
