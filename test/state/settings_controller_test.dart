@@ -224,8 +224,15 @@ void profilesTests() {
       expect(SettingsController.backupKeys, contains('taxInstallment'));
 
       await vAgain.setTaxInstallmentCents(-5);
+      await vAgain.setTaxRatePercent(11.5);
 
       expect(vAgain.taxInstallmentCents, 0);
+      expect(vAgain.taxRatePercent, 11.5);
+      expect(SettingsController.backupKeys, contains('taxRate'));
+
+      await vAgain.setTaxRatePercent(-1);
+
+      expect(vAgain.taxRatePercent, 0);
     },
   );
 }

@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Budget de l'année : avec le taux de prélèvement de l'avis d'impôt, l'acompte mensuel est estimé d'après le revenu imposable des loyers de l'an dernier (micro ou réel, micro-BIC en meublé) et peut être repris en un geste.
 - Synchronisation : la photo d'un papier prise d'un seul côté et la fin d'une règle de papiers attendus (ou son rythme) sont reprises de l'autre côté, sans rien écraser ; un dossier ou une pièce d'identité présent des deux côtés garde la version locale.
 - Budget de l'année : on note l'acompte mensuel du prélèvement à la source sur les loyers (montant de impots.gouv.fr) ; il compte le 15 de chaque mois dans le budget et la mise de côté.
 - Dons et crédits d'impôt : un bouton pose dans les échéances un rappel annuel le 15 décembre pour rassembler les reçus de l'année (prévenu 30 et 7 jours avant).

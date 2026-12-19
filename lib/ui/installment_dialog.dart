@@ -2,33 +2,58 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
+import '../logic/tax_installment.dart';
 
-/// Demande l'acompte mensuel du prélèvement à la source, pré-rempli avec [pCents] ; renvoie le
-/// montant en centimes (0 pour le retirer) ou null quand on renonce ou que la saisie est inutilisable.
-Future<int?> askInstallment(BuildContext pContext, int pCents) => showDialog<int>(
+/// Acompte noté et taux de prélèvement du foyer.
+typedef InstallmentChoice = ({int cents, double rate});
+
+/// Demande l'acompte mensuel du prélèvement à la source, pré-rempli avec [pCents], et le taux de
+/// prélèvement [pRate] (en pourcent) qui sert à l'estimer d'après [pBaseCents], le revenu imposable
+/// annuel des loyers. Renvoie null quand on renonce ou que la saisie est inutilisable ; 0 retire
+/// l'acompte.
+Future<InstallmentChoice?> askInstallment(
+  BuildContext pContext, {
+  required int pCents,
+  required double pRate,
+  required int pBaseCents,
+}) => showDialog<InstallmentChoice>(
   context: pContext,
-  builder: (_) => _InstallmentDialog(cents: pCents),
+  builder: (_) => _InstallmentDialog(cents: pCents, rate: pRate, baseCents: pBaseCents),
 );
 
+String _plain(int pCents) => (pCents / 100).toStringAsFixed(2).replaceAll('.', ',');
+
+double? _parseRate(String pText) {
+  final vText = pText.trim().replaceAll(',', '.').replaceAll('%', '');
+
+  return vText.isEmpty ? 0 : double.tryParse(vText);
+}
+
 class _InstallmentDialog extends StatefulWidget {
-  const _InstallmentDialog({required this.cents});
+  const _InstallmentDialog({required this.cents, required this.rate, required this.baseCents});
 
   final int cents;
+  final double rate;
+  final int baseCents;
 
   @override
   State<_InstallmentDialog> createState() => _InstallmentDialogState();
 }
 
 class _InstallmentDialogState extends State<_InstallmentDialog> {
-  late final _amount = TextEditingController(
-    text: widget.cents == 0 ? '' : (widget.cents / 100).toStringAsFixed(2).replaceAll('.', ','),
+  late final _amount = TextEditingController(text: widget.cents == 0 ? '' : _plain(widget.cents));
+  late final _rate = TextEditingController(
+    text: widget.rate == 0 ? '' : widget.rate.toString().replaceAll('.', ','),
   );
 
   @override
   void dispose() {
     _amount.dispose();
+    _rate.dispose();
     super.dispose();
   }
+
+  int get _estimate => installmentEstimate(widget.baseCents, _parseRate(_rate.text) ?? 0);
 
   @override
   Widget build(BuildContext pContext) {
@@ -36,16 +61,50 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
 
     return AlertDialog(
       title: Text(vTexts.yearBudgetInstallment),
-      content: TextField(
-        key: const Key('installment-amount'),
-        controller: _amount,
-        autofocus: true,
-        decoration: InputDecoration(
-          labelText: vTexts.receiptAmountField,
-          helperText: vTexts.yearBudgetInstallmentHelp,
-          helperMaxLines: 3,
+      content: SingleChildScrollView(
+        child: ListenableBuilder(
+          listenable: _rate,
+          builder: (pContext, _) => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                key: const Key('installment-amount'),
+                controller: _amount,
+                autofocus: true,
+                decoration: InputDecoration(
+                  labelText: vTexts.receiptAmountField,
+                  helperText: vTexts.yearBudgetInstallmentHelp,
+                  helperMaxLines: 3,
+                ),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              ),
+              TextField(
+                key: const Key('installment-rate'),
+                controller: _rate,
+                decoration: InputDecoration(
+                  labelText: vTexts.yearBudgetRate,
+                  helperText: vTexts.yearBudgetRateHelp,
+                  helperMaxLines: 3,
+                ),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              ),
+              if (_estimate > 0)
+                TextButton(
+                  key: const Key('installment-use'),
+                  onPressed: () => setState(() => _amount.text = _plain(_estimate)),
+                  child: Text(
+                    vTexts.yearBudgetUseEstimate(
+                      formatMoney(
+                        _estimate,
+                        pLanguage: Localizations.localeOf(pContext).languageCode,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
@@ -54,7 +113,10 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
           onPressed: () {
             final vText = _amount.text.trim();
             final vCents = vText.isEmpty ? 0 : parseCents(vText);
-            Navigator.of(pContext).pop(vCents);
+            final vRate = _parseRate(_rate.text);
+            Navigator.of(
+              pContext,
+            ).pop(vCents == null || vRate == null ? null : (cents: vCents, rate: vRate));
           },
           child: Text(vTexts.save),
         ),

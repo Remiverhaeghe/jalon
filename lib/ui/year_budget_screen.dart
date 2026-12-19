@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
 import '../logic/money.dart';
+import '../logic/tax_installment.dart';
 import '../logic/year_budget.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
@@ -86,9 +87,18 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                   ),
                   trailing: const Icon(Icons.edit_outlined),
                   onTap: () async {
-                    final vCents = await askInstallment(pContext, vSettings.taxInstallmentCents);
-                    if (vCents != null) {
-                      await vSettings.setTaxInstallmentCents(vCents);
+                    final vChoice = await askInstallment(
+                      pContext,
+                      pCents: vSettings.taxInstallmentCents,
+                      pRate: vSettings.taxRatePercent,
+                      pBaseCents: rentalTaxableBase(
+                        vSettings.rental,
+                        referenceYear(vSettings.rental, widget.items.now.year),
+                      ),
+                    );
+                    if (vChoice != null) {
+                      await vSettings.setTaxRatePercent(vChoice.rate);
+                      await vSettings.setTaxInstallmentCents(vChoice.cents);
                     }
                   },
                 ),
