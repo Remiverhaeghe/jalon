@@ -2,6 +2,7 @@
 /// d'identité périmée au retour ou juste après, pièce absente).
 library;
 
+import 'due.dart';
 import 'identity_documents.dart';
 import 'item.dart';
 import 'papers.dart';
@@ -196,4 +197,19 @@ List<TripAlert> tripAlerts(
   }
 
   return rAlerts;
+}
+
+/// Abonnements à mettre en pause pendant un voyage : ceux des voyageurs, en cours, qui ne sont pas
+/// déjà en pause jusqu'au retour au moins. Rangés par nom.
+List<JalonItem> pausableForTrip(List<JalonItem> pItems, Trip pTrip, DateTime pNow) {
+  final vEnd = DateTime(pTrip.end.year, pTrip.end.month, pTrip.end.day);
+
+  return [
+    for (final vItem in pItems)
+      if (vItem.family == DueFamily.subscription &&
+          !vItem.stopped &&
+          pTrip.travellers.contains(vItem.ownerId) &&
+          !(vItem.isPaused(pNow) && !vItem.pausedUntil!.isBefore(vEnd)))
+        vItem,
+  ]..sort((pA, pB) => pA.name.toLowerCase().compareTo(pB.name.toLowerCase()));
 }

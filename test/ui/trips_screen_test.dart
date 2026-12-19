@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/identity_documents.dart';
 import 'package:jalon/logic/profiles.dart';
+import 'package:jalon/logic/trips.dart';
+import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/paper_store.dart';
@@ -81,5 +84,43 @@ void main() {
     await pTester.tap(find.byKey(Key('trip-delete-${vTrip.id}')));
     await pTester.pump();
     expect(vSettings.trips, isEmpty);
+  });
+
+  testWidgets('la liste propose de mettre des abonnements en pause jusqu\'au retour', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setTrip(
+      Trip(
+        id: 't',
+        destination: 'Rome',
+        start: DateTime(2027, 3, 10),
+        end: DateTime(2027, 3, 17),
+      ),
+    );
+    final vItems = ItemsController(
+      MemoryItemStore([sampleSubscription(), sampleSubscription(pId: 'b', pName: 'Musique')]),
+      clock: () => fixedNow,
+    );
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(
+      localized(TripsScreen(settings: vSettings, items: vItems, now: () => fixedNow)),
+    );
+
+    await pTester.tap(find.byKey(const Key('trip-checklist-t')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('trip-pause')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('trip-pause-b')));
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('trip-pause-ok')));
+    await pTester.pumpAndSettle();
+
+    expect(vItems.byId('a')!.pausedUntil, DateTime(2027, 3, 17));
+    expect(vItems.byId('b')!.pausedUntil, isNull);
   });
 }

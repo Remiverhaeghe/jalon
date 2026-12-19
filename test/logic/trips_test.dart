@@ -1,7 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/identity_documents.dart';
+import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/trips.dart';
+
+import '../support/fakes.dart';
 
 void main() {
   final vTrip = Trip(
@@ -125,5 +129,22 @@ void main() {
 
     final vJson = vDone.toJson()..['done'] = ['insurance', 'inconnu', 3];
     expect(Trip.fromJson(vJson)!.done, ['insurance']);
+  });
+
+  test('les abonnements à mettre en pause : ceux des voyageurs, en cours, pas déjà en pause', () {
+    final vNow = DateTime(2027, 3, 1);
+    JalonItem sub(String pId, String pName, {String pOwner = '', bool pStopped = false}) =>
+        sampleSubscription(pId: pId, pName: pName, pStopped: pStopped).copyWith(ownerId: pOwner);
+    final vItems = [
+      sub('b', 'Zèbre'),
+      sub('a', 'abonnement léa', pOwner: 'lea'),
+      sub('c', 'Arrêté', pStopped: true),
+      sub('d', 'De Paul', pOwner: 'paul'),
+      sub('e', 'Déjà en pause').copyWith(pausedUntil: DateTime(2027, 4)),
+      sub('f', 'Pause trop courte').copyWith(pausedUntil: DateTime(2027, 3, 5)),
+      const JalonItem(id: 'g', family: DueFamily.upkeep, name: 'Entretien'),
+    ];
+
+    expect(pausableForTrip(vItems, vTrip, vNow).map((v) => v.id), ['a', 'f', 'b']);
   });
 }
