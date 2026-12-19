@@ -12,6 +12,7 @@ import '../logic/secret_box.dart';
 import '../logic/statement.dart';
 import '../logic/statement_item.dart';
 import '../logic/statement_pack.dart';
+import '../logic/statement_read.dart';
 import '../logic/statement_pdf.dart';
 import '../logic/statement_shape.dart';
 import '../logic/statement_recurring.dart';
@@ -143,18 +144,33 @@ class _StatementsScreenState extends State<StatementsScreen> {
       return;
     }
     final vLayout = isLayoutStatement(vText);
-    final vImport = vLayout ? parseLayoutStatement(vText) : parseStatementCsv(vText);
-    final vCheck = vLayout ? checkLayoutBalances(vText) : null;
+    var vImport = vLayout ? parseLayoutStatement(vText) : parseStatementCsv(vText);
+    var vCheck = vLayout ? checkLayoutBalances(vText) : null;
+    var vKind = vLayout ? 'en mise en page' : 'CSV';
+    var vFixed = 0;
+    var vBank = '';
+    if (vLayout || _isPdf(vBytes)) {
+      // Banque reconnue, puis la lecture dont les soldes tombent le mieux
+      final vRead = readPdfStatement(vText);
+      vBank = ', banque ${vRead.bank.id}';
+      if (vRead.statement.lines.isNotEmpty || vLayout) {
+        vImport = vRead.statement;
+        vCheck = BalanceCheck(checked: vRead.checked, failed: vRead.failed, unknown: 0);
+        vKind = vRead.reader.label;
+        vFixed = vRead.corrected;
+      }
+    }
     vSpan.end(
-      'relevé ${vLayout ? 'en mise en page' : 'CSV'} : ${vImport.lines.length} opérations lues, '
+      'relevé $vKind$vBank : ${vImport.lines.length} opérations lues, '
       '${vImport.skipped} écartées'
-      '${vCheck == null ? '' : ', soldes ${vCheck.checked} contrôlés / ${vCheck.failed} faux'}',
+      '${vCheck == null ? '' : ', soldes ${vCheck.checked} contrôlés / ${vCheck.failed} faux'}'
+      '${vFixed > 0 ? ', sens corrigé pour $vFixed' : ''}',
       pLevel: vImport.lines.isEmpty || (vCheck?.failed ?? 0) > 0 ? LogLevel.warning : LogLevel.info,
     );
     // Sans opération lue, la forme des lignes (jamais leur contenu) dit ce que le lecteur ne reconnaît pas
     for (final vShape
         in vImport.lines.isEmpty || ActivityLog.detailed
-            ? statementShape(vText)
+            ? [...statementShape(vText), ...statementHeadShapes(vText)]
             : const <String>[]) {
       if (vImport.lines.isEmpty) {
         noteActivity('releves', 'forme : $vShape', pLevel: LogLevel.warning);
