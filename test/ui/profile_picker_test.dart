@@ -15,10 +15,7 @@ Future<(ItemsController, SettingsController)> open(
   List<Profile> pProfiles = const [],
 }) async {
   final vItems = ItemsController(
-    MemoryItemStore([
-      sampleUpkeep(pId: 'a'),
-      sampleUpkeep(pId: 'b').copyWith(ownerId: 'frere'),
-    ]),
+    MemoryItemStore([sampleUpkeep(pId: 'a'), sampleUpkeep(pId: 'b').copyWith(ownerId: 'frere')]),
     clock: () => fixedNow,
   );
   await vItems.load();
@@ -28,7 +25,11 @@ Future<(ItemsController, SettingsController)> open(
     await vSettings.setProfile(vProfile);
   }
   await pTester.pumpWidget(
-    localized(Scaffold(body: ProfilePicker(settings: vSettings, items: vItems))),
+    localized(
+      Scaffold(
+        body: ProfilePicker(settings: vSettings, items: vItems),
+      ),
+    ),
   );
 
   return (vItems, vSettings);

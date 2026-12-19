@@ -47,10 +47,7 @@ class _ProfilePickerState extends State<ProfilePicker> {
               autofocus: true,
               decoration: InputDecoration(labelText: vTexts.profileName),
             ),
-            if (pProfile != null) ...[
-              const SizedBox(height: 8),
-              Text(vTexts.profileRemoveHint),
-            ],
+            if (pProfile != null) ...[const SizedBox(height: 8), Text(vTexts.profileRemoveHint)],
           ],
         ),
         actions: [
