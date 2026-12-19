@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Sinistres (menu → Sinistres) : on note un dégât, un vol ou une catastrophe naturelle dès qu'on le découvre ; Jalon donne le délai minimal de déclaration (5 jours ouvrés, 2 pour un vol, 30 jours pour une catastrophe naturelle, jours fériés français compris) à confronter au contrat, puis suit la déclaration et l'indemnité reçue à la clôture. Les sinistres font partie de la sauvegarde chiffrée.
 - Bilan de l'année en PDF (Sauvegarde → Bilan de l'année) : coût des abonnements sur une année, passages d'entretien de l'année avec la dépense par groupe, et prix qui ont changé.
 - Coût complet au kilomètre d'une voiture : le carburant des pleins notés plus les entretiens du groupe du même nom faits pendant la même période, avec la part d'entretien en détail.
 - Heure des rappels (Apparence) : 8 h, 9 h, 12 h ou 18 h ; tous les rappels d'échéance sont reprogrammés à l'heure choisie (9 h par défaut).
