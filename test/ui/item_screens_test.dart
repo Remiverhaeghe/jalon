@@ -398,7 +398,7 @@ void main() {
 
     await tapText(pTester, 'Streaming test');
     await tapText(pTester, 'Reporter les rappels');
-    await tapText(pTester, 'Pendant 3 jours');
+    await tapText(pTester, '3 jours');
 
     expect(vItems.byId('a')!.snoozedUntil, DateTime(2026, 12, 9));
     expect(find.byKey(const Key('fact-snoozed')), findsOneWidget);
