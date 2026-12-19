@@ -90,7 +90,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 48. Sinistres : déclaration, chronologie, photos et PDF joints (fait)
 49. Remboursements de santé : reste à charge (fait)
 50. Bilan de l'année en PDF (fait)
-51. Travaux et garanties transmis à Atelier et Home (fait côté Jalon : fichier jalon-echeances ; lecture côté Atelier à faire)
+51. Travaux et garanties transmis à Atelier et Home (fait : fichier jalon-echeances, lu par Atelier pour les garanties et par Home pour l'entretien)
 52. Ajout par photo d'un courrier (fait : fournisseur, montant, date, préavis, rythme, reconduction proposés)
 53. Ajout par partage depuis une autre appli (fait : texte, PDF et image partagés, famille au choix, formulaire prérempli)
 54. Lecture d'un contrat PDF : durée, préavis, reconduction (fait : préavis, rythme, engagement et reconduction proposés à la création)
