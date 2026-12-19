@@ -678,6 +678,7 @@
   "changeEveryKm": "Kilométrage",
   "changeStatus": "État",
   "changePaused": "Pause",
+  "changeDone": "Passage",
   "changeStoppedYes": "Arrêté",
   "changeStoppedNo": "Actif",
   "changeNoValue": "aucun",
