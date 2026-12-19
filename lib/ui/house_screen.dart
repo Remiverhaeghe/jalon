@@ -99,8 +99,12 @@ class HouseScreen extends StatelessWidget {
               pKey: const Key('house-trips'),
               pIcon: Icons.luggage_outlined,
               pTitle: vTexts.tripsTitle,
-              pBuilder: (_) =>
-                  TripsScreen(settings: vSettings, papers: papers, now: () => items.now),
+              pBuilder: (_) => TripsScreen(
+                settings: vSettings,
+                papers: papers,
+                items: items,
+                now: () => items.now,
+              ),
             ),
           ],
         ],

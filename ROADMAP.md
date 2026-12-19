@@ -101,6 +101,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 59. Objectifs d'épargne (déjà fait)
 60. Courses de l'entretien (fait : fournitures par entretien, liste des 30 prochains jours, copie)
 61. Famille et enfants (fait : date de naissance d'un proche, calendrier vaccinal, visites obligatoires et bilans dentaires, dépenses par profil ; démarches de l'âge ; reste le suivi des ordonnances)
+62. Voyages (fait : destination, dates, voyageurs, compte à rebours, alertes de pièce d'identité ; liste « avant de partir » cochable, abonnements mis en pause jusqu'au retour)
 62. Voyages (fait : destination, dates, voyageurs, compte à rebours, alertes de pièce d'identité ; liste « avant de partir » cochable ; reste le lien avec les abonnements à suspendre)
 62. Voyages (fait : destination, dates, voyageurs, compte à rebours, alertes de pièce d'identité ; reste la liste « avant de partir » cochable et le lien avec les abonnements à suspendre)
 63. Fin de vie des équipements (fait : durée de vie attendue, fiche, échéance et rappel)

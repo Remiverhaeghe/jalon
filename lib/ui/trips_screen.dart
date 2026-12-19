@@ -2,21 +2,32 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
+import '../logic/item.dart';
 import '../logic/people.dart' show formatFrenchDate, parseFrenchDate;
 import '../logic/profiles.dart';
 import '../logic/trips.dart';
+import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
 
 /// Voyages : destination, dates, voyageurs, et les soucis de pièce d'identité à régler avant de partir.
 class TripsScreen extends StatelessWidget {
-  const TripsScreen({super.key, required this.settings, this.papers, required this.now});
+  const TripsScreen({
+    super.key,
+    required this.settings,
+    this.papers,
+    this.items,
+    required this.now,
+  });
 
   final SettingsController settings;
 
   /// Dossiers de papiers, pour lire les pièces d'identité des voyageurs ; sans eux, pas d'alerte.
   final PapersController? papers;
+
+  /// Éléments, pour mettre des abonnements en pause pendant le voyage ; sans eux, pas de bouton.
+  final ItemsController? items;
   final DateTime Function() now;
 
   String _nameOf(AppLocalizations pTexts, String pId) {
@@ -85,6 +96,14 @@ class TripsScreen extends StatelessWidget {
                       ),
                     ),
                   ),
+                if (items case final ItemsController vItems)
+                  if (pausableForTrip(vItems.allItems, vTrip, now()).isNotEmpty)
+                    TextButton.icon(
+                      key: const Key('trip-pause'),
+                      onPressed: () => _pause(pBuilder, vItems, vTrip),
+                      icon: const Icon(Icons.pause_circle_outline),
+                      label: Text(vTexts.tripPauseAction),
+                    ),
               ],
             ),
           ),
@@ -98,6 +117,20 @@ class TripsScreen extends StatelessWidget {
       },
     ),
   );
+
+  /// Choix des abonnements à mettre en pause jusqu'au retour.
+  Future<void> _pause(BuildContext pContext, ItemsController pItems, Trip pTrip) async {
+    final vChosen = await showDialog<List<JalonItem>>(
+      context: pContext,
+      builder: (pDialog) => _PauseDialog(
+        candidates: pausableForTrip(pItems.allItems, pTrip, now()),
+        until: formatFrenchDate(pTrip.end),
+      ),
+    );
+    for (final vItem in vChosen ?? const <JalonItem>[]) {
+      await pItems.save(vItem.copyWith(pausedUntil: pTrip.end));
+    }
+  }
 
   String _alertText(AppLocalizations pTexts, TripAlert pAlert) {
     final vName = _nameOf(pTexts, pAlert.travellerId);
@@ -328,6 +361,61 @@ class _TripDialogState extends State<_TripDialog> {
       actions: [
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
         FilledButton(key: const Key('trip-save'), onPressed: _save, child: Text(vTexts.save)),
+      ],
+    );
+  }
+}
+
+/// Abonnements proposés à la pause : tous cochés au départ, on décoche ce qu'on garde.
+class _PauseDialog extends StatefulWidget {
+  const _PauseDialog({required this.candidates, required this.until});
+
+  final List<JalonItem> candidates;
+  final String until;
+
+  @override
+  State<_PauseDialog> createState() => _PauseDialogState();
+}
+
+class _PauseDialogState extends State<_PauseDialog> {
+  late final Set<String> _chosen = {for (final vItem in widget.candidates) vItem.id};
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.tripPauseTitle(widget.until)),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final vItem in widget.candidates)
+              CheckboxListTile(
+                key: Key('trip-pause-${vItem.id}'),
+                value: _chosen.contains(vItem.id),
+                title: Text(vItem.name),
+                onChanged: (pOn) => setState(() {
+                  if (pOn ?? false) {
+                    _chosen.add(vItem.id);
+                  } else {
+                    _chosen.remove(vItem.id);
+                  }
+                }),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          key: const Key('trip-pause-ok'),
+          onPressed: () => Navigator.of(pContext).pop([
+            for (final vItem in widget.candidates)
+              if (_chosen.contains(vItem.id)) vItem,
+          ]),
+          child: Text(vTexts.tripPauseConfirm),
+        ),
       ],
     );
   }
