@@ -25,7 +25,7 @@ mot de passe de synchronisation : le même sur tous les appareils.
 gardé. Une suppression se propage : elle est notée (identifiant et jour, six mois) et retire l'élément des
 autres appareils, sauf s'il y a été enregistré après. Les papiers et les réglages saisis
 sont ajoutés quand ils manquent d'un côté (même identifiant : la version locale reste, rien n'est
-écrasé ni retiré, sauf ce qui ne peut que se compléter : démarche plus avancée, photo d'un papier, fin d'une règle). Les photos et pièces jointes voyagent aussi (voir plus bas).
+écrasé ni retiré, sauf ce qui ne peut que se compléter : démarche plus avancée, photo d'un papier, fin d'une règle ; un dossier ou une pièce d'identité modifié des deux côtés garde la version la plus récente, d'après sa date de modification). Les photos et pièces jointes voyagent aussi (voir plus bas).
 
 ## Version web
 

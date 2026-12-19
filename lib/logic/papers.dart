@@ -33,7 +33,7 @@ enum PaperKind {
 
 /// Une personne dont on tient les papiers : soi-même, un proche.
 class PaperFolder {
-  const PaperFolder({required this.id, required this.name, this.ownerId = ''});
+  const PaperFolder({required this.id, required this.name, this.ownerId = '', this.updatedAt});
 
   final String id;
   final String name;
@@ -41,12 +41,18 @@ class PaperFolder {
   /// Profil à qui appartient le dossier ; vide pour « moi » (voir `Profile.meId`).
   final String ownerId;
 
-  PaperFolder withOwner(String pOwnerId) => PaperFolder(id: id, name: name, ownerId: pOwnerId);
+  /// Dernière modification, pour que la synchronisation garde la version la plus récente ; null
+  /// pour un dossier jamais modifié depuis que les dates existent.
+  final DateTime? updatedAt;
+
+  PaperFolder withOwner(String pOwnerId, {DateTime? pAt}) =>
+      PaperFolder(id: id, name: name, ownerId: pOwnerId, updatedAt: pAt ?? updatedAt);
 
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,
     if (ownerId.isNotEmpty) 'owner': ownerId,
+    if (updatedAt case final vAt?) 'at': vAt.toIso8601String(),
   };
 
   static PaperFolder? fromJson(Object? pJson) {
@@ -57,9 +63,15 @@ class PaperFolder {
     final vName = pJson['name'];
 
     final vOwner = pJson['owner'];
+    final vAt = pJson['at'];
 
     return vId is String && vName is String
-        ? PaperFolder(id: vId, name: vName, ownerId: vOwner is String ? vOwner : '')
+        ? PaperFolder(
+            id: vId,
+            name: vName,
+            ownerId: vOwner is String ? vOwner : '',
+            updatedAt: vAt is String ? DateTime.tryParse(vAt) : null,
+          )
         : null;
   }
 }

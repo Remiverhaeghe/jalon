@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/identity_documents.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/sync_extras.dart';
 import 'package:jalon/storage/paper_store.dart';
@@ -156,6 +157,68 @@ void main() {
       expect(vMerge.data.papers, hasLength(1));
       expect(vMerge.data.rules, hasLength(1));
       expect(vMerge.added, 2);
+    });
+  });
+  group('dossiers et pièces d\'identité modifiés des deux côtés', () {
+    PaperFolder folder(String pName, {DateTime? at}) =>
+        PaperFolder(id: '1', name: pName, updatedAt: at);
+    IdentityDocument identity(String pLabel, {DateTime? at}) => IdentityDocument(
+      id: 'i',
+      folderId: '1',
+      kind: IdentityKind.values.first,
+      label: pLabel,
+      updatedAt: at,
+    );
+
+    test('le dossier modifié en dernier l\'emporte, la version locale à égalité ou sans date', () {
+      final vOld = DateTime(2026, 1, 1);
+      final vNew = DateTime(2026, 2, 1);
+      String name(PaperFolder pLocal, PaperFolder pRemote) => mergePapers(
+        PaperData(folders: [pLocal]),
+        PaperData(folders: [pRemote]),
+      ).data.folders.single.name;
+
+      expect(name(folder('Local', at: vOld), folder('Distant', at: vNew)), 'Distant');
+      expect(name(folder('Local', at: vNew), folder('Distant', at: vOld)), 'Local');
+      expect(name(folder('Local', at: vNew), folder('Distant', at: vNew)), 'Local');
+      expect(name(folder('Local'), folder('Distant', at: vNew)), 'Distant');
+      expect(name(folder('Local', at: vOld), folder('Distant')), 'Local');
+      expect(name(folder('Local'), folder('Distant')), 'Local');
+      expect(
+        mergePapers(
+          PaperData(folders: [folder('Local', at: vOld)]),
+          PaperData(folders: [folder('Distant', at: vNew)]),
+        ).updated,
+        1,
+      );
+    });
+
+    test('la pièce d\'identité modifiée en dernier l\'emporte', () {
+      final vMerge = mergePapers(
+        PaperData(identities: [identity('local', at: DateTime(2026, 1, 1))]),
+        PaperData(identities: [identity('distant', at: DateTime(2026, 3, 1))]),
+      );
+
+      expect(vMerge.data.identities.single.label, 'distant');
+      expect(vMerge.updated, 1);
+      expect(
+        mergePapers(
+          PaperData(identities: [identity('local')]),
+          PaperData(identities: [identity('distant')]),
+        ).data.identities.single.label,
+        'local',
+      );
+    });
+
+    test('la date de modification survit à l\'écriture et à la relecture', () {
+      final vAt = DateTime(2026, 5, 6, 7, 8, 9);
+
+      expect(PaperFolder.fromJson(folder('A', at: vAt).toJson())!.updatedAt, vAt);
+      expect(IdentityDocument.fromJson(identity('A', at: vAt).toJson())!.updatedAt, vAt);
+      expect(PaperFolder.fromJson(folder('A').toJson())!.updatedAt, isNull);
+      expect(PaperFolder.fromJson({'id': '1', 'name': 'A', 'at': 'abc'})!.updatedAt, isNull);
+      expect(folder('A', at: vAt).withOwner('x').updatedAt, vAt);
+      expect(folder('A').withOwner('x', pAt: vAt).updatedAt, vAt);
     });
   });
 }

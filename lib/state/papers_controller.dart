@@ -94,7 +94,12 @@ class PapersController extends ChangeNotifier {
   Future<void> replaceAll(PaperData pData) => _apply(pData);
 
   Future<PaperFolder> addFolder(String pName, {String pOwnerId = ''}) async {
-    final vFolder = PaperFolder(id: newId(), name: pName.trim(), ownerId: pOwnerId);
+    final vFolder = PaperFolder(
+      id: newId(),
+      name: pName.trim(),
+      ownerId: pOwnerId,
+      updatedAt: _clock(),
+    );
     await _apply(
       PaperData(
         folders: [..._data.folders, vFolder],
@@ -113,7 +118,7 @@ class PapersController extends ChangeNotifier {
     PaperData(
       folders: [
         for (final vFolder in _data.folders)
-          if (vFolder.id == pFolderId) vFolder.withOwner(pOwnerId) else vFolder,
+          if (vFolder.id == pFolderId) vFolder.withOwner(pOwnerId, pAt: _clock()) else vFolder,
       ],
       identities: _data.identities,
       rules: _data.rules,
@@ -369,12 +374,13 @@ class PapersController extends ChangeNotifier {
   /// Ajoute une pièce d'identité, ou remplace celle du même identifiant.
   Future<void> saveIdentity(IdentityDocument pDocument) {
     final vKnown = _data.identities.any((pItem) => pItem.id == pDocument.id);
+    final vStamped = pDocument.withUpdatedAt(_clock());
 
     return _apply(
       _withIdentities([
         for (final vIdentity in _data.identities)
-          if (vIdentity.id == pDocument.id) pDocument else vIdentity,
-        if (!vKnown) pDocument,
+          if (vIdentity.id == pDocument.id) vStamped else vIdentity,
+        if (!vKnown) vStamped,
       ]),
     );
   }
