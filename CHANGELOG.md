@@ -5,9 +5,15 @@
 ### Corrigé
 
 - Papiers : l'œil d'un papier en PDF l'affiche page par page dans l'appli (agrandissement au pincement) au lieu d'ouvrir directement la feuille de partage ; un bouton en haut l'envoie toujours vers une autre appli, et un PDF qui ne se dessine pas le propose.
+### Modifié
+
+- CI : sur une pull request, l'APK Android ne se construit qu'avec l'étiquette « apk » (les constructions en parallèle se heurtaient aux limites de débit de Maven Central).
 
 ### Ajouté
 
+- Bilans : deux tuiles de budget, la somme à mettre de côté chaque mois et ce qu'il reste à payer cette année pour les grosses dépenses (assurances, entretiens, taxe foncière, acompte).
+- Aide à la déclaration : le bilan de l'année ouvre aussi le PDF à imprimer ou à envoyer chiffré au comptable.
+- Budget de l'année : le taux du conjoint et sa part des loyers se notent pour l'estimation de l'acompte, qui répartit les loyers entre les deux taux.
 - Aide à la déclaration : un bilan de l'année en tête de page (loyers encaissés, charges, revenu imposable au régime le plus favorable, réductions et crédits estimés, acompte versé).
 - Textes : un test vérifie que chaque texte existe en français et en anglais et que l'anglais emploie les paramètres déclarés en français.
 - Relevés bancaires : les soldes écrits avec un « + » ou entre étoiles (Société Générale) sont lus, et une opération dont le montant vient seul sur la ligne suivante est reprise ; le journal note la forme des lignes à date restées sans opération.
