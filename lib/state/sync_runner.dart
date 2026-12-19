@@ -9,6 +9,8 @@ import '../storage/paper_store.dart';
 import '../net/pc_link.dart';
 import '../net/sync_link.dart';
 import '../storage/pc_bridge_store.dart';
+import 'backup_data.dart';
+import '../logic/backup_proofs.dart';
 import 'items_controller.dart';
 import 'papers_controller.dart';
 import 'settings_controller.dart';
@@ -23,6 +25,7 @@ class SyncOutcome {
     this.updated = 0,
     this.removed = 0,
     this.extras = 0,
+    this.photos = 0,
     this.reason,
   });
 
@@ -33,6 +36,9 @@ class SyncOutcome {
 
   /// Papiers et réglages venus de l'autre côté.
   final int extras;
+
+  /// Photos et pièces venues de l'autre côté.
+  final int photos;
   final String? reason;
 }
 
@@ -57,6 +63,7 @@ Future<SyncOutcome> runSync({
     var rUpdated = 0;
     var rRemoved = 0;
     var rExtras = 0;
+    var rPhotos = 0;
     var vDeleted = pSettings?.deletedItems ?? const <String, DateTime>{};
     if (vRemoteSealed != null) {
       final vClear = await openText(vRemoteSealed, pPassphrase);
@@ -87,6 +94,9 @@ Future<SyncOutcome> runSync({
           rExtras += vPapersMerge.added;
         }
       }
+      rPhotos +=
+          await putMissingProofs(pItems.proofs, decodeProofs(vRemoteMap['proofs'])) +
+          await putMissingProofs(pPapers?.proofs, decodeProofs(vRemoteMap['paperProofs']));
       final vRemoteSettings = vRemoteMap['settings'];
       if (pSettings != null && vRemoteSettings is Map<String, Object?>) {
         final vSettingsMerge = mergeSettings(
@@ -102,7 +112,7 @@ Future<SyncOutcome> runSync({
     }
     await pSettings?.setDeletedItems(vDeleted, pItems.now);
     final vSealed = await sealText(
-      _payload(pItems, vDeleted, pPapers, pSettings),
+      await _payload(pItems, vDeleted, pPapers, pSettings),
       pPassphrase,
       pIterations: pIterations,
     );
@@ -118,6 +128,7 @@ Future<SyncOutcome> runSync({
       updated: rUpdated,
       removed: rRemoved,
       extras: rExtras,
+      photos: rPhotos,
     );
   } on PcLinkException catch (pError) {
     return SyncOutcome(SyncStatus.failed, reason: pError.reason);
@@ -125,12 +136,12 @@ Future<SyncOutcome> runSync({
 }
 
 /// Les éléments au format de la sauvegarde, plus les suppressions notées.
-String _payload(
+Future<String> _payload(
   ItemsController pItems,
   Map<String, DateTime> pDeleted,
   PapersController? pPapers,
   SettingsController? pSettings,
-) {
+) async {
   final vBackup = jsonDecode(exportBackup(pItems.allItems, pItems.now)) as Map<String, Object?>;
   if (pDeleted.isNotEmpty) {
     vBackup['deleted'] = deletedToJson(pDeleted);
@@ -140,6 +151,14 @@ String _payload(
   }
   if (pSettings != null && pSettings.backupData.isNotEmpty) {
     vBackup['settings'] = pSettings.backupData;
+  }
+
+  final vProofs = await readAllProofs(pItems, pPapers, pSettings);
+  if (vProofs.items.isNotEmpty) {
+    vBackup['proofs'] = encodeProofs(vProofs.items);
+  }
+  if (vProofs.papers.isNotEmpty) {
+    vBackup['paperProofs'] = encodeProofs(vProofs.papers);
   }
 
   return jsonEncode(vBackup);
