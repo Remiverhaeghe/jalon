@@ -6,6 +6,7 @@ import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/activity_screen.dart';
 import 'package:jalon/ui/main_shell.dart';
 
 import '../support/fakes.dart';
@@ -83,6 +84,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('more-settings')));
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('settings-journal')), findsOneWidget);
+    expect(find.byKey(const Key('settings-backup')), findsOneWidget);
     expect(find.byKey(const Key('settings-version')), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('settings-legal')));
@@ -104,6 +106,12 @@ void main() {
     await pTester.pumpAndSettle();
 
     await pTester.tap(find.byKey(const Key('settings-journal')));
+    await pTester.pumpAndSettle();
+    expect(find.byType(ActivityScreen), findsOneWidget);
+    await pTester.tap(find.byType(BackButton));
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('settings-backup')));
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('backup-activity')), findsOneWidget);
   });
