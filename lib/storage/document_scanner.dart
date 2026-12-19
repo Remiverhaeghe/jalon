@@ -33,7 +33,11 @@ Future<PickedProof?> scanSystemDocument() async {
       await vFile.delete();
     } on FileSystemException catch (pError) {
       developer.log('PDF du scan non effacé : $pError', name: 'jalon.photos');
-      noteActivity('photos', 'PDF du scan non effacé : ${pError.runtimeType}', pLevel: LogLevel.warning);
+      noteActivity(
+        'photos',
+        'PDF du scan non effacé : ${pError.runtimeType}',
+        pLevel: LogLevel.warning,
+      );
     }
 
     final List<String>? vImages = vResult.images;

@@ -683,7 +683,11 @@ class SettingsController extends ChangeNotifier {
     } on Object catch (pError) {
       // Le choix reste valable jusqu'à la fermeture de l'appli
       developer.log('Réglages non rangés : $pError', name: 'jalon.reglages');
-      noteActivity('reglages', 'Réglages non rangés : ${pError.runtimeType}', pLevel: LogLevel.error);
+      noteActivity(
+        'reglages',
+        'Réglages non rangés : ${pError.runtimeType}',
+        pLevel: LogLevel.error,
+      );
     }
   }
 }
