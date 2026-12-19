@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
 import '../logic/money.dart';
-import '../logic/profiles.dart';
 import '../logic/year_budget.dart';
 import '../state/items_controller.dart';
 import 'borne_mark.dart';
