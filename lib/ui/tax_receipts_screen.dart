@@ -8,6 +8,7 @@ import '../logic/profiles.dart';
 import '../logic/tax_receipts.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
+import '../storage/file_sharer.dart';
 import 'borne_mark.dart';
 import 'receipt_dialog.dart';
 
@@ -19,6 +20,7 @@ class TaxReceiptsScreen extends StatefulWidget {
     required this.settings,
     this.clock = DateTime.now,
     this.readPhoto,
+    this.sharer = const SystemFileSharer(),
     this.items,
   });
 
@@ -27,6 +29,9 @@ class TaxReceiptsScreen extends StatefulWidget {
 
   /// Photo du reçu lue sur le téléphone ; absente sur la version web.
   final Future<String?> Function()? readPhoto;
+
+  /// Envoi du fichier CSV de l'année vers une autre appli.
+  final FileSharer sharer;
 
   /// Échéances où poser le rappel de décembre ; sans elles, pas de bouton de rappel.
   final ItemsController? items;
@@ -61,6 +66,19 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
     ]);
     setState(() => _year = vChoice.date.year);
   }
+
+  Future<void> _share() => widget.sharer.shareText(
+    'jalon-recus-$_year.csv',
+    exportReceiptsCsv(
+      inView(
+        widget.settings.taxReceipts,
+        widget.settings.profileView,
+        (pReceipt) => pReceipt.ownerId,
+      ),
+      _year,
+    ),
+    pMime: 'text/csv',
+  );
 
   /// Pose le rappel annuel de décembre dans les échéances.
   Future<void> _addReminder(BuildContext pContext, ItemsController pItems) async {
@@ -102,6 +120,12 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
       appBar: AppBar(
         title: Text(vTexts.receiptsTitle),
         actions: [
+          IconButton(
+            key: const Key('receipts-export'),
+            tooltip: vTexts.receiptsExport,
+            icon: const Icon(Icons.ios_share),
+            onPressed: _share,
+          ),
           if (widget.items case final ItemsController vItems
               when !vItems.items.any((pItem) => pItem.name == vTexts.receiptsReminderName))
             IconButton(

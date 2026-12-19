@@ -1094,6 +1094,7 @@
   "receiptsReminderAdded": "Rappel posé pour le {date}, puis chaque année.",
   "@receiptsReminderAdded": {"placeholders": {"date": {"type": "String"}}},
   "receiptsDisclaimer": "Estimation d'après les taux courants et les plafonds de dépenses, sans plafond de revenu ni majoration : le calcul de l'administration fait foi.",
+  "receiptsExport": "Exporter l'année en CSV",
   "claimsOpen": "Remboursements de santé",
   "claimsTitle": "Remboursements de santé",
   "claimsEmpty": "Note un soin payé (dentiste, lunettes, consultation) puis, quand la Sécu et la mutuelle ont remboursé, ce qui est revenu : le reste à charge ressort, et un soin sans remboursement depuis plus d'un mois est signalé.",
