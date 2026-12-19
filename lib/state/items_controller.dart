@@ -6,6 +6,7 @@ import '../logic/agenda.dart';
 import '../logic/due.dart';
 import '../logic/follow_up_reminders.dart';
 import '../logic/item.dart';
+import '../logic/item_changes.dart';
 import '../logic/promo.dart';
 import '../logic/reminders.dart';
 import '../logic/sunday_summary.dart';
@@ -143,7 +144,7 @@ class ItemsController extends ChangeNotifier {
     if (vIndex < 0) {
       vNext.add(pItem);
     } else {
-      vNext[vIndex] = pItem;
+      vNext[vIndex] = withChanges(vNext[vIndex], pItem, now);
     }
     await _store.save(vNext);
     final vFirst = _items.isEmpty;
