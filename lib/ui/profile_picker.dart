@@ -35,43 +35,12 @@ class _ProfilePickerState extends State<ProfilePicker> {
   }
 
   Future<void> _edit(Profile? pProfile) async {
-    final vTexts = AppLocalizations.of(context);
-    final vName = TextEditingController(text: pProfile?.name ?? '');
-    final vAction = await showDialog<String>(
+    final vResult = await showDialog<(String, String)>(
       context: context,
-      builder: (pDialog) => AlertDialog(
-        title: Text(pProfile == null ? vTexts.profileAdd : vTexts.profileEdit),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TextField(
-              key: const Key('profile-name'),
-              controller: vName,
-              autofocus: true,
-              decoration: InputDecoration(labelText: vTexts.profileName),
-            ),
-            if (pProfile != null) ...[const SizedBox(height: 8), Text(vTexts.profileRemoveHint)],
-          ],
-        ),
-        actions: [
-          if (pProfile != null)
-            TextButton(
-              key: const Key('profile-remove'),
-              onPressed: () => Navigator.of(pDialog).pop('remove'),
-              child: Text(vTexts.profileRemove),
-            ),
-          TextButton(onPressed: () => Navigator.of(pDialog).pop(), child: Text(vTexts.cancel)),
-          FilledButton(
-            key: const Key('profile-save'),
-            onPressed: () => Navigator.of(pDialog).pop('save'),
-            child: Text(vTexts.save),
-          ),
-        ],
-      ),
+      builder: (pDialog) => _ProfileDialog(profile: pProfile),
     );
-    final vNewName = vName.text.trim();
-    vName.dispose();
+    final vAction = vResult?.$1;
+    final vNewName = vResult?.$2.trim() ?? '';
     if (vAction == 'remove' && pProfile != null) {
       await widget.items.replaceAll(reassignOwner(widget.items.allItems, pProfile.id));
       final vPapers = widget.papers;
@@ -148,6 +117,65 @@ class _ProfilePickerState extends State<ProfilePicker> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Boîte du nom d'un proche : le champ vit avec la boîte, qui rend l'action choisie et le nom.
+class _ProfileDialog extends StatefulWidget {
+  const _ProfileDialog({this.profile});
+
+  final Profile? profile;
+
+  @override
+  State<_ProfileDialog> createState() => _ProfileDialogState();
+}
+
+class _ProfileDialogState extends State<_ProfileDialog> {
+  late final _name = TextEditingController(text: widget.profile?.name ?? '');
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vProfile = widget.profile;
+
+    return AlertDialog(
+      title: Text(vProfile == null ? vTexts.profileAdd : vTexts.profileEdit),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              key: const Key('profile-name'),
+              controller: _name,
+              autofocus: true,
+              decoration: InputDecoration(labelText: vTexts.profileName),
+            ),
+            if (vProfile != null) ...[const SizedBox(height: 8), Text(vTexts.profileRemoveHint)],
+          ],
+        ),
+      ),
+      actions: [
+        if (vProfile != null)
+          TextButton(
+            key: const Key('profile-remove'),
+            onPressed: () => Navigator.of(pContext).pop(('remove', _name.text)),
+            child: Text(vTexts.profileRemove),
+          ),
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          key: const Key('profile-save'),
+          onPressed: () => Navigator.of(pContext).pop(('save', _name.text)),
+          child: Text(vTexts.save),
+        ),
+      ],
     );
   }
 }

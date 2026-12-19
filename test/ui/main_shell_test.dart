@@ -77,7 +77,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('more-reviews')));
     await pTester.pumpAndSettle();
     expect(find.text('Bilans'), findsWidgets);
-    await pTester.pageBack();
+    await pTester.tap(find.byType(BackButton));
     await pTester.pumpAndSettle();
 
     await pTester.tap(find.byKey(const Key('more-settings')));
@@ -100,7 +100,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('settings-people')));
     await pTester.pumpAndSettle();
     expect(find.text('Les proches'), findsWidgets);
-    await pTester.pageBack();
+    await pTester.tap(find.byType(BackButton));
     await pTester.pumpAndSettle();
 
     await pTester.tap(find.byKey(const Key('settings-journal')));

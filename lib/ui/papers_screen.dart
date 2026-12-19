@@ -172,7 +172,7 @@ class PapersScreen extends StatelessWidget {
         label: Text(vTexts.papersNewFolder),
       ),
       body: ListenableBuilder(
-        listenable: papers,
+        listenable: Listenable.merge([papers, ?items]),
         builder: (pBuilder, _) {
           final vFolders = papers.foldersOfView(items?.view ?? const ProfileView.all());
           if (vFolders.isEmpty) {
