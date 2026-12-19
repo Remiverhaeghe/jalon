@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/activity_log.dart';
-import 'package:jalon/logic/papers.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';

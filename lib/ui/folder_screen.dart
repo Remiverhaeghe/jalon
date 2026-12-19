@@ -383,7 +383,7 @@ class FolderScreen extends StatelessWidget {
     final vReading = readPaper(vText ?? '', papers.folders);
     noteActivity(
       'lecture',
-      'Lire un papier ${vPdf ? 'PDF' : 'photo'} : ${vBlank ? 'aucun texte' : '${vText?.length ?? 0} caractères'}, '
+      'Lire un papier ${vPdf ? 'PDF' : 'photo'} : ${vBlank ? 'aucun texte' : '${vText.length} caractères'}, '
           'sorte lue ${vReading.kind?.name ?? 'aucune'} (rangée ${pPaper.kind.name})',
     );
     final vIsStatement =
