@@ -32,6 +32,7 @@ Future<void> main() async {
   final vCrashLog = await openCrashLog();
   final vPcBridge = await openPcBridge();
   final vWeekly = await openWeeklySend();
+  final vShareInbox = await openShareInbox();
   // Un plantage est noté sur le téléphone, sans rien envoyer ; le message de l'erreur n'est pas gardé
   FlutterError.onError = (pDetails) {
     FlutterError.presentError(pDetails);
@@ -119,6 +120,7 @@ Future<void> main() async {
       crashLog: vCrashLog,
       pcBridge: vPcBridge,
       weeklySend: vWeekly,
+      shareInbox: vShareInbox,
     ),
   );
 }

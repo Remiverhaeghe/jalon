@@ -6,9 +6,11 @@ import 'state/items_controller.dart';
 import 'state/papers_controller.dart';
 import 'state/settings_controller.dart';
 import 'storage/pc_bridge_store.dart';
+import 'storage/share_inbox.dart';
 import 'storage/weekly_send_store.dart';
 import 'ui/home_screen.dart';
 import 'ui/lock_gate.dart';
+import 'ui/share_listener.dart';
 import 'ui/theme.dart';
 import 'ui/trace_observer.dart';
 
@@ -22,6 +24,7 @@ class JalonApp extends StatelessWidget {
     this.crashLog,
     this.pcBridge,
     this.weeklySend,
+    this.shareInbox,
   });
 
   final ItemsController items;
@@ -39,11 +42,21 @@ class JalonApp extends StatelessWidget {
   final PcBridgeStore? pcBridge;
   final WeeklySendStore? weeklySend;
 
+  /// Boîte des partages venus d'une autre appli ; absente sur la version web.
+  final ShareInbox? shareInbox;
+
   /// Derrière le code d'ouverture quand les réglages en ont un.
   Widget _guarded(Widget pChild) {
     final vSettings = settings;
 
     return vSettings == null ? pChild : LockGate(settings: vSettings, child: pChild);
+  }
+
+  /// Reprend les partages d'une autre appli quand la boîte existe.
+  Widget _shared(Widget pChild) {
+    final vInbox = shareInbox;
+
+    return vInbox == null ? pChild : ShareListener(inbox: vInbox, items: items, child: pChild);
   }
 
   @override
@@ -74,7 +87,7 @@ class JalonApp extends StatelessWidget {
       },
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: _guarded(
+      home: _guarded(_shared(
         HomeScreen(
           items: items,
           settings: settings,
@@ -83,7 +96,7 @@ class JalonApp extends StatelessWidget {
           pcBridge: pcBridge,
           weeklySend: weeklySend,
         ),
-      ),
+      )),
     ),
   );
 }

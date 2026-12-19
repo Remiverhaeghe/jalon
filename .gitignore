@@ -35,6 +35,7 @@ lib/l10n/gen/
 !/android/app/src/main/kotlin/fr/remiverhaeghe/jalon/
 /android/app/src/main/kotlin/fr/remiverhaeghe/jalon/*
 !/android/app/src/main/kotlin/fr/remiverhaeghe/jalon/JalonWidget.kt
+!/android/app/src/main/kotlin/fr/remiverhaeghe/jalon/ShareActivity.kt
 !/android/app/src/main/res/
 /android/app/src/main/res/*
 !/android/app/src/main/res/drawable/

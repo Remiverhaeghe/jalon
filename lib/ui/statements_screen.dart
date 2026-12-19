@@ -18,6 +18,7 @@ import '../logic/statement_review.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
+import '../storage/pdf_ocr.dart';
 import '../storage/pdf_text.dart';
 import '../storage/text_clipboard.dart';
 import 'key_tiles.dart';
@@ -37,6 +38,7 @@ class StatementsScreen extends StatefulWidget {
     this.settings,
     this.pickFile = pickBytesFile,
     this.pdfReader = readPdfText,
+    this.ocrReader = ocrPdfPages,
     this.sharer = const SystemFileSharer(),
     this.clipboard = const SystemClipboard(),
     this.sealIterations = defaultIterations,
@@ -53,6 +55,10 @@ class StatementsScreen extends StatefulWidget {
 
   /// Extraction du texte d'un PDF ; remplacée par un faux dans les tests.
   final PdfTextReader pdfReader;
+
+  /// Lecture d'un PDF sans texte (un scan) par reconnaissance de texte ; remplacée par un faux dans
+  /// les tests.
+  final PdfOcrReader ocrReader;
 
   /// Envoi du dossier chiffré ; remplacé par un faux dans les tests.
   final FileSharer sharer;
@@ -76,6 +82,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
   var _checked = 0;
   var _failed = 0;
   String? _message;
+  var _scanned = false;
   final _added = <String>{};
 
   bool _isPdf(Uint8List pBytes) =>
@@ -110,9 +117,16 @@ class _StatementsScreenState extends State<StatementsScreen> {
     final vSpan = startSpan('releves', 'lecture d\'un relevé de ${pBytes.length} octets');
     final vBytes = pBytes;
     final String vText;
+    var vScanned = false;
     if (_isPdf(vBytes)) {
       try {
-        vText = widget.pdfReader(vBytes);
+        var vRead = widget.pdfReader(vBytes);
+        if (vRead.trim().isEmpty) {
+          // Un scan : pas de texte dans le PDF, on le lit page par page
+          vRead = await widget.ocrReader(vBytes) ?? '';
+          vScanned = vRead.isNotEmpty;
+        }
+        vText = vRead;
       } on Object catch (pError) {
         vSpan.end('lecture du PDF impossible : ${pError.runtimeType}', pLevel: LogLevel.error);
         setState(() => _message = pTexts.statementsPdfFailed);
@@ -143,6 +157,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
         _checked = 0;
         _failed = 0;
         _added.clear();
+        _scanned = false;
       }
       if (vImport.lines.isEmpty) {
         _message = pTexts.statementsEmpty;
@@ -150,6 +165,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
         return;
       }
       _message = null;
+      _scanned = vScanned;
       _sources.add(vImport.lines);
       _skipped += vImport.skipped;
       _checked += vCheck?.checked ?? 0;
@@ -323,6 +339,16 @@ class _StatementsScreenState extends State<StatementsScreen> {
             ),
             if (_message != null)
               Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
+            if (_scanned)
+              Padding(
+                key: const Key('statements-scanned'),
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(
+                  _checked == 0
+                      ? AppLocalizations.of(context).statementsScannedUnchecked
+                      : AppLocalizations.of(context).statementsScanned,
+                ),
+              ),
             if (statementFigures(vLines) case final vFigures?)
               Padding(
                 padding: const EdgeInsets.only(top: 12),

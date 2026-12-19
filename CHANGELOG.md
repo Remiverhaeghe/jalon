@@ -4,6 +4,9 @@
 
 ### Ajouté
 
+- Partage depuis une autre appli : Jalon apparaît dans « Partager » pour un texte, un PDF ou une image (courrier, facture, contrat). Le contenu est lu sur le téléphone (reconnaissance de texte pour un scan), on choisit la famille, et le formulaire s'ouvre prérempli ; rien n'est enregistré avant validation.
+- Photo d'un courrier d'abonnement : en plus du fournisseur, du montant et de la date, la lecture propose le préavis de résiliation, le rythme de paiement et la reconduction quand le courrier les mentionne ; un relevé scanné sans solde contrôlable est signalé plus nettement.
+- Relevés bancaires scannés : un PDF de relevé sans texte est dessiné page par page (douze au plus) et lu par la reconnaissance de texte du téléphone ; l'écran prévient que le relevé est un scan et qu'il faut vérifier les soldes.
 - États des lieux du bailleur : sous chaque logement, on saisit l'état des lieux d'entrée ou de sortie pièce par pièce (bon, usé, dégradé, remarque), avec le locataire, des notes et des photos ou PDF joints ; la sortie signale les pièces plus abîmées qu'à l'entrée, et chaque état des lieux se partage en PDF à signer.
 - PDF scannés : un PDF sans texte (scan importé) est maintenant lu par reconnaissance de texte sur le téléphone, page par page (quatre premières pages), pour la recherche, le rangement des papiers à l'import et la lecture d'un contrat. Les pages dessinées ne sont jamais gardées.
 - Photos des sinistres : chaque sinistre peut recevoir des photos ou des PDF (dégâts, constat, courrier de l'assureur), affichés en miniatures et repris dans la sauvegarde chiffrée ; effacés avec le sinistre.

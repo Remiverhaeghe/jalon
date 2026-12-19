@@ -47,6 +47,19 @@ void main() {
     expect(find.textContaining('Rempli d\'après la facture'), findsOneWidget);
   });
 
+  testWidgets('un courrier d\'abonnement donne aussi le préavis', (pTester) async {
+    await open(
+      pTester,
+      DueFamily.subscription,
+      pText: '$_facture\nRésiliation avec un préavis de 2 mois, reconduction tacite.',
+    );
+
+    await fillFrom(pTester, const Key('fill-camera'));
+
+    expect(find.text('60'), findsWidgets);
+    expect(find.textContaining('reconduction'), findsWidgets);
+  });
+
   testWidgets('une garantie prend la date d\'achat et le fournisseur en note', (pTester) async {
     await open(pTester, DueFamily.warranty, pText: _facture);
 

@@ -9,6 +9,7 @@ import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/logic/statement_categories.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/pdf_ocr.dart';
 import 'package:jalon/storage/pdf_text.dart';
 import 'package:jalon/storage/text_clipboard.dart';
 import 'package:jalon/ui/statements_screen.dart';
@@ -35,6 +36,7 @@ Future<ItemsController> _open(
   WidgetTester pTester,
   BytesFilePicker pPick, {
   PdfTextReader? pReader,
+  PdfOcrReader? pOcr,
   SettingsController? pSettings,
   FileSharer? pSharer,
   TextClipboard? pClipboard,
@@ -54,6 +56,7 @@ Future<ItemsController> _open(
         clipboard: pClipboard ?? MemoryClipboard(),
         pickFile: pPick,
         pdfReader: pReader ?? (_) => throw StateError('pas de PDF'),
+        ocrReader: pOcr ?? (_) async => null,
       ),
     ),
   );
@@ -62,6 +65,27 @@ Future<ItemsController> _open(
 }
 
 void main() {
+  testWidgets('un relevé scanné est lu par reconnaissance de texte, avec un avertissement', (
+    pTester,
+  ) async {
+    await _open(pTester, () async => _pdf(), pReader: (_) => '  ', pOcr: (_) async => _csv());
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('statements-scanned')), findsOneWidget);
+    expect(find.textContaining('aucun solde'), findsOneWidget);
+    expect(find.text('Streaming test'), findsOneWidget);
+  });
+
+  testWidgets('un scan illisible donne le message habituel, sans avertissement', (pTester) async {
+    await _open(pTester, () async => _pdf(), pReader: (_) => '');
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('statements-scanned')), findsNothing);
+    expect(find.text('Aucune opération reconnue dans ce fichier.'), findsOneWidget);
+  });
+
   testWidgets('un relevé CSV : familles et paiement qui revient', (pTester) async {
     await _open(pTester, () async => _bytes(_csv()));
     await pTester.tap(find.byKey(const Key('statements-pick')));

@@ -1,0 +1,25 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/shared_payload.dart';
+
+void main() {
+  test('un texte partagé est lu', () {
+    final vPayload = SharedPayload.parse('{"kind":"text","text":"Facture 12,50 €"}');
+
+    expect(vPayload?.kind, SharedKind.text);
+    expect(vPayload?.text, 'Facture 12,50 €');
+  });
+
+  test('un PDF et une image donnent leur chemin', () {
+    expect(SharedPayload.parse('{"kind":"pdf","path":"/a/fichier.pdf"}')?.path, '/a/fichier.pdf');
+    expect(SharedPayload.parse('{"kind":"image","path":"/a/fichier.jpg"}')?.kind, SharedKind.image);
+  });
+
+  test('une note incomplète ou illisible est écartée', () {
+    expect(SharedPayload.parse('pas du json'), isNull);
+    expect(SharedPayload.parse('[1]'), isNull);
+    expect(SharedPayload.parse('{"kind":"zzz"}'), isNull);
+    expect(SharedPayload.parse('{"kind":"text","text":"  "}'), isNull);
+    expect(SharedPayload.parse('{"kind":"pdf"}'), isNull);
+    expect(SharedPayload.parse('{"kind":"pdf","path":""}'), isNull);
+  });
+}

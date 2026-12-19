@@ -1,0 +1,87 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/shared_payload.dart';
+import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/share_inbox.dart';
+import 'package:jalon/ui/share_listener.dart';
+
+import '../support/fakes.dart';
+import '../support/localized.dart';
+
+class _Inbox implements ShareInbox {
+  _Inbox(this.waiting);
+
+  SharedPayload? waiting;
+
+  @override
+  Future<SharedPayload?> take() async {
+    final vOne = waiting;
+    waiting = null;
+
+    return vOne;
+  }
+}
+
+Future<void> open(WidgetTester pTester, _Inbox pInbox, SharedTextReader pReader) async {
+  final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
+  await vItems.load();
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
+  await pTester.pumpWidget(
+    localized(
+      ShareListener(
+        inbox: pInbox,
+        items: vItems,
+        reader: pReader,
+        child: const Scaffold(body: Text('accueil')),
+      ),
+    ),
+  );
+  await pTester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('un texte partagé ouvre le formulaire prérempli après le choix de la famille', (
+    pTester,
+  ) async {
+    final vInbox = _Inbox(const SharedPayload(kind: SharedKind.text, text: 'x'));
+    await open(
+      pTester,
+      vInbox,
+      (_) async => 'Plomberie Exemple\nFacture\nDate : 14/11/2026\nTotal TTC 149,90 €',
+    );
+
+    await pTester.tap(find.byKey(const Key('share-family-subscription')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('149,90'), findsOneWidget);
+    expect(find.text('Plomberie Exemple'), findsOneWidget);
+  });
+
+  testWidgets('un partage illisible le dit sans ouvrir de formulaire', (pTester) async {
+    final vInbox = _Inbox(const SharedPayload(kind: SharedKind.pdf, path: '/x.pdf'));
+    await open(pTester, vInbox, (_) async => null);
+
+    expect(find.textContaining('Rien de lisible'), findsOneWidget);
+    expect(find.byKey(const Key('share-family-subscription')), findsNothing);
+  });
+
+  testWidgets('sans partage en attente, l\'accueil reste seul', (pTester) async {
+    await open(pTester, _Inbox(null), (_) async => 'x');
+
+    expect(find.text('accueil'), findsOneWidget);
+    expect(find.byKey(const Key('share-family-subscription')), findsNothing);
+  });
+
+  testWidgets('renoncer au choix de la famille n\'ouvre rien', (pTester) async {
+    final vInbox = _Inbox(const SharedPayload(kind: SharedKind.text, text: 'x'));
+    await open(pTester, vInbox, (_) async => 'Facture 10,00 €');
+
+    await pTester.tapAt(const Offset(10, 10));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('accueil'), findsOneWidget);
+  });
+}

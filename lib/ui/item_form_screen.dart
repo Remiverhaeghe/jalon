@@ -17,11 +17,21 @@ import 'due_text.dart';
 /// Formulaire d'un élément : création, ou modification quand [existing] est donné. Les champs
 /// suivent la famille : abonnement, entretien ou garantie.
 class ItemFormScreen extends StatefulWidget {
-  const ItemFormScreen({super.key, required this.items, required this.family, this.existing});
+  const ItemFormScreen({
+    super.key,
+    required this.items,
+    required this.family,
+    this.existing,
+    this.initialText,
+  });
 
   final ItemsController items;
   final DueFamily family;
   final JalonItem? existing;
+
+  /// Texte d'un courrier ou d'une facture reçu par le partage d'une autre appli : il remplit le
+  /// formulaire à l'ouverture, comme la lecture d'une photo.
+  final String? initialText;
 
   @override
   State<ItemFormScreen> createState() => _ItemFormScreenState();
@@ -63,6 +73,17 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _group = TextEditingController(text: vOld?.group ?? '');
     _reference = TextEditingController(text: vOld?.reference ?? '');
     _quick = TextEditingController();
+    if (widget.initialText case final String vShared when widget.existing == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _applyInvoiceText(
+            AppLocalizations.of(context),
+            ScaffoldMessenger.of(context),
+            vShared,
+          );
+        }
+      });
+    }
     _contact = TextEditingController(text: vOld?.contact ?? '');
     _everyMonths = TextEditingController(text: vOld?.everyMonths?.toString() ?? '');
     _everyKm = TextEditingController(text: vOld?.everyKm?.toString() ?? '');
@@ -166,14 +187,28 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     if (vSource == null) {
       return;
     }
-    final vText = await pStore.readPhoto(vSource);
+    _applyInvoiceText(pTexts, vMessenger, await pStore.readPhoto(vSource));
+  }
+
+  /// Remplit le formulaire d'après le texte lu d'une facture ou d'un courrier ; rien n'est
+  /// enregistré avant que l'utilisateur valide.
+  void _applyInvoiceText(
+    AppLocalizations pTexts,
+    ScaffoldMessengerState pMessenger,
+    String? vText,
+  ) {
+    final vMessenger = pMessenger;
     final vFill = vText == null
         ? const InvoiceFill()
         : invoiceFill(_family, readInvoice(vText, widget.items.now));
+    // Un courrier d'abonnement peut aussi dire le préavis ou le rythme de paiement
+    final vGuess = vText != null && _family == DueFamily.subscription
+        ? readContract(vText)
+        : const ContractGuess();
     if (!mounted) {
       return;
     }
-    if (vFill.isEmpty) {
+    if (vFill.isEmpty && vGuess.isEmpty) {
       vMessenger.showSnackBar(SnackBar(content: Text(pTexts.invoiceNothing)));
 
       return;
@@ -189,6 +224,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       if (vFill.noteLine case final String vLine when !_note.text.contains(vLine)) {
         _note.text = _note.text.trim().isEmpty ? vLine : '${_note.text.trim()}\n$vLine';
       }
+      _applyGuess(pTexts, vGuess);
     });
     vMessenger.showSnackBar(SnackBar(content: Text(pTexts.invoiceFilled)));
   }
@@ -207,26 +243,29 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
 
       return;
     }
+    setState(() => _applyGuess(pTexts, vGuess));
+    vMessenger.showSnackBar(SnackBar(content: Text(pTexts.contractFilled)));
+  }
+
+  /// Reporte dans le formulaire ce qu'un texte dit du préavis, du rythme et de l'engagement.
+  void _applyGuess(AppLocalizations pTexts, ContractGuess pGuess) {
     final vParts = [
-      if (vGuess.commitmentMonths case final int vMonths) pTexts.contractNoteCommitment(vMonths),
-      if (vGuess.autoRenew case final bool vAuto)
+      if (pGuess.commitmentMonths case final int vMonths) pTexts.contractNoteCommitment(vMonths),
+      if (pGuess.autoRenew case final bool vAuto)
         vAuto ? pTexts.contractNoteAuto : pTexts.contractNoteNoAuto,
     ];
-    setState(() {
-      if (vGuess.noticeDays case final int vDays) {
-        _notice.text = vDays.toString();
+    if (pGuess.noticeDays case final int vDays) {
+      _notice.text = vDays.toString();
+    }
+    for (final vPeriod in BillingPeriod.values) {
+      if (vPeriod.months == pGuess.periodMonths) {
+        _period = vPeriod;
       }
-      for (final vPeriod in BillingPeriod.values) {
-        if (vPeriod.months == vGuess.periodMonths) {
-          _period = vPeriod;
-        }
-      }
-      final vLine = vParts.join(' · ');
-      if (vLine.isNotEmpty && !_note.text.contains(vLine)) {
-        _note.text = _note.text.trim().isEmpty ? vLine : '${_note.text.trim()}\n$vLine';
-      }
-    });
-    vMessenger.showSnackBar(SnackBar(content: Text(pTexts.contractFilled)));
+    }
+    final vLine = vParts.join(' · ');
+    if (vLine.isNotEmpty && !_note.text.contains(vLine)) {
+      _note.text = _note.text.trim().isEmpty ? vLine : '${_note.text.trim()}\n$vLine';
+    }
   }
 
   Future<void> _pickDate() async {
