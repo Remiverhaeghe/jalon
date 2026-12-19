@@ -663,18 +663,6 @@ void main() {
       expect(vPapers.data.papers.single.proof, 'doc.pdf');
     });
   });
-}
-
-class _Sharer implements FileSharer {
-  final names = <String>[];
-
-  @override
-  Future<void> shareBytes(String pName, Uint8List pBytes, {required String pMime}) async {
-    names.add(pName);
-  }
-
-  @override
-  Future<void> shareText(String pName, String pContent, {required String pMime}) async {}
 
   testWidgets('chaque papier dit jusqu\'à quand le garder, ou qu\'on peut le jeter', (pTester) async {
     final vPapers = PapersController(
@@ -737,4 +725,16 @@ class _Sharer implements FileSharer {
     expect(vPapers.data.papers.map((v) => v.id), ['c']);
     expect(find.byKey(const Key('retention-open')), findsNothing);
   });
+}
+
+class _Sharer implements FileSharer {
+  final names = <String>[];
+
+  @override
+  Future<void> shareBytes(String pName, Uint8List pBytes, {required String pMime}) async {
+    names.add(pName);
+  }
+
+  @override
+  Future<void> shareText(String pName, String pContent, {required String pMime}) async {}
 }
