@@ -13,6 +13,7 @@ import '../logic/statement.dart';
 import '../logic/statement_item.dart';
 import '../logic/statement_pack.dart';
 import '../logic/statement_pdf.dart';
+import '../logic/statement_shape.dart';
 import '../logic/statement_recurring.dart';
 import '../logic/statement_review.dart';
 import '../state/items_controller.dart';
@@ -150,6 +151,17 @@ class _StatementsScreenState extends State<StatementsScreen> {
       '${vCheck == null ? '' : ', soldes ${vCheck.checked} contrôlés / ${vCheck.failed} faux'}',
       pLevel: vImport.lines.isEmpty || (vCheck?.failed ?? 0) > 0 ? LogLevel.warning : LogLevel.info,
     );
+    // Sans opération lue, la forme des lignes (jamais leur contenu) dit ce que le lecteur ne reconnaît pas
+    for (final vShape
+        in vImport.lines.isEmpty || ActivityLog.detailed
+            ? statementShape(vText)
+            : const <String>[]) {
+      if (vImport.lines.isEmpty) {
+        noteActivity('releves', 'forme : $vShape', pLevel: LogLevel.warning);
+      } else {
+        noteDetail('releves', 'forme : $vShape');
+      }
+    }
     setState(() {
       if (!pAppend) {
         _sources.clear();
