@@ -13,7 +13,11 @@ void main() {
       RentalLease(unitId: 'u', tenant: 'Locataire test', start: pStart, end: pEnd, rentCents: rent);
 
   test('depuis la fin du dernier bail, les jours et le loyer non perçu se comptent', () {
-    final vVacancy = vacancyOf(data([lease(DateTime(2024, 1, 1), DateTime(2026, 11, 18))]), vUnit, vNow);
+    final vVacancy = vacancyOf(
+      data([lease(DateTime(2024, 1, 1), DateTime(2026, 11, 18))]),
+      vUnit,
+      vNow,
+    );
 
     expect(vVacancy, isNotNull);
     expect(vVacancy!.since, DateTime(2026, 11, 19));

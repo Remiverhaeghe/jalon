@@ -356,7 +356,9 @@ void main() {
     expect(find.textContaining('Taxe foncière 2026 pas encore saisie'), findsOneWidget);
   });
 
-  testWidgets('un logement dont le bail est fini montre depuis quand il est vacant', (pTester) async {
+  testWidgets('un logement dont le bail est fini montre depuis quand il est vacant', (
+    pTester,
+  ) async {
     const vUnit = RentalUnit(id: 'u1', name: 'Studio fictif');
     await open(
       pTester,
