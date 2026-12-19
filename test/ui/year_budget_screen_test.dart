@@ -94,4 +94,35 @@ void main() {
     expect(find.textContaining('Studio fictif'), findsOneWidget);
     expect(find.byKey(const Key('budget-month-10')), findsOneWidget);
   });
+  testWidgets('l\'acompte noté ajoute une ligne chaque mois', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(YearBudgetScreen(items: vItems, settings: vSettings)));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('budget-month-1')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('budget-installment')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('installment-amount')), '80');
+    await pTester.tap(find.byKey(const Key('installment-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.taxInstallmentCents, 8000);
+    expect(find.byKey(const Key('budget-month-1')), findsOneWidget);
+    expect(find.byKey(const Key('budget-month-12')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('budget-installment')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('installment-amount')), '');
+    await pTester.tap(find.byKey(const Key('installment-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.taxInstallmentCents, 0);
+  });
 }

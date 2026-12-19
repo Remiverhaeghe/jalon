@@ -8,6 +8,7 @@ import '../logic/year_budget.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
+import 'installment_dialog.dart';
 
 /// Les grosses dépenses d'une année, mois par mois, et ce qu'il faut mettre de côté chaque mois
 /// pour les couvrir.
@@ -43,6 +44,7 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
             widget.items.items,
             _year,
             pRental: widget.settings?.rental,
+            pInstallmentCents: widget.settings?.taxInstallmentCents ?? 0,
           );
           final vProvision = provisionFor(vExpenses, _year, widget.items.now);
           final vTotals = monthTotals(vExpenses);
@@ -71,6 +73,25 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                   ),
                 ],
               ),
+              if (widget.settings case final SettingsController vSettings)
+                ListTile(
+                  key: const Key('budget-installment'),
+                  dense: true,
+                  leading: const Icon(Icons.account_balance_outlined),
+                  title: Text(vTexts.yearBudgetInstallment),
+                  subtitle: Text(
+                    vSettings.taxInstallmentCents == 0
+                        ? vTexts.yearBudgetInstallmentNone
+                        : money(vSettings.taxInstallmentCents),
+                  ),
+                  trailing: const Icon(Icons.edit_outlined),
+                  onTap: () async {
+                    final vCents = await askInstallment(pContext, vSettings.taxInstallmentCents);
+                    if (vCents != null) {
+                      await vSettings.setTaxInstallmentCents(vCents);
+                    }
+                  },
+                ),
               if (vExpenses.isEmpty)
                 EmptyNote(
                   text: vTexts.yearBudgetEmpty,
@@ -112,7 +133,9 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                         ListTile(
                           dense: true,
                           title: Text(
-                            vExpense.propertyTaxUnit == null
+                            vExpense.installment
+                                ? vTexts.yearBudgetInstallment
+                                : vExpense.propertyTaxUnit == null
                                 ? vExpense.name
                                 : vTexts.yearBudgetPropertyTax(vExpense.propertyTaxUnit!),
                           ),

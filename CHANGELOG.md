@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Budget de l'année : on note l'acompte mensuel du prélèvement à la source sur les loyers (montant de impots.gouv.fr) ; il compte le 15 de chaque mois dans le budget et la mise de côté.
 - Budget de l'année : la taxe foncière de chaque logement loué y figure, à son jour de paiement quand elle est saisie, sinon prévue le 15 octobre au montant de l'an dernier.
 - Budget de l'année : dans « Ma maison », les grosses dépenses de l'année mois par mois (assurances et contrats payés par trimestre ou par an, entretiens au coût moyen de leurs passages), le total, ce qu'il faut mettre de côté chaque mois pour tout couvrir et, en cours d'année, ce qu'il reste à payer réparti sur les mois qui restent.
 - Dons et crédits d'impôt : dans « Ma maison », un écran range les reçus de dons, d'emploi à domicile et de garde d'enfant par année et par profil, avec le total de chaque famille, la case de la déclaration où le reporter (7UF, 7DB, 7GA) et l'avantage estimé (66 % des dons, 50 % de l'emploi à domicile jusqu'à 12 000 € et de la garde jusqu'à 3 500 €). Les reçus font partie de la sauvegarde.
