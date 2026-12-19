@@ -1023,6 +1023,7 @@
   "declEmpty": "Rien à reporter pour cette année : ajoutez des loyers, des dépenses de logement ou des reçus fiscaux.",
   "declHint": "Toutes les cases à remplir, au même endroit. Les montants viennent de vos logements et de vos reçus ; vérifiez-les sur impots.gouv.fr.",
   "declShare": "Imprimer ou partager en PDF",
+  "declShareSealed": "PDF chiffré pour le comptable",
   "declPdfTitle": "Aide à la déclaration {year}",
   "@declPdfTitle": {"placeholders": {"year": {"type": "int"}}},
   "declForm2044": "Déclaration 2044 : revenus fonciers",
