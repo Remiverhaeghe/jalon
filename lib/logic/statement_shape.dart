@@ -38,3 +38,17 @@ List<String> statementShape(String pText, {int pMax = 6}) {
     for (final vEntry in vTop.take(pMax)) '${vEntry.value} × « ${vEntry.key} »',
   ];
 }
+
+final _headRow = RegExp(r'solde|d[ée]bit|cr[ée]dit|ancien|nouveau', caseSensitive: false);
+
+/// Formes des lignes d'en-tête et de solde (« Débit », « Crédit », « SOLDE… ») : elles disent où
+/// se trouvent les colonnes et comment s'écrivent les soldes, sans en noter le contenu.
+List<String> statementHeadShapes(String pText, {int pMax = 6}) {
+  final vSeen = <String>{};
+
+  return [
+    for (final vRow in pText.split(RegExp(r'\r?\n')))
+      if (_headRow.hasMatch(vRow) && vSeen.add(lineShape(vRow)) && vSeen.length <= pMax)
+        'en-tête : ${lineShape(vRow)}',
+  ];
+}

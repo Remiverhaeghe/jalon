@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Relevés bancaires : la banque est reconnue d'après son nom, son adresse ou son code BIC (dix-sept banques connues) et écrite au journal avec la lecture retenue. Chaque lecture (en mise en page, à plat) essaie le texte et celle dont les soldes tombent le mieux est gardée : un format de banque inconnu ne passe plus inaperçu.
+- Relevés bancaires : un PDF dont le texte n'a plus de colonnes (une seule espace avant le montant) est maintenant lu : le sens de chaque opération se devine au libellé puis se corrige avec les soldes du relevé, une ou deux opérations retournées au plus ; quand la somme ne tombe juste d'aucune façon, le journal le signale. Sans opération lue, le journal note aussi la forme des lignes d'en-tête et de solde.
 - Papiers : l'écran des papiers liste ceux dont le délai de conservation est passé (« 2 papiers à jeter ou à archiver ») et les retire d'un coup, fichiers compris, après confirmation.
 - Papiers : chaque papier dit jusqu'à quand le garder d'après les repères courants (loyers, avis d'impôt et chèque énergie 3 ans, factures d'énergie et relevés 5 ans, factures de téléphone 1 an, attestations d'assurance 2 ans ; bulletins de paie et pièces d'identité sans limite) et affiche « à jeter ou à archiver » une fois le délai passé.
 - Synchronisation : une démarche présente des deux côtés est fusionnée sans rien perdre (le fait, l'avancement le plus avancé avec son jour d'envoi, les notes des deux journaux sans doublon), au lieu de garder seulement la version locale.
