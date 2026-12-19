@@ -97,3 +97,10 @@ Décision : `syncfusion_flutter_pdf` (Dart pur, hors ligne, aussi sur le web) ex
 Contexte : savoir quelle somme déclarer pour les travaux des logements loués, vides ou meublés, sans être un logiciel de comptabilité.
 Décision : les règles des revenus 2025 (impots.gouv.fr, service-public.gouv.fr) vivent en constantes datées dans `lib/logic/rental_tax.dart` : lignes de la 2044, forfait de 20 € par logement, déficit imputable de 10 700 € (21 400 € pour la part de rénovation énergétique payée de 2023 à 2027), intérêts imputés d'abord sur les loyers, micro-foncier à 15 000 € et 30 %, micro-BIC à 77 700 € et 50 %. Le meublé au réel n'est pas calculé : l'amortissement se fait avec un comptable, Jalon dit seulement ce qui s'amortit. Les données vivent dans les réglages (`rental`), donc dans la sauvegarde chiffrée.
 Écarté : un calcul d'impôt avec tranche marginale (Jalon ne connaît pas les autres revenus) ; l'amortissement du meublé (composants, durées : trop de cas).
+
+## 2026-12-19 : lecture des PDF scannés par `pdfx` et ML Kit
+
+Contexte : un PDF scanné n'a pas de texte, `syncfusion_flutter_pdf` ne rend rien et le papier importé n'est ni classé ni retrouvé par la recherche.
+Décision : quand un PDF n'a pas de texte, `pdfx` (moteur PDF d'Android, hors ligne) dessine ses quatre premières pages en PNG, ML Kit les lit comme une photo, et les images sont effacées aussitôt. Un échec est noté dans le journal sans bloquer l'import. La lecture des relevés bancaires garde `syncfusion_flutter_pdf` seul : un relevé scanné perd ses colonnes, l'OCR ne les rendrait pas.
+Écarté : `pdfrx` (moteur natif à embarquer, déjà écarté) ; lire toutes les pages (lent et lourd en mémoire) ; envoyer le PDF vers un service en ligne (les données restent sur le téléphone).
+

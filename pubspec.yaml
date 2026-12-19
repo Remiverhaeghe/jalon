@@ -33,6 +33,8 @@ dependencies:
   local_auth: ^2.3.0
   # Lecture du texte d'un relevé PDF, en Dart pur, sur l'appareil, sans réseau (licence communautaire Syncfusion)
   syncfusion_flutter_pdf: ^34.1.32
+  # Dessin des pages d'un PDF scanné pour en lire le texte (moteur PDF d'Android, sans réseau)
+  pdfx: ^2.11.1
   # Stockage du navigateur pour la version web, rien d'autre
   web: ^1.1.0
 
