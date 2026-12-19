@@ -2,11 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/statement_bank.dart';
 import 'package:jalon/logic/statement_read.dart';
 
-String _flat(List<String> pRows) => [
-  'Banque Fictive',
-  'Date Date Libellé Débit Crédit',
-  ...pRows,
-].join('\n');
+String _flat(List<String> pRows) =>
+    ['Banque Fictive', 'Date Date Libellé Débit Crédit', ...pRows].join('\n');
 
 void main() {
   group('banque reconnue', () {

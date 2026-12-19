@@ -35,15 +35,24 @@ final _marks = <StatementBank, RegExp>{
     r'cr[ée]dit\s+agricole|credit-agricole|AGRIFRPP',
     caseSensitive: false,
   ),
-  StatementBank.bnpParibas: RegExp(r'bnp\s*paribas|mabanque\.bnpparibas|BNPAFRPP', caseSensitive: false),
+  StatementBank.bnpParibas: RegExp(
+    r'bnp\s*paribas|mabanque\.bnpparibas|BNPAFRPP',
+    caseSensitive: false,
+  ),
   StatementBank.societeGenerale: RegExp(
     r'soci[ée]t[ée]\s+g[ée]n[ée]rale|particuliers\.sg\.fr|SOGEFRPP',
     caseSensitive: false,
   ),
-  StatementBank.banquePostale: RegExp(r'banque\s+postale|labanquepostale|PSSTFRPP', caseSensitive: false),
+  StatementBank.banquePostale: RegExp(
+    r'banque\s+postale|labanquepostale|PSSTFRPP',
+    caseSensitive: false,
+  ),
   StatementBank.lcl: RegExp(r'\bLCL\b|cr[ée]dit\s+lyonnais|CRLYFRPP'),
   StatementBank.cic: RegExp(r'\bCIC\b|CMCIFRPP'),
-  StatementBank.creditMutuel: RegExp(r'cr[ée]dit\s+mutuel|creditmutuel|CMCIFR2A', caseSensitive: false),
+  StatementBank.creditMutuel: RegExp(
+    r'cr[ée]dit\s+mutuel|creditmutuel|CMCIFR2A',
+    caseSensitive: false,
+  ),
   StatementBank.caisseEpargne: RegExp(r"caisse\s+d.[ée]pargne|CEPAFRPP", caseSensitive: false),
   StatementBank.banquePopulaire: RegExp(r'banque\s+populaire|CCBPFRPP', caseSensitive: false),
   StatementBank.boursorama: RegExp(r'boursorama|BOUSFRPP', caseSensitive: false),

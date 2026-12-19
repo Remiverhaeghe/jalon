@@ -7,23 +7,26 @@ const _header = 'Date Date Libellé Débit Crédit';
 String statementText(List<String> pRows) => [_header, ...pRows].join('\n');
 
 void main() {
-  test('les opérations à une seule espace avant le montant sont lues, le sens vient du libellé', () {
-    final vRead = parseFlatStatement(
-      statementText([
-        'SOLDE PRÉCÉDENT AU 30/11/2026 1.000,00',
-        '02/12/2026 02/12/2026 PAIEMENT CB1234 02/12 BOULANGERIE PARIS 5,99',
-        '03/12/2026 03/12/2026 VIREMENT SEPA RECU EMPLOYEUR 1.500,00',
-        '05/12/2026 05/12/2026 PRLV SEPA ABONNEMENT 12,00',
-        'NOUVEAU SOLDE AU 31/12/2026 2.482,01',
-      ]),
-    );
+  test(
+    'les opérations à une seule espace avant le montant sont lues, le sens vient du libellé',
+    () {
+      final vRead = parseFlatStatement(
+        statementText([
+          'SOLDE PRÉCÉDENT AU 30/11/2026 1.000,00',
+          '02/12/2026 02/12/2026 PAIEMENT CB1234 02/12 BOULANGERIE PARIS 5,99',
+          '03/12/2026 03/12/2026 VIREMENT SEPA RECU EMPLOYEUR 1.500,00',
+          '05/12/2026 05/12/2026 PRLV SEPA ABONNEMENT 12,00',
+          'NOUVEAU SOLDE AU 31/12/2026 2.482,01',
+        ]),
+      );
 
-    expect(vRead.statement.lines.map((v) => v.cents), [-599, 150000, -1200]);
-    expect(vRead.statement.lines.first.date, DateTime(2026, 12, 2));
-    expect(vRead.checked, 1);
-    expect(vRead.failed, 0);
-    expect(vRead.corrected, 0);
-  });
+      expect(vRead.statement.lines.map((v) => v.cents), [-599, 150000, -1200]);
+      expect(vRead.statement.lines.first.date, DateTime(2026, 12, 2));
+      expect(vRead.checked, 1);
+      expect(vRead.failed, 0);
+      expect(vRead.corrected, 0);
+    },
+  );
 
   test('une opération au sens mal deviné est retournée quand les soldes l\'exigent', () {
     final vRead = parseFlatStatement(
