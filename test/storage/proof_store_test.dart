@@ -140,6 +140,31 @@ void main() {
     expect(vCalls, 0);
   });
 
+  test('readPhoto lit le texte d\'un PDF choisi sans le ranger', () async {
+    final vStore = FileProofStore(
+      vProofs,
+      picker: (pSource) async => PickedProof('pdf', () async => Uint8List.fromList([1, 2, 3])),
+      pdfReader: (pBytes) => '  Préavis de 2 mois  ',
+      recognizer: (pPath) async => null,
+      vault: vVault,
+    );
+
+    expect(await vStore.readPhoto(ProofSource.pdf), 'Préavis de 2 mois');
+    expect(vProofs.existsSync(), isFalse);
+  });
+
+  test('un PDF sans texte ne rend rien', () async {
+    final vStore = FileProofStore(
+      vProofs,
+      picker: (pSource) async => PickedProof('pdf', () async => Uint8List.fromList([1])),
+      pdfReader: (pBytes) => '   ',
+      recognizer: (pPath) async => null,
+      vault: vVault,
+    );
+
+    expect(await vStore.readPhoto(ProofSource.pdf), isNull);
+  });
+
   test('un scan range son PDF chiffré, garde le texte des pages et efface leurs images', () async {
     final vPages = [
       for (final vName in ['p1.jpg', 'p2.jpg']) File('${vRoot.path}/$vName')..writeAsBytesSync([1]),

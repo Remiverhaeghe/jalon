@@ -84,4 +84,35 @@ void main() {
 
     expect(find.byKey(const Key('invoice-fill')), findsNothing);
   });
+
+  testWidgets('un contrat PDF remplit le préavis et la note d\'engagement', (pTester) async {
+    final vProofs = await open(
+      pTester,
+      DueFamily.subscription,
+      pText: 'Durée initiale de 24 mois, reconduit tacitement. Préavis de 2 mois.',
+    );
+
+    await pTester.tap(find.byKey(const Key('contract-fill')));
+    await pTester.pumpAndSettle();
+
+    expect(vProofs.sources, [ProofSource.pdf]);
+    expect(find.text('60'), findsOneWidget);
+    expect(find.textContaining('Engagement : 24 mois · reconduction tacite'), findsOneWidget);
+    expect(find.textContaining('Rempli d\'après le contrat'), findsOneWidget);
+  });
+
+  testWidgets('un contrat sans rien de lisible le dit', (pTester) async {
+    await open(pTester, DueFamily.subscription, pText: 'Courrier sans rapport.');
+
+    await pTester.tap(find.byKey(const Key('contract-fill')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Rien de lisible dans ce contrat'), findsOneWidget);
+  });
+
+  testWidgets('le bouton contrat n\'existe que pour un abonnement', (pTester) async {
+    await open(pTester, DueFamily.warranty);
+
+    expect(find.byKey(const Key('contract-fill')), findsNothing);
+  });
 }

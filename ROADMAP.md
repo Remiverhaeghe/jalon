@@ -93,7 +93,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 51. Travaux et garanties transmis à Atelier et Home (fait côté Jalon : fichier jalon-echeances ; lecture côté Atelier à faire)
 52. Ajout par photo d'un courrier
 53. Ajout par partage depuis une autre appli
-54. Lecture d'un contrat PDF : durée, préavis, reconduction
+54. Lecture d'un contrat PDF : durée, préavis, reconduction (fait : préavis, rythme, engagement et reconduction proposés à la création)
 55. Import d'un agenda ICS (déjà fait)
 56. Simulateur « et si je résilie » (fait : économie, date d'arrêt et préavis)
 57. Contrats à renégocier (déjà fait)

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
+import '../logic/contract_reader.dart';
 import '../logic/invoice_fill.dart';
 import '../logic/invoice_reader.dart';
 import '../logic/item.dart';
@@ -190,6 +191,42 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       }
     });
     vMessenger.showSnackBar(SnackBar(content: Text(pTexts.invoiceFilled)));
+  }
+
+  /// Choisit un contrat PDF et remplit le préavis, le rythme et la note d'après son texte ; rien
+  /// n'est enregistré avant que l'utilisateur valide.
+  Future<void> _fillFromContract(AppLocalizations pTexts, ProofStore pStore) async {
+    final vMessenger = ScaffoldMessenger.of(context);
+    final vText = await pStore.readPhoto(ProofSource.pdf);
+    if (!mounted) {
+      return;
+    }
+    final vGuess = vText == null ? const ContractGuess() : readContract(vText);
+    if (vGuess.isEmpty) {
+      vMessenger.showSnackBar(SnackBar(content: Text(pTexts.contractNothing)));
+
+      return;
+    }
+    final vParts = [
+      if (vGuess.commitmentMonths case final int vMonths) pTexts.contractNoteCommitment(vMonths),
+      if (vGuess.autoRenew case final bool vAuto)
+        vAuto ? pTexts.contractNoteAuto : pTexts.contractNoteNoAuto,
+    ];
+    setState(() {
+      if (vGuess.noticeDays case final int vDays) {
+        _notice.text = vDays.toString();
+      }
+      for (final vPeriod in BillingPeriod.values) {
+        if (vPeriod.months == vGuess.periodMonths) {
+          _period = vPeriod;
+        }
+      }
+      final vLine = vParts.join(' · ');
+      if (vLine.isNotEmpty && !_note.text.contains(vLine)) {
+        _note.text = _note.text.trim().isEmpty ? vLine : '${_note.text.trim()}\n$vLine';
+      }
+    });
+    vMessenger.showSnackBar(SnackBar(content: Text(pTexts.contractFilled)));
   }
 
   Future<void> _pickDate() async {
@@ -418,6 +455,14 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
               tooltip: vTexts.invoiceFillTooltip,
               icon: const Icon(Icons.document_scanner_outlined),
               onPressed: () => _fillFromInvoice(vTexts, vStore),
+            ),
+          if (widget.items.proofs case final ProofStore vStore
+              when widget.existing == null && _family == DueFamily.subscription)
+            IconButton(
+              key: const Key('contract-fill'),
+              tooltip: vTexts.contractFillTooltip,
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              onPressed: () => _fillFromContract(vTexts, vStore),
             ),
         ],
       ),
