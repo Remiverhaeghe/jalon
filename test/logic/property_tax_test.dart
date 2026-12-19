@@ -53,7 +53,7 @@ void main() {
   });
 
   test('sans aucune taxe, rien à dire', () {
-    final vSummary = propertyTaxOf(RentalData(units: const [vUnit]), vUnit, 2026);
+    final vSummary = propertyTaxOf(const RentalData(units: [vUnit]), vUnit, 2026);
 
     expect(vSummary.isEmpty, isTrue);
     expect(vSummary.missing, isFalse);
