@@ -99,7 +99,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 57. Contrats à renégocier (déjà fait)
 58. Comparaison d'une année à l'autre (déjà fait pour les factures)
 59. Objectifs d'épargne (déjà fait)
-60. Courses de l'entretien
+60. Courses de l'entretien (fait : fournitures par entretien, liste des 30 prochains jours, copie)
 61. Famille et enfants
 62. Voyages
 63. Fin de vie des équipements (fait : durée de vie attendue, fiche, échéance et rappel)

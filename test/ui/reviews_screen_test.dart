@@ -170,6 +170,8 @@ void main() {
     final vItems = await load([]);
     await pTester.pumpWidget(localized(ReviewsScreen(items: vItems)));
 
+    await pTester.ensureVisible(find.byKey(const Key('review-inventory')));
+    await pTester.pump();
     await pTester.tap(find.byKey(const Key('review-inventory')));
     await pTester.pumpAndSettle();
 

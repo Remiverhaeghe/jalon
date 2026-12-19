@@ -21,6 +21,7 @@ import 'key_tiles.dart';
 import 'cancel_sim_screen.dart';
 import 'renegotiate_screen.dart';
 import 'rental_screen.dart';
+import 'shopping_screen.dart';
 import 'theme.dart';
 import 'tour_screen.dart';
 
@@ -192,6 +193,15 @@ class ReviewsScreen extends StatelessWidget {
             trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(builder: (_) => CancelSimScreen(items: items)),
+            ),
+          ),
+          ListTile(
+            key: const Key('review-shopping'),
+            leading: const Icon(Icons.shopping_basket_outlined),
+            title: Text(vTexts.shoppingTitle),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => vNavigator.push(
+              MaterialPageRoute<void>(builder: (_) => ShoppingScreen(items: items)),
             ),
           ),
           ListTile(
