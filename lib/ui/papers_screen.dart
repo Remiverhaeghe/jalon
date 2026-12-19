@@ -55,6 +55,48 @@ class PapersScreen extends StatelessWidget {
     return null;
   }
 
+  Widget _prescriptionButton(BuildContext pContext, AppLocalizations pTexts, Profile pPerson) =>
+      FilledButton.tonalIcon(
+        key: const Key('child-prescription'),
+        onPressed: () async {
+          final vMessenger = ScaffoldMessenger.of(pContext);
+          final vAsked = await askPrescription(pContext, pPerson.name);
+          if (vAsked == null) {
+            return;
+          }
+          final vAdded = await addPrescriptionReminder(
+            pTexts,
+            papers,
+            pPerson,
+            vAsked.$1,
+            vAsked.$2,
+          );
+          vMessenger.showSnackBar(
+            SnackBar(content: Text(pTexts.prescriptionAdded(vAdded, pPerson.name))),
+          );
+        },
+        icon: const Icon(Icons.medication_outlined),
+        label: Text(pTexts.prescriptionAction(pPerson.name)),
+      );
+
+  /// L'adulte dont on voit les papiers (moi ou un proche sans date de naissance) ; null pour tous.
+  Profile? _viewedAdult(AppLocalizations pTexts) {
+    final vOwner = items?.view.ownerId;
+    if (vOwner == null) {
+      return null;
+    }
+    if (vOwner == Profile.meId) {
+      return Profile(id: Profile.meId, name: pTexts.profileMe);
+    }
+    for (final vProfile in settings?.profiles ?? const <Profile>[]) {
+      if (vProfile.id == vOwner && !vProfile.isChild) {
+        return vProfile;
+      }
+    }
+
+    return null;
+  }
+
   Widget _vaccineButton(BuildContext pContext, AppLocalizations pTexts, Profile pChild) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
     child: Column(
@@ -99,28 +141,7 @@ class PapersScreen extends StatelessWidget {
           label: Text(pTexts.childTasksAction(pChild.name)),
         ),
         const SizedBox(height: 8),
-        FilledButton.tonalIcon(
-          key: const Key('child-prescription'),
-          onPressed: () async {
-            final vMessenger = ScaffoldMessenger.of(pContext);
-            final vAsked = await askPrescription(pContext, pChild.name);
-            if (vAsked == null) {
-              return;
-            }
-            final vAdded = await addPrescriptionReminder(
-              pTexts,
-              papers,
-              pChild,
-              vAsked.$1,
-              vAsked.$2,
-            );
-            vMessenger.showSnackBar(
-              SnackBar(content: Text(pTexts.prescriptionAdded(vAdded, pChild.name))),
-            );
-          },
-          icon: const Icon(Icons.medication_outlined),
-          label: Text(pTexts.prescriptionAction(pChild.name)),
-        ),
+        _prescriptionButton(pContext, pTexts, pChild),
         Padding(
           padding: const EdgeInsets.only(top: 4),
           child: Text(pTexts.vaccineDisclaimer, style: Theme.of(pContext).textTheme.bodySmall),
@@ -282,6 +303,15 @@ class PapersScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 96),
             children: [
               if (vChild != null) _vaccineButton(pContext, vTexts, vChild),
+              if (vChild == null)
+                if (_viewedAdult(vTexts) case final Profile vAdult)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: _prescriptionButton(pContext, vTexts, vAdult),
+                    ),
+                  ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: FilledButton.icon(

@@ -82,4 +82,25 @@ void main() {
 
     expect(vPapers.folderById('a')!.ownerId, 'frere');
   });
+
+  testWidgets('l\'ordonnance d\'un adulte va dans son dossier, rien quand tous sont montrés', (
+    pTester,
+  ) async {
+    final (vPapers, vItems, _) = await open(pTester);
+    expect(find.byKey(const Key('child-prescription')), findsNothing);
+
+    vItems.view = const ProfileView.only('frere');
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('child-prescription')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('prescription-label')), 'Gouttes');
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('prescription-ok')));
+    await pTester.pump();
+    await pTester.pump(const Duration(milliseconds: 500));
+
+    final vTodo = vPapers.data.todos.single;
+    expect(vTodo.title, contains('Gouttes'));
+    expect(vPapers.folders.firstWhere((v) => v.id == vTodo.folderId).ownerId, 'frere');
+  });
 }
