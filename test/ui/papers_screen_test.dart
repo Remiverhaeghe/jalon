@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/storage/item_store.dart';
@@ -12,6 +14,7 @@ import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/ui/folder_screen.dart';
 import 'package:jalon/ui/paper_text.dart';
 import 'package:jalon/ui/papers_screen.dart';
+import 'package:jalon/ui/proof_viewer.dart';
 
 import '../support/fakes.dart';
 import '../support/localized.dart';
@@ -476,4 +479,200 @@ void main() {
 
     expect(find.byType(StatementsScreen), findsOneWidget);
   });
+
+  group('papiers en main', () {
+    testWidgets('supprimer un papier efface sa ligne et son fichier', (pTester) async {
+      final vProofs = MemoryProofStore()..names.add('photo.jpg');
+      await openFolderWithPhoto(pTester, vProofs);
+
+      await pTester.tap(find.byKey(const Key('paper-delete-p')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('paper-delete-ok')));
+      await pTester.pumpAndSettle();
+
+      expect(find.byKey(const Key('paper-p')), findsNothing);
+      expect(vProofs.removed, ['photo.jpg']);
+    });
+
+    testWidgets('renoncer à supprimer garde le papier', (pTester) async {
+      await openFolderWithPhoto(pTester, MemoryProofStore()..names.add('photo.jpg'));
+
+      await pTester.tap(find.byKey(const Key('paper-delete-p')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.text('Annuler'));
+      await pTester.pumpAndSettle();
+
+      expect(find.byKey(const Key('paper-p')), findsOneWidget);
+    });
+
+    testWidgets('un papier sans fichier se supprime mais ne se lit pas', (pTester) async {
+      final vPapers = PapersController(
+        MemoryPaperStore(
+          PaperData(
+            folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+            papers: [
+              Paper(id: 'q', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2026, 9)),
+            ],
+          ),
+        ),
+        proofs: MemoryProofStore(),
+        clock: () => fixedNow,
+      );
+      await vPapers.load();
+      pTester.view.physicalSize = const Size(800, 3200);
+      pTester.view.devicePixelRatio = 1;
+      addTearDown(pTester.view.reset);
+      await pTester.pumpWidget(localized(FolderScreen(papers: vPapers, folderId: 'f')));
+
+      expect(find.text('Sans fichier'), findsOneWidget);
+      expect(find.byKey(const Key('paper-read-q')), findsNothing);
+      expect(find.byKey(const Key('paper-open-q')), findsNothing);
+      await pTester.tap(find.byKey(const Key('paper-delete-q')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('paper-delete-ok')));
+      await pTester.pumpAndSettle();
+
+      expect(vPapers.data.papers, isEmpty);
+    });
+
+    testWidgets('voir une photo l\'ouvre en grand', (pTester) async {
+      await openFolderWithPhoto(pTester, MemoryProofStore()..names.add('photo.jpg'));
+
+      await pTester.tap(find.byKey(const Key('paper-open-p')));
+      await pTester.pumpAndSettle();
+
+      expect(find.byType(ProofViewer), findsOneWidget);
+    });
+
+    testWidgets('une photo absente le dit', (pTester) async {
+      final vProofs = MemoryProofStore()..names.add('photo.jpg');
+      await openFolderWithPhoto(pTester, vProofs);
+      vProofs.names.clear();
+
+      await pTester.tap(find.byKey(const Key('paper-open-p')));
+      await pTester.pumpAndSettle();
+
+      expect(find.byType(ProofViewer), findsNothing);
+      expect(find.byType(SnackBar), findsOneWidget);
+    });
+
+    testWidgets('voir un PDF l\'envoie à l\'appli choisie', (pTester) async {
+      final vProofs = MemoryProofStore()..names.add('doc.pdf');
+      final vSharer = _Sharer();
+      final vPapers = PapersController(
+        MemoryPaperStore(
+          PaperData(
+            folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+            papers: [
+              Paper(
+                id: 'd',
+                folderId: 'f',
+                kind: PaperKind.payslip,
+                period: DateTime(2026, 9),
+                proof: 'doc.pdf',
+              ),
+            ],
+          ),
+        ),
+        proofs: vProofs,
+        clock: () => fixedNow,
+      );
+      await vPapers.load();
+      pTester.view.physicalSize = const Size(800, 3200);
+      pTester.view.devicePixelRatio = 1;
+      addTearDown(pTester.view.reset);
+      await pTester.pumpWidget(
+        localized(FolderScreen(papers: vPapers, folderId: 'f', sharer: vSharer)),
+      );
+
+      await pTester.tap(find.byKey(const Key('paper-open-d')));
+      await pTester.pumpAndSettle();
+      expect(vSharer.names, ['doc.pdf']);
+
+      vProofs.text = 'Bulletin de salaire\nPériode du 01/09/2026\nDossier test';
+      await pTester.tap(find.byKey(const Key('paper-read-d')));
+      await pTester.pumpAndSettle();
+      expect(find.byKey(const Key('paper-read-close')), findsOneWidget);
+      expect(find.textContaining('Sorte'), findsOneWidget);
+      expect(find.byKey(const Key('paper-read-differs')), findsNothing);
+    });
+
+    testWidgets('une sorte lue différente de la sorte rangée est signalée', (pTester) async {
+      final vProofs = MemoryProofStore()
+        ..text = 'Quittance de loyer, mars 2026'
+        ..names.add('photo.jpg');
+      await openFolderWithPhoto(pTester, vProofs);
+
+      await pTester.tap(find.byKey(const Key('paper-read-p')));
+      await pTester.pumpAndSettle();
+
+      expect(find.byKey(const Key('paper-read-differs')), findsOneWidget);
+    });
+
+    testWidgets('un papier identique à l\'import demande quoi faire', (pTester) async {
+      final vProofs = MemoryProofStore(next: 'doc.pdf')
+        ..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
+      final vPapers = PapersController(
+        MemoryPaperStore(
+          PaperData(
+            folders: const [PaperFolder(id: 'p', name: 'Paul Fictif')],
+            papers: [
+              Paper(
+                id: 'old',
+                folderId: 'p',
+                kind: PaperKind.payslip,
+                period: DateTime(2026, 11),
+                proof: 'ancien.pdf',
+              ),
+            ],
+          ),
+        ),
+        proofs: vProofs,
+        clock: () => fixedNow,
+      );
+      await vPapers.load();
+      pTester.view.physicalSize = const Size(800, 3200);
+      pTester.view.devicePixelRatio = 1;
+      addTearDown(pTester.view.reset);
+      await pTester.pumpWidget(localized(PapersScreen(papers: vPapers)));
+
+      Future<void> importOnce() async {
+        await pTester.tap(find.byKey(const Key('import-paper')));
+        await pTester.pumpAndSettle();
+        await pTester.tap(find.byKey(const Key('import-pdf')));
+        await pTester.pumpAndSettle();
+        await pTester.tap(find.byKey(const Key('import-save')));
+        await pTester.pumpAndSettle();
+      }
+
+      await importOnce();
+      await pTester.tap(find.byKey(const Key('dup-cancel')));
+      await pTester.pumpAndSettle();
+      expect(vPapers.data.papers.length, 1);
+      expect(vProofs.removed, ['doc.pdf']);
+
+      await importOnce();
+      await pTester.tap(find.byKey(const Key('dup-keep')));
+      await pTester.pumpAndSettle();
+      expect(vPapers.data.papers.length, 2);
+
+      await importOnce();
+      await pTester.tap(find.byKey(const Key('dup-replace')));
+      await pTester.pumpAndSettle();
+      expect(vPapers.data.papers.length, 1);
+      expect(vPapers.data.papers.single.proof, 'doc.pdf');
+    });
+  });
+}
+
+class _Sharer implements FileSharer {
+  final names = <String>[];
+
+  @override
+  Future<void> shareBytes(String pName, Uint8List pBytes, {required String pMime}) async {
+    names.add(pName);
+  }
+
+  @override
+  Future<void> shareText(String pName, String pContent, {required String pMime}) async {}
 }

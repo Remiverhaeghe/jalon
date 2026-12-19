@@ -1,7 +1,7 @@
 import 'statement.dart';
 
 final _transaction = RegExp(
-  r'^\s*(\d{2}/\d{2}/\d{4})\s+\d{2}/\d{2}/\d{4}\s+(.*?)\s{2,}(?:\*\s+)?(\d[\d.]*,\d{2})$',
+  r'^\s*(\d{2}/\d{2}/\d{4})\s+\d{2}/\d{2}/\d{4}\s+(.*?)\s{2,}(?:\*\s+)?(\d[\d. ]*,\d{2})$',
 );
 final _startsWithDate = RegExp(r'^\s*\d{2}/\d{2}/\d{4}');
 final _notDetail = RegExp(
@@ -11,11 +11,33 @@ final _notDetail = RegExp(
 );
 final _cardPayment = RegExp(r'^PAIEMENT\s+(CB|PSC)\b', caseSensitive: false);
 final _securities = RegExp(r'^(ACHAT|VENTE|COUPONS?|DIVIDENDES?|SOUSCRIPTION)\b');
+final _headerDebit = RegExp(r'D[ée]bit(?:\s+EUROS)?');
+final _headerCredit = RegExp(r'Cr[ée]dit(?:\s+EUROS)?');
 final _cardSuffix = RegExp(r'\s+CARTE\s*\*{0,2}\s*\d*\s*$');
+
+/// Position de la colonne « Crédit » si la ligne est l'en-tête d'un relevé (« Débit » puis
+/// « Crédit », avec ou sans « EUROS »), sinon -1. Une ligne d'opération n'est jamais un en-tête.
+int layoutCreditColumn(String pRow) {
+  if (_startsWithDate.hasMatch(pRow)) {
+    return -1;
+  }
+  final vDebit = _headerDebit.firstMatch(pRow);
+  if (vDebit == null) {
+    return -1;
+  }
+  final vCredit = _headerCredit.firstMatch(pRow.substring(vDebit.end));
+
+  return vCredit == null ? -1 : vDebit.end + vCredit.start;
+}
+
+/// Vrai quand le texte contient l'en-tête d'un relevé PDF lu en mise en page.
+bool isLayoutStatement(String pText) {
+  return pText.split(RegExp(r'\r?\n')).any((pRow) => layoutCreditColumn(pRow) >= 0);
+}
 
 /// Lit le texte d'un relevé PDF extrait en gardant la mise en page (une ligne par opération :
 /// date, date de valeur, libellé, montant). Une opération est un débit ou un crédit selon la
-/// colonne où se termine son montant, comparée à l'en-tête « Débit EUROS / Crédit EUROS » de la
+/// colonne où se termine son montant, comparée à l'en-tête « Débit / Crédit » de la
 /// page. Pour un paiement par carte, le libellé est le nom du commerçant de la ligne suivante.
 /// Les opérations sur titres (achat, vente, coupons) et les lignes sans en-tête sont écartées.
 StatementImport parseLayoutStatement(String pText) {
@@ -27,8 +49,8 @@ StatementImport parseLayoutStatement(String pText) {
   while (vIndex < vRows.length) {
     final vRow = vRows[vIndex].trimRight();
     vIndex++;
-    final vCreditAt = vRow.indexOf('Crédit EUROS');
-    if (vRow.contains('Débit EUROS') && vCreditAt >= 0) {
+    final vCreditAt = layoutCreditColumn(vRow);
+    if (vCreditAt >= 0) {
       vCreditStart = vCreditAt;
       continue;
     }
@@ -101,8 +123,8 @@ BalanceCheck checkLayoutBalances(String pText) {
   var vCreditStart = -1;
   for (final vRaw in pText.split(RegExp(r'\r?\n'))) {
     final vRow = vRaw.trimRight();
-    final vCreditAt = vRow.indexOf('Crédit EUROS');
-    if (vRow.contains('Débit EUROS') && vCreditAt >= 0) {
+    final vCreditAt = layoutCreditColumn(vRow);
+    if (vCreditAt >= 0) {
       vCreditStart = vCreditAt;
       continue;
     }

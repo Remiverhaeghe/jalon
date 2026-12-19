@@ -206,6 +206,21 @@ void main() {
     expect(await vStore.searchText(vPdf), isNull);
   });
 
+  test('un PDF illisible n\'est pas gardé vide : il est relu ensuite', () async {
+    var vFail = true;
+    final vStore = FileProofStore(
+      vProofs,
+      picker: (pSource) async => PickedProof('pdf', () async => vPhoto),
+      vault: vVault,
+      pdfReader: (pBytes) => vFail ? throw const FormatException('abîmé') : 'Bulletin de paie',
+    );
+    final vPdf = (await vStore.add('a', ProofSource.pdf))!;
+
+    expect(await vStore.searchText(vPdf), isNull);
+    vFail = false;
+    expect(await vStore.searchText(vPdf), 'Bulletin de paie');
+  });
+
   test('l\'en-tête d\'un PDF se cherche dans le premier kilo-octet', () {
     expect(looksLikePdf('%PDF-1.7'.codeUnits), isTrue);
     expect(looksLikePdf([0xEF, 0xBB, 0xBF, ...'%PDF-1.4'.codeUnits]), isTrue);

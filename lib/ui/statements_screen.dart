@@ -124,7 +124,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
 
       return;
     }
-    final vLayout = vText.contains('Débit EUROS');
+    final vLayout = isLayoutStatement(vText);
     final vImport = vLayout ? parseLayoutStatement(vText) : parseStatementCsv(vText);
     final vCheck = vLayout ? checkLayoutBalances(vText) : null;
     setState(() {

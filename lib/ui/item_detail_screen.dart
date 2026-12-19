@@ -17,6 +17,7 @@ import 'due_text.dart';
 import 'family_shape.dart';
 import 'item_form_screen.dart';
 import 'promo_dialog.dart';
+import 'proof_viewer.dart';
 import 'termination_screen.dart';
 import 'theme.dart';
 
@@ -322,7 +323,7 @@ class ItemDetailScreen extends StatelessWidget {
         InkWell(
           onTap: () => Navigator.of(
             pContext,
-          ).push(MaterialPageRoute<void>(builder: (_) => _ProofViewer(image: vImage))),
+          ).push(MaterialPageRoute<void>(builder: (_) => ProofViewer(image: vImage))),
           child: Semantics(
             label: pTexts.proofOpen,
             image: true,
@@ -799,22 +800,4 @@ class _InvoiceDialog extends StatelessWidget {
       ],
     );
   }
-}
-
-/// Photo en grand, qu'on peut agrandir avec deux doigts.
-class _ProofViewer extends StatelessWidget {
-  const _ProofViewer({required this.image});
-
-  final ImageProvider image;
-
-  @override
-  Widget build(BuildContext pContext) => Scaffold(
-    appBar: AppBar(title: Text(AppLocalizations.of(pContext).factProof)),
-    body: SafeArea(
-      child: InteractiveViewer(
-        maxScale: 5,
-        child: Center(child: Image(image: image)),
-      ),
-    ),
-  );
 }

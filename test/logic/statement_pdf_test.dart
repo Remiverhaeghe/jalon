@@ -16,6 +16,7 @@ String _detail(String pText) => '${' ' * 69}$pText';
 
 void main() {
   balanceTests();
+  plainHeaderTests();
   final vPage = [
     'RELEVE ET INFORMATIONS BANCAIRES',
     _header(),
@@ -136,6 +137,32 @@ void balanceTests() {
 
       expect(vCheck.checked, 1);
       expect(vCheck.failed, 0);
+    });
+  });
+}
+
+void plainHeaderTests() {
+  group('relevé PDF avec en-tête Débit / Crédit', () {
+    final vHeader = 'Date Valeur Nature de l\'opération${' ' * 40}Débit${' ' * 8}Crédit';
+    String row(String pLabel, String pAmount, {bool pCredit = false}) {
+      final vEnd = pCredit ? 92 : 78;
+
+      return '01/11/2026 01/11/2026 $pLabel'.padRight(vEnd - pAmount.length) + pAmount;
+    }
+
+    final vText = [vHeader, row('PRLV SEPA TEST', '9,99'), row('VIR TEST', '1 200,00', pCredit: true)]
+        .join('\n');
+
+    test('l\'en-tête est reconnu avec ou sans EUROS', () {
+      expect(isLayoutStatement(vText), isTrue);
+      expect(isLayoutStatement('Débit EUROS   Crédit EUROS'), isTrue);
+      expect(isLayoutStatement('01/11/2026 01/11/2026 Débit Crédit'), isFalse);
+      expect(isLayoutStatement('Débit seul'), isFalse);
+    });
+
+    test('débits et crédits selon la colonne', () {
+      final vImport = parseLayoutStatement(vText);
+      expect(vImport.lines.map((pLine) => pLine.cents).toList(), [-999, 120000]);
     });
   });
 }
