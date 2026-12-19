@@ -63,8 +63,10 @@ void main() {
     expect(vTodos.first.due, DateTime(2027, 1, 20));
     expect(find.text('10 rendez-vous de vaccination ajoutés pour Léa.'), findsOneWidget);
 
+    await pTester.pump(const Duration(seconds: 6));
     await pTester.tap(find.byKey(const Key('vaccine-schedule')));
-    await pTester.pumpAndSettle();
+    await pTester.pump();
+    await pTester.pump(const Duration(milliseconds: 500));
 
     expect(vPapers.data.todos, hasLength(10));
     expect(find.textContaining('déjà à jour'), findsOneWidget);
@@ -97,8 +99,10 @@ void main() {
     expect(vTodos.any((vTodo) => vTodo.title == 'Bilan bucco-dentaire à 3 ans'), isTrue);
     expect(find.text('21 visites et bilans ajoutés pour Léa.'), findsOneWidget);
 
+    await pTester.pump(const Duration(seconds: 6));
     await pTester.tap(find.byKey(const Key('checkup-schedule')));
-    await pTester.pumpAndSettle();
+    await pTester.pump();
+    await pTester.pump(const Duration(milliseconds: 500));
 
     expect(vPapers.data.todos, hasLength(21));
     expect(find.textContaining('déjà dans ses démarches'), findsOneWidget);
