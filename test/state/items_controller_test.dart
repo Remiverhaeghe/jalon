@@ -322,6 +322,38 @@ void main() {
     await vItems.setFollowUps(const []);
     expect(vScheduler.followUpCalls.last, isEmpty);
   });
+
+  test('save note ce qui change dans le journal de l\'élément', () async {
+    final vItems = build(MemoryItemStore([sampleSubscription()]));
+    await vItems.load();
+    final vOld = vItems.byId('a')!;
+
+    // Un élément reconstruit sans journal, comme le fait le formulaire
+    await vItems.save(
+      JalonItem(
+        id: 'a',
+        family: DueFamily.subscription,
+        name: 'Streaming plus',
+        amountCents: vOld.amountCents,
+        period: vOld.period,
+        renewal: vOld.renewal,
+      ),
+    );
+    await vItems.setStopped(vItems.byId('a')!, pStopped: true);
+
+    final vChanges = vItems.byId('a')!.changes;
+    expect(vChanges.map((pChange) => pChange.kind), [ItemChangeKind.name, ItemChangeKind.stopped]);
+    expect(vChanges.first.from, 'Streaming test');
+    expect(vChanges.first.to, 'Streaming plus');
+    expect(vChanges.first.date, fixedNow);
+  });
+
+  test('un nouvel élément commence sans journal', () async {
+    final vItems = build(MemoryItemStore([]));
+    await vItems.save(sampleSubscription());
+
+    expect(vItems.byId('a')!.changes, isEmpty);
+  });
 }
 
 class _BrokenWidgetStore implements WidgetStore {

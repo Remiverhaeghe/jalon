@@ -77,11 +77,70 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
 
     return false;
   }
+  final vSame = [
+    for (final vOther in pPapers.papersFor(vPaper.folderId))
+      if (vOther.kind == vPaper.kind && vOther.period == vPaper.period) vOther,
+  ];
+  if (vSame.isNotEmpty) {
+    if (!pContext.mounted) {
+      await vProofs.remove(vName);
+
+      return false;
+    }
+    final vChoice = await _askDuplicate(pContext, vPaper);
+    if (vChoice == null) {
+      await vProofs.remove(vName);
+
+      return false;
+    }
+    if (vChoice) {
+      for (final vOld in vSame) {
+        await pPapers.removePaper(vOld.id);
+      }
+    }
+  }
   await pPapers.addPapers([vPaper]);
   final vFolder = pPapers.folders.firstWhere((pFolder) => pFolder.id == vPaper.folderId);
   vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importDone(vFolder.name))));
 
   return true;
+}
+
+/// Un papier identique est déjà rangé : vrai pour remplacer l'ancien, faux pour garder les deux,
+/// null pour renoncer.
+Future<bool?> _askDuplicate(BuildContext pContext, Paper pPaper) {
+  final vTexts = AppLocalizations.of(pContext);
+  final vLocale = Localizations.localeOf(pContext).languageCode;
+
+  return showDialog<bool>(
+    context: pContext,
+    builder: (pDialog) => AlertDialog(
+      title: Text(vTexts.importDuplicateTitle),
+      content: Text(
+        vTexts.importDuplicateBody(
+          paperKindLabel(vTexts, pPaper.kind),
+          periodText(vLocale, pPaper.period, pPaper.kind.cadence),
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('dup-cancel'),
+          onPressed: () => Navigator.pop(pDialog),
+          child: Text(vTexts.cancel),
+        ),
+        TextButton(
+          key: const Key('dup-keep'),
+          onPressed: () => Navigator.pop(pDialog, false),
+          child: Text(vTexts.importDuplicateKeep),
+        ),
+        FilledButton(
+          key: const Key('dup-replace'),
+          onPressed: () => Navigator.pop(pDialog, true),
+          child: Text(vTexts.importDuplicateReplace),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Ce qui a été lu, à confirmer ou corriger : le dossier, la sorte et le mois.

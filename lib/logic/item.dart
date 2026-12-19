@@ -74,6 +74,48 @@ class PriceChange {
   }
 }
 
+/// Ce qui a changé sur un élément, pour le journal de sa fiche.
+enum ItemChangeKind { name, amount, period, renewal, notice, everyMonths, everyKm, stopped, paused }
+
+/// Une modification d'un élément : le jour, ce qui a changé, l'ancienne et la nouvelle valeur en
+/// texte brut (centimes, date `AAAA-MM-JJ`, nombre, nom d'une période, `true` ou `false`) ; une
+/// valeur vide est null.
+class ItemChange {
+  const ItemChange({required this.date, required this.kind, this.from, this.to});
+
+  final DateTime date;
+  final ItemChangeKind kind;
+  final String? from;
+  final String? to;
+
+  Map<String, Object?> toJson() => {
+    'date': dateToJson(date),
+    'kind': kind.name,
+    if (from != null) 'from': from,
+    if (to != null) 'to': to,
+  };
+
+  static ItemChange? fromJson(Object? pJson) {
+    if (pJson is! Map<String, Object?>) {
+      return null;
+    }
+    final vDate = dateFromJson(pJson['date']);
+    final vKind = _byName(ItemChangeKind.values, pJson['kind']);
+    if (vDate == null || vKind == null) {
+      return null;
+    }
+    final vFrom = pJson['from'];
+    final vTo = pJson['to'];
+
+    return ItemChange(
+      date: vDate,
+      kind: vKind,
+      from: vFrom is String ? vFrom : null,
+      to: vTo is String ? vTo : null,
+    );
+  }
+}
+
 /// Un abonnement, un contrat, un entretien ou une garantie. Les champs propres à une famille
 /// restent vides pour les autres.
 class JalonItem {
@@ -103,6 +145,7 @@ class JalonItem {
     this.contact = '',
     this.promoUntil,
     this.promoNextCents,
+    this.changes = const [],
   });
 
   /// Rappels de départ : 14 jours et 3 jours avant l'échéance.
@@ -182,6 +225,9 @@ class JalonItem {
   /// Regroupement libre (une voiture, la maison) pour chiffrer ce que coûte chacun ; vide sans groupe.
   final String group;
 
+  /// Journal des modifications, les plus anciennes d'abord ; tenu par `withChanges`.
+  final List<ItemChange> changes;
+
   /// Vrai quand l'abonnement est suspendu à la date [pNow].
   bool isPaused(DateTime pNow) {
     final vUntil = pausedUntil;
@@ -219,6 +265,7 @@ class JalonItem {
     DateTime? promoUntil,
     int? promoNextCents,
     bool clearPromo = false,
+    List<ItemChange>? changes,
   }) => JalonItem(
     id: id,
     family: family,
@@ -245,6 +292,7 @@ class JalonItem {
     contact: contact,
     promoUntil: clearPromo ? null : (promoUntil ?? this.promoUntil),
     promoNextCents: clearPromo ? null : (promoNextCents ?? this.promoNextCents),
+    changes: changes ?? this.changes,
   );
 
   Map<String, Object?> toJson() => {
@@ -274,6 +322,7 @@ class JalonItem {
     if (promoNextCents != null) 'promoNext': promoNextCents,
     if (priceChanges.isNotEmpty)
       'priceChanges': [for (final vChange in priceChanges) vChange.toJson()],
+    if (changes.isNotEmpty) 'changes': [for (final vChange in changes) vChange.toJson()],
   };
 
   /// Relit un élément rangé par [toJson] ; null quand l'entrée est inutilisable.
@@ -299,6 +348,7 @@ class JalonItem {
     final vOdometer = pJson['odometerKm'];
     final vChanges = pJson['priceChanges'];
     final vPromoNext = pJson['promoNext'];
+    final vJournal = pJson['changes'];
 
     return JalonItem(
       id: vId,
@@ -330,6 +380,9 @@ class JalonItem {
           : const [],
       promoUntil: dateFromJson(pJson['promoUntil']),
       promoNextCents: vPromoNext is int ? vPromoNext : null,
+      changes: vJournal is List
+          ? vJournal.map(ItemChange.fromJson).whereType<ItemChange>().toList()
+          : const [],
     );
   }
 }
