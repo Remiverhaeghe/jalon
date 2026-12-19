@@ -64,7 +64,9 @@ void main() {
     expect(vSettings.claims, isEmpty);
   });
 
-  testWidgets('les soins suivent le profil montré, et un soin neuf va à ce profil', (pTester) async {
+  testWidgets('les soins suivent le profil montré, et un soin neuf va à ce profil', (
+    pTester,
+  ) async {
     final vSettings = await open(pTester);
     await vSettings.setProfile(const Profile(id: 'frere', name: 'Frère'));
     await addClaim(pTester, 'Dentiste', '50');
