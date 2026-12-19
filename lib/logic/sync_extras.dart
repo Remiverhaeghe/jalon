@@ -6,6 +6,7 @@
 /// rien n'est retiré.
 library;
 
+import 'identity_documents.dart';
 import 'papers.dart';
 import '../storage/paper_store.dart';
 
