@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Relevés bancaires scannés : un PDF de relevé sans texte est dessiné page par page (douze au plus) et lu par la reconnaissance de texte du téléphone ; l'écran prévient que le relevé est un scan et qu'il faut vérifier les soldes.
 - PDF scannés : un PDF sans texte (scan importé) est maintenant lu par reconnaissance de texte sur le téléphone, page par page (quatre premières pages), pour la recherche, le rangement des papiers à l'import et la lecture d'un contrat. Les pages dessinées ne sont jamais gardées.
 - Relocation : un logement dont le dernier bail est fini indique depuis quand il est sans locataire, le nombre de jours et une estimation du loyer non perçu (dernier loyer au prorata) ; rien n'est déclaré.
 - Report des rappels d'un élément : depuis sa fiche, « Reporter les rappels » (jusqu'à demain, 3 jours, une semaine) fait taire les notifications de cet élément jusqu'au jour choisi, sans bouger l'échéance ; la fiche indique le report et permet de le rétablir.
