@@ -65,7 +65,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 23. Abonnements oubliés : paiement qui revient dans les relevés sans élément Jalon, proposé à l'ajout
 24. Hausse de prix repérée sur un relevé de compte : changement de prix noté seul sur l'abonnement
 25. Résiliation guidée : préavis, lettre, envoi en recommandé électronique ou papier, suivi jusqu'au dernier prélèvement
-26. Calendrier de l'année : vue annuelle des grosses dépenses (taxe foncière, assurances, entretien) pour lisser le budget (fait : écran Budget de l'année ; reste la taxe foncière des logements loués)
+26. Calendrier de l'année : vue annuelle des grosses dépenses (taxe foncière, assurances, entretien) pour lisser le budget (fait : écran Budget de l'année ; taxe foncière des logements loués, acompte du prélèvement à la source et mise de côté mensuelle ajoutés)
 27. Provisions mensuelles : montant à mettre de côté chaque mois pour couvrir les dépenses annuelles à venir (fait : dans le Budget de l'année)
 28. Widget d'écran d'accueil enrichi : prochaine échéance, loyers du mois reçus, papiers manquants
 29. Recherche par la voix et par photo d'un document dans les papiers rangés
@@ -102,10 +102,8 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 58. Comparaison d'une année à l'autre (déjà fait pour les factures)
 59. Objectifs d'épargne (déjà fait)
 60. Courses de l'entretien (fait : fournitures par entretien, liste des 30 prochains jours, copie)
-61. Famille et enfants (fait : date de naissance d'un proche, calendrier vaccinal, visites obligatoires et bilans dentaires, dépenses par profil ; démarches de l'âge ; reste le )
+61. Famille et enfants (fait : date de naissance d'un proche, calendrier vaccinal, visites obligatoires et bilans dentaires, dépenses par profil ; démarches de l'âge)
 62. Voyages (fait : destination, dates, voyageurs, compte à rebours, alertes de pièce d'identité ; liste « avant de partir » cochable, abonnements mis en pause jusqu'au retour)
-62. Voyages (fait : destination, dates, voyageurs, compte à rebours, alertes de pièce d'identité ; liste « avant de partir » cochable ; reste le lien avec les abonnements à suspendre)
-62. Voyages (fait : destination, dates, voyageurs, compte à rebours, alertes de pièce d'identité ; reste la liste « avant de partir » cochable et le lien avec les abonnements à suspendre)
 63. Fin de vie des équipements (fait : durée de vie attendue, fiche, échéance et rappel)
 64. Apparence : thème, taille du texte, langue (fait)
 65. Synchronisation téléphone et web par le PC (choix : fusion manuelle chiffrée par le PC, web sur le Wi-Fi de la maison ; fait : date d'enregistrement, fusion, récepteur du PC et bouton sur le téléphone ; web faite par la page servie depuis le PC ; suppressions propagées ; papiers et réglages ajoutés quand ils manquent ; photos et pièces jointes ajoutées ; démarches fusionnées sans perte ; reste la fusion fine des dossiers et papiers)
