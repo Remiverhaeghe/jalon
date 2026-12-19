@@ -131,7 +131,12 @@ class Incident {
       declaredOn: dateFromJson(pJson['declared']),
       closedOn: dateFromJson(pJson['closed']),
       receivedCents: vReceived is int && vReceived >= 0 ? vReceived : null,
-      photos: vPhotos is List ? [for (final vName in vPhotos) if (vName is String) vName] : const [],
+      photos: vPhotos is List
+          ? [
+              for (final vName in vPhotos)
+                if (vName is String) vName,
+            ]
+          : const [],
     );
   }
 }
