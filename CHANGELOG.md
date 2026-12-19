@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- La fin de vie prévue d'un équipement devient une échéance : elle figure à l'accueil, dans le calendrier, l'export ICS et les rappels, comme la fin de garantie.
 - Fin de vie des équipements : une garantie peut porter une durée de vie attendue en années ; la fiche affiche la fin de vie prévue (achat plus durée), « dans moins d'un an : pense au remplacement » puis « dépassée : à remplacer ? ».
 - Apparence : taille du texte (90, 100, 115 ou 130 % de celle du téléphone) et langue de l'appli (téléphone, français ou anglais), choisies dans la feuille Apparence et appliquées tout de suite.
 - Journal des modifications d'un élément : à chaque enregistrement, ce qui change (nom, montant, échéance, préavis, rythme, arrêt, pause) est noté avec le jour, l'ancienne et la nouvelle valeur ; la fiche l'affiche, le plus récent en haut, dans une section « Modifications » repliée (40 entrées gardées, comprises dans la sauvegarde)

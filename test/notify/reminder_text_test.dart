@@ -69,4 +69,15 @@ void main() {
     expect(reminderTexts(const Locale('fr')).reminderDigestTitle(3), '3 échéances');
     expect(reminderTexts(const Locale('en')).reminderDigestTitle(3), '3 due dates');
   });
+
+  test('le rappel de fin de vie se dit dans les deux langues', () {
+    expect(
+      reminderBody(reminderTexts(const Locale('fr')), reminder(DueKind.endOfLife, 7)),
+      'Fin de vie prévue dans 7 jours : pense au remplacement',
+    );
+    expect(
+      reminderBody(reminderTexts(const Locale('en')), reminder(DueKind.endOfLife, 7)),
+      'Expected end of life in 7 days: think about replacing it',
+    );
+  });
 }
