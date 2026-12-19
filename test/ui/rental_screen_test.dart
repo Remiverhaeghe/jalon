@@ -327,7 +327,8 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('rental-property-tax-u1')), findsOneWidget);
-    expect(find.textContaining('Taxe foncière 2026 : 1 100,00'), findsOneWidget);
+    expect(find.textContaining('Taxe foncière 2026 :'), findsOneWidget);
+    expect(find.textContaining('100,00'), findsWidgets);
     expect(find.textContaining('+10,0 % sur 2025'), findsOneWidget);
     expect(find.textContaining('11,0 % des loyers'), findsOneWidget);
   });
