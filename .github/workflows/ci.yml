@@ -99,6 +99,13 @@ jobs:
         working-directory: tool/classeur
         run: python3 -m unittest -v test_classeur
 
+      - name: Tests du déchiffrement des sauvegardes
+        working-directory: tool/sauvegarde
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install cryptography
+          "$RUNNER_TEMP/venv/bin/python" -m unittest -v test_dechiffrer_sauvegarde
+
   apk:
     name: APK Android
     runs-on: ubuntu-latest

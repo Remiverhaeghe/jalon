@@ -10,6 +10,9 @@ import 'dart:convert';
 /// Jours entre deux envois.
 const weeklySendDays = 7;
 
+/// Jours sans envoi réussi à partir desquels l'accueil le signale.
+const weeklySendLateDays = 21;
+
 class WeeklySend {
   const WeeklySend({this.enabled = false, this.publicKey = '', this.lastSent});
 
@@ -63,4 +66,16 @@ bool weeklySendDue(WeeklySend pSend, DateTime pNow) {
   final vLast = pSend.lastSent;
 
   return vLast == null || vLast.isAfter(pNow) || pNow.difference(vLast).inDays >= weeklySendDays;
+}
+
+/// Nombre de jours sans envoi réussi quand l'envoi est actif et en retard de trois semaines ou
+/// plus ; null sinon. Un envoi jamais fait n'est pas « en retard » : il vient d'être activé.
+int? weeklySendLateBy(WeeklySend pSend, DateTime pNow) {
+  final vLast = pSend.lastSent;
+  if (!pSend.isReady || vLast == null || vLast.isAfter(pNow)) {
+    return null;
+  }
+  final vDays = pNow.difference(vLast).inDays;
+
+  return vDays >= weeklySendLateDays ? vDays : null;
 }

@@ -30,6 +30,7 @@ import '../storage/paper_store.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/text_clipboard.dart';
 import '../storage/weekly_send_store.dart';
+import 'emergency_sheet_share.dart';
 import 'pc_bridge_dialog.dart';
 import 'weekly_send_section.dart';
 import '../logic/activity_log.dart';
@@ -166,6 +167,19 @@ class _BackupScreenState extends State<BackupScreen> {
     }
     if (mounted) {
       setState(() => _message = pTexts.icsImportDone(vPlan.items.length));
+    }
+  }
+
+  Future<void> _shareEmergency(AppLocalizations pTexts, SettingsController pSettings) async {
+    final vDone = await shareEmergencySheet(
+      context,
+      pItems: widget.items.items,
+      pPeople: pSettings.people,
+      pNow: widget.items.now,
+      pSharer: widget.sharer,
+    );
+    if (!vDone && mounted) {
+      setState(() => _message = pTexts.emergencyEmpty);
     }
   }
 
@@ -544,6 +558,12 @@ class _BackupScreenState extends State<BackupScreen> {
               onPressed: () => _shareRecap(vTexts),
               child: Text(vTexts.recapButton),
             ),
+            if (widget.settings case final SettingsController vSettings)
+              TextButton(
+                key: const Key('backup-emergency'),
+                onPressed: () => _shareEmergency(vTexts, vSettings),
+                child: Text(vTexts.emergencyButton),
+              ),
             TextButton(
               key: const Key('backup-exchange-share'),
               onPressed: _shareExchange,

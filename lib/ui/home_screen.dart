@@ -29,6 +29,7 @@ import 'search_screen.dart';
 import 'security_sheet.dart';
 import 'statements_screen.dart';
 import 'theme_sheet.dart';
+import 'weekly_send_late_banner.dart';
 import 'theme.dart';
 import 'wheel_painter.dart';
 import 'borne_mark.dart';
@@ -215,9 +216,18 @@ class HomeScreen extends StatelessWidget {
         label: Text(vTexts.addItem),
       ),
       body: SafeArea(
-        child: ListenableBuilder(
-          listenable: items,
-          builder: (pBuilderContext, _) => _Body(items: items, papers: papers, settings: settings),
+        child: Column(
+          children: [
+            if (weeklySend case final WeeklySendStore vWeekly)
+              WeeklySendLateBanner(store: vWeekly, now: () => items.now),
+            Expanded(
+              child: ListenableBuilder(
+                listenable: items,
+                builder: (pBuilderContext, _) =>
+                    _Body(items: items, papers: papers, settings: settings),
+              ),
+            ),
+          ],
         ),
       ),
     );
