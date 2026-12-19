@@ -89,9 +89,9 @@ Future<SyncOutcome> runSync({
       final vRemoteMap = jsonDecode(vClear) as Map<String, Object?>;
       if (pPapers != null && vRemoteMap['papers'] != null) {
         final vPapersMerge = mergePapers(pPapers.data, PaperData.fromJson(vRemoteMap['papers']));
-        if (vPapersMerge.added > 0) {
+        if (vPapersMerge.added + vPapersMerge.updated > 0) {
           await pPapers.replaceAll(vPapersMerge.data);
-          rExtras += vPapersMerge.added;
+          rExtras += vPapersMerge.added + vPapersMerge.updated;
         }
       }
       rPhotos +=

@@ -11,6 +11,7 @@ import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'child_vaccines_action.dart';
 import 'prescription_dialog.dart';
+import 'retention_section.dart';
 import 'classeur_import_dialog.dart';
 import 'folder_screen.dart';
 import 'paper_import.dart';
@@ -321,6 +322,7 @@ class PapersScreen extends StatelessWidget {
                   label: Text(vTexts.importTitle),
                 ),
               ),
+              RetentionSection(papers: papers, folderIds: {for (final vF in vFolders) vF.id}),
               for (final vFolder in vFolders)
                 ListTile(
                   key: Key('folder-${vFolder.id}'),

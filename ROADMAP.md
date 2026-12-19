@@ -74,7 +74,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 32. Contrat de travail et fiche de paie : congés restants, ancienneté, rappel de l'entretien annuel
 33. Retraite : relevé de carrière à vérifier, trimestres par année, rappel des points à corriger
 34. Dons et crédits d'impôt : reçus fiscaux rangés, total de l'année pour la déclaration (dons, emploi à domicile, garde d'enfant)
-35. Archivage : durée de conservation de chaque papier (factures, avis d'impôt, bulletins de salaire), papiers à jeter ou à archiver
+35. Archivage : durée de conservation de chaque papier (factures, avis d'impôt, bulletins de salaire), papiers à jeter ou à archiver (fait : durée affichée sous chaque papier ; liste d'ensemble et retrait en un geste faits)
 36. Tableau de bord du foyer : une page de chiffres clés (dépenses fixes, loyers, papiers, échéances du mois) à partager en PDF
 37. Déchiffrer une sauvegarde sur le PC avec la clé de récupération (fait)
 38. Alerte quand l'envoi hebdomadaire est en retard (fait)
@@ -106,7 +106,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 62. Voyages (fait : destination, dates, voyageurs, compte à rebours, alertes de pièce d'identité ; reste la liste « avant de partir » cochable et le lien avec les abonnements à suspendre)
 63. Fin de vie des équipements (fait : durée de vie attendue, fiche, échéance et rappel)
 64. Apparence : thème, taille du texte, langue (fait)
-65. Synchronisation téléphone et web par le PC (choix : fusion manuelle chiffrée par le PC, web sur le Wi-Fi de la maison ; fait : date d'enregistrement, fusion, récepteur du PC et bouton sur le téléphone ; web faite par la page servie depuis le PC ; suppressions propagées ; papiers et réglages ajoutés quand ils manquent ; photos et pièces jointes ajoutées ; reste la fusion fine des papiers)
+65. Synchronisation téléphone et web par le PC (choix : fusion manuelle chiffrée par le PC, web sur le Wi-Fi de la maison ; fait : date d'enregistrement, fusion, récepteur du PC et bouton sur le téléphone ; web faite par la page servie depuis le PC ; suppressions propagées ; papiers et réglages ajoutés quand ils manquent ; photos et pièces jointes ajoutées ; démarches fusionnées sans perte ; reste la fusion fine des dossiers et papiers)
 66. Journal des modifications d'un élément (fait : nom, montant, échéance, préavis, rythme, arrêt, pause ; passages d'entretien faits ; reste les renouvellements groupés)
 67. Profils et navigation en onglets (maquettes validées ; faits : propriétaire par élément, proches, sélecteur de l'accueil et filtrage des éléments ; faits aussi : dossiers de papiers par profil ; faits aussi : cinq onglets, Maison, Plus et Paramètres avec mentions légales ; faits aussi : icône roue, écran de lancement, marque des PDF et des écrans vides ; reste le filtrage des relevés, des illustrations propres à chaque écran vide, l'icône et les états vides)
 
