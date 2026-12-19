@@ -28,6 +28,7 @@ String reminderBody(AppLocalizations pTexts, PlannedReminder pReminder) {
     DueKind.notice => pTexts.reminderNotice(vWhen),
     DueKind.maintenance => pTexts.reminderMaintenance(vWhen),
     DueKind.expiry => pTexts.reminderExpiry(vWhen),
+    DueKind.endOfLife => pTexts.reminderEndOfLife(vWhen),
     DueKind.mileage => pTexts.reminderMileage(vWhen),
   };
 }

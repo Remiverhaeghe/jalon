@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/agenda.dart';
+import 'package:jalon/logic/calendar.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/end_of_life.dart';
 import 'package:jalon/logic/item.dart';
@@ -52,5 +54,18 @@ void main() {
       'lifeYears': -3,
     });
     expect(vBad!.lifeYears, isNull);
+  });
+
+  test('la fin de vie est une échéance de l\'agenda et du calendrier', () {
+    final vItem = _item('a', bought: DateTime(2017, 12, 25), years: 10);
+
+    final vEvents = dueEvents([vItem], vNow);
+    expect(vEvents.single.kind, DueKind.endOfLife);
+    expect(vEvents.single.date, DateTime(2027, 12, 25));
+
+    final vYear = eventsBetween([vItem], DateTime(2027, 12, 1), DateTime(2027, 12, 31));
+    expect(vYear.single.kind, DueKind.endOfLife);
+
+    expect(dueEvents([_item('b', bought: DateTime(2010, 1, 1), years: 10)], vNow), isEmpty);
   });
 }

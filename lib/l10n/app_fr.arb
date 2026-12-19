@@ -22,6 +22,8 @@
   "@dueRowEvery": {"placeholders": {"family": {"type": "String"}, "months": {"type": "int"}}},
   "dueRowExpiry": "{family} · fin de garantie",
   "@dueRowExpiry": {"placeholders": {"family": {"type": "String"}}},
+  "dueRowEndOfLife": "{family} · fin de vie prévue",
+  "@dueRowEndOfLife": {"placeholders": {"family": {"type": "String"}}},
   "dueRowKmLeft": "{family} · encore {km} km",
   "@dueRowKmLeft": {"placeholders": {"family": {"type": "String"}, "km": {"type": "String"}}},
   "dueRowKmOver": "{family} · {km} km de dépassement",
@@ -1148,6 +1150,7 @@
   "summaryKindNotice": "fin du préavis",
   "summaryKindMaintenance": "entretien",
   "summaryKindExpiry": "fin de garantie",
+  "summaryKindEndOfLife": "fin de vie d'un équipement",
   "summaryKindMileage": "kilométrage d'entretien",
   "tourOpen": "Visite guidée",
   "tourTitle": "Visite guidée",
@@ -1253,6 +1256,8 @@
   "@reminderMaintenance": {"placeholders": {"when": {"type": "String"}}},
   "reminderExpiry": "Fin de garantie {when}",
   "@reminderExpiry": {"placeholders": {"when": {"type": "String"}}},
+  "reminderEndOfLife": "Fin de vie prévue {when} : pense au remplacement",
+  "@reminderEndOfLife": {"placeholders": {"when": {"type": "String"}}},
   "reminderMileage": "Entretien au kilométrage {when}",
   "@reminderMileage": {"placeholders": {"when": {"type": "String"}}},
   "reminderDigestTitle": "{count} échéances",
@@ -1352,5 +1357,6 @@
   "icsNotice": "fin du préavis",
   "icsMaintenance": "entretien",
   "icsExpiry": "fin de garantie",
+  "icsEndOfLife": "fin de vie prévue",
   "icsMileage": "entretien au kilométrage"
 }
