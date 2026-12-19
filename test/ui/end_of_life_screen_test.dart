@@ -17,7 +17,7 @@ Future<void> _open(WidgetTester pTester, int pYearsAgo, int pLife) async {
         family: DueFamily.warranty,
         name: 'Lave-linge',
         purchased: DateTime(fixedNow.year - pYearsAgo, fixedNow.month, 1),
-        warrantyMonths: 24,
+        warrantyMonths: 240,
         lifeYears: pLife,
       ),
     ]),
