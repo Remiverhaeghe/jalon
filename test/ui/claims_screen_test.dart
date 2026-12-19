@@ -27,9 +27,7 @@ void main() {
     await pTester.pumpAndSettle();
   }
 
-  testWidgets('noter un soin, puis son remboursement : le reste à charge ressort', (
-    pTester,
-  ) async {
+  testWidgets('noter un soin, puis son remboursement : le reste à charge ressort', (pTester) async {
     final vSettings = await open(pTester);
     expect(find.textContaining('Note un soin payé'), findsOneWidget);
 

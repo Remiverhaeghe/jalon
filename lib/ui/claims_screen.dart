@@ -99,9 +99,7 @@ class ClaimsScreen extends StatelessWidget {
             children: [
               ListTile(
                 key: const Key('claims-totals'),
-                title: Text(
-                  vTexts.claimsTotals(money(vTotals.paid), money(vTotals.outOfPocket)),
-                ),
+                title: Text(vTexts.claimsTotals(money(vTotals.paid), money(vTotals.outOfPocket))),
                 subtitle: vTotals.pending > 0
                     ? Text(vTexts.claimsPending(money(vTotals.pending)))
                     : null,
@@ -109,8 +107,12 @@ class ClaimsScreen extends StatelessWidget {
               for (final vClaim in vClaims)
                 ListTile(
                   key: Key('claim-${vClaim.id}'),
-                  title: Text(vClaim.who.isEmpty ? vClaim.label : '${vClaim.label} (${vClaim.who})'),
-                  subtitle: Text(_status(vTexts, vClaim, vFormat, money, vLate.contains(vClaim.id))),
+                  title: Text(
+                    vClaim.who.isEmpty ? vClaim.label : '${vClaim.label} (${vClaim.who})',
+                  ),
+                  subtitle: Text(
+                    _status(vTexts, vClaim, vFormat, money, vLate.contains(vClaim.id)),
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
