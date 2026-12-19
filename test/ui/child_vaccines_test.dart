@@ -107,4 +107,30 @@ void main() {
     expect(vPapers.data.todos, hasLength(21));
     expect(find.textContaining('déjà dans ses démarches'), findsOneWidget);
   });
+
+  testWidgets('les démarches d\'un nouveau-né vont dans son dossier, sans doublon', (
+    pTester,
+  ) async {
+    final (vPapers, _, _) = await open(pTester, vBaby);
+    expect(find.byKey(const Key('child-tasks')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('child-tasks')));
+    await pTester.pump();
+    await pTester.pump(const Duration(milliseconds: 500));
+
+    expect(vPapers.data.todos, hasLength(6));
+    expect(
+      vPapers.data.todos.map((v) => v.title),
+      contains('Déclarer la naissance à la mairie (5 jours)'),
+    );
+    expect(find.text('6 démarches ajoutées pour Léa.'), findsOneWidget);
+
+    await pTester.pump(const Duration(seconds: 6));
+    await pTester.tap(find.byKey(const Key('child-tasks')));
+    await pTester.pump();
+    await pTester.pump(const Duration(milliseconds: 500));
+
+    expect(vPapers.data.todos, hasLength(6));
+    expect(find.textContaining('déjà dans ses papiers'), findsOneWidget);
+  });
 }
