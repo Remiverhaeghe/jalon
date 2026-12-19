@@ -296,4 +296,61 @@ void main() {
     expect(vProofs.sources, [ProofSource.camera]);
     expect(find.textContaining('Rien de lisible'), findsOneWidget);
   });
+
+  testWidgets('la taxe foncière d\'un logement montre la hausse et la part des loyers', (
+    pTester,
+  ) async {
+    const vUnit = RentalUnit(id: 'u1', name: 'Studio fictif');
+    await open(
+      pTester,
+      RentalData(
+        units: const [vUnit],
+        rents: const [RentalRent(unitId: 'u1', year: 2026, cents: 1000000)],
+        expenses: [
+          RentalExpense(
+            id: 'e1',
+            unitId: 'u1',
+            kind: RentalExpenseKind.propertyTax,
+            amountCents: 100000,
+            paidOn: DateTime(2025, 10, 15),
+          ),
+          RentalExpense(
+            id: 'e2',
+            unitId: 'u1',
+            kind: RentalExpenseKind.propertyTax,
+            amountCents: 110000,
+            paidOn: DateTime(2026, 10, 15),
+          ),
+        ],
+      ),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('rental-property-tax-u1')), findsOneWidget);
+    expect(find.textContaining('Taxe foncière 2026 : 1 100,00'), findsOneWidget);
+    expect(find.textContaining('+10,0 % sur 2025'), findsOneWidget);
+    expect(find.textContaining('11,0 % des loyers'), findsOneWidget);
+  });
+
+  testWidgets('une taxe foncière de l\'an dernier non saisie est signalée', (pTester) async {
+    const vUnit = RentalUnit(id: 'u1', name: 'Studio fictif');
+    await open(
+      pTester,
+      RentalData(
+        units: const [vUnit],
+        expenses: [
+          RentalExpense(
+            id: 'e1',
+            unitId: 'u1',
+            kind: RentalExpenseKind.propertyTax,
+            amountCents: 100000,
+            paidOn: DateTime(2025, 10, 15),
+          ),
+        ],
+      ),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Taxe foncière 2026 pas encore saisie'), findsOneWidget);
+  });
 }
