@@ -34,6 +34,8 @@ import 'theme.dart';
 import 'wheel_painter.dart';
 import 'borne_mark.dart';
 import 'home_menu_bar.dart';
+import 'incidents_screen.dart';
+import 'claims_screen.dart';
 import 'meters_screen.dart';
 import '../storage/proof_store.dart';
 
@@ -190,6 +192,18 @@ class HomeScreen extends StatelessWidget {
                 icon: Icons.lock_outline,
                 label: vTexts.menuLock,
                 onTap: () => showSecuritySheet(pContext, vSettings),
+              ),
+              HomeMenuEntry(
+                key: const Key('open-incidents'),
+                icon: Icons.report_problem_outlined,
+                label: vTexts.incidentsOpen,
+                onTap: () => _push(pContext, IncidentsScreen(settings: vSettings)),
+              ),
+              HomeMenuEntry(
+                key: const Key('open-claims'),
+                icon: Icons.health_and_safety_outlined,
+                label: vTexts.claimsOpen,
+                onTap: () => _push(pContext, ClaimsScreen(settings: vSettings)),
               ),
               HomeMenuEntry(
                 key: const Key('open-meters'),

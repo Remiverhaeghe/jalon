@@ -87,18 +87,18 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 45. Bailleur : copropriété (appels de fonds, assemblée, charges récupérables)
 46. Bailleur : taxe foncière par logement
 47. Voiture : coût total au kilomètre (fait)
-48. Sinistres : déclaration, chronologie, photos
-49. Remboursements de santé : reste à charge
+48. Sinistres : déclaration, chronologie (fait ; photos à ajouter)
+49. Remboursements de santé : reste à charge (fait)
 50. Bilan de l'année en PDF (fait)
-51. Travaux et garanties transmis à Atelier et Home
+51. Travaux et garanties transmis à Atelier et Home (fait côté Jalon : fichier jalon-echeances ; lecture côté Atelier à faire)
 52. Ajout par photo d'un courrier
 53. Ajout par partage depuis une autre appli
 54. Lecture d'un contrat PDF : durée, préavis, reconduction
-55. Import d'un agenda ICS
+55. Import d'un agenda ICS (déjà fait)
 56. Simulateur « et si je résilie »
-57. Contrats à renégocier
-58. Comparaison d'une année à l'autre
-59. Objectifs d'épargne
+57. Contrats à renégocier (déjà fait)
+58. Comparaison d'une année à l'autre (déjà fait pour les factures)
+59. Objectifs d'épargne (déjà fait)
 60. Courses de l'entretien
 61. Famille et enfants
 62. Voyages
