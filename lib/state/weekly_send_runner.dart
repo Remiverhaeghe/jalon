@@ -66,11 +66,7 @@ Future<WeeklySendResult> runWeeklySend({
       pFacts: ['éléments : ${pItems.allItems.length}'],
     );
     for (final vFile in vDiagnostics.entries) {
-      await pLink.send(
-        vBridge,
-        bridgeFileName(vFile.key, 'txt', vNow),
-        utf8.encode(vFile.value),
-      );
+      await pLink.send(vBridge, bridgeFileName(vFile.key, 'txt', vNow), utf8.encode(vFile.value));
     }
   } on Object catch (pError) {
     noteActivity(
