@@ -138,6 +138,7 @@ class JalonItem {
     this.warrantyMonths,
     this.lifeYears,
     this.pausedUntil,
+    this.snoozedUntil,
     this.proof,
     this.odometerKm,
     this.odometerOn,
@@ -203,6 +204,10 @@ class JalonItem {
   /// Abonnement suspendu : jour de reprise des paiements, qui ne comptent pas d'ici là.
   final DateTime? pausedUntil;
 
+  /// Les rappels de cet élément sont reportés jusqu'à ce jour (compris) : l'échéance, elle, ne
+  /// bouge pas.
+  final DateTime? snoozedUntil;
+
   /// Facture ou notice : nom du fichier photo rangé sur le téléphone.
   final String? proof;
 
@@ -239,6 +244,14 @@ class JalonItem {
     return vUntil != null && daysUntil(vUntil, pNow) > 0;
   }
 
+  /// Vrai quand les rappels sont reportés à la date [pNow] : le report va jusqu'au jour choisi,
+  /// ce jour-là compris.
+  bool isSnoozed(DateTime pNow) {
+    final vUntil = snoozedUntil;
+
+    return vUntil != null && daysUntil(vUntil, pNow) >= 0;
+  }
+
   /// Entretien : dernier passage, d'après l'historique.
   DateTime? get lastDone => history.isEmpty ? null : history.last.date;
 
@@ -258,6 +271,8 @@ class JalonItem {
     List<DoneEntry>? history,
     DateTime? pausedUntil,
     bool clearPause = false,
+    DateTime? snoozedUntil,
+    bool clearSnooze = false,
     String? proof,
     bool clearProof = false,
     int? odometerKm,
@@ -288,6 +303,7 @@ class JalonItem {
     warrantyMonths: warrantyMonths,
     lifeYears: lifeYears,
     pausedUntil: clearPause ? null : (pausedUntil ?? this.pausedUntil),
+    snoozedUntil: clearSnooze ? null : (snoozedUntil ?? this.snoozedUntil),
     proof: clearProof ? null : (proof ?? this.proof),
     odometerKm: odometerKm ?? this.odometerKm,
     odometerOn: odometerOn ?? this.odometerOn,
@@ -321,6 +337,7 @@ class JalonItem {
     if (warrantyMonths != null) 'warrantyMonths': warrantyMonths,
     if (lifeYears != null) 'lifeYears': lifeYears,
     if (pausedUntil != null) 'pausedUntil': dateToJson(pausedUntil!),
+    if (snoozedUntil != null) 'snoozedUntil': dateToJson(snoozedUntil!),
     if (proof != null) 'proof': proof,
     if (odometerKm != null) 'odometerKm': odometerKm,
     if (odometerOn != null) 'odometerOn': dateToJson(odometerOn!),
@@ -380,6 +397,7 @@ class JalonItem {
       warrantyMonths: vWarranty is int ? vWarranty : null,
       lifeYears: vLife is int && vLife > 0 ? vLife : null,
       pausedUntil: dateFromJson(pJson['pausedUntil']),
+      snoozedUntil: dateFromJson(pJson['snoozedUntil']),
       proof: vProof is String && vProof.isNotEmpty ? vProof : null,
       odometerKm: vOdometer is int ? vOdometer : null,
       odometerOn: dateFromJson(pJson['odometerOn']),

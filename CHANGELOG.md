@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Report des rappels d'un élément : depuis sa fiche, « Reporter les rappels » (jusqu'à demain, 3 jours, une semaine) fait taire les notifications de cet élément jusqu'au jour choisi, sans bouger l'échéance ; la fiche indique le report et permet de le rétablir.
 - Résumé du dimanche : il cite aussi les loyers en retard et les papiers attendus depuis plusieurs mois, et part même sans échéance dans les 30 jours quand il y a un retard.
 - Lecture d'un contrat PDF : à la création d'un abonnement, un bouton lit le texte du PDF sur le téléphone et propose le préavis (jours, semaines ou mois), le rythme de paiement et une note d'engagement (durée, reconduction tacite ou non). Rien n'est enregistré avant ta validation.
 - Taxe foncière par logement : sous chaque logement loué, le montant de l'année, la variation sur l'année précédente et sa part dans les loyers ; un rappel discret quand celle de l'an dernier n'est pas encore saisie cette année.

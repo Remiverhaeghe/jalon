@@ -258,7 +258,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final vStopped = vOld?.stopped ?? false;
     final vRemind = parseRemindDays(_remind.text) ?? JalonItem.remindDaysFor(_family);
 
-    return switch (_family) {
+    final vBuilt = switch (_family) {
       DueFamily.subscription => JalonItem(
         id: vId,
         family: _family,
@@ -305,6 +305,8 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         amountCents: parseCents(_amount.text),
       ),
     };
+
+    return vOld?.snoozedUntil == null ? vBuilt : vBuilt.copyWith(snoozedUntil: vOld!.snoozedUntil);
   }
 
   Future<void> _submit() async {

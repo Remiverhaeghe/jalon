@@ -194,6 +194,18 @@ void main() {
       expect(sampleSubscription().isPaused(DateTime(2026, 12, 6)), isFalse);
     });
 
+    test('le report des rappels se relit, dure jusqu\'au jour compris et s\'enlève', () {
+      final vItem = sampleSubscription().copyWith(snoozedUntil: DateTime(2026, 12, 8));
+
+      expect(JalonItem.fromJson(vItem.toJson())!.snoozedUntil, DateTime(2026, 12, 8));
+      expect(vItem.isSnoozed(DateTime(2026, 12, 7, 23)), isTrue);
+      expect(vItem.isSnoozed(DateTime(2026, 12, 8, 12)), isTrue);
+      expect(vItem.isSnoozed(DateTime(2026, 12, 9)), isFalse);
+      expect(vItem.copyWith(stopped: true).snoozedUntil, DateTime(2026, 12, 8));
+      expect(vItem.copyWith(clearSnooze: true).snoozedUntil, isNull);
+      expect(sampleSubscription().isSnoozed(DateTime(2026, 12, 6)), isFalse);
+    });
+
     test('la suspension se relit, et clearPause l\'enlève', () {
       final vItem = sampleSubscription().copyWith(pausedUntil: DateTime(2027, 1, 6));
 
