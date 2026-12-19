@@ -5,6 +5,9 @@
 ### Ajouté
 
 - Dons et crédits d'impôt : le bouton d'export partage les reçus de l'année en CSV (date, famille, case, organisme, montant) suivi du total de chaque famille (dépensé, retenu, avantage estimé) pour un tableur ou le comptable.
+- Aide à la déclaration : le bilan de l'année ouvre aussi le PDF à imprimer ou à envoyer chiffré au comptable.
+- Budget de l'année : le taux du conjoint et sa part des loyers se notent pour l'estimation de l'acompte, qui répartit les loyers entre les deux taux.
+- Aide à la déclaration : un bilan de l'année en tête de page (loyers encaissés, charges, revenu imposable au régime le plus favorable, réductions et crédits estimés, acompte versé).
 - Textes : un test vérifie que chaque texte existe en français et en anglais et que l'anglais emploie les paramètres déclarés en français.
 - Relevés bancaires : les soldes écrits avec un « + » ou entre étoiles (Société Générale) sont lus, et une opération dont le montant vient seul sur la ligne suivante est reprise ; le journal note la forme des lignes à date restées sans opération.
 - Aide à la déclaration : « PDF chiffré pour le comptable » envoie la même page protégée par un mot de passe d'au moins 8 caractères.

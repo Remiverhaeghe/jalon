@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/l10n/gen/app_localizations.dart';
+import 'package:jalon/logic/declaration_sheet.dart';
 import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/tax_receipts.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/file_sharer.dart';
+import 'package:jalon/logic/year_tax_summary.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/declaration_screen.dart';
 
@@ -88,6 +91,66 @@ void main() {
 
     expect(vSharer.sharedBytes.single.name, 'declaration-2026.pdf');
     expect(vSharer.sharedBytes.single.mime, 'application/pdf');
+  });
+  testWidgets('le bilan de l\'année résume loyers, régime, avantage et acompte', (pTester) async {
+    final vSettings = await open(pTester);
+    await vSettings.setTaxInstallmentCents(8000);
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('decl-summary-rents')), findsOneWidget);
+    expect(find.byKey(const Key('decl-summary-taxable')), findsOneWidget);
+    expect(find.byKey(const Key('decl-summary-benefit')), findsOneWidget);
+    expect(find.byKey(const Key('decl-summary-installment')), findsOneWidget);
+    expect(find.textContaining('micro, le plus favorable'), findsOneWidget);
+  });
+
+  testWidgets('sans rien à résumer, pas de bilan', (pTester) async {
+    await open(pTester, pFilled: false);
+
+    expect(find.byKey(const Key('decl-summary-rents')), findsNothing);
+  });
+  testWidgets('le bilan figure aussi dans le PDF partagé', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    final vSettings = await open(pTester, pSharer: vSharer);
+    await vSettings.setTaxInstallmentCents(8000);
+    await pTester.pumpAndSettle();
+
+    await pTester.runAsync(() async {
+      await pTester.tap(find.byKey(const Key('decl-share')));
+      await Future<void>.delayed(const Duration(seconds: 1));
+    });
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes, hasLength(1));
+  });
+  testWidgets('les lignes du PDF commencent par le bilan, puis les cases par formulaire', (
+    pTester,
+  ) async {
+    List<String> lines = const [];
+    const vRental = RentalData(
+      units: [RentalUnit(id: 'u', name: 'Studio fictif')],
+      rents: [RentalRent(unitId: 'u', year: 2026, cents: 600000)],
+    );
+    await pTester.pumpWidget(
+      localized(
+        Builder(
+          builder: (pContext) {
+            lines = declarationPdfLines(
+              AppLocalizations.of(pContext),
+              declarationBoxes(vRental, const [], 2026),
+              (pCents) => '$pCents',
+              pSummary: yearTaxSummary(vRental, const [], 0, 2026),
+            );
+
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+
+    expect(lines.first, startsWith('# '));
+    expect(lines.any((pLine) => pLine.contains('600000')), isTrue);
+    expect(lines.indexWhere((pLine) => pLine.contains('2044')), greaterThan(0));
   });
   testWidgets('le PDF chiffré demande un mot de passe d\'au moins 8 caractères', (pTester) async {
     final vSharer = MemoryFileSharer();
