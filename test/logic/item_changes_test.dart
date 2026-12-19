@@ -170,4 +170,21 @@ void main() {
     expect(vBack.changes.single.from, isNull);
     expect(vBack.changes.single.to, 'B');
   });
+
+  test('un passage d\'entretien ajouté ou retiré entre au journal', () {
+    final vOld = _box();
+    final vDone = vOld.copyWith(
+      history: [DoneEntry(date: DateTime(2026, 11, 3), costCents: 5000)],
+    );
+    final vAdded = diffItem(vOld, vDone, DateTime(2026, 12, 19));
+    expect(vAdded.single.kind, ItemChangeKind.done);
+    expect(vAdded.single.from, isNull);
+    expect(vAdded.single.to, '2026-11-03');
+
+    final vRemoved = diffItem(vDone, vOld, DateTime(2026, 12, 19));
+    expect(vRemoved.single.from, '2026-11-03');
+    expect(vRemoved.single.to, isNull);
+
+    expect(diffItem(vDone, vDone, DateTime(2026, 12, 19)), isEmpty);
+  });
 }

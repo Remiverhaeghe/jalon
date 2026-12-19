@@ -75,7 +75,7 @@ class PriceChange {
 }
 
 /// Ce qui a changé sur un élément, pour le journal de sa fiche.
-enum ItemChangeKind { name, amount, period, renewal, notice, everyMonths, everyKm, stopped, paused }
+enum ItemChangeKind { name, amount, period, renewal, notice, everyMonths, everyKm, stopped, paused, done }
 
 /// Une modification d'un élément : le jour, ce qui a changé, l'ancienne et la nouvelle valeur en
 /// texte brut (centimes, date `AAAA-MM-JJ`, nombre, nom d'une période, `true` ou `false`) ; une

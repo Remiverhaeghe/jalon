@@ -23,6 +23,7 @@ class ItemChangesSection extends StatelessWidget {
     ItemChangeKind.everyKm => Icons.speed,
     ItemChangeKind.stopped => Icons.toggle_on_outlined,
     ItemChangeKind.paused => Icons.pause_circle_outline,
+    ItemChangeKind.done => Icons.build_circle_outlined,
   };
 
   static String labelOf(AppLocalizations pTexts, ItemChangeKind pKind) => switch (pKind) {
@@ -35,6 +36,7 @@ class ItemChangesSection extends StatelessWidget {
     ItemChangeKind.everyKm => pTexts.changeEveryKm,
     ItemChangeKind.stopped => pTexts.changeStatus,
     ItemChangeKind.paused => pTexts.changePaused,
+    ItemChangeKind.done => pTexts.changeDone,
   };
 
   /// Une valeur brute du journal, écrite comme sur la fiche ; « aucun » quand elle est vide.
@@ -56,7 +58,8 @@ class ItemChangesSection extends StatelessWidget {
         vNumber == null ? pRaw : formatMoney(vNumber, pLanguage: pLocale.split('_').first),
       ItemChangeKind.period => _periodOf(pTexts, pRaw),
       ItemChangeKind.renewal ||
-      ItemChangeKind.paused => vDate == null ? pRaw : DateFormat.yMMMd(pLocale).format(vDate),
+      ItemChangeKind.paused ||
+      ItemChangeKind.done => vDate == null ? pRaw : DateFormat.yMMMd(pLocale).format(vDate),
       ItemChangeKind.notice => vNumber == null ? pRaw : pTexts.daysShort(vNumber),
       ItemChangeKind.everyMonths => vNumber == null ? pRaw : pTexts.everyMonthsValue(vNumber),
       ItemChangeKind.everyKm =>

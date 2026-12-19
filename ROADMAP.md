@@ -105,7 +105,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 63. Fin de vie des équipements (fait : durée de vie attendue, fiche, échéance et rappel)
 64. Apparence : thème, taille du texte, langue (fait)
 65. Synchronisation téléphone et web par le PC
-66. Journal des modifications d'un élément (fait : nom, montant, échéance, préavis, rythme, arrêt, pause ; reste les passages d'entretien et les renouvellements groupés)
+66. Journal des modifications d'un élément (fait : nom, montant, échéance, préavis, rythme, arrêt, pause ; passages d'entretien faits ; reste les renouvellements groupés)
 67. Profils et navigation en onglets (maquettes validées ; faits : propriétaire par élément, proches, sélecteur de l'accueil et filtrage des éléments ; faits aussi : dossiers de papiers par profil ; faits aussi : cinq onglets, Maison, Plus et Paramètres avec mentions légales ; faits aussi : icône roue, écran de lancement, marque des PDF et des écrans vides ; reste le filtrage des relevés, des illustrations propres à chaque écran vide, l'icône et les états vides)
 
 ## À prévoir

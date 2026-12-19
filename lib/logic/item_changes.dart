@@ -42,6 +42,21 @@ List<ItemChange> diffItem(JalonItem pOld, JalonItem pNew, DateTime pNow) {
   note(ItemChangeKind.stopped, pOld.stopped, pNew.stopped, (pValue) => pValue.toString());
   note(ItemChangeKind.paused, pOld.pausedUntil, pNew.pausedUntil, day);
 
+  // Passages d'entretien ajoutés ou retirés, repérés par leur contenu (jour, coût, kilométrage)
+  String key(DoneEntry pEntry) => pEntry.toJson().toString();
+  final vOldKeys = pOld.history.map(key).toSet();
+  final vNewKeys = pNew.history.map(key).toSet();
+  for (final vEntry in pNew.history) {
+    if (!vOldKeys.contains(key(vEntry))) {
+      note(ItemChangeKind.done, null, dateToJson(vEntry.date), same);
+    }
+  }
+  for (final vEntry in pOld.history) {
+    if (!vNewKeys.contains(key(vEntry))) {
+      note(ItemChangeKind.done, dateToJson(vEntry.date), null, same);
+    }
+  }
+
   return rChanges;
 }
 

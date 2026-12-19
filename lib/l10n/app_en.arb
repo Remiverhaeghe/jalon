@@ -664,6 +664,7 @@
   "changeEveryKm": "Mileage",
   "changeStatus": "Status",
   "changePaused": "Pause",
+  "changeDone": "Service",
   "changeStoppedYes": "Stopped",
   "changeStoppedNo": "Active",
   "changeNoValue": "none",
