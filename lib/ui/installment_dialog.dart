@@ -5,8 +5,10 @@ import '../logic/money.dart';
 
 /// Demande l'acompte mensuel du prélèvement à la source, pré-rempli avec [pCents] ; renvoie le
 /// montant en centimes (0 pour le retirer) ou null quand on renonce ou que la saisie est inutilisable.
-Future<int?> askInstallment(BuildContext pContext, int pCents) =>
-    showDialog<int>(context: pContext, builder: (_) => _InstallmentDialog(cents: pCents));
+Future<int?> askInstallment(BuildContext pContext, int pCents) => showDialog<int>(
+  context: pContext,
+  builder: (_) => _InstallmentDialog(cents: pCents),
+);
 
 class _InstallmentDialog extends StatefulWidget {
   const _InstallmentDialog({required this.cents});
