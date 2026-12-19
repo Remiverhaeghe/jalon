@@ -169,6 +169,8 @@
   "papersDeletePaperAsk": "Delete this paper and its file?",
   "papersOpenPaper": "View the paper",
   "papersNoFile": "No file",
+  "papersKeepUntil": "Keep until {year}",
+  "papersKeepExpired": "Retention period over: shred or archive",
   "papersRuleRange": "{kind}, from {from}",
   "@papersRuleRange": {"placeholders": {"kind": {"type": "String"}, "from": {"type": "String"}}},
   "papersRuleRangeTo": "{kind}, from {from} to {to}",

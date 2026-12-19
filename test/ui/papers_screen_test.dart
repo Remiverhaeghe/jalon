@@ -675,4 +675,36 @@ class _Sharer implements FileSharer {
 
   @override
   Future<void> shareText(String pName, String pContent, {required String pMime}) async {}
+
+  testWidgets('chaque papier dit jusqu\'à quand le garder, ou qu\'on peut le jeter', (pTester) async {
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        PaperData(
+          folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+          papers: [
+            Paper(id: 'vieux', folderId: 'f', kind: PaperKind.phoneBill, period: DateTime(2024)),
+            Paper(id: 'loyer', folderId: 'f', kind: PaperKind.rentReceipt, period: DateTime(2026, 6)),
+            Paper(id: 'paie', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2020)),
+          ],
+        ),
+      ),
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(FolderScreen(papers: vPapers, folderId: 'f')));
+    await pTester.pump();
+
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('paper-vieux')),
+        matching: find.text('Délai de conservation passé : à jeter ou à archiver'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('À garder jusqu\'en 2029'), findsOneWidget);
+    expect(find.byKey(const Key('paper-keep-paie')), findsNothing);
+  });
 }

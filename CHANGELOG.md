@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Papiers : chaque papier dit jusqu'à quand le garder d'après les repères courants (loyers, avis d'impôt et chèque énergie 3 ans, factures d'énergie et relevés 5 ans, factures de téléphone 1 an, attestations d'assurance 2 ans ; bulletins de paie et pièces d'identité sans limite) et affiche « à jeter ou à archiver » une fois le délai passé.
 - Synchronisation : une démarche présente des deux côtés est fusionnée sans rien perdre (le fait, l'avancement le plus avancé avec son jour d'envoi, les notes des deux journaux sans doublon), au lieu de garder seulement la version locale.
 - Ordonnances : « Ordonnance de … » est aussi proposé sur les papiers de « Moi » et des proches adultes, avec le même rappel une semaine avant la fin.
 - Papiers d'un enfant : « Ordonnance de … » demande le traitement (un mot) et la durée (1, 2, 3, 6 ou 12 mois) et programme dans son dossier un rappel de renouvellement une semaine avant la fin, sans doublon pour un même mois.
