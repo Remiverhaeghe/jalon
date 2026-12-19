@@ -14,6 +14,7 @@ import '../logic/exchange.dart';
 import '../logic/ics.dart';
 import '../logic/ics_import.dart';
 import '../logic/item.dart';
+import '../logic/meters_exchange.dart';
 import '../logic/money.dart';
 import '../logic/pc_bridge.dart';
 import '../logic/recap.dart';
@@ -348,6 +349,9 @@ class _BackupScreenState extends State<BackupScreen> {
     final vFiles = <String, String>{
       bridgeFileName('sauvegarde-chiffree', 'json', vNow): vSealed,
       bridgeFileName('echeances', 'json', vNow): exportExchange(widget.items.items, vNow),
+      if (widget.settings case final SettingsController vSettings)
+        if (vSettings.meters.isNotEmpty)
+          bridgeFileName('compteurs', 'json', vNow): exportMetersExchange(vSettings.meters, vNow),
       if (widget.crashLog case final CrashLog vCrash when !vCrash.isEmpty)
         bridgeFileName('plantages', 'txt', vNow): vCrash.text,
       if (!ActivityLog.current.isEmpty)

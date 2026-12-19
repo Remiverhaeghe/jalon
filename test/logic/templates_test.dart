@@ -28,4 +28,35 @@ void main() {
       expect(vList.every((pTemplate) => pTemplate.family == vFamily), isTrue);
     }
   });
+
+  test(
+    'les modèles de santé et d\'animaux reviennent à leur rythme, rappels plus tôt si besoin',
+    () {
+      ItemTemplate of(TemplateId pId) =>
+          itemTemplates.singleWhere((pTemplate) => pTemplate.id == pId);
+
+      expect(of(TemplateId.dentist).everyMonths, 12);
+      expect(of(TemplateId.eyeExam).everyMonths, 24);
+      expect(of(TemplateId.healthCheckup).everyMonths, 12);
+      expect(of(TemplateId.prescriptionRenewal).everyMonths, 3);
+      expect(of(TemplateId.prescriptionRenewal).remindDays, [14, 7, 3]);
+      expect(of(TemplateId.petVaccine).everyMonths, 12);
+      expect(of(TemplateId.petVaccine).remindDays, [30, 7]);
+      expect(of(TemplateId.petDewormer).everyMonths, 3);
+      expect(of(TemplateId.petFleaTick).everyMonths, 1);
+      expect(of(TemplateId.vetCheckup).everyMonths, 12);
+      for (final vId in [
+        TemplateId.dentist,
+        TemplateId.eyeExam,
+        TemplateId.healthCheckup,
+        TemplateId.prescriptionRenewal,
+        TemplateId.petVaccine,
+        TemplateId.petDewormer,
+        TemplateId.petFleaTick,
+        TemplateId.vetCheckup,
+      ]) {
+        expect(of(vId).family, DueFamily.upkeep, reason: '$vId');
+      }
+    },
+  );
 }
