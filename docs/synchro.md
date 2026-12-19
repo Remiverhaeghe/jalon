@@ -24,3 +24,19 @@ mot de passe de synchronisation : le même sur tous les appareils.
 Élément par élément, la version enregistrée en dernier gagne ; ce qui n'existe que d'un côté est
 gardé. Une suppression ne se propage pas encore : un élément retiré d'un côté revient depuis
 l'autre. Les papiers et les réglages ne sont pas encore synchronisés.
+
+## Version web
+
+Une page en HTTPS (GitHub Pages) ne peut pas appeler une adresse HTTP de la maison : les
+navigateurs bloquent ce mélange. Le récepteur sert donc lui-même la version web :
+
+```
+flutter build web
+python3 tool/synchro/recevoir_synchro.py --dossier D:\synchro --jeton … --web build\web
+```
+
+Ouvre `http://<adresse du PC>:8766/` depuis un appareil de la maison : la page et la synchro
+ont la même origine, le bouton « Synchroniser avec le PC » ne demande que le jeton. Le jeton reste
+dans le navigateur, jamais dans une sauvegarde. La page servie ne contient aucune donnée ; seules
+les machines du réseau privé la reçoivent. Sur le web, « Tout envoyer au PC » et l'envoi du
+journal n'existent pas.

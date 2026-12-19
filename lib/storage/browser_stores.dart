@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:web/web.dart' as web;
 
 import '../logic/item.dart';
+import '../logic/pc_bridge.dart';
 import 'item_codec.dart';
 import 'item_store.dart';
 import 'paper_store.dart';
+import 'pc_bridge_store.dart';
 import 'settings_store.dart';
 
 /// Clés du stockage local du navigateur.
@@ -80,5 +82,32 @@ class BrowserPaperStore implements PaperStore {
   @override
   Future<void> save(PaperData pData) async {
     web.window.localStorage.setItem(papersKey, encodePapers(pData));
+  }
+}
+
+/// Réglage du PC dans le navigateur : l'adresse est celle de la page quand elle vient du récepteur,
+/// le jeton reste ici et ne part dans aucune sauvegarde.
+class BrowserPcBridgeStore implements PcBridgeStore {
+  static const _key = 'jalon.pont';
+
+  @override
+  Future<PcBridge> load() async {
+    final vText = web.window.localStorage.getItem(_key);
+    final vSaved = vText == null ? const PcBridge() : parsePcBridge(vText);
+    if (vSaved.host.isNotEmpty) {
+      return vSaved;
+    }
+    final vLocation = web.window.location;
+
+    return PcBridge(
+      host: vLocation.hostname,
+      port: int.tryParse(vLocation.port) ?? defaultBridgePort,
+      token: vSaved.token,
+    );
+  }
+
+  @override
+  Future<void> save(PcBridge pBridge) async {
+    web.window.localStorage.setItem(_key, pcBridgeJson(pBridge));
   }
 }

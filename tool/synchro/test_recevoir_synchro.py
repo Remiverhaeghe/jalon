@@ -16,6 +16,32 @@ class TestRecepteur(unittest.TestCase):
         self.port = self.serveur.server_address[1]
         threading.Thread(target=self.serveur.serve_forever, daemon=True).start()
 
+    def avec_web(self):
+        racine = Path(tempfile.mkdtemp())
+        (racine / "index.html").write_text("<html>jalon</html>")
+        (racine / "main.dart.js").write_text("//js")
+        (racine.parent / "secret.txt").write_text("hors du dossier")
+        self.serveur.shutdown()
+        self.serveur.server_close()
+        self.serveur = ThreadingHTTPServer(
+            ("127.0.0.1", 0), r.fabriquer_gestionnaire(self.dossier, "jeton-fictif", racine)
+        )
+        self.port = self.serveur.server_address[1]
+        threading.Thread(target=self.serveur.serve_forever, daemon=True).start()
+        return racine
+
+    def test_la_version_web_est_servie_sans_jeton_mais_pas_hors_du_dossier(self):
+        self.avec_web()
+        self.assertEqual(self.appeler("GET", "/", jeton="")[1], b"<html>jalon</html>")
+        self.assertEqual(self.appeler("GET", "/main.dart.js", jeton="")[0], 200)
+        self.assertEqual(self.appeler("GET", "/../secret.txt", jeton="")[0], 401)
+        self.assertEqual(self.appeler("GET", "/%2e%2e/secret.txt", jeton="")[0], 401)
+        # La synchro, elle, exige toujours le jeton
+        self.assertEqual(self.appeler("GET", jeton="")[0], 401)
+
+    def test_sans_dossier_web_rien_n_est_servi(self):
+        self.assertEqual(self.appeler("GET", "/", jeton="")[0], 401)
+
     def tearDown(self) -> None:
         self.serveur.shutdown()
         self.serveur.server_close()

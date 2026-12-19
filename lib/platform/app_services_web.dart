@@ -28,8 +28,8 @@ Future<ActivityLog> openActivityLog() async => ActivityLog.current;
 /// Web : le journal reste en mémoire le temps de la page.
 Future<CrashLog> openCrashLog() async => CrashLog();
 
-/// Web : pas de dépôt sur le PC, le navigateur n'ouvre pas de connexion vers la maison.
-Future<PcBridgeStore?> openPcBridge() async => null;
+/// Web : seulement la synchronisation avec le récepteur qui sert la page (le PC de la maison).
+Future<PcBridgeStore?> openPcBridge() async => BrowserPcBridgeStore();
 
 Future<WeeklySendStore?> openWeeklySend() async => null;
 

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -22,6 +23,7 @@ import '../logic/recovery_crypto.dart';
 import '../logic/secret_box.dart';
 import '../net/pc_link.dart';
 import '../net/sync_link.dart';
+import '../net/sync_link_default.dart';
 import '../state/backup_data.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
@@ -59,7 +61,7 @@ class BackupScreen extends StatefulWidget {
     this.pcBridge,
     this.weeklySend,
     this.pcLink = const HttpPcLink(),
-    this.syncLink = const HttpSyncLink(),
+    this.syncLink,
     this.sealIterations = defaultIterations,
   });
 
@@ -81,7 +83,7 @@ class BackupScreen extends StatefulWidget {
   /// Réglage de l'envoi hebdomadaire vers le PC ; sans lui, la section n'apparaît pas.
   final WeeklySendStore? weeklySend;
   final PcLink pcLink;
-  final SyncLink syncLink;
+  final SyncLink? syncLink;
 
   /// Tours de la dérivation de clé ; réduits dans les tests pour qu'ils restent rapides.
   final int sealIterations;
@@ -298,7 +300,7 @@ class _BackupScreenState extends State<BackupScreen> {
       return;
     }
     final vOutcome = await runSync(
-      pLink: widget.syncLink,
+      pLink: widget.syncLink ?? openSyncLink(),
       pBridgeStore: pStore,
       pItems: widget.items,
       pPassphrase: vPassphrase,
@@ -714,12 +716,14 @@ class _BackupScreenState extends State<BackupScreen> {
             ),
             if (widget.pcBridge case final PcBridgeStore vStore) ...[
               const SizedBox(height: 8),
-              FilledButton.tonalIcon(
-                key: const Key('backup-pc'),
-                onPressed: () => _sendToPc(vTexts, vStore),
-                icon: const Icon(Icons.computer),
-                label: Text(vTexts.pcSend),
-              ),
+              // Le navigateur ne dépose pas de fichiers sur le PC : seulement la synchronisation
+              if (!kIsWeb)
+                FilledButton.tonalIcon(
+                  key: const Key('backup-pc'),
+                  onPressed: () => _sendToPc(vTexts, vStore),
+                  icon: const Icon(Icons.computer),
+                  label: Text(vTexts.pcSend),
+                ),
               FilledButton.tonalIcon(
                 key: const Key('backup-sync'),
                 onPressed: () => _sync(vTexts, vStore),

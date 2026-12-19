@@ -6,6 +6,7 @@ Le récepteur ne voit jamais les données en clair : le fichier est chiffré par
 synchronisation, que seuls le téléphone et la version web connaissent. Python 3, sans dépendance.
 
     python3 recevoir_synchro.py --dossier D:\\synchro --jeton <le même que le pont PC>
+    python3 recevoir_synchro.py --dossier D:\\synchro --jeton … --web build\\web   # sert aussi la version web
 """
 
 from __future__ import annotations
@@ -50,7 +51,33 @@ def ecrire_atomique(chemin: Path, octets: bytes) -> None:
         raise
 
 
-def fabriquer_gestionnaire(dossier: Path, jeton: str):
+TYPES = {
+    ".html": "text/html",
+    ".js": "text/javascript",
+    ".mjs": "text/javascript",
+    ".json": "application/json",
+    ".css": "text/css",
+    ".png": "image/png",
+    ".svg": "image/svg+xml",
+    ".ico": "image/x-icon",
+    ".wasm": "application/wasm",
+    ".ttf": "font/ttf",
+    ".otf": "font/otf",
+    ".woff2": "font/woff2",
+    ".txt": "text/plain",
+}
+
+
+def fichier_statique(racine: Path, chemin_url: str) -> Path | None:
+    """Le fichier de la version web demandé, jamais hors du dossier de la version web."""
+    relatif = chemin_url.lstrip("/") or "index.html"
+    candidat = (racine / relatif).resolve()
+    if not candidat.is_relative_to(racine.resolve()) or not candidat.is_file():
+        return None
+    return candidat
+
+
+def fabriquer_gestionnaire(dossier: Path, jeton: str, web: Path | None = None):
     class Gestionnaire(BaseHTTPRequestHandler):
         server_version = "RecepteurSynchro"
 
@@ -87,7 +114,20 @@ def fabriquer_gestionnaire(dossier: Path, jeton: str):
         def do_OPTIONS(self) -> None:  # noqa: N802
             self._repondre(204)
 
+        def _servir_page(self) -> bool:
+            """La version web, servie d'ici pour que la page et la synchro aient la même origine.
+            Les pages ne contiennent aucune donnée : seule la machine du réseau privé les reçoit."""
+            if web is None or not est_prive(self.client_address[0]):
+                return False
+            fichier = fichier_statique(web, urlparse(self.path).path)
+            if fichier is None:
+                return False
+            self._repondre(200, fichier.read_bytes(), TYPES.get(fichier.suffix, "application/octet-stream"))
+            return True
+
         def do_GET(self) -> None:  # noqa: N802
+            if urlparse(self.path).path != "/synchro" and self._servir_page():
+                return
             if not self._autorise():
                 return self._repondre(401, b"refuse")
             chemin = self._chemin()
@@ -120,13 +160,14 @@ def main(arguments: list[str] | None = None) -> int:
     analyseur.add_argument("--dossier", required=True, type=Path)
     analyseur.add_argument("--port", type=int, default=PORT_PAR_DEFAUT)
     analyseur.add_argument("--jeton", default="")
+    analyseur.add_argument("--web", type=Path, help="dossier de la version web (flutter build web)")
     args = analyseur.parse_args(arguments)
     jeton = args.jeton or secrets.token_urlsafe(18)
     if len(jeton) < 8:
         print("Le jeton doit faire 8 caractères au moins.", file=sys.stderr)
         return 2
     args.dossier.mkdir(parents=True, exist_ok=True)
-    serveur = ThreadingHTTPServer(("0.0.0.0", args.port), fabriquer_gestionnaire(args.dossier, jeton))
+    serveur = ThreadingHTTPServer(("0.0.0.0", args.port), fabriquer_gestionnaire(args.dossier, jeton, args.web))
     print(f"Synchro à l'écoute sur le port {args.port}, dossier {args.dossier}")
     if not args.jeton:
         print(f"Jeton : {jeton}")
