@@ -102,7 +102,7 @@ class HouseScreen extends StatelessWidget {
               pKey: const Key('house-budget'),
               pIcon: Icons.event_note_outlined,
               pTitle: vTexts.yearBudgetTitle,
-              pBuilder: (_) => YearBudgetScreen(items: items),
+              pBuilder: (_) => YearBudgetScreen(items: items, settings: vSettings),
             ),
             _tile(
               pContext,

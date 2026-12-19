@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
+import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/year_budget.dart';
 
 JalonItem insurance({
@@ -75,7 +76,7 @@ void main() {
   test('les dépenses sont triées par date', () {
     final vExpenses = bigExpensesOfYear([boiler(), insurance()], 2026);
 
-    expect(vExpenses.map((v) => v.item.name), ['Assurance', 'Chaudière']);
+    expect(vExpenses.map((v) => v.name), ['Assurance', 'Chaudière']);
   });
 
   test('la provision divise le total par douze, et le reste à payer par les mois qui restent', () {
@@ -117,5 +118,52 @@ void main() {
     expect(vTotals[2], 60000);
     expect(vTotals[9], 12000);
     expect(vTotals.fold<int>(0, (a, b) => a + b), 72000);
+  });
+  group('taxe foncière des logements loués', () {
+    RentalExpense tax(int pYear, int pCents, {int pDay = 20}) => RentalExpense(
+      id: 't$pYear',
+      unitId: 'u',
+      kind: RentalExpenseKind.propertyTax,
+      amountCents: pCents,
+      paidOn: DateTime(pYear, 10, pDay),
+    );
+
+    RentalData rental(List<RentalExpense> pExpenses) => RentalData(
+      units: const [RentalUnit(id: 'u', name: 'Studio fictif')],
+      expenses: pExpenses,
+    );
+
+    test('la taxe déjà payée compte à son jour', () {
+      final vExpenses = bigExpensesOfYear(
+        const [],
+        2026,
+        pRental: rental([tax(2025, 90000), tax(2026, 95000)]),
+      );
+
+      expect(vExpenses.single.cents, 95000);
+      expect(vExpenses.single.date, DateTime(2026, 10, 20));
+      expect(vExpenses.single.propertyTaxUnit, 'Studio fictif');
+      expect(vExpenses.single.name, 'Studio fictif');
+    });
+
+    test('sans taxe payée, celle de l\'an dernier est prévue le 15 octobre', () {
+      final vExpenses = bigExpensesOfYear(const [], 2026, pRental: rental([tax(2025, 90000)]));
+
+      expect(vExpenses.single.cents, 90000);
+      expect(vExpenses.single.date, DateTime(2026, 10, 15));
+    });
+
+    test('sans taxe connue ni logement, rien n\'est ajouté', () {
+      expect(bigExpensesOfYear(const [], 2026, pRental: rental(const [])), isEmpty);
+      expect(bigExpensesOfYear(const [], 2026, pRental: const RentalData()), isEmpty);
+      expect(bigExpensesOfYear(const [], 2026), isEmpty);
+    });
+
+    test('elle se mêle aux autres dépenses, triées par date', () {
+      final vExpenses = bigExpensesOfYear([insurance()], 2026, pRental: rental([tax(2025, 90000)]));
+
+      expect(vExpenses, hasLength(2));
+      expect(vExpenses.last.cents, 90000);
+    });
   });
 }
