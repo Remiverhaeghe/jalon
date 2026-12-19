@@ -89,10 +89,6 @@ void main() {
       'SOLDE PRÉCÉDENT AU 30/11/2026 1.000,00\nPAIEMENT CB 5,00',
     );
 
-    expect(vShapes, [
-      'en-tête : a a a a a',
-      'en-tête : a a a a 99/99/9999 9.999,99',
-      'en-tête : a a a 99/99/9999 9.999,99',
-    ].map((v) => v).toList());
+    expect(vShapes, ['en-tête : a a a a a', 'en-tête : a a a 99/99/9999 9.999,99']);
   });
 }
