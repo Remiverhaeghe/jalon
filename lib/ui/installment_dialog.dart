@@ -93,9 +93,14 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
                 TextButton(
                   key: const Key('installment-use'),
                   onPressed: () => setState(() => _amount.text = _plain(_estimate)),
-                  child: Text(vTexts.yearBudgetUseEstimate(
-                      formatMoney(_estimate, pLanguage: Localizations.localeOf(pContext).languageCode),
-                    )),
+                  child: Text(
+                    vTexts.yearBudgetUseEstimate(
+                      formatMoney(
+                        _estimate,
+                        pLanguage: Localizations.localeOf(pContext).languageCode,
+                      ),
+                    ),
+                  ),
                 ),
             ],
           ),
