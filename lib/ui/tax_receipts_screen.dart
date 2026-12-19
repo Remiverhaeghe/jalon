@@ -128,9 +128,10 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
                     padding: const EdgeInsets.all(12),
                     child: Text(
                       vTexts.receiptsMissing(
-                        missingReceiptKinds(vAll, _year)
-                            .map((pKind) => receiptKindLabel(vTexts, pKind))
-                            .join(', '),
+                        missingReceiptKinds(
+                          vAll,
+                          _year,
+                        ).map((pKind) => receiptKindLabel(vTexts, pKind)).join(', '),
                         _year,
                       ),
                     ),
