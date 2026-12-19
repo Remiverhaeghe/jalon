@@ -166,4 +166,14 @@ void main() {
       expect(vExpenses.last.cents, 90000);
     });
   });
+  test('l\'acompte du prélèvement à la source compte douze fois, le 15', () {
+    final vExpenses = bigExpensesOfYear(const [], 2026, pInstallmentCents: 8000);
+
+    expect(vExpenses, hasLength(12));
+    expect(vExpenses.every((v) => v.installment && v.date.day == 15), isTrue);
+    expect(provisionFor(vExpenses, 2026, DateTime(2026, 7, 10)).totalCents, 96000);
+    expect(provisionFor(vExpenses, 2026, DateTime(2026, 7, 10)).monthlyCents, 8000);
+    expect(bigExpensesOfYear(const [], 2026), isEmpty);
+    expect(installmentExpenses(0, 2026), isEmpty);
+  });
 }
