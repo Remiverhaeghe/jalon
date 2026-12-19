@@ -53,7 +53,7 @@ class HttpPcLink implements PcLink {
       final vResponse = await vRequest.close().timeout(_timeout);
       await vResponse.drain<void>();
       if (vResponse.statusCode == 401) {
-        noteActivity('pont', 'jeton refusé par le récepteur');
+        noteActivity('pont', 'jeton refusé par le récepteur', pLevel: LogLevel.error);
         throw const PcLinkException('jeton refusé par le récepteur');
       }
       if (vResponse.statusCode != 200) {

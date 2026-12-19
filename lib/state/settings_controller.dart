@@ -272,6 +272,22 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Journal détaillé : les lignes très fines sont notées aussi (désactivé au départ).
+  bool get detailedLog => _saved['detailedLog'] == true;
+
+  Future<void> setDetailedLog({required bool pOn}) async {
+    _saved['detailedLog'] = pOn;
+    ActivityLog.detailed = pOn;
+    notifyListeners();
+    await _write();
+  }
+
+  /// Noms des réglages rangés (jamais leurs valeurs), pour le rapport de problème.
+  List<String> get savedKeys => [
+    for (final vKey in _saved.keys)
+      if (!vKey.startsWith('pin')) vKey,
+  ]..sort();
+
   /// Taille du texte par rapport à celle du téléphone (1,0 par défaut).
   double get textScale => normalizeTextScale(_saved['textScale']);
 
@@ -541,6 +557,7 @@ class SettingsController extends ChangeNotifier {
   Future<void> load() async {
     _saved = {...await _store.load()};
     _written = {for (final vEntry in _saved.entries) vEntry.key: jsonEncode(vEntry.value)};
+    ActivityLog.detailed = _saved['detailedLog'] == true;
     _themeMode = ThemeMode.values.firstWhere(
       (pMode) => pMode.name == _saved['theme'],
       orElse: () => ThemeMode.system,
@@ -666,7 +683,11 @@ class SettingsController extends ChangeNotifier {
     } on Object catch (pError) {
       // Le choix reste valable jusqu'à la fermeture de l'appli
       developer.log('Réglages non rangés : $pError', name: 'jalon.reglages');
-      noteActivity('reglages', 'Réglages non rangés : ${pError.runtimeType}');
+      noteActivity(
+        'reglages',
+        'Réglages non rangés : ${pError.runtimeType}',
+        pLevel: LogLevel.error,
+      );
     }
   }
 }

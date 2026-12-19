@@ -107,13 +107,14 @@ class _StatementsScreenState extends State<StatementsScreen> {
 
   /// Lit un relevé (PDF, CSV ou dossier chiffré) et l'ajoute à l'analyse.
   Future<void> _load(AppLocalizations pTexts, Uint8List pBytes, {required bool pAppend}) async {
+    final vSpan = startSpan('releves', 'lecture d\'un relevé de ${pBytes.length} octets');
     final vBytes = pBytes;
     final String vText;
     if (_isPdf(vBytes)) {
       try {
         vText = widget.pdfReader(vBytes);
       } on Object catch (pError) {
-        noteActivity('releves', 'Lecture du PDF impossible : ${pError.runtimeType}');
+        vSpan.end('lecture du PDF impossible : ${pError.runtimeType}', pLevel: LogLevel.error);
         setState(() => _message = pTexts.statementsPdfFailed);
 
         return;
@@ -129,11 +130,11 @@ class _StatementsScreenState extends State<StatementsScreen> {
     final vLayout = isLayoutStatement(vText);
     final vImport = vLayout ? parseLayoutStatement(vText) : parseStatementCsv(vText);
     final vCheck = vLayout ? checkLayoutBalances(vText) : null;
-    noteActivity(
-      'releves',
-      'Relevé ${vLayout ? 'en mise en page' : 'CSV'} : ${vImport.lines.length} opérations lues, '
-          '${vImport.skipped} écartées'
-          '${vCheck == null ? '' : ', soldes ${vCheck.checked} contrôlés / ${vCheck.failed} faux'}',
+    vSpan.end(
+      'relevé ${vLayout ? 'en mise en page' : 'CSV'} : ${vImport.lines.length} opérations lues, '
+      '${vImport.skipped} écartées'
+      '${vCheck == null ? '' : ', soldes ${vCheck.checked} contrôlés / ${vCheck.failed} faux'}',
+      pLevel: vImport.lines.isEmpty || (vCheck?.failed ?? 0) > 0 ? LogLevel.warning : LogLevel.info,
     );
     setState(() {
       if (!pAppend) {

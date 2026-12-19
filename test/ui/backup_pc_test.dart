@@ -110,8 +110,10 @@ void main() {
     await passphrase(pTester);
 
     final vNames = vLink.sent.keys.toList();
-    expect(vNames.last, startsWith('jalon-journal-2026'));
-    expect(vNames.last, endsWith('.txt'));
+    final vJournal = vNames.firstWhere((pName) => pName.startsWith('jalon-journal-2026'));
+    expect(vJournal, endsWith('.txt'));
+    expect(vLink.sent[vJournal], contains('3 rappel(s) programmés'));
+    expect(vNames.last, startsWith('jalon-rapport-2026'));
     expect(vLink.sent.values.last, contains('3 rappel(s) programmés'));
   });
 

@@ -4,15 +4,40 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
 import '../logic/app_version.dart';
+import '../logic/problem_report.dart';
+import '../logic/self_test.dart';
+import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 
 /// Journal de l'appli : ce qu'elle a tenté, le plus récent en haut, filtrable par sujet, à
 /// partager ou à effacer. Il part aussi avec « Tout envoyer au PC ».
 class ActivityScreen extends StatefulWidget {
-  const ActivityScreen({super.key, required this.log, this.sharer = const SystemFileSharer()});
+  const ActivityScreen({
+    super.key,
+    required this.log,
+    this.sharer = const SystemFileSharer(),
+    this.settings,
+    this.facts = const [],
+    this.crashLines = const [],
+    this.checks = const [],
+    this.clock = DateTime.now,
+  });
 
   final ActivityLog log;
   final FileSharer sharer;
+
+  /// Pour le réglage du journal détaillé ; sans lui, l'interrupteur n'apparaît pas.
+  final SettingsController? settings;
+
+  /// Lignes d'état des données (nombres seulement) pour le rapport de problème.
+  final List<String> facts;
+
+  /// Lignes du journal des plantages, reprises dans le rapport.
+  final List<String> crashLines;
+
+  /// Vérifications de « Tout tester » ; sans elles, le bouton n'apparaît pas.
+  final List<SelfCheck> checks;
+  final DateTime Function() clock;
 
   @override
   State<ActivityScreen> createState() => _ActivityScreenState();
@@ -20,6 +45,67 @@ class ActivityScreen extends StatefulWidget {
 
 class _ActivityScreenState extends State<ActivityScreen> {
   String? _topic;
+  var _problemsOnly = false;
+
+  Future<void> _selfTest(AppLocalizations pTexts) async {
+    final vResults = await runSelfTest(widget.checks);
+    if (!mounted) {
+      return;
+    }
+    final vLabels = {
+      'data': pTexts.selfTestData,
+      'pdf': pTexts.selfTestPdf,
+      'journal': pTexts.selfTestJournal,
+      'photos': pTexts.selfTestPhotos,
+    };
+    setState(() {});
+    await showDialog<void>(
+      context: context,
+      builder: (pDialog) => AlertDialog(
+        title: Text(pTexts.selfTestTitle),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final vResult in vResults)
+              ListTile(
+                key: Key('selftest-${vResult.id}'),
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  vResult.ok ? Icons.check_circle_outline : Icons.error_outline,
+                  color: vResult.ok ? null : Theme.of(pDialog).colorScheme.error,
+                ),
+                title: Text(vLabels[vResult.id] ?? vResult.id),
+                subtitle: Text(vResult.detail),
+              ),
+          ],
+        ),
+        actions: [
+          FilledButton(
+            key: const Key('selftest-close'),
+            onPressed: () => Navigator.pop(pDialog),
+            child: Text(pTexts.papersClose),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _shareReport() {
+    final vNow = widget.clock();
+
+    return widget.sharer.shareText(
+      'jalon-rapport.txt',
+      buildProblemReport(
+        pLog: widget.log,
+        pNow: vNow,
+        pFacts: widget.facts,
+        pCrashLines: widget.crashLines,
+      ),
+      pMime: 'text/plain',
+    );
+  }
 
   Future<void> _clear() async {
     await widget.log.clear();
@@ -32,7 +118,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vTime = DateFormat('dd/MM HH:mm:ss', Localizations.localeOf(pContext).toString());
-    final vEntries = widget.log.entries(pTopic: _topic);
+    final vEntries = widget.log.entries(pTopic: _topic, pProblemsOnly: _problemsOnly);
     final vTopics = widget.log.topics;
 
     return Scaffold(
@@ -52,6 +138,19 @@ class _ActivityScreenState extends State<ActivityScreen> {
                   ),
           ),
           IconButton(
+            key: const Key('activity-report'),
+            tooltip: vTexts.activityReport,
+            icon: const Icon(Icons.bug_report_outlined),
+            onPressed: _shareReport,
+          ),
+          if (widget.checks.isNotEmpty)
+            IconButton(
+              key: const Key('activity-selftest'),
+              tooltip: vTexts.activitySelfTest,
+              icon: const Icon(Icons.health_and_safety_outlined),
+              onPressed: () => _selfTest(vTexts),
+            ),
+          IconButton(
             key: const Key('activity-clear'),
             tooltip: vTexts.activityClear,
             icon: const Icon(Icons.delete_outline),
@@ -68,10 +167,31 @@ class _ActivityScreenState extends State<ActivityScreen> {
             key: const Key('activity-version'),
             style: Theme.of(pContext).textTheme.bodySmall,
           ),
+          if (widget.settings case final SettingsController vSettings)
+            SwitchListTile(
+              key: const Key('activity-detailed'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(vTexts.activityDetailed),
+              subtitle: Text(vTexts.activityDetailedHint),
+              value: vSettings.detailedLog,
+              onChanged: (pOn) async {
+                await vSettings.setDetailedLog(pOn: pOn);
+                if (mounted) {
+                  setState(() {});
+                }
+              },
+            ),
           if (vTopics.length > 1)
             Wrap(
               spacing: 8,
               children: [
+                FilterChip(
+                  key: const Key('activity-errors'),
+                  avatar: const Icon(Icons.error_outline, size: 18),
+                  label: Text(vTexts.activityProblemsOnly),
+                  selected: _problemsOnly,
+                  onSelected: (pOn) => setState(() => _problemsOnly = pOn),
+                ),
                 ChoiceChip(
                   key: const Key('activity-all'),
                   label: Text(vTexts.activityAll),
@@ -96,6 +216,14 @@ class _ActivityScreenState extends State<ActivityScreen> {
             ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
+              leading: switch (vEntry.level) {
+                LogLevel.error => Icon(
+                  Icons.error_outline,
+                  color: Theme.of(pContext).colorScheme.error,
+                ),
+                LogLevel.warning => const Icon(Icons.warning_amber_outlined),
+                LogLevel.info => null,
+              },
               title: Text(vEntry.message),
               subtitle: Text('${vTime.format(vEntry.at)} · ${vEntry.topic}'),
             ),

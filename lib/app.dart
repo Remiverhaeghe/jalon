@@ -10,6 +10,7 @@ import 'storage/weekly_send_store.dart';
 import 'ui/home_screen.dart';
 import 'ui/lock_gate.dart';
 import 'ui/theme.dart';
+import 'ui/trace_observer.dart';
 
 /// Racine de l'appli : thème, textes traduits, écran d'accueil.
 class JalonApp extends StatelessWidget {
@@ -50,6 +51,7 @@ class JalonApp extends StatelessWidget {
     listenable: settings ?? Listenable.merge(const []),
     builder: (pBuilderContext, _) => MaterialApp(
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [TraceObserver()],
       onGenerateTitle: (pTitleContext) => AppLocalizations.of(pTitleContext).appTitle,
       // Sombre (Roue) la nuit et clair le jour tant qu'on ne choisit pas : voir les réglages
       theme: buildTheme(pBrightness: Brightness.light),

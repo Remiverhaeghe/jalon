@@ -18,7 +18,11 @@ class SystemBiometrics implements Biometrics {
       return await _auth.canCheckBiometrics && (await _auth.getAvailableBiometrics()).isNotEmpty;
     } on Object catch (pError) {
       developer.log('Empreinte indisponible : $pError', name: 'jalon.empreinte');
-      noteActivity('empreinte', 'Empreinte indisponible : ${pError.runtimeType}');
+      noteActivity(
+        'empreinte',
+        'Empreinte indisponible : ${pError.runtimeType}',
+        pLevel: LogLevel.error,
+      );
 
       return false;
     }
@@ -33,7 +37,11 @@ class SystemBiometrics implements Biometrics {
       );
     } on Object catch (pError) {
       developer.log('Empreinte refusée : $pError', name: 'jalon.empreinte');
-      noteActivity('empreinte', 'Empreinte refusée : ${pError.runtimeType}');
+      noteActivity(
+        'empreinte',
+        'Empreinte refusée : ${pError.runtimeType}',
+        pLevel: LogLevel.error,
+      );
 
       return false;
     }
