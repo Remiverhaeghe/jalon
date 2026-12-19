@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Synchronisation (première brique) : chaque élément porte la date de son dernier enregistrement, et la fusion de deux séries d'éléments garde, pour chacun, la version la plus récente (les suppressions ne se propagent pas encore). Le dépôt, le récepteur du PC et l'écran viennent ensuite.
 - Fiches de paie par profil : chaque bulletin est rangé chez celui qui le reçoit (le profil montré), et le contrôle (taux, primes, congés) se fait profil par profil, sans mélanger les bulletins de deux personnes. Un même mois peut exister pour chacun.
 - Journal des modifications : les passages d'entretien notés ou retirés (jour du passage) entrent au journal de l'élément, avec les autres changements.
 - Voyages : depuis l'onglet Maison, noter une destination, un départ, un retour et qui part (moi et les proches). Compte à rebours, et alerte quand la carte d'identité ou le passeport d'un voyageur manque dans ses papiers, expire avant le retour ou moins de six mois après. Rappel « avant de partir » (assurance, carte européenne d'assurance maladie, visa, courrier). Les voyages sont dans la sauvegarde.

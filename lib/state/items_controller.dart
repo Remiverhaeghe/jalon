@@ -188,9 +188,12 @@ class ItemsController extends ChangeNotifier {
     if (vIndex < 0) {
       // Un élément neuf revient au profil montré, sauf s'il en a déjà un
       final vOwner = _view.ownerId;
-      vNext.add(pItem.ownerId.isEmpty && vOwner != null ? pItem.copyWith(ownerId: vOwner) : pItem);
+      final vOwned = pItem.ownerId.isEmpty && vOwner != null
+          ? pItem.copyWith(ownerId: vOwner)
+          : pItem;
+      vNext.add(vOwned.copyWith(updatedAt: now));
     } else {
-      vNext[vIndex] = withChanges(vNext[vIndex], pItem, now);
+      vNext[vIndex] = withChanges(vNext[vIndex], pItem, now).copyWith(updatedAt: now);
     }
     await _store.save(vNext);
     final vFirst = _items.isEmpty;
