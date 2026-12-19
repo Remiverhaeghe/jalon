@@ -9,7 +9,10 @@ void main() {
       folders: [PaperFolder(id: '1', name: 'Local')],
     );
     const vRemote = PaperData(
-      folders: [PaperFolder(id: '1', name: 'Distant'), PaperFolder(id: '2', name: 'Nouveau')],
+      folders: [
+        PaperFolder(id: '1', name: 'Distant'),
+        PaperFolder(id: '2', name: 'Nouveau'),
+      ],
     );
 
     final vMerge = mergePapers(vLocal, vRemote);
