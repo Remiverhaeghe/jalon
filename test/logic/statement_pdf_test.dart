@@ -110,6 +110,34 @@ void balanceTests() {
       expect(vCheck.ok, isTrue);
     });
 
+    test('« solde précédent » et « nouveau solde » sont reconnus', () {
+      String named(String pLabel, String pAmount) =>
+          ['${' ' * 80}$pLabel'.padRight(_creditEnd - pAmount.length), pAmount].join();
+      String build(String pClosing) => [
+        _header(),
+        named('SOLDE PRÉCÉDENT AU 31/10/2026', '1 000,00'),
+        _row('03/11/2026', 'PRLV SEPA TEST', '12,50'),
+        _row('05/11/2026', 'VIREMENT SALAIRE TEST', '2.100,00', pCredit: true),
+        named('NOUVEAU SOLDE AU 30/11/2026', pClosing),
+      ].join('\n');
+
+      expect(checkLayoutBalances(build('3 087,50')).ok, isTrue);
+      expect(checkLayoutBalances(build('3 000,00')).failed, 1);
+    });
+
+    test('un nouveau solde suivi de D est négatif', () {
+      final vText = [
+        _header(),
+        ['${' ' * 80}SOLDE PRÉCÉDENT'.padRight(_creditEnd - 9), '50,00 D'].join(),
+        _row('03/11/2026', 'PRLV SEPA TEST', '12,50'),
+        ['${' ' * 80}NOUVEAU SOLDE'.padRight(_creditEnd - 9), '62,50 D'].join(),
+      ].join('\n');
+      final vCheck = checkLayoutBalances(vText);
+
+      expect(vCheck.checked, 1);
+      expect(vCheck.ok, isTrue);
+    });
+
     test('un écart est signalé', () {
       final vCheck = checkLayoutBalances(page('3.000,00'));
 
