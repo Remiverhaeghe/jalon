@@ -31,7 +31,10 @@ void main() {
     expect(vOpen.daysLeft(DateTime(2026, 12, 18, 9)), 4);
     expect(vOpen.daysLeft(DateTime(2026, 12, 22)), 0);
     expect(vOpen.daysLeft(DateTime(2026, 12, 24)), -2);
-    expect(vOpen.copyWith(declaredOn: DateTime(2026, 12, 19)).daysLeft(DateTime(2026, 12, 24)), isNull);
+    expect(
+      vOpen.copyWith(declaredOn: DateTime(2026, 12, 19)).daysLeft(DateTime(2026, 12, 24)),
+      isNull,
+    );
     expect(vOpen.copyWith(declaredOn: DateTime(2026, 12, 19)).isDeclared, isTrue);
   });
 
@@ -39,7 +42,12 @@ void main() {
     final vList = toDeclare([
       incident('long', IncidentKind.naturalDisaster, DateTime(2026, 12, 1)),
       incident('court', IncidentKind.theft, DateTime(2026, 12, 18)),
-      incident('declare', IncidentKind.general, DateTime(2026, 12, 1), pDeclared: DateTime(2026, 12, 2)),
+      incident(
+        'declare',
+        IncidentKind.general,
+        DateTime(2026, 12, 1),
+        pDeclared: DateTime(2026, 12, 2),
+      ),
       incident('clos', IncidentKind.general, DateTime(2026, 11, 1), pClosed: DateTime(2026, 12, 2)),
     ]);
 
