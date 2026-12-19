@@ -127,16 +127,15 @@ void main() {
     expect(vRead.unread, ['a a a']);
   });
 
-  test('un montant seul sans opération en attente est ignoré, une opération sur titres écartée', () {
-    final vRead = parseFlatStatement(
-      statementText([
-        '12,00',
-        '02/12/2026 02/12/2026 ACHAT TITRES FICTIFS',
-        '300,00',
-      ]),
-    );
+  test(
+    'un montant seul sans opération en attente est ignoré, une opération sur titres écartée',
+    () {
+      final vRead = parseFlatStatement(
+        statementText(['12,00', '02/12/2026 02/12/2026 ACHAT TITRES FICTIFS', '300,00']),
+      );
 
-    expect(vRead.statement.lines, isEmpty);
-    expect(vRead.statement.skipped, 1);
-  });
+      expect(vRead.statement.lines, isEmpty);
+      expect(vRead.statement.skipped, 1);
+    },
+  );
 }
