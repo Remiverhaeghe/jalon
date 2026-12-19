@@ -11,6 +11,7 @@ import 'incidents_screen.dart';
 import 'meters_screen.dart';
 import 'rental_screen.dart';
 import 'declaration_screen.dart';
+import 'tax_hub_screen.dart';
 import 'tax_receipts_screen.dart';
 import 'trips_screen.dart';
 import 'year_budget_screen.dart';
@@ -89,6 +90,20 @@ class HouseScreen extends StatelessWidget {
               pIcon: Icons.report_problem_outlined,
               pTitle: vTexts.incidentsOpen,
               pBuilder: (_) => IncidentsScreen(settings: vSettings, proofs: items.proofs),
+            ),
+            _tile(
+              pContext,
+              pKey: const Key('house-tax'),
+              pIcon: Icons.account_balance_outlined,
+              pTitle: vTexts.taxHubTitle,
+              pBuilder: (_) => TaxHubScreen(
+                items: items,
+                settings: vSettings,
+                readPhoto: switch (items.proofs) {
+                  final ProofStore vProofs => () => vProofs.readPhoto(ProofSource.camera),
+                  null => null,
+                },
+              ),
             ),
             _tile(
               pContext,

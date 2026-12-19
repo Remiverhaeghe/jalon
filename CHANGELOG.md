@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Impôts : dans « Ma maison », un écran réunit l'aide à la déclaration, les reçus et le budget de l'année, signale ce qui manque avant de déclarer (un logement sans loyer saisi, des reçus de l'an dernier sans équivalent cette année) et prépare le dossier du comptable : la déclaration et les reçus de l'année en un PDF chiffré par mot de passe.
 - Dons et crédits d'impôt : le bouton d'export partage les reçus de l'année en CSV (date, famille, case, organisme, montant) suivi du total de chaque famille (dépensé, retenu, avantage estimé) pour un tableur ou le comptable.
 - Budget de l'année : la taxe foncière de chaque logement loué y figure, à son jour de paiement quand elle est saisie, sinon prévue le 15 octobre au montant de l'an dernier.
 - Dons et crédits d'impôt : « Lire une photo du reçu » remplit la famille (don, emploi à domicile, garde d'enfant), le montant, la date et l'émetteur d'après le texte du reçu ; tout reste à vérifier avant d'enregistrer.

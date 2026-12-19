@@ -1,0 +1,65 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/rental.dart';
+import 'package:jalon/logic/tax_receipts.dart';
+import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/tax_hub_screen.dart';
+
+import '../support/fakes.dart';
+import '../support/localized.dart';
+
+Future<SettingsController> open(WidgetTester pTester, {bool pGaps = false}) async {
+  final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+  await vItems.load();
+  final vSettings = SettingsController(MemorySettingsStore());
+  await vSettings.load();
+  if (pGaps) {
+    await vSettings.setRental(const RentalData(units: [RentalUnit(id: 'u', name: 'Studio')]));
+    await vSettings.setTaxReceipts([
+      TaxReceipt(
+        id: 'a',
+        kind: ReceiptKind.donation,
+        date: DateTime(fixedNow.year - 1, 3, 1),
+        cents: 1000,
+      ),
+    ]);
+  }
+  pTester.view.physicalSize = const Size(800, 2000);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
+  await pTester.pumpWidget(localized(TaxHubScreen(items: vItems, settings: vSettings)));
+  await pTester.pumpAndSettle();
+
+  return vSettings;
+}
+
+void main() {
+  testWidgets('sans manque, l\'écran ne montre aucune alerte', (pTester) async {
+    await open(pTester);
+
+    expect(find.byKey(const Key('tax-declaration')), findsOneWidget);
+    expect(find.byKey(const Key('tax-receipts')), findsOneWidget);
+    expect(find.byKey(const Key('tax-budget')), findsOneWidget);
+    expect(find.byKey(const Key('tax-accountant')), findsOneWidget);
+    expect(find.byKey(const Key('tax-gap-rentsMissing')), findsNothing);
+    expect(find.byKey(const Key('tax-gap-receiptsMissing')), findsNothing);
+  });
+
+  testWidgets('les manques de l\'année sont signalés en tête', (pTester) async {
+    await open(pTester, pGaps: true);
+
+    expect(find.byKey(const Key('tax-gap-rentsMissing')), findsOneWidget);
+    expect(find.byKey(const Key('tax-gap-receiptsMissing')), findsOneWidget);
+  });
+
+  testWidgets('chaque tuile ouvre son écran', (pTester) async {
+    await open(pTester);
+    await pTester.tap(find.byKey(const Key('tax-declaration')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Aide à la déclaration'), findsWidgets);
+  });
+}
