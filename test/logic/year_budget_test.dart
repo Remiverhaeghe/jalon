@@ -160,11 +160,7 @@ void main() {
     });
 
     test('elle se mêle aux autres dépenses, triées par date', () {
-      final vExpenses = bigExpensesOfYear(
-        [insurance()],
-        2026,
-        pRental: rental([tax(2025, 90000)]),
-      );
+      final vExpenses = bigExpensesOfYear([insurance()], 2026, pRental: rental([tax(2025, 90000)]));
 
       expect(vExpenses, hasLength(2));
       expect(vExpenses.last.cents, 90000);

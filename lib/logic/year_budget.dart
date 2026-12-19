@@ -44,7 +44,11 @@ List<BigExpense> propertyTaxExpenses(RentalData pRental, int pYear) {
     if (vPaid.isNotEmpty) {
       for (final vExpense in vPaid) {
         rList.add(
-          BigExpense(propertyTaxUnit: vUnit.name, date: vExpense.paidOn, cents: vExpense.amountCents),
+          BigExpense(
+            propertyTaxUnit: vUnit.name,
+            date: vExpense.paidOn,
+            cents: vExpense.amountCents,
+          ),
         );
       }
       continue;
@@ -102,9 +106,7 @@ List<BigExpense> bigExpensesOfYear(
   int pMinCents = bigExpenseMinCents,
   RentalData? pRental,
 }) {
-  final rList = <BigExpense>[
-    if (pRental != null) ...propertyTaxExpenses(pRental, pYear),
-  ];
+  final rList = <BigExpense>[if (pRental != null) ...propertyTaxExpenses(pRental, pYear)];
   for (final vItem in pItems) {
     if (vItem.stopped) {
       continue;
