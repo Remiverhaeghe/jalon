@@ -121,6 +121,21 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
                   ),
                 ],
               ),
+              if (_year == widget.clock().year && missingReceiptKinds(vAll, _year).isNotEmpty)
+                Card(
+                  key: const Key('receipts-missing'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Text(
+                      vTexts.receiptsMissing(
+                        missingReceiptKinds(vAll, _year)
+                            .map((pKind) => receiptKindLabel(vTexts, pKind))
+                            .join(', '),
+                        _year,
+                      ),
+                    ),
+                  ),
+                ),
               for (final vTotal in receiptTotals(vAll, _year))
                 if (vTotal.count > 0)
                   ListTile(
