@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Journal des modifications d'un élément : à chaque enregistrement, ce qui change (nom, montant, échéance, préavis, rythme, arrêt, pause) est noté avec le jour, l'ancienne et la nouvelle valeur ; la fiche l'affiche, le plus récent en haut, dans une section « Modifications » repliée (40 entrées gardées, comprises dans la sauvegarde)
 - Départ d'un locataire (fiche du logement → Congé reçu) : on note le jour où le congé est reçu ; le préavis est de 3 mois pour un logement vide, 1 mois pour un meublé ou quand un motif le réduit, et la fin du bail se règle toute seule. Un bail fini rappelle la pénalité de retard du dépôt de garantie (10 % du loyer hors charges par mois commencé), en plus des deux dates limites de restitution déjà affichées.
 - Sinistres (menu → Sinistres) : on note un dégât, un vol ou une catastrophe naturelle dès qu'on le découvre ; Jalon donne le délai minimal de déclaration (5 jours ouvrés, 2 pour un vol, 30 jours pour une catastrophe naturelle, jours fériés français compris) à confronter au contrat, puis suit la déclaration et l'indemnité reçue à la clôture. Les sinistres font partie de la sauvegarde chiffrée.
 - Remboursements de santé (menu → Remboursements de santé) : on note un soin et le montant avancé, puis le total remboursé quand il arrive ; le reste à charge ressort, le total de l'année est donné, et un soin sans remboursement depuis plus d'un mois est signalé. Les soins font partie de la sauvegarde chiffrée.

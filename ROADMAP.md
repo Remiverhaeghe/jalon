@@ -105,7 +105,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 63. Fin de vie des équipements
 64. Apparence : thème, taille du texte, anglais complet
 65. Synchronisation téléphone et web par le PC
-66. Journal des modifications d'un élément
+66. Journal des modifications d'un élément (fait : nom, montant, échéance, préavis, rythme, arrêt, pause ; reste les passages d'entretien et les renouvellements groupés)
 
 ## À prévoir
 

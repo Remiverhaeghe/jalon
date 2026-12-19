@@ -15,6 +15,7 @@ import '../storage/file_sharer.dart';
 import '../storage/proof_store.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
+import 'item_changes_section.dart';
 import 'item_form_screen.dart';
 import 'promo_dialog.dart';
 import 'termination_screen.dart';
@@ -492,6 +493,7 @@ class ItemDetailScreen extends StatelessWidget {
             ],
             if (pItem.history.isNotEmpty) ..._history(vTexts, vDate, vLanguage, pItem),
             ..._proof(pContext, vTexts, pItem),
+            ItemChangesSection(item: pItem),
             const SizedBox(height: 24),
             if (pItem.family == DueFamily.upkeep && !pItem.stopped) ...[
               FilledButton(
