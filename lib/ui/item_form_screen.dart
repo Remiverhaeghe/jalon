@@ -40,6 +40,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _everyKm;
   late final TextEditingController _lastKm;
   late final TextEditingController _warrantyMonths;
+  late final TextEditingController _lifeYears;
   late final TextEditingController _remind;
   late BillingPeriod _period;
   late DateTime _date;
@@ -66,6 +67,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _everyKm = TextEditingController(text: vOld?.everyKm?.toString() ?? '');
     _lastKm = TextEditingController();
     _warrantyMonths = TextEditingController(text: vOld?.warrantyMonths?.toString() ?? '');
+    _lifeYears = TextEditingController(text: vOld?.lifeYears?.toString() ?? '');
     _remind = TextEditingController(
       text: (vOld?.remindDays ?? JalonItem.remindDaysFor(_family)).join(', '),
     );
@@ -91,6 +93,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _everyKm.dispose();
     _lastKm.dispose();
     _warrantyMonths.dispose();
+    _lifeYears.dispose();
     _remind.dispose();
     super.dispose();
   }
@@ -261,6 +264,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         remindDays: vRemind,
         purchased: _date,
         warrantyMonths: _intOrNull(_warrantyMonths.text),
+        lifeYears: _intOrNull(_lifeYears.text),
         amountCents: parseCents(_amount.text),
       ),
     };
@@ -376,6 +380,14 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           decoration: InputDecoration(labelText: pTexts.fieldWarrantyMonths),
           keyboardType: TextInputType.number,
           validator: _required(pTexts.errorMonths, 240),
+        ),
+        gap(),
+        TextFormField(
+          key: const Key('field-life-years'),
+          controller: _lifeYears,
+          decoration: InputDecoration(labelText: pTexts.fieldLifeYears),
+          keyboardType: TextInputType.number,
+          validator: _optional(pTexts.errorYears, 100),
         ),
         gap(),
         TextFormField(

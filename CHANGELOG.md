@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Fin de vie des équipements : une garantie peut porter une durée de vie attendue en années ; la fiche affiche la fin de vie prévue (achat plus durée), « dans moins d'un an : pense au remplacement » puis « dépassée : à remplacer ? ».
 - Apparence : taille du texte (90, 100, 115 ou 130 % de celle du téléphone) et langue de l'appli (téléphone, français ou anglais), choisies dans la feuille Apparence et appliquées tout de suite.
 - Journal des modifications d'un élément : à chaque enregistrement, ce qui change (nom, montant, échéance, préavis, rythme, arrêt, pause) est noté avec le jour, l'ancienne et la nouvelle valeur ; la fiche l'affiche, le plus récent en haut, dans une section « Modifications » repliée (40 entrées gardées, comprises dans la sauvegarde)
 - Départ d'un locataire (fiche du logement → Congé reçu) : on note le jour où le congé est reçu ; le préavis est de 3 mois pour un logement vide, 1 mois pour un meublé ou quand un motif le réduit, et la fin du bail se règle toute seule. Un bail fini rappelle la pénalité de retard du dépôt de garantie (10 % du loyer hors charges par mois commencé), en plus des deux dates limites de restitution déjà affichées.
