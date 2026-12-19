@@ -259,10 +259,15 @@ class ItemsController extends ChangeNotifier {
         now,
         pHour: _hour,
       );
-      final vSummaries = sundaySummaries([
-        for (final vEvent in events)
-          if (!_muted.contains(vEvent.item.family)) vEvent,
-      ], now, pLateRents: _lateRents, pLatePapers: _latePapers);
+      final vSummaries = sundaySummaries(
+        [
+          for (final vEvent in events)
+            if (!_muted.contains(vEvent.item.family)) vEvent,
+        ],
+        now,
+        pLateRents: _lateRents,
+        pLatePapers: _latePapers,
+      );
       await vScheduler.replaceAll(
         vPlanned,
         pFollowUps: _followUps,
