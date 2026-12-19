@@ -87,6 +87,8 @@ void main() {
     pTester,
   ) async {
     final (vPapers, vItems, _) = await open(pTester);
+    vItems.view = const ProfileView.all();
+    await pTester.pump();
     expect(find.byKey(const Key('child-prescription')), findsNothing);
 
     vItems.view = const ProfileView.only('frere');
