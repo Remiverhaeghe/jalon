@@ -84,6 +84,19 @@ class ItemsController extends ChangeNotifier {
   }
 
   var _papers = const <PaperReminder>[];
+  var _lateRents = 0;
+  var _latePapers = 0;
+
+  /// Retards à citer dans le résumé du dimanche (loyers, papiers attendus) ; reprogramme quand ils
+  /// changent.
+  Future<void> setSummaryAlerts({required int lateRents, required int latePapers}) async {
+    if (lateRents == _lateRents && latePapers == _latePapers) {
+      return;
+    }
+    _lateRents = lateRents;
+    _latePapers = latePapers;
+    await _sync();
+  }
 
   /// Remplace les rappels des papiers (pièces d'identité, démarches datées) et reprogramme ; sans
   /// effet si la liste ne change pas.
@@ -246,10 +259,15 @@ class ItemsController extends ChangeNotifier {
         now,
         pHour: _hour,
       );
-      final vSummaries = sundaySummaries([
-        for (final vEvent in events)
-          if (!_muted.contains(vEvent.item.family)) vEvent,
-      ], now);
+      final vSummaries = sundaySummaries(
+        [
+          for (final vEvent in events)
+            if (!_muted.contains(vEvent.item.family)) vEvent,
+        ],
+        now,
+        pLateRents: _lateRents,
+        pLatePapers: _latePapers,
+      );
       await vScheduler.replaceAll(
         vPlanned,
         pFollowUps: _followUps,

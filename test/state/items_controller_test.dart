@@ -59,7 +59,25 @@ void main() {
     final vSummary = vScheduler.summaryCalls.single.first;
     expect(vSummary.at, DateTime(2026, 12, 6, 18));
     expect(vSummary.count, 1);
-    expect(vSummary.first.item.id, 'a');
+    expect(vSummary.first!.item.id, 'a');
+  });
+
+  test('les retards de loyers et de papiers entrent dans le résumé du dimanche', () async {
+    final vScheduler = FakeScheduler();
+    final vItems = build(MemoryItemStore(), pScheduler: vScheduler);
+    await vItems.load();
+    expect(vScheduler.summaryCalls.last, isEmpty);
+
+    await vItems.setSummaryAlerts(lateRents: 2, latePapers: 1);
+
+    final vSummary = vScheduler.summaryCalls.last.first;
+    expect(vSummary.lateRents, 2);
+    expect(vSummary.latePapers, 1);
+    expect(vSummary.count, 0);
+
+    final vCalls = vScheduler.summaryCalls.length;
+    await vItems.setSummaryAlerts(lateRents: 2, latePapers: 1);
+    expect(vScheduler.summaryCalls.length, vCalls);
   });
 
   test(
