@@ -17,7 +17,11 @@ Future<SettingsController> open(WidgetTester pTester, {bool pGaps = false}) asyn
   final vSettings = SettingsController(MemorySettingsStore());
   await vSettings.load();
   if (pGaps) {
-    await vSettings.setRental(const RentalData(units: [RentalUnit(id: 'u', name: 'Studio')]));
+    await vSettings.setRental(
+      const RentalData(
+        units: [RentalUnit(id: 'u', name: 'Studio')],
+      ),
+    );
     await vSettings.setTaxReceipts([
       TaxReceipt(
         id: 'a',

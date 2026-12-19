@@ -10,10 +10,9 @@ void main() {
   const vUnit = RentalUnit(id: 'u', name: 'Studio');
 
   test('un logement sans loyer de l\'année est signalé', () {
-    expect(
-      declarationGaps(const RentalData(units: [vUnit]), const [], 2026),
-      [DeclarationGap.rentsMissing],
-    );
+    expect(declarationGaps(const RentalData(units: [vUnit]), const [], 2026), [
+      DeclarationGap.rentsMissing,
+    ]);
     expect(
       declarationGaps(
         const RentalData(
