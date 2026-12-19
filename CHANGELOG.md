@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Aide à la déclaration : le bilan de l'année ouvre aussi le PDF à imprimer ou à envoyer chiffré au comptable.
 - Budget de l'année : le taux du conjoint et sa part des loyers se notent pour l'estimation de l'acompte, qui répartit les loyers entre les deux taux.
 - Aide à la déclaration : un bilan de l'année en tête de page (loyers encaissés, charges, revenu imposable au régime le plus favorable, réductions et crédits estimés, acompte versé).
 - Budget de l'année : avec le taux de prélèvement de l'avis d'impôt, l'acompte mensuel est estimé d'après le revenu imposable des loyers de l'an dernier (micro ou réel, micro-BIC en meublé) et peut être repris en un geste.
