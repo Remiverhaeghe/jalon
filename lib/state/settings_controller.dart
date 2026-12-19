@@ -519,11 +519,11 @@ class SettingsController extends ChangeNotifier {
   /// Bulletins de paie saisis, du plus ancien au plus récent.
   List<PayslipFacts> get payslips => payslipsFromJson(_saved['payslips']);
 
-  /// Ajoute un bulletin, ou remplace celui du même mois.
+  /// Ajoute un bulletin, ou remplace celui du même mois et du même profil.
   Future<void> setPayslip(PayslipFacts pSlip) async {
     final vSlips = [
       for (final vOther in payslips)
-        if (vOther.period != pSlip.period) vOther,
+        if (vOther.period != pSlip.period || vOther.ownerId != pSlip.ownerId) vOther,
       pSlip,
     ];
     _saved['payslips'] = payslipsToJson(vSlips);
@@ -531,11 +531,12 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
-  /// Retire le bulletin d'un mois.
-  Future<void> removePayslip(DateTime pPeriod) async {
+  /// Retire le bulletin d'un mois, celui du profil [pOwnerId] (« moi » par défaut).
+  Future<void> removePayslip(DateTime pPeriod, {String pOwnerId = ''}) async {
     _saved['payslips'] = payslipsToJson([
       for (final vSlip in payslips)
-        if (vSlip.period != DateTime(pPeriod.year, pPeriod.month)) vSlip,
+        if (vSlip.period != DateTime(pPeriod.year, pPeriod.month) || vSlip.ownerId != pOwnerId)
+          vSlip,
     ]);
     notifyListeners();
     await _write();

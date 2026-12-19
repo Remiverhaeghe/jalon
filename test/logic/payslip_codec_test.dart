@@ -63,4 +63,34 @@ void main() {
     expect(formatPercent(518), '5,18');
     expect(formatPercent(-250, pLanguage: 'en'), '-2.50');
   });
+
+  test('un bulletin garde son profil, et deux profils peuvent avoir le même mois', () {
+    final vMine = PayslipFacts(period: DateTime(2026, 3), baseCents: 100000);
+    final vHis = vMine.withOwner('paul');
+    expect(payslipToJson(vMine).containsKey('owner'), isFalse);
+    expect(payslipFromJson(payslipToJson(vHis))!.ownerId, 'paul');
+
+    final vBack = payslipsFromJson(payslipsToJson([vHis, vMine, vMine]));
+    expect(vBack.map((v) => v.ownerId), ['', 'paul']);
+  });
+
+  test('le contrôle se fait profil par profil', () {
+    PayslipFacts slip(int pMonth, int pRate, String pOwner) => PayslipFacts(
+      period: DateTime(2026, pMonth),
+      baseCents: 100000,
+      rateTenThousandths: pRate,
+      ownerId: pOwner,
+    );
+    // Mélangés, les taux de deux personnes ressembleraient à des hausses et des baisses
+    final vMixed = [
+      slip(1, 100000, ''),
+      slip(1, 150000, 'paul'),
+      slip(2, 100000, ''),
+      slip(2, 150000, 'paul'),
+    ];
+    expect(analyzePayslipsByOwner(vMixed), isEmpty);
+
+    final vRaise = analyzePayslipsByOwner([...vMixed, slip(3, 120000, 'paul')]);
+    expect(vRaise.map((v) => v.kind), [PayslipFindingKind.rateDrop]);
+  });
 }
