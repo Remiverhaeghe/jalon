@@ -107,4 +107,51 @@ void main() {
 
     expect(vSettings.taxReceipts.single.ownerId, 'paul');
   });
+  Future<void> openWithPhoto(WidgetTester pTester, String? pText) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await pTester.pumpWidget(
+      localized(
+        TaxReceiptsScreen(
+          settings: vSettings,
+          clock: () => DateTime(2026, 12, 19, 10),
+          readPhoto: () async => pText,
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('receipt-add')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('receipt-photo')));
+    await pTester.pumpAndSettle();
+  }
+
+  testWidgets('la photo d\'un reçu remplit la famille, le montant et la date', (pTester) async {
+    await openWithPhoto(
+      pTester,
+      'Crèche fictive\nAttestation de garde d\'enfant de moins de 6 ans\n'
+      'Somme versée : 310,00 €\nLe 05/02/2026',
+    );
+
+    expect(find.byKey(const Key('receipt-photo-message')), findsOneWidget);
+    expect(find.text('310,00'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('receipt-save')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('receipt-total-childcare')), findsOneWidget);
+  });
+
+  testWidgets('une photo illisible ne change rien et le dit', (pTester) async {
+    await openWithPhoto(pTester, 'bonjour');
+
+    expect(find.byKey(const Key('receipt-photo-message')), findsOneWidget);
+    expect(find.text('310,00'), findsNothing);
+  });
+
+  testWidgets('sans photo prise, rien n\'est modifié', (pTester) async {
+    await openWithPhoto(pTester, null);
+
+    expect(find.byKey(const Key('receipt-photo-message')), findsNothing);
+  });
 }
