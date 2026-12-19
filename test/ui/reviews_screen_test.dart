@@ -194,4 +194,34 @@ void main() {
     expect(vSharer.sharedBytes.single.name, 'echeances-30-jours.pdf');
     expect(vSharer.sharedBytes.single.mime, 'application/pdf');
   });
+  testWidgets('les tuiles de budget montrent la mise de côté et le reste à payer', (pTester) async {
+    final vItems = await load([
+      JalonItem(
+        id: 'ins',
+        family: DueFamily.subscription,
+        name: 'Assurance habitation',
+        amountCents: 120000,
+        period: BillingPeriod.yearly,
+        renewal: DateTime(2026, 12, 20),
+      ),
+    ]);
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await pTester.pumpWidget(localized(ReviewsScreen(items: vItems, settings: vSettings)));
+
+    expect(find.byKey(const Key('tile-provision')), findsOneWidget);
+    expect(find.byKey(const Key('tile-remaining')), findsOneWidget);
+    expect(pTester.widget<Text>(find.byKey(const Key('tile-provision'))).data, contains('100,00'));
+    expect(
+      pTester.widget<Text>(find.byKey(const Key('tile-remaining'))).data,
+      matches(RegExp(r'.*1[\s\u202f\u00a0]?200,00.*')),
+    );
+  });
+
+  testWidgets('sans grosse dépense ni réglages, pas de tuile de budget', (pTester) async {
+    final vItems = await load([sampleSubscription()]);
+    await pTester.pumpWidget(localized(ReviewsScreen(items: vItems)));
+
+    expect(find.byKey(const Key('tile-provision')), findsNothing);
+  });
 }
