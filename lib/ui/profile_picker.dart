@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/people.dart' show formatFrenchDate, parseFrenchDate;
 import '../logic/profiles.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
@@ -35,12 +36,13 @@ class _ProfilePickerState extends State<ProfilePicker> {
   }
 
   Future<void> _edit(Profile? pProfile) async {
-    final vResult = await showDialog<(String, String)>(
+    final vResult = await showDialog<(String, String, String)>(
       context: context,
       builder: (pDialog) => _ProfileDialog(profile: pProfile),
     );
     final vAction = vResult?.$1;
     final vNewName = vResult?.$2.trim() ?? '';
+    final vBirth = parseFrenchDate(vResult?.$3 ?? '');
     if (vAction == 'remove' && pProfile != null) {
       await widget.items.replaceAll(reassignOwner(widget.items.allItems, pProfile.id));
       final vPapers = widget.papers;
@@ -53,7 +55,7 @@ class _ProfilePickerState extends State<ProfilePicker> {
       widget.items.view = widget.settings.profileView;
     } else if (vAction == 'save' && vNewName.isNotEmpty) {
       final vId = pProfile?.id ?? 'p${widget.items.now.microsecondsSinceEpoch}';
-      await widget.settings.setProfile(Profile(id: vId, name: vNewName));
+      await widget.settings.setProfile(Profile(id: vId, name: vNewName, birthDate: vBirth));
       if (pProfile == null) {
         await _choose(ProfileView.only(vId));
       }
@@ -133,10 +135,14 @@ class _ProfileDialog extends StatefulWidget {
 
 class _ProfileDialogState extends State<_ProfileDialog> {
   late final _name = TextEditingController(text: widget.profile?.name ?? '');
+  late final _birth = TextEditingController(
+    text: widget.profile?.birthDate == null ? '' : formatFrenchDate(widget.profile!.birthDate!),
+  );
 
   @override
   void dispose() {
     _name.dispose();
+    _birth.dispose();
     super.dispose();
   }
 
@@ -158,6 +164,16 @@ class _ProfileDialogState extends State<_ProfileDialog> {
               autofocus: true,
               decoration: InputDecoration(labelText: vTexts.profileName),
             ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const Key('profile-birth'),
+              controller: _birth,
+              keyboardType: TextInputType.datetime,
+              decoration: InputDecoration(
+                labelText: vTexts.profileBirth,
+                helperText: vTexts.profileBirthHint,
+              ),
+            ),
             if (vProfile != null) ...[const SizedBox(height: 8), Text(vTexts.profileRemoveHint)],
           ],
         ),
@@ -166,13 +182,13 @@ class _ProfileDialogState extends State<_ProfileDialog> {
         if (vProfile != null)
           TextButton(
             key: const Key('profile-remove'),
-            onPressed: () => Navigator.of(pContext).pop(('remove', _name.text)),
+            onPressed: () => Navigator.of(pContext).pop(('remove', _name.text, _birth.text)),
             child: Text(vTexts.profileRemove),
           ),
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
         FilledButton(
           key: const Key('profile-save'),
-          onPressed: () => Navigator.of(pContext).pop(('save', _name.text)),
+          onPressed: () => Navigator.of(pContext).pop(('save', _name.text, _birth.text)),
           child: Text(vTexts.save),
         ),
       ],
