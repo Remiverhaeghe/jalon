@@ -89,31 +89,34 @@ void main() {
     expect(vBad.saved.lastSent, isNull);
   });
 
-  test('la sauvegarde envoyée garde les éléments de tous les profils, quel que soit celui montré', () async {
-    final vTwo = ItemsController(
-      MemoryItemStore([
-        sampleSubscription(),
-        sampleSubscription(pId: 'autre').copyWith(ownerId: 'paul'),
-      ]),
-      clock: () => fixedNow,
-    );
-    await vTwo.load();
-    vTwo.view = const ProfileView.only('paul');
-    final vStore = MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey));
-    final vLink = MemoryPcLink();
+  test(
+    'la sauvegarde envoyée garde les éléments de tous les profils, quel que soit celui montré',
+    () async {
+      final vTwo = ItemsController(
+        MemoryItemStore([
+          sampleSubscription(),
+          sampleSubscription(pId: 'autre').copyWith(ownerId: 'paul'),
+        ]),
+        clock: () => fixedNow,
+      );
+      await vTwo.load();
+      vTwo.view = const ProfileView.only('paul');
+      final vStore = MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey));
+      final vLink = MemoryPcLink();
 
-    await runWeeklySend(
-      pStore: vStore,
-      pBridgeStore: MemoryPcBridgeStore(_ready),
-      pLink: vLink,
-      pItems: vTwo,
-      pNow: fixedNow,
-    );
+      await runWeeklySend(
+        pStore: vStore,
+        pBridgeStore: MemoryPcBridgeStore(_ready),
+        pLink: vLink,
+        pItems: vTwo,
+        pNow: fixedNow,
+      );
 
-    final vClear = await decryptWithRecovery(vLink.sent.values.first, vKeys.recovery);
-    final vBackup = jsonDecode(vClear!) as Map<String, Object?>;
-    final vItemsText = jsonEncode(vBackup['items']);
-    expect(vItemsText, contains('autre'));
-    expect(vItemsText, contains('Streaming test'));
-  });
+      final vClear = await decryptWithRecovery(vLink.sent.values.first, vKeys.recovery);
+      final vBackup = jsonDecode(vClear!) as Map<String, Object?>;
+      final vItemsText = jsonEncode(vBackup['items']);
+      expect(vItemsText, contains('autre'));
+      expect(vItemsText, contains('Streaming test'));
+    },
+  );
 }
