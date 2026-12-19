@@ -123,16 +123,15 @@ void main() {
         ).data.papers.single.proof,
         'local.jpg',
       );
-      expect(
-        mergePapers(PaperData(papers: [paper()]), PaperData(papers: [paper()])).updated,
-        0,
-      );
+      expect(mergePapers(PaperData(papers: [paper()]), PaperData(papers: [paper()])).updated, 0);
     });
 
     test('une règle arrêtée d\'un seul côté reste arrêtée', () {
       final vMerge = mergePapers(
         PaperData(rules: [rule()]),
-        PaperData(rules: [rule(to: DateTime(2026, 6), cadence: PaperCadence.yearly)]),
+        PaperData(
+          rules: [rule(to: DateTime(2026, 6), cadence: PaperCadence.yearly)],
+        ),
       );
 
       expect(vMerge.data.rules.single.to, DateTime(2026, 6));
