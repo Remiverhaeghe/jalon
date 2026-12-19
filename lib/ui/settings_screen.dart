@@ -72,7 +72,10 @@ class SettingsScreen extends StatelessWidget {
         break;
       }
     }
-    noteActivity('pont', vError == null ? 'journal : $vSent fichier(s) déposé(s)' : 'envoi du journal arrêté');
+    noteActivity(
+      'pont',
+      vError == null ? 'journal : $vSent fichier(s) déposé(s)' : 'envoi du journal arrêté',
+    );
     vMessenger.showSnackBar(
       SnackBar(content: Text(vError == null ? vTexts.pcSent(vSent) : vTexts.pcFailed(vError))),
     );

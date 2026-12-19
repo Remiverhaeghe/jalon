@@ -177,7 +177,13 @@ class PapersScreen extends StatelessWidget {
         builder: (pBuilder, _) {
           final vFolders = papers.foldersOfView(items?.view ?? const ProfileView.all());
           if (vFolders.isEmpty) {
-            return Center(child: EmptyNote(text: vTexts.papersEmpty, icon: Icons.folder_copy_outlined, family: DueFamily.warranty));
+            return Center(
+              child: EmptyNote(
+                text: vTexts.papersEmpty,
+                icon: Icons.folder_copy_outlined,
+                family: DueFamily.warranty,
+              ),
+            );
           }
 
           return ListView(

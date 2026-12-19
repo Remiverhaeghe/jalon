@@ -95,7 +95,11 @@ class MetersScreen extends StatelessWidget {
         builder: (pContext, _) {
           final vMeters = settings.meters;
           if (vMeters.isEmpty) {
-            return EmptyNote(text: vTexts.metersEmpty, icon: Icons.speed_outlined, family: DueFamily.upkeep);
+            return EmptyNote(
+              text: vTexts.metersEmpty,
+              icon: Icons.speed_outlined,
+              family: DueFamily.upkeep,
+            );
           }
 
           return ListView(
