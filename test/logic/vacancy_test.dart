@@ -58,7 +58,7 @@ void main() {
     expect(vacancyOf(data(const []), vUnit, vNow), isNull);
   });
 
-  test('un bail fini hier n\\'a pas encore de jour vacant', () {
+  test('un bail fini hier n\'a pas encore de jour vacant', () {
     expect(
       vacancyOf(data([lease(DateTime(2024, 1, 1), DateTime(2026, 12, 18))]), vUnit, vNow),
       isNull,
