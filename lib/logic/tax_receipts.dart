@@ -131,7 +131,8 @@ List<ReceiptTotal> receiptTotals(Iterable<TaxReceipt> pReceipts, int pYear) => [
 ];
 
 /// Les reçus de l'année [pYear] en CSV pour un tableur ou le comptable (séparateur point-virgule,
-/// montants à la virgule, du plus ancien au plus récent) : date, famille, case, organisme, montant.
+/// montants à la virgule, du plus ancien au plus récent) : date, famille, case, organisme, montant,
+/// puis, après une ligne vide, le total de chaque famille (dépensé, retenu, avantage estimé).
 String exportReceiptsCsv(Iterable<TaxReceipt> pReceipts, int pYear) {
   final vYear = [
     for (final vReceipt in pReceipts)
@@ -139,17 +140,38 @@ String exportReceiptsCsv(Iterable<TaxReceipt> pReceipts, int pYear) {
   ]..sort((pA, pB) => pA.date.compareTo(pB.date));
   final rLines = <String>['date;famille;case;organisme;montant'];
   for (final vReceipt in vYear) {
-    final vCents = (vReceipt.cents % 100).toString().padLeft(2, '0');
     rLines.add(
       [
         dateToJson(vReceipt.date),
         vReceipt.kind.name,
         vReceipt.kind.box,
         csvCell(vReceipt.label),
-        '${vReceipt.cents ~/ 100},$vCents',
+        _euros(vReceipt.cents),
       ].join(';'),
     );
+  }
+  final vTotals = [
+    for (final vTotal in receiptTotals(vYear, pYear))
+      if (vTotal.count > 0) vTotal,
+  ];
+  if (vTotals.isNotEmpty) {
+    rLines
+      ..add('')
+      ..add('famille;case;depense;retenu;avantage');
+    for (final vTotal in vTotals) {
+      rLines.add(
+        [
+          vTotal.kind.name,
+          vTotal.kind.box,
+          _euros(vTotal.spentCents),
+          _euros(vTotal.keptCents),
+          _euros(vTotal.benefitCents),
+        ].join(';'),
+      );
+    }
   }
 
   return '${rLines.join('\n')}\n';
 }
+
+String _euros(int pCents) => '${pCents ~/ 100},${(pCents % 100).toString().padLeft(2, '0')}';

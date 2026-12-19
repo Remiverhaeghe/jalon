@@ -19,7 +19,11 @@ void main() {
       vCsv,
       'date;famille;case;organisme;montant\n'
       '2026-01-05;donation;7UF;;7,00\n'
-      '2026-09-01;childcare;7GA;"\'=Crèche; ""A""";120,05\n',
+      '2026-09-01;childcare;7GA;"\'=Crèche; ""A""";120,05\n'
+      '\n'
+      'famille;case;depense;retenu;avantage\n'
+      'donation;7UF;7,00;7,00;4,62\n'
+      'childcare;7GA;120,05;120,05;60,02\n',
     );
   });
 

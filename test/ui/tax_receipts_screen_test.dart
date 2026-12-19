@@ -186,7 +186,8 @@ void main() {
     expect(vSharer.shared.single.name, 'jalon-recus-2026.csv');
     expect(
       vSharer.shared.single.content,
-      'date;famille;case;organisme;montant\n2026-03-02;donation;7UF;Asso;50,50\n',
+      'date;famille;case;organisme;montant\n2026-03-02;donation;7UF;Asso;50,50\n'
+      '\nfamille;case;depense;retenu;avantage\ndonation;7UF;50,50;50,50;33,33\n',
     );
   });
 }
