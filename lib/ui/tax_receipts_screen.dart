@@ -7,6 +7,7 @@ import '../logic/money.dart';
 import '../logic/profiles.dart';
 import '../logic/tax_receipts.dart';
 import '../state/settings_controller.dart';
+import '../storage/file_sharer.dart';
 import 'borne_mark.dart';
 import 'receipt_dialog.dart';
 
@@ -18,6 +19,7 @@ class TaxReceiptsScreen extends StatefulWidget {
     required this.settings,
     this.clock = DateTime.now,
     this.readPhoto,
+    this.sharer = const SystemFileSharer(),
   });
 
   final SettingsController settings;
@@ -25,6 +27,9 @@ class TaxReceiptsScreen extends StatefulWidget {
 
   /// Photo du reçu lue sur le téléphone ; absente sur la version web.
   final Future<String?> Function()? readPhoto;
+
+  /// Envoi du fichier CSV de l'année vers une autre appli.
+  final FileSharer sharer;
 
   @override
   State<TaxReceiptsScreen> createState() => _TaxReceiptsScreenState();
@@ -57,6 +62,19 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
     setState(() => _year = vChoice.date.year);
   }
 
+  Future<void> _share() => widget.sharer.shareText(
+    'jalon-recus-$_year.csv',
+    exportReceiptsCsv(
+      inView(
+        widget.settings.taxReceipts,
+        widget.settings.profileView,
+        (pReceipt) => pReceipt.ownerId,
+      ),
+      _year,
+    ),
+    pMime: 'text/csv',
+  );
+
   Future<void> _remove(TaxReceipt pReceipt) => widget.settings.setTaxReceipts([
     for (final vReceipt in widget.settings.taxReceipts)
       if (vReceipt.id != pReceipt.id) vReceipt,
@@ -70,7 +88,17 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
     String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.receiptsTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.receiptsTitle),
+        actions: [
+          IconButton(
+            key: const Key('receipts-export'),
+            tooltip: vTexts.receiptsExport,
+            icon: const Icon(Icons.ios_share),
+            onPressed: _share,
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('receipt-add'),
         onPressed: () => _add(pContext),

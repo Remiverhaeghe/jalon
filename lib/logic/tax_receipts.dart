@@ -5,6 +5,7 @@
 /// d'impôt (plafond de 20 % du revenu pour les dons, majorations selon la famille non pris en compte).
 library;
 
+import 'csv.dart';
 import 'item.dart';
 
 enum ReceiptKind {
@@ -128,3 +129,27 @@ List<ReceiptTotal> receiptTotals(Iterable<TaxReceipt> pReceipts, int pYear) => [
           .fold(0, (pSum, v) => pSum + v.cents),
     ),
 ];
+
+/// Les reçus de l'année [pYear] en CSV pour un tableur ou le comptable (séparateur point-virgule,
+/// montants à la virgule, du plus ancien au plus récent) : date, famille, case, organisme, montant.
+String exportReceiptsCsv(Iterable<TaxReceipt> pReceipts, int pYear) {
+  final vYear = [
+    for (final vReceipt in pReceipts)
+      if (vReceipt.date.year == pYear) vReceipt,
+  ]..sort((pA, pB) => pA.date.compareTo(pB.date));
+  final rLines = <String>['date;famille;case;organisme;montant'];
+  for (final vReceipt in vYear) {
+    final vCents = (vReceipt.cents % 100).toString().padLeft(2, '0');
+    rLines.add(
+      [
+        dateToJson(vReceipt.date),
+        vReceipt.kind.name,
+        vReceipt.kind.box,
+        csvCell(vReceipt.label),
+        '${vReceipt.cents ~/ 100},$vCents',
+      ].join(';'),
+    );
+  }
+
+  return '${rLines.join('\n')}\n';
+}
