@@ -123,7 +123,7 @@ class SettingsScreen extends StatelessWidget {
             key: const Key('settings-version'),
             leading: const Icon(Icons.info_outline),
             title: Text(vTexts.settingsVersion),
-            subtitle: Text(appVersionFull),
+            subtitle: const Text(appVersionFull),
           ),
         ],
       ),
