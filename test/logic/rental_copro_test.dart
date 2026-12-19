@@ -11,7 +11,9 @@ void main() {
     amountCents: 45000,
     label: '4e trimestre',
   );
-  const vUnits = RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]);
+  const vUnits = RentalData(
+    units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+  );
 
   test('un appel non payé dont la date est passée est en retard', () {
     expect(vCall.isLate(vNow), isTrue);

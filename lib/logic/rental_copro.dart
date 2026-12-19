@@ -76,12 +76,7 @@ class CoproCall {
 
 /// Une assemblée générale de copropriété : sa date et ce qui s'y décide.
 class CoproMeeting {
-  const CoproMeeting({
-    required this.id,
-    required this.unitId,
-    required this.date,
-    this.note = '',
-  });
+  const CoproMeeting({required this.id, required this.unitId, required this.date, this.note = ''});
 
   final String id;
   final String unitId;
@@ -127,5 +122,6 @@ CoproMeeting? nextMeeting(Iterable<CoproMeeting> pMeetings, DateTime pNow) {
 }
 
 /// Total des appels de fonds d'une année (par date d'exigibilité), payés ou non.
-int coproYearTotal(Iterable<CoproCall> pCalls, int pYear) =>
-    pCalls.where((pCall) => pCall.dueOn.year == pYear).fold(0, (pSum, pCall) => pSum + pCall.amountCents);
+int coproYearTotal(Iterable<CoproCall> pCalls, int pYear) => pCalls
+    .where((pCall) => pCall.dueOn.year == pYear)
+    .fold(0, (pSum, pCall) => pSum + pCall.amountCents);
