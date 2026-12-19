@@ -31,11 +31,8 @@ DateTime? keepUntil(Paper pPaper) {
   // Le jour 0 du mois suivant est le dernier jour du mois, même un 29 février qui n'existe plus
   return switch (pPaper.kind.cadence) {
     PaperCadence.yearly => DateTime(vPeriod.year + vYears, 12, 31),
-    PaperCadence.monthly || PaperCadence.once => DateTime(
-      vPeriod.year + vYears,
-      vPeriod.month + 1,
-      0,
-    ),
+    PaperCadence.monthly ||
+    PaperCadence.once => DateTime(vPeriod.year + vYears, vPeriod.month + 1, 0),
   };
 }
 
@@ -47,8 +44,7 @@ bool isPastRetention(Paper pPaper, DateTime pNow) {
 }
 
 /// Papiers de [pPapers] qu'on peut jeter ou archiver, du plus ancien au plus récent.
-List<Paper> pastRetention(List<Paper> pPapers, DateTime pNow) =>
-    [
-      for (final vPaper in pPapers)
-        if (isPastRetention(vPaper, pNow)) vPaper,
-    ]..sort((pA, pB) => pA.period.compareTo(pB.period));
+List<Paper> pastRetention(List<Paper> pPapers, DateTime pNow) => [
+  for (final vPaper in pPapers)
+    if (isPastRetention(vPaper, pNow)) vPaper,
+]..sort((pA, pB) => pA.period.compareTo(pB.period));

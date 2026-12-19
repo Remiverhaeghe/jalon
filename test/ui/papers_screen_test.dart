@@ -664,14 +664,21 @@ void main() {
     });
   });
 
-  testWidgets('chaque papier dit jusqu\'à quand le garder, ou qu\'on peut le jeter', (pTester) async {
+  testWidgets('chaque papier dit jusqu\'à quand le garder, ou qu\'on peut le jeter', (
+    pTester,
+  ) async {
     final vPapers = PapersController(
       MemoryPaperStore(
         PaperData(
           folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
           papers: [
             Paper(id: 'vieux', folderId: 'f', kind: PaperKind.phoneBill, period: DateTime(2024)),
-            Paper(id: 'loyer', folderId: 'f', kind: PaperKind.rentReceipt, period: DateTime(2026, 6)),
+            Paper(
+              id: 'loyer',
+              folderId: 'f',
+              kind: PaperKind.rentReceipt,
+              period: DateTime(2026, 6),
+            ),
             Paper(id: 'paie', folderId: 'f', kind: PaperKind.payslip, period: DateTime(2020)),
           ],
         ),
@@ -696,7 +703,9 @@ void main() {
     expect(find.byKey(const Key('paper-keep-paie')), findsNothing);
   });
 
-  testWidgets('les papiers au délai passé se retirent d\'un coup, sur confirmation', (pTester) async {
+  testWidgets('les papiers au délai passé se retirent d\'un coup, sur confirmation', (
+    pTester,
+  ) async {
     final vPapers = await open(
       pTester,
       PaperData(
