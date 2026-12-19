@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
-import '../logic/item.dart';
+import '../logic/due.dart';
 import '../logic/shared_payload.dart';
 import '../state/items_controller.dart';
 import '../storage/share_inbox.dart';
