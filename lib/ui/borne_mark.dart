@@ -2,8 +2,9 @@ import 'package:flutter/material.dart';
 
 import 'theme.dart';
 
-/// Marque de Jalon : la borne kilométrique à chapeau laiton et son « J ». Même dessin que l'icône
-/// (`tool/dessiner_icone.py`) et que l'en-tête des PDF, dans un carré de 100 sur 100.
+/// Marque de Jalon : la roue en trois arcs (or pour les abonnements, turquoise pour l'entretien,
+/// bleu pour les garanties) et son repère blanc. Même dessin que l'icône (`tool/dessiner_icone.py`)
+/// et que l'en-tête des PDF, dans un carré de 100 sur 100.
 class BorneMark extends StatelessWidget {
   const BorneMark({super.key, this.size = 32});
 
@@ -17,67 +18,78 @@ class BorneMark extends StatelessWidget {
       child: CustomPaint(
         size: Size.square(size),
         painter: BornePainter(
-          stone: JalonColors.night.text,
-          cap: vColors.subscription,
-          letter: JalonColors.night.ground,
-          base: vColors.upkeep,
+          marker: JalonColors.night.text,
+          track: vColors.track,
+          subscription: vColors.subscription,
+          upkeep: vColors.upkeep,
+          warranty: vColors.warranty,
         ),
       ),
     );
   }
 }
 
-/// Peint la borne : corps, chapeau, « J » et socle, aux mesures du carré de 100.
+/// Arcs de la roue, en degrés depuis le haut, dans le sens des aiguilles d'une montre : début et fin
+/// de l'or, du turquoise puis du bleu. Partagés avec l'icône et le PDF.
+const wheelArcs = [(0.0, 137.5), (145.0, 237.0), (244.5, 301.8)];
+
+/// Peint la roue : piste, trois arcs et repère, aux mesures du carré de 100.
 class BornePainter extends CustomPainter {
   const BornePainter({
-    required this.stone,
-    required this.cap,
-    required this.letter,
-    required this.base,
+    required this.marker,
+    required this.track,
+    required this.subscription,
+    required this.upkeep,
+    required this.warranty,
   });
 
-  final Color stone;
-  final Color cap;
-  final Color letter;
-  final Color base;
+  final Color marker;
+  final Color track;
+  final Color subscription;
+  final Color upkeep;
+  final Color warranty;
 
   @override
   void paint(Canvas pCanvas, Size pSize) {
     final vScale = pSize.shortestSide / 100;
     pCanvas.save();
     pCanvas.scale(vScale);
-    final vDome = Rect.fromCircle(center: const Offset(50, 44), radius: 20);
-    final vBody = Path()
-      ..moveTo(30, 84)
-      ..lineTo(30, 44)
-      ..arcTo(vDome, 3.14159265, 3.14159265, false)
-      ..lineTo(70, 84)
-      ..close();
-    pCanvas.drawPath(vBody, Paint()..color = stone);
-    pCanvas.save();
-    pCanvas.clipRect(const Rect.fromLTRB(0, 0, 100, 50));
-    pCanvas.drawPath(vBody, Paint()..color = cap);
-    pCanvas.restore();
-    final vLetter = Paint()
-      ..color = letter
+    final vRing = Rect.fromCircle(center: const Offset(50, 54), radius: 32);
+    Paint stroke(Color pColor) => Paint()
+      ..color = pColor
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 7
-      ..strokeCap = StrokeCap.round;
-    final vJ = Path()
-      ..moveTo(57, 55)
-      ..lineTo(57, 69)
-      ..arcTo(Rect.fromCircle(center: const Offset(50, 69), radius: 7), 0, 3.14159265, false);
-    pCanvas.drawPath(vJ, vLetter);
-    pCanvas.drawRRect(
-      RRect.fromLTRBR(22, 84, 78, 89, const Radius.circular(2)),
-      Paint()..color = base,
+      ..strokeWidth = 11;
+    pCanvas.drawCircle(const Offset(50, 54), 32, stroke(track));
+    final vColors = [subscription, upkeep, warranty];
+    for (var vIndex = 0; vIndex < wheelArcs.length; vIndex++) {
+      final (vFrom, vTo) = wheelArcs[vIndex];
+      const vRad = 3.14159265 / 180;
+      pCanvas.drawArc(
+        vRing,
+        (vFrom - 90) * vRad,
+        (vTo - vFrom) * vRad,
+        false,
+        stroke(vColors[vIndex]),
+      );
+    }
+    pCanvas.drawPath(
+      Path()
+        ..moveTo(50, 10)
+        ..lineTo(56, 21)
+        ..lineTo(44, 21)
+        ..close(),
+      Paint()..color = marker,
     );
     pCanvas.restore();
   }
 
   @override
   bool shouldRepaint(BornePainter pOld) =>
-      pOld.stone != stone || pOld.cap != cap || pOld.letter != letter || pOld.base != base;
+      pOld.marker != marker ||
+      pOld.track != track ||
+      pOld.subscription != subscription ||
+      pOld.upkeep != upkeep ||
+      pOld.warranty != warranty;
 }
 
 /// Écran ou liste vide : la borne, puis le texte qui dit quoi faire.

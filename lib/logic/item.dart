@@ -146,6 +146,7 @@ class JalonItem {
     this.reference = '',
     this.contact = '',
     this.supplies = '',
+    this.ownerId = '',
     this.promoUntil,
     this.promoNextCents,
     this.changes = const [],
@@ -229,6 +230,10 @@ class JalonItem {
   /// sans fourniture.
   final String supplies;
 
+  /// Profil à qui appartient l'élément (moi, un proche) ; vide pour « moi », ce qui rattache sans
+  /// migration tout ce qui existait avant les profils.
+  final String ownerId;
+
   /// Abonnement en promotion : dernier jour du tarif actuel, après lequel le prix passe à
   /// [promoNextCents].
   final DateTime? promoUntil;
@@ -290,6 +295,7 @@ class JalonItem {
     int? promoNextCents,
     bool clearPromo = false,
     List<ItemChange>? changes,
+    String? ownerId,
   }) => JalonItem(
     id: id,
     family: family,
@@ -317,6 +323,7 @@ class JalonItem {
     reference: reference,
     contact: contact,
     supplies: supplies,
+    ownerId: ownerId ?? this.ownerId,
     promoUntil: clearPromo ? null : (promoUntil ?? this.promoUntil),
     promoNextCents: clearPromo ? null : (promoNextCents ?? this.promoNextCents),
     changes: changes ?? this.changes,
@@ -331,6 +338,7 @@ class JalonItem {
     if (reference.isNotEmpty) 'reference': reference,
     if (contact.isNotEmpty) 'contact': contact,
     if (supplies.isNotEmpty) 'supplies': supplies,
+    if (ownerId.isNotEmpty) 'owner': ownerId,
     if (stopped) 'stopped': true,
     'remind': remindDays,
     if (amountCents != null) 'amount': amountCents,
@@ -390,6 +398,7 @@ class JalonItem {
       reference: pJson['reference'] is String ? (pJson['reference']! as String) : '',
       contact: pJson['contact'] is String ? (pJson['contact']! as String) : '',
       supplies: pJson['supplies'] is String ? (pJson['supplies']! as String) : '',
+      ownerId: pJson['owner'] is String ? (pJson['owner']! as String) : '',
       stopped: pJson['stopped'] == true,
       remindDays: vRemind is List ? vRemind.whereType<int>().toList() : defaultRemindDays,
       amountCents: vAmount is int ? vAmount : null,

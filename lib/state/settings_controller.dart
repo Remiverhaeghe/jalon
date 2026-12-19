@@ -11,6 +11,7 @@ import '../logic/due.dart';
 import '../logic/home_cost.dart';
 import '../logic/payslip_codec.dart';
 import '../logic/people.dart';
+import '../logic/profiles.dart';
 import '../logic/payslips.dart';
 import '../logic/pin_lock.dart';
 import '../logic/savings.dart';
@@ -121,6 +122,46 @@ class SettingsController extends ChangeNotifier {
       for (final vPerson in people)
         if (vPerson.id != pId) vPerson,
     ]);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Proches suivis en plus de « moi », dans l'ordre de création.
+  List<Profile> get profiles => profilesFromJson(_saved['profiles']);
+
+  /// Profil montré à l'écran : « moi » au départ, ou tous, ou un proche.
+  ProfileView get profileView => ProfileView.fromSaved(_saved['profileView'], profiles);
+
+  Future<void> setProfileView(ProfileView pView) async {
+    _saved['profileView'] = pView.toSaved();
+    notifyListeners();
+    await _write();
+  }
+
+  /// Ajoute un proche, ou renomme celui du même identifiant.
+  Future<void> setProfile(Profile pProfile) async {
+    final vAll = profiles;
+    final vIndex = vAll.indexWhere((vOther) => vOther.id == pProfile.id);
+    if (vIndex >= 0) {
+      vAll[vIndex] = pProfile;
+    } else {
+      vAll.add(pProfile);
+    }
+    _saved['profiles'] = profilesToJson(vAll);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Retire un proche ; l'appelant rend ses éléments à « moi » avec `reassignOwner`.
+  Future<void> removeProfile(String pId) async {
+    final vView = profileView;
+    _saved['profiles'] = profilesToJson([
+      for (final vProfile in profiles)
+        if (vProfile.id != pId) vProfile,
+    ]);
+    if (vView.ownerId == pId) {
+      _saved['profileView'] = const ProfileView.only(Profile.meId).toSaved();
+    }
     notifyListeners();
     await _write();
   }
@@ -403,6 +444,7 @@ class SettingsController extends ChangeNotifier {
   /// jamais le code, l'empreinte ni le thème.
   static const backupKeys = [
     'people',
+    'profiles',
     'savs',
     'form_mdph',
     'vault',

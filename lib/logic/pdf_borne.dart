@@ -2,23 +2,25 @@ import 'dart:ui' show Offset, Rect;
 
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
-/// Dessine la borne de Jalon dans un PDF : même dessin que l'icône (`tool/dessiner_icone.py`) et que
+/// Arcs de la roue en degrés depuis le haut : or, turquoise, bleu (voir `wheelArcs` de BorneMark).
+const _arcs = [(0.0, 137.5), (145.0, 237.0), (244.5, 301.8)];
+
+/// Dessine la roue de Jalon dans un PDF : même dessin que l'icône (`tool/dessiner_icone.py`) et que
 /// `BorneMark`, dans le carré de côté [pSide] dont le coin haut gauche est ([pLeft], [pTop]).
 void drawPdfBorne(PdfGraphics pGraphics, double pLeft, double pTop, double pSide) {
   final vScale = pSide / 100;
   Offset p(double pX, double pY) => Offset(pLeft + pX * vScale, pTop + pY * vScale);
-  Rect box(double pL, double pT, double pR, double pB) => Rect.fromPoints(p(pL, pT), p(pR, pB));
+  final vRing = Rect.fromPoints(p(18, 22), p(82, 86));
+  PdfPen pen(PdfColor pColor) => PdfPen(pColor, width: 11 * vScale);
 
-  final vStone = PdfSolidBrush(PdfColor(234, 240, 247));
-  final vCap = PdfSolidBrush(PdfColor(224, 178, 74));
-  final vBase = PdfSolidBrush(PdfColor(68, 194, 178));
-  final vLetter = PdfPen(PdfColor(15, 27, 45), width: 7 * vScale)..lineCap = PdfLineCap.round;
-  // Corps : rectangle sous le dôme ; chapeau : dôme et bande jusqu'à 50
-  pGraphics.drawRectangle(brush: vStone, bounds: box(30, 50, 70, 84));
-  pGraphics.drawPie(box(30, 24, 70, 64), 180, 180, brush: vCap);
-  pGraphics.drawRectangle(brush: vCap, bounds: box(30, 44, 70, 50));
-  // « J » : jambage puis crochet
-  pGraphics.drawLine(vLetter, p(57, 55), p(57, 69));
-  pGraphics.drawArc(box(43, 62, 57, 76), 0, 180, pen: vLetter);
-  pGraphics.drawRectangle(brush: vBase, bounds: box(22, 84, 78, 89));
+  pGraphics.drawArc(vRing, 0, 360, pen: pen(PdfColor(34, 52, 79)));
+  final vColors = [PdfColor(224, 178, 74), PdfColor(68, 194, 178), PdfColor(142, 184, 255)];
+  for (var vIndex = 0; vIndex < _arcs.length; vIndex++) {
+    final (vFrom, vTo) = _arcs[vIndex];
+    pGraphics.drawArc(vRing, vFrom - 90, vTo - vFrom, pen: pen(vColors[vIndex]));
+  }
+  pGraphics.drawPath(
+    PdfPath()..addPolygon([p(50, 10), p(56, 21), p(44, 21)]),
+    brush: PdfSolidBrush(PdfColor(234, 240, 247)),
+  );
 }

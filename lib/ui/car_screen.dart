@@ -45,7 +45,7 @@ class CarScreen extends StatelessWidget {
   Future<void> _addInspection(BuildContext pContext, AppLocalizations pTexts, Car pCar) async {
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vName = pTexts.carInspectionItem(pCar.name);
-    if (items.items.any((pItem) => pItem.name == vName)) {
+    if (items.allItems.any((pItem) => pItem.name == vName)) {
       vMessenger.showSnackBar(SnackBar(content: Text(pTexts.carAlready(vName))));
 
       return;

@@ -1,12 +1,20 @@
 /// Une ligne du coffre : un numéro à recopier (sécurité sociale, dossier MDPH, mutuelle, contrat).
 class VaultEntry {
-  const VaultEntry({required this.id, required this.label, required this.value});
+  const VaultEntry({required this.id, required this.label, required this.value, this.ownerId = ''});
 
   final String id;
   final String label;
   final String value;
 
-  Map<String, Object?> toJson() => {'id': id, 'label': label, 'value': value};
+  /// Profil à qui appartient la ligne ; vide pour « moi ».
+  final String ownerId;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'label': label,
+    'value': value,
+    if (ownerId.isNotEmpty) 'owner': ownerId,
+  };
 
   static VaultEntry? fromJson(Object? pJson) {
     if (pJson is! Map<String, Object?>) {
@@ -17,7 +25,12 @@ class VaultEntry {
     final vValue = pJson['value'];
 
     return vId is String && vId.isNotEmpty && vLabel is String && vValue is String
-        ? VaultEntry(id: vId, label: vLabel, value: vValue)
+        ? VaultEntry(
+            id: vId,
+            label: vLabel,
+            value: vValue,
+            ownerId: pJson['owner'] is String ? (pJson['owner']! as String) : '',
+          )
         : null;
   }
 }

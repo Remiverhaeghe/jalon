@@ -16,6 +16,7 @@ class HealthClaim {
     required this.paidCents,
     this.who = '',
     this.refundedCents,
+    this.ownerId = '',
   });
 
   final String id;
@@ -33,6 +34,9 @@ class HealthClaim {
   /// Total remboursé (Sécu et mutuelle) ; null tant qu'il n'est pas arrivé.
   final int? refundedCents;
 
+  /// Profil à qui appartient le soin ; vide pour « moi ».
+  final String ownerId;
+
   bool get isPending => refundedCents == null;
 
   /// Reste à charge ; null tant que rien n'est remboursé. Jamais négatif.
@@ -49,6 +53,7 @@ class HealthClaim {
     paidCents: paidCents,
     who: who,
     refundedCents: pRefundedCents,
+    ownerId: ownerId,
   );
 
   Map<String, Object?> toJson() => {
@@ -58,6 +63,7 @@ class HealthClaim {
     'paid': paidCents,
     if (who.isNotEmpty) 'who': who,
     if (refundedCents != null) 'refunded': refundedCents,
+    if (ownerId.isNotEmpty) 'owner': ownerId,
   };
 
   static HealthClaim? fromJson(Object? pJson) {
@@ -81,6 +87,7 @@ class HealthClaim {
       paidCents: vPaid,
       who: vWho is String ? vWho : '',
       refundedCents: vRefunded is int && vRefunded >= 0 ? vRefunded : null,
+      ownerId: pJson['owner'] is String ? (pJson['owner']! as String) : '',
     );
   }
 }

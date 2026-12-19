@@ -24,6 +24,7 @@ import 'item_form_screen.dart';
 import 'late_papers_section.dart';
 import 'papers_screen.dart';
 import 'pending_section.dart';
+import 'profile_picker.dart';
 import 'reviews_screen.dart';
 import 'search_screen.dart';
 import 'security_sheet.dart';
@@ -46,6 +47,7 @@ class HomeScreen extends StatelessWidget {
     required this.items,
     this.settings,
     this.papers,
+    this.showMenu = true,
     this.crashLog,
     this.pcBridge,
     this.weeklySend,
@@ -55,6 +57,9 @@ class HomeScreen extends StatelessWidget {
 
   /// Réglages de l'appli ; sans eux, le bouton du thème n'apparaît pas.
   final SettingsController? settings;
+
+  /// Menu de pastilles sous la barre de titre ; coupé quand la barre d'onglets du bas le remplace.
+  final bool showMenu;
 
   /// Dossiers de papiers ; sans eux, le bouton « Papiers » n'apparaît pas.
   final PapersController? papers;
@@ -133,97 +138,104 @@ class HomeScreen extends StatelessWidget {
             onPressed: () => _push(pContext, SearchScreen(items: items, papers: papers)),
           ),
         ],
-        bottom: HomeMenuBar(
-          entries: [
-            HomeMenuEntry(
-              key: const Key('open-reviews'),
-              icon: Icons.insights_outlined,
-              label: vTexts.reviewsOpen,
-              onTap: () =>
-                  _push(pContext, ReviewsScreen(items: items, settings: settings, papers: papers)),
-            ),
-            if (papers case final PapersController vPapers)
-              HomeMenuEntry(
-                key: const Key('open-papers'),
-                icon: Icons.folder_copy_outlined,
-                label: vTexts.papersTitle,
-                onTap: () => _push(
-                  pContext,
-                  PapersScreen(papers: vPapers, settings: settings, items: items),
-                ),
-              ),
-            HomeMenuEntry(
-              key: const Key('open-statements'),
-              icon: Icons.account_balance_outlined,
-              label: vTexts.statementsTitle,
-              onTap: () => _push(pContext, StatementsScreen(items: items, settings: settings)),
-            ),
-            HomeMenuEntry(
-              key: const Key('open-calendar'),
-              icon: Icons.calendar_month,
-              label: vTexts.calendarTitle,
-              onTap: () => _push(pContext, CalendarScreen(items: items)),
-            ),
-            HomeMenuEntry(
-              key: const Key('open-backup'),
-              icon: Icons.save_alt,
-              label: vTexts.backupTitle,
-              onTap: () => _push(
-                pContext,
-                BackupScreen(
-                  items: items,
-                  papers: papers,
-                  settings: settings,
-                  crashLog: crashLog,
-                  pcBridge: pcBridge,
-                  weeklySend: weeklySend,
-                ),
-              ),
-            ),
-            if (settings case final SettingsController vSettings) ...[
-              HomeMenuEntry(
-                key: const Key('open-theme'),
-                icon: Icons.brightness_6_outlined,
-                label: vTexts.themeTitle,
-                onTap: () => showThemeSheet(pContext, vSettings),
-              ),
-              HomeMenuEntry(
-                key: const Key('open-lock'),
-                icon: Icons.lock_outline,
-                label: vTexts.menuLock,
-                onTap: () => showSecuritySheet(pContext, vSettings),
-              ),
-              HomeMenuEntry(
-                key: const Key('open-incidents'),
-                icon: Icons.report_problem_outlined,
-                label: vTexts.incidentsOpen,
-                onTap: () =>
-                    _push(pContext, IncidentsScreen(settings: vSettings, proofs: items.proofs)),
-              ),
-              HomeMenuEntry(
-                key: const Key('open-claims'),
-                icon: Icons.health_and_safety_outlined,
-                label: vTexts.claimsOpen,
-                onTap: () => _push(pContext, ClaimsScreen(settings: vSettings)),
-              ),
-              HomeMenuEntry(
-                key: const Key('open-meters'),
-                icon: Icons.speed_outlined,
-                label: vTexts.metersOpen,
-                onTap: () => _push(
-                  pContext,
-                  MetersScreen(
-                    settings: vSettings,
-                    readPhoto: switch (items.proofs) {
-                      final ProofStore vProofs => () => vProofs.readPhoto(ProofSource.camera),
-                      null => null,
-                    },
+        bottom: !showMenu
+            ? null
+            : HomeMenuBar(
+                entries: [
+                  HomeMenuEntry(
+                    key: const Key('open-reviews'),
+                    icon: Icons.insights_outlined,
+                    label: vTexts.reviewsOpen,
+                    onTap: () => _push(
+                      pContext,
+                      ReviewsScreen(items: items, settings: settings, papers: papers),
+                    ),
                   ),
-                ),
+                  if (papers case final PapersController vPapers)
+                    HomeMenuEntry(
+                      key: const Key('open-papers'),
+                      icon: Icons.folder_copy_outlined,
+                      label: vTexts.papersTitle,
+                      onTap: () => _push(
+                        pContext,
+                        PapersScreen(papers: vPapers, settings: settings, items: items),
+                      ),
+                    ),
+                  HomeMenuEntry(
+                    key: const Key('open-statements'),
+                    icon: Icons.account_balance_outlined,
+                    label: vTexts.statementsTitle,
+                    onTap: () =>
+                        _push(pContext, StatementsScreen(items: items, settings: settings)),
+                  ),
+                  HomeMenuEntry(
+                    key: const Key('open-calendar'),
+                    icon: Icons.calendar_month,
+                    label: vTexts.calendarTitle,
+                    onTap: () => _push(pContext, CalendarScreen(items: items)),
+                  ),
+                  HomeMenuEntry(
+                    key: const Key('open-backup'),
+                    icon: Icons.save_alt,
+                    label: vTexts.backupTitle,
+                    onTap: () => _push(
+                      pContext,
+                      BackupScreen(
+                        items: items,
+                        papers: papers,
+                        settings: settings,
+                        crashLog: crashLog,
+                        pcBridge: pcBridge,
+                        weeklySend: weeklySend,
+                      ),
+                    ),
+                  ),
+                  if (settings case final SettingsController vSettings) ...[
+                    HomeMenuEntry(
+                      key: const Key('open-theme'),
+                      icon: Icons.brightness_6_outlined,
+                      label: vTexts.themeTitle,
+                      onTap: () => showThemeSheet(pContext, vSettings),
+                    ),
+                    HomeMenuEntry(
+                      key: const Key('open-lock'),
+                      icon: Icons.lock_outline,
+                      label: vTexts.menuLock,
+                      onTap: () => showSecuritySheet(pContext, vSettings),
+                    ),
+                    HomeMenuEntry(
+                      key: const Key('open-incidents'),
+                      icon: Icons.report_problem_outlined,
+                      label: vTexts.incidentsOpen,
+                      onTap: () => _push(
+                        pContext,
+                        IncidentsScreen(settings: vSettings, proofs: items.proofs),
+                      ),
+                    ),
+                    HomeMenuEntry(
+                      key: const Key('open-claims'),
+                      icon: Icons.health_and_safety_outlined,
+                      label: vTexts.claimsOpen,
+                      onTap: () => _push(pContext, ClaimsScreen(settings: vSettings)),
+                    ),
+                    HomeMenuEntry(
+                      key: const Key('open-meters'),
+                      icon: Icons.speed_outlined,
+                      label: vTexts.metersOpen,
+                      onTap: () => _push(
+                        pContext,
+                        MetersScreen(
+                          settings: vSettings,
+                          readPhoto: switch (items.proofs) {
+                            final ProofStore vProofs => () => vProofs.readPhoto(ProofSource.camera),
+                            null => null,
+                          },
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            ],
-          ],
-        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _chooseFamily(pContext),
@@ -235,6 +247,8 @@ class HomeScreen extends StatelessWidget {
           children: [
             if (weeklySend case final WeeklySendStore vWeekly)
               WeeklySendLateBanner(store: vWeekly, now: () => items.now),
+            if (settings case final SettingsController vSettings)
+              ProfilePicker(settings: vSettings, items: items, papers: papers),
             Expanded(
               child: ListenableBuilder(
                 listenable: items,
@@ -399,7 +413,7 @@ class _BodyState extends State<_Body> {
             papers: vPapers,
             followUpDays: widget.settings?.followUpDays ?? followUpAfterDays,
           ),
-          LatePapersSection(papers: vPapers),
+          LatePapersSection(papers: vPapers, view: items.view),
         ],
         const SizedBox(height: 16),
         if (vAllEvents.isEmpty && items.stopped.isEmpty)

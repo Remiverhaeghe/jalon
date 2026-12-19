@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/papers.dart';
+import '../logic/profiles.dart';
 import '../storage/paper_store.dart';
 import '../storage/proof_store.dart';
 import '../logic/identity_documents.dart';
@@ -92,8 +93,8 @@ class PapersController extends ChangeNotifier {
   /// Remplace tout (restauration d'une sauvegarde).
   Future<void> replaceAll(PaperData pData) => _apply(pData);
 
-  Future<PaperFolder> addFolder(String pName) async {
-    final vFolder = PaperFolder(id: newId(), name: pName.trim());
+  Future<PaperFolder> addFolder(String pName, {String pOwnerId = ''}) async {
+    final vFolder = PaperFolder(id: newId(), name: pName.trim(), ownerId: pOwnerId);
     await _apply(
       PaperData(
         folders: [..._data.folders, vFolder],
@@ -106,6 +107,26 @@ class PapersController extends ChangeNotifier {
 
     return vFolder;
   }
+
+  /// Change le profil d'un dossier : ses règles, papiers et démarches le suivent.
+  Future<void> setFolderOwner(String pFolderId, String pOwnerId) => _apply(
+    PaperData(
+      folders: [
+        for (final vFolder in _data.folders)
+          if (vFolder.id == pFolderId) vFolder.withOwner(pOwnerId) else vFolder,
+      ],
+      identities: _data.identities,
+      rules: _data.rules,
+      papers: _data.papers,
+      todos: _data.todos,
+    ),
+  );
+
+  /// Dossiers du profil montré.
+  List<PaperFolder> foldersOfView(ProfileView pView) => [
+    for (final vFolder in _data.folders)
+      if (pView.shows(vFolder.ownerId)) vFolder,
+  ];
 
   Future<void> removeFolder(String pFolderId) async {
     final vPapers = papersFor(pFolderId);

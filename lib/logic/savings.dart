@@ -7,6 +7,7 @@ class SavingsGoal {
     required this.targetCents,
     this.savedCents = 0,
     this.monthlyCents = 0,
+    this.ownerId = '',
   });
 
   final String id;
@@ -14,6 +15,9 @@ class SavingsGoal {
   final int targetCents;
   final int savedCents;
   final int monthlyCents;
+
+  /// Profil à qui appartient l'objectif ; vide pour « moi ».
+  final String ownerId;
 
   int get leftCents => targetCents > savedCents ? targetCents - savedCents : 0;
 
@@ -45,6 +49,7 @@ class SavingsGoal {
         targetCents: targetCents ?? this.targetCents,
         savedCents: savedCents ?? this.savedCents,
         monthlyCents: monthlyCents ?? this.monthlyCents,
+        ownerId: ownerId,
       );
 
   Map<String, Object?> toJson() => {
@@ -53,6 +58,7 @@ class SavingsGoal {
     'target': targetCents,
     'saved': savedCents,
     'monthly': monthlyCents,
+    if (ownerId.isNotEmpty) 'owner': ownerId,
   };
 
   static SavingsGoal? fromJson(Object? pJson) {
@@ -74,6 +80,7 @@ class SavingsGoal {
       targetCents: vTarget,
       savedCents: vSaved is int && vSaved >= 0 ? vSaved : 0,
       monthlyCents: vMonthly is int && vMonthly >= 0 ? vMonthly : 0,
+      ownerId: pJson['owner'] is String ? (pJson['owner']! as String) : '',
     );
   }
 }
