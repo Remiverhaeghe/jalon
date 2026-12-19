@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
+import '../logic/app_version.dart';
 import '../logic/crash_log.dart';
 import '../logic/diagnostic_files.dart';
 import '../logic/pc_bridge.dart';
