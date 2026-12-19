@@ -251,7 +251,8 @@ class FileProofStore implements ProofStore {
     // Un PDF importé se lit par son texte ; celui d'un scan a gardé son texte à l'ajout
     final rText = isPdfProof(pName) ? await _pdfText(pName) : await readText(pName);
     try {
-      if (await _file(pName)!.exists()) {
+      // Un PDF dont la lecture a échoué n'est pas gardé vide : il sera relu à la prochaine lecture
+      if ((rText != null || !isPdfProof(pName)) && await _file(pName)!.exists()) {
         // Une photo sans texte garde un fichier vide : elle n'est pas relue à chaque recherche
         await vSaved.writeAsBytes(await sealBytes(utf8.encode(rText ?? ''), vKey), flush: true);
       }

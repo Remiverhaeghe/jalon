@@ -62,4 +62,12 @@ void main() {
   test('un texte vide ne donne rien', () {
     expect(readPaper('', vFolders).isEmpty, isTrue);
   });
+
+  test('un texte sans espaces se lit quand même', () {
+    expect(readPaperKind('releve de compte nouveau solde'), PaperKind.bankStatement);
+    expect(readPaperKind('relevedecomptenouveausolde'), PaperKind.bankStatement);
+    final vText = '${'zzzzzzzzzz' * 30}paulfictif';
+    expect(readPaperFolder(vText, vFolders), 'p');
+    expect(readPaperFolder('un texte avec des espaces et pas de nom', vFolders), isNull);
+  });
 }

@@ -5,7 +5,9 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/invoice_reader.dart';
 import '../logic/money.dart';
+import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
+import '../logic/statement_pdf.dart';
 import '../logic/text_pdf.dart';
 import '../state/papers_controller.dart';
 import '../storage/file_sharer.dart';
@@ -13,6 +15,7 @@ import '../storage/proof_store.dart';
 import 'letter_text.dart';
 import 'letters_screen.dart';
 import 'paper_text.dart';
+import 'proof_viewer.dart';
 import 'identity_section.dart';
 import 'statements_screen.dart';
 import '../state/settings_controller.dart';
@@ -292,43 +295,111 @@ class FolderScreen extends StatelessWidget {
     }
   }
 
-  /// Lit sur le téléphone la photo d'un papier rangé et montre ce qu'on y a compris : jour, montant
-  /// et émetteur. Rien n'est appliqué ni enregistré.
+  /// Ouvre le fichier d'un papier : une photo en grand, un PDF dans l'appli que l'utilisateur
+  /// choisit.
+  Future<void> _open(BuildContext pContext, Paper pPaper) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vNavigator = Navigator.of(pContext);
+    final vName = pPaper.proof;
+    final vStore = papers.proofs;
+    if (vName == null || vStore == null) {
+      return;
+    }
+    if (!isPdfProof(vName)) {
+      final vImage = vStore.image(vName);
+      if (vImage == null) {
+        vMessenger.showSnackBar(SnackBar(content: Text(vTexts.proofMissing)));
+
+        return;
+      }
+      await vNavigator.push(MaterialPageRoute<void>(builder: (_) => ProofViewer(image: vImage)));
+
+      return;
+    }
+    final vBytes = await vStore.read(vName);
+    if (vBytes == null) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.proofMissing)));
+
+      return;
+    }
+    await sharer.shareBytes(vName, vBytes, pMime: 'application/pdf');
+  }
+
+  /// Supprime un papier et son fichier, après confirmation.
+  Future<void> _deletePaper(BuildContext pContext, Paper pPaper) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vOk = await showDialog<bool>(
+      context: pContext,
+      builder: (pDialog) => AlertDialog(
+        content: Text(vTexts.papersDeletePaperAsk),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(pDialog, false),
+            child: Text(vTexts.papersCancel),
+          ),
+          FilledButton(
+            key: const Key('paper-delete-ok'),
+            onPressed: () => Navigator.pop(pDialog, true),
+            child: Text(vTexts.papersDeletePaper),
+          ),
+        ],
+      ),
+    );
+    if (vOk ?? false) {
+      await papers.removePaper(pPaper.id);
+    }
+  }
+
+  /// Lit sur le téléphone le fichier d'un papier rangé et montre ce qu'on y a compris : sorte,
+  /// mois, dossier, jour, montant et émetteur. Rien n'est appliqué ni enregistré. Un relevé de
+  /// compte s'ouvre dans l'analyse des relevés.
   Future<void> _read(BuildContext pContext, Paper pPaper) async {
     final vTexts = AppLocalizations.of(pContext);
     final vMessenger = ScaffoldMessenger.of(pContext);
+    final vNavigator = Navigator.of(pContext);
     final vLanguage = _locale(pContext);
     final vName = pPaper.proof;
-    // Un relevé de compte en PDF s'analyse comme dans l'écran Relevés : familles de dépenses,
-    // paiements qui reviennent, budgets
-    if (pPaper.kind == PaperKind.bankStatement && vName != null && isPdfProof(vName)) {
+    final vPdf = vName != null && isPdfProof(vName);
+    final vText = vName == null ? null : await papers.proofs?.searchText(vName);
+    final vBlank = vText == null || vText.trim().isEmpty;
+    // Un relevé rangé comme tel s'analyse même quand son texte ne se lit pas ici
+    if (vBlank && !(vPdf && pPaper.kind == PaperKind.bankStatement)) {
+      vMessenger.showSnackBar(
+        SnackBar(content: Text(vPdf ? vTexts.invoiceNothingPdf : vTexts.invoiceNothing)),
+      );
+
+      return;
+    }
+    final vReading = readPaper(vText ?? '', papers.folders);
+    final vIsStatement =
+        pPaper.kind == PaperKind.bankStatement ||
+        vReading.kind == PaperKind.bankStatement ||
+        isLayoutStatement(vText ?? '');
+    // Un relevé de compte s'analyse comme dans l'écran Relevés : familles de dépenses, paiements
+    // qui reviennent, budgets
+    if (vPdf && vIsStatement) {
       final vItems = items;
       final vBytes = await papers.proofs?.read(vName);
       if (!pContext.mounted) {
         return;
       }
-      if (vItems == null || vBytes == null) {
-        vMessenger.showSnackBar(SnackBar(content: Text(vTexts.statementOpenFromStatements)));
+      if (vItems != null && vBytes != null) {
+        await vNavigator.push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                StatementsScreen(items: vItems, settings: settings, initialBytes: vBytes),
+          ),
+        );
 
         return;
       }
-      await Navigator.of(pContext).push(
-        MaterialPageRoute<void>(
-          builder: (_) => StatementsScreen(items: vItems, settings: settings, initialBytes: vBytes),
-        ),
-      );
-
-      return;
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.statementOpenFromStatements)));
     }
-    final vText = vName == null ? null : await papers.proofs?.readText(vName);
-    final vGuess = vText == null ? null : readInvoice(vText, papers.now);
-    if (vGuess == null || vGuess.isEmpty) {
+    final vGuess = readInvoice(vText ?? '', papers.now);
+    if (vReading.isEmpty && vGuess.isEmpty) {
       vMessenger.showSnackBar(
-        SnackBar(
-          content: Text(
-            vName != null && isPdfProof(vName) ? vTexts.invoiceNothingPdf : vTexts.invoiceNothing,
-          ),
-        ),
+        SnackBar(content: Text(vPdf ? vTexts.invoiceNothingPdf : vTexts.invoiceNothing)),
       );
 
       return;
@@ -336,6 +407,7 @@ class FolderScreen extends StatelessWidget {
     if (!pContext.mounted) {
       return;
     }
+    final vFolder = vReading.folderId == null ? null : papers.folderById(vReading.folderId!);
     await showDialog<void>(
       context: pContext,
       builder: (pDialog) => AlertDialog(
@@ -344,11 +416,30 @@ class FolderScreen extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (vReading.kind case final PaperKind vKind)
+              Text(vTexts.paperReadKind(paperKindLabel(vTexts, vKind))),
+            if (vReading.period case final DateTime vPeriod)
+              Text(
+                vTexts.paperReadMonth(
+                  periodText(vLanguage, vPeriod, vReading.kind?.cadence ?? PaperCadence.monthly),
+                ),
+              ),
+            if (vFolder != null) Text(vTexts.paperReadFolder(vFolder.name)),
             if (vGuess.date case final DateTime vDate)
               Text(vTexts.invoiceDate(DateFormat.yMMMMd(vLanguage).format(vDate))),
             if (vGuess.amountCents case final int vAmount)
               Text(vTexts.invoiceAmount(formatMoney(vAmount, pLanguage: vLanguage))),
             if (vGuess.vendor case final String vVendor) Text(vTexts.invoiceVendor(vVendor)),
+            if (vReading.kind != null && vReading.kind != pPaper.kind) ...[
+              const SizedBox(height: 8),
+              Text(
+                vTexts.paperReadDiffers(
+                  paperKindLabel(vTexts, pPaper.kind),
+                  paperKindLabel(vTexts, vReading.kind!),
+                ),
+                key: const Key('paper-read-differs'),
+              ),
+            ],
           ],
         ),
         actions: [
@@ -529,13 +620,32 @@ class FolderScreen extends StatelessWidget {
                   title: Text(
                     '${paperKindLabel(vTexts, vPaper.kind)} ${periodText(vLocale, vPaper.period, vPaper.kind.cadence)}',
                   ),
-                  trailing: vPaper.proof != null && papers.proofs != null
-                      ? TextButton(
+                  subtitle: vPaper.proof == null ? Text(vTexts.papersNoFile) : null,
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (vPaper.proof != null && papers.proofs != null) ...[
+                        IconButton(
+                          key: Key('paper-open-${vPaper.id}'),
+                          icon: const Icon(Icons.visibility_outlined),
+                          tooltip: vTexts.papersOpenPaper,
+                          onPressed: () => _open(pContext, vPaper),
+                        ),
+                        IconButton(
                           key: Key('paper-read-${vPaper.id}'),
+                          icon: const Icon(Icons.find_in_page_outlined),
+                          tooltip: vTexts.papersRead,
                           onPressed: () => _read(pContext, vPaper),
-                          child: Text(vTexts.papersRead),
-                        )
-                      : null,
+                        ),
+                      ],
+                      IconButton(
+                        key: Key('paper-delete-${vPaper.id}'),
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: vTexts.papersDeletePaper,
+                        onPressed: () => _deletePaper(pContext, vPaper),
+                      ),
+                    ],
+                  ),
                 ),
               _Heading(vTexts.identityTitle),
               IdentitySection(papers: papers, folderId: folderId),

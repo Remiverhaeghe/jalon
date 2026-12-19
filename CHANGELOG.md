@@ -121,6 +121,8 @@
 - Squelette de l'appli : écran d'accueil avec le cadran des 60 prochains jours (vide), thème sombre « Roue », textes en français et en anglais.
 - Calcul des jours restants avant une échéance et position d'une échéance sur le cadran (`lib/logic/due.dart`).
 - CI : mise en forme, analyse, tests avec couverture des règles (95 % au moins), APK, recherche de secrets ; préversion pour Obtainium à chaque fusion sur `main`.
+- Papiers en main : par ligne, trois gestes — voir le fichier (photo en grand ou PDF dans l'appli choisie), lire (sorte, mois, dossier, montant, émetteur ; alerte si la sorte lue n'est pas celle du rangement) et supprimer avec confirmation. Un papier sans fichier se supprime aussi.
+- Import : un papier identique (même dossier, sorte et mois) déjà rangé demande de remplacer, garder les deux ou renoncer.
 
 ### Modifié
 
@@ -130,6 +132,8 @@
 
 ### Corrigé
 
+- Lecture des PDF : « Lire le papier » lisait seulement les photos ; elle lit maintenant aussi les PDF, y compris ceux dont les mots sont collés, et un PDF illisible n'est plus gardé vide (il est relu la fois suivante).
+- Analyse bancaire : un relevé PDF dont l'en-tête est « Débit / Crédit » (sans « EUROS ») est reconnu, les montants à milliers séparés par une espace aussi ; un relevé rangé s'ouvre toujours dans l'analyse des relevés.
 - Icône : bords lisses. Le dôme et le « J » de la borne sont tracés point par point et dessinés huit fois plus grands avant réduction, au lieu des arcs épais de PIL qui laissaient des marches et un crochet inégal.
 - Captures de l'accueil : l'aide du premier lancement ne recouvre plus le cadran.
 - Captures : la police d'icônes se choisit par son nom exact, sans quoi des carrés remplaçaient les icônes selon la variante trouvée.

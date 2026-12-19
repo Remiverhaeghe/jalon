@@ -5,6 +5,7 @@
 library;
 
 import 'papers.dart';
+import 'text_quality.dart';
 
 /// Mots-clés de chaque sorte, écrits sans accent ni majuscule.
 const paperKeywords = <PaperKind, List<String>>{
@@ -126,15 +127,28 @@ class PaperReading {
   bool get isEmpty => kind == null && period == null && folderId == null;
 }
 
+/// Nombre de mots-clés de chaque sorte qui répondent à [pFound] ; les sortes sans mot trouvé
+/// n'y figurent pas.
+Map<PaperKind, int> _scores(String pPlain, bool Function(String) pFound) {
+  final rScores = <PaperKind, int>{};
+  for (final MapEntry(key: vKind, value: vWords) in paperKeywords.entries) {
+    final vCount = vWords.where(pFound).length;
+    if (vCount > 0) {
+      rScores[vKind] = vCount;
+    }
+  }
+
+  return rScores;
+}
+
 /// Sorte au plus grand nombre de mots-clés trouvés ; « autre » ne gagne que si elle est seule, et
 /// rien n'est choisi à égalité entre deux sortes.
 PaperKind? readPaperKind(String pPlain) {
-  final vScores = <PaperKind, int>{};
-  for (final MapEntry(key: vKind, value: vWords) in paperKeywords.entries) {
-    final vFound = vWords.where(pPlain.contains).length;
-    if (vFound > 0) {
-      vScores[vKind] = vFound;
-    }
+  final vScores = _scores(pPlain, (pWord) => pPlain.contains(pWord));
+  if (vScores.isEmpty) {
+    // Un texte sans espaces (« releve de compte » lu « relevedecompte ») se cherche sans espaces
+    final vCompact = pPlain.replaceAll(' ', '');
+    vScores.addAll(_scores(pPlain, (pWord) => vCompact.contains(pWord.replaceAll(' ', ''))));
   }
   final vPrecise = {
     for (final vEntry in vScores.entries)
@@ -209,6 +223,8 @@ DateTime _mostCited(Map<DateTime, int> pCounts) {
 /// précis gagne (le plus de mots), rien à égalité.
 String? readPaperFolder(String pPlain, List<PaperFolder> pFolders) {
   final vWords = pPlain.split(RegExp(r"[^a-z0-9']+")).toSet();
+  // Sans espaces dans le texte, les mots du nom se cherchent collés
+  final vCompact = looksSpaceless(pPlain) ? pPlain.replaceAll(RegExp(r"[^a-z0-9']+"), '') : null;
   String? rId;
   var vBest = 0;
   var vTie = false;
@@ -216,7 +232,13 @@ String? readPaperFolder(String pPlain, List<PaperFolder> pFolders) {
     final vNameWords = plainText(
       vFolder.name,
     ).split(RegExp(r"[^a-z0-9']+")).where((pWord) => pWord.length >= 3).toList();
-    if (vNameWords.isEmpty || !vNameWords.every(vWords.contains)) {
+    if (vNameWords.isEmpty) {
+      continue;
+    }
+    final vFound =
+        vNameWords.every(vWords.contains) ||
+        (vCompact != null && vNameWords.every(vCompact.contains));
+    if (!vFound) {
       continue;
     }
     if (vNameWords.length > vBest) {
