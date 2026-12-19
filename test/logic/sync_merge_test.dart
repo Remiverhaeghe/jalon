@@ -80,7 +80,7 @@ void main() {
   });
 
   test('les suppressions se rangent en JSON et les vieilles s\'oublient', () {
-    final vNow = DateTime.utc(2027, 6, 1);
+    final vNow = DateTime.utc(2027, 7, 1);
     final vBack = deletedFromJson(deletedToJson({'a': vOld, 'b': DateTime.utc(2027, 5, 1)}));
     expect(vBack, {'a': vOld, 'b': DateTime.utc(2027, 5, 1)});
     expect(pruneDeleted(vBack, vNow).keys, ['b']);
