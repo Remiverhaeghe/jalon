@@ -10,6 +10,7 @@ import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'child_vaccines_action.dart';
+import 'prescription_dialog.dart';
 import 'classeur_import_dialog.dart';
 import 'folder_screen.dart';
 import 'paper_import.dart';
@@ -96,6 +97,29 @@ class PapersScreen extends StatelessWidget {
           },
           icon: const Icon(Icons.assignment_outlined),
           label: Text(pTexts.childTasksAction(pChild.name)),
+        ),
+        const SizedBox(height: 8),
+        FilledButton.tonalIcon(
+          key: const Key('child-prescription'),
+          onPressed: () async {
+            final vMessenger = ScaffoldMessenger.of(pContext);
+            final vAsked = await askPrescription(pContext, pChild.name);
+            if (vAsked == null) {
+              return;
+            }
+            final vAdded = await addPrescriptionReminder(
+              pTexts,
+              papers,
+              pChild,
+              vAsked.$1,
+              vAsked.$2,
+            );
+            vMessenger.showSnackBar(
+              SnackBar(content: Text(pTexts.prescriptionAdded(vAdded, pChild.name))),
+            );
+          },
+          icon: const Icon(Icons.medication_outlined),
+          label: Text(pTexts.prescriptionAction(pChild.name)),
         ),
         Padding(
           padding: const EdgeInsets.only(top: 4),

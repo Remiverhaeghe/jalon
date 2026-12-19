@@ -133,4 +133,25 @@ void main() {
     expect(vPapers.data.todos, hasLength(6));
     expect(find.textContaining('déjà dans ses papiers'), findsOneWidget);
   });
+
+  testWidgets('une ordonnance programme un rappel une semaine avant la fin', (pTester) async {
+    final (vPapers, _, _) = await open(pTester, vBaby);
+    await pTester.ensureVisible(find.byKey(const Key('child-prescription')));
+    await pTester.tap(find.byKey(const Key('child-prescription')));
+    await pTester.pumpAndSettle();
+
+    expect(pTester.widget<FilledButton>(find.byKey(const Key('prescription-ok'))).onPressed, isNull);
+
+    await pTester.enterText(find.byKey(const Key('prescription-label')), 'Sirop');
+    await pTester.tap(find.byKey(const Key('prescription-months-1')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('prescription-ok')));
+    await pTester.pump();
+    await pTester.pump(const Duration(milliseconds: 500));
+
+    final vTodo = vPapers.data.todos.single;
+    expect(vTodo.title, startsWith('Renouveler l\'ordonnance : Sirop (fin '));
+    expect(vTodo.due, isNotNull);
+    expect(find.text('1 rappel de renouvellement ajouté pour Léa.'), findsOneWidget);
+  });
 }

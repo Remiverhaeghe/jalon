@@ -51,7 +51,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 9. Pièces d'identité : fin de validité, rappel 3 mois avant, pièces à fournir (fait)
 10. Papiers gérés pour quelqu'un : dossier à part, rappels marqués, export PDF du dossier (fait : rappels marqués du nom, pièces d'identité dans le PDF)
 11. Compteurs de la maison : relevés d'eau, d'électricité et de gaz, consommation, fuite repérée (fait)
-12. Santé et animaux : rendez-vous qui reviennent, ordonnances à renouveler, vétérinaire et vaccins (fait : huit modèles d'entretien, un groupe par personne ou animal)
+12. Santé et animaux : rendez-vous qui reviennent, ordonnances à renouveler (rappel par enfant dans ses papiers, fait), vétérinaire et vaccins (fait : huit modèles d'entretien, un groupe par personne ou animal)
 13. Budget du foyer : dépenses rapportées aux revenus, part par famille, objectif d'économie
 14. Garanties et SAV : lettre de SAV avant la fin de garantie, suivi de la réparation, garantie légale
 15. Sauvegarde automatique vers le PC, une fois par semaine (fait : clé de récupération, envoi à l'ouverture)
@@ -100,7 +100,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 58. Comparaison d'une année à l'autre (déjà fait pour les factures)
 59. Objectifs d'épargne (déjà fait)
 60. Courses de l'entretien (fait : fournitures par entretien, liste des 30 prochains jours, copie)
-61. Famille et enfants (fait : date de naissance d'un proche, calendrier vaccinal, visites obligatoires et bilans dentaires, dépenses par profil ; démarches de l'âge ; reste le suivi des ordonnances)
+61. Famille et enfants (fait : date de naissance d'un proche, calendrier vaccinal, visites obligatoires et bilans dentaires, dépenses par profil ; démarches de l'âge ; reste le )
 62. Voyages (fait : destination, dates, voyageurs, compte à rebours, alertes de pièce d'identité ; liste « avant de partir » cochable, abonnements mis en pause jusqu'au retour)
 63. Fin de vie des équipements (fait : durée de vie attendue, fiche, échéance et rappel)
 64. Apparence : thème, taille du texte, langue (fait)
