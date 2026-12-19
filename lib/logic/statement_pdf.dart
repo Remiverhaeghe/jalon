@@ -96,6 +96,32 @@ final _balance = RegExp(
   r'SOLDE\s+(CREDITEUR|DEBITEUR)\s+AU\s+\d{2}/\d{2}/\d{4}\s+(\d[\d.]*,\d{2})\s*$',
 );
 
+// « SOLDE PRÉCÉDENT » / « NOUVEAU SOLDE », avec ou sans date ; montant négatif par « - » devant ou
+// « D », « DB » derrière, milliers séparés par un point ou une espace.
+final _balanceNamed = RegExp(
+  r'(?:SOLDE\s+PR[EÉ]C[EÉ]DENT|NOUVEAU\s+SOLDE)(?:\s+AU\s+\d{2}/\d{2}/\d{4})?\s+'
+  r'(-\s?)?(\d[\d. \u00a0]*,\d{2})(?:\s*(D|DB|DEBIT|DEBITEUR|C|CR|CREDIT|CREDITEUR))?\s*$',
+  caseSensitive: false,
+);
+
+/// Valeur en centimes d'une ligne de solde, négative si débiteur ; null si ce n'est pas un solde.
+int? _balanceValue(String pRow) {
+  final vDated = _balance.firstMatch(pRow);
+  if (vDated != null) {
+    final vAbs = parseSignedCents(vDated[2]!) ?? 0;
+
+    return vDated[1] == 'DEBITEUR' ? -vAbs : vAbs;
+  }
+  final vNamed = _balanceNamed.firstMatch(pRow);
+  if (vNamed == null) {
+    return null;
+  }
+  final vAbs = parseSignedCents(vNamed[2]!) ?? 0;
+  final vSuffix = (vNamed[3] ?? '').toUpperCase();
+
+  return vNamed[1] != null || vSuffix.startsWith('D') ? -vAbs : vAbs;
+}
+
 /// Résultat du contrôle des soldes d'un relevé : combien d'intervalles entre deux soldes
 /// concordent avec les opérations lues, combien ne concordent pas, combien ne se jugent pas.
 class BalanceCheck {
@@ -128,10 +154,8 @@ BalanceCheck checkLayoutBalances(String pText) {
       vCreditStart = vCreditAt;
       continue;
     }
-    final vBalance = _balance.firstMatch(vRow);
-    if (vBalance != null) {
-      final vAbs = parseSignedCents(vBalance[2]!) ?? 0;
-      final vValue = vBalance[1] == 'DEBITEUR' ? -vAbs : vAbs;
+    final vValue = _balanceValue(vRow);
+    if (vValue != null) {
       if (vPrevious != null && vOps > 0) {
         if (vTitles > 0) {
           vUnknown++;
