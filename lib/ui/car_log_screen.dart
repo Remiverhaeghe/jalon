@@ -84,7 +84,11 @@ class _CarLogScreenState extends State<CarLogScreen> {
         builder: (pBuilder, _) {
           final vGroups = groupsWithUpkeep(widget.items.items);
           if (vGroups.isEmpty) {
-            return EmptyNote(text: vTexts.carLogEmpty, icon: Icons.directions_car_outlined, family: DueFamily.upkeep);
+            return EmptyNote(
+              text: vTexts.carLogEmpty,
+              icon: Icons.directions_car_outlined,
+              family: DueFamily.upkeep,
+            );
           }
           final vGroup = vGroups.contains(_group) ? _group! : vGroups.first;
           final vLog = maintenanceLog(widget.items.items, vGroup);

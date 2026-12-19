@@ -91,7 +91,11 @@ class ClaimsScreen extends StatelessWidget {
         builder: (pContext, _) {
           final vClaims = inView(settings.claims, settings.profileView, (pClaim) => pClaim.ownerId);
           if (vClaims.isEmpty) {
-            return EmptyNote(text: vTexts.claimsEmpty, icon: Icons.health_and_safety_outlined, family: DueFamily.warranty);
+            return EmptyNote(
+              text: vTexts.claimsEmpty,
+              icon: Icons.health_and_safety_outlined,
+              family: DueFamily.warranty,
+            );
           }
           final vNow = clock();
           final vTotals = claimTotals(vClaims, vNow.year);

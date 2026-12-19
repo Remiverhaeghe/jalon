@@ -178,7 +178,11 @@ class IncidentsScreen extends StatelessWidget {
         builder: (pContext, _) {
           final vIncidents = settings.incidents;
           if (vIncidents.isEmpty) {
-            return EmptyNote(text: vTexts.incidentsEmpty, icon: Icons.report_problem_outlined, family: DueFamily.upkeep);
+            return EmptyNote(
+              text: vTexts.incidentsEmpty,
+              icon: Icons.report_problem_outlined,
+              family: DueFamily.upkeep,
+            );
           }
 
           return ListView(

@@ -37,7 +37,11 @@ class InventoryScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             children: [
               if (vRows.isEmpty)
-                EmptyNote(text: vTexts.inventoryNone, icon: Icons.inventory_2_outlined, family: DueFamily.warranty)
+                EmptyNote(
+                  text: vTexts.inventoryNone,
+                  icon: Icons.inventory_2_outlined,
+                  family: DueFamily.warranty,
+                )
               else if (vTotal > 0)
                 Padding(
                   padding: const EdgeInsets.all(8),

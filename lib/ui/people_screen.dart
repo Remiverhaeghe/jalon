@@ -130,7 +130,12 @@ class _PeopleScreenState extends State<PeopleScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
             children: [
-              if (vPeople.isEmpty) EmptyNote(text: vTexts.peopleEmpty, icon: Icons.groups_outlined, family: DueFamily.subscription),
+              if (vPeople.isEmpty)
+                EmptyNote(
+                  text: vTexts.peopleEmpty,
+                  icon: Icons.groups_outlined,
+                  family: DueFamily.subscription,
+                ),
               for (final vPerson in vPeople)
                 Card(
                   child: ListTile(

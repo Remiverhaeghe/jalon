@@ -152,7 +152,11 @@ class PayslipsScreen extends StatelessWidget {
               Text(vTexts.payslipsIntro),
               const SizedBox(height: 16),
               if (vSlips.isEmpty)
-                EmptyNote(text: vTexts.payslipsEmpty, icon: Icons.receipt_long_outlined, family: DueFamily.subscription)
+                EmptyNote(
+                  text: vTexts.payslipsEmpty,
+                  icon: Icons.receipt_long_outlined,
+                  family: DueFamily.subscription,
+                )
               else ...[
                 Text(vTexts.payslipsFindings, style: Theme.of(pContext).textTheme.titleMedium),
                 const SizedBox(height: 8),
