@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-
 import '../l10n/gen/app_localizations.dart';
 import '../logic/child_vaccines.dart';
 import '../logic/papers.dart';
