@@ -173,9 +173,7 @@ void main() {
 
   test('un passage d\'entretien ajouté ou retiré entre au journal', () {
     final vOld = _box();
-    final vDone = vOld.copyWith(
-      history: [DoneEntry(date: DateTime(2026, 11, 3), costCents: 5000)],
-    );
+    final vDone = vOld.copyWith(history: [DoneEntry(date: DateTime(2026, 11, 3), costCents: 5000)]);
     final vAdded = diffItem(vOld, vDone, DateTime(2026, 12, 19));
     expect(vAdded.single.kind, ItemChangeKind.done);
     expect(vAdded.single.from, isNull);
