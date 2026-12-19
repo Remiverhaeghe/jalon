@@ -19,6 +19,7 @@ import '../logic/statement_review.dart';
 import '../logic/vault.dart';
 import '../storage/biometrics.dart';
 import '../storage/settings_store.dart';
+import '../logic/incidents.dart';
 import '../logic/health_claims.dart';
 import '../logic/meters.dart';
 import '../logic/activity_log.dart';
@@ -292,6 +293,15 @@ class SettingsController extends ChangeNotifier {
   }
 
   /// Compteurs d'eau, d'électricité et de gaz, avec leurs relevés.
+  /// Sinistres suivis, le plus récent en premier.
+  List<Incident> get incidents => incidentsFromJson(_saved['incidents']);
+
+  Future<void> setIncidents(List<Incident> pIncidents) async {
+    _saved['incidents'] = incidentsToJson(pIncidents);
+    notifyListeners();
+    await _write();
+  }
+
   /// Soins en attente de remboursement ou remboursés, le plus récent en premier.
   List<HealthClaim> get claims => claimsFromJson(_saved['claims']);
 
@@ -376,6 +386,7 @@ class SettingsController extends ChangeNotifier {
     'cars',
     'taxZone',
     'meters',
+    'incidents',
     'claims',
   ];
 
