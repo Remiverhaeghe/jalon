@@ -34,10 +34,11 @@ class Trip {
       );
 
   /// Jours avant le départ ; négatif une fois parti.
-  int daysToGo(DateTime pNow) =>
-      DateTime.utc(start.year, start.month, start.day)
-          .difference(DateTime.utc(pNow.year, pNow.month, pNow.day))
-          .inDays;
+  int daysToGo(DateTime pNow) => DateTime.utc(
+    start.year,
+    start.month,
+    start.day,
+  ).difference(DateTime.utc(pNow.year, pNow.month, pNow.day)).inDays;
 
   /// Vrai quand le voyage est fini à la date [pNow].
   bool isOver(DateTime pNow) =>
@@ -144,7 +145,11 @@ List<TripAlert> tripAlerts(
       continue;
     }
     final vBest = vDocs.reduce((pA, pB) => pA.expires!.isAfter(pB.expires!) ? pA : pB);
-    final vLimit = DateTime(pTrip.end.year, pTrip.end.month, pTrip.end.day + tripPassportMarginDays);
+    final vLimit = DateTime(
+      pTrip.end.year,
+      pTrip.end.month,
+      pTrip.end.day + tripPassportMarginDays,
+    );
     if (vBest.expires!.isBefore(pTrip.end)) {
       rAlerts.add(
         TripAlert(
