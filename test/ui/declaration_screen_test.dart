@@ -89,6 +89,23 @@ void main() {
     expect(vSharer.sharedBytes.single.name, 'declaration-2026.pdf');
     expect(vSharer.sharedBytes.single.mime, 'application/pdf');
   });
+  testWidgets('le bilan de l\'année résume loyers, régime, avantage et acompte', (pTester) async {
+    final vSettings = await open(pTester);
+    await vSettings.setTaxInstallmentCents(8000);
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('decl-summary-rents')), findsOneWidget);
+    expect(find.byKey(const Key('decl-summary-taxable')), findsOneWidget);
+    expect(find.byKey(const Key('decl-summary-benefit')), findsOneWidget);
+    expect(find.byKey(const Key('decl-summary-installment')), findsOneWidget);
+    expect(find.textContaining('micro, le plus favorable'), findsOneWidget);
+  });
+
+  testWidgets('sans rien à résumer, pas de bilan', (pTester) async {
+    await open(pTester, pFilled: false);
+
+    expect(find.byKey(const Key('decl-summary-rents')), findsNothing);
+  });
   testWidgets('le PDF chiffré demande un mot de passe d\'au moins 8 caractères', (pTester) async {
     final vSharer = MemoryFileSharer();
     await open(pTester, pSharer: vSharer);
