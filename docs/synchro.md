@@ -23,8 +23,9 @@ mot de passe de synchronisation : le même sur tous les appareils.
 
 Élément par élément, la version enregistrée en dernier gagne ; ce qui n'existe que d'un côté est
 gardé. Une suppression se propage : elle est notée (identifiant et jour, six mois) et retire l'élément des
-autres appareils, sauf s'il y a été enregistré après. Les papiers et les réglages ne sont pas encore
-synchronisés.
+autres appareils, sauf s'il y a été enregistré après. Les papiers et les réglages saisis
+sont ajoutés quand ils manquent d'un côté (même identifiant : la version locale reste, rien n'est
+écrasé ni retiré). Les photos et pièces jointes ne voyagent pas encore.
 
 ## Version web
 

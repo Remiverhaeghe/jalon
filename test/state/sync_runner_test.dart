@@ -8,9 +8,12 @@ import 'package:jalon/logic/secret_box.dart';
 import 'package:jalon/net/pc_link.dart';
 import 'package:jalon/net/sync_link.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/state/sync_runner.dart';
 import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/logic/papers.dart';
+import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/pc_bridge_store.dart';
 import 'package:jalon/storage/settings_store.dart';
 
@@ -178,5 +181,37 @@ void main() {
     expect(importBackup(jsonEncode(vHeld)), isEmpty);
     expect((vHeld['deleted']! as Map).keys.toSet(), {'a', 'b'});
     expect(vSettings.deletedItems.keys.toSet(), {'a', 'b'});
+  });
+
+  test('les papiers et réglages d\'ailleurs s\'ajoutent, et partent avec le reste', () async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vPapers = PapersController(MemoryPaperStore(), clock: () => fixedNow);
+    await vPapers.load();
+    await vPapers.addFolder('Local');
+    final vPayload = jsonDecode(exportBackup([sampleSubscription()], fixedNow)) as Map<String, Object?>
+      ..['papers'] = const PaperData(
+        folders: [PaperFolder(id: 'lointain', name: 'Distant')],
+      ).toJson()
+      ..['settings'] = {'cars': <Object?>[]};
+    final vLink = _MemorySyncLink(
+      await sealText(jsonEncode(vPayload), _phrase, pIterations: 1000),
+    );
+
+    final vOutcome = await runSync(
+      pLink: vLink,
+      pBridgeStore: MemoryPcBridgeStore(_ready),
+      pItems: await _open([sampleSubscription()]),
+      pSettings: vSettings,
+      pPapers: vPapers,
+      pPassphrase: _phrase,
+      pIterations: 1000,
+    );
+
+    expect(vOutcome.extras, 2);
+    expect(vPapers.folders.map((v) => v.name).toSet(), {'Local', 'Distant'});
+    expect(vSettings.backupData.keys, contains('cars'));
+    final vHeld = jsonDecode((await openText(vLink.held!, _phrase))!) as Map<String, Object?>;
+    expect(vHeld.keys, containsAll(['papers', 'settings']));
   });
 }

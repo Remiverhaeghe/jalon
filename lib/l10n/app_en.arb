@@ -399,6 +399,8 @@
   "syncOpen": "Sync with the PC",
   "syncDone": "{added, plural, =0{Nothing new from the PC} one{1 item added from the PC} other{{added} items added from the PC}}, {updated, plural, =0{none updated} one{1 updated} other{{updated} updated}}, {removed, plural, =0{none removed} one{1 removed} other{{removed} removed}}. The PC now holds the merged version.",
   "@syncDone": {"placeholders": {"added": {"type": "int"}, "updated": {"type": "int"}, "removed": {"type": "int"}}},
+  "syncExtras": "{count, plural, one{1 paper or setting added.} other{{count} papers or settings added.}}",
+  "@syncExtras": {"placeholders": {"count": {"type": "int"}}},
   "syncNoBridge": "Set up the PC first (address and token).",
   "syncWrongPassphrase": "Password refused: use the one from the last sync.",
   "syncFailed": "Sync stopped: {reason}",

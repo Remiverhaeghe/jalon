@@ -304,6 +304,7 @@ class _BackupScreenState extends State<BackupScreen> {
       pBridgeStore: pStore,
       pItems: widget.items,
       pSettings: widget.settings,
+      pPapers: widget.papers,
       pPassphrase: vPassphrase,
       pIterations: widget.sealIterations,
     );
@@ -312,7 +313,9 @@ class _BackupScreenState extends State<BackupScreen> {
     }
     setState(
       () => _message = switch (vOutcome.status) {
-        SyncStatus.done => pTexts.syncDone(vOutcome.added, vOutcome.updated, vOutcome.removed),
+        SyncStatus.done =>
+          '${pTexts.syncDone(vOutcome.added, vOutcome.updated, vOutcome.removed)}'
+              '${vOutcome.extras > 0 ? ' ${pTexts.syncExtras(vOutcome.extras)}' : ''}',
         SyncStatus.noBridge => pTexts.syncNoBridge,
         SyncStatus.wrongPassphrase => pTexts.syncWrongPassphrase,
         SyncStatus.failed => pTexts.syncFailed(vOutcome.reason ?? ''),
