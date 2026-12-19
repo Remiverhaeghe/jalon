@@ -2,6 +2,10 @@
 
 ## Non publié
 
+### Modifié
+
+- CI : sur une pull request, l'APK Android ne se construit qu'avec l'étiquette « apk » (les constructions en parallèle se heurtaient aux limites de débit de Maven Central).
+
 ### Ajouté
 
 - Bilans : deux tuiles de budget, la somme à mettre de côté chaque mois et ce qu'il reste à payer cette année pour les grosses dépenses (assurances, entretiens, taxe foncière, acompte).

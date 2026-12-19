@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
   workflow_dispatch:
 
 permissions:
@@ -108,6 +109,9 @@ jobs:
 
   apk:
     name: APK Android
+    # Sur une pull request, l'APK ne se construit qu'avec l'étiquette « apk » : trop de constructions
+    # en parallèle se heurtent aux limites de débit de Maven Central (HTTP 429).
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'apk')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     outputs:
