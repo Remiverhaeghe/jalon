@@ -340,10 +340,7 @@ class FileProofStore implements ProofStore {
 
       return vTexts.isEmpty ? null : vTexts.join('\n');
     } on Object catch (pError) {
-      vSpan.end(
-        'PDF scanné illisible : ${pError.runtimeType}',
-        pLevel: LogLevel.error,
-      );
+      vSpan.end('PDF scanné illisible : ${pError.runtimeType}', pLevel: LogLevel.error);
 
       return null;
     }
