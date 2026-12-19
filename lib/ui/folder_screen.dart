@@ -419,7 +419,11 @@ class FolderScreen extends StatelessWidget {
             if (vReading.kind case final PaperKind vKind)
               Text(vTexts.paperReadKind(paperKindLabel(vTexts, vKind))),
             if (vReading.period case final DateTime vPeriod)
-              Text(vTexts.paperReadMonth(periodText(vLanguage, vPeriod, vReading.kind?.cadence ?? PaperCadence.monthly))),
+              Text(
+                vTexts.paperReadMonth(
+                  periodText(vLanguage, vPeriod, vReading.kind?.cadence ?? PaperCadence.monthly),
+                ),
+              ),
             if (vFolder != null) Text(vTexts.paperReadFolder(vFolder.name)),
             if (vGuess.date case final DateTime vDate)
               Text(vTexts.invoiceDate(DateFormat.yMMMMd(vLanguage).format(vDate))),

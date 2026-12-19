@@ -148,9 +148,7 @@ PaperKind? readPaperKind(String pPlain) {
   if (vScores.isEmpty) {
     // Un texte sans espaces (« releve de compte » lu « relevedecompte ») se cherche sans espaces
     final vCompact = pPlain.replaceAll(' ', '');
-    vScores.addAll(
-      _scores(pPlain, (pWord) => vCompact.contains(pWord.replaceAll(' ', ''))),
-    );
+    vScores.addAll(_scores(pPlain, (pWord) => vCompact.contains(pWord.replaceAll(' ', ''))));
   }
   final vPrecise = {
     for (final vEntry in vScores.entries)
@@ -237,7 +235,8 @@ String? readPaperFolder(String pPlain, List<PaperFolder> pFolders) {
     if (vNameWords.isEmpty) {
       continue;
     }
-    final vFound = vNameWords.every(vWords.contains) ||
+    final vFound =
+        vNameWords.every(vWords.contains) ||
         (vCompact != null && vNameWords.every(vCompact.contains));
     if (!vFound) {
       continue;
