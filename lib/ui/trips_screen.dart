@@ -89,7 +89,10 @@ class TripsScreen extends StatelessWidget {
             ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(pDialog).pop(), child: Text(vTexts.papersClose)),
+            TextButton(
+              onPressed: () => Navigator.of(pDialog).pop(),
+              child: Text(vTexts.papersClose),
+            ),
           ],
         );
       },
@@ -134,9 +137,7 @@ class TripsScreen extends StatelessWidget {
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
-            children: [
-              for (final vTrip in vTrips) _tile(pContext, vTexts, vTrip, vNow),
-            ],
+            children: [for (final vTrip in vTrips) _tile(pContext, vTexts, vTrip, vNow)],
           );
         },
       ),

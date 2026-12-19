@@ -43,13 +43,13 @@ class Trip {
     List<String>? travellers,
     List<String>? done,
   }) => Trip(
-        id: id,
-        destination: destination ?? this.destination,
-        start: start ?? this.start,
-        end: end ?? this.end,
-        travellers: travellers ?? this.travellers,
-        done: done ?? this.done,
-      );
+    id: id,
+    destination: destination ?? this.destination,
+    start: start ?? this.start,
+    end: end ?? this.end,
+    travellers: travellers ?? this.travellers,
+    done: done ?? this.done,
+  );
 
   /// Jours avant le départ ; négatif une fois parti.
   int daysToGo(DateTime pNow) => DateTime.utc(
