@@ -181,31 +181,32 @@ void main() {
     expect(find.byKey(const Key('lease-new-v')), findsOneWidget);
   });
 
-  testWidgets('un congé reçu fixe la fin du bail : 3 mois en vide, 1 mois si le préavis est réduit', (
-    pTester,
-  ) async {
-    final vSettings = await open(pTester, vStudio.withLease(vLease));
+  testWidgets(
+    'un congé reçu fixe la fin du bail : 3 mois en vide, 1 mois si le préavis est réduit',
+    (pTester) async {
+      final vSettings = await open(pTester, vStudio.withLease(vLease));
 
-    await pTester.tap(find.byKey(const Key('lease-notice-v')));
-    await pTester.pumpAndSettle();
-    await pTester.tap(find.byKey(const Key('notice-save')));
-    await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('lease-notice-v')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('notice-save')));
+      await pTester.pumpAndSettle();
 
-    expect(vSettings.rental.leases.single.end, DateTime(2027, 3, 6));
-    expect(find.byKey(const Key('lease-penalty-v')), findsOneWidget);
-    expect(find.byKey(const Key('lease-notice-v')), findsNothing);
+      expect(vSettings.rental.leases.single.end, DateTime(2027, 3, 6));
+      expect(find.byKey(const Key('lease-penalty-v')), findsOneWidget);
+      expect(find.byKey(const Key('lease-notice-v')), findsNothing);
 
-    await vSettings.setRental(vStudio.withLease(vLease));
-    await pTester.pumpAndSettle();
-    await pTester.tap(find.byKey(const Key('lease-notice-v')));
-    await pTester.pumpAndSettle();
-    await pTester.tap(find.byKey(const Key('notice-reduced')));
-    await pTester.pump();
-    await pTester.tap(find.byKey(const Key('notice-save')));
-    await pTester.pumpAndSettle();
+      await vSettings.setRental(vStudio.withLease(vLease));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('lease-notice-v')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('notice-reduced')));
+      await pTester.pump();
+      await pTester.tap(find.byKey(const Key('notice-save')));
+      await pTester.pumpAndSettle();
 
-    expect(vSettings.rental.leases.single.end, DateTime(2027, 1, 6));
-  });
+      expect(vSettings.rental.leases.single.end, DateTime(2027, 1, 6));
+    },
+  );
 
   testWidgets('le rendement et la vacance s\'affichent sur la fiche', (pTester) async {
     await open(

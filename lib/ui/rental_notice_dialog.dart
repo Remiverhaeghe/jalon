@@ -8,8 +8,10 @@ typedef NoticeChoice = ({DateTime received, bool reduced});
 
 /// Demande le jour où le congé du locataire est reçu et si un motif ramène le préavis à un mois ;
 /// null quand on renonce.
-Future<NoticeChoice?> askNotice(BuildContext pContext, DateTime pToday) =>
-    showDialog<NoticeChoice>(context: pContext, builder: (_) => _NoticeDialog(today: pToday));
+Future<NoticeChoice?> askNotice(BuildContext pContext, DateTime pToday) => showDialog<NoticeChoice>(
+  context: pContext,
+  builder: (_) => _NoticeDialog(today: pToday),
+);
 
 class _NoticeDialog extends StatefulWidget {
   const _NoticeDialog({required this.today});
