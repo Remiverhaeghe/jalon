@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Bilans : deux tuiles de budget, la somme à mettre de côté chaque mois et ce qu'il reste à payer cette année pour les grosses dépenses (assurances, entretiens, taxe foncière, acompte).
 - Aide à la déclaration : le bilan de l'année ouvre aussi le PDF à imprimer ou à envoyer chiffré au comptable.
 - Budget de l'année : le taux du conjoint et sa part des loyers se notent pour l'estimation de l'acompte, qui répartit les loyers entre les deux taux.
 - Aide à la déclaration : un bilan de l'année en tête de page (loyers encaissés, charges, revenu imposable au régime le plus favorable, réductions et crédits estimés, acompte versé).

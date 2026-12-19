@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
 import '../logic/key_figures.dart';
+import '../logic/year_budget.dart';
 import '../logic/money.dart';
 import '../logic/text_pdf.dart';
 import '../logic/upcoming.dart';
@@ -76,6 +77,18 @@ class ReviewsScreen extends StatelessWidget {
     final vColors = JalonColors.of(pContext);
     final vLanguage = Localizations.localeOf(pContext).languageCode;
     final vFigures = reviewFigures(items.items, items.now);
+    final vBudget = settings == null
+        ? null
+        : provisionFor(
+            bigExpensesOfYear(
+              items.items,
+              items.now.year,
+              pRental: settings!.rental,
+              pInstallmentCents: settings!.taxInstallmentCents,
+            ),
+            items.now.year,
+            items.now,
+          );
 
     return KeyTileGrid(
       tiles: [
@@ -107,6 +120,23 @@ class ReviewsScreen extends StatelessWidget {
           color: vColors.muted,
           valueKey: const Key('tile-incomplete'),
         ),
+        if (vBudget != null && vBudget.totalCents > 0) ...[
+          KeyTile(
+            icon: Icons.account_balance_wallet_outlined,
+            label: pTexts.tileProvision,
+            value: formatMoney(vBudget.monthlyCents, pLanguage: vLanguage),
+            detail: pTexts.tileProvisionDetail,
+            color: vColors.subscription,
+            valueKey: const Key('tile-provision'),
+          ),
+          KeyTile(
+            icon: Icons.hourglass_bottom_outlined,
+            label: pTexts.tileRemaining,
+            value: formatMoney(vBudget.remainingCents, pLanguage: vLanguage),
+            color: vColors.muted,
+            valueKey: const Key('tile-remaining'),
+          ),
+        ],
       ],
     );
   }
