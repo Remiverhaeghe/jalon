@@ -5,7 +5,6 @@ import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/pdf_text.dart';
 import '../storage/self_test_pdf.dart';
-import 'activity_screen.dart';
 
 /// Lignes d'état des données (des nombres seulement, jamais un nom ni un montant) pour le rapport
 /// de problème.
