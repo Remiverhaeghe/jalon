@@ -296,6 +296,18 @@ void main() {
     expect(find.text('Dépenses par famille'), findsOneWidget);
   });
 
+  testWidgets('l\'export CSV partage les lignes lues', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await _open(pTester, () async => _bytes(_csv()), pSharer: vSharer);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('statements-export-csv')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.shared.single.name, 'jalon-releves.csv');
+    expect(vSharer.shared.single.content, startsWith('date;libelle;montant\n'));
+  });
+
   testWidgets('mot de passe trop court ou faux : rien n\'est ouvert', (pTester) async {
     final vSharer = MemoryFileSharer();
     await _open(pTester, () async => _bytes(_csv()), pSharer: vSharer);
