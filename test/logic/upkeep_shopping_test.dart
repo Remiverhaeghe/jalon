@@ -49,7 +49,7 @@ void main() {
   );
 
   test('l\'horizon se règle', () {
-    final vFar = upkeep('c', 'Joint', DateTime(2026, 1, 20));
+    final vFar = upkeep('c', 'Joint', DateTime(2026, 1, 5));
 
     expect(shoppingList([vFar], fixedNow), hasLength(1));
     expect(shoppingList([vFar], fixedNow, pHorizonDays: 5), isEmpty);
