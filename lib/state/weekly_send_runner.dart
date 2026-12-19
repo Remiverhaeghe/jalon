@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../logic/activity_log.dart';
+import '../logic/diagnostic_files.dart';
 import '../logic/exchange.dart';
 import '../logic/meters_exchange.dart';
 import '../logic/pc_bridge.dart';
@@ -58,6 +59,14 @@ Future<WeeklySendResult> runWeeklySend({
         bridgeFileName('compteurs', 'json', vNow),
         utf8.encode(exportMetersExchange(pSettings.meters, vNow)),
       );
+    }
+    final vDiagnostics = diagnosticTexts(
+      pLog: ActivityLog.current,
+      pNow: vNow,
+      pFacts: ['éléments : ${pItems.allItems.length}'],
+    );
+    for (final vFile in vDiagnostics.entries) {
+      await pLink.send(vBridge, bridgeFileName(vFile.key, 'txt', vNow), utf8.encode(vFile.value));
     }
   } on Object catch (pError) {
     noteActivity(

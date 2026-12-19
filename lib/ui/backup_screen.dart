@@ -39,10 +39,10 @@ import 'year_review_share.dart';
 import 'pc_bridge_dialog.dart';
 import 'weekly_send_section.dart';
 import '../logic/activity_log.dart';
+import '../logic/diagnostic_files.dart';
 import '../logic/app_version.dart';
 import 'activity_screen.dart';
 import 'diagnostics.dart';
-import '../logic/problem_report.dart';
 import '../logic/self_test.dart';
 
 /// Sauvegarde et restauration par le presse-papiers : aucun réseau, aucune autorisation. On colle
@@ -399,7 +399,7 @@ class _BackupScreenState extends State<BackupScreen> {
   /// Faits sur les données (des nombres, jamais de contenu) pour le rapport de problème.
   List<String> _reportFacts() => reportFacts(widget.items, widget.papers, widget.settings);
 
-  String _problemReport(DateTime pNow) => buildProblemReport(
+  Map<String, String> _diagnosticFiles(DateTime pNow) => diagnosticTexts(
     pLog: ActivityLog.current,
     pNow: pNow,
     pFacts: _reportFacts(),
@@ -425,12 +425,8 @@ class _BackupScreenState extends State<BackupScreen> {
       if (widget.settings case final SettingsController vSettings)
         if (vSettings.meters.isNotEmpty)
           bridgeFileName('compteurs', 'json', vNow): exportMetersExchange(vSettings.meters, vNow),
-      if (widget.crashLog case final CrashLog vCrash when !vCrash.isEmpty)
-        bridgeFileName('plantages', 'txt', vNow): withVersionHeader(vCrash.text),
-      if (!ActivityLog.current.isEmpty)
-        bridgeFileName('journal', 'txt', vNow): withVersionHeader(ActivityLog.current.text),
-      if (!ActivityLog.current.isEmpty)
-        bridgeFileName('rapport', 'txt', vNow): _problemReport(vNow),
+      for (final vFile in _diagnosticFiles(vNow).entries)
+        bridgeFileName(vFile.key, 'txt', vNow): vFile.value,
     };
     var vSent = 0;
     String? vError;

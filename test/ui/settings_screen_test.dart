@@ -73,9 +73,12 @@ void main() {
 
     expect(vLink.sent.keys, [
       'jalon-journal-20261206-100000.txt',
+      'jalon-journal-erreurs-20261206-100000.txt',
+      'jalon-rapport-20261206-100000.txt',
+      'jalon-etat-20261206-100000.txt',
       'jalon-plantages-20261206-100000.txt',
     ]);
-    expect(find.text('2 fichiers déposés sur le PC.'), findsOneWidget);
+    expect(find.text('5 fichiers déposés sur le PC.'), findsOneWidget);
   });
 
   testWidgets('un dépôt refusé arrête l\'envoi et le dit', (pTester) async {

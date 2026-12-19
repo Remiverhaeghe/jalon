@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/activity_log.dart';
 import 'package:jalon/logic/pc_bridge.dart';
 import 'package:jalon/logic/profiles.dart';
 import 'package:jalon/logic/recovery_crypto.dart';
@@ -21,6 +22,7 @@ void main() {
   late RecoveryKeys vKeys;
 
   setUp(() async {
+    ActivityLog.current = ActivityLog();
     vItems = ItemsController(MemoryItemStore([sampleSubscription()]), clock: () => fixedNow);
     await vItems.load();
     vKeys = await newRecoveryKeys();
@@ -55,6 +57,19 @@ void main() {
       expect(vStore.saved.lastSent, fixedNow);
     },
   );
+
+  test('le journal part aussi, découpé, quand il a des lignes', () async {
+    noteActivity('reglages', 'Réglage écrit');
+    final vStore = MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey));
+    final vLink = MemoryPcLink();
+
+    expect(await run(vStore, vLink, _ready), WeeklySendResult.sent);
+
+    final vNames = vLink.sent.keys.toList();
+    expect(vNames.any((pName) => pName.startsWith('jalon-journal-erreurs-')), isTrue);
+    expect(vNames.any((pName) => pName.startsWith('jalon-journal-reglages-')), isTrue);
+    expect(vNames.any((pName) => pName.startsWith('jalon-etat-')), isTrue);
+  });
 
   test('rien ne part quand l\'envoi est éteint ou qu\'il date de moins d\'une semaine', () async {
     final vLink = MemoryPcLink();

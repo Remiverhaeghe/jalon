@@ -7,6 +7,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
 import '../logic/app_version.dart';
 import '../logic/crash_log.dart';
+import '../logic/diagnostic_files.dart';
 import '../logic/pc_bridge.dart';
 import '../net/pc_link.dart';
 import '../state/items_controller.dart';
@@ -50,10 +51,13 @@ class SettingsScreen extends StatelessWidget {
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vNow = items.now;
     final vFiles = <String, String>{
-      if (!ActivityLog.current.isEmpty)
-        bridgeFileName('journal', 'txt', vNow): withVersionHeader(ActivityLog.current.text),
-      if (crashLog case final CrashLog vCrash when !vCrash.isEmpty)
-        bridgeFileName('plantages', 'txt', vNow): withVersionHeader(vCrash.text),
+      for (final vFile in diagnosticTexts(
+        pLog: ActivityLog.current,
+        pNow: vNow,
+        pFacts: reportFacts(items, papers, settings),
+        pCrashLines: crashLog?.lines ?? const [],
+      ).entries)
+        bridgeFileName(vFile.key, 'txt', vNow): vFile.value,
     };
     if (vFiles.isEmpty) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.logSendNothing)));
