@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Dons et crédits d'impôt : un bouton pose dans les échéances un rappel annuel le 15 décembre pour rassembler les reçus de l'année (prévenu 30 et 7 jours avant).
 - Dons et crédits d'impôt : un rappel signale les familles de reçus (dons, emploi à domicile, garde d'enfant) notées l'an dernier et pas encore cette année, avant la déclaration.
 - Dons et crédits d'impôt : « Lire une photo du reçu » remplit la famille (don, emploi à domicile, garde d'enfant), le montant, la date et l'émetteur d'après le texte du reçu ; tout reste à vérifier avant d'enregistrer.
 - Aide à la déclaration : dans « Ma maison », toutes les cases de l'année réunies en une page (lignes de la 2044, report 4BA, 4BC, 4BB et 4BE, recettes meublées 5ND, dons et crédits d'impôt 7UF, 7DB et 7GA), à imprimer ou partager en PDF.

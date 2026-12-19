@@ -112,6 +112,7 @@ class HouseScreen extends StatelessWidget {
               pBuilder: (_) => TaxReceiptsScreen(
                 settings: vSettings,
                 clock: () => items.now,
+                items: items,
                 readPhoto: switch (items.proofs) {
                   final ProofStore vProofs => () => vProofs.readPhoto(ProofSource.camera),
                   null => null,
