@@ -39,11 +39,22 @@ int referenceYear(RentalData pRental, int pYear) {
 }
 
 /// Acompte mensuel estimé en centimes pour une base annuelle [pBaseCents] et un taux en pourcent ;
-/// 0 sans base ni taux.
-int installmentEstimate(int pBaseCents, double pRatePercent) {
-  if (pBaseCents <= 0 || pRatePercent <= 0) {
+/// 0 sans base ni taux. Quand les loyers sont partagés avec un conjoint qui a son propre taux,
+/// [pSpouseSharePercent] de la base est taxé au taux [pSpouseRate] et le reste au taux [pRatePercent].
+int installmentEstimate(
+  int pBaseCents,
+  double pRatePercent, {
+  double pSpouseRate = 0,
+  double pSpouseSharePercent = 0,
+}) {
+  if (pBaseCents <= 0) {
+    return 0;
+  }
+  final vShare = pSpouseSharePercent.clamp(0, 100) / 100;
+  final vRate = pRatePercent * (1 - vShare) + pSpouseRate * vShare;
+  if (vRate <= 0) {
     return 0;
   }
 
-  return (pBaseCents * pRatePercent / 100 / 12).round();
+  return (pBaseCents * vRate / 100 / 12).round();
 }

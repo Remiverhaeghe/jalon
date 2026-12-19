@@ -91,6 +91,8 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                       pContext,
                       pCents: vSettings.taxInstallmentCents,
                       pRate: vSettings.taxRatePercent,
+                      pSpouseRate: vSettings.taxRateSpousePercent,
+                      pSpouseShare: vSettings.taxSpouseSharePercent,
                       pBaseCents: rentalTaxableBase(
                         vSettings.rental,
                         referenceYear(vSettings.rental, widget.items.now.year),
@@ -98,6 +100,10 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                     );
                     if (vChoice != null) {
                       await vSettings.setTaxRatePercent(vChoice.rate);
+                      await vSettings.setTaxSpouse(
+                        pRate: vChoice.spouseRate,
+                        pSharePercent: vChoice.spouseShare,
+                      );
                       await vSettings.setTaxInstallmentCents(vChoice.cents);
                     }
                   },
