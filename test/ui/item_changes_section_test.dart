@@ -50,7 +50,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('detail-changes')));
     await pTester.pumpAndSettle();
 
-    expect(find.text('19,99 € → 24,99 €'), findsOneWidget);
+    expect(find.text('19,99\u00a0€ → 24,99\u00a0€'), findsOneWidget);
     expect(find.text('aucun → 30 j'), findsOneWidget);
     expect(find.text('Actif → Arrêté'), findsOneWidget);
     // Le plus récent d'abord

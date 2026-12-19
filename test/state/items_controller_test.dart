@@ -322,12 +322,6 @@ void main() {
     await vItems.setFollowUps(const []);
     expect(vScheduler.followUpCalls.last, isEmpty);
   });
-}
-
-class _BrokenWidgetStore implements WidgetStore {
-  @override
-  Future<void> write(Map<String, Object?> pPayload) async =>
-      throw const FileSystemException('plein');
 
   test('save note ce qui change dans le journal de l\'élément', () async {
     final vItems = build(MemoryItemStore([sampleSubscription()]));
@@ -363,4 +357,10 @@ class _BrokenWidgetStore implements WidgetStore {
 
     expect(vItems.byId('a')!.changes, isEmpty);
   });
+}
+
+class _BrokenWidgetStore implements WidgetStore {
+  @override
+  Future<void> write(Map<String, Object?> pPayload) async =>
+      throw const FileSystemException('plein');
 }
