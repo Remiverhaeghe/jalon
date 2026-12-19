@@ -207,29 +207,32 @@ void profilesTests() {
       expect(vAgain.profileView.ownerId, Profile.meId);
     },
   );
-  test('l\'acompte mensuel se garde, ne descend pas sous zéro et part dans la sauvegarde', () async {
-    final vStore = MemorySettingsStore();
-    final vSettings = SettingsController(vStore);
-    await vSettings.load();
+  test(
+    'l\'acompte mensuel se garde, ne descend pas sous zéro et part dans la sauvegarde',
+    () async {
+      final vStore = MemorySettingsStore();
+      final vSettings = SettingsController(vStore);
+      await vSettings.load();
 
-    expect(vSettings.taxInstallmentCents, 0);
+      expect(vSettings.taxInstallmentCents, 0);
 
-    await vSettings.setTaxInstallmentCents(8000);
-    final vAgain = SettingsController(vStore);
-    await vAgain.load();
+      await vSettings.setTaxInstallmentCents(8000);
+      final vAgain = SettingsController(vStore);
+      await vAgain.load();
 
-    expect(vAgain.taxInstallmentCents, 8000);
-    expect(SettingsController.backupKeys, contains('taxInstallment'));
+      expect(vAgain.taxInstallmentCents, 8000);
+      expect(SettingsController.backupKeys, contains('taxInstallment'));
 
-    await vAgain.setTaxInstallmentCents(-5);
-    await vAgain.setTaxRatePercent(11.5);
+      await vAgain.setTaxInstallmentCents(-5);
+      await vAgain.setTaxRatePercent(11.5);
 
-    expect(vAgain.taxInstallmentCents, 0);
-    expect(vAgain.taxRatePercent, 11.5);
-    expect(SettingsController.backupKeys, contains('taxRate'));
+      expect(vAgain.taxInstallmentCents, 0);
+      expect(vAgain.taxRatePercent, 11.5);
+      expect(SettingsController.backupKeys, contains('taxRate'));
 
-    await vAgain.setTaxRatePercent(-1);
+      await vAgain.setTaxRatePercent(-1);
 
-    expect(vAgain.taxRatePercent, 0);
-  });
+      expect(vAgain.taxRatePercent, 0);
+    },
+  );
 }
