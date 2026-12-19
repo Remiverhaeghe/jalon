@@ -108,10 +108,7 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                   ],
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                  child: Text(
-                    vTexts.yearBudgetHint,
-                    style: Theme.of(pContext).textTheme.bodySmall,
-                  ),
+                  child: Text(vTexts.yearBudgetHint, style: Theme.of(pContext).textTheme.bodySmall),
                 ),
               ],
             ],

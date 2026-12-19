@@ -23,9 +23,7 @@ JalonItem boiler({int? pCost = 12000, int pEvery = 12}) => JalonItem(
   family: DueFamily.upkeep,
   name: 'Chaudière',
   everyMonths: pEvery,
-  history: [
-    DoneEntry(date: DateTime(2025, 10, 10), costCents: pCost),
-  ],
+  history: [DoneEntry(date: DateTime(2025, 10, 10), costCents: pCost)],
 );
 
 void main() {
