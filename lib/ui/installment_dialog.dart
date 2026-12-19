@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
 import '../logic/tax_installment.dart';
+import '../logic/tax_notice.dart';
 
 /// Acompte noté et taux de prélèvement du foyer.
 typedef InstallmentChoice = ({int cents, double rate, double spouseRate, double spouseShare});
@@ -18,6 +19,7 @@ Future<InstallmentChoice?> askInstallment(
   required int pBaseCents,
   double pSpouseRate = 0,
   double pSpouseShare = 0,
+  Future<String?> Function()? pReadPhoto,
 }) => showDialog<InstallmentChoice>(
   context: pContext,
   builder: (_) => _InstallmentDialog(
@@ -26,6 +28,7 @@ Future<InstallmentChoice?> askInstallment(
     baseCents: pBaseCents,
     spouseRate: pSpouseRate,
     spouseShare: pSpouseShare,
+    readPhoto: pReadPhoto,
   ),
 );
 
@@ -44,6 +47,7 @@ class _InstallmentDialog extends StatefulWidget {
     required this.baseCents,
     required this.spouseRate,
     required this.spouseShare,
+    this.readPhoto,
   });
 
   final int cents;
@@ -51,6 +55,9 @@ class _InstallmentDialog extends StatefulWidget {
   final int baseCents;
   final double spouseRate;
   final double spouseShare;
+
+  /// Photo de l'avis d'impôt lue sur le téléphone ; absente, pas de bouton.
+  final Future<String?> Function()? readPhoto;
 
   @override
   State<_InstallmentDialog> createState() => _InstallmentDialogState();
@@ -68,6 +75,26 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
   late final _spouseShare = TextEditingController(
     text: widget.spouseShare == 0 ? '' : widget.spouseShare.toString().replaceAll('.', ','),
   );
+
+  String? _photoMessage;
+
+  /// Photo de l'avis : le taux lu remplit le champ, à vérifier.
+  Future<void> _fromPhoto(AppLocalizations pTexts) async {
+    final vText = await widget.readPhoto!();
+    if (!mounted || vText == null) {
+      return;
+    }
+    final vRate = readTaxRate(vText);
+    setState(() {
+      if (vRate == null) {
+        _photoMessage = pTexts.yearBudgetRatePhotoNone;
+
+        return;
+      }
+      _rate.text = vRate.toString().replaceAll('.', ',');
+      _photoMessage = pTexts.yearBudgetRatePhotoRead;
+    });
+  }
 
   @override
   void dispose() {
@@ -119,6 +146,15 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
                 ),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
               ),
+              if (widget.readPhoto != null)
+                TextButton.icon(
+                  key: const Key('installment-photo'),
+                  onPressed: () => _fromPhoto(vTexts),
+                  icon: const Icon(Icons.photo_camera_outlined),
+                  label: Text(vTexts.yearBudgetRatePhoto),
+                ),
+              if (_photoMessage case final String vMessage)
+                Text(vMessage, key: const Key('installment-photo-message')),
               TextField(
                 key: const Key('installment-spouse-rate'),
                 controller: _spouseRate,

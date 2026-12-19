@@ -9,8 +9,15 @@
 
 - CI : sur une pull request, l'APK Android ne se construit qu'avec l'étiquette « apk » (les constructions en parallèle se heurtaient aux limites de débit de Maven Central).
 
+### Modifié
+
+- Ma maison : les tuiles de l'aide à la déclaration, des reçus et du budget de l'année ne figurent plus qu'une fois, dans l'écran Impôts.
+
 ### Ajouté
 
+- Impôts : un bilan par logement loué (loyers, dépenses et solde de l'année, année par année).
+- Impôts : à l'approche du printemps, l'écran annonce la date limite de déclaration au plus tôt et le nombre de jours restants.
+- Budget de l'année : « Lire le taux sur l'avis (photo) » remplit le taux de prélèvement d'après le texte de l'avis d'impôt, à vérifier avant d'enregistrer.
 - Relevés bancaires : « Exporter en CSV » partage les lignes lues (date, libellé, montant) pour un tableur ou le comptable ; le fichier n'est pas chiffré, à la différence du dossier chiffré.
 - Impôts : dans « Ma maison », un écran réunit l'aide à la déclaration, les reçus et le budget de l'année, signale ce qui manque avant de déclarer (un logement sans loyer saisi, des reçus de l'an dernier sans équivalent cette année) et prépare le dossier du comptable : la déclaration et les reçus de l'année en un PDF chiffré par mot de passe.
 - Dons et crédits d'impôt : le bouton d'export partage les reçus de l'année en CSV (date, famille, case, organisme, montant) suivi du total de chaque famille (dépensé, retenu, avantage estimé) pour un tableur ou le comptable.

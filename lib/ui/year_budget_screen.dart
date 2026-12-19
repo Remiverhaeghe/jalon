@@ -14,12 +14,15 @@ import 'installment_dialog.dart';
 /// Les grosses dépenses d'une année, mois par mois, et ce qu'il faut mettre de côté chaque mois
 /// pour les couvrir.
 class YearBudgetScreen extends StatefulWidget {
-  const YearBudgetScreen({super.key, required this.items, this.settings});
+  const YearBudgetScreen({super.key, required this.items, this.settings, this.readPhoto});
 
   final ItemsController items;
 
   /// Réglages où se trouvent les logements loués, pour leur taxe foncière.
   final SettingsController? settings;
+
+  /// Photo de l'avis d'impôt lue sur le téléphone, pour en tirer le taux ; absente sur le web.
+  final Future<String?> Function()? readPhoto;
 
   @override
   State<YearBudgetScreen> createState() => _YearBudgetScreenState();
@@ -93,6 +96,7 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                       pRate: vSettings.taxRatePercent,
                       pSpouseRate: vSettings.taxRateSpousePercent,
                       pSpouseShare: vSettings.taxSpouseSharePercent,
+                      pReadPhoto: widget.readPhoto,
                       pBaseCents: rentalTaxableBase(
                         vSettings.rental,
                         referenceYear(vSettings.rental, widget.items.now.year),
