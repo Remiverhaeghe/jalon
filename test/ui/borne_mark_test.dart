@@ -34,7 +34,10 @@ void main() {
 
   testWidgets('la roue se peint dans toute sa taille', (pTester) async {
     await pTester.pumpWidget(
-      MaterialApp(theme: buildTheme(), home: const Scaffold(body: BorneMark(size: 72))),
+      MaterialApp(
+        theme: buildTheme(),
+        home: const Scaffold(body: BorneMark(size: 72)),
+      ),
     );
 
     expect(find.byType(BorneMark), findsOneWidget);
