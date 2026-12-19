@@ -12,6 +12,7 @@ class PayslipFacts {
     this.leaveCurAcquired,
     this.leaveCurTaken,
     this.leaveCurBalance,
+    this.ownerId = '',
   });
 
   /// Mois du bulletin, ramené au 1er du mois.
@@ -33,6 +34,24 @@ class PayslipFacts {
   final int? leaveCurAcquired;
   final int? leaveCurTaken;
   final int? leaveCurBalance;
+
+  /// Profil à qui appartient le bulletin ; vide pour « moi » (voir `Profile.meId`).
+  final String ownerId;
+
+  /// Le même bulletin, rangé chez [pOwnerId].
+  PayslipFacts withOwner(String pOwnerId) => PayslipFacts(
+    period: period,
+    baseCents: baseCents,
+    rateTenThousandths: rateTenThousandths,
+    bonusCents: bonusCents,
+    leavePrevAcquired: leavePrevAcquired,
+    leavePrevTaken: leavePrevTaken,
+    leavePrevBalance: leavePrevBalance,
+    leaveCurAcquired: leaveCurAcquired,
+    leaveCurTaken: leaveCurTaken,
+    leaveCurBalance: leaveCurBalance,
+    ownerId: pOwnerId,
+  );
 }
 
 /// Ce qu'un contrôle de bulletins peut signaler.
@@ -268,4 +287,28 @@ void _checkExpiry(List<PayslipFacts> pSlips, int pMonths, List<PayslipFinding> p
       PayslipFinding(kind: PayslipFindingKind.leaveExpiring, period: vLast.period, value: vBalance),
     );
   }
+}
+
+/// Contrôle fait séparément pour chaque profil : les bulletins de deux personnes ne se comparent
+/// pas entre eux. Les signalements sortent regroupés par profil, dans l'ordre des mois.
+List<PayslipFinding> analyzePayslipsByOwner(
+  List<PayslipFacts> pSlips, {
+  int pAnnualLeaveCenti = 2500,
+  int pExpiryWarningMonths = 3,
+  int? pMinimumBaseCents,
+}) {
+  final vByOwner = <String, List<PayslipFacts>>{};
+  for (final vSlip in pSlips) {
+    vByOwner.putIfAbsent(vSlip.ownerId, () => []).add(vSlip);
+  }
+
+  return [
+    for (final vGroup in vByOwner.values)
+      ...analyzePayslips(
+        vGroup,
+        pAnnualLeaveCenti: pAnnualLeaveCenti,
+        pExpiryWarningMonths: pExpiryWarningMonths,
+        pMinimumBaseCents: pMinimumBaseCents,
+      ),
+  ];
 }

@@ -7,6 +7,7 @@ import '../logic/money.dart';
 import '../logic/papers.dart';
 import '../logic/payslip_codec.dart';
 import '../logic/payslips.dart';
+import '../logic/profiles.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
@@ -29,6 +30,16 @@ class PayslipsScreen extends StatelessWidget {
             pPaper.period.month == pPeriod.month,
       ) ??
       false;
+
+  String _nameOf(String pOwnerId) {
+    for (final vProfile in settings.profiles) {
+      if (vProfile.id == pOwnerId) {
+        return vProfile.name;
+      }
+    }
+
+    return '';
+  }
 
   String _lang(BuildContext pContext) => Localizations.localeOf(pContext).languageCode;
 
@@ -93,7 +104,7 @@ class PayslipsScreen extends StatelessWidget {
       builder: (_) => _PayslipDialog(now: DateTime.now()),
     );
     if (vSlip != null) {
-      await settings.setPayslip(vSlip);
+      await settings.setPayslip(vSlip.withOwner(ownerForNew(settings.profileView)));
     }
   }
 
@@ -139,8 +150,8 @@ class PayslipsScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: settings,
         builder: (pBuilder, _) {
-          final vSlips = settings.payslips;
-          final vFindings = analyzePayslips(
+          final vSlips = inView(settings.payslips, settings.profileView, (pSlip) => pSlip.ownerId);
+          final vFindings = analyzePayslipsByOwner(
             vSlips,
             pAnnualLeaveCenti: settings.payslipLeaveCenti,
             pMinimumBaseCents: settings.payslipMinimumBase,
@@ -175,20 +186,23 @@ class PayslipsScreen extends StatelessWidget {
                 Text(vTexts.payslipsList, style: Theme.of(pContext).textTheme.titleMedium),
                 for (final vSlip in vSlips.reversed)
                   ListTile(
-                    key: Key('slip-${vSlip.period.toIso8601String()}'),
+                    key: Key('slip-${vSlip.period.toIso8601String()}${vSlip.ownerId}'),
                     title: Text(_month(pContext, vSlip.period)),
                     subtitle: Text(
                       [
                         if (vSlip.baseCents != null)
                           formatMoney(vSlip.baseCents!, pLanguage: vLang),
+                        if (settings.profileView.isAll && vSlip.ownerId.isNotEmpty)
+                          _nameOf(vSlip.ownerId),
                         if (_hasPaper(vSlip.period)) vTexts.payslipsHavePaper,
                       ].join(' · '),
                     ),
                     trailing: IconButton(
-                      key: Key('slip-delete-${vSlip.period.toIso8601String()}'),
+                      key: Key('slip-delete-${vSlip.period.toIso8601String()}${vSlip.ownerId}'),
                       icon: const Icon(Icons.delete_outline),
                       tooltip: vTexts.payslipsDelete,
-                      onPressed: () => settings.removePayslip(vSlip.period),
+                      onPressed: () =>
+                          settings.removePayslip(vSlip.period, pOwnerId: vSlip.ownerId),
                     ),
                   ),
               ],

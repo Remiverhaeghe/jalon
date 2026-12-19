@@ -6,6 +6,7 @@ Map<String, Object?> payslipToJson(PayslipFacts pSlip) => {
   'period': dateToJson(pSlip.period),
   if (pSlip.baseCents != null) 'base': pSlip.baseCents,
   if (pSlip.rateTenThousandths != null) 'rate': pSlip.rateTenThousandths,
+  if (pSlip.ownerId.isNotEmpty) 'owner': pSlip.ownerId,
   if (pSlip.bonusCents != 0) 'bonus': pSlip.bonusCents,
   if (pSlip.leavePrevAcquired != null) 'prevAcquired': pSlip.leavePrevAcquired,
   if (pSlip.leavePrevTaken != null) 'prevTaken': pSlip.leavePrevTaken,
@@ -37,22 +38,27 @@ PayslipFacts? payslipFromJson(Object? pJson) {
     leaveCurAcquired: number('curAcquired'),
     leaveCurTaken: number('curTaken'),
     leaveCurBalance: number('curBalance'),
+    ownerId: pJson['owner'] is String ? pJson['owner']! as String : '',
   );
 }
 
 /// Liste de bulletins relue d'un réglage ; ce qui est abîmé est laissé de côté, un mois n'est
-/// gardé qu'une fois (le dernier lu).
+/// gardé qu'une fois par profil (le dernier lu).
 List<PayslipFacts> payslipsFromJson(Object? pJson) {
-  final vByMonth = <DateTime, PayslipFacts>{};
+  final vByMonth = <(DateTime, String), PayslipFacts>{};
   if (pJson is List) {
     for (final vRaw in pJson) {
       if (payslipFromJson(vRaw) case final PayslipFacts vSlip) {
-        vByMonth[vSlip.period] = vSlip;
+        vByMonth[(vSlip.period, vSlip.ownerId)] = vSlip;
       }
     }
   }
 
-  return vByMonth.values.toList()..sort((pA, pB) => pA.period.compareTo(pB.period));
+  return vByMonth.values.toList()..sort((pA, pB) {
+    final vByPeriod = pA.period.compareTo(pB.period);
+
+    return vByPeriod != 0 ? vByPeriod : pA.ownerId.compareTo(pB.ownerId);
+  });
 }
 
 List<Object?> payslipsToJson(List<PayslipFacts> pSlips) => [
