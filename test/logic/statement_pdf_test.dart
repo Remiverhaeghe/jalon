@@ -150,8 +150,11 @@ void plainHeaderTests() {
       return '01/11/2026 01/11/2026 $pLabel'.padRight(vEnd - pAmount.length) + pAmount;
     }
 
-    final vText = [vHeader, row('PRLV SEPA TEST', '9,99'), row('VIR TEST', '1 200,00', pCredit: true)]
-        .join('\n');
+    final vText = [
+      vHeader,
+      row('PRLV SEPA TEST', '9,99'),
+      row('VIR TEST', '1 200,00', pCredit: true),
+    ].join('\n');
 
     test('l\'en-tête est reconnu avec ou sans EUROS', () {
       expect(isLayoutStatement(vText), isTrue);
