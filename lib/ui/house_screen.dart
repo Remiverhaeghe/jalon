@@ -10,6 +10,7 @@ import 'home_cost_screen.dart';
 import 'incidents_screen.dart';
 import 'meters_screen.dart';
 import 'rental_screen.dart';
+import 'declaration_screen.dart';
 import 'tax_receipts_screen.dart';
 import 'trips_screen.dart';
 import 'year_budget_screen.dart';
@@ -88,6 +89,13 @@ class HouseScreen extends StatelessWidget {
               pIcon: Icons.report_problem_outlined,
               pTitle: vTexts.incidentsOpen,
               pBuilder: (_) => IncidentsScreen(settings: vSettings, proofs: items.proofs),
+            ),
+            _tile(
+              pContext,
+              pKey: const Key('house-declaration'),
+              pIcon: Icons.fact_check_outlined,
+              pTitle: vTexts.declTitle,
+              pBuilder: (_) => DeclarationScreen(settings: vSettings, clock: () => items.now),
             ),
             _tile(
               pContext,
