@@ -197,7 +197,8 @@ class HomeScreen extends StatelessWidget {
                 key: const Key('open-incidents'),
                 icon: Icons.report_problem_outlined,
                 label: vTexts.incidentsOpen,
-                onTap: () => _push(pContext, IncidentsScreen(settings: vSettings)),
+                onTap: () =>
+                    _push(pContext, IncidentsScreen(settings: vSettings, proofs: items.proofs)),
               ),
               HomeMenuEntry(
                 key: const Key('open-claims'),
