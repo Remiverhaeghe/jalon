@@ -354,4 +354,28 @@ void main() {
 
     expect(find.textContaining('Taxe foncière 2026 pas encore saisie'), findsOneWidget);
   });
+
+  testWidgets('un logement dont le bail est fini montre depuis quand il est vacant', (pTester) async {
+    const vUnit = RentalUnit(id: 'u1', name: 'Studio fictif');
+    await open(
+      pTester,
+      RentalData(
+        units: const [vUnit],
+        leases: [
+          RentalLease(
+            unitId: 'u1',
+            tenant: 'Locataire fictif',
+            start: DateTime(2024, 1, 1),
+            end: DateTime(2026, 11, 5),
+            rentCents: 60000,
+          ),
+        ],
+      ),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('rental-vacant-u1')), findsOneWidget);
+    expect(find.textContaining('Sans locataire depuis le'), findsOneWidget);
+    expect(find.textContaining('30 jours'), findsOneWidget);
+  });
 }

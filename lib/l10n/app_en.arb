@@ -1060,6 +1060,8 @@
   "@rentalPropertyTaxMissing": {"placeholders": {"year": {"type": "int"}, "previous": {"type": "String"}, "previousYear": {"type": "int"}}},
   "rentalVacancy": "{months, plural, =1{1 month without a tenant} other{{months} months without a tenant}}",
   "@rentalVacancy": {"placeholders": {"months": {"type": "int"}}},
+  "rentalVacantSince": "No tenant since {date}: {days, plural, =1{1 day} other{{days} days}}, about {lost} of rent not received",
+  "@rentalVacantSince": {"placeholders": {"date": {"type": "String"}, "days": {"type": "int"}, "lost": {"type": "String"}}},
   "rentalPdf": "Year sheet as PDF",
   "accountingExport": "Export for the accountant",
   "accountingCsv": "CSV table",
