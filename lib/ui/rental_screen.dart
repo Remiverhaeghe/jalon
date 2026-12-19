@@ -17,6 +17,7 @@ import '../storage/file_sharer.dart';
 import 'key_tiles.dart';
 import 'rental_accounting_export.dart';
 import 'rental_dialogs.dart';
+import 'rental_inspection_section.dart';
 import 'rental_lease_section.dart';
 import 'rental_pdf.dart';
 import 'theme.dart';
@@ -349,6 +350,13 @@ class _RentalScreenState extends State<RentalScreen> {
               year: _year,
               now: widget.now,
               sharer: widget.sharer,
+            ),
+            RentalInspectionSection(
+              settings: _settings,
+              unit: pUnit,
+              now: widget.now,
+              sharer: widget.sharer,
+              proofs: widget.items?.proofs,
             ),
             for (final vExpense in pData.expensesOf(pUnit.id, _year))
               ListTile(
