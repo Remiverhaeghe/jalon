@@ -9,8 +9,8 @@ import 'package:jalon/ui/share_listener.dart';
 import '../support/fakes.dart';
 import '../support/localized.dart';
 
-class _Inbox implements ShareInbox {
-  _Inbox(this.waiting);
+class FakeInbox implements ShareInbox {
+  FakeInbox(this.waiting);
 
   SharedPayload? waiting;
 
@@ -23,7 +23,7 @@ class _Inbox implements ShareInbox {
   }
 }
 
-Future<void> open(WidgetTester pTester, _Inbox pInbox, SharedTextReader pReader) async {
+Future<void> open(WidgetTester pTester, FakeInbox pInbox, SharedTextReader pReader) async {
   final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
   await vItems.load();
   pTester.view.physicalSize = const Size(800, 3200);
@@ -46,7 +46,7 @@ void main() {
   testWidgets('un texte partagé ouvre le formulaire prérempli après le choix de la famille', (
     pTester,
   ) async {
-    final vInbox = _Inbox(const SharedPayload(kind: SharedKind.text, text: 'x'));
+    final vInbox = FakeInbox(const SharedPayload(kind: SharedKind.text, text: 'x'));
     await open(
       pTester,
       vInbox,
@@ -61,7 +61,7 @@ void main() {
   });
 
   testWidgets('un partage illisible le dit sans ouvrir de formulaire', (pTester) async {
-    final vInbox = _Inbox(const SharedPayload(kind: SharedKind.pdf, path: '/x.pdf'));
+    final vInbox = FakeInbox(const SharedPayload(kind: SharedKind.pdf, path: '/x.pdf'));
     await open(pTester, vInbox, (_) async => null);
 
     expect(find.textContaining('Rien de lisible'), findsOneWidget);
@@ -69,14 +69,14 @@ void main() {
   });
 
   testWidgets('sans partage en attente, l\'accueil reste seul', (pTester) async {
-    await open(pTester, _Inbox(null), (_) async => 'x');
+    await open(pTester, FakeInbox(null), (_) async => 'x');
 
     expect(find.text('accueil'), findsOneWidget);
     expect(find.byKey(const Key('share-family-subscription')), findsNothing);
   });
 
   testWidgets('renoncer au choix de la famille n\'ouvre rien', (pTester) async {
-    final vInbox = _Inbox(const SharedPayload(kind: SharedKind.text, text: 'x'));
+    final vInbox = FakeInbox(const SharedPayload(kind: SharedKind.text, text: 'x'));
     await open(pTester, vInbox, (_) async => 'Facture 10,00 €');
 
     await pTester.tapAt(const Offset(10, 10));
