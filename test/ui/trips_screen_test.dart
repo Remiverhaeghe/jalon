@@ -92,12 +92,7 @@ void main() {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     await vSettings.setTrip(
-      Trip(
-        id: 't',
-        destination: 'Rome',
-        start: DateTime(2027, 3, 10),
-        end: DateTime(2027, 3, 17),
-      ),
+      Trip(id: 't', destination: 'Rome', start: DateTime(2027, 3, 10), end: DateTime(2027, 3, 17)),
     );
     final vItems = ItemsController(
       MemoryItemStore([sampleSubscription(), sampleSubscription(pId: 'b', pName: 'Musique')]),
