@@ -109,7 +109,14 @@ class HouseScreen extends StatelessWidget {
               pKey: const Key('house-receipts'),
               pIcon: Icons.receipt_long_outlined,
               pTitle: vTexts.receiptsTitle,
-              pBuilder: (_) => TaxReceiptsScreen(settings: vSettings, clock: () => items.now),
+              pBuilder: (_) => TaxReceiptsScreen(
+                settings: vSettings,
+                clock: () => items.now,
+                readPhoto: switch (items.proofs) {
+                  final ProofStore vProofs => () => vProofs.readPhoto(ProofSource.camera),
+                  null => null,
+                },
+              ),
             ),
             _tile(
               pContext,

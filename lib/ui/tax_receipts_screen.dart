@@ -13,10 +13,18 @@ import 'receipt_dialog.dart';
 /// Reçus fiscaux de l'année (dons, emploi à domicile, garde d'enfant) : le total de chaque famille,
 /// la case de la déclaration où le reporter et l'avantage estimé.
 class TaxReceiptsScreen extends StatefulWidget {
-  const TaxReceiptsScreen({super.key, required this.settings, this.clock = DateTime.now});
+  const TaxReceiptsScreen({
+    super.key,
+    required this.settings,
+    this.clock = DateTime.now,
+    this.readPhoto,
+  });
 
   final SettingsController settings;
   final DateTime Function() clock;
+
+  /// Photo du reçu lue sur le téléphone ; absente sur la version web.
+  final Future<String?> Function()? readPhoto;
 
   @override
   State<TaxReceiptsScreen> createState() => _TaxReceiptsScreenState();
@@ -27,7 +35,11 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
 
   Future<void> _add(BuildContext pContext) async {
     final vNow = widget.clock();
-    final vChoice = await askReceipt(pContext, DateTime(vNow.year, vNow.month, vNow.day));
+    final vChoice = await askReceipt(
+      pContext,
+      DateTime(vNow.year, vNow.month, vNow.day),
+      pReadPhoto: widget.readPhoto,
+    );
     if (vChoice == null) {
       return;
     }

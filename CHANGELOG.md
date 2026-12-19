@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Dons et crédits d'impôt : « Lire une photo du reçu » remplit la famille (don, emploi à domicile, garde d'enfant), le montant, la date et l'émetteur d'après le texte du reçu ; tout reste à vérifier avant d'enregistrer.
 - Aide à la déclaration : dans « Ma maison », toutes les cases de l'année réunies en une page (lignes de la 2044, report 4BA, 4BC, 4BB et 4BE, recettes meublées 5ND, dons et crédits d'impôt 7UF, 7DB et 7GA), à imprimer ou partager en PDF.
 - Budget de l'année : dans « Ma maison », les grosses dépenses de l'année mois par mois (assurances et contrats payés par trimestre ou par an, entretiens au coût moyen de leurs passages), le total, ce qu'il faut mettre de côté chaque mois pour tout couvrir et, en cours d'année, ce qu'il reste à payer réparti sur les mois qui restent.
 - Dons et crédits d'impôt : dans « Ma maison », un écran range les reçus de dons, d'emploi à domicile et de garde d'enfant par année et par profil, avec le total de chaque famille, la case de la déclaration où le reporter (7UF, 7DB, 7GA) et l'avantage estimé (66 % des dons, 50 % de l'emploi à domicile jusqu'à 12 000 € et de la garde jusqu'à 3 500 €). Les reçus font partie de la sauvegarde.
