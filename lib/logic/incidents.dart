@@ -67,9 +67,11 @@ class Incident {
       return null;
     }
 
-    return DateTime(deadline.year, deadline.month, deadline.day)
-        .difference(DateTime(pNow.year, pNow.month, pNow.day))
-        .inDays;
+    return DateTime(
+      deadline.year,
+      deadline.month,
+      deadline.day,
+    ).difference(DateTime(pNow.year, pNow.month, pNow.day)).inDays;
   }
 
   Incident copyWith({DateTime? declaredOn, DateTime? closedOn, int? receivedCents}) => Incident(

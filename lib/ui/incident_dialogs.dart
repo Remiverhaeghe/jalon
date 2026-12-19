@@ -81,9 +81,7 @@ class _IncidentDialogState extends State<_IncidentDialog> {
           onPressed: () {
             final vTitle = _title.text.trim();
             Navigator.of(pContext).pop(
-              vTitle.isEmpty
-                  ? null
-                  : (title: vTitle, kind: _kind, insurer: _insurer.text.trim()),
+              vTitle.isEmpty ? null : (title: vTitle, kind: _kind, insurer: _insurer.text.trim()),
             );
           },
           child: Text(vTexts.save),
@@ -130,8 +128,9 @@ class _CloseDialogState extends State<_CloseDialog> {
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
         FilledButton(
           key: const Key('incident-close-save'),
-          onPressed: () =>
-              Navigator.of(pContext).pop(_amount.text.trim().isEmpty ? 0 : parseCents(_amount.text)),
+          onPressed: () => Navigator.of(
+            pContext,
+          ).pop(_amount.text.trim().isEmpty ? 0 : parseCents(_amount.text)),
           child: Text(vTexts.save),
         ),
       ],
