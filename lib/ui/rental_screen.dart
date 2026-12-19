@@ -18,6 +18,7 @@ import 'key_tiles.dart';
 import 'rental_accounting_export.dart';
 import 'rental_dialogs.dart';
 import 'rental_inspection_section.dart';
+import 'rental_copro_section.dart';
 import 'rental_lease_section.dart';
 import 'rental_pdf.dart';
 import 'theme.dart';
@@ -351,6 +352,7 @@ class _RentalScreenState extends State<RentalScreen> {
               now: widget.now,
               sharer: widget.sharer,
             ),
+            RentalCoproSection(settings: _settings, unit: pUnit, now: widget.now),
             RentalInspectionSection(
               settings: _settings,
               unit: pUnit,

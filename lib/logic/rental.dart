@@ -3,6 +3,7 @@
 library;
 
 import 'item.dart';
+import 'rental_copro.dart';
 import 'rental_inspection.dart';
 import 'rental_lease.dart';
 import 'rental_payments.dart';
@@ -203,6 +204,8 @@ class RentalData {
     this.landlord = const Landlord(),
     this.payments = const [],
     this.inspections = const [],
+    this.coproCalls = const [],
+    this.coproMeetings = const [],
   });
 
   final List<RentalUnit> units;
@@ -220,6 +223,10 @@ class RentalData {
 
   /// États des lieux d'entrée et de sortie.
   final List<RentalInspection> inspections;
+
+  /// Appels de fonds du syndic et assemblées générales de copropriété.
+  final List<CoproCall> coproCalls;
+  final List<CoproMeeting> coproMeetings;
 
   /// Loyers d'un logement pour une année ; 0 quand rien n'est saisi.
   int rentOf(String pUnitId, int pYear) => rents
@@ -247,6 +254,8 @@ class RentalData {
     Landlord? landlord,
     List<RentPayment>? payments,
     List<RentalInspection>? inspections,
+    List<CoproCall>? coproCalls,
+    List<CoproMeeting>? coproMeetings,
   }) => RentalData(
     units: units ?? this.units,
     expenses: expenses ?? this.expenses,
@@ -255,6 +264,8 @@ class RentalData {
     landlord: landlord ?? this.landlord,
     payments: payments ?? this.payments,
     inspections: inspections ?? this.inspections,
+    coproCalls: coproCalls ?? this.coproCalls,
+    coproMeetings: coproMeetings ?? this.coproMeetings,
   );
 
   /// Note le loyer d'un mois reçu, ou l'efface ([pPayment] avec [pRemove]) ; les loyers de l'année
@@ -300,6 +311,14 @@ class RentalData {
   /// Retire un logement avec ses loyers, ses dépenses et ses baux.
   RentalData withoutUnit(String pUnitId) => RentalData(
     landlord: landlord,
+    coproCalls: [
+      for (final vCall in coproCalls)
+        if (vCall.unitId != pUnitId) vCall,
+    ],
+    coproMeetings: [
+      for (final vOne in coproMeetings)
+        if (vOne.unitId != pUnitId) vOne,
+    ],
     inspections: [
       for (final vOne in inspections)
         if (vOne.unitId != pUnitId) vOne,
@@ -347,6 +366,65 @@ class RentalData {
       inspections.where((pOne) => pOne.unitId == pUnitId).toList()
         ..sort((pA, pB) => pB.date.compareTo(pA.date));
 
+  /// Ajoute ou remplace un appel de fonds ; payé, il crée la charge de copropriété de l'année
+  /// (et la retire quand il ne l'est plus).
+  RentalData withCoproCall(CoproCall pCall) {
+    final vBase = copyWith(
+      coproCalls: [
+        for (final vCall in coproCalls)
+          if (vCall.id != pCall.id) vCall,
+        pCall,
+      ],
+    ).withoutExpense(pCall.expenseId);
+    final vPaid = pCall.paidOn;
+
+    return vPaid == null
+        ? vBase
+        : vBase.withExpense(
+            RentalExpense(
+              id: pCall.expenseId,
+              unitId: pCall.unitId,
+              kind: RentalExpenseKind.coproProvision,
+              amountCents: pCall.amountCents,
+              paidOn: vPaid,
+              label: pCall.label,
+            ),
+          );
+  }
+
+  /// Retire un appel de fonds et la charge qu'il avait créée.
+  RentalData withoutCoproCall(String pId) => copyWith(
+    coproCalls: [
+      for (final vCall in coproCalls)
+        if (vCall.id != pId) vCall,
+    ],
+  ).withoutExpense('copro-$pId');
+
+  /// Appels de fonds d'un logement, du plus ancien au plus récent.
+  List<CoproCall> coproCallsOf(String pUnitId) =>
+      coproCalls.where((pCall) => pCall.unitId == pUnitId).toList()
+        ..sort((pA, pB) => pA.dueOn.compareTo(pB.dueOn));
+
+  RentalData withCoproMeeting(CoproMeeting pMeeting) => copyWith(
+    coproMeetings: [
+      for (final vOne in coproMeetings)
+        if (vOne.id != pMeeting.id) vOne,
+      pMeeting,
+    ],
+  );
+
+  RentalData withoutCoproMeeting(String pId) => copyWith(
+    coproMeetings: [
+      for (final vOne in coproMeetings)
+        if (vOne.id != pId) vOne,
+    ],
+  );
+
+  /// Assemblées d'un logement, de la plus récente à la plus ancienne.
+  List<CoproMeeting> coproMeetingsOf(String pUnitId) =>
+      coproMeetings.where((pOne) => pOne.unitId == pUnitId).toList()
+        ..sort((pA, pB) => pB.date.compareTo(pA.date));
+
   /// Ajoute ou remplace une dépense.
   RentalData withExpense(RentalExpense pExpense) => copyWith(
     expenses: [
@@ -380,6 +458,9 @@ class RentalData {
     if (!landlord.isEmpty) 'landlord': landlord.toJson(),
     if (payments.isNotEmpty) 'payments': [for (final vPay in payments) vPay.toJson()],
     if (inspections.isNotEmpty) 'inspections': [for (final vOne in inspections) vOne.toJson()],
+    if (coproCalls.isNotEmpty) 'coproCalls': [for (final vCall in coproCalls) vCall.toJson()],
+    if (coproMeetings.isNotEmpty)
+      'coproMeetings': [for (final vOne in coproMeetings) vOne.toJson()],
   };
 
   /// Relit les données ; une entrée abîmée est ignorée, le reste est gardé.
@@ -401,6 +482,8 @@ class RentalData {
       landlord: Landlord.fromJson(pJson['landlord']),
       payments: read(pJson['payments'], RentPayment.fromJson),
       inspections: read(pJson['inspections'], RentalInspection.fromJson),
+      coproCalls: read(pJson['coproCalls'], CoproCall.fromJson),
+      coproMeetings: read(pJson['coproMeetings'], CoproMeeting.fromJson),
     );
   }
 }
