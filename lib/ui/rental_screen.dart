@@ -9,6 +9,7 @@ import '../logic/rental_reminder.dart';
 import '../logic/rental_tax.dart';
 import '../logic/property_tax.dart';
 import '../logic/rental_yield.dart';
+import '../logic/vacancy.dart';
 import '../logic/text_pdf.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
@@ -385,6 +386,15 @@ class _RentalScreenState extends State<RentalScreen> {
                     pTexts.rentalVacancy(vMonths),
                 ].join(' · '),
                 key: Key('rental-yield-${pUnit.id}'),
+              ),
+            if (vacancyOf(pData, pUnit, widget.now) case final Vacancy vVacant)
+              Text(
+                pTexts.rentalVacantSince(
+                  vDate.format(vVacant.since),
+                  vVacant.days,
+                  pMoney(vVacant.lostRentCents),
+                ),
+                key: Key('rental-vacant-${pUnit.id}'),
               ),
             if (propertyTaxOf(pData, pUnit, _year) case final vTax when !vTax.isEmpty)
               Text(
