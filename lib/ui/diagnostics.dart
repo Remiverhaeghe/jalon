@@ -1,4 +1,5 @@
 import '../logic/activity_log.dart';
+import '../logic/self_test.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
