@@ -8,6 +8,7 @@
 
 ### Ajouté
 
+- Relevés bancaires : « Exporter en CSV » partage les lignes lues (date, libellé, montant) pour un tableur ou le comptable ; le fichier n'est pas chiffré, à la différence du dossier chiffré.
 - Impôts : dans « Ma maison », un écran réunit l'aide à la déclaration, les reçus et le budget de l'année, signale ce qui manque avant de déclarer (un logement sans loyer saisi, des reçus de l'an dernier sans équivalent cette année) et prépare le dossier du comptable : la déclaration et les reçus de l'année en un PDF chiffré par mot de passe.
 - Dons et crédits d'impôt : le bouton d'export partage les reçus de l'année en CSV (date, famille, case, organisme, montant) suivi du total de chaque famille (dépensé, retenu, avantage estimé) pour un tableur ou le comptable.
 - Bilans : deux tuiles de budget, la somme à mettre de côté chaque mois et ce qu'il reste à payer cette année pour les grosses dépenses (assurances, entretiens, taxe foncière, acompte).

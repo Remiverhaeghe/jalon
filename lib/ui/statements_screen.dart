@@ -10,6 +10,7 @@ import '../logic/key_figures.dart';
 import '../logic/money.dart';
 import '../logic/secret_box.dart';
 import '../logic/statement.dart';
+import '../logic/statement_csv.dart';
 import '../logic/statement_item.dart';
 import '../logic/statement_pack.dart';
 import '../logic/statement_read.dart';
@@ -283,6 +284,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
     }
   }
 
+  Future<void> _exportCsv() => widget.sharer.shareText(
+    'jalon-releves.csv',
+    exportStatementCsv(mergeStatements(_sources)),
+    pMime: 'text/csv',
+  );
+
   Future<void> _add(DetectedSubscription pFound) async {
     await widget.items.save(itemFromDetected(pFound, widget.items.newId()));
     setState(() => _added.add(pFound.id));
@@ -361,6 +368,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 key: const Key('statements-export'),
                 onPressed: () => _export(vTexts),
                 child: Text(vTexts.statementsExport),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                key: const Key('statements-export-csv'),
+                onPressed: _exportCsv,
+                child: Text(vTexts.statementsExportCsv),
               ),
             ],
             TextButton(
