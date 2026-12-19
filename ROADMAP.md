@@ -89,6 +89,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 47. Voiture : coût total au kilomètre (fait)
 48. Sinistres : déclaration, chronologie, photos et PDF joints (fait)
 49. Remboursements de santé : reste à charge (fait)
+50. Aide à la déclaration : toutes les cases de l'année (2044, 2042, 5ND, 7UF, 7DB, 7GA) en une page à imprimer (fait)
 50. Bilan de l'année en PDF (fait)
 51. Travaux et garanties transmis à Atelier et Home (fait : fichier jalon-echeances, lu par Atelier pour les garanties et par Home pour l'entretien)
 52. Ajout par photo d'un courrier (fait : fournisseur, montant, date, préavis, rythme, reconduction proposés)

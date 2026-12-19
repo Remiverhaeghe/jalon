@@ -1,0 +1,97 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/rental.dart';
+import 'package:jalon/logic/tax_receipts.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/file_sharer.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/declaration_screen.dart';
+
+import '../support/localized.dart';
+
+void main() {
+  Future<SettingsController> open(
+    WidgetTester pTester, {
+    bool pFilled = true,
+    FileSharer pSharer = const SystemFileSharer(),
+  }) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    if (pFilled) {
+      await vSettings.setRental(
+        const RentalData(
+          units: [RentalUnit(id: 'u', name: 'Studio fictif')],
+          rents: [RentalRent(unitId: 'u', year: 2026, cents: 600000)],
+        ),
+      );
+      await vSettings.setTaxReceipts([
+        TaxReceipt(
+          id: 'r',
+          kind: ReceiptKind.donation,
+          date: DateTime(2026, 6, 1),
+          cents: 10000,
+        ),
+      ]);
+    }
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(
+      localized(
+        DeclarationScreen(
+          settings: vSettings,
+          clock: () => DateTime(2026, 12, 19, 10),
+          sharer: pSharer,
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+
+    return vSettings;
+  }
+
+  testWidgets('sans rien à reporter, l\'écran l\'explique', (pTester) async {
+    await open(pTester, pFilled: false);
+
+    expect(find.byKey(const Key('decl-empty')), findsOneWidget);
+    expect(find.byKey(const Key('decl-share')), findsNothing);
+  });
+
+  testWidgets('les cases de la 2044, de la 2042 et des reçus sont réunies', (pTester) async {
+    await open(pTester);
+
+    expect(find.byKey(const Key('decl-box-211')), findsOneWidget);
+    expect(find.byKey(const Key('decl-box-4BE')), findsOneWidget);
+    expect(find.byKey(const Key('decl-box-7UF')), findsOneWidget);
+    expect(find.byKey(const Key('decl-empty')), findsNothing);
+  });
+
+  testWidgets('une autre année n\'a pas les mêmes cases', (pTester) async {
+    await open(pTester);
+
+    await pTester.tap(find.byKey(const Key('decl-previous')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('decl-box-211')), findsNothing);
+    expect(find.byKey(const Key('decl-empty')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('decl-next')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('decl-box-211')), findsOneWidget);
+  });
+
+  testWidgets('le PDF à imprimer est partagé', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(pTester, pSharer: vSharer);
+
+    await pTester.runAsync(() async {
+      await pTester.tap(find.byKey(const Key('decl-share')));
+      await Future<void>.delayed(const Duration(seconds: 1));
+    });
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes.single.name, 'declaration-2026.pdf');
+    expect(vSharer.sharedBytes.single.mime, 'application/pdf');
+  });
+}
