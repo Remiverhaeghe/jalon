@@ -128,10 +128,7 @@ void main() {
     test('ownerForNew et inView', () {
       expect(ownerForNew(const ProfileView.only('frere')), 'frere');
       expect(ownerForNew(const ProfileView.all()), Profile.meId);
-      expect(
-        inView(['a', 'b'], const ProfileView.only('x'), (pS) => pS == 'a' ? 'x' : ''),
-        ['a'],
-      );
+      expect(inView(['a', 'b'], const ProfileView.only('x'), (pS) => pS == 'a' ? 'x' : ''), ['a']);
     });
   });
 }
