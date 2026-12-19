@@ -232,6 +232,7 @@ class _BackupScreenState extends State<BackupScreen> {
     DueKind.maintenance => pTexts.icsMaintenance,
     DueKind.expiry => pTexts.icsExpiry,
     DueKind.endOfLife => pTexts.icsEndOfLife,
+    DueKind.promoEnd => pTexts.icsPromoEnd,
     DueKind.mileage => pTexts.icsMileage,
   };
 

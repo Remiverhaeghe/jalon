@@ -24,6 +24,8 @@
   "@dueRowExpiry": {"placeholders": {"family": {"type": "String"}}},
   "dueRowEndOfLife": "{family} · expected end of life",
   "@dueRowEndOfLife": {"placeholders": {"family": {"type": "String"}}},
+  "dueRowPromoEnd": "{family} · end of the promotion",
+  "@dueRowPromoEnd": {"placeholders": {"family": {"type": "String"}}},
   "dueRowKmLeft": "{family} · {km} km left",
   "@dueRowKmLeft": {"placeholders": {"family": {"type": "String"}, "km": {"type": "String"}}},
   "dueRowKmOver": "{family} · {km} km overdue",
@@ -1151,6 +1153,7 @@
   "summaryKindMaintenance": "upkeep",
   "summaryKindExpiry": "warranty end",
   "summaryKindEndOfLife": "end of life of an appliance",
+  "summaryKindPromoEnd": "end of promotion",
   "summaryKindMileage": "upkeep mileage",
   "tourOpen": "Guided tour",
   "tourTitle": "Guided tour",
@@ -1258,6 +1261,8 @@
   "@reminderExpiry": {"placeholders": {"when": {"type": "String"}}},
   "reminderEndOfLife": "Expected end of life {when}: think about replacing it",
   "@reminderEndOfLife": {"placeholders": {"when": {"type": "String"}}},
+  "reminderPromoEnd": "Promotion ends {when}: the price will change",
+  "@reminderPromoEnd": {"placeholders": {"when": {"type": "String"}}},
   "reminderMileage": "Mileage upkeep {when}",
   "@reminderMileage": {"placeholders": {"when": {"type": "String"}}},
   "reminderDigestTitle": "{count} due dates",
@@ -1358,5 +1363,6 @@
   "icsMaintenance": "upkeep",
   "icsExpiry": "warranty ends",
   "icsEndOfLife": "expected end of life",
+  "icsPromoEnd": "end of promotion",
   "icsMileage": "mileage upkeep"
 }
