@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Dons et crédits d'impôt : un bouton pose dans les échéances un rappel annuel le 15 décembre pour rassembler les reçus de l'année (prévenu 30 et 7 jours avant).
 - Dons et crédits d'impôt : un rappel signale les familles de reçus (dons, emploi à domicile, garde d'enfant) notées l'an dernier et pas encore cette année, avant la déclaration.
 - Budget de l'année : la taxe foncière de chaque logement loué y figure, à son jour de paiement quand elle est saisie, sinon prévue le 15 octobre au montant de l'an dernier.
 - Dons et crédits d'impôt : « Lire une photo du reçu » remplit la famille (don, emploi à domicile, garde d'enfant), le montant, la date et l'émetteur d'après le texte du reçu ; tout reste à vérifier avant d'enregistrer.

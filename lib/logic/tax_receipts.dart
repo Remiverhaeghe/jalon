@@ -5,6 +5,7 @@
 /// d'impôt (plafond de 20 % du revenu pour les dons, majorations selon la famille non pris en compte).
 library;
 
+import 'due.dart';
 import 'item.dart';
 
 enum ReceiptKind {
@@ -137,3 +138,37 @@ List<ReceiptKind> missingReceiptKinds(Iterable<TaxReceipt> pReceipts, int pYear)
         !pReceipts.any((v) => v.kind == vKind && v.date.year == pYear))
       vKind,
 ];
+
+/// Jour du rappel annuel pour rassembler les reçus : le 15 décembre, avant la fin de l'année.
+const receiptsReminderMonth = 12;
+const receiptsReminderDay = 15;
+
+/// Prochain 15 décembre à partir de [pNow] (le jour même compris).
+DateTime nextReceiptsReminder(DateTime pNow) {
+  final vThisYear = DateTime(pNow.year, receiptsReminderMonth, receiptsReminderDay);
+  final vToday = DateTime(pNow.year, pNow.month, pNow.day);
+
+  return vToday.isAfter(vThisYear) ? DateTime(pNow.year + 1, 12, 15) : vThisYear;
+}
+
+/// Rappel annuel dans les échéances : un entretien tous les 12 mois dont le dernier passage est
+/// placé un an avant le prochain 15 décembre, pour que l'échéance tombe dessus ; prévenu 30 et
+/// 7 jours avant. Marquer « fait » le recale sur l'année suivante.
+JalonItem receiptsReminder({
+  required String pId,
+  required String pName,
+  required String pNote,
+  required DateTime pNow,
+}) {
+  final vNext = nextReceiptsReminder(pNow);
+
+  return JalonItem(
+    id: pId,
+    family: DueFamily.upkeep,
+    name: pName,
+    note: pNote,
+    everyMonths: 12,
+    remindDays: const [30, 7],
+    history: [DoneEntry(date: DateTime(vNext.year - 1, vNext.month, vNext.day))],
+  );
+}
