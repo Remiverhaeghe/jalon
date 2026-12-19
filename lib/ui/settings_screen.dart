@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
@@ -148,7 +149,7 @@ class SettingsScreen extends StatelessWidget {
               weeklySend: weeklySend,
             ),
           ),
-          if (pcBridge case final PcBridgeStore vStore)
+          if (pcBridge case final PcBridgeStore vStore when !kIsWeb)
             ListTile(
               key: const Key('settings-send-log'),
               leading: const Icon(Icons.computer),

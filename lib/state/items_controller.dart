@@ -41,6 +41,10 @@ class ItemsController extends ChangeNotifier {
   /// Écrit les données du widget d'écran d'accueil ; absent dans les tests qui n'en ont pas besoin.
   final WidgetStore? widget;
 
+  /// Prévenu quand un élément est supprimé (jour compris) : la synchronisation s'en sert pour
+  /// retirer l'élément des autres appareils.
+  void Function(String id, DateTime when)? onRemoved;
+
   var _items = const <JalonItem>[];
   var _muted = const <DueFamily>{};
 
@@ -188,9 +192,12 @@ class ItemsController extends ChangeNotifier {
     if (vIndex < 0) {
       // Un élément neuf revient au profil montré, sauf s'il en a déjà un
       final vOwner = _view.ownerId;
-      vNext.add(pItem.ownerId.isEmpty && vOwner != null ? pItem.copyWith(ownerId: vOwner) : pItem);
+      final vOwned = pItem.ownerId.isEmpty && vOwner != null
+          ? pItem.copyWith(ownerId: vOwner)
+          : pItem;
+      vNext.add(vOwned.copyWith(updatedAt: now));
     } else {
-      vNext[vIndex] = withChanges(vNext[vIndex], pItem, now);
+      vNext[vIndex] = withChanges(vNext[vIndex], pItem, now).copyWith(updatedAt: now);
     }
     await _store.save(vNext);
     final vFirst = _items.isEmpty;
@@ -227,6 +234,7 @@ class ItemsController extends ChangeNotifier {
     ];
     await _store.save(vNext);
     _items = vNext;
+    onRemoved?.call(pId, now);
     notifyListeners();
     noteActivity('elements', 'Élément supprimé, ${vNext.length} restants');
     if (vProof != null) {

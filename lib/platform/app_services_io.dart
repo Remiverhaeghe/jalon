@@ -38,6 +38,7 @@ Future<(ItemsController, SettingsController, PapersController)> openAppServices(
     biometrics: SystemBiometrics(),
   );
   await vSettings.load();
+  vItems.onRemoved = vSettings.noteItemDeleted;
 
   final vPapers = PapersController(
     FilePaperStore(File('${vFolder.path}/papiers.json')),

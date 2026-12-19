@@ -161,6 +161,7 @@ class JalonItem {
     this.promoUntil,
     this.promoNextCents,
     this.changes = const [],
+    this.updatedAt,
   });
 
   /// Rappels de départ : 14 jours et 3 jours avant l'échéance.
@@ -258,6 +259,9 @@ class JalonItem {
   /// Journal des modifications, les plus anciennes d'abord ; tenu par `withChanges`.
   final List<ItemChange> changes;
 
+  /// Dernier enregistrement, à la minute près ; sert à la synchronisation (le plus récent gagne).
+  final DateTime? updatedAt;
+
   /// Vrai quand l'abonnement est suspendu à la date [pNow].
   bool isPaused(DateTime pNow) {
     final vUntil = pausedUntil;
@@ -306,6 +310,7 @@ class JalonItem {
     int? promoNextCents,
     bool clearPromo = false,
     List<ItemChange>? changes,
+    DateTime? updatedAt,
     String? ownerId,
   }) => JalonItem(
     id: id,
@@ -338,6 +343,7 @@ class JalonItem {
     promoUntil: clearPromo ? null : (promoUntil ?? this.promoUntil),
     promoNextCents: clearPromo ? null : (promoNextCents ?? this.promoNextCents),
     changes: changes ?? this.changes,
+    updatedAt: updatedAt ?? this.updatedAt,
   );
 
   Map<String, Object?> toJson() => {
@@ -371,6 +377,7 @@ class JalonItem {
     if (promoNextCents != null) 'promoNext': promoNextCents,
     if (priceChanges.isNotEmpty)
       'priceChanges': [for (final vChange in priceChanges) vChange.toJson()],
+    if (updatedAt != null) 'updated': updatedAt!.toUtc().toIso8601String(),
     if (changes.isNotEmpty) 'changes': [for (final vChange in changes) vChange.toJson()],
   };
 
@@ -434,6 +441,7 @@ class JalonItem {
           : const [],
       promoUntil: dateFromJson(pJson['promoUntil']),
       promoNextCents: vPromoNext is int ? vPromoNext : null,
+      updatedAt: pJson['updated'] is String ? DateTime.tryParse(pJson['updated']! as String) : null,
       changes: vJournal is List
           ? vJournal.map(ItemChange.fromJson).whereType<ItemChange>().toList()
           : const [],

@@ -4,6 +4,11 @@
 
 ### Ajouté
 
+- Synchronisation des papiers et des réglages : dossiers, papiers, à-faire, pièces d'identité et réglages saisis qui manquent d'un côté sont ajoutés depuis l'autre. Ce qui existe déjà garde la version locale : rien n'est écrasé ni retiré, et les photos de papiers ne voyagent pas encore.
+- Synchronisation : une suppression se propage. L'élément supprimé est retiré du PC puis des autres appareils à leur prochaine synchronisation, sauf s'il y a été modifié après. Les suppressions sont gardées six mois.
+- Synchronisation sur le web : le récepteur du PC peut servir la version web (`--web`) ; ouverte depuis l'adresse http du PC, la page se synchronise avec le même bouton, sans réglage d'adresse (seulement le jeton). Une page en HTTPS (GitHub Pages) ne peut pas écrire vers une adresse HTTP de la maison : le navigateur le refuse.
+- Synchronisation avec le PC : Sauvegarde → « Synchroniser avec le PC » récupère la version chiffrée gardée par le PC, la fusionne avec les éléments d'ici (le plus récent gagne) et y dépose le résultat. Le PC ne voit rien en clair : le mot de passe de synchronisation reste sur l'appareil. Récepteur : `tool/synchro/recevoir_synchro.py` (port 8766, même jeton que le pont PC), voir `docs/synchro.md`.
+- Synchronisation (première brique) : chaque élément porte la date de son dernier enregistrement, et la fusion de deux séries d'éléments garde, pour chacun, la version la plus récente (les suppressions ne se propagent pas encore). Le dépôt, le récepteur du PC et l'écran viennent ensuite.
 - Fiches de paie par profil : chaque bulletin est rangé chez celui qui le reçoit (le profil montré), et le contrôle (taux, primes, congés) se fait profil par profil, sans mélanger les bulletins de deux personnes. Un même mois peut exister pour chacun.
 - Journal des modifications : les passages d'entretien notés ou retirés (jour du passage) entrent au journal de l'élément, avec les autres changements.
 - Voyages : depuis l'onglet Maison, noter une destination, un départ, un retour et qui part (moi et les proches). Compte à rebours, et alerte quand la carte d'identité ou le passeport d'un voyageur manque dans ses papiers, expire avant le retour ou moins de six mois après. Rappel « avant de partir » (assurance, carte européenne d'assurance maladie, visa, courrier). Les voyages sont dans la sauvegarde.
@@ -166,6 +171,7 @@
 
 ### Corrigé
 
+- Sauvegarde et envoi hebdomadaire : quand un profil était montré, la sauvegarde complète, l'envoi au PC et le fichier d'échange n'emportaient que ses éléments ; ils prennent maintenant ceux de tous les profils.
 - Lecture des PDF : « Lire le papier » lisait seulement les photos ; elle lit maintenant aussi les PDF, y compris ceux dont les mots sont collés, et un PDF illisible n'est plus gardé vide (il est relu la fois suivante).
 - Analyse bancaire : un relevé PDF dont l'en-tête est « Débit / Crédit » (sans « EUROS ») est reconnu, les montants à milliers séparés par une espace aussi ; un relevé rangé s'ouvre toujours dans l'analyse des relevés.
 - Icône : bords lisses. Le dôme et le « J » de la borne sont tracés point par point et dessinés huit fois plus grands avant réduction, au lieu des arcs épais de PIL qui laissaient des marches et un crochet inégal.

@@ -50,7 +50,7 @@ Future<WeeklySendResult> runWeeklySend({
     await pLink.send(
       vBridge,
       bridgeFileName('echeances', 'json', vNow),
-      utf8.encode(exportExchange(pItems.items, vNow)),
+      utf8.encode(exportExchange(pItems.allItems, vNow)),
     );
     if (pSettings != null && pSettings.meters.isNotEmpty) {
       await pLink.send(
