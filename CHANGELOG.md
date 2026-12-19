@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Synchronisation : une démarche présente des deux côtés est fusionnée sans rien perdre (le fait, l'avancement le plus avancé avec son jour d'envoi, les notes des deux journaux sans doublon), au lieu de garder seulement la version locale.
 - Ordonnances : « Ordonnance de … » est aussi proposé sur les papiers de « Moi » et des proches adultes, avec le même rappel une semaine avant la fin.
 - Papiers d'un enfant : « Ordonnance de … » demande le traitement (un mot) et la durée (1, 2, 3, 6 ou 12 mois) et programme dans son dossier un rappel de renouvellement une semaine avant la fin, sans doublon pour un même mois.
 - Synchronisation : les photos et pièces jointes (factures, papiers, sinistres) voyagent aussi, chiffrées avec le reste ; celles qui manquent d'un côté sont ajoutées depuis l'autre, sans rien écraser. Le message dit combien de photos sont arrivées.
