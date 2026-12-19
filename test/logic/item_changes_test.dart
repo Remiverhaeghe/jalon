@@ -73,7 +73,12 @@ void main() {
       everyMonths: 12,
       everyKm: 15000,
     );
-    final vNew = const JalonItem(id: 'u', family: DueFamily.upkeep, name: 'Vidange', everyMonths: 24);
+    final vNew = const JalonItem(
+      id: 'u',
+      family: DueFamily.upkeep,
+      name: 'Vidange',
+      everyMonths: 24,
+    );
 
     final vDiff = diffItem(vOld, vNew, vNow);
 
