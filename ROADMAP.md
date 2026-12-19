@@ -79,13 +79,13 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 37. Déchiffrer une sauvegarde sur le PC avec la clé de récupération (fait)
 38. Alerte quand l'envoi hebdomadaire est en retard (fait)
 39. Fiche d'urgence en PDF pour un proche (fait)
-40. Résumé du dimanche : échéances des 30 jours (fait ; loyers en retard et papiers à renouveler à ajouter)
-41. Reporter un rappel, heures calmes (fait : heure des rappels au choix ; report d'un rappel à ajouter)
+40. Résumé du dimanche : échéances des 30 jours (fait : échéances, loyers en retard et papiers attendus)
+41. Reporter un rappel, heures calmes (fait : heure des rappels au choix, report des rappels d'un élément)
 42. Fin de promotion : prix qui change après N mois (fait : prix appliqué à l'ouverture, rappel avant la fin)
 43. Bailleur : états des lieux avec photos et PDF
 44. Bailleur : départ d'un locataire (préavis, restitution du dépôt avec pénalité de retard : fait ; relocation à ajouter)
 45. Bailleur : copropriété (appels de fonds, assemblée, charges récupérables)
-46. Bailleur : taxe foncière par logement
+46. Bailleur : taxe foncière par logement (fait : montant, variation, part des loyers)
 47. Voiture : coût total au kilomètre (fait)
 48. Sinistres : déclaration, chronologie (fait ; photos à ajouter)
 49. Remboursements de santé : reste à charge (fait)
@@ -93,7 +93,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 51. Travaux et garanties transmis à Atelier et Home (fait côté Jalon : fichier jalon-echeances ; lecture côté Atelier à faire)
 52. Ajout par photo d'un courrier
 53. Ajout par partage depuis une autre appli
-54. Lecture d'un contrat PDF : durée, préavis, reconduction
+54. Lecture d'un contrat PDF : durée, préavis, reconduction (fait : préavis, rythme, engagement et reconduction proposés à la création)
 55. Import d'un agenda ICS (déjà fait)
 56. Simulateur « et si je résilie » (fait : économie, date d'arrêt et préavis)
 57. Contrats à renégocier (déjà fait)

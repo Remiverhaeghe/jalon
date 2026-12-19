@@ -393,6 +393,23 @@ void main() {
     expect(vStore.saved.single.remindDays, [60, 14]);
   });
 
+  testWidgets('reporter les rappels se voit sur la fiche et se rétablit', (pTester) async {
+    final (vItems, _) = await open(pTester, [sampleSubscription()]);
+
+    await tapText(pTester, 'Streaming test');
+    await tapText(pTester, 'Reporter les rappels');
+    await tapText(pTester, '3 jours');
+
+    expect(vItems.byId('a')!.snoozedUntil, DateTime(2026, 12, 9));
+    expect(find.byKey(const Key('fact-snoozed')), findsOneWidget);
+
+    await tapText(pTester, 'Reporter les rappels');
+    await tapText(pTester, 'Rétablir les rappels');
+
+    expect(vItems.byId('a')!.snoozedUntil, isNull);
+    expect(find.byKey(const Key('fact-snoozed')), findsNothing);
+  });
+
   testWidgets('suspendre un abonnement décale son renouvellement, reprendre le remet', (
     pTester,
   ) async {

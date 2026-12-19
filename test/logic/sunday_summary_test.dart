@@ -22,7 +22,7 @@ void main() {
 
     expect(vList.first.at, DateTime(2026, 12, 20, 18));
     expect(vList.first.count, 2);
-    expect(vList.first.first.item.id, 'a');
+    expect(vList.first.first!.item.id, 'a');
     expect(vList.first.firstDays, 5);
     expect(vList.length, 4);
   });
@@ -53,5 +53,27 @@ void main() {
       sundaySummaries(vEvents, DateTime(2026, 12, 20, 19)).first.at,
       DateTime(2026, 12, 27, 18),
     );
+  });
+
+  test('des retards font un résumé même sans échéance', () {
+    final vList = sundaySummaries(const [], vNow, pLateRents: 2, pLatePapers: 1);
+
+    expect(vList.length, 4);
+    expect(vList.first.count, 0);
+    expect(vList.first.first, isNull);
+    expect(vList.first.firstDays, isNull);
+    expect(vList.first.lateRents, 2);
+    expect(vList.first.latePapers, 1);
+  });
+
+  test('sans retard ni échéance, aucun résumé', () {
+    expect(sundaySummaries(const [], vNow), isEmpty);
+  });
+
+  test('les retards s\'ajoutent au résumé des échéances', () {
+    final vList = sundaySummaries([event('a', DateTime(2026, 12, 25))], vNow, pLateRents: 1);
+
+    expect(vList.first.count, 1);
+    expect(vList.first.lateRents, 1);
   });
 }

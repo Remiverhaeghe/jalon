@@ -3,7 +3,13 @@ import 'due.dart';
 
 /// Le résumé du dimanche : ce qui tombe dans les 30 jours qui suivent.
 class SundaySummary {
-  const SundaySummary({required this.at, required this.count, required this.first});
+  const SundaySummary({
+    required this.at,
+    required this.count,
+    this.first,
+    this.lateRents = 0,
+    this.latePapers = 0,
+  });
 
   /// Moment de la notification, heure locale.
   final DateTime at;
@@ -11,15 +17,22 @@ class SundaySummary {
   /// Nombre d'échéances dans la fenêtre.
   final int count;
 
-  /// La plus proche, pour la nommer.
-  final DueEvent first;
+  /// La plus proche, pour la nommer ; null quand le résumé ne porte que sur des retards.
+  final DueEvent? first;
 
-  /// Jours entre le dimanche et la première échéance.
-  int get firstDays => daysUntil(first.date, at);
+  /// Loyers en retard au moment de la programmation.
+  final int lateRents;
+
+  /// Papiers attendus depuis plusieurs mois et toujours absents, au moment de la programmation.
+  final int latePapers;
+
+  /// Jours entre le dimanche et la première échéance ; null sans échéance.
+  int? get firstDays => first == null ? null : daysUntil(first!.date, at);
 }
 
 /// Résumés des [pWeeks] prochains dimanches à [pHour] heures, un par dimanche qui a au moins une
-/// échéance datée entre ce jour-là et [pWindowDays] jours plus tard. Les échéances au kilomètre,
+/// échéance datée entre ce jour-là et [pWindowDays] jours plus tard, ou quand des loyers ou des
+/// papiers sont en retard. Les échéances au kilomètre,
 /// sans date, n'y figurent pas.
 List<SundaySummary> sundaySummaries(
   Iterable<DueEvent> pEvents,
@@ -27,6 +40,8 @@ List<SundaySummary> sundaySummaries(
   int pWeeks = 4,
   int pHour = 18,
   int pWindowDays = 30,
+  int pLateRents = 0,
+  int pLatePapers = 0,
 }) {
   final vDated = [
     for (final vEvent in pEvents)
@@ -46,8 +61,16 @@ List<SundaySummary> sundaySummaries(
       for (final vEvent in vDated)
         if (daysUntil(vEvent.date, vAt) >= 0 && daysUntil(vEvent.date, vAt) <= pWindowDays) vEvent,
     ];
-    if (vInside.isNotEmpty) {
-      rSummaries.add(SundaySummary(at: vAt, count: vInside.length, first: vInside.first));
+    if (vInside.isNotEmpty || pLateRents > 0 || pLatePapers > 0) {
+      rSummaries.add(
+        SundaySummary(
+          at: vAt,
+          count: vInside.length,
+          first: vInside.isEmpty ? null : vInside.first,
+          lateRents: pLateRents,
+          latePapers: pLatePapers,
+        ),
+      );
     }
   }
 

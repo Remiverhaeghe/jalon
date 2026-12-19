@@ -59,7 +59,40 @@ void main() {
     final vSummary = vScheduler.summaryCalls.single.first;
     expect(vSummary.at, DateTime(2026, 12, 6, 18));
     expect(vSummary.count, 1);
-    expect(vSummary.first.item.id, 'a');
+    expect(vSummary.first!.item.id, 'a');
+  });
+
+  test('les retards de loyers et de papiers entrent dans le résumé du dimanche', () async {
+    final vScheduler = FakeScheduler();
+    final vItems = build(MemoryItemStore(), pScheduler: vScheduler);
+    await vItems.load();
+    expect(vScheduler.summaryCalls.last, isEmpty);
+
+    await vItems.setSummaryAlerts(lateRents: 2, latePapers: 1);
+
+    final vSummary = vScheduler.summaryCalls.last.first;
+    expect(vSummary.lateRents, 2);
+    expect(vSummary.latePapers, 1);
+    expect(vSummary.count, 0);
+
+    final vCalls = vScheduler.summaryCalls.length;
+    await vItems.setSummaryAlerts(lateRents: 2, latePapers: 1);
+    expect(vScheduler.summaryCalls.length, vCalls);
+  });
+
+  test('un élément dont les rappels sont reportés ne sonne pas avant le jour choisi', () async {
+    final vScheduler = FakeScheduler();
+    final vItem = sampleSubscription();
+    final vItems = build(MemoryItemStore([vItem]), pScheduler: vScheduler);
+    await vItems.load();
+    final vBefore = vScheduler.calls.last.length;
+    expect(vBefore, greaterThan(0));
+
+    await vItems.save(vItem.copyWith(snoozedUntil: DateTime(2026, 12, 19)));
+
+    final vAfter = vScheduler.calls.last;
+    expect(vAfter.every((pReminder) => !pReminder.at.isBefore(DateTime(2026, 12, 19))), isTrue);
+    expect(vAfter.length, lessThan(vBefore));
   });
 
   test(

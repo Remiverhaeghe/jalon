@@ -47,7 +47,7 @@ abstract interface class ProofStore {
   /// photo sans texte lisible.
   Future<String?> readText(String pName);
 
-  /// Prend ou choisit une photo et rend le texte lu dessus, sans la ranger : sert à remplir un
+  /// Prend ou choisit une photo (ou un PDF) et rend le texte lu dessus, sans la ranger : sert à remplir un
   /// nouvel élément depuis une facture. Null quand on renonce ou que rien n'est lisible.
   Future<String?> readPhoto(ProofSource pSource);
 
@@ -197,10 +197,19 @@ class FileProofStore implements ProofStore {
 
   @override
   Future<String?> readPhoto(ProofSource pSource) async {
-    if (pSource == ProofSource.pdf || pSource == ProofSource.scan) {
+    if (pSource == ProofSource.scan) {
       return null;
     }
     final vPicked = await picker(pSource);
+    if (pSource == ProofSource.pdf) {
+      // Un contrat PDF : son texte est lu sur le téléphone, le fichier n'est pas rangé
+      if (vPicked == null) {
+        return null;
+      }
+      final vRead = pdfReader(await vPicked.bytes()).trim();
+
+      return vRead.isEmpty ? null : vRead;
+    }
 
     return vPicked == null ? null : _recognize(await vPicked.bytes());
   }

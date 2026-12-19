@@ -4,6 +4,10 @@
 
 ### Ajouté
 
+- Report des rappels d'un élément : depuis sa fiche, « Reporter les rappels » (jusqu'à demain, 3 jours, une semaine) fait taire les notifications de cet élément jusqu'au jour choisi, sans bouger l'échéance ; la fiche indique le report et permet de le rétablir.
+- Résumé du dimanche : il cite aussi les loyers en retard et les papiers attendus depuis plusieurs mois, et part même sans échéance dans les 30 jours quand il y a un retard.
+- Lecture d'un contrat PDF : à la création d'un abonnement, un bouton lit le texte du PDF sur le téléphone et propose le préavis (jours, semaines ou mois), le rythme de paiement et une note d'engagement (durée, reconduction tacite ou non). Rien n'est enregistré avant ta validation.
+- Taxe foncière par logement : sous chaque logement loué, le montant de l'année, la variation sur l'année précédente et sa part dans les loyers ; un rappel discret quand celle de l'an dernier n'est pas encore saisie cette année.
 - Simulateur « Et si je résilie ? » (dans les revues) : on coche des abonnements, l'écran additionne l'économie par an, par mois et sur dix ans, et donne la date où l'arrêt prend effet, avec la date limite du préavis (ou le renouvellement suivant si elle est passée). Rien n'est modifié.
 - Contrôle des soldes d'un relevé : les lignes « SOLDE PRÉCÉDENT » et « NOUVEAU SOLDE » (avec ou sans date, négatif par « - » ou « D ») comptent comme les soldes datés, pour signaler une lecture qui ne tombe pas juste.
 - Journaux plus utiles : gravité des lignes (information, avertissement, erreur) avec filtre « Erreurs et avertissements » et pastille sur le bouton du journal quand un problème date de moins de deux jours ; rapport de problème en un bouton (version, état des données en nombres, derniers problèmes, plantages, dernières lignes) partagé ou déposé au PC ; durée et lignes numérotées pour un import ou une lecture de relevé ; note « arrêt non propre » au démarrage si l'appli a été coupée net ; journal détaillé en option ; « Tout tester » (données, lecteur de PDF sur un PDF fabriqué, journal, stockage des photos). Jamais de contenu ni de message d'erreur.
