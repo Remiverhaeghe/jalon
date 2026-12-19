@@ -3,6 +3,7 @@
 library;
 
 import 'item.dart';
+import 'rental_inspection.dart';
 import 'rental_lease.dart';
 import 'rental_payments.dart';
 
@@ -201,6 +202,7 @@ class RentalData {
     this.leases = const [],
     this.landlord = const Landlord(),
     this.payments = const [],
+    this.inspections = const [],
   });
 
   final List<RentalUnit> units;
@@ -215,6 +217,9 @@ class RentalData {
 
   /// Loyers reçus mois par mois.
   final List<RentPayment> payments;
+
+  /// États des lieux d'entrée et de sortie.
+  final List<RentalInspection> inspections;
 
   /// Loyers d'un logement pour une année ; 0 quand rien n'est saisi.
   int rentOf(String pUnitId, int pYear) => rents
@@ -241,6 +246,7 @@ class RentalData {
     List<RentalLease>? leases,
     Landlord? landlord,
     List<RentPayment>? payments,
+    List<RentalInspection>? inspections,
   }) => RentalData(
     units: units ?? this.units,
     expenses: expenses ?? this.expenses,
@@ -248,6 +254,7 @@ class RentalData {
     leases: leases ?? this.leases,
     landlord: landlord ?? this.landlord,
     payments: payments ?? this.payments,
+    inspections: inspections ?? this.inspections,
   );
 
   /// Note le loyer d'un mois reçu, ou l'efface ([pPayment] avec [pRemove]) ; les loyers de l'année
@@ -293,6 +300,10 @@ class RentalData {
   /// Retire un logement avec ses loyers, ses dépenses et ses baux.
   RentalData withoutUnit(String pUnitId) => RentalData(
     landlord: landlord,
+    inspections: [
+      for (final vOne in inspections)
+        if (vOne.unitId != pUnitId) vOne,
+    ],
     payments: [
       for (final vPay in payments)
         if (vPay.unitId != pUnitId) vPay,
@@ -314,6 +325,27 @@ class RentalData {
         if (vRent.unitId != pUnitId) vRent,
     ],
   );
+
+  /// Ajoute ou remplace un état des lieux.
+  RentalData withInspection(RentalInspection pInspection) => copyWith(
+    inspections: [
+      for (final vOne in inspections)
+        if (vOne.id != pInspection.id) vOne,
+      pInspection,
+    ],
+  );
+
+  RentalData withoutInspection(String pId) => copyWith(
+    inspections: [
+      for (final vOne in inspections)
+        if (vOne.id != pId) vOne,
+    ],
+  );
+
+  /// États des lieux d'un logement, du plus récent au plus ancien.
+  List<RentalInspection> inspectionsOf(String pUnitId) =>
+      inspections.where((pOne) => pOne.unitId == pUnitId).toList()
+        ..sort((pA, pB) => pB.date.compareTo(pA.date));
 
   /// Ajoute ou remplace une dépense.
   RentalData withExpense(RentalExpense pExpense) => copyWith(
@@ -347,6 +379,7 @@ class RentalData {
     if (leases.isNotEmpty) 'leases': [for (final vLease in leases) vLease.toJson()],
     if (!landlord.isEmpty) 'landlord': landlord.toJson(),
     if (payments.isNotEmpty) 'payments': [for (final vPay in payments) vPay.toJson()],
+    if (inspections.isNotEmpty) 'inspections': [for (final vOne in inspections) vOne.toJson()],
   };
 
   /// Relit les données ; une entrée abîmée est ignorée, le reste est gardé.
@@ -367,6 +400,7 @@ class RentalData {
       leases: read(pJson['leases'], RentalLease.fromJson),
       landlord: Landlord.fromJson(pJson['landlord']),
       payments: read(pJson['payments'], RentPayment.fromJson),
+      inspections: read(pJson['inspections'], RentalInspection.fromJson),
     );
   }
 }
