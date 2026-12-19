@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import 'app.dart';
 import 'logic/activity_log.dart';
+import 'logic/app_version.dart';
 import 'logic/fire_and_log.dart';
 import 'logic/follow_up_reminders.dart';
 import 'logic/paper_reminders.dart';
@@ -17,6 +18,14 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Le journal s'ouvre d'abord : la première programmation des rappels y est notée
   await openActivityLog();
+  noteActivity(
+    'demarrage',
+    ActivityLog.current.endedCleanly
+        ? 'Démarrage de Jalon $appVersionFull'
+        : 'Démarrage après un arrêt non propre : l\'appli a été coupée sans passer en arrière-plan',
+    pLevel: ActivityLog.current.endedCleanly ? LogLevel.info : LogLevel.warning,
+  );
+  noteActivity('ecrans', 'Appli : resumed');
   final (vItems, vSettings, vPapers) = await openAppServices();
   final vCrashLog = await openCrashLog();
   final vPcBridge = await openPcBridge();
@@ -25,11 +34,15 @@ Future<void> main() async {
   FlutterError.onError = (pDetails) {
     FlutterError.presentError(pDetails);
     vCrashLog.record(pDetails.exception, pDetails.stack ?? StackTrace.empty, DateTime.now());
-    noteActivity('erreurs', 'Erreur de l\'appli : ${pDetails.exception.runtimeType}');
+    noteActivity(
+      'erreurs',
+      'Erreur de l\'appli : ${pDetails.exception.runtimeType}',
+      pLevel: LogLevel.error,
+    );
   };
   PlatformDispatcher.instance.onError = (pError, pStack) {
     vCrashLog.record(pError, pStack, DateTime.now());
-    noteActivity('erreurs', 'Erreur non rattrapée : ${pError.runtimeType}');
+    noteActivity('erreurs', 'Erreur non rattrapée : ${pError.runtimeType}', pLevel: LogLevel.error);
 
     return true;
   };

@@ -385,6 +385,7 @@ class FolderScreen extends StatelessWidget {
       'lecture',
       'Lire un papier ${vPdf ? 'PDF' : 'photo'} : ${vBlank ? 'aucun texte' : '${vText.length} caractères'}, '
           'sorte lue ${vReading.kind?.name ?? 'aucune'} (rangée ${pPaper.kind.name})',
+      pLevel: vBlank ? LogLevel.warning : LogLevel.info,
     );
     final vIsStatement =
         pPaper.kind == PaperKind.bankStatement ||

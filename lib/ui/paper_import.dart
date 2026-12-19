@@ -48,18 +48,19 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
   if (vSource == null) {
     return false;
   }
+  final vSpan = startSpan('import', 'import ${vSource.name}');
   final vId = pPapers.newId();
   final vName = await vProofs.add(vId, vSource);
   if (vName == null) {
+    vSpan.end('fichier non obtenu', pLevel: LogLevel.warning);
     vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importNotRead)));
 
     return false;
   }
   final vText = await vProofs.searchText(vName);
   final vReading = readPaper(vText ?? '', pPapers.folders);
-  noteActivity(
-    'import',
-    'Import ${vSource.name} : ${vText == null ? 'aucun texte' : '${vText.length} caractères'}, '
+  vSpan.note(
+    '${vText == null ? 'aucun texte' : '${vText.length} caractères'}, '
         'sorte ${vReading.kind?.name ?? 'non lue'}, mois ${vReading.period == null ? 'non lu' : 'lu'}, '
         'dossier ${vReading.folderId == null ? 'non lu' : 'lu'}',
   );
@@ -80,11 +81,16 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
     ),
   );
   if (vPaper == null) {
-    noteActivity('import', 'Import annulé');
+    vSpan.end('annulé par l\'utilisateur');
     await vProofs.remove(vName);
 
     return false;
   }
+  noteDetail(
+    'import',
+    '#${vSpan.id} choix : sorte ${vPaper.kind == (vReading.kind ?? PaperKind.other) ? 'gardée' : 'changée'}, '
+        'dossier ${vPaper.folderId == vReading.folderId ? 'gardé' : 'choisi ou changé'}',
+  );
   final vSame = [
     for (final vOther in pPapers.papersFor(vPaper.folderId))
       if (vOther.kind == vPaper.kind && vOther.period == vPaper.period) vOther,
@@ -96,8 +102,7 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
       return false;
     }
     final vChoice = await _askDuplicate(pContext, vPaper);
-    noteActivity(
-      'import',
+    vSpan.note(
       'Doublon (${vSame.length}) : ${vChoice == null ? 'annulé' : (vChoice ? 'remplacé' : 'les deux gardés')}',
     );
     if (vChoice == null) {
@@ -112,7 +117,7 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
     }
   }
   await pPapers.addPapers([vPaper]);
-  noteActivity('import', 'Papier rangé : ${vPaper.kind.name}');
+  vSpan.end('papier rangé : ${vPaper.kind.name}');
   final vFolder = pPapers.folders.firstWhere((pFolder) => pFolder.id == vPaper.folderId);
   vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importDone(vFolder.name))));
 

@@ -37,6 +37,10 @@ import 'weekly_send_section.dart';
 import '../logic/activity_log.dart';
 import '../logic/app_version.dart';
 import 'activity_screen.dart';
+import '../logic/problem_report.dart';
+import '../logic/self_test.dart';
+import '../storage/pdf_text.dart';
+import '../storage/self_test_pdf.dart';
 
 /// Sauvegarde et restauration par le presse-papiers : aucun réseau, aucune autorisation. On colle
 /// la sauvegarde dans une note, et on la recopie pour restaurer.
@@ -357,6 +361,53 @@ class _BackupScreenState extends State<BackupScreen> {
   }
 
   /// Dépose sur le PC la sauvegarde chiffrée (mot de passe demandé), le fichier d'échange des
+  /// Faits sur les données (des nombres, jamais de contenu) pour le rapport de problème.
+  List<String> _reportFacts() => [
+    'éléments : ${widget.items.items.length}',
+    if (widget.papers case final PapersController vPapers) ...[
+      'dossiers : ${vPapers.data.folders.length}',
+      'papiers : ${vPapers.data.papers.length}',
+    ],
+    if (widget.settings case final SettingsController vSettings)
+      'réglages écrits : ${vSettings.savedKeys.join(', ')}',
+  ];
+
+  String _problemReport(DateTime pNow) => buildProblemReport(
+    pLog: ActivityLog.current,
+    pNow: pNow,
+    pFacts: _reportFacts(),
+    pCrashLines: widget.crashLog?.lines ?? const [],
+  );
+
+  /// Vérifications de « Tout tester » : données, lecteur de PDF, journal, photos.
+  List<SelfCheck> _selfChecks() => [
+    SelfCheck('data', () async => '${widget.items.items.length}'),
+    SelfCheck('pdf', () async {
+      final vText = readPdfText(buildSelfTestPdf());
+      if (!vText.contains('Jalon')) {
+        throw StateError('lecture');
+      }
+
+      return '${vText.length}';
+    }),
+    SelfCheck('journal', () async {
+      final vBefore = ActivityLog.current.entries().length;
+      noteActivity('test', 'vérification du journal');
+      if (ActivityLog.current.entries().length < vBefore) {
+        throw StateError('journal');
+      }
+
+      return '${ActivityLog.current.entries().length}';
+    }),
+    SelfCheck('photos', () async {
+      if (widget.papers?.proofs == null) {
+        throw StateError('photos');
+      }
+
+      return 'ok';
+    }),
+  ];
+
   /// échéances et le journal des plantages, avec la date dans le nom. S'arrête au premier refus.
   Future<void> _sendToPc(AppLocalizations pTexts, PcBridgeStore pStore) async {
     final vBridge = await readyPcBridge(context, pStore);
@@ -378,6 +429,8 @@ class _BackupScreenState extends State<BackupScreen> {
         bridgeFileName('plantages', 'txt', vNow): withVersionHeader(vCrash.text),
       if (!ActivityLog.current.isEmpty)
         bridgeFileName('journal', 'txt', vNow): withVersionHeader(ActivityLog.current.text),
+      if (!ActivityLog.current.isEmpty)
+        bridgeFileName('rapport', 'txt', vNow): _problemReport(vNow),
     };
     var vSent = 0;
     String? vError;
@@ -611,10 +664,22 @@ class _BackupScreenState extends State<BackupScreen> {
               key: const Key('backup-activity'),
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => ActivityScreen(log: ActivityLog.current, sharer: widget.sharer),
+                  builder: (_) => ActivityScreen(
+                    log: ActivityLog.current,
+                    sharer: widget.sharer,
+                    settings: widget.settings,
+                    facts: _reportFacts(),
+                    crashLines: widget.crashLog?.lines ?? const [],
+                    checks: _selfChecks(),
+                    clock: () => widget.items.now,
+                  ),
                 ),
               ),
-              icon: const Icon(Icons.receipt_long_outlined),
+              icon: Badge(
+                key: const Key('backup-activity-badge'),
+                isLabelVisible: ActivityLog.current.recentProblems(widget.items.now) > 0,
+                child: const Icon(Icons.receipt_long_outlined),
+              ),
               label: Text(vTexts.activityOpen),
             ),
             if (widget.pcBridge case final PcBridgeStore vStore) ...[

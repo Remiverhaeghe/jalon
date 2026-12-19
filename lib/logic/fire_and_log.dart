@@ -14,7 +14,7 @@ Future<void> _watch(String pContext, Future<Object?> pTask) async {
     await pTask;
   } on Object catch (pError) {
     try {
-      noteActivity('erreurs', '$pContext : ${pError.runtimeType}');
+      noteActivity('erreurs', '$pContext : ${pError.runtimeType}', pLevel: LogLevel.error);
     } on Object {
       // Le journal ne doit jamais faire échouer ce qu'il note
     }
