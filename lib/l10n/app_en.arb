@@ -168,6 +168,8 @@
   "papersDeletePaper": "Delete this paper",
   "papersDeletePaperAsk": "Delete this paper and its file?",
   "papersOpenPaper": "View the paper",
+  "pdfViewerShare": "Send to another app",
+  "pdfViewerUnreadable": "This PDF cannot be shown here: send it to another app with the button at the top.",
   "papersNoFile": "No file",
   "papersKeepUntil": "Keep until {year}",
   "papersKeepExpired": "Retention period over: shred or archive",

@@ -17,6 +17,8 @@ import '../storage/proof_store.dart';
 import 'letter_text.dart';
 import 'letters_screen.dart';
 import 'paper_text.dart';
+import '../storage/pdf_pages.dart';
+import 'pdf_viewer_screen.dart';
 import 'proof_viewer.dart';
 import 'identity_section.dart';
 import 'statements_screen.dart';
@@ -30,12 +32,16 @@ class FolderScreen extends StatelessWidget {
     required this.papers,
     required this.folderId,
     this.sharer = const SystemFileSharer(),
+    this.rasterizer = rasterizeSystemPdf,
     this.items,
     this.settings,
   });
 
   final PapersController papers;
   final FileSharer sharer;
+
+  /// Dessine les pages d'un PDF pour la visionneuse ; remplacé dans les tests.
+  final PdfPageRasterizer rasterizer;
   final String folderId;
 
   /// Pour analyser un relevé de compte rangé ici comme dans l'écran Relevés ; sans eux, il se lit
@@ -329,7 +335,15 @@ class FolderScreen extends StatelessWidget {
 
       return;
     }
-    await sharer.shareBytes(vName, vBytes, pMime: 'application/pdf');
+    await vNavigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => PdfViewerScreen(
+          bytes: vBytes,
+          rasterize: rasterizer,
+          onShare: () => sharer.shareBytes(vName, vBytes, pMime: 'application/pdf'),
+        ),
+      ),
+    );
   }
 
   /// Supprime un papier et son fichier, après confirmation.
