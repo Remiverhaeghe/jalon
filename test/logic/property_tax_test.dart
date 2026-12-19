@@ -2,14 +2,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/property_tax.dart';
 import 'package:jalon/logic/rental.dart';
 
-RentalExpense tax(String pId, int pCents, int pYear, {RentalExpenseKind kind = RentalExpenseKind.propertyTax}) =>
-    RentalExpense(
-      id: pId,
-      unitId: 'u',
-      kind: kind,
-      amountCents: pCents,
-      paidOn: DateTime(pYear, 10, 15),
-    );
+RentalExpense tax(
+  String pId,
+  int pCents,
+  int pYear, {
+  RentalExpenseKind kind = RentalExpenseKind.propertyTax,
+}) => RentalExpense(
+  id: pId,
+  unitId: 'u',
+  kind: kind,
+  amountCents: pCents,
+  paidOn: DateTime(pYear, 10, 15),
+);
 
 void main() {
   const vUnit = RentalUnit(id: 'u', name: 'Logement test');
