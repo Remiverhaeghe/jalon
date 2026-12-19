@@ -7,6 +7,9 @@ import 'item.dart';
 import 'papers.dart';
 import 'profiles.dart';
 
+/// Ce qu'on vérifie avant de partir.
+enum TripCheck { insurance, healthCard, visa, mailProxy, subscriptions, medication }
+
 class Trip {
   const Trip({
     required this.id,
@@ -14,6 +17,7 @@ class Trip {
     required this.start,
     required this.end,
     this.travellers = const [Profile.meId],
+    this.done = const [],
   });
 
   final String id;
@@ -24,13 +28,27 @@ class Trip {
   /// Profils qui partent ; [Profile.meId] (vide) pour « moi ».
   final List<String> travellers;
 
-  Trip copyWith({String? destination, DateTime? start, DateTime? end, List<String>? travellers}) =>
-      Trip(
+  /// Points de la liste « avant de partir » déjà faits (noms de [TripCheck]).
+  final List<String> done;
+
+  /// Nombre de points faits sur [TripCheck.values].
+  int get doneCount => TripCheck.values.where((vCheck) => done.contains(vCheck.name)).length;
+
+  bool isDone(TripCheck pCheck) => done.contains(pCheck.name);
+
+  Trip copyWith({
+    String? destination,
+    DateTime? start,
+    DateTime? end,
+    List<String>? travellers,
+    List<String>? done,
+  }) => Trip(
         id: id,
         destination: destination ?? this.destination,
         start: start ?? this.start,
         end: end ?? this.end,
         travellers: travellers ?? this.travellers,
+        done: done ?? this.done,
       );
 
   /// Jours avant le départ ; négatif une fois parti.
@@ -50,6 +68,7 @@ class Trip {
     'start': dateToJson(start),
     'end': dateToJson(end),
     'travellers': travellers,
+    if (done.isNotEmpty) 'done': done,
   };
 
   static Trip? fromJson(Object? pJson) {
@@ -61,6 +80,7 @@ class Trip {
     final vStart = dateFromJson(pJson['start']);
     final vEnd = dateFromJson(pJson['end']);
     final vTravellers = pJson['travellers'];
+    final vDone = pJson['done'];
     if (vId is! String ||
         vDestination is! String ||
         vDestination.trim().isEmpty ||
@@ -78,6 +98,12 @@ class Trip {
       travellers: vTravellers is List && vTravellers.whereType<String>().isNotEmpty
           ? vTravellers.whereType<String>().toList()
           : const [Profile.meId],
+      done: vDone is List
+          ? [
+              for (final vName in vDone.whereType<String>())
+                if (TripCheck.values.any((vCheck) => vCheck.name == vName)) vName,
+            ]
+          : const [],
     );
   }
 }

@@ -46,6 +46,56 @@ class TripsScreen extends StatelessWidget {
     }
   }
 
+  static String _checkLabel(AppLocalizations pTexts, TripCheck pCheck) => switch (pCheck) {
+    TripCheck.insurance => pTexts.tripCheckInsurance,
+    TripCheck.healthCard => pTexts.tripCheckHealthCard,
+    TripCheck.visa => pTexts.tripCheckVisa,
+    TripCheck.mailProxy => pTexts.tripCheckMail,
+    TripCheck.subscriptions => pTexts.tripCheckSubscriptions,
+    TripCheck.medication => pTexts.tripCheckMedication,
+  };
+
+  /// Liste « avant de partir » : chaque case cochée est gardée tout de suite.
+  Future<void> _checklist(BuildContext pContext, Trip pTrip) => showDialog<void>(
+    context: pContext,
+    builder: (pDialog) => ListenableBuilder(
+      listenable: settings,
+      builder: (pBuilder, _) {
+        final vTexts = AppLocalizations.of(pBuilder);
+        final vTrip = settings.trips.where((pOther) => pOther.id == pTrip.id).firstOrNull ?? pTrip;
+
+        return AlertDialog(
+          title: Text(vTexts.tripChecklistTitle(vTrip.destination)),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final vCheck in TripCheck.values)
+                  CheckboxListTile(
+                    key: Key('trip-check-${vCheck.name}'),
+                    value: vTrip.isDone(vCheck),
+                    title: Text(_checkLabel(vTexts, vCheck)),
+                    onChanged: (pOn) => settings.setTrip(
+                      vTrip.copyWith(
+                        done: [
+                          for (final vName in vTrip.done)
+                            if (vName != vCheck.name) vName,
+                          if (pOn ?? false) vCheck.name,
+                        ],
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(pDialog).pop(), child: Text(vTexts.papersClose)),
+          ],
+        );
+      },
+    ),
+  );
+
   String _alertText(AppLocalizations pTexts, TripAlert pAlert) {
     final vName = _nameOf(pTexts, pAlert.travellerId);
     final vDate = pAlert.document?.expires;
@@ -86,10 +136,6 @@ class TripsScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
             children: [
               for (final vTrip in vTrips) _tile(pContext, vTexts, vTrip, vNow),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(vTexts.tripChecklist, style: Theme.of(pContext).textTheme.bodySmall),
-              ),
             ],
           );
         },
@@ -129,11 +175,25 @@ class TripsScreen extends StatelessWidget {
       ),
       isThreeLine: vAlerts.isNotEmpty,
       onTap: () => _edit(pContext, pTrip),
-      trailing: IconButton(
-        key: Key('trip-delete-${pTrip.id}'),
-        tooltip: pTexts.tripDelete,
-        icon: const Icon(Icons.delete_outline),
-        onPressed: () => settings.removeTrip(pTrip.id),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            key: Key('trip-checklist-${pTrip.id}'),
+            tooltip: pTexts.tripChecklistOpen(pTrip.doneCount, TripCheck.values.length),
+            icon: Badge(
+              label: Text('${pTrip.doneCount}/${TripCheck.values.length}'),
+              child: const Icon(Icons.checklist),
+            ),
+            onPressed: () => _checklist(pContext, pTrip),
+          ),
+          IconButton(
+            key: Key('trip-delete-${pTrip.id}'),
+            tooltip: pTexts.tripDelete,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: () => settings.removeTrip(pTrip.id),
+          ),
+        ],
       ),
     );
   }
@@ -194,6 +254,7 @@ class _TripDialogState extends State<_TripDialog> {
         start: vStart,
         end: vEnd,
         travellers: _who.toList(),
+        done: widget.trip?.done ?? const [],
       ),
     );
   }

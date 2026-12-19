@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Voyages : une liste « Avant de partir » à cocher par voyage (assurance voyage, carte européenne d'assurance maladie, visa, courrier, abonnements, médicaments), avec l'avancement sur la ligne du voyage.
 - Démarches d'un enfant : sur ses papiers, « Démarches de … » range dans son dossier les démarches de son âge : déclaration de naissance (5 jours), Caf et mutuelle (30 jours), mode de garde, inscription à l'école, carte d'identité, puis à chaque rentrée l'assurance scolaire et le certificat médical de sport. Sans doublon, avec un jour conseillé quand il existe.
 - Synchronisation des papiers et des réglages : dossiers, papiers, à-faire, pièces d'identité et réglages saisis qui manquent d'un côté sont ajoutés depuis l'autre. Ce qui existe déjà garde la version locale : rien n'est écrasé ni retiré, et les photos de papiers ne voyagent pas encore.
 - Synchronisation : une suppression se propage. L'élément supprimé est retiré du PC puis des autres appareils à leur prochaine synchronisation, sauf s'il y a été modifié après. Les suppressions sont gardées six mois.

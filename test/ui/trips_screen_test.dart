@@ -64,6 +64,20 @@ void main() {
     await pTester.pump();
     expect(find.byKey(Key('trip-alert-${vTrip.id}-lea')), findsNothing);
 
+    await pTester.tap(find.byKey(Key('trip-checklist-${vTrip.id}')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('trip-check-visa')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.trips.single.done, ['visa']);
+    await pTester.tap(find.byKey(const Key('trip-check-visa')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.trips.single.done, isEmpty);
+    await pTester.tap(find.byKey(const Key('trip-check-insurance')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Fermer'));
+    await pTester.pumpAndSettle();
+    expect(find.text('1/6'), findsOneWidget);
+
     await pTester.tap(find.byKey(Key('trip-delete-${vTrip.id}')));
     await pTester.pump();
     expect(vSettings.trips, isEmpty);

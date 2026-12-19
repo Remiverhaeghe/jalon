@@ -101,7 +101,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 59. Objectifs d'épargne (déjà fait)
 60. Courses de l'entretien (fait : fournitures par entretien, liste des 30 prochains jours, copie)
 61. Famille et enfants (fait : date de naissance d'un proche, calendrier vaccinal, visites obligatoires et bilans dentaires, dépenses par profil ; démarches de l'âge ; reste le suivi des ordonnances)
-62. Voyages (fait : destination, dates, voyageurs, compte à rebours, alertes de pièce d'identité ; reste la liste « avant de partir » cochable et le lien avec les abonnements à suspendre)
+62. Voyages (fait : destination, dates, voyageurs, compte à rebours, alertes de pièce d'identité ; liste « avant de partir » cochable ; reste le lien avec les abonnements à suspendre)
 63. Fin de vie des équipements (fait : durée de vie attendue, fiche, échéance et rappel)
 64. Apparence : thème, taille du texte, langue (fait)
 65. Synchronisation téléphone et web par le PC (choix : fusion manuelle chiffrée par le PC, web sur le Wi-Fi de la maison ; fait : date d'enregistrement, fusion, récepteur du PC et bouton sur le téléphone ; web faite par la page servie depuis le PC ; suppressions propagées ; papiers et réglages ajoutés quand ils manquent ; reste leur fusion fine et les photos)

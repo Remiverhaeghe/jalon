@@ -112,4 +112,18 @@ void main() {
       isEmpty,
     );
   });
+
+  test('la liste avant de partir se range en JSON et ignore les points inconnus', () {
+    final vDone = vTrip.copyWith(done: ['insurance', 'visa']);
+    expect(vDone.doneCount, 2);
+    expect(vDone.isDone(TripCheck.visa), isTrue);
+    expect(vDone.isDone(TripCheck.mailProxy), isFalse);
+
+    final vBack = tripsFromJson(tripsToJson([vDone])).single;
+    expect(vBack.done, ['insurance', 'visa']);
+    expect(tripsToJson([vTrip]).single, isNot(contains('done')));
+
+    final vJson = vDone.toJson()..['done'] = ['insurance', 'inconnu', 3];
+    expect(Trip.fromJson(vJson)!.done, ['insurance']);
+  });
 }
