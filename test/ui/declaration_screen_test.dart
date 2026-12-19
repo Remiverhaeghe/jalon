@@ -25,12 +25,7 @@ void main() {
         ),
       );
       await vSettings.setTaxReceipts([
-        TaxReceipt(
-          id: 'r',
-          kind: ReceiptKind.donation,
-          date: DateTime(2026, 6, 1),
-          cents: 10000,
-        ),
+        TaxReceipt(id: 'r', kind: ReceiptKind.donation, date: DateTime(2026, 6, 1), cents: 10000),
       ]);
     }
     pTester.view.physicalSize = const Size(800, 3200);
