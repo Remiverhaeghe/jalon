@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../state/items_controller.dart';
+import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import 'car_log_screen.dart';
 import 'claims_screen.dart';
@@ -9,15 +10,17 @@ import 'home_cost_screen.dart';
 import 'incidents_screen.dart';
 import 'meters_screen.dart';
 import 'rental_screen.dart';
+import 'trips_screen.dart';
 import '../storage/proof_store.dart';
 
 /// Onglet Maison : tout ce qui touche aux lieux et aux biens (logements loués, voiture, coût de la
 /// maison, compteurs, sinistres, santé).
 class HouseScreen extends StatelessWidget {
-  const HouseScreen({super.key, required this.items, this.settings});
+  const HouseScreen({super.key, required this.items, this.settings, this.papers});
 
   final ItemsController items;
   final SettingsController? settings;
+  final PapersController? papers;
 
   Widget _tile(
     BuildContext pContext, {
@@ -90,6 +93,13 @@ class HouseScreen extends StatelessWidget {
               pIcon: Icons.health_and_safety_outlined,
               pTitle: vTexts.claimsOpen,
               pBuilder: (_) => ClaimsScreen(settings: vSettings),
+            ),
+            _tile(
+              pContext,
+              pKey: const Key('house-trips'),
+              pIcon: Icons.luggage_outlined,
+              pTitle: vTexts.tripsTitle,
+              pBuilder: (_) => TripsScreen(settings: vSettings, papers: papers, now: items.now),
             ),
           ],
         ],

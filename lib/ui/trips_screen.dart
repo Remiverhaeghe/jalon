@@ -1,0 +1,273 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
+import '../logic/people.dart' show formatFrenchDate, parseFrenchDate;
+import '../logic/profiles.dart';
+import '../logic/trips.dart';
+import '../state/papers_controller.dart';
+import '../state/settings_controller.dart';
+import 'borne_mark.dart';
+
+/// Voyages : destination, dates, voyageurs, et les soucis de pièce d'identité à régler avant de partir.
+class TripsScreen extends StatelessWidget {
+  const TripsScreen({super.key, required this.settings, this.papers, required this.now});
+
+  final SettingsController settings;
+
+  /// Dossiers de papiers, pour lire les pièces d'identité des voyageurs ; sans eux, pas d'alerte.
+  final PapersController? papers;
+  final DateTime Function() now;
+
+  String _nameOf(AppLocalizations pTexts, String pId) {
+    if (pId == Profile.meId) {
+      return pTexts.profileMe;
+    }
+    for (final vProfile in settings.profiles) {
+      if (vProfile.id == pId) {
+        return vProfile.name;
+      }
+    }
+
+    return pTexts.profileMe;
+  }
+
+  Future<void> _edit(BuildContext pContext, [Trip? pTrip]) async {
+    final vResult = await showDialog<Trip>(
+      context: pContext,
+      builder: (pDialog) => _TripDialog(
+        trip: pTrip,
+        settings: settings,
+        newId: now().microsecondsSinceEpoch.toString(),
+      ),
+    );
+    if (vResult != null) {
+      await settings.setTrip(vResult);
+    }
+  }
+
+  String _alertText(AppLocalizations pTexts, TripAlert pAlert) {
+    final vName = _nameOf(pTexts, pAlert.travellerId);
+    final vDate = pAlert.document?.expires;
+
+    return switch (pAlert.problem) {
+      TripProblem.noDocument => pTexts.tripNoDocument(vName),
+      TripProblem.expiresBeforeReturn => pTexts.tripExpiresBefore(vName, formatFrenchDate(vDate!)),
+      TripProblem.expiresSoonAfterReturn => pTexts.tripExpiresSoon(vName, formatFrenchDate(vDate!)),
+    };
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(vTexts.tripsTitle)),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('trip-add'),
+        onPressed: () => _edit(pContext),
+        icon: const Icon(Icons.add),
+        label: Text(vTexts.tripAdd),
+      ),
+      body: ListenableBuilder(
+        listenable: Listenable.merge([settings, ?papers]),
+        builder: (pBuilder, _) {
+          final vNow = now();
+          final vTrips = sortedTrips(settings.trips, vNow);
+          if (vTrips.isEmpty) {
+            return EmptyNote(
+              text: vTexts.tripsEmpty,
+              icon: Icons.luggage_outlined,
+              family: DueFamily.upkeep,
+            );
+          }
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
+            children: [
+              for (final vTrip in vTrips)
+                _tile(pContext, vTexts, vTrip, vNow),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(vTexts.tripChecklist, style: Theme.of(pContext).textTheme.bodySmall),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _tile(BuildContext pContext, AppLocalizations pTexts, Trip pTrip, DateTime pNow) {
+    final vDays = pTrip.daysToGo(pNow);
+    final vWhen = pTrip.isOver(pNow)
+        ? pTexts.tripOver
+        : vDays > 0
+        ? pTexts.tripIn(vDays)
+        : pTexts.tripNow;
+    final vAlerts = papers == null || pTrip.isOver(pNow)
+        ? const <TripAlert>[]
+        : tripAlerts(pTrip, papers!.folders, papers!.data.identities);
+
+    return ListTile(
+      key: Key('trip-${pTrip.id}'),
+      leading: const Icon(Icons.luggage_outlined),
+      title: Text(pTrip.destination),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '${formatFrenchDate(pTrip.start)} → ${formatFrenchDate(pTrip.end)} · $vWhen · '
+            '${pTrip.travellers.map((vId) => _nameOf(pTexts, vId)).join(', ')}',
+          ),
+          for (final vAlert in vAlerts)
+            Text(
+              _alertText(pTexts, vAlert),
+              key: Key('trip-alert-${pTrip.id}-${vAlert.travellerId}'),
+              style: TextStyle(color: Theme.of(pContext).colorScheme.error),
+            ),
+        ],
+      ),
+      isThreeLine: vAlerts.isNotEmpty,
+      onTap: () => _edit(pContext, pTrip),
+      trailing: IconButton(
+        key: Key('trip-delete-${pTrip.id}'),
+        tooltip: pTexts.tripDelete,
+        icon: const Icon(Icons.delete_outline),
+        onPressed: () => settings.removeTrip(pTrip.id),
+      ),
+    );
+  }
+}
+
+/// Boîte de saisie d'un voyage : le champ vit avec la boîte.
+class _TripDialog extends StatefulWidget {
+  const _TripDialog({this.trip, required this.settings, required this.newId});
+
+  final Trip? trip;
+  final SettingsController settings;
+  final String newId;
+
+  @override
+  State<_TripDialog> createState() => _TripDialogState();
+}
+
+class _TripDialogState extends State<_TripDialog> {
+  late final _destination = TextEditingController(text: widget.trip?.destination ?? '');
+  late final _start = TextEditingController(
+    text: widget.trip == null ? '' : formatFrenchDate(widget.trip!.start),
+  );
+  late final _end = TextEditingController(
+    text: widget.trip == null ? '' : formatFrenchDate(widget.trip!.end),
+  );
+  late final Set<String> _who = {...?widget.trip?.travellers};
+  var _invalid = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_who.isEmpty) {
+      _who.add(widget.settings.profileView.ownerId ?? Profile.meId);
+    }
+  }
+
+  @override
+  void dispose() {
+    _destination.dispose();
+    _start.dispose();
+    _end.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final vStart = parseFrenchDate(_start.text);
+    final vEnd = parseFrenchDate(_end.text);
+    final vName = _destination.text.trim();
+    if (vName.isEmpty || vStart == null || vEnd == null || vEnd.isBefore(vStart) || _who.isEmpty) {
+      setState(() => _invalid = true);
+
+      return;
+    }
+    Navigator.of(context).pop(
+      Trip(
+        id: widget.trip?.id ?? widget.newId,
+        destination: vName,
+        start: vStart,
+        end: vEnd,
+        travellers: _who.toList(),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vOptions = [
+      Profile(id: Profile.meId, name: vTexts.profileMe),
+      ...widget.settings.profiles,
+    ];
+
+    return AlertDialog(
+      title: Text(vTexts.tripAdd),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              key: const Key('trip-destination'),
+              controller: _destination,
+              autofocus: true,
+              decoration: InputDecoration(labelText: vTexts.tripDestination),
+            ),
+            TextField(
+              key: const Key('trip-start'),
+              controller: _start,
+              keyboardType: TextInputType.datetime,
+              decoration: InputDecoration(labelText: vTexts.tripStart, hintText: 'jj/mm/aaaa'),
+            ),
+            TextField(
+              key: const Key('trip-end'),
+              controller: _end,
+              keyboardType: TextInputType.datetime,
+              decoration: InputDecoration(labelText: vTexts.tripEnd, hintText: 'jj/mm/aaaa'),
+            ),
+            const SizedBox(height: 12),
+            Text(vTexts.tripTravellers),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final vOption in vOptions)
+                  FilterChip(
+                    key: Key('trip-who-${vOption.id.isEmpty ? 'me' : vOption.id}'),
+                    label: Text(vOption.name),
+                    selected: _who.contains(vOption.id),
+                    onSelected: (pOn) => setState(() {
+                      if (pOn) {
+                        _who.add(vOption.id);
+                      } else {
+                        _who.remove(vOption.id);
+                      }
+                    }),
+                  ),
+              ],
+            ),
+            if (_invalid)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(
+                  vTexts.tripInvalid,
+                  key: const Key('trip-invalid'),
+                  style: TextStyle(color: Theme.of(pContext).colorScheme.error),
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(key: const Key('trip-save'), onPressed: _save, child: Text(vTexts.save)),
+      ],
+    );
+  }
+}

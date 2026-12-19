@@ -1,0 +1,66 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/identity_documents.dart';
+import 'package:jalon/logic/profiles.dart';
+import 'package:jalon/state/papers_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/paper_store.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/trips_screen.dart';
+
+import '../support/fakes.dart';
+import '../support/localized.dart';
+
+void main() {
+  testWidgets('ajouter, voir l\'alerte de pièce d\'identité, supprimer', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setProfile(const Profile(id: 'lea', name: 'Léa'));
+    final vPapers = PapersController(MemoryPaperStore(), clock: () => fixedNow);
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(
+      localized(TripsScreen(settings: vSettings, papers: vPapers, now: () => fixedNow)),
+    );
+    expect(find.text('Aucun voyage. Note la destination et les dates : Jalon vérifie les pièces d\'identité de ceux qui partent.'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('trip-add')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('trip-save')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('trip-invalid')), findsOneWidget);
+
+    await pTester.enterText(find.byKey(const Key('trip-destination')), 'Lisbonne');
+    await pTester.enterText(find.byKey(const Key('trip-start')), '10/03/2027');
+    await pTester.enterText(find.byKey(const Key('trip-end')), '17/03/2027');
+    await pTester.tap(find.byKey(const Key('trip-who-lea')));
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('trip-save')));
+    await pTester.pumpAndSettle();
+
+    final vTrip = vSettings.trips.single;
+    expect(vTrip.destination, 'Lisbonne');
+    expect(vTrip.travellers.toSet(), {'', 'lea'});
+    expect(find.text('Lisbonne'), findsOneWidget);
+    expect(find.byKey(Key('trip-alert-${vTrip.id}-')), findsOneWidget);
+    expect(find.byKey(Key('trip-alert-${vTrip.id}-lea')), findsOneWidget);
+
+    final vFolder = await vPapers.addFolder('Léa', pOwnerId: 'lea');
+    await vPapers.saveIdentity(
+      IdentityDocument(
+        id: 'd1',
+        folderId: vFolder.id,
+        kind: IdentityKind.passport,
+        expires: DateTime(2031, 1, 1),
+      ),
+    );
+    await pTester.pump();
+    expect(find.byKey(Key('trip-alert-${vTrip.id}-lea')), findsNothing);
+
+    await pTester.tap(find.byKey(Key('trip-delete-${vTrip.id}')));
+    await pTester.pump();
+    expect(vSettings.trips, isEmpty);
+  });
+}

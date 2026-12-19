@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Voyages : depuis l'onglet Maison, noter une destination, un départ, un retour et qui part (moi et les proches). Compte à rebours, et alerte quand la carte d'identité ou le passeport d'un voyageur manque dans ses papiers, expire avant le retour ou moins de six mois après. Rappel « avant de partir » (assurance, carte européenne d'assurance maladie, visa, courrier). Les voyages sont dans la sauvegarde.
 - Santé des enfants : « Visites et bilans » ajoute aux démarches de l'enfant les examens médicaux obligatoires (8 jours, 2e semaine, 1 à 5 mois, 8, 11, 12, 16 et 24 mois, 3, 4 et 5 ans) et les bilans bucco-dentaires de 3 à 18 ans. Les dépenses d'un enfant se suivent en rangeant ses abonnements (garde, cantine, activités) sous son profil : la roue et les totaux montrent alors les siens.
 - Calendrier vaccinal des enfants : un proche peut avoir une date de naissance (jj/mm/aaaa). Sur ses papiers, « Calendrier vaccinal » crée son dossier et un rendez-vous par étape à venir (2, 3, 4, 5, 6, 11, 12 et 16 mois, 6 ans, 11 ans), d'après le calendrier officiel, sans doublon. Les étapes passées depuis plus de deux mois sont réputées faites. Rappels seulement : le carnet de santé fait foi.
 - Voitures par profil : chaque voiture a un propriétaire, une voiture neuve va au profil montré, et la liste du carnet de la voiture suit le profil choisi.

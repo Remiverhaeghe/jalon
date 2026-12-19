@@ -12,6 +12,7 @@ import '../logic/home_cost.dart';
 import '../logic/payslip_codec.dart';
 import '../logic/people.dart';
 import '../logic/profiles.dart';
+import '../logic/trips.dart';
 import '../logic/payslips.dart';
 import '../logic/pin_lock.dart';
 import '../logic/savings.dart';
@@ -162,6 +163,32 @@ class SettingsController extends ChangeNotifier {
     if (vView.ownerId == pId) {
       _saved['profileView'] = const ProfileView.only(Profile.meId).toSaved();
     }
+    notifyListeners();
+    await _write();
+  }
+
+  /// Voyages notés, dans l'ordre de saisie.
+  List<Trip> get trips => tripsFromJson(_saved['trips']);
+
+  /// Ajoute un voyage, ou remplace celui du même identifiant.
+  Future<void> setTrip(Trip pTrip) async {
+    final vAll = trips;
+    final vIndex = vAll.indexWhere((vOther) => vOther.id == pTrip.id);
+    if (vIndex >= 0) {
+      vAll[vIndex] = pTrip;
+    } else {
+      vAll.add(pTrip);
+    }
+    _saved['trips'] = tripsToJson(vAll);
+    notifyListeners();
+    await _write();
+  }
+
+  Future<void> removeTrip(String pId) async {
+    _saved['trips'] = tripsToJson([
+      for (final vTrip in trips)
+        if (vTrip.id != pId) vTrip,
+    ]);
     notifyListeners();
     await _write();
   }
@@ -445,6 +472,7 @@ class SettingsController extends ChangeNotifier {
   static const backupKeys = [
     'people',
     'profiles',
+    'trips',
     'savs',
     'form_mdph',
     'vault',

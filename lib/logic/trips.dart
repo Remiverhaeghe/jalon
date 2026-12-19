@@ -1,0 +1,168 @@
+/// Voyages : une destination, des dates, qui part, et ce qui peut coincer avant le départ (pièce
+/// d'identité périmée au retour ou juste après, pièce absente).
+library;
+
+import 'identity_documents.dart';
+import 'item.dart';
+import 'papers.dart';
+import 'profiles.dart';
+
+class Trip {
+  const Trip({
+    required this.id,
+    required this.destination,
+    required this.start,
+    required this.end,
+    this.travellers = const [Profile.meId],
+  });
+
+  final String id;
+  final String destination;
+  final DateTime start;
+  final DateTime end;
+
+  /// Profils qui partent ; [Profile.meId] (vide) pour « moi ».
+  final List<String> travellers;
+
+  Trip copyWith({String? destination, DateTime? start, DateTime? end, List<String>? travellers}) =>
+      Trip(
+        id: id,
+        destination: destination ?? this.destination,
+        start: start ?? this.start,
+        end: end ?? this.end,
+        travellers: travellers ?? this.travellers,
+      );
+
+  /// Jours avant le départ ; négatif une fois parti.
+  int daysToGo(DateTime pNow) =>
+      DateTime.utc(start.year, start.month, start.day)
+          .difference(DateTime.utc(pNow.year, pNow.month, pNow.day))
+          .inDays;
+
+  /// Vrai quand le voyage est fini à la date [pNow].
+  bool isOver(DateTime pNow) =>
+      DateTime(end.year, end.month, end.day).isBefore(DateTime(pNow.year, pNow.month, pNow.day));
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'destination': destination,
+    'start': dateToJson(start),
+    'end': dateToJson(end),
+    'travellers': travellers,
+  };
+
+  static Trip? fromJson(Object? pJson) {
+    if (pJson is! Map<String, Object?>) {
+      return null;
+    }
+    final vId = pJson['id'];
+    final vDestination = pJson['destination'];
+    final vStart = dateFromJson(pJson['start']);
+    final vEnd = dateFromJson(pJson['end']);
+    final vTravellers = pJson['travellers'];
+    if (vId is! String ||
+        vDestination is! String ||
+        vDestination.trim().isEmpty ||
+        vStart == null ||
+        vEnd == null ||
+        vEnd.isBefore(vStart)) {
+      return null;
+    }
+
+    return Trip(
+      id: vId,
+      destination: vDestination.trim(),
+      start: vStart,
+      end: vEnd,
+      travellers: vTravellers is List && vTravellers.whereType<String>().isNotEmpty
+          ? vTravellers.whereType<String>().toList()
+          : const [Profile.meId],
+    );
+  }
+}
+
+List<Trip> tripsFromJson(Object? pJson) => [
+  if (pJson is List<Object?>)
+    for (final vRaw in pJson)
+      if (Trip.fromJson(vRaw) case final Trip vTrip) vTrip,
+];
+
+List<Object?> tripsToJson(List<Trip> pTrips) => [for (final vTrip in pTrips) vTrip.toJson()];
+
+/// Voyages à venir ou en cours d'abord (le plus proche en tête), puis les finis.
+List<Trip> sortedTrips(List<Trip> pTrips, DateTime pNow) {
+  final vSorted = [...pTrips]..sort((pA, pB) => pA.start.compareTo(pB.start));
+
+  return [
+    for (final vTrip in vSorted)
+      if (!vTrip.isOver(pNow)) vTrip,
+    for (final vTrip in vSorted.reversed)
+      if (vTrip.isOver(pNow)) vTrip,
+  ];
+}
+
+/// Ce qui peut coincer pour un voyageur.
+enum TripProblem { noDocument, expiresBeforeReturn, expiresSoonAfterReturn }
+
+/// Un voyageur et le souci de sa pièce d'identité.
+class TripAlert {
+  const TripAlert({required this.travellerId, required this.problem, this.document});
+
+  final String travellerId;
+  final TripProblem problem;
+  final IdentityDocument? document;
+}
+
+/// Délai après le retour en deçà duquel certains pays refusent un passeport : six mois.
+const tripPassportMarginDays = 180;
+
+/// Alertes d'un voyage : pour chaque voyageur, ses pièces (carte d'identité ou passeport) rangées
+/// dans les dossiers qui lui appartiennent. La meilleure pièce (celle qui dure le plus) décide.
+List<TripAlert> tripAlerts(
+  Trip pTrip,
+  List<PaperFolder> pFolders,
+  List<IdentityDocument> pIdentities,
+) {
+  final rAlerts = <TripAlert>[];
+  for (final vTraveller in pTrip.travellers) {
+    final vFolderIds = {
+      for (final vFolder in pFolders)
+        if (vFolder.ownerId == vTraveller) vFolder.id,
+    };
+    final vDocs = [
+      for (final vDoc in pIdentities)
+        if (vFolderIds.contains(vDoc.folderId) &&
+            (vDoc.kind == IdentityKind.passport || vDoc.kind == IdentityKind.idCard))
+          vDoc,
+    ];
+    if (vDocs.isEmpty) {
+      rAlerts.add(TripAlert(travellerId: vTraveller, problem: TripProblem.noDocument));
+      continue;
+    }
+    // Une pièce sans fin de validité ne pose jamais de souci
+    if (vDocs.any((vDoc) => vDoc.expires == null)) {
+      continue;
+    }
+    final vBest = vDocs.reduce((pA, pB) => pA.expires!.isAfter(pB.expires!) ? pA : pB);
+    final vLimit = DateTime(pTrip.end.year, pTrip.end.month, pTrip.end.day + tripPassportMarginDays);
+    if (vBest.expires!.isBefore(pTrip.end)) {
+      rAlerts.add(
+        TripAlert(
+          travellerId: vTraveller,
+          problem: TripProblem.expiresBeforeReturn,
+          document: vBest,
+        ),
+      );
+    } else if (vBest.expires!.isBefore(vLimit)) {
+      rAlerts.add(
+        TripAlert(
+          travellerId: vTraveller,
+          problem: TripProblem.expiresSoonAfterReturn,
+          document: vBest,
+        ),
+      );
+    }
+  }
+
+  return rAlerts;
+}

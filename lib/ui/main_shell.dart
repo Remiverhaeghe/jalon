@@ -65,7 +65,11 @@ class _MainShellState extends State<MainShell> {
       settings: widget.settings,
       items: widget.items,
     ),
-    _Tab.house => HouseScreen(items: widget.items, settings: widget.settings),
+    _Tab.house => HouseScreen(
+      items: widget.items,
+      settings: widget.settings,
+      papers: widget.papers,
+    ),
     _Tab.more => MoreScreen(
       items: widget.items,
       settings: widget.settings,
