@@ -863,6 +863,7 @@
   "incidentKindTheft": "Vol ou vandalisme",
   "incidentKindDisaster": "Catastrophe naturelle",
   "incidentDeclareToday": "Déclaré aujourd'hui",
+  "incidentPhotoAdd": "Ajouter une photo ou un document",
   "incidentCloseTitle": "Clore le sinistre",
   "incidentReceivedField": "Indemnité reçue (laisser vide si rien)",
   "incidentDeadline": "Délai minimal : jusqu'au {date} ({days, plural, =0{dernier jour} =1{encore 1 jour} other{encore {days} jours}}) ; vérifie le délai de ton contrat",
