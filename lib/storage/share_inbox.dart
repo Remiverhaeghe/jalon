@@ -65,8 +65,11 @@ Future<String?> readSharedText(
 
     return vText.isEmpty ? await pOcr(vBytes) : vText;
   } on Object catch (pError) {
-    noteActivity('partage', 'Lecture du partage impossible : ${pError.runtimeType}',
-        pLevel: LogLevel.error);
+    noteActivity(
+      'partage',
+      'Lecture du partage impossible : ${pError.runtimeType}',
+      pLevel: LogLevel.error,
+    );
 
     return null;
   } finally {

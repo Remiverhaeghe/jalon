@@ -87,16 +87,18 @@ class JalonApp extends StatelessWidget {
       },
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: _guarded(_shared(
-        HomeScreen(
-          items: items,
-          settings: settings,
-          papers: papers,
-          crashLog: crashLog,
-          pcBridge: pcBridge,
-          weeklySend: weeklySend,
+      home: _guarded(
+        _shared(
+          HomeScreen(
+            items: items,
+            settings: settings,
+            papers: papers,
+            crashLog: crashLog,
+            pcBridge: pcBridge,
+            weeklySend: weeklySend,
+          ),
         ),
-      )),
+      ),
     ),
   );
 }

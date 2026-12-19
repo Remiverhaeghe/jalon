@@ -90,7 +90,9 @@ class RentalCoproSection extends StatelessWidget {
                   icon: Icon(vCall.isPaid ? Icons.undo : Icons.done),
                   onPressed: () => settings.setRental(
                     _data.withCoproCall(
-                      vCall.isPaid ? vCall.copyWith(clearPaid: true) : vCall.copyWith(paidOn: _today),
+                      vCall.isPaid
+                          ? vCall.copyWith(clearPaid: true)
+                          : vCall.copyWith(paidOn: _today),
                     ),
                   ),
                 ),
@@ -137,10 +139,8 @@ class RentalCoproSection extends StatelessWidget {
           ),
         TextButton.icon(
           key: Key('copro-add-meeting-${unit.id}'),
-          onPressed: () => _editMeeting(
-            pContext,
-            CoproMeeting(id: _newId(), unitId: unit.id, date: _today),
-          ),
+          onPressed: () =>
+              _editMeeting(pContext, CoproMeeting(id: _newId(), unitId: unit.id, date: _today)),
           icon: const Icon(Icons.groups_outlined),
           label: Text(vTexts.coproAddMeeting),
         ),

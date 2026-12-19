@@ -18,16 +18,16 @@ Future<SettingsController> open(WidgetTester pTester, RentalData pData) async {
   pTester.view.devicePixelRatio = 1;
   addTearDown(pTester.view.reset);
   await pTester.pumpWidget(
-    localized(
-      RentalScreen(settings: vSettings, now: fixedNow, sharer: const SystemFileSharer()),
-    ),
+    localized(RentalScreen(settings: vSettings, now: fixedNow, sharer: const SystemFileSharer())),
   );
 
   return vSettings;
 }
 
 void main() {
-  const vStudio = RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]);
+  const vStudio = RentalData(
+    units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+  );
 
   testWidgets('un appel de fonds se saisit puis se marque payé', (pTester) async {
     final vSettings = await open(pTester, vStudio);
@@ -78,7 +78,9 @@ void main() {
     expect(vSettings.rental.coproCalls, isEmpty);
   });
 
-  testWidgets('une assemblée se saisit avec ses décisions et annonce la prochaine', (pTester) async {
+  testWidgets('une assemblée se saisit avec ses décisions et annonce la prochaine', (
+    pTester,
+  ) async {
     final vSettings = await open(pTester, vStudio);
 
     await pTester.tap(find.byKey(const Key('copro-add-meeting-v')));

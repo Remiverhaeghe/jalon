@@ -76,11 +76,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     if (widget.initialText case final String vShared when widget.existing == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          _applyInvoiceText(
-            AppLocalizations.of(context),
-            ScaffoldMessenger.of(context),
-            vShared,
-          );
+          _applyInvoiceText(AppLocalizations.of(context), ScaffoldMessenger.of(context), vShared);
         }
       });
     }
