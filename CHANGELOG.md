@@ -5,6 +5,10 @@
 ### Ajouté
 
 - Bilans : deux tuiles de budget, la somme à mettre de côté chaque mois et ce qu'il reste à payer cette année pour les grosses dépenses (assurances, entretiens, taxe foncière, acompte).
+- Budget de l'année : le taux du conjoint et sa part des loyers se notent pour l'estimation de l'acompte, qui répartit les loyers entre les deux taux.
+- Aide à la déclaration : un bilan de l'année en tête de page (loyers encaissés, charges, revenu imposable au régime le plus favorable, réductions et crédits estimés, acompte versé).
+- Budget de l'année : avec le taux de prélèvement de l'avis d'impôt, l'acompte mensuel est estimé d'après le revenu imposable des loyers de l'an dernier (micro ou réel, micro-BIC en meublé) et peut être repris en un geste.
+- Budget de l'année : on note l'acompte mensuel du prélèvement à la source sur les loyers (montant de impots.gouv.fr) ; il compte le 15 de chaque mois dans le budget et la mise de côté.
 - Budget de l'année : la taxe foncière de chaque logement loué y figure, à son jour de paiement quand elle est saisie, sinon prévue le 15 octobre au montant de l'an dernier.
 - Dons et crédits d'impôt : « Lire une photo du reçu » remplit la famille (don, emploi à domicile, garde d'enfant), le montant, la date et l'émetteur d'après le texte du reçu ; tout reste à vérifier avant d'enregistrer.
 - Aide à la déclaration : dans « Ma maison », toutes les cases de l'année réunies en une page (lignes de la 2044, report 4BA, 4BC, 4BB et 4BE, recettes meublées 5ND, dons et crédits d'impôt 7UF, 7DB et 7GA), à imprimer ou partager en PDF.

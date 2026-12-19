@@ -417,6 +417,53 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Acompte mensuel du prélèvement à la source sur les loyers, en centimes ; 0 sans acompte.
+  int get taxInstallmentCents {
+    final vValue = _saved['taxInstallment'];
+
+    return vValue is int && vValue > 0 ? vValue : 0;
+  }
+
+  Future<void> setTaxInstallmentCents(int pCents) async {
+    _saved['taxInstallment'] = pCents < 0 ? 0 : pCents;
+    notifyListeners();
+    await _write();
+  }
+
+  /// Taux de prélèvement à la source du foyer, en pourcent ; 0 s'il n'est pas noté.
+  double get taxRatePercent {
+    final vValue = _saved['taxRate'];
+
+    return vValue is num && vValue > 0 ? vValue.toDouble() : 0;
+  }
+
+  Future<void> setTaxRatePercent(double pRate) async {
+    _saved['taxRate'] = pRate < 0 ? 0 : pRate;
+    notifyListeners();
+    await _write();
+  }
+
+  /// Taux de prélèvement du conjoint, en pourcent ; 0 s'il n'est pas noté.
+  double get taxRateSpousePercent {
+    final vValue = _saved['taxRateSpouse'];
+
+    return vValue is num && vValue > 0 ? vValue.toDouble() : 0;
+  }
+
+  /// Part des loyers qui revient au conjoint, de 0 à 100 %.
+  double get taxSpouseSharePercent {
+    final vValue = _saved['taxSpouseShare'];
+
+    return vValue is num ? vValue.toDouble().clamp(0, 100).toDouble() : 0;
+  }
+
+  Future<void> setTaxSpouse({required double pRate, required double pSharePercent}) async {
+    _saved['taxRateSpouse'] = pRate < 0 ? 0 : pRate;
+    _saved['taxSpouseShare'] = pSharePercent.clamp(0, 100).toDouble();
+    notifyListeners();
+    await _write();
+  }
+
   /// Soins en attente de remboursement ou remboursés, le plus récent en premier.
   List<HealthClaim> get claims => claimsFromJson(_saved['claims']);
 
@@ -505,6 +552,10 @@ class SettingsController extends ChangeNotifier {
     'meters',
     'incidents',
     'taxReceipts',
+    'taxInstallment',
+    'taxRate',
+    'taxRateSpouse',
+    'taxSpouseShare',
     'claims',
     'deletedItems',
   ];

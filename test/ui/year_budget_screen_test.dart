@@ -94,4 +94,102 @@ void main() {
     expect(find.textContaining('Studio fictif'), findsOneWidget);
     expect(find.byKey(const Key('budget-month-10')), findsOneWidget);
   });
+  testWidgets('l\'acompte noté ajoute une ligne chaque mois', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(YearBudgetScreen(items: vItems, settings: vSettings)));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('budget-month-1')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('budget-installment')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('installment-amount')), '80');
+    await pTester.tap(find.byKey(const Key('installment-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.taxInstallmentCents, 8000);
+    expect(find.byKey(const Key('budget-month-1')), findsOneWidget);
+    expect(find.byKey(const Key('budget-month-12')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('budget-installment')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('installment-amount')), '');
+    await pTester.tap(find.byKey(const Key('installment-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.taxInstallmentCents, 0);
+  });
+  testWidgets('le taux de prélèvement estime l\'acompte d\'après les loyers de l\'an dernier', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRental(
+      const RentalData(
+        units: [RentalUnit(id: 'u', name: 'Studio fictif')],
+        rents: [RentalRent(unitId: 'u', year: 2025, cents: 600000)],
+      ),
+    );
+    final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(YearBudgetScreen(items: vItems, settings: vSettings)));
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('budget-installment')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('installment-use')), findsNothing);
+
+    await pTester.enterText(find.byKey(const Key('installment-rate')), '12');
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('installment-use')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('installment-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.taxRatePercent, 12);
+    expect(vSettings.taxInstallmentCents, 4200);
+  });
+  testWidgets('le taux du conjoint et sa part des loyers changent l\'estimation', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRental(
+      const RentalData(
+        units: [RentalUnit(id: 'u', name: 'Studio fictif')],
+        rents: [RentalRent(unitId: 'u', year: 2025, cents: 600000)],
+      ),
+    );
+    final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(YearBudgetScreen(items: vItems, settings: vSettings)));
+    await pTester.pumpAndSettle();
+
+    await pTester.tap(find.byKey(const Key('budget-installment')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('installment-rate')), '10');
+    await pTester.enterText(find.byKey(const Key('installment-spouse-rate')), '20');
+    await pTester.enterText(find.byKey(const Key('installment-spouse-share')), '50');
+    await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.byKey(const Key('installment-use')));
+    await pTester.tap(find.byKey(const Key('installment-use')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('installment-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.taxRateSpousePercent, 20);
+    expect(vSettings.taxSpouseSharePercent, 50);
+    expect(vSettings.taxInstallmentCents, 5250);
+  });
 }

@@ -207,4 +207,53 @@ void profilesTests() {
       expect(vAgain.profileView.ownerId, Profile.meId);
     },
   );
+  test(
+    'l\'acompte mensuel se garde, ne descend pas sous zéro et part dans la sauvegarde',
+    () async {
+      final vStore = MemorySettingsStore();
+      final vSettings = SettingsController(vStore);
+      await vSettings.load();
+
+      expect(vSettings.taxInstallmentCents, 0);
+
+      await vSettings.setTaxInstallmentCents(8000);
+      final vAgain = SettingsController(vStore);
+      await vAgain.load();
+
+      expect(vAgain.taxInstallmentCents, 8000);
+      expect(SettingsController.backupKeys, contains('taxInstallment'));
+
+      await vAgain.setTaxInstallmentCents(-5);
+      await vAgain.setTaxRatePercent(11.5);
+
+      expect(vAgain.taxInstallmentCents, 0);
+      expect(vAgain.taxRatePercent, 11.5);
+      expect(SettingsController.backupKeys, contains('taxRate'));
+
+      await vAgain.setTaxRatePercent(-1);
+
+      expect(vAgain.taxRatePercent, 0);
+    },
+  );
+  test('le taux du conjoint et sa part des loyers se gardent et restent bornés', () async {
+    final vStore = MemorySettingsStore();
+    final vSettings = SettingsController(vStore);
+    await vSettings.load();
+
+    expect(vSettings.taxRateSpousePercent, 0);
+    expect(vSettings.taxSpouseSharePercent, 0);
+
+    await vSettings.setTaxSpouse(pRate: 20, pSharePercent: 50);
+    final vAgain = SettingsController(vStore);
+    await vAgain.load();
+
+    expect(vAgain.taxRateSpousePercent, 20);
+    expect(vAgain.taxSpouseSharePercent, 50);
+    expect(SettingsController.backupKeys, containsAll(['taxRateSpouse', 'taxSpouseShare']));
+
+    await vAgain.setTaxSpouse(pRate: -3, pSharePercent: 250);
+
+    expect(vAgain.taxRateSpousePercent, 0);
+    expect(vAgain.taxSpouseSharePercent, 100);
+  });
 }
