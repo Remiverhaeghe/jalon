@@ -63,7 +63,11 @@ List<BigExpense> propertyTaxExpenses(RentalData pRental, int pYear) {
     if (vPaid.isNotEmpty) {
       for (final vExpense in vPaid) {
         rList.add(
-          BigExpense(propertyTaxUnit: vUnit.name, date: vExpense.paidOn, cents: vExpense.amountCents),
+          BigExpense(
+            propertyTaxUnit: vUnit.name,
+            date: vExpense.paidOn,
+            cents: vExpense.amountCents,
+          ),
         );
       }
       continue;
