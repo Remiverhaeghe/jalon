@@ -59,10 +59,7 @@ void main() {
     expect(installmentEstimate(100000, 17.5), 1458);
   });
   test('une part des loyers peut être taxée au taux du conjoint', () {
-    expect(
-      installmentEstimate(1200000, 10, pSpouseRate: 20, pSpouseSharePercent: 50),
-      1500,
-    );
+    expect(installmentEstimate(1200000, 10, pSpouseRate: 20, pSpouseSharePercent: 50), 1500);
     expect(installmentEstimate(1200000, 10, pSpouseRate: 20), 1000);
     expect(installmentEstimate(1200000, 0, pSpouseRate: 20, pSpouseSharePercent: 100), 2000);
     expect(installmentEstimate(1200000, 10, pSpouseRate: 20, pSpouseSharePercent: 250), 2000);

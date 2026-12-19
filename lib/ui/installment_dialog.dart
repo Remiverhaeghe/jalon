@@ -5,12 +5,7 @@ import '../logic/money.dart';
 import '../logic/tax_installment.dart';
 
 /// Acompte noté et taux de prélèvement du foyer.
-typedef InstallmentChoice = ({
-  int cents,
-  double rate,
-  double spouseRate,
-  double spouseShare,
-});
+typedef InstallmentChoice = ({int cents, double rate, double spouseRate, double spouseShare});
 
 /// Demande l'acompte mensuel du prélèvement à la source, pré-rempli avec [pCents], et le taux de
 /// prélèvement [pRate] (en pourcent) qui sert à l'estimer d'après [pBaseCents], le revenu imposable

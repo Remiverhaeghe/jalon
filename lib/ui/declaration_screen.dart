@@ -50,8 +50,7 @@ List<(String, String, String)> declarationSummaryRows(
   return [
     if (pSummary.rents > 0) ...[
       ('rents', pTexts.declSummaryRents, pMoney(pSummary.rents)),
-      if (pSummary.charges > 0)
-        ('charges', pTexts.declSummaryCharges, pMoney(pSummary.charges)),
+      if (pSummary.charges > 0) ('charges', pTexts.declSummaryCharges, pMoney(pSummary.charges)),
       (
         'taxable',
         pSummary.microBetter ? pTexts.declSummaryTaxableMicro : pTexts.declSummaryTaxableReal,
