@@ -1,0 +1,136 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/accounting_pdf.dart';
+import '../logic/declaration_gaps.dart';
+import '../logic/declaration_sheet.dart';
+import '../logic/money.dart';
+import '../logic/profiles.dart';
+import '../state/items_controller.dart';
+import '../state/settings_controller.dart';
+import '../storage/file_sharer.dart';
+import 'declaration_screen.dart';
+import 'receipt_dialog.dart';
+import 'rental_accounting_export.dart';
+import 'tax_receipts_screen.dart';
+import 'year_budget_screen.dart';
+
+/// Impôts : la déclaration, les reçus et le budget de l'année au même endroit, ce qui manque avant
+/// de déclarer et le dossier du comptable en un PDF chiffré.
+class TaxHubScreen extends StatelessWidget {
+  const TaxHubScreen({
+    super.key,
+    required this.items,
+    required this.settings,
+    this.readPhoto,
+    this.sharer = const SystemFileSharer(),
+  });
+
+  final ItemsController items;
+  final SettingsController settings;
+  final Future<String?> Function()? readPhoto;
+  final FileSharer sharer;
+
+  Future<void> _push(BuildContext pContext, Widget pScreen) =>
+      Navigator.of(pContext).push(MaterialPageRoute<void>(builder: (_) => pScreen));
+
+  /// Déclaration de l'année et reçus du profil affiché, en un PDF chiffré par un mot de passe.
+  Future<void> _sendToAccountant(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLanguage = Localizations.localeOf(pContext).languageCode;
+    final vYear = items.now.year;
+    final vPassword = await askAccountingPassword(pContext);
+    if (vPassword == null) {
+      return;
+    }
+    String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
+    final vReceipts = inView(settings.taxReceipts, settings.profileView, (pOne) => pOne.ownerId);
+    final vYearReceipts = [
+      for (final vReceipt in vReceipts)
+        if (vReceipt.date.year == vYear) vReceipt,
+    ]..sort((pA, pB) => pA.date.compareTo(pB.date));
+    final vDate = DateFormat.yMd(vLanguage);
+    final vBytes = await buildAccountingPdf(
+      pTitle: vTexts.declPdfTitle(vYear),
+      pLines: [
+        ...declarationPdfLines(vTexts, declarationBoxes(settings.rental, vReceipts, vYear), money),
+        if (vYearReceipts.isNotEmpty) '# ${vTexts.receiptsOfYear(vYear)}',
+        for (final vReceipt in vYearReceipts)
+          '${vDate.format(vReceipt.date)} - ${receiptKindLabel(vTexts, vReceipt.kind)}'
+              '${vReceipt.label.isEmpty ? '' : ' - ${vReceipt.label}'} - ${money(vReceipt.cents)}',
+      ],
+      pPassword: vPassword,
+    );
+    await sharer.shareBytes('dossier-comptable-$vYear.pdf', vBytes, pMime: 'application/pdf');
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vYear = items.now.year;
+
+    return Scaffold(
+      appBar: AppBar(title: Text(vTexts.taxHubTitle)),
+      body: ListenableBuilder(
+        listenable: settings,
+        builder: (pContext, _) {
+          final vGaps = declarationGaps(settings.rental, settings.taxReceipts, vYear);
+
+          return ListView(
+            children: [
+              for (final vGap in vGaps)
+                ListTile(
+                  key: Key('tax-gap-${vGap.name}'),
+                  leading: const Icon(Icons.warning_amber_outlined),
+                  title: Text(switch (vGap) {
+                    DeclarationGap.rentsMissing => vTexts.taxHubGapRents(vYear),
+                    DeclarationGap.receiptsMissing => vTexts.taxHubGapReceipts(vYear, vYear - 1),
+                  }),
+                ),
+              ListTile(
+                key: const Key('tax-declaration'),
+                leading: const Icon(Icons.fact_check_outlined),
+                title: Text(vTexts.declTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _push(
+                  pContext,
+                  DeclarationScreen(settings: settings, clock: () => items.now, sharer: sharer),
+                ),
+              ),
+              ListTile(
+                key: const Key('tax-receipts'),
+                leading: const Icon(Icons.receipt_long_outlined),
+                title: Text(vTexts.receiptsTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _push(
+                  pContext,
+                  TaxReceiptsScreen(
+                    settings: settings,
+                    clock: () => items.now,
+                    readPhoto: readPhoto,
+                    sharer: sharer,
+                  ),
+                ),
+              ),
+              ListTile(
+                key: const Key('tax-budget'),
+                leading: const Icon(Icons.event_note_outlined),
+                title: Text(vTexts.yearBudgetTitle),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _push(pContext, YearBudgetScreen(items: items, settings: settings)),
+              ),
+              ListTile(
+                key: const Key('tax-accountant'),
+                leading: const Icon(Icons.lock_outline),
+                title: Text(vTexts.taxHubAccountant),
+                subtitle: Text(vTexts.taxHubAccountantNote),
+                onTap: () => _sendToAccountant(pContext),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

@@ -5,6 +5,7 @@ import 'package:jalon/logic/tax_receipts.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/tax_receipts_screen.dart';
 
@@ -195,5 +196,40 @@ void main() {
 
     expect(vItems.items, hasLength(1));
     expect(find.byKey(const Key('receipts-reminder')), findsNothing);
+  });
+
+  testWidgets('le bouton d\'export partage les reçus de l\'année en CSV', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setTaxReceipts([
+      TaxReceipt(
+        id: 'a',
+        kind: ReceiptKind.donation,
+        date: DateTime(2026, 3, 2),
+        cents: 5050,
+        label: 'Asso',
+      ),
+      TaxReceipt(id: 'b', kind: ReceiptKind.homeHelp, date: DateTime(2025, 5, 1), cents: 1000),
+    ]);
+    final vSharer = MemoryFileSharer();
+    await pTester.pumpWidget(
+      localized(
+        TaxReceiptsScreen(
+          settings: vSettings,
+          clock: () => DateTime(2026, 12, 19, 10),
+          sharer: vSharer,
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('receipts-export')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.shared.single.name, 'jalon-recus-2026.csv');
+    expect(
+      vSharer.shared.single.content,
+      'date;famille;case;organisme;montant\n2026-03-02;donation;7UF;Asso;50,50\n'
+      '\nfamille;case;depense;retenu;avantage\ndonation;7UF;50,50;50,50;33,33\n',
+    );
   });
 }
