@@ -44,11 +44,11 @@ void main() {
   });
 
   test('le plafond retient une part de la dépense et le taux donne l\'avantage', () {
-    expect(ReceiptTotal(ReceiptKind.donation, 1, 10000).benefitCents, 6600);
-    expect(ReceiptTotal(ReceiptKind.homeHelp, 1, 1500000).keptCents, 1200000);
-    expect(ReceiptTotal(ReceiptKind.homeHelp, 1, 1500000).benefitCents, 600000);
-    expect(ReceiptTotal(ReceiptKind.childcare, 1, 400000).benefitCents, 175000);
-    expect(ReceiptTotal(ReceiptKind.childcare, 1, 100001).benefitCents, 50000);
+    expect(const ReceiptTotal(ReceiptKind.donation, 1, 10000).benefitCents, 6600);
+    expect(const ReceiptTotal(ReceiptKind.homeHelp, 1, 1500000).keptCents, 1200000);
+    expect(const ReceiptTotal(ReceiptKind.homeHelp, 1, 1500000).benefitCents, 600000);
+    expect(const ReceiptTotal(ReceiptKind.childcare, 1, 400000).benefitCents, 175000);
+    expect(const ReceiptTotal(ReceiptKind.childcare, 1, 100001).benefitCents, 50000);
     expect(ReceiptKind.childcare.box, '7GA');
   });
 }

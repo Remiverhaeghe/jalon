@@ -987,7 +987,7 @@
   "@incidentClosed": {"placeholders": {"date": {"type": "String"}, "amount": {"type": "String"}}},
   "receiptsTitle": "Donations and tax credits",
   "receiptsEmpty": "Keep your donation, home help and childcare receipts here: the year's total and the tax form box are ready in spring.",
-  "receiptsYear": "Year {year}",
+  "receiptsOfYear": "Year {year}",
   "receiptsPreviousYear": "Previous year",
   "receiptsNextYear": "Next year",
   "receiptAdd": "Add a receipt",
