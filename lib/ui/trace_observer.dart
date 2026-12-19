@@ -13,7 +13,13 @@ String? screenNameOf(Element pRoot) {
     }
     final vType = pElement.widget.runtimeType.toString().replaceFirst(RegExp(r'^_+'), '');
     if (RegExp(r'^[A-Z]\w*(Screen|Dialog|Sheet|Page)$').hasMatch(vType) &&
-        !const {'AlertDialog', 'SimpleDialog', 'Dialog', 'BottomSheet'}.contains(vType)) {
+        !const {
+          'AlertDialog',
+          'SimpleDialog',
+          'Dialog',
+          'BottomSheet',
+          'DisplayFeatureSubScreen',
+        }.contains(vType)) {
       rName = vType;
 
       return;
@@ -39,24 +45,24 @@ class TraceObserver extends NavigatorObserver {
   static final _opened = <Route<dynamic>, ({String name, DateTime at})>{};
 
   @override
-  void didPush(Route<dynamic> pRoute, Route<dynamic>? pPrevious) {
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
     final vAt = _clock();
     // Le contenu de la route n'existe qu'après la première image
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final vContext = pRoute is ModalRoute ? pRoute.subtreeContext : null;
+      final vContext = route is ModalRoute ? route.subtreeContext : null;
       final vName =
           (vContext == null ? null : screenNameOf(vContext as Element)) ??
-          (pRoute is PopupRoute ? 'fenêtre' : 'écran');
-      _opened[pRoute] = (name: vName, at: vAt);
+          (route is PopupRoute ? 'fenêtre' : 'écran');
+      _opened[route] = (name: vName, at: vAt);
       noteActivity('ecrans', 'Ouvert : $vName');
     });
   }
 
   @override
-  void didPop(Route<dynamic> pRoute, Route<dynamic>? pPrevious) => _closed(pRoute);
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _closed(route);
 
   @override
-  void didRemove(Route<dynamic> pRoute, Route<dynamic>? pPrevious) => _closed(pRoute);
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) => _closed(route);
 
   void _closed(Route<dynamic> pRoute) {
     final vOpen = _opened.remove(pRoute);
@@ -72,7 +78,7 @@ class TraceObserver extends NavigatorObserver {
 /// Note quand l'appli passe au premier plan ou en arrière-plan.
 class LifecycleTrace with WidgetsBindingObserver {
   @override
-  void didChangeAppLifecycleState(AppLifecycleState pState) {
-    noteActivity('ecrans', 'Appli : ${pState.name}');
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    noteActivity('ecrans', 'Appli : ${state.name}');
   }
 }
