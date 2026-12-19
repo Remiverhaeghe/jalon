@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Remboursements de santé (menu → Remboursements de santé) : on note un soin et le montant avancé, puis le total remboursé quand il arrive ; le reste à charge ressort, le total de l'année est donné, et un soin sans remboursement depuis plus d'un mois est signalé. Les soins font partie de la sauvegarde chiffrée.
 - Fiche d'urgence (Sauvegarde → Fiche d'urgence pour un proche) : un PDF des personnes à joindre (téléphones, courriel) et des contrats en cours avec leur référence et leur contact, à confier à un proche.
 - Bandeau « sauvegarde en retard » en haut de l'accueil quand l'envoi hebdomadaire est actif mais que le dernier dépôt date de plus de trois semaines.
 - Déchiffrement sur le PC : `tool/sauvegarde/dechiffrer_sauvegarde.py` relit une sauvegarde hebdomadaire avec la clé de récupération, sans l'appli ; testé en CI.

@@ -88,7 +88,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 46. Bailleur : taxe foncière par logement
 47. Voiture : coût total au kilomètre
 48. Sinistres : déclaration, chronologie, photos
-49. Remboursements de santé : reste à charge
+49. Remboursements de santé : reste à charge (fait)
 50. Bilan de l'année en PDF
 51. Travaux et garanties transmis à Atelier et Home
 52. Ajout par photo d'un courrier
