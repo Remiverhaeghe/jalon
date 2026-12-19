@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Relevés bancaires : un PDF dont le texte n'a plus de colonnes (une seule espace avant le montant) est maintenant lu : le sens de chaque opération se devine au libellé puis se corrige avec les soldes du relevé, une ou deux opérations retournées au plus ; quand la somme ne tombe juste d'aucune façon, le journal le signale. Sans opération lue, le journal note aussi la forme des lignes d'en-tête et de solde.
 - Synchronisation : les photos et pièces jointes (factures, papiers, sinistres) voyagent aussi, chiffrées avec le reste ; celles qui manquent d'un côté sont ajoutées depuis l'autre, sans rien écraser. Le message dit combien de photos sont arrivées.
 - Envoi hebdomadaire : les journaux découpés (erreurs, réglages, réseau, données, état) partent aussi sur le PC avec la sauvegarde.
 - Diagnostic sur le PC : « Envoyer le journal » et « Tout envoyer au PC » déposent maintenant plusieurs fichiers, comme Home : le journal complet, les avertissements et erreurs seuls (« aucun » s'il n'y en a pas), le journal détaillé, un fichier par famille (réglages, réseau, données, écrans), l'état des données en nombres, le rapport de problème et les plantages. Rien ne se perd dans un seul gros fichier.
