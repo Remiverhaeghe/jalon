@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
+import 'package:jalon/logic/rental.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/ui/year_budget_screen.dart';
 
@@ -62,5 +65,33 @@ void main() {
 
     expect(find.text('Année 2025'), findsOneWidget);
     expect(find.byKey(const Key('budget-month-12')), findsOneWidget);
+  });
+  testWidgets('la taxe foncière d\'un logement loué est prévue en octobre', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRental(
+      RentalData(
+        units: const [RentalUnit(id: 'u', name: 'Studio fictif')],
+        expenses: [
+          RentalExpense(
+            id: 't',
+            unitId: 'u',
+            kind: RentalExpenseKind.propertyTax,
+            amountCents: 90000,
+            paidOn: DateTime(2025, 10, 20),
+          ),
+        ],
+      ),
+    );
+    final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(YearBudgetScreen(items: vItems, settings: vSettings)));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Studio fictif'), findsOneWidget);
+    expect(find.byKey(const Key('budget-month-10')), findsOneWidget);
   });
 }
