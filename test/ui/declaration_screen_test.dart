@@ -152,4 +152,25 @@ void main() {
     expect(lines.any((pLine) => pLine.contains('600000')), isTrue);
     expect(lines.indexWhere((pLine) => pLine.contains('2044')), greaterThan(0));
   });
+  testWidgets('le PDF chiffré demande un mot de passe d\'au moins 8 caractères', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(pTester, pSharer: vSharer);
+
+    await pTester.tap(find.byKey(const Key('decl-share-sealed')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('accounting-password')), 'court');
+    await pTester.tap(find.byKey(const Key('accounting-password-ok')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes, isEmpty);
+
+    await pTester.enterText(find.byKey(const Key('accounting-password')), 'motdepasse-long');
+    await pTester.runAsync(() async {
+      await pTester.tap(find.byKey(const Key('accounting-password-ok')));
+      await Future<void>.delayed(const Duration(seconds: 1));
+    });
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes.single.name, 'declaration-2026-chiffre.pdf');
+  });
 }
