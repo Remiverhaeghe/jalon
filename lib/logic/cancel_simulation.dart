@@ -60,7 +60,9 @@ class CancelSimulation {
 List<JalonItem> cancellable(Iterable<JalonItem> pItems) {
   final rList = [
     for (final vItem in pItems)
-      if (vItem.family == DueFamily.subscription && !vItem.stopped && subscriptionYearlyCents(vItem) > 0)
+      if (vItem.family == DueFamily.subscription &&
+          !vItem.stopped &&
+          subscriptionYearlyCents(vItem) > 0)
         vItem,
   ]..sort((pA, pB) => subscriptionYearlyCents(pB).compareTo(subscriptionYearlyCents(pA)));
 
