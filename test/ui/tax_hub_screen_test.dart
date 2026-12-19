@@ -12,11 +12,7 @@ import 'package:jalon/ui/unit_year_screen.dart';
 import '../support/fakes.dart';
 import '../support/localized.dart';
 
-Future<SettingsController> open(
-  WidgetTester pTester, {
-  bool pGaps = false,
-  DateTime? pNow,
-}) async {
+Future<SettingsController> open(WidgetTester pTester, {bool pGaps = false, DateTime? pNow}) async {
   final vItems = ItemsController(MemoryItemStore(const []), clock: () => pNow ?? fixedNow);
   await vItems.load();
   final vSettings = SettingsController(MemorySettingsStore());

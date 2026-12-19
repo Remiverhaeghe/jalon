@@ -5,7 +5,10 @@ import 'package:jalon/logic/unit_year_recap.dart';
 void main() {
   test('loyers et dépenses de l\'année, logement par logement', () {
     final vRental = RentalData(
-      units: const [RentalUnit(id: 'a', name: 'Studio'), RentalUnit(id: 'b', name: 'T2')],
+      units: const [
+        RentalUnit(id: 'a', name: 'Studio'),
+        RentalUnit(id: 'b', name: 'T2'),
+      ],
       rents: const [
         RentalRent(unitId: 'a', year: 2026, cents: 600000),
         RentalRent(unitId: 'a', year: 2025, cents: 500000),

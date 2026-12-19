@@ -147,10 +147,8 @@ class TaxHubScreen extends StatelessWidget {
                 leading: const Icon(Icons.real_estate_agent_outlined),
                 title: Text(vTexts.taxHubUnits),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => _push(
-                  pContext,
-                  UnitYearScreen(settings: settings, clock: () => items.now),
-                ),
+                onTap: () =>
+                    _push(pContext, UnitYearScreen(settings: settings, clock: () => items.now)),
               ),
               ListTile(
                 key: const Key('tax-accountant'),

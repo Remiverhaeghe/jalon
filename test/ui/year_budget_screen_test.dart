@@ -203,9 +203,7 @@ void main() {
     pTester.view.devicePixelRatio = 1;
     addTearDown(pTester.view.reset);
     await pTester.pumpWidget(
-      localized(
-        YearBudgetScreen(items: vItems, settings: vSettings, readPhoto: () async => vText),
-      ),
+      localized(YearBudgetScreen(items: vItems, settings: vSettings, readPhoto: () async => vText)),
     );
     await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('budget-installment')));
@@ -213,7 +211,10 @@ void main() {
     await pTester.tap(find.byKey(const Key('installment-photo')));
     await pTester.pumpAndSettle();
 
-    expect(pTester.widget<TextField>(find.byKey(const Key('installment-rate'))).controller!.text, '11,5');
+    expect(
+      pTester.widget<TextField>(find.byKey(const Key('installment-rate'))).controller!.text,
+      '11,5',
+    );
     expect(find.byKey(const Key('installment-photo-message')), findsOneWidget);
 
     vText = 'Rien d\'utile';

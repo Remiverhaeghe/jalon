@@ -4,11 +4,7 @@ library;
 import 'rental.dart';
 
 class UnitYearRecap {
-  const UnitYearRecap({
-    required this.unit,
-    required this.rentsCents,
-    required this.expensesCents,
-  });
+  const UnitYearRecap({required this.unit, required this.rentsCents, required this.expensesCents});
 
   final RentalUnit unit;
   final int rentsCents;
