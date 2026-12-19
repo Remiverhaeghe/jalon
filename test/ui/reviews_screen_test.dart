@@ -214,7 +214,7 @@ void main() {
     expect(pTester.widget<Text>(find.byKey(const Key('tile-provision'))).data, contains('100,00'));
     expect(
       pTester.widget<Text>(find.byKey(const Key('tile-remaining'))).data,
-      contains('1 200,00'),
+      contains('1\u00a0200,00'),
     );
   });
 
