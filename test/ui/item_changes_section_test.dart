@@ -32,11 +32,7 @@ void main() {
         from: '1999',
         to: '2499',
       ),
-      ItemChange(
-        date: DateTime(2026, 12, 5),
-        kind: ItemChangeKind.notice,
-        to: '30',
-      ),
+      ItemChange(date: DateTime(2026, 12, 5), kind: ItemChangeKind.notice, to: '30'),
       ItemChange(
         date: DateTime(2026, 12, 6),
         kind: ItemChangeKind.stopped,
@@ -44,7 +40,13 @@ void main() {
         to: 'true',
       ),
     ]);
-    await pTester.pumpWidget(localized(Scaffold(body: SingleChildScrollView(child: ItemChangesSection(item: vItem)))));
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(child: ItemChangesSection(item: vItem)),
+        ),
+      ),
+    );
 
     expect(find.text('Modifications (3)'), findsOneWidget);
     await pTester.tap(find.byKey(const Key('detail-changes')));
@@ -63,15 +65,31 @@ void main() {
     pTester,
   ) async {
     final vItem = _item([
-      ItemChange(date: DateTime(2026, 12, 1), kind: ItemChangeKind.period, from: 'monthly', to: 'yearly'),
+      ItemChange(
+        date: DateTime(2026, 12, 1),
+        kind: ItemChangeKind.period,
+        from: 'monthly',
+        to: 'yearly',
+      ),
       ItemChange(date: DateTime(2026, 12, 2), kind: ItemChangeKind.renewal, to: '2027-01-05'),
-      ItemChange(date: DateTime(2026, 12, 3), kind: ItemChangeKind.everyMonths, from: '12', to: '24'),
+      ItemChange(
+        date: DateTime(2026, 12, 3),
+        kind: ItemChangeKind.everyMonths,
+        from: '12',
+        to: '24',
+      ),
       ItemChange(date: DateTime(2026, 12, 4), kind: ItemChangeKind.everyKm, from: '15000'),
       ItemChange(date: DateTime(2026, 12, 5), kind: ItemChangeKind.name, from: 'A', to: 'B'),
       ItemChange(date: DateTime(2026, 12, 6), kind: ItemChangeKind.paused, to: 'n\'importe quoi'),
       ItemChange(date: DateTime(2026, 12, 7), kind: ItemChangeKind.amount, to: 'x'),
     ]);
-    await pTester.pumpWidget(localized(Scaffold(body: SingleChildScrollView(child: ItemChangesSection(item: vItem)))));
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(child: ItemChangesSection(item: vItem)),
+        ),
+      ),
+    );
     await pTester.tap(find.byKey(const Key('detail-changes')));
     await pTester.pumpAndSettle();
 

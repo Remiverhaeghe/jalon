@@ -342,10 +342,7 @@ void main() {
     await vItems.setStopped(vItems.byId('a')!, pStopped: true);
 
     final vChanges = vItems.byId('a')!.changes;
-    expect(vChanges.map((pChange) => pChange.kind), [
-      ItemChangeKind.name,
-      ItemChangeKind.stopped,
-    ]);
+    expect(vChanges.map((pChange) => pChange.kind), [ItemChangeKind.name, ItemChangeKind.stopped]);
     expect(vChanges.first.from, 'Streaming test');
     expect(vChanges.first.to, 'Streaming plus');
     expect(vChanges.first.date, fixedNow);
