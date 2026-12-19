@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Synchronisation avec le PC : Sauvegarde → « Synchroniser avec le PC » récupère la version chiffrée gardée par le PC, la fusionne avec les éléments d'ici (le plus récent gagne) et y dépose le résultat. Le PC ne voit rien en clair : le mot de passe de synchronisation reste sur l'appareil. Récepteur : `tool/synchro/recevoir_synchro.py` (port 8766, même jeton que le pont PC), voir `docs/synchro.md`.
 - Synchronisation (première brique) : chaque élément porte la date de son dernier enregistrement, et la fusion de deux séries d'éléments garde, pour chacun, la version la plus récente (les suppressions ne se propagent pas encore). Le dépôt, le récepteur du PC et l'écran viennent ensuite.
 - Fiches de paie par profil : chaque bulletin est rangé chez celui qui le reçoit (le profil montré), et le contrôle (taux, primes, congés) se fait profil par profil, sans mélanger les bulletins de deux personnes. Un même mois peut exister pour chacun.
 - Journal des modifications : les passages d'entretien notés ou retirés (jour du passage) entrent au journal de l'élément, avec les autres changements.

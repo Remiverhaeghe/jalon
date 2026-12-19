@@ -21,9 +21,11 @@ import '../logic/recap.dart';
 import '../logic/recovery_crypto.dart';
 import '../logic/secret_box.dart';
 import '../net/pc_link.dart';
+import '../net/sync_link.dart';
 import '../state/backup_data.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
+import '../state/sync_runner.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/paper_store.dart';
@@ -57,6 +59,7 @@ class BackupScreen extends StatefulWidget {
     this.pcBridge,
     this.weeklySend,
     this.pcLink = const HttpPcLink(),
+    this.syncLink = const HttpSyncLink(),
     this.sealIterations = defaultIterations,
   });
 
@@ -78,6 +81,7 @@ class BackupScreen extends StatefulWidget {
   /// Réglage de l'envoi hebdomadaire vers le PC ; sans lui, la section n'apparaît pas.
   final WeeklySendStore? weeklySend;
   final PcLink pcLink;
+  final SyncLink syncLink;
 
   /// Tours de la dérivation de clé ; réduits dans les tests pour qu'ils restent rapides.
   final int sealIterations;
@@ -284,6 +288,32 @@ class _BackupScreenState extends State<BackupScreen> {
       () => _message = vNew.isEmpty
           ? pTexts.exchangeNothingNew
           : pTexts.exchangeImported(pTexts.itemsCount(vNew.length)),
+    );
+  }
+
+  /// Fusionne les éléments avec la version chiffrée gardée par le PC, puis la remplace.
+  Future<void> _sync(AppLocalizations pTexts, PcBridgeStore pStore) async {
+    final vPassphrase = await _askPassphrase(pTexts, pCreating: false);
+    if (vPassphrase == null || vPassphrase.isEmpty || !mounted) {
+      return;
+    }
+    final vOutcome = await runSync(
+      pLink: widget.syncLink,
+      pBridgeStore: pStore,
+      pItems: widget.items,
+      pPassphrase: vPassphrase,
+      pIterations: widget.sealIterations,
+    );
+    if (!mounted) {
+      return;
+    }
+    setState(
+      () => _message = switch (vOutcome.status) {
+        SyncStatus.done => pTexts.syncDone(vOutcome.added, vOutcome.updated),
+        SyncStatus.noBridge => pTexts.syncNoBridge,
+        SyncStatus.wrongPassphrase => pTexts.syncWrongPassphrase,
+        SyncStatus.failed => pTexts.syncFailed(vOutcome.reason ?? ''),
+      },
     );
   }
 
@@ -689,6 +719,12 @@ class _BackupScreenState extends State<BackupScreen> {
                 onPressed: () => _sendToPc(vTexts, vStore),
                 icon: const Icon(Icons.computer),
                 label: Text(vTexts.pcSend),
+              ),
+              FilledButton.tonalIcon(
+                key: const Key('backup-sync'),
+                onPressed: () => _sync(vTexts, vStore),
+                icon: const Icon(Icons.sync),
+                label: Text(vTexts.syncOpen),
               ),
               TextButton.icon(
                 key: const Key('backup-pc-settings'),

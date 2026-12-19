@@ -1,0 +1,142 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/backup.dart';
+import 'package:jalon/logic/item.dart';
+import 'package:jalon/logic/pc_bridge.dart';
+import 'package:jalon/logic/secret_box.dart';
+import 'package:jalon/net/pc_link.dart';
+import 'package:jalon/net/sync_link.dart';
+import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/sync_runner.dart';
+import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/pc_bridge_store.dart';
+
+import '../support/fakes.dart';
+
+class _MemorySyncLink implements SyncLink {
+  _MemorySyncLink([this.held]);
+
+  String? held;
+  var stored = 0;
+  bool refuse = false;
+
+  @override
+  Future<String?> fetch(PcBridge pBridge) async {
+    if (refuse) {
+      throw const PcLinkException('injoignable');
+    }
+
+    return held;
+  }
+
+  @override
+  Future<void> store(PcBridge pBridge, String pSealed) async {
+    held = pSealed;
+    stored++;
+  }
+}
+
+const _ready = PcBridge(host: '192.168.1.20', token: 'jeton-fictif');
+const _phrase = 'phrase-de-synchro';
+
+Future<ItemsController> _open(List<JalonItem> pItems) async {
+  final vItems = ItemsController(
+    MemoryItemStore(pItems),
+    clock: () => fixedNow,
+  );
+  await vItems.load();
+
+  return vItems;
+}
+
+void main() {
+  test('sans PC réglé, rien ne part', () async {
+    final vLink = _MemorySyncLink();
+    final vOutcome = await runSync(
+      pLink: vLink,
+      pBridgeStore: MemoryPcBridgeStore(),
+      pItems: await _open([sampleSubscription()]),
+      pPassphrase: _phrase,
+      pIterations: 1000,
+    );
+
+    expect(vOutcome.status, SyncStatus.noBridge);
+    expect(vLink.stored, 0);
+  });
+
+  test('première synchro : le PC reçoit la version chiffrée', () async {
+    final vLink = _MemorySyncLink();
+    final vOutcome = await runSync(
+      pLink: vLink,
+      pBridgeStore: MemoryPcBridgeStore(_ready),
+      pItems: await _open([sampleSubscription()]),
+      pPassphrase: _phrase,
+      pIterations: 1000,
+    );
+
+    expect(vOutcome.status, SyncStatus.done);
+    expect(vLink.stored, 1);
+    expect(vLink.held, isNot(contains('Streaming test')));
+    expect(importBackup((await openText(vLink.held!, _phrase))!), hasLength(1));
+  });
+
+  test('la fusion ramène ce qui manque et garde le plus récent, puis le PC reçoit le tout', () async {
+    final vRemoteItems = [
+      sampleSubscription(pName: 'Nom récent').copyWith(updatedAt: DateTime.utc(2026, 12, 10)),
+      sampleSubscription(pId: 'b', pName: 'Venu du web'),
+    ];
+    final vLink = _MemorySyncLink(
+      await sealText(exportBackup(vRemoteItems, fixedNow), _phrase, pIterations: 1000),
+    );
+    final vLocal = await _open([
+      sampleSubscription().copyWith(updatedAt: DateTime.utc(2026, 12, 1)),
+    ]);
+
+    final vOutcome = await runSync(
+      pLink: vLink,
+      pBridgeStore: MemoryPcBridgeStore(_ready),
+      pItems: vLocal,
+      pPassphrase: _phrase,
+      pIterations: 1000,
+    );
+
+    expect((vOutcome.added, vOutcome.updated), (1, 1));
+    expect(vLocal.allItems.map((v) => v.name).toSet(), {'Nom récent', 'Venu du web'});
+    final vHeld = importBackup((await openText(vLink.held!, _phrase))!)!;
+    expect(vHeld, hasLength(2));
+  });
+
+  test('un mauvais mot de passe ne change rien ni ici ni sur le PC', () async {
+    final vLink = _MemorySyncLink(await sealText(exportBackup([sampleSubscription()], fixedNow), _phrase, pIterations: 1000));
+    final vBefore = vLink.held;
+    final vLocal = await _open([sampleSubscription(pId: 'z')]);
+
+    final vOutcome = await runSync(
+      pLink: vLink,
+      pBridgeStore: MemoryPcBridgeStore(_ready),
+      pItems: vLocal,
+      pPassphrase: 'autre-phrase',
+      pIterations: 1000,
+    );
+
+    expect(vOutcome.status, SyncStatus.wrongPassphrase);
+    expect(vLink.held, vBefore);
+    expect(vLocal.allItems.single.id, 'z');
+  });
+
+  test('PC injoignable : l\'échec est dit, rien n\'est perdu', () async {
+    final vLink = _MemorySyncLink()..refuse = true;
+    final vLocal = await _open([sampleSubscription()]);
+
+    final vOutcome = await runSync(
+      pLink: vLink,
+      pBridgeStore: MemoryPcBridgeStore(_ready),
+      pItems: vLocal,
+      pPassphrase: _phrase,
+      pIterations: 1000,
+    );
+
+    expect(vOutcome.status, SyncStatus.failed);
+    expect(vOutcome.reason, 'injoignable');
+    expect(vLocal.allItems, hasLength(1));
+  });
+}
