@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Départ d'un locataire (fiche du logement → Congé reçu) : on note le jour où le congé est reçu ; le préavis est de 3 mois pour un logement vide, 1 mois pour un meublé ou quand un motif le réduit, et la fin du bail se règle toute seule. Un bail fini rappelle la pénalité de retard du dépôt de garantie (10 % du loyer hors charges par mois commencé), en plus des deux dates limites de restitution déjà affichées.
 - Bilan de l'année en PDF (Sauvegarde → Bilan de l'année) : coût des abonnements sur une année, passages d'entretien de l'année avec la dépense par groupe, et prix qui ont changé.
 - Coût complet au kilomètre d'une voiture : le carburant des pleins notés plus les entretiens du groupe du même nom faits pendant la même période, avec la part d'entretien en détail.
 - Heure des rappels (Apparence) : 8 h, 9 h, 12 h ou 18 h ; tous les rappels d'échéance sont reprogrammés à l'heure choisie (9 h par défaut).

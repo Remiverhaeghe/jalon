@@ -6,12 +6,14 @@ import '../logic/money.dart';
 import '../logic/rent_receipt.dart';
 import '../logic/rental.dart';
 import '../logic/rental_lease.dart';
+import '../logic/rental_notice.dart';
 import '../logic/rental_payments.dart';
 import '../logic/text_pdf.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'rent_receipt_pdf.dart';
 import 'rental_lease_dialogs.dart';
+import 'rental_notice_dialog.dart';
 
 /// Le bail d'un logement dans sa fiche : locataire et loyer, révision à l'IRL, régularisation des
 /// charges de l'année, dépôt de garantie, assurance du locataire, et quittance du mois en PDF.
@@ -51,6 +53,18 @@ class RentalLeaseSection extends StatelessWidget {
       _data.withLease(
         pLease.copyWith(rentCents: revisedRent(pLease.rentCents, pLease.irl, vIrl), irl: vIrl),
       ),
+    );
+  }
+
+  /// Congé reçu du locataire : le bail prend fin à la fin du préavis.
+  Future<void> _notice(BuildContext pContext, RentalLease pLease) async {
+    final vChoice = await askNotice(pContext, now);
+    if (vChoice == null) {
+      return;
+    }
+    final vMonths = noticeMonths(unit.kind, pReduced: vChoice.reduced);
+    await settings.setRental(
+      _data.withLease(pLease.copyWith(end: noticeEnd(vChoice.received, vMonths))),
     );
   }
 
@@ -287,6 +301,11 @@ class RentalLeaseSection extends StatelessWidget {
                   ),
             key: Key('lease-deposit-${unit.id}'),
           ),
+        if (vLease.depositCents > 0 && vEnd != null)
+          Text(
+            vTexts.leaseDepositPenalty(money(vLease.rentCents ~/ 10)),
+            key: Key('lease-penalty-${unit.id}'),
+          ),
         _MonthsRow(
           lease: vLease,
           payments: _data.payments,
@@ -340,6 +359,13 @@ class RentalLeaseSection extends StatelessWidget {
               icon: const Icon(Icons.library_books_outlined),
               label: Text(vTexts.receiptsYear),
             ),
+            if (vEnd == null)
+              TextButton.icon(
+                key: Key('lease-notice-${unit.id}'),
+                onPressed: () => _notice(pContext, vLease),
+                icon: const Icon(Icons.logout),
+                label: Text(vTexts.leaseNotice),
+              ),
             if (vEnd == null && vLease.irl != null)
               TextButton.icon(
                 key: Key('lease-revise-${unit.id}'),
