@@ -82,4 +82,28 @@ void main() {
     );
     expect(incidentsFromJson(3), isEmpty);
   });
+
+  test('les photos d\'un sinistre se relisent et se joignent', () {
+    final vIncident = Incident(
+      id: 'i',
+      title: 'Test',
+      kind: IncidentKind.theft,
+      discoveredOn: DateTime(2026, 12, 1),
+      photos: const ['a.jpg', 'b.pdf'],
+    );
+
+    expect(Incident.fromJson(vIncident.toJson())!.photos, ['a.jpg', 'b.pdf']);
+    expect(vIncident.copyWith(photos: ['c.jpg']).photos, ['c.jpg']);
+    expect(vIncident.copyWith(receivedCents: 100).photos, ['a.jpg', 'b.pdf']);
+    expect(
+      Incident.fromJson({
+        'id': 'i',
+        'title': 'T',
+        'kind': 'theft',
+        'discovered': '2026-12-01',
+        'photos': ['x.jpg', 3],
+      })!.photos,
+      ['x.jpg'],
+    );
+  });
 }

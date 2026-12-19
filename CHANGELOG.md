@@ -5,6 +5,8 @@
 ### Ajouté
 
 - États des lieux du bailleur : sous chaque logement, on saisit l'état des lieux d'entrée ou de sortie pièce par pièce (bon, usé, dégradé, remarque), avec le locataire, des notes et des photos ou PDF joints ; la sortie signale les pièces plus abîmées qu'à l'entrée, et chaque état des lieux se partage en PDF à signer.
+- PDF scannés : un PDF sans texte (scan importé) est maintenant lu par reconnaissance de texte sur le téléphone, page par page (quatre premières pages), pour la recherche, le rangement des papiers à l'import et la lecture d'un contrat. Les pages dessinées ne sont jamais gardées.
+- Photos des sinistres : chaque sinistre peut recevoir des photos ou des PDF (dégâts, constat, courrier de l'assureur), affichés en miniatures et repris dans la sauvegarde chiffrée ; effacés avec le sinistre.
 - Relocation : un logement dont le dernier bail est fini indique depuis quand il est sans locataire, le nombre de jours et une estimation du loyer non perçu (dernier loyer au prorata) ; rien n'est déclaré.
 - Report des rappels d'un élément : depuis sa fiche, « Reporter les rappels » (jusqu'à demain, 3 jours, une semaine) fait taire les notifications de cet élément jusqu'au jour choisi, sans bouger l'échéance ; la fiche indique le report et permet de le rétablir.
 - Résumé du dimanche : il cite aussi les loyers en retard et les papiers attendus depuis plusieurs mois, et part même sans échéance dans les 30 jours quand il y a un retard.

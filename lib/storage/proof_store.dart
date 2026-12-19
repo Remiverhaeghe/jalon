@@ -13,6 +13,7 @@ import '../logic/proof_crypto.dart';
 import 'document_scanner.dart';
 import 'key_vault.dart';
 import 'pdf_text.dart';
+import 'pdf_pages.dart';
 import 'text_recognizer.dart';
 import '../logic/activity_log.dart';
 
@@ -120,11 +121,15 @@ class FileProofStore implements ProofStore {
     this.recognizer = recognizeSystemText,
     this.vault = const SecureKeyVault(),
     this.pdfReader = readPdfText,
+    this.pdfRasterizer = rasterizeSystemPdf,
     DateTime Function()? clock,
   }) : _clock = clock ?? DateTime.now;
 
   /// Lecture du texte d'un PDF importé, sur le téléphone.
   final PdfTextReader pdfReader;
+
+  /// Dessin des pages d'un PDF sans texte (un scan), pour les lire par reconnaissance de texte.
+  final PdfPageRasterizer pdfRasterizer;
 
   final Directory folder;
   final ProofPicker picker;
@@ -206,9 +211,7 @@ class FileProofStore implements ProofStore {
       if (vPicked == null) {
         return null;
       }
-      final vRead = pdfReader(await vPicked.bytes()).trim();
-
-      return vRead.isEmpty ? null : vRead;
+      return _pdfTextOf(await vPicked.bytes());
     }
 
     return vPicked == null ? null : _recognize(await vPicked.bytes());
@@ -295,10 +298,18 @@ class FileProofStore implements ProofStore {
     if (vBytes == null) {
       return null;
     }
-    try {
-      final vText = pdfReader(vBytes).trim();
 
-      return vText.isEmpty ? null : vText;
+    return _pdfTextOf(vBytes);
+  }
+
+  /// Texte d'un PDF : son texte propre, ou à défaut, quand c'est un scan, celui que la
+  /// reconnaissance de texte lit sur les images de ses premières pages.
+  Future<String?> _pdfTextOf(Uint8List pBytes) async {
+    try {
+      final vText = pdfReader(pBytes).trim();
+      if (vText.isNotEmpty) {
+        return vText;
+      }
     } on Object catch (pError) {
       developer.log('Lecture du PDF impossible : ${pError.runtimeType}', name: 'jalon.photos');
       noteActivity(
@@ -306,6 +317,30 @@ class FileProofStore implements ProofStore {
         'Lecture du PDF impossible : ${pError.runtimeType}',
         pLevel: LogLevel.error,
       );
+
+      return null;
+    }
+
+    return _ocrPdf(pBytes);
+  }
+
+  /// Lit un PDF sans texte page par page : chaque page est dessinée, lue, puis son image effacée.
+  Future<String?> _ocrPdf(Uint8List pBytes) async {
+    final vSpan = startSpan('lecture', 'lecture d\'un PDF scanné');
+    try {
+      final vPages = await pdfRasterizer(pBytes, pMaxPages: ocrMaxPages);
+      final vTexts = <String>[];
+      for (final vPage in vPages) {
+        final vText = await _recognize(vPage);
+        if (vText != null && vText.trim().isNotEmpty) {
+          vTexts.add(vText.trim());
+        }
+      }
+      vSpan.end('${vPages.length} page(s) dessinée(s), ${vTexts.length} lue(s)');
+
+      return vTexts.isEmpty ? null : vTexts.join('\n');
+    } on Object catch (pError) {
+      vSpan.end('PDF scanné illisible : ${pError.runtimeType}', pLevel: LogLevel.error);
 
       return null;
     }
