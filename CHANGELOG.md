@@ -7,7 +7,12 @@
 - Aide à la déclaration : le bilan de l'année ouvre aussi le PDF à imprimer ou à envoyer chiffré au comptable.
 - Budget de l'année : le taux du conjoint et sa part des loyers se notent pour l'estimation de l'acompte, qui répartit les loyers entre les deux taux.
 - Aide à la déclaration : un bilan de l'année en tête de page (loyers encaissés, charges, revenu imposable au régime le plus favorable, réductions et crédits estimés, acompte versé).
+- Textes : un test vérifie que chaque texte existe en français et en anglais et que l'anglais emploie les paramètres déclarés en français.
+- Relevés bancaires : les soldes écrits avec un « + » ou entre étoiles (Société Générale) sont lus, et une opération dont le montant vient seul sur la ligne suivante est reprise ; le journal note la forme des lignes à date restées sans opération.
+- Aide à la déclaration : « PDF chiffré pour le comptable » envoie la même page protégée par un mot de passe d'au moins 8 caractères.
+- Synchronisation : un dossier ou une pièce d'identité modifié sur deux appareils garde la version la plus récente (date de modification par fiche) au lieu de la version locale ; sans date, la version locale reste.
 - Budget de l'année : avec le taux de prélèvement de l'avis d'impôt, l'acompte mensuel est estimé d'après le revenu imposable des loyers de l'an dernier (micro ou réel, micro-BIC en meublé) et peut être repris en un geste.
+- Synchronisation : la photo d'un papier prise d'un seul côté et la fin d'une règle de papiers attendus (ou son rythme) sont reprises de l'autre côté, sans rien écraser ; un dossier ou une pièce d'identité présent des deux côtés garde la version locale.
 - Budget de l'année : on note l'acompte mensuel du prélèvement à la source sur les loyers (montant de impots.gouv.fr) ; il compte le 15 de chaque mois dans le budget et la mise de côté.
 - Dons et crédits d'impôt : un bouton pose dans les échéances un rappel annuel le 15 décembre pour rassembler les reçus de l'année (prévenu 30 et 7 jours avant).
 - Dons et crédits d'impôt : un rappel signale les familles de reçus (dons, emploi à domicile, garde d'enfant) notées l'an dernier et pas encore cette année, avant la déclaration.

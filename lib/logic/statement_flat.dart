@@ -9,11 +9,17 @@ library;
 
 import 'statement.dart';
 import 'statement_pdf.dart';
+import 'statement_shape.dart';
 
 final _flatTransaction = RegExp(
   r'^\s*(\d{2}/\d{2}/\d{4})\s+\d{2}/\d{2}/\d{4}\s+(.+?)\s+'
   r'(\d{1,3}(?:[.\u00a0]\d{3})*,\d{2}|\d+,\d{2})\s*$',
 );
+
+// Opération dont le montant n'est pas sur la même ligne : il vient seul, un peu plus bas.
+final _flatOpen = RegExp(r'^\s*(\d{2}/\d{2}/\d{4})\s+\d{2}/\d{2}/\d{4}\s+(\S.*?)\s*$');
+
+final _loneAmount = RegExp(r'^\s*(\d{1,3}(?:[.\u00a0 ]\d{3})*,\d{2}|\d+,\d{2})\s*$');
 
 final _creditWords = RegExp(
   r'\b(VIR(?:EMENT)?\s+(?:SEPA\s+|INST(?:ANTANE)?\s+)?RE[CÇ]U|VIR(?:EMENT)?\s+DE\b|REMISE|'
@@ -31,9 +37,13 @@ class FlatStatement {
     required this.checked,
     required this.failed,
     required this.corrected,
+    this.unread = const [],
   });
 
   final StatementImport statement;
+
+  /// Formes (sans contenu) des lignes à date qui n'ont pas donné d'opération.
+  final List<String> unread;
 
   /// Intervalles entre deux soldes dont la somme est juste.
   final int checked;
@@ -94,10 +104,34 @@ FlatStatement parseFlatStatement(String pText) {
   var vFailed = 0;
   var vCorrected = 0;
   int? vPrevious;
+  final vUnread = <String>[];
+  ({String date, String label})? vPending;
+  void add(String pDate, String pLabelText, String pAmount) {
+    final vLabel = pLabelText.replaceAll(RegExp(r'\s+'), ' ').trim();
+    final vDate = parseStatementDate(pDate);
+    final vAbs = parseSignedCents(pAmount);
+    if (vDate == null || vAbs == null || _titles.hasMatch(vLabel)) {
+      vSkipped++;
+
+      return;
+    }
+    final vParsed = _Row(vDate, vLabel, vAbs, _creditWords.hasMatch(vLabel));
+    vAll.add(vParsed);
+    vSegment.add(vParsed);
+  }
+
+  void dropPending() {
+    if (vPending != null) {
+      vUnread.add(lineShape(vPending!.label));
+      vPending = null;
+    }
+  }
+
   for (final vRaw in pText.split(RegExp(r'\r?\n'))) {
     final vRow = vRaw.trimRight();
     final vBalance = statementBalanceOf(vRow);
     if (vBalance != null) {
+      dropPending();
       if (vPrevious != null && vSegment.isNotEmpty) {
         final vFlips = _fix(vSegment, vBalance - vPrevious);
         if (vFlips < 0) {
@@ -111,21 +145,20 @@ FlatStatement parseFlatStatement(String pText) {
       vSegment = [];
       continue;
     }
-    final vMatch = _flatTransaction.firstMatch(vRow);
-    if (vMatch == null) {
-      continue;
+    if (_flatTransaction.firstMatch(vRow) case final RegExpMatch vMatch) {
+      dropPending();
+      add(vMatch[1]!, vMatch[2]!, vMatch[3]!);
+    } else if (_flatOpen.firstMatch(vRow) case final RegExpMatch vOpen) {
+      dropPending();
+      vPending = (date: vOpen[1]!, label: vOpen[2]!);
+    } else if (_loneAmount.firstMatch(vRow) case final RegExpMatch vLone when vPending != null) {
+      final vOpen = vPending!;
+      vPending = null;
+      add(vOpen.date, vOpen.label, vLone[1]!.replaceAll(' ', ''));
     }
-    final vLabel = vMatch[2]!.replaceAll(RegExp(r'\s+'), ' ').trim();
-    final vDate = parseStatementDate(vMatch[1]!);
-    final vAbs = parseSignedCents(vMatch[3]!);
-    if (vDate == null || vAbs == null || _titles.hasMatch(vLabel)) {
-      vSkipped++;
-      continue;
-    }
-    final vParsed = _Row(vDate, vLabel, vAbs, _creditWords.hasMatch(vLabel));
-    vAll.add(vParsed);
-    vSegment.add(vParsed);
   }
+
+  dropPending();
 
   return FlatStatement(
     statement: StatementImport(
@@ -138,5 +171,6 @@ FlatStatement parseFlatStatement(String pText) {
     checked: vChecked,
     failed: vFailed,
     corrected: vCorrected,
+    unread: vUnread.toSet().take(6).toList(),
   );
 }

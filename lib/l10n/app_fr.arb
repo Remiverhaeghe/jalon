@@ -1030,6 +1030,7 @@
   "declSummaryTaxableReal": "Revenu imposable des loyers (au réel, le plus favorable)",
   "declSummaryBenefit": "Réductions et crédits d'impôt estimés",
   "declSummaryInstallment": "Acompte versé sur l'année",
+  "declShareSealed": "PDF chiffré pour le comptable",
   "declPdfTitle": "Aide à la déclaration {year}",
   "@declPdfTitle": {"placeholders": {"year": {"type": "int"}}},
   "declForm2044": "Déclaration 2044 : revenus fonciers",

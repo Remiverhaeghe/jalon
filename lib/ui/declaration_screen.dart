@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/accounting_pdf.dart';
 import '../logic/declaration_sheet.dart';
 import '../logic/money.dart';
 import '../logic/tax_receipts.dart';
@@ -9,6 +10,7 @@ import '../logic/year_tax_summary.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'receipt_dialog.dart';
+import 'rental_accounting_export.dart';
 
 /// Libellé d'une case, dans la langue de l'appli.
 String declarationBoxLabel(AppLocalizations pTexts, DeclarationBoxKind pKind) => switch (pKind) {
@@ -169,6 +171,32 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
     ];
   }
 
+  /// La même page en PDF chiffré par un mot de passe, pour l'envoyer au comptable.
+  Future<void> _shareSealed(
+    BuildContext pContext,
+    AppLocalizations pTexts,
+    String pLanguage,
+  ) async {
+    final vPassword = await askAccountingPassword(pContext);
+    if (vPassword == null) {
+      return;
+    }
+    final vBytes = await buildAccountingPdf(
+      pTitle: pTexts.declPdfTitle(_year),
+      pLines: declarationPdfLines(
+        pTexts,
+        _boxes,
+        (pCents) => formatMoney(pCents, pLanguage: pLanguage),
+      ),
+      pPassword: vPassword,
+    );
+    await widget.sharer.shareBytes(
+      'declaration-$_year-chiffre.pdf',
+      vBytes,
+      pMime: 'application/pdf',
+    );
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -237,11 +265,23 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
               if (vBoxes.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.all(16),
-                  child: FilledButton.icon(
-                    key: const Key('decl-share'),
-                    onPressed: () => _share(vTexts, vLanguage),
-                    icon: const Icon(Icons.print_outlined),
-                    label: Text(vTexts.declShare),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      FilledButton.icon(
+                        key: const Key('decl-share'),
+                        onPressed: () => _share(vTexts, vLanguage),
+                        icon: const Icon(Icons.print_outlined),
+                        label: Text(vTexts.declShare),
+                      ),
+                      OutlinedButton.icon(
+                        key: const Key('decl-share-sealed'),
+                        onPressed: () => _shareSealed(pContext, vTexts, vLanguage),
+                        icon: const Icon(Icons.lock_outline),
+                        label: Text(vTexts.declShareSealed),
+                      ),
+                    ],
                   ),
                 ),
             ],

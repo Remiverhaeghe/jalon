@@ -97,10 +97,12 @@ final _balance = RegExp(
 );
 
 // « SOLDE PRÉCÉDENT » / « NOUVEAU SOLDE », avec ou sans date ; montant négatif par « - » devant ou
-// « D », « DB » derrière, milliers séparés par un point ou une espace.
+// « D », « DB » derrière (un « + » devant ou des étoiles autour, comme à la Société Générale, sont
+// admis), milliers séparés par un point ou une espace.
 final _balanceNamed = RegExp(
   r'(?:SOLDE\s+PR[EÉ]C[EÉ]DENT|NOUVEAU\s+SOLDE)(?:\s+AU\s+\d{2}/\d{2}/\d{4})?\s+'
-  r'(-\s?)?(\d[\d. \u00a0]*,\d{2})(?:\s*(D|DB|DEBIT|DEBITEUR|C|CR|CREDIT|CREDITEUR))?\s*$',
+  r'([-+]\s?)?(\d[\d. \u00a0]*,\d{2})(?:\s*(D|DB|DEBIT|DEBITEUR|C|CR|CREDIT|CREDITEUR))?'
+  r'(?:\s*\*+)?\s*$',
   caseSensitive: false,
 );
 
@@ -119,7 +121,7 @@ int? _balanceValue(String pRow) {
   final vAbs = parseSignedCents(vNamed[2]!) ?? 0;
   final vSuffix = (vNamed[3] ?? '').toUpperCase();
 
-  return vNamed[1] != null || vSuffix.startsWith('D') ? -vAbs : vAbs;
+  return (vNamed[1] ?? '').startsWith('-') || vSuffix.startsWith('D') ? -vAbs : vAbs;
 }
 
 /// Valeur en centimes d'une ligne de solde (négative si débiteur) ; null si ce n'est pas un solde.
