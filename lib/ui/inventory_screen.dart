@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
 import '../logic/inventory.dart';
 import '../logic/money.dart';
 import '../state/items_controller.dart';
@@ -36,7 +37,11 @@ class InventoryScreen extends StatelessWidget {
             padding: const EdgeInsets.all(8),
             children: [
               if (vRows.isEmpty)
-                EmptyNote(text: vTexts.inventoryNone)
+                EmptyNote(
+                  text: vTexts.inventoryNone,
+                  icon: Icons.inventory_2_outlined,
+                  family: DueFamily.warranty,
+                )
               else if (vTotal > 0)
                 Padding(
                   padding: const EdgeInsets.all(8),

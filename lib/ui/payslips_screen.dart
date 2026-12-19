@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
 import '../logic/money.dart';
 import '../logic/papers.dart';
 import '../logic/payslip_codec.dart';
@@ -151,7 +152,11 @@ class PayslipsScreen extends StatelessWidget {
               Text(vTexts.payslipsIntro),
               const SizedBox(height: 16),
               if (vSlips.isEmpty)
-                EmptyNote(text: vTexts.payslipsEmpty)
+                EmptyNote(
+                  text: vTexts.payslipsEmpty,
+                  icon: Icons.receipt_long_outlined,
+                  family: DueFamily.subscription,
+                )
               else ...[
                 Text(vTexts.payslipsFindings, style: Theme.of(pContext).textTheme.titleMedium),
                 const SizedBox(height: 8),

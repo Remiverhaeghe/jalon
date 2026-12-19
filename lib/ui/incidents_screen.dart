@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
 import '../logic/incidents.dart';
 import '../logic/money.dart';
 import '../state/settings_controller.dart';
@@ -177,7 +178,11 @@ class IncidentsScreen extends StatelessWidget {
         builder: (pContext, _) {
           final vIncidents = settings.incidents;
           if (vIncidents.isEmpty) {
-            return EmptyNote(text: vTexts.incidentsEmpty);
+            return EmptyNote(
+              text: vTexts.incidentsEmpty,
+              icon: Icons.report_problem_outlined,
+              family: DueFamily.upkeep,
+            );
           }
 
           return ListView(

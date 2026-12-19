@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../logic/due.dart';
+import 'family_shape.dart';
 import 'theme.dart';
 
 /// Marque de Jalon : la roue en trois arcs (or pour les abonnements, turquoise pour l'entretien,
@@ -94,9 +96,15 @@ class BornePainter extends CustomPainter {
 
 /// Écran ou liste vide : la borne, puis le texte qui dit quoi faire.
 class EmptyNote extends StatelessWidget {
-  const EmptyNote({super.key, required this.text, this.title});
+  const EmptyNote({super.key, required this.text, this.title, this.icon, this.family});
 
   final String text;
+
+  /// Dessin propre à l'écran, dans un disque aux couleurs de sa [family] ; sans lui, la roue.
+  final IconData? icon;
+
+  /// Famille dont le disque prend la couleur ; l'abonnement (or) par défaut.
+  final DueFamily? family;
 
   /// Titre au-dessus du texte, pour l'accueil vide.
   final String? title;
@@ -110,7 +118,10 @@ class EmptyNote extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: Column(
         children: [
-          const BorneMark(size: 72),
+          if (icon case final IconData vIcon)
+            _EmptyIllustration(icon: vIcon, family: family ?? DueFamily.subscription)
+          else
+            const BorneMark(size: 72),
           const SizedBox(height: 12),
           if (title != null) ...[
             Text(title!, textAlign: TextAlign.center, style: vTheme.textTheme.headlineSmall),
@@ -122,6 +133,45 @@ class EmptyNote extends StatelessWidget {
             style: vTheme.textTheme.bodyMedium?.copyWith(color: vColors.muted),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Illustration d'un écran vide : un disque sombre cerclé de la couleur de la famille, l'icône du
+/// sujet au centre et la petite forme de la famille en pastille. Cachée aux lecteurs d'écran.
+class _EmptyIllustration extends StatelessWidget {
+  const _EmptyIllustration({required this.icon, required this.family});
+
+  final IconData icon;
+  final DueFamily family;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vColors = JalonColors.of(pContext);
+    final vColor = familyColor(vColors, family);
+
+    return ExcludeSemantics(
+      child: SizedBox(
+        key: const Key('empty-illustration'),
+        width: 88,
+        height: 88,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: vColors.surface,
+                border: Border.all(color: vColor, width: 3),
+              ),
+              child: Icon(icon, size: 38, color: vColor),
+            ),
+            Positioned(right: 0, top: 0, child: FamilyMark(family: family, size: 26)),
+          ],
+        ),
       ),
     );
   }

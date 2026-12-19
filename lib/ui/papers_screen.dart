@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
 import '../logic/procedures.dart';
 import '../logic/papers.dart';
 import '../logic/profiles.dart';
@@ -176,7 +177,13 @@ class PapersScreen extends StatelessWidget {
         builder: (pBuilder, _) {
           final vFolders = papers.foldersOfView(items?.view ?? const ProfileView.all());
           if (vFolders.isEmpty) {
-            return Center(child: EmptyNote(text: vTexts.papersEmpty));
+            return Center(
+              child: EmptyNote(
+                text: vTexts.papersEmpty,
+                icon: Icons.folder_copy_outlined,
+                family: DueFamily.warranty,
+              ),
+            );
           }
 
           return ListView(

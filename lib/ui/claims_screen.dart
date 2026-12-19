@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
 import '../logic/profiles.dart';
 import '../logic/health_claims.dart';
 import '../logic/money.dart';
@@ -90,7 +91,11 @@ class ClaimsScreen extends StatelessWidget {
         builder: (pContext, _) {
           final vClaims = inView(settings.claims, settings.profileView, (pClaim) => pClaim.ownerId);
           if (vClaims.isEmpty) {
-            return EmptyNote(text: vTexts.claimsEmpty);
+            return EmptyNote(
+              text: vTexts.claimsEmpty,
+              icon: Icons.health_and_safety_outlined,
+              family: DueFamily.warranty,
+            );
           }
           final vNow = clock();
           final vTotals = claimTotals(vClaims, vNow.year);

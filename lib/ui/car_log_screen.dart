@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
 import '../logic/car_log.dart';
 import '../logic/money.dart';
 import '../logic/text_pdf.dart';
@@ -83,7 +84,11 @@ class _CarLogScreenState extends State<CarLogScreen> {
         builder: (pBuilder, _) {
           final vGroups = groupsWithUpkeep(widget.items.items);
           if (vGroups.isEmpty) {
-            return EmptyNote(text: vTexts.carLogEmpty);
+            return EmptyNote(
+              text: vTexts.carLogEmpty,
+              icon: Icons.directions_car_outlined,
+              family: DueFamily.upkeep,
+            );
           }
           final vGroup = vGroups.contains(_group) ? _group! : vGroups.first;
           final vLog = maintenanceLog(widget.items.items, vGroup);
