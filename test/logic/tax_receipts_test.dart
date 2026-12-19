@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/tax_receipts.dart';
 
 TaxReceipt receipt(ReceiptKind pKind, DateTime pDate, int pCents, {String pId = 'x'}) =>
@@ -50,5 +51,37 @@ void main() {
     expect(const ReceiptTotal(ReceiptKind.childcare, 1, 400000).benefitCents, 175000);
     expect(const ReceiptTotal(ReceiptKind.childcare, 1, 100001).benefitCents, 50000);
     expect(ReceiptKind.childcare.box, '7GA');
+  });
+  test('une famille notée l\'an dernier et pas cette année est signalée', () {
+    TaxReceipt receipt(ReceiptKind pKind, int pYear) =>
+        TaxReceipt(id: '$pKind$pYear', kind: pKind, date: DateTime(pYear, 5, 1), cents: 1000);
+    final vReceipts = [
+      receipt(ReceiptKind.donation, 2025),
+      receipt(ReceiptKind.homeHelp, 2025),
+      receipt(ReceiptKind.homeHelp, 2026),
+    ];
+
+    expect(missingReceiptKinds(vReceipts, 2026), [ReceiptKind.donation]);
+    expect(missingReceiptKinds(vReceipts, 2025), isEmpty);
+    expect(missingReceiptKinds(const [], 2026), isEmpty);
+  });
+  test('le rappel tombe le 15 décembre, cette année ou la suivante', () {
+    expect(nextReceiptsReminder(DateTime(2026, 6, 1)), DateTime(2026, 12, 15));
+    expect(nextReceiptsReminder(DateTime(2026, 12, 15, 18)), DateTime(2026, 12, 15));
+    expect(nextReceiptsReminder(DateTime(2026, 12, 16)), DateTime(2027, 12, 15));
+  });
+
+  test('le rappel est un entretien annuel placé pour tomber sur le 15 décembre', () {
+    final vItem = receiptsReminder(
+      pId: 'r',
+      pName: 'Reçus',
+      pNote: 'Note',
+      pNow: DateTime(2026, 12, 19),
+    );
+
+    expect(vItem.family, DueFamily.upkeep);
+    expect(vItem.everyMonths, 12);
+    expect(vItem.remindDays, [30, 7]);
+    expect(vItem.history.single.date, DateTime(2026, 12, 15));
   });
 }
