@@ -34,6 +34,8 @@ void main() {
   });
 
   test('un texte sans date ni montant ne donne que le compte des lignes', () {
-    expect(statementShape('bonjour\nmonde'), ['2 lignes, 0 avec une date, 0 finissant par un montant']);
+    expect(statementShape('bonjour\nmonde'), [
+      '2 lignes, 0 avec une date, 0 finissant par un montant',
+    ]);
   });
 }
