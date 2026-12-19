@@ -1,6 +1,5 @@
 import '../logic/activity_log.dart';
 import '../logic/backup.dart';
-import '../logic/pc_bridge.dart';
 import '../logic/secret_box.dart';
 import '../logic/sync_merge.dart';
 import '../net/pc_link.dart';
