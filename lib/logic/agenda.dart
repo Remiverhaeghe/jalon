@@ -1,10 +1,11 @@
 import 'due.dart';
+import 'end_of_life.dart';
 import 'item.dart';
 
 /// Ce qui tombe à une date.
 /// Renouvellement et préavis d'un abonnement, passage d'un entretien, fin d'une garantie, et
-/// kilométrage d'entretien proche.
-enum DueKind { renewal, notice, maintenance, expiry, mileage }
+/// kilométrage d'entretien proche, fin de vie prévue d'un équipement.
+enum DueKind { renewal, notice, maintenance, expiry, mileage, endOfLife }
 
 /// Une échéance à venir d'un élément.
 class DueEvent {
@@ -144,6 +145,10 @@ List<DueEvent> dueEvents(Iterable<JalonItem> pItems, DateTime pNow) {
         final vEnd = warrantyEnd(vItem);
         if (vEnd != null && daysUntil(vEnd, pNow) >= 0) {
           rEvents.add(DueEvent(item: vItem, kind: DueKind.expiry, date: vEnd));
+        }
+        final vLife = endOfLife(vItem);
+        if (vLife != null && daysUntil(vLife, pNow) >= 0) {
+          rEvents.add(DueEvent(item: vItem, kind: DueKind.endOfLife, date: vLife));
         }
     }
   }

@@ -1,5 +1,6 @@
 import 'agenda.dart';
 import 'due.dart';
+import 'end_of_life.dart';
 import 'item.dart';
 
 /// Jour sans heure, pour comparer et regrouper des dates.
@@ -74,6 +75,7 @@ List<DueEvent> eventsBetween(Iterable<JalonItem> pItems, DateTime pFrom, DateTim
         add(vItem, DueKind.maintenance, nextMaintenance(vItem));
       case DueFamily.warranty:
         add(vItem, DueKind.expiry, warrantyEnd(vItem));
+        add(vItem, DueKind.endOfLife, endOfLife(vItem));
     }
   }
   rEvents.sort((pA, pB) {
