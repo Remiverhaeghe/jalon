@@ -37,13 +37,49 @@ String declarationFormLabel(AppLocalizations pTexts, DeclarationForm pForm) => s
   DeclarationForm.f2042c => pTexts.declForm2042c,
 };
 
+/// Lignes du bilan de l'année (clé, libellé, montant) ; vide quand il n'y a rien à résumer.
+List<(String, String, String)> declarationSummaryRows(
+  AppLocalizations pTexts,
+  YearTaxSummary pSummary,
+  String Function(int) pMoney,
+) {
+  if (pSummary.isEmpty) {
+    return const [];
+  }
+
+  return [
+    if (pSummary.rents > 0) ...[
+      ('rents', pTexts.declSummaryRents, pMoney(pSummary.rents)),
+      if (pSummary.charges > 0) ('charges', pTexts.declSummaryCharges, pMoney(pSummary.charges)),
+      (
+        'taxable',
+        pSummary.microBetter ? pTexts.declSummaryTaxableMicro : pTexts.declSummaryTaxableReal,
+        pMoney(pSummary.taxable),
+      ),
+    ],
+    if (pSummary.receiptsBenefit > 0)
+      ('benefit', pTexts.declSummaryBenefit, pMoney(pSummary.receiptsBenefit)),
+    if (pSummary.installmentPaid > 0)
+      ('installment', pTexts.declSummaryInstallment, pMoney(pSummary.installmentPaid)),
+  ];
+}
+
 /// La page à imprimer : un intertitre par formulaire, une ligne par case (`#` = intertitre).
 List<String> declarationPdfLines(
   AppLocalizations pTexts,
   List<DeclarationBox> pBoxes,
-  String Function(int) pMoney,
-) {
+  String Function(int) pMoney, {
+  YearTaxSummary? pSummary,
+}) {
   final rLines = <String>[];
+  final vSummary = pSummary == null ? const [] : declarationSummaryRows(pTexts, pSummary, pMoney);
+  if (vSummary.isNotEmpty) {
+    rLines.add('# ${pTexts.declSummaryTitle}');
+    for (final (_, vLabel, vValue) in vSummary) {
+      rLines.add('$vLabel : $vValue');
+    }
+    rLines.add('');
+  }
   for (final vForm in DeclarationForm.values) {
     final vOfForm = [
       for (final vBox in pBoxes)
@@ -88,11 +124,19 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
   List<DeclarationBox> get _boxes =>
       declarationBoxes(widget.settings.rental, widget.settings.taxReceipts, _year);
 
+  YearTaxSummary get _summary => yearTaxSummary(
+    widget.settings.rental,
+    widget.settings.taxReceipts,
+    widget.settings.taxInstallmentCents,
+    _year,
+  );
+
   Future<void> _share(AppLocalizations pTexts, String pLanguage) async {
     final vLines = declarationPdfLines(
       pTexts,
       _boxes,
       (pCents) => formatMoney(pCents, pLanguage: pLanguage),
+      pSummary: _summary,
     );
     final vBytes = await buildTextPdf(pTexts.declPdfTitle(_year), vLines);
     await widget.sharer.shareBytes('declaration-$_year.pdf', vBytes, pMime: 'application/pdf');
@@ -100,42 +144,27 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
 
   /// Les chiffres clés de l'année, en tête de page.
   List<Widget> _summaryTiles(AppLocalizations pTexts, String pLanguage) {
-    final vSummary = yearTaxSummary(
-      widget.settings.rental,
-      widget.settings.taxReceipts,
-      widget.settings.taxInstallmentCents,
-      _year,
+    final vRows = declarationSummaryRows(
+      pTexts,
+      _summary,
+      (pCents) => formatMoney(pCents, pLanguage: pLanguage),
     );
-    if (vSummary.isEmpty) {
+    if (vRows.isEmpty) {
       return const [];
     }
-    String money(int pCents) => formatMoney(pCents, pLanguage: pLanguage);
-    Widget line(String pKey, String pLabel, String pValue) => ListTile(
-      key: Key('decl-summary-$pKey'),
-      dense: true,
-      title: Text(pLabel),
-      trailing: Text(pValue),
-    );
 
     return [
       Padding(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
         child: Text(pTexts.declSummaryTitle, style: Theme.of(context).textTheme.titleSmall),
       ),
-      if (vSummary.rents > 0) ...[
-        line('rents', pTexts.declSummaryRents, money(vSummary.rents)),
-        if (vSummary.charges > 0)
-          line('charges', pTexts.declSummaryCharges, money(vSummary.charges)),
-        line(
-          'taxable',
-          vSummary.microBetter ? pTexts.declSummaryTaxableMicro : pTexts.declSummaryTaxableReal,
-          money(vSummary.taxable),
+      for (final (vKey, vLabel, vValue) in vRows)
+        ListTile(
+          key: Key('decl-summary-$vKey'),
+          dense: true,
+          title: Text(vLabel),
+          trailing: Text(vValue),
         ),
-      ],
-      if (vSummary.receiptsBenefit > 0)
-        line('benefit', pTexts.declSummaryBenefit, money(vSummary.receiptsBenefit)),
-      if (vSummary.installmentPaid > 0)
-        line('installment', pTexts.declSummaryInstallment, money(vSummary.installmentPaid)),
       const Divider(),
     ];
   }
