@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
 import '../logic/money.dart';
 import '../logic/profiles.dart';
 import '../logic/savings.dart';
@@ -76,7 +77,7 @@ class SavingsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
             children: [
-              if (vGoals.isEmpty) EmptyNote(text: vTexts.savingsEmpty),
+              if (vGoals.isEmpty) EmptyNote(text: vTexts.savingsEmpty, icon: Icons.savings_outlined, family: DueFamily.subscription),
               for (final vGoal in vGoals)
                 ListTile(
                   key: Key('goal-${vGoal.id}'),

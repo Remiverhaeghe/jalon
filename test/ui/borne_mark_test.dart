@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/due.dart';
 import 'package:jalon/ui/borne_mark.dart';
 import 'package:jalon/ui/theme.dart';
 
@@ -42,5 +43,24 @@ void main() {
 
     expect(find.byType(BorneMark), findsOneWidget);
     expect(wheelArcs, hasLength(3));
+  });
+
+  testWidgets('un écran vide peut montrer son propre dessin au lieu de la roue', (pTester) async {
+    await pTester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(),
+        home: const Scaffold(
+          body: EmptyNote(
+            text: 'Rien ici.',
+            icon: Icons.savings_outlined,
+            family: DueFamily.warranty,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('empty-illustration')), findsOneWidget);
+    expect(find.byIcon(Icons.savings_outlined), findsOneWidget);
+    expect(find.byType(BorneMark), findsNothing);
   });
 }

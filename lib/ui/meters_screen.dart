@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
 import '../logic/meters.dart';
 import '../logic/meters_exchange.dart';
 import '../state/settings_controller.dart';
@@ -94,7 +95,7 @@ class MetersScreen extends StatelessWidget {
         builder: (pContext, _) {
           final vMeters = settings.meters;
           if (vMeters.isEmpty) {
-            return EmptyNote(text: vTexts.metersEmpty);
+            return EmptyNote(text: vTexts.metersEmpty, icon: Icons.speed_outlined, family: DueFamily.upkeep);
           }
 
           return ListView(

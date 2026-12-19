@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
 import '../logic/profiles.dart';
 import '../logic/vault.dart';
 import '../state/settings_controller.dart';
@@ -72,7 +73,7 @@ class _VaultScreenState extends State<VaultScreen> {
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
             children: [
               Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.vaultHint)),
-              if (vEntries.isEmpty) EmptyNote(text: vTexts.vaultEmpty),
+              if (vEntries.isEmpty) EmptyNote(text: vTexts.vaultEmpty, icon: Icons.key_outlined, family: DueFamily.warranty),
               for (final vEntry in vEntries)
                 ListTile(
                   key: Key('vault-${vEntry.id}'),
