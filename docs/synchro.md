@@ -25,7 +25,7 @@ mot de passe de synchronisation : le même sur tous les appareils.
 gardé. Une suppression se propage : elle est notée (identifiant et jour, six mois) et retire l'élément des
 autres appareils, sauf s'il y a été enregistré après. Les papiers et les réglages saisis
 sont ajoutés quand ils manquent d'un côté (même identifiant : la version locale reste, rien n'est
-écrasé ni retiré). Les photos et pièces jointes ne voyagent pas encore.
+écrasé ni retiré). Les photos et pièces jointes voyagent aussi (voir plus bas).
 
 ## Version web
 
@@ -42,3 +42,7 @@ ont la même origine, le bouton « Synchroniser avec le PC » ne demande que le 
 dans le navigateur, jamais dans une sauvegarde. La page servie ne contient aucune donnée ; seules
 les machines du réseau privé la reçoivent. Sur le web, « Tout envoyer au PC » et l'envoi du
 journal n'existent pas.
+
+## Photos
+
+Les pièces jointes partent dans le même fichier chiffré que les éléments (`proofs` et `paperProofs`). À la fusion, une pièce absente d'ici est rangée ; une pièce déjà présente n'est pas touchée. Le récepteur accepte 25 Mo par dépôt : au-delà, la synchronisation échoue et le dit.

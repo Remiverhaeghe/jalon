@@ -213,4 +213,34 @@ void main() {
     final vHeld = jsonDecode((await openText(vLink.held!, _phrase))!) as Map<String, Object?>;
     expect(vHeld.keys, containsAll(['papers', 'settings']));
   });
+
+  test('les photos manquantes arrivent d\'ailleurs et celles d\'ici repartent', () async {
+    final vStore = MemoryProofStore()..names.add('ici.jpg');
+    final vItems = ItemsController(
+      MemoryItemStore([sampleSubscription().copyWith(proof: 'ici.jpg')]),
+      proofs: vStore,
+      clock: () => fixedNow,
+    );
+    await vItems.load();
+    final vPayload =
+        jsonDecode(exportBackup([sampleSubscription()], fixedNow)) as Map<String, Object?>
+          ..['proofs'] = {
+            'la-bas.jpg': base64Encode([1, 2, 3]),
+            'ici.jpg': base64Encode([9]),
+          };
+    final vLink = _MemorySyncLink(await sealText(jsonEncode(vPayload), _phrase, pIterations: 1000));
+
+    final vOutcome = await runSync(
+      pLink: vLink,
+      pBridgeStore: MemoryPcBridgeStore(_ready),
+      pItems: vItems,
+      pPassphrase: _phrase,
+      pIterations: 1000,
+    );
+
+    expect(vOutcome.photos, 1);
+    expect(vStore.restored.keys, ['la-bas.jpg']);
+    final vHeld = jsonDecode((await openText(vLink.held!, _phrase))!) as Map<String, Object?>;
+    expect((vHeld['proofs'] as Map).keys, contains('ici.jpg'));
+  });
 }

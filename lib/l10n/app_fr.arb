@@ -443,6 +443,8 @@
   "@syncDone": {"placeholders": {"added": {"type": "int"}, "updated": {"type": "int"}, "removed": {"type": "int"}}},
   "syncExtras": "{count, plural, one{1 papier ou réglage ajouté.} other{{count} papiers ou réglages ajoutés.}}",
   "@syncExtras": {"placeholders": {"count": {"type": "int"}}},
+  "syncPhotos": "{count, plural, one{1 photo ou pièce reçue.} other{{count} photos ou pièces reçues.}}",
+  "@syncPhotos": {"placeholders": {"count": {"type": "int"}}},
   "syncNoBridge": "Règle d'abord le PC (adresse et jeton).",
   "syncWrongPassphrase": "Mot de passe refusé : celui de la dernière synchronisation est demandé.",
   "syncFailed": "Synchronisation arrêtée : {reason}",

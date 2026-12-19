@@ -314,7 +314,8 @@ class _BackupScreenState extends State<BackupScreen> {
       () => _message = switch (vOutcome.status) {
         SyncStatus.done =>
           '${pTexts.syncDone(vOutcome.added, vOutcome.updated, vOutcome.removed)}'
-              '${vOutcome.extras > 0 ? ' ${pTexts.syncExtras(vOutcome.extras)}' : ''}',
+              '${vOutcome.extras > 0 ? ' ${pTexts.syncExtras(vOutcome.extras)}' : ''}'
+              '${vOutcome.photos > 0 ? ' ${pTexts.syncPhotos(vOutcome.photos)}' : ''}',
         SyncStatus.noBridge => pTexts.syncNoBridge,
         SyncStatus.wrongPassphrase => pTexts.syncWrongPassphrase,
         SyncStatus.failed => pTexts.syncFailed(vOutcome.reason ?? ''),
