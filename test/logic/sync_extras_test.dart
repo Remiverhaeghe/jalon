@@ -173,11 +173,10 @@ void main() {
     test('le dossier modifié en dernier l\'emporte, la version locale à égalité ou sans date', () {
       final vOld = DateTime(2026, 1, 1);
       final vNew = DateTime(2026, 2, 1);
-      String name(PaperFolder pLocal, PaperFolder pRemote) =>
-          mergePapers(
-            PaperData(folders: [pLocal]),
-            PaperData(folders: [pRemote]),
-          ).data.folders.single.name;
+      String name(PaperFolder pLocal, PaperFolder pRemote) => mergePapers(
+        PaperData(folders: [pLocal]),
+        PaperData(folders: [pRemote]),
+      ).data.folders.single.name;
 
       expect(name(folder('Local', at: vOld), folder('Distant', at: vNew)), 'Distant');
       expect(name(folder('Local', at: vNew), folder('Distant', at: vOld)), 'Local');

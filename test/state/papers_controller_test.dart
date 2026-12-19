@@ -174,24 +174,27 @@ void main() {
     expect(vReloaded.folders.single.name, 'Dossier test');
     expect(vReloaded.rulesFor(vFirst.id).single.to, DateTime(2025));
   });
-  test('un dossier et une pièce d\'identité enregistrés portent leur date de modification', () async {
-    final vFolder = await controller.addFolder('Dossier test');
+  test(
+    'un dossier et une pièce d\'identité enregistrés portent leur date de modification',
+    () async {
+      final vFolder = await controller.addFolder('Dossier test');
 
-    expect(vFolder.updatedAt, fixedNow);
+      expect(vFolder.updatedAt, fixedNow);
 
-    await controller.setFolderOwner(vFolder.id, 'frere');
+      await controller.setFolderOwner(vFolder.id, 'frere');
 
-    expect(controller.folderById(vFolder.id)?.ownerId, 'frere');
-    expect(controller.folderById(vFolder.id)?.updatedAt, fixedNow);
+      expect(controller.folderById(vFolder.id)?.ownerId, 'frere');
+      expect(controller.folderById(vFolder.id)?.updatedAt, fixedNow);
 
-    await controller.saveIdentity(
-      IdentityDocument(id: 'i', folderId: vFolder.id, kind: IdentityKind.passport),
-    );
-    await controller.saveIdentity(
-      IdentityDocument(id: 'i', folderId: vFolder.id, kind: IdentityKind.passport, label: 'bis'),
-    );
+      await controller.saveIdentity(
+        IdentityDocument(id: 'i', folderId: vFolder.id, kind: IdentityKind.passport),
+      );
+      await controller.saveIdentity(
+        IdentityDocument(id: 'i', folderId: vFolder.id, kind: IdentityKind.passport, label: 'bis'),
+      );
 
-    expect(store.saved.identities.single.updatedAt, fixedNow);
-    expect(store.saved.identities.single.label, 'bis');
-  });
+      expect(store.saved.identities.single.updatedAt, fixedNow);
+      expect(store.saved.identities.single.label, 'bis');
+    },
+  );
 }
