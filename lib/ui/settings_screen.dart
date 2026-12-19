@@ -1,8 +1,13 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/activity_log.dart';
 import '../logic/app_version.dart';
 import '../logic/crash_log.dart';
+import '../logic/pc_bridge.dart';
+import '../net/pc_link.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
@@ -10,6 +15,7 @@ import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
 import 'backup_screen.dart';
 import 'legal_screen.dart';
+import 'pc_bridge_dialog.dart';
 import 'people_screen.dart';
 import 'security_sheet.dart';
 import 'theme_sheet.dart';
@@ -24,6 +30,7 @@ class SettingsScreen extends StatelessWidget {
     this.crashLog,
     this.pcBridge,
     this.weeklySend,
+    this.pcLink = const HttpPcLink(),
   });
 
   final ItemsController items;
@@ -32,6 +39,44 @@ class SettingsScreen extends StatelessWidget {
   final CrashLog? crashLog;
   final PcBridgeStore? pcBridge;
   final WeeklySendStore? weeklySend;
+  final PcLink pcLink;
+
+  /// Dépose le journal de l'appli et celui des plantages sur le PC, sans le reste des données.
+  Future<void> _sendLog(BuildContext pContext, PcBridgeStore pStore) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vNow = items.now;
+    final vFiles = <String, String>{
+      if (!ActivityLog.current.isEmpty)
+        bridgeFileName('journal', 'txt', vNow): withVersionHeader(ActivityLog.current.text),
+      if (crashLog case final CrashLog vCrash when !vCrash.isEmpty)
+        bridgeFileName('plantages', 'txt', vNow): withVersionHeader(vCrash.text),
+    };
+    if (vFiles.isEmpty) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.logSendNothing)));
+
+      return;
+    }
+    final vBridge = await readyPcBridge(pContext, pStore);
+    if (vBridge == null) {
+      return;
+    }
+    var vSent = 0;
+    String? vError;
+    for (final vFile in vFiles.entries) {
+      try {
+        await pcLink.send(vBridge, vFile.key, utf8.encode(vFile.value));
+        vSent++;
+      } on PcLinkException catch (pError) {
+        vError = pError.reason;
+        break;
+      }
+    }
+    noteActivity('pont', vError == null ? 'journal : $vSent fichier(s) déposé(s)' : 'envoi du journal arrêté');
+    vMessenger.showSnackBar(
+      SnackBar(content: Text(vError == null ? vTexts.pcSent(vSent) : vTexts.pcFailed(vError))),
+    );
+  }
 
   Widget _header(BuildContext pContext, String pText) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
@@ -100,6 +145,15 @@ class SettingsScreen extends StatelessWidget {
               weeklySend: weeklySend,
             ),
           ),
+          if (pcBridge case final PcBridgeStore vStore)
+            ListTile(
+              key: const Key('settings-send-log'),
+              leading: const Icon(Icons.computer),
+              title: Text(vTexts.logSendTitle),
+              subtitle: Text(vTexts.logSendHint),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _sendLog(pContext, vStore),
+            ),
           _header(pContext, vTexts.settingsInfo),
           _push(
             pContext,

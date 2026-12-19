@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Paramètres : « Envoyer le journal au PC » dépose le journal de l'appli et celui des plantages sur l'ordinateur de la maison, sans la sauvegarde ni tes données. Le choix de la langue et de la taille du texte reste dans « Apparence ».
 - Remboursements de santé, objectifs d'épargne et coffre par profil : chaque ligne a un propriétaire, un ajout va au profil montré, et les écrans montrent le profil choisi (ou tous).
 - Nouvelle identité visuelle : l'icône, l'écran de lancement, l'en-tête de l'appli, les PDF et les écrans vides montrent la roue en trois arcs (or pour les abonnements, turquoise pour l'entretien, bleu pour les garanties) et son repère blanc, à la place de la borne.
 - Navigation en cinq onglets en bas : Aujourd'hui (l'accueil, sans la barre de onze pastilles), Agenda, Papiers, Maison (voiture, coût de la maison, logements loués, compteurs, sinistres, santé) et Plus (recherche, bilans, relevés, sauvegarde). Nouvel écran Paramètres, sous Plus : apparence, code, proches, journal et envoi au PC, mentions légales, licences des composants, version.
