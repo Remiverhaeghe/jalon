@@ -57,12 +57,7 @@ void main() {
     test('le plus avancé et le fait gagnent, les notes des deux journaux se rejoignent', () {
       final vMerged = mergeTodo(
         todo(notes: [vFeb]),
-        todo(
-          done: true,
-          stage: TodoStage.waiting,
-          sent: DateTime(2026, 1, 6),
-          notes: [vJan, vFeb],
-        ),
+        todo(done: true, stage: TodoStage.waiting, sent: DateTime(2026, 1, 6), notes: [vJan, vFeb]),
       );
 
       expect(vMerged.done, isTrue);
@@ -73,7 +68,9 @@ void main() {
 
     test('à égalité, le local reste et rien n\'est compté', () {
       const vSame = PaperData();
-      final vLocal = PaperData(todos: [todo(stage: TodoStage.sent, sent: DateTime(2026, 1, 6))]);
+      final vLocal = PaperData(
+        todos: [todo(stage: TodoStage.sent, sent: DateTime(2026, 1, 6))],
+      );
       final vBehind = PaperData(todos: [todo()]);
 
       expect(mergePapers(vLocal, vBehind).data.todos.single.stage, TodoStage.sent);

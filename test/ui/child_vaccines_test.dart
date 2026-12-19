@@ -140,7 +140,10 @@ void main() {
     await pTester.tap(find.byKey(const Key('child-prescription')));
     await pTester.pumpAndSettle();
 
-    expect(pTester.widget<FilledButton>(find.byKey(const Key('prescription-ok'))).onPressed, isNull);
+    expect(
+      pTester.widget<FilledButton>(find.byKey(const Key('prescription-ok'))).onPressed,
+      isNull,
+    );
 
     await pTester.enterText(find.byKey(const Key('prescription-label')), 'Sirop');
     await pTester.tap(find.byKey(const Key('prescription-months-1')));

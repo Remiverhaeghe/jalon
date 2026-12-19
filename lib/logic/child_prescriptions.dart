@@ -22,5 +22,4 @@ DateTime prescriptionReminder(DateTime pStart, int pMonths) {
 }
 
 /// Mois et année d'un jour, `03/2027`, pour distinguer deux renouvellements du même traitement.
-String prescriptionStamp(DateTime pDay) =>
-    '${pDay.month.toString().padLeft(2, '0')}/${pDay.year}';
+String prescriptionStamp(DateTime pDay) => '${pDay.month.toString().padLeft(2, '0')}/${pDay.year}';
