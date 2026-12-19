@@ -145,6 +145,7 @@ class JalonItem {
     this.priceChanges = const [],
     this.reference = '',
     this.contact = '',
+    this.supplies = '',
     this.promoUntil,
     this.promoNextCents,
     this.changes = const [],
@@ -223,6 +224,10 @@ class JalonItem {
 
   /// Contrat : interlocuteur ou service à joindre (nom, téléphone, adresse mail) ; vide sans contact.
   final String contact;
+
+  /// Entretien : fournitures à avoir pour le passage (filtre, ampoule, produit), une par ligne ; vide
+  /// sans fourniture.
+  final String supplies;
 
   /// Abonnement en promotion : dernier jour du tarif actuel, après lequel le prix passe à
   /// [promoNextCents].
@@ -311,6 +316,7 @@ class JalonItem {
     group: group,
     reference: reference,
     contact: contact,
+    supplies: supplies,
     promoUntil: clearPromo ? null : (promoUntil ?? this.promoUntil),
     promoNextCents: clearPromo ? null : (promoNextCents ?? this.promoNextCents),
     changes: changes ?? this.changes,
@@ -324,6 +330,7 @@ class JalonItem {
     if (group.isNotEmpty) 'group': group,
     if (reference.isNotEmpty) 'reference': reference,
     if (contact.isNotEmpty) 'contact': contact,
+    if (supplies.isNotEmpty) 'supplies': supplies,
     if (stopped) 'stopped': true,
     'remind': remindDays,
     if (amountCents != null) 'amount': amountCents,
@@ -382,6 +389,7 @@ class JalonItem {
       group: pJson['group'] is String ? (pJson['group']! as String) : '',
       reference: pJson['reference'] is String ? (pJson['reference']! as String) : '',
       contact: pJson['contact'] is String ? (pJson['contact']! as String) : '',
+      supplies: pJson['supplies'] is String ? (pJson['supplies']! as String) : '',
       stopped: pJson['stopped'] == true,
       remindDays: vRemind is List ? vRemind.whereType<int>().toList() : defaultRemindDays,
       amountCents: vAmount is int ? vAmount : null,

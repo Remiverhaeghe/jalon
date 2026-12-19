@@ -47,6 +47,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _reference;
   late final TextEditingController _quick;
   late final TextEditingController _contact;
+  late final TextEditingController _supplies;
   late final TextEditingController _everyMonths;
   late final TextEditingController _everyKm;
   late final TextEditingController _lastKm;
@@ -85,6 +86,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       });
     }
     _contact = TextEditingController(text: vOld?.contact ?? '');
+    _supplies = TextEditingController(text: vOld?.supplies ?? '');
     _everyMonths = TextEditingController(text: vOld?.everyMonths?.toString() ?? '');
     _everyKm = TextEditingController(text: vOld?.everyKm?.toString() ?? '');
     _lastKm = TextEditingController();
@@ -110,6 +112,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     _reference.dispose();
     _quick.dispose();
     _contact.dispose();
+    _supplies.dispose();
     _group.dispose();
     _everyMonths.dispose();
     _everyKm.dispose();
@@ -322,6 +325,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         group: vGroup,
         reference: vReference,
         contact: vContact,
+        supplies: _supplies.text.trim(),
         stopped: vStopped,
         remindDays: vRemind,
         everyMonths: _intOrNull(_everyMonths.text),
@@ -583,6 +587,19 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 decoration: InputDecoration(labelText: vTexts.fieldContact),
               ),
               const SizedBox(height: 16),
+              if (_family == DueFamily.upkeep) ...[
+                TextFormField(
+                  key: const Key('field-supplies'),
+                  controller: _supplies,
+                  decoration: InputDecoration(
+                    labelText: vTexts.fieldSupplies,
+                    helperText: vTexts.fieldSuppliesHint,
+                  ),
+                  minLines: 2,
+                  maxLines: 5,
+                ),
+                const SizedBox(height: 16),
+              ],
               TextFormField(
                 controller: _note,
                 decoration: InputDecoration(labelText: vTexts.fieldNote),
