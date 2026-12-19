@@ -24,7 +24,12 @@ void main() {
     await pTester.pumpWidget(
       localized(TripsScreen(settings: vSettings, papers: vPapers, now: () => fixedNow)),
     );
-    expect(find.text('Aucun voyage. Note la destination et les dates : Jalon vérifie les pièces d\'identité de ceux qui partent.'), findsOneWidget);
+    expect(
+      find.text(
+        'Aucun voyage. Note la destination et les dates : Jalon vérifie les pièces d\'identité de ceux qui partent.',
+      ),
+      findsOneWidget,
+    );
 
     await pTester.tap(find.byKey(const Key('trip-add')));
     await pTester.pumpAndSettle();
