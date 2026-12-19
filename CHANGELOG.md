@@ -4,6 +4,9 @@
 
 ### Ajouté
 
+- Journal de l'appli plus complet, pour retrouver la cause d'un problème : chaque ajout, modification ou suppression d'élément, chaque changement de papiers (avec ce qui a changé), chaque réglage changé (par son nom, jamais sa valeur), chaque import (caractères lus, sorte, mois, dossier, doublon), chaque lecture de papier ou de relevé, et les erreurs de l'appli. La version de l'APK (version, build, commit) est en tête de chaque export et affichée dans le journal, et l'échec d'une tâche lancée sans attente est noté avec son contexte. Aucun nom, montant ni message d'erreur n'est écrit.
+- La fin d'une promotion devient une échéance : l'accueil, l'export ICS et les rappels la montrent avant que le prix change.
+- La fin de vie prévue d'un équipement devient une échéance : elle figure à l'accueil, dans le calendrier, l'export ICS et les rappels, comme la fin de garantie.
 - Fin de vie des équipements : une garantie peut porter une durée de vie attendue en années ; la fiche affiche la fin de vie prévue (achat plus durée), « dans moins d'un an : pense au remplacement » puis « dépassée : à remplacer ? ».
 - Apparence : taille du texte (90, 100, 115 ou 130 % de celle du téléphone) et langue de l'appli (téléphone, français ou anglais), choisies dans la feuille Apparence et appliquées tout de suite.
 - Journal des modifications d'un élément : à chaque enregistrement, ce qui change (nom, montant, échéance, préavis, rythme, arrêt, pause) est noté avec le jour, l'ancienne et la nouvelle valeur ; la fiche l'affiche, le plus récent en haut, dans une section « Modifications » repliée (40 entrées gardées, comprises dans la sauvegarde)

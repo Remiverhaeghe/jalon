@@ -150,6 +150,13 @@ class ItemsController extends ChangeNotifier {
     final vFirst = _items.isEmpty;
     _items = vNext;
     notifyListeners();
+    noteActivity(
+      'elements',
+      vIndex < 0
+          ? 'Élément ajouté (${pItem.family.name}), ${vNext.length} au total'
+          : 'Élément modifié (${pItem.family.name}) : '
+                '${vNext[vIndex].changes.length} changements au journal',
+    );
     await _sync(askPermission: vFirst);
   }
 
@@ -162,6 +169,7 @@ class ItemsController extends ChangeNotifier {
     await _store.save(vNext);
     _items = vNext;
     notifyListeners();
+    noteActivity('elements', 'Tout remplacé : ${vNext.length} éléments');
     await _sync(askPermission: vNext.isNotEmpty);
   }
 
@@ -174,6 +182,7 @@ class ItemsController extends ChangeNotifier {
     await _store.save(vNext);
     _items = vNext;
     notifyListeners();
+    noteActivity('elements', 'Élément supprimé, ${vNext.length} restants');
     if (vProof != null) {
       await proofs?.remove(vProof);
     }

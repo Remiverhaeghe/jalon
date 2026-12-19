@@ -42,6 +42,8 @@ class DueRow extends StatelessWidget {
       DueKind.notice => vTexts.dueRowNotice(vFamily),
       DueKind.maintenance => vTexts.dueRowEvery(vFamily, vItem.everyMonths ?? 0),
       DueKind.expiry => vTexts.dueRowExpiry(vFamily),
+      DueKind.endOfLife => vTexts.dueRowEndOfLife(vFamily),
+      DueKind.promoEnd => vTexts.dueRowPromoEnd(vFamily),
       DueKind.mileage => _mileageText(vTexts, vFamily, vItem, vLanguage),
     };
 

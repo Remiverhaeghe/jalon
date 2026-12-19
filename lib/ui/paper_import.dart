@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/activity_log.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
 import '../state/papers_controller.dart';
@@ -56,6 +57,12 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
   }
   final vText = await vProofs.searchText(vName);
   final vReading = readPaper(vText ?? '', pPapers.folders);
+  noteActivity(
+    'import',
+    'Import ${vSource.name} : ${vText == null ? 'aucun texte' : '${vText.length} caractères'}, '
+        'sorte ${vReading.kind?.name ?? 'non lue'}, mois ${vReading.period == null ? 'non lu' : 'lu'}, '
+        'dossier ${vReading.folderId == null ? 'non lu' : 'lu'}',
+  );
   if (!pContext.mounted) {
     await vProofs.remove(vName);
 
@@ -73,6 +80,7 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
     ),
   );
   if (vPaper == null) {
+    noteActivity('import', 'Import annulé');
     await vProofs.remove(vName);
 
     return false;
@@ -88,6 +96,10 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
       return false;
     }
     final vChoice = await _askDuplicate(pContext, vPaper);
+    noteActivity(
+      'import',
+      'Doublon (${vSame.length}) : ${vChoice == null ? 'annulé' : (vChoice ? 'remplacé' : 'les deux gardés')}',
+    );
     if (vChoice == null) {
       await vProofs.remove(vName);
 
@@ -100,6 +112,7 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
     }
   }
   await pPapers.addPapers([vPaper]);
+  noteActivity('import', 'Papier rangé : ${vPaper.kind.name}');
   final vFolder = pPapers.folders.firstWhere((pFolder) => pFolder.id == vPaper.folderId);
   vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importDone(vFolder.name))));
 

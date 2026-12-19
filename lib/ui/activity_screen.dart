@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
+import '../logic/app_version.dart';
 import '../storage/file_sharer.dart';
 
 /// Journal de l'appli : ce qu'elle a tenté, le plus récent en haut, filtrable par sujet, à
@@ -46,7 +47,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
                 ? null
                 : () => widget.sharer.shareText(
                     'jalon-journal.txt',
-                    widget.log.text,
+                    withVersionHeader(widget.log.text),
                     pMime: 'text/plain',
                   ),
           ),
@@ -62,6 +63,11 @@ class _ActivityScreenState extends State<ActivityScreen> {
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
           Text(vTexts.activityHint, style: Theme.of(pContext).textTheme.bodySmall),
+          Text(
+            'Jalon $appVersionFull',
+            key: const Key('activity-version'),
+            style: Theme.of(pContext).textTheme.bodySmall,
+          ),
           if (vTopics.length > 1)
             Wrap(
               spacing: 8,

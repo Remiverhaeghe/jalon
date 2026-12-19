@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/activity_log.dart';
 import '../logic/invoice_reader.dart';
 import '../logic/money.dart';
 import '../logic/paper_reader.dart';
@@ -318,6 +319,10 @@ class FolderScreen extends StatelessWidget {
       return;
     }
     final vBytes = await vStore.read(vName);
+    noteActivity(
+      'papiers',
+      'Ouverture d\'un PDF : ${vBytes == null ? 'fichier absent' : '${vBytes.length} octets'}',
+    );
     if (vBytes == null) {
       vMessenger.showSnackBar(SnackBar(content: Text(vTexts.proofMissing)));
 
@@ -346,6 +351,10 @@ class FolderScreen extends StatelessWidget {
         ],
       ),
     );
+    noteActivity(
+      'papiers',
+      'Suppression d\'un papier : ${(vOk ?? false) ? 'confirmée' : 'annulée'}',
+    );
     if (vOk ?? false) {
       await papers.removePaper(pPaper.id);
     }
@@ -372,6 +381,11 @@ class FolderScreen extends StatelessWidget {
       return;
     }
     final vReading = readPaper(vText ?? '', papers.folders);
+    noteActivity(
+      'lecture',
+      'Lire un papier ${vPdf ? 'PDF' : 'photo'} : ${vBlank ? 'aucun texte' : '${vText.length} caractères'}, '
+          'sorte lue ${vReading.kind?.name ?? 'aucune'} (rangée ${pPaper.kind.name})',
+    );
     final vIsStatement =
         pPaper.kind == PaperKind.bankStatement ||
         vReading.kind == PaperKind.bankStatement ||

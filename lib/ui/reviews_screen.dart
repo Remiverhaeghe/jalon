@@ -48,6 +48,8 @@ class ReviewsScreen extends StatelessWidget {
     DueKind.notice => pTexts.summaryKindNotice,
     DueKind.maintenance => pTexts.summaryKindMaintenance,
     DueKind.expiry => pTexts.summaryKindExpiry,
+    DueKind.endOfLife => pTexts.summaryKindEndOfLife,
+    DueKind.promoEnd => pTexts.summaryKindPromoEnd,
     DueKind.mileage => pTexts.summaryKindMileage,
   };
 

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:syncfusion_flutter_pdf/pdf.dart';
 
+import '../logic/activity_log.dart';
 import '../logic/text_quality.dart';
 
 /// Extrait le texte d'un PDF en gardant sa mise en page (une ligne par ligne du document, les
@@ -17,6 +18,10 @@ String readPdfText(Uint8List pBytes) {
       return vLayout;
     }
     // Mots collés ou texte vide : on relit ligne par ligne, mot par mot
+    noteActivity(
+      'lecture',
+      'PDF relu mot à mot (${vLayout.trim().isEmpty ? 'texte vide' : 'mots collés'})',
+    );
     final vLines = vExtractor.extractTextLines().map(
       (pLine) => pLine.wordCollection.map((pWord) => pWord.text).join(' '),
     );

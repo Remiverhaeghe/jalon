@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
@@ -539,6 +540,7 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> load() async {
     _saved = {...await _store.load()};
+    _written = {for (final vEntry in _saved.entries) vEntry.key: jsonEncode(vEntry.value)};
     _themeMode = ThemeMode.values.firstWhere(
       (pMode) => pMode.name == _saved['theme'],
       orElse: () => ThemeMode.system,
@@ -638,9 +640,29 @@ class SettingsController extends ChangeNotifier {
     return PinResult.wrong;
   }
 
+  /// Valeurs rangées lors de la dernière écriture, pour dire quels réglages ont changé.
+  Map<String, String> _written = {};
+
+  /// Noms des réglages qui ont changé depuis la dernière écriture (jamais leurs valeurs ; le code
+  /// et ses échecs se disent « verrou »).
+  List<String> _changedKeys() {
+    final vNow = {for (final vEntry in _saved.entries) vEntry.key: jsonEncode(vEntry.value)};
+    final vKeys = {
+      for (final vKey in {...vNow.keys, ..._written.keys})
+        if (vNow[vKey] != _written[vKey]) vKey.startsWith('pin') ? 'verrou' : vKey,
+    }.toList()..sort();
+    _written = vNow;
+
+    return vKeys;
+  }
+
   Future<void> _write() async {
     try {
       await _store.save(_saved);
+      final vChanged = _changedKeys();
+      if (vChanged.isNotEmpty) {
+        noteActivity('reglages', 'Réglages changés : ${vChanged.join(', ')}');
+      }
     } on Object catch (pError) {
       // Le choix reste valable jusqu'à la fermeture de l'appli
       developer.log('Réglages non rangés : $pError', name: 'jalon.reglages');
