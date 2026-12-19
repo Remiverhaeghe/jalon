@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Dons et crédits d'impôt : dans « Ma maison », un écran range les reçus de dons, d'emploi à domicile et de garde d'enfant par année et par profil, avec le total de chaque famille, la case de la déclaration où le reporter (7UF, 7DB, 7GA) et l'avantage estimé (66 % des dons, 50 % de l'emploi à domicile jusqu'à 12 000 € et de la garde jusqu'à 3 500 €). Les reçus font partie de la sauvegarde.
 - Ordonnances : « Ordonnance de … » est aussi proposé sur les papiers de « Moi » et des proches adultes, avec le même rappel une semaine avant la fin.
 - Papiers d'un enfant : « Ordonnance de … » demande le traitement (un mot) et la durée (1, 2, 3, 6 ou 12 mois) et programme dans son dossier un rappel de renouvellement une semaine avant la fin, sans doublon pour un même mois.
 - Synchronisation : les photos et pièces jointes (factures, papiers, sinistres) voyagent aussi, chiffrées avec le reste ; celles qui manquent d'un côté sont ajoutées depuis l'autre, sans rien écraser. Le message dit combien de photos sont arrivées.

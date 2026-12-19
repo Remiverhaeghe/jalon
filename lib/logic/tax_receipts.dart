@@ -1,0 +1,130 @@
+/// Reçus fiscaux de l'année : dons, emploi à domicile, garde d'enfant. Chaque famille donne droit à
+/// une réduction ou à un crédit d'impôt, repris dans la déclaration de revenus. Les taux et plafonds
+/// sont les repères courants (66 % des dons, 50 % de l'emploi à domicile jusqu'à 12 000 € et de la
+/// garde d'enfant jusqu'à 3 500 €) : une estimation pour savoir à quoi s'attendre, pas un calcul
+/// d'impôt (plafond de 20 % du revenu pour les dons, majorations selon la famille non pris en compte).
+library;
+
+import 'item.dart';
+
+enum ReceiptKind {
+  donation(rate: 66, ceilingCents: null, box: '7UF'),
+  homeHelp(rate: 50, ceilingCents: 1200000, box: '7DB'),
+  childcare(rate: 50, ceilingCents: 350000, box: '7GA');
+
+  const ReceiptKind({required this.rate, required this.ceilingCents, required this.box});
+
+  /// Pourcentage du montant retenu.
+  final int rate;
+
+  /// Dépense retenue au plus, en centimes ; null sans plafond.
+  final int? ceilingCents;
+
+  /// Case de la déclaration 2042 où se reporte le total.
+  final String box;
+
+  static ReceiptKind? fromName(Object? pName) {
+    for (final vKind in values) {
+      if (vKind.name == pName) {
+        return vKind;
+      }
+    }
+
+    return null;
+  }
+}
+
+class TaxReceipt {
+  const TaxReceipt({
+    required this.id,
+    required this.kind,
+    required this.date,
+    required this.cents,
+    this.label = '',
+    this.ownerId = '',
+  });
+
+  final String id;
+  final ReceiptKind kind;
+  final DateTime date;
+  final int cents;
+
+  /// Organisme, salarié ou structure de garde : un mot pour retrouver le reçu.
+  final String label;
+  final String ownerId;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'kind': kind.name,
+    'date': dateToJson(date),
+    'cents': cents,
+    if (label.isNotEmpty) 'label': label,
+    if (ownerId.isNotEmpty) 'owner': ownerId,
+  };
+
+  static TaxReceipt? fromJson(Object? pJson) {
+    if (pJson is! Map<String, Object?>) {
+      return null;
+    }
+    final vId = pJson['id'];
+    final vKind = ReceiptKind.fromName(pJson['kind']);
+    final vDate = dateFromJson(pJson['date']);
+    final vCents = pJson['cents'];
+    final vLabel = pJson['label'];
+    final vOwner = pJson['owner'];
+    if (vId is! String || vKind == null || vDate == null || vCents is! int || vCents <= 0) {
+      return null;
+    }
+
+    return TaxReceipt(
+      id: vId,
+      kind: vKind,
+      date: vDate,
+      cents: vCents,
+      label: vLabel is String ? vLabel : '',
+      ownerId: vOwner is String ? vOwner : '',
+    );
+  }
+}
+
+List<TaxReceipt> receiptsFromJson(Object? pJson) => pJson is List
+    ? [
+        for (final vOne in pJson)
+          if (TaxReceipt.fromJson(vOne) case final TaxReceipt vReceipt) vReceipt,
+      ]
+    : const [];
+
+Object receiptsToJson(List<TaxReceipt> pReceipts) => [
+  for (final vReceipt in pReceipts) vReceipt.toJson(),
+];
+
+/// Total d'une famille de reçus pour une année : dépensé, retenu après plafond, avantage estimé.
+class ReceiptTotal {
+  const ReceiptTotal(this.kind, this.count, this.spentCents);
+
+  final ReceiptKind kind;
+  final int count;
+  final int spentCents;
+
+  /// Dépense retenue après plafond.
+  int get keptCents {
+    final vCeiling = kind.ceilingCents;
+
+    return vCeiling != null && spentCents > vCeiling ? vCeiling : spentCents;
+  }
+
+  /// Réduction ou crédit estimé, arrondi au centime inférieur.
+  int get benefitCents => keptCents * kind.rate ~/ 100;
+}
+
+/// Les trois familles pour l'année [pYear], toujours dans le même ordre, même sans reçu.
+List<ReceiptTotal> receiptTotals(Iterable<TaxReceipt> pReceipts, int pYear) => [
+  for (final vKind in ReceiptKind.values)
+    ReceiptTotal(
+      vKind,
+      pReceipts.where((v) => v.kind == vKind && v.date.year == pYear).length,
+      pReceipts
+          .where((v) => v.kind == vKind && v.date.year == pYear)
+          .fold(0, (pSum, v) => pSum + v.cents),
+    ),
+];

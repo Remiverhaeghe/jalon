@@ -1,0 +1,157 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/due.dart';
+import '../logic/money.dart';
+import '../logic/profiles.dart';
+import '../logic/tax_receipts.dart';
+import '../state/settings_controller.dart';
+import 'borne_mark.dart';
+import 'receipt_dialog.dart';
+
+/// Reçus fiscaux de l'année (dons, emploi à domicile, garde d'enfant) : le total de chaque famille,
+/// la case de la déclaration où le reporter et l'avantage estimé.
+class TaxReceiptsScreen extends StatefulWidget {
+  const TaxReceiptsScreen({super.key, required this.settings, this.clock = DateTime.now});
+
+  final SettingsController settings;
+  final DateTime Function() clock;
+
+  @override
+  State<TaxReceiptsScreen> createState() => _TaxReceiptsScreenState();
+}
+
+class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
+  late int _year = widget.clock().year;
+
+  Future<void> _add(BuildContext pContext) async {
+    final vNow = widget.clock();
+    final vChoice = await askReceipt(pContext, DateTime(vNow.year, vNow.month, vNow.day));
+    if (vChoice == null) {
+      return;
+    }
+    await widget.settings.setTaxReceipts([
+      TaxReceipt(
+        id: vNow.microsecondsSinceEpoch.toString(),
+        kind: vChoice.kind,
+        date: vChoice.date,
+        cents: vChoice.cents,
+        label: vChoice.label,
+        ownerId: ownerForNew(widget.settings.profileView),
+      ),
+      ...widget.settings.taxReceipts,
+    ]);
+    setState(() => _year = vChoice.date.year);
+  }
+
+  Future<void> _remove(TaxReceipt pReceipt) => widget.settings.setTaxReceipts([
+    for (final vReceipt in widget.settings.taxReceipts)
+      if (vReceipt.id != pReceipt.id) vReceipt,
+  ]);
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLanguage = Localizations.localeOf(pContext).languageCode;
+    final vFormat = DateFormat.yMd(vLanguage);
+    String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(vTexts.receiptsTitle)),
+      floatingActionButton: FloatingActionButton.extended(
+        key: const Key('receipt-add'),
+        onPressed: () => _add(pContext),
+        icon: const Icon(Icons.add),
+        label: Text(vTexts.receiptAdd),
+      ),
+      body: ListenableBuilder(
+        listenable: widget.settings,
+        builder: (pContext, _) {
+          final vAll = inView(
+            widget.settings.taxReceipts,
+            widget.settings.profileView,
+            (pReceipt) => pReceipt.ownerId,
+          );
+          if (vAll.isEmpty) {
+            return EmptyNote(
+              text: vTexts.receiptsEmpty,
+              icon: Icons.receipt_long_outlined,
+              family: DueFamily.warranty,
+            );
+          }
+          final vYearReceipts = [
+            for (final vReceipt in vAll)
+              if (vReceipt.date.year == _year) vReceipt,
+          ];
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    key: const Key('receipts-previous'),
+                    tooltip: vTexts.receiptsPreviousYear,
+                    icon: const Icon(Icons.chevron_left),
+                    onPressed: () => setState(() => _year--),
+                  ),
+                  Text(vTexts.receiptsYear(_year), style: Theme.of(pContext).textTheme.titleMedium),
+                  IconButton(
+                    key: const Key('receipts-next'),
+                    tooltip: vTexts.receiptsNextYear,
+                    icon: const Icon(Icons.chevron_right),
+                    onPressed: () => setState(() => _year++),
+                  ),
+                ],
+              ),
+              for (final vTotal in receiptTotals(vAll, _year))
+                if (vTotal.count > 0)
+                  ListTile(
+                    key: Key('receipt-total-${vTotal.kind.name}'),
+                    title: Text(
+                      vTexts.receiptTotalLine(
+                        receiptKindLabel(vTexts, vTotal.kind),
+                        money(vTotal.spentCents),
+                      ),
+                    ),
+                    subtitle: Text(
+                      vTexts.receiptBenefitLine(
+                        vTotal.kind.box,
+                        money(vTotal.benefitCents),
+                        vTotal.kind.rate,
+                      ),
+                    ),
+                  ),
+              if (vYearReceipts.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                  child: Text(
+                    vTexts.receiptsDisclaimer,
+                    style: Theme.of(pContext).textTheme.bodySmall,
+                  ),
+                ),
+              for (final vReceipt in vYearReceipts)
+                ListTile(
+                  key: Key('receipt-${vReceipt.id}'),
+                  title: Text(
+                    vReceipt.label.isEmpty
+                        ? receiptKindLabel(vTexts, vReceipt.kind)
+                        : '${receiptKindLabel(vTexts, vReceipt.kind)} - ${vReceipt.label}',
+                  ),
+                  subtitle: Text('${vFormat.format(vReceipt.date)} - ${money(vReceipt.cents)}'),
+                  trailing: IconButton(
+                    key: Key('receipt-remove-${vReceipt.id}'),
+                    tooltip: vTexts.deleteItem,
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => _remove(vReceipt),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
