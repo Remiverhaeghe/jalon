@@ -656,7 +656,7 @@
   "pauseItem": "Pause payments",
   "resumePayments": "Resume payments",
   "snoozeButton": "Snooze reminders",
-  "snoozeOption": "{days, plural, =1{Until tomorrow} =7{For a week} other{For {days} days}}",
+  "snoozeOption": "{days, plural, =1{Until tomorrow} other{For {days} days}}",
   "@snoozeOption": {"placeholders": {"days": {"type": "int"}}},
   "snoozeClear": "Restore reminders",
   "factSnoozed": "Reminders snoozed",

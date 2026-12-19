@@ -656,7 +656,7 @@
   "pauseItem": "Suspendre les paiements",
   "resumePayments": "Reprendre les paiements",
   "snoozeButton": "Reporter les rappels",
-  "snoozeOption": "{days, plural, =1{Un jour} =7{Une semaine} other{{days} jours}}",
+  "snoozeOption": "{days, plural, =1{Demain} other{{days} jours}}",
   "@snoozeOption": {"placeholders": {"days": {"type": "int"}}},
   "snoozeClear": "Rétablir les rappels",
   "factSnoozed": "Rappels reportés",
