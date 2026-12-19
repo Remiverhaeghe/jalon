@@ -125,4 +125,38 @@ void main() {
 
     expect(vSettings.followUpNotify, isFalse);
   });
+
+  testWidgets('la taille du texte et la langue se choisissent dans la feuille', (pTester) async {
+    final vSettings = await open(pTester);
+
+    await pTester.ensureVisible(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
+    expect(vSettings.textScale, 1);
+    expect(vSettings.language, 'system');
+
+    await pTester.tap(find.byKey(const Key('text-scale-130')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('language-en')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.textScale, 1.3);
+    expect(vSettings.language, 'en');
+  });
+
+  test('taille du texte et langue sont gardées et rechargées', () async {
+    final vStore = MemorySettingsStore();
+    final vFirst = SettingsController(vStore);
+    await vFirst.load();
+    await vFirst.setTextScale(1.15);
+    await vFirst.setLanguage('fr');
+    await vFirst.setLanguage('de');
+
+    final vSecond = SettingsController(vStore);
+    await vSecond.load();
+
+    expect(vSecond.textScale, 1.15);
+    expect(vSecond.language, 'system');
+  });
 }

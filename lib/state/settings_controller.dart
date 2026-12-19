@@ -20,6 +20,7 @@ import '../logic/vault.dart';
 import '../storage/biometrics.dart';
 import '../storage/settings_store.dart';
 import '../logic/health_claims.dart';
+import '../logic/appearance.dart';
 import '../logic/meters.dart';
 import '../logic/activity_log.dart';
 
@@ -265,6 +266,24 @@ class SettingsController extends ChangeNotifier {
     final vAll = mutedFamilies;
     pMuted ? vAll.add(pFamily) : vAll.remove(pFamily);
     _saved['muted'] = [for (final vFamily in vAll) vFamily.name];
+    notifyListeners();
+    await _write();
+  }
+
+  /// Taille du texte par rapport à celle du téléphone (1,0 par défaut).
+  double get textScale => normalizeTextScale(_saved['textScale']);
+
+  Future<void> setTextScale(double pScale) async {
+    _saved['textScale'] = normalizeTextScale(pScale);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Langue de l'appli : « system », « fr » ou « en ».
+  String get language => normalizeLanguage(_saved['language']);
+
+  Future<void> setLanguage(String pLanguage) async {
+    _saved['language'] = normalizeLanguage(pLanguage);
     notifyListeners();
     await _write();
   }

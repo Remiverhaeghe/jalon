@@ -55,6 +55,21 @@ class JalonApp extends StatelessWidget {
       theme: buildTheme(pBrightness: Brightness.light),
       darkTheme: buildTheme(),
       themeMode: settings?.themeMode ?? ThemeMode.system,
+      locale: switch (settings?.language) {
+        'fr' => const Locale('fr'),
+        'en' => const Locale('en'),
+        _ => null,
+      },
+      // La taille choisie s'ajoute à celle que le téléphone impose déjà
+      builder: (pMediaContext, pChild) {
+        final vScale = settings?.textScale ?? 1;
+        final vMedia = MediaQuery.of(pMediaContext);
+
+        return MediaQuery(
+          data: vMedia.copyWith(textScaler: TextScaler.linear(vMedia.textScaler.scale(1) * vScale)),
+          child: pChild ?? const SizedBox.shrink(),
+        );
+      },
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: _guarded(

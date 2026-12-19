@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/appearance.dart';
 import '../logic/due.dart';
 import '../state/settings_controller.dart';
 import 'due_text.dart';
@@ -39,6 +40,54 @@ Future<void> showThemeSheet(BuildContext pContext, SettingsController pSettings)
                 ),
                 for (final vEntry in vLabels.entries)
                   RadioListTile<ThemeMode>(value: vEntry.key, title: Text(vEntry.value)),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    vTexts.textSizeTitle,
+                    style: Theme.of(pSheetContext).textTheme.titleMedium,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final vScale in textScales)
+                        ChoiceChip(
+                          key: Key('text-scale-${(vScale * 100).round()}'),
+                          label: Text(vTexts.textSizeOption((vScale * 100).round())),
+                          selected: pSettings.textScale == vScale,
+                          onSelected: (_) => pSettings.setTextScale(vScale),
+                        ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    vTexts.languageTitle,
+                    style: Theme.of(pSheetContext).textTheme.titleMedium,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final (vCode, vLabel) in [
+                        ('system', vTexts.themeSystem),
+                        ('fr', vTexts.languageFrench),
+                        ('en', vTexts.languageEnglish),
+                      ])
+                        ChoiceChip(
+                          key: Key('language-$vCode'),
+                          label: Text(vLabel),
+                          selected: pSettings.language == vCode,
+                          onSelected: (_) => pSettings.setLanguage(vCode),
+                        ),
+                    ],
+                  ),
+                ),
                 const Divider(),
                 Padding(
                   padding: const EdgeInsets.all(16),

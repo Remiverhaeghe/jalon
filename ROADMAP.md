@@ -105,7 +105,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 61. Famille et enfants
 62. Voyages
 63. Fin de vie des équipements
-64. Apparence : thème, taille du texte, anglais complet
+64. Apparence : thème, taille du texte, langue (fait)
 65. Synchronisation téléphone et web par le PC
 66. Journal des modifications d'un élément
 
