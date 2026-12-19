@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Remboursements de santé, objectifs d'épargne et coffre par profil : chaque ligne a un propriétaire, un ajout va au profil montré, et les écrans montrent le profil choisi (ou tous).
 - Nouvelle identité visuelle : l'icône, l'écran de lancement, l'en-tête de l'appli, les PDF et les écrans vides montrent la roue en trois arcs (or pour les abonnements, turquoise pour l'entretien, bleu pour les garanties) et son repère blanc, à la place de la borne.
 - Navigation en cinq onglets en bas : Aujourd'hui (l'accueil, sans la barre de onze pastilles), Agenda, Papiers, Maison (voiture, coût de la maison, logements loués, compteurs, sinistres, santé) et Plus (recherche, bilans, relevés, sauvegarde). Nouvel écran Paramètres, sous Plus : apparence, code, proches, journal et envoi au PC, mentions légales, licences des composants, version.
 - Profils : un proche (frère, parent) se suit à part de « moi ». Chaque élément a un propriétaire, vide pour « moi » : tout ce qui existait y reste rattaché sans migration. En haut de l'accueil, des pastilles « Moi / proches / Tous » changent le profil dont on voit la roue, les totaux, l'agenda et les listes ; un appui long renomme ou retire un proche (ses éléments repassent à « moi »). Un élément neuf va au profil montré ; les rappels, le widget et la sauvegarde gardent tous les profils. Les dossiers de papiers ont aussi un profil : la liste et les retards de l'accueil suivent le profil montré, et un appui long range un dossier chez « moi » ou un proche.

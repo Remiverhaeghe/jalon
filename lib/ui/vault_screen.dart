@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/profiles.dart';
 import '../logic/vault.dart';
 import '../state/settings_controller.dart';
 import '../storage/text_clipboard.dart';
@@ -33,6 +34,7 @@ class _VaultScreenState extends State<VaultScreen> {
           id: pEntry?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
           label: vResult.label,
           value: vResult.value,
+          ownerId: pEntry?.ownerId ?? ownerForNew(widget.settings.profileView),
         ),
       );
     }
@@ -60,7 +62,11 @@ class _VaultScreenState extends State<VaultScreen> {
       body: ListenableBuilder(
         listenable: widget.settings,
         builder: (pBuilder, _) {
-          final vEntries = widget.settings.vault;
+          final vEntries = inView(
+            widget.settings.vault,
+            widget.settings.profileView,
+            (pEntry) => pEntry.ownerId,
+          );
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),

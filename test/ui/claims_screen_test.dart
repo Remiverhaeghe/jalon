@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/profiles.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/claims_screen.dart';
@@ -61,5 +62,24 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(vSettings.claims, isEmpty);
+  });
+
+  testWidgets('les soins suivent le profil montré, et un soin neuf va à ce profil', (pTester) async {
+    final vSettings = await open(pTester);
+    await vSettings.setProfile(const Profile(id: 'frere', name: 'Frère'));
+    await addClaim(pTester, 'Dentiste', '50');
+    await vSettings.setProfileView(const ProfileView.only('frere'));
+    await pTester.pumpAndSettle();
+    expect(find.text('Dentiste'), findsNothing);
+
+    await addClaim(pTester, 'Lunettes', '120');
+
+    expect(find.text('Lunettes'), findsOneWidget);
+    expect(vSettings.claims.firstWhere((pClaim) => pClaim.label == 'Lunettes').ownerId, 'frere');
+    expect(vSettings.claims.firstWhere((pClaim) => pClaim.label == 'Dentiste').ownerId, '');
+    await vSettings.setProfileView(const ProfileView.all());
+    await pTester.pumpAndSettle();
+    expect(find.text('Dentiste'), findsOneWidget);
+    expect(find.text('Lunettes'), findsOneWidget);
   });
 }

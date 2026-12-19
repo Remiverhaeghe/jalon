@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/profiles.dart';
 import '../logic/health_claims.dart';
 import '../logic/money.dart';
 import '../state/settings_controller.dart';
@@ -29,6 +30,7 @@ class ClaimsScreen extends StatelessWidget {
         who: vChoice.who,
         date: DateTime(vNow.year, vNow.month, vNow.day),
         paidCents: vChoice.paidCents,
+        ownerId: ownerForNew(settings.profileView),
       ),
       ...settings.claims,
     ]);
@@ -86,7 +88,7 @@ class ClaimsScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: settings,
         builder: (pContext, _) {
-          final vClaims = settings.claims;
+          final vClaims = inView(settings.claims, settings.profileView, (pClaim) => pClaim.ownerId);
           if (vClaims.isEmpty) {
             return EmptyNote(text: vTexts.claimsEmpty);
           }

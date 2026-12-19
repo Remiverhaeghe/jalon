@@ -65,6 +65,15 @@ class ProfileView {
   Object toSaved() => ownerId == null ? 'all' : ownerId!;
 }
 
+/// Profil à qui revient ce qu'on crée : le profil montré, ou « moi » quand tous le sont.
+String ownerForNew(ProfileView pView) => pView.ownerId ?? Profile.meId;
+
+/// Ce qui est du profil montré, selon [pOwnerOf].
+List<T> inView<T>(List<T> pAll, ProfileView pView, String Function(T) pOwnerOf) => [
+  for (final vOne in pAll)
+    if (pView.shows(pOwnerOf(vOne))) vOne,
+];
+
 /// Les éléments du profil montré.
 List<JalonItem> itemsOfView(List<JalonItem> pItems, ProfileView pView) => [
   for (final vItem in pItems)

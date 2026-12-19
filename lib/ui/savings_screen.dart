@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
+import '../logic/profiles.dart';
 import '../logic/savings.dart';
 import '../logic/statement.dart' show parseSignedCents;
 import '../state/settings_controller.dart';
@@ -44,6 +45,7 @@ class SavingsScreen extends StatelessWidget {
           targetCents: vTargetCents,
           savedCents: vSavedCents < 0 ? 0 : vSavedCents,
           monthlyCents: vMonthlyCents < 0 ? 0 : vMonthlyCents,
+          ownerId: pGoal?.ownerId ?? ownerForNew(settings.profileView),
         ),
       );
     }
@@ -69,7 +71,7 @@ class SavingsScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: settings,
         builder: (pBuilder, _) {
-          final vGoals = settings.goals;
+          final vGoals = inView(settings.goals, settings.profileView, (pGoal) => pGoal.ownerId);
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),

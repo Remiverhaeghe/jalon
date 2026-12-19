@@ -1,6 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/item.dart';
+import 'package:jalon/logic/health_claims.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/savings.dart';
+import 'package:jalon/logic/vault.dart';
 import 'package:jalon/logic/profiles.dart';
 
 import '../support/fakes.dart';
@@ -90,6 +93,45 @@ void main() {
       expect(PaperFolder.fromJson(vHis.toJson())!.ownerId, 'frere');
       expect(PaperFolder.fromJson(vMine.toJson())!.ownerId, '');
       expect(PaperFolder.fromJson({'id': 'a', 'name': 'x', 'owner': 2})!.ownerId, '');
+    });
+  });
+
+  group('données personnelles', () {
+    test('le propriétaire se range et se relit pour les soins, l\'épargne et le coffre', () {
+      final vClaim = HealthClaim(
+        id: 'c',
+        label: 'Dentiste',
+        date: DateTime(2026, 12, 1),
+        paidCents: 5000,
+        ownerId: 'frere',
+      );
+      const vGoal = SavingsGoal(id: 'g', name: 'Voyage', targetCents: 1000, ownerId: 'frere');
+      const vEntry = VaultEntry(id: 'v', label: 'Mutuelle', value: '123', ownerId: 'frere');
+
+      expect(HealthClaim.fromJson(vClaim.toJson())!.ownerId, 'frere');
+      expect(HealthClaim.fromJson(vClaim.withRefund(100).toJson())!.ownerId, 'frere');
+      expect(SavingsGoal.fromJson(vGoal.toJson())!.ownerId, 'frere');
+      expect(SavingsGoal.fromJson(vGoal.copyWith(name: 'X').toJson())!.ownerId, 'frere');
+      expect(VaultEntry.fromJson(vEntry.toJson())!.ownerId, 'frere');
+      expect(vEntry.toJson()['owner'], 'frere');
+    });
+
+    test('sans propriétaire noté, c\'est « moi »', () {
+      expect(
+        HealthClaim.fromJson({'id': 'c', 'label': 'a', 'date': '2026-12-01', 'paid': 1})!.ownerId,
+        '',
+      );
+      expect(SavingsGoal.fromJson({'id': 'g', 'name': 'a', 'target': 5})!.ownerId, '');
+      expect(VaultEntry.fromJson({'id': 'v', 'label': 'a', 'value': 'b'})!.ownerId, '');
+    });
+
+    test('ownerForNew et inView', () {
+      expect(ownerForNew(const ProfileView.only('frere')), 'frere');
+      expect(ownerForNew(const ProfileView.all()), Profile.meId);
+      expect(
+        inView(['a', 'b'], const ProfileView.only('x'), (pS) => pS == 'a' ? 'x' : ''),
+        ['a'],
+      );
     });
   });
 }
