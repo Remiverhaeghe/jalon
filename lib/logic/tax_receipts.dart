@@ -176,6 +176,7 @@ String exportReceiptsCsv(Iterable<TaxReceipt> pReceipts, int pYear) {
 }
 
 String _euros(int pCents) => '${pCents ~/ 100},${(pCents % 100).toString().padLeft(2, '0')}';
+
 /// Familles qui avaient des reçus l'année d'avant et aucun cette année : un oubli probable avant
 /// la déclaration.
 List<ReceiptKind> missingReceiptKinds(Iterable<TaxReceipt> pReceipts, int pYear) => [
