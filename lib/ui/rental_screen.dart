@@ -389,11 +389,7 @@ class _RentalScreenState extends State<RentalScreen> {
             if (propertyTaxOf(pData, pUnit, _year) case final vTax when !vTax.isEmpty)
               Text(
                 vTax.missing
-                    ? pTexts.rentalPropertyTaxMissing(
-                        _year,
-                        pMoney(vTax.previousCents),
-                        _year - 1,
-                      )
+                    ? pTexts.rentalPropertyTaxMissing(_year, pMoney(vTax.previousCents), _year - 1)
                     : [
                         pTexts.rentalPropertyTax(_year, pMoney(vTax.cents)),
                         if (vTax.change case final double vChange)
