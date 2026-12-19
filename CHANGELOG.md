@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Envoi hebdomadaire : les journaux découpés (erreurs, réglages, réseau, données, état) partent aussi sur le PC avec la sauvegarde.
 - Diagnostic sur le PC : « Envoyer le journal » et « Tout envoyer au PC » déposent maintenant plusieurs fichiers, comme Home : le journal complet, les avertissements et erreurs seuls (« aucun » s'il n'y en a pas), le journal détaillé, un fichier par famille (réglages, réseau, données, écrans), l'état des données en nombres, le rapport de problème et les plantages. Rien ne se perd dans un seul gros fichier.
 - Analyse bancaire : quand un relevé PDF ne donne aucune opération, le journal note la forme de ses lignes (chiffres et mots remplacés par des signes, rien du contenu) pour comprendre ce que le lecteur ne reconnaît pas ; avec le journal détaillé, la forme est aussi notée pour les relevés lus.
 - Voyages : depuis la liste « Avant de partir », « Mettre des abonnements en pause » propose les abonnements des voyageurs (tous cochés, on décoche ceux qu'on garde) et les met en pause jusqu'au jour du retour ; la pause entre au journal de chaque abonnement.
