@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Synchronisation : une suppression se propage. L'élément supprimé est retiré du PC puis des autres appareils à leur prochaine synchronisation, sauf s'il y a été modifié après. Les suppressions sont gardées six mois.
 - Synchronisation sur le web : le récepteur du PC peut servir la version web (`--web`) ; ouverte depuis l'adresse http du PC, la page se synchronise avec le même bouton, sans réglage d'adresse (seulement le jeton). Une page en HTTPS (GitHub Pages) ne peut pas écrire vers une adresse HTTP de la maison : le navigateur le refuse.
 - Synchronisation avec le PC : Sauvegarde → « Synchroniser avec le PC » récupère la version chiffrée gardée par le PC, la fusionne avec les éléments d'ici (le plus récent gagne) et y dépose le résultat. Le PC ne voit rien en clair : le mot de passe de synchronisation reste sur l'appareil. Récepteur : `tool/synchro/recevoir_synchro.py` (port 8766, même jeton que le pont PC), voir `docs/synchro.md`.
 - Synchronisation (première brique) : chaque élément porte la date de son dernier enregistrement, et la fusion de deux séries d'éléments garde, pour chacun, la version la plus récente (les suppressions ne se propagent pas encore). Le dépôt, le récepteur du PC et l'écran viennent ensuite.

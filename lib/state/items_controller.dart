@@ -41,6 +41,10 @@ class ItemsController extends ChangeNotifier {
   /// Écrit les données du widget d'écran d'accueil ; absent dans les tests qui n'en ont pas besoin.
   final WidgetStore? widget;
 
+  /// Prévenu quand un élément est supprimé (jour compris) : la synchronisation s'en sert pour
+  /// retirer l'élément des autres appareils.
+  void Function(String id, DateTime when)? onRemoved;
+
   var _items = const <JalonItem>[];
   var _muted = const <DueFamily>{};
 
@@ -230,6 +234,7 @@ class ItemsController extends ChangeNotifier {
     ];
     await _store.save(vNext);
     _items = vNext;
+    onRemoved?.call(pId, now);
     notifyListeners();
     noteActivity('elements', 'Élément supprimé, ${vNext.length} restants');
     if (vProof != null) {

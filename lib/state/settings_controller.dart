@@ -12,6 +12,7 @@ import '../logic/home_cost.dart';
 import '../logic/payslip_codec.dart';
 import '../logic/people.dart';
 import '../logic/profiles.dart';
+import '../logic/sync_merge.dart';
 import '../logic/trips.dart';
 import '../logic/payslips.dart';
 import '../logic/pin_lock.dart';
@@ -494,7 +495,26 @@ class SettingsController extends ChangeNotifier {
     'meters',
     'incidents',
     'claims',
+    'deletedItems',
   ];
+
+  /// Éléments supprimés (identifiant → jour), gardés six mois : la synchronisation les retire des
+  /// autres appareils.
+  Map<String, DateTime> get deletedItems => deletedFromJson(_saved['deletedItems']);
+
+  Future<void> noteItemDeleted(String pId, DateTime pWhen) =>
+      setDeletedItems({...deletedItems, pId: pWhen}, pWhen);
+
+  /// Remplace la liste des suppressions notées ; celles qui datent de plus de six mois partent.
+  Future<void> setDeletedItems(Map<String, DateTime> pDeleted, DateTime pNow) async {
+    final vKept = pruneDeleted(pDeleted, pNow);
+    if (vKept.isEmpty) {
+      _saved.remove('deletedItems');
+    } else {
+      _saved['deletedItems'] = deletedToJson(vKept);
+    }
+    await _write();
+  }
 
   /// Les données saisies, prêtes pour la sauvegarde chiffrée.
   Map<String, Object?> get backupData => {

@@ -48,4 +48,39 @@ void main() {
     expect(vBack.updatedAt, vNew);
     expect(JalonItem.fromJson(_at('a', 'x', null).toJson())!.updatedAt, isNull);
   });
+
+  test('une suppression retire l\'élément partout, sauf s\'il a été enregistré après', () {
+    final vResult = mergeItems(
+      [_at('a', 'supprimé ailleurs', vOld), _at('b', 'refait ensuite', vNew), _at('c', 'reste', vOld)],
+      [_at('d', 'supprimé ici', vOld), _at('e', 'inconnu', null)],
+      pLocalDeleted: {'d': vNew},
+      pRemoteDeleted: {'a': vNew, 'b': vOld, 'zz': vOld},
+    );
+
+    expect(vResult.items.map((v) => v.id), ['b', 'c', 'e']);
+    expect(vResult.removed, 1);
+    expect(vResult.added, 1);
+    expect(vResult.deleted.keys.toSet(), {'a', 'b', 'd', 'zz'});
+  });
+
+  test('la plus récente des deux suppressions est gardée', () {
+    final vResult = mergeItems(
+      const [],
+      const [],
+      pLocalDeleted: {'a': vOld},
+      pRemoteDeleted: {'a': vNew},
+    );
+
+    expect(vResult.deleted['a'], vNew);
+    expect(vResult.changedLocal, isFalse);
+  });
+
+  test('les suppressions se rangent en JSON et les vieilles s\'oublient', () {
+    final vNow = DateTime.utc(2027, 6, 1);
+    final vBack = deletedFromJson(deletedToJson({'a': vOld, 'b': DateTime.utc(2027, 5, 1)}));
+    expect(vBack, {'a': vOld, 'b': DateTime.utc(2027, 5, 1)});
+    expect(pruneDeleted(vBack, vNow).keys, ['b']);
+    expect(deletedFromJson('rien'), isEmpty);
+    expect(deletedFromJson({'a': 3, 'b': 'pas une date', 'c': '2026-12-01T00:00:00Z'}).keys, ['c']);
+  });
 }

@@ -15,6 +15,7 @@ Future<(ItemsController, SettingsController, PapersController)> openAppServices(
   await vItems.load();
   final vSettings = SettingsController(BrowserSettingsStore());
   await vSettings.load();
+  vItems.onRemoved = vSettings.noteItemDeleted;
 
   final vPapers = PapersController(BrowserPaperStore());
   await vPapers.load();

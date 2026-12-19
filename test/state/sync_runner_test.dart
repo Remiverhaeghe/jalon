@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/backup.dart';
 import 'package:jalon/logic/item.dart';
@@ -6,9 +8,11 @@ import 'package:jalon/logic/secret_box.dart';
 import 'package:jalon/net/pc_link.dart';
 import 'package:jalon/net/sync_link.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/state/sync_runner.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/pc_bridge_store.dart';
+import 'package:jalon/storage/settings_store.dart';
 
 import '../support/fakes.dart';
 
@@ -140,5 +144,41 @@ void main() {
     expect(vOutcome.status, SyncStatus.failed);
     expect(vOutcome.reason, 'injoignable');
     expect(vLocal.allItems, hasLength(1));
+  });
+
+  test('un élément supprimé ici est retiré du PC, et un supprimé là-bas l\'est d\'ici', () async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vLocal = await _open([
+      sampleSubscription(pId: 'a'),
+      sampleSubscription(pId: 'b').copyWith(updatedAt: DateTime.utc(2026, 12, 1)),
+    ]);
+    vLocal.onRemoved = vSettings.noteItemDeleted;
+    final vRemoteItems = [
+      sampleSubscription(pId: 'a'),
+      sampleSubscription(pId: 'b').copyWith(updatedAt: DateTime.utc(2026, 12, 1)),
+    ];
+    final vPayload = jsonDecode(exportBackup(vRemoteItems, fixedNow)) as Map<String, Object?>
+      ..['deleted'] = {'b': DateTime.utc(2026, 12, 5).toIso8601String()};
+    final vLink = _MemorySyncLink(
+      await sealText(jsonEncode(vPayload), _phrase, pIterations: 1000),
+    );
+    await vLocal.remove('a');
+
+    final vOutcome = await runSync(
+      pLink: vLink,
+      pBridgeStore: MemoryPcBridgeStore(_ready),
+      pItems: vLocal,
+      pSettings: vSettings,
+      pPassphrase: _phrase,
+      pIterations: 1000,
+    );
+
+    expect(vOutcome.removed, 1);
+    expect(vLocal.allItems, isEmpty);
+    final vHeld = jsonDecode((await openText(vLink.held!, _phrase))!) as Map<String, Object?>;
+    expect(importBackup(jsonEncode(vHeld)), isEmpty);
+    expect((vHeld['deleted']! as Map).keys.toSet(), {'a', 'b'});
+    expect(vSettings.deletedItems.keys.toSet(), {'a', 'b'});
   });
 }

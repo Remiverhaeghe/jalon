@@ -22,8 +22,9 @@ mot de passe de synchronisation : le même sur tous les appareils.
 ## Fusion
 
 Élément par élément, la version enregistrée en dernier gagne ; ce qui n'existe que d'un côté est
-gardé. Une suppression ne se propage pas encore : un élément retiré d'un côté revient depuis
-l'autre. Les papiers et les réglages ne sont pas encore synchronisés.
+gardé. Une suppression se propage : elle est notée (identifiant et jour, six mois) et retire l'élément des
+autres appareils, sauf s'il y a été enregistré après. Les papiers et les réglages ne sont pas encore
+synchronisés.
 
 ## Version web
 
