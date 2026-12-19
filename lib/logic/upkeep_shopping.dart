@@ -60,5 +60,8 @@ List<ShoppingGroup> shoppingList(
 
 /// Liste à copier : un titre par entretien, ses fournitures en dessous.
 String shoppingText(Iterable<ShoppingGroup> pGroups) => [
-  for (final vGroup in pGroups) ...[vGroup.item.name, for (final vOne in vGroup.supplies) '- $vOne'],
+  for (final vGroup in pGroups) ...[
+    vGroup.item.name,
+    for (final vOne in vGroup.supplies) '- $vOne',
+  ],
 ].join('\n');
