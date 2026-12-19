@@ -108,6 +108,15 @@ class ItemsController extends ChangeNotifier {
     await _sync();
   }
 
+  bool _snoozed(PlannedReminder pReminder) {
+    final vUntil = pReminder.event.item.snoozedUntil;
+    if (vUntil == null) {
+      return false;
+    }
+
+    return pReminder.at.isBefore(DateTime(vUntil.year, vUntil.month, vUntil.day));
+  }
+
   /// Échéances à venir des éléments en cours.
   List<DueEvent> get events => dueEvents(_items, now);
 
@@ -251,14 +260,18 @@ class ItemsController extends ChangeNotifier {
       if (askPermission) {
         await vScheduler.requestPermission();
       }
-      final vPlanned = plannedReminders(
-        [
-          for (final vEvent in events)
-            if (!_muted.contains(vEvent.item.family)) vEvent,
-        ],
-        now,
-        pHour: _hour,
-      );
+      final vPlanned = [
+        for (final vReminder in plannedReminders(
+          [
+            for (final vEvent in events)
+              if (!_muted.contains(vEvent.item.family)) vEvent,
+          ],
+          now,
+          pHour: _hour,
+        ))
+          // Un rappel reporté ne sonne pas avant le jour choisi
+          if (!_snoozed(vReminder)) vReminder,
+      ];
       final vSummaries = sundaySummaries(
         [
           for (final vEvent in events)

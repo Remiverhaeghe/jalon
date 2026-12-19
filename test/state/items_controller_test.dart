@@ -80,6 +80,21 @@ void main() {
     expect(vScheduler.summaryCalls.length, vCalls);
   });
 
+  test('un élément dont les rappels sont reportés ne sonne pas avant le jour choisi', () async {
+    final vScheduler = FakeScheduler();
+    final vItem = sampleSubscription();
+    final vItems = build(MemoryItemStore([vItem]), pScheduler: vScheduler);
+    await vItems.load();
+    final vBefore = vScheduler.calls.last.length;
+    expect(vBefore, greaterThan(0));
+
+    await vItems.save(vItem.copyWith(snoozedUntil: DateTime(2026, 12, 19)));
+
+    final vAfter = vScheduler.calls.last;
+    expect(vAfter.every((pReminder) => !pReminder.at.isBefore(DateTime(2026, 12, 19))), isTrue);
+    expect(vAfter.length, lessThan(vBefore));
+  });
+
   test(
     'save ajoute puis remplace, et demande l\'accord aux notifications une seule fois',
     () async {

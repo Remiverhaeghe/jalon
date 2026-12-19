@@ -226,6 +226,45 @@ class ItemDetailScreen extends StatelessWidget {
     }
   }
 
+  /// Reporte les rappels de l'élément : demain, dans trois jours, dans une semaine, ou les
+  /// rétablit. L'échéance ne bouge pas.
+  Future<void> _snooze(BuildContext pContext, JalonItem pItem) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vDays = await showModalBottomSheet<int>(
+      context: pContext,
+      builder: (pSheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final vOption in const [1, 3, 7])
+              ListTile(
+                key: Key('snooze-$vOption'),
+                leading: const Icon(Icons.snooze),
+                title: Text(vTexts.snoozeOption(vOption)),
+                onTap: () => Navigator.pop(pSheet, vOption),
+              ),
+            if (pItem.isSnoozed(items.now))
+              ListTile(
+                key: const Key('snooze-clear'),
+                leading: const Icon(Icons.notifications_active_outlined),
+                title: Text(vTexts.snoozeClear),
+                onTap: () => Navigator.pop(pSheet, 0),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (vDays == null) {
+      return;
+    }
+    final vNow = items.now;
+    await items.save(
+      vDays == 0
+          ? pItem.copyWith(clearSnooze: true)
+          : pItem.copyWith(snoozedUntil: DateTime(vNow.year, vNow.month, vNow.day + vDays)),
+    );
+  }
+
   /// Note un passage fait aujourd'hui, avec son coût et son kilométrage s'ils sont connus.
   Future<void> _markDone(BuildContext pContext, JalonItem pItem) async {
     final vEntry = await showDialog<DoneEntry>(
@@ -488,6 +527,12 @@ class ItemDetailScreen extends StatelessWidget {
                 value: vTexts.pausedUntilValue(vDate.format(pItem.pausedUntil!)),
               ),
             ..._facts(vTexts, vDate, vLanguage, pItem),
+            if (pItem.isSnoozed(items.now))
+              _Fact(
+                key: const Key('fact-snoozed'),
+                label: vTexts.factSnoozed,
+                value: vTexts.snoozedUntilValue(vDate.format(pItem.snoozedUntil!)),
+              ),
             _Fact(
               label: vTexts.factReminders,
               value: vTexts.remindersBefore(
@@ -546,6 +591,14 @@ class ItemDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
             ],
+            if (!pItem.stopped) ...[
+              OutlinedButton(
+                key: const Key('snooze-button'),
+                onPressed: () => _snooze(pContext, pItem),
+                child: Text(vTexts.snoozeButton),
+              ),
+              const SizedBox(height: 8),
+            ],
             FilledButton.tonal(
               onPressed: () => Navigator.of(pContext).push(
                 MaterialPageRoute<void>(
@@ -591,7 +644,7 @@ class ItemDetailScreen extends StatelessWidget {
 }
 
 class _Fact extends StatelessWidget {
-  const _Fact({required this.label, required this.value});
+  const _Fact({super.key, required this.label, required this.value});
 
   final String label;
   final String value;
