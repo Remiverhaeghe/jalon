@@ -10,11 +10,7 @@ import 'paper_text.dart';
 /// Papiers attendus depuis au moins deux mois, sur l'accueil : une ligne par papier, qui ouvre le
 /// dossier. Rien ne s'affiche quand rien n'est en retard.
 class LatePapersSection extends StatelessWidget {
-  const LatePapersSection({
-    super.key,
-    required this.papers,
-    this.view = const ProfileView.all(),
-  });
+  const LatePapersSection({super.key, required this.papers, this.view = const ProfileView.all()});
 
   final PapersController papers;
 
