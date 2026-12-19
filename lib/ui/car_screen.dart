@@ -107,6 +107,7 @@ class CarScreen extends StatelessWidget {
     final vInspection = nextInspection(pCar);
     final vLate = vInspection.isBefore(items.now);
     final vStats = fuelStats(pCar);
+    final vTotal = totalCostPerKm(pCar, items.items);
     final vNumber = NumberFormat('0.0', vLocale.toString());
 
     return Card(
@@ -153,6 +154,15 @@ class CarScreen extends StatelessWidget {
                     color: vColors.muted,
                     valueKey: Key('car-costkm-${pCar.id}'),
                   ),
+                  if (vTotal != null)
+                    KeyTile(
+                      icon: Icons.account_balance_wallet_outlined,
+                      label: pTexts.carTotalCostPerKm,
+                      value: money(vTotal.centsPerKm),
+                      detail: pTexts.carTotalDetail(money(vTotal.upkeepCents)),
+                      color: vColors.muted,
+                      valueKey: Key('car-totalkm-${pCar.id}'),
+                    ),
                 ],
               ],
             ),

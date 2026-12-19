@@ -6,6 +6,7 @@ import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/follow_up_reminders.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/reminders.dart';
+import 'package:jalon/logic/sunday_summary.dart';
 import 'package:jalon/notify/reminder_scheduler.dart';
 import 'package:jalon/storage/proof_store.dart';
 import 'package:jalon/logic/paper_reminders.dart';
@@ -58,6 +59,7 @@ class FakeScheduler implements ReminderScheduler {
   final calls = <List<PlannedReminder>>[];
   final followUpCalls = <List<FollowUpReminder>>[];
   final paperCalls = <List<PaperReminder>>[];
+  final summaryCalls = <List<SundaySummary>>[];
   bool failNext = false;
 
   @override
@@ -68,6 +70,7 @@ class FakeScheduler implements ReminderScheduler {
     List<PlannedReminder> pReminders, {
     List<FollowUpReminder> pFollowUps = const [],
     List<PaperReminder> pPapers = const [],
+    List<SundaySummary> pSummaries = const [],
   }) async {
     if (failNext) {
       failNext = false;
@@ -76,6 +79,7 @@ class FakeScheduler implements ReminderScheduler {
     calls.add(pReminders);
     followUpCalls.add(pFollowUps);
     paperCalls.add(pPapers);
+    summaryCalls.add(pSummaries);
   }
 }
 

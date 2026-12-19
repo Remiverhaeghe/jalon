@@ -4,6 +4,11 @@
 
 ### Ajouté
 
+- Bilan de l'année en PDF (Sauvegarde → Bilan de l'année) : coût des abonnements sur une année, passages d'entretien de l'année avec la dépense par groupe, et prix qui ont changé.
+- Coût complet au kilomètre d'une voiture : le carburant des pleins notés plus les entretiens du groupe du même nom faits pendant la même période, avec la part d'entretien en détail.
+- Heure des rappels (Apparence) : 8 h, 9 h, 12 h ou 18 h ; tous les rappels d'échéance sont reprogrammés à l'heure choisie (9 h par défaut).
+- Fin de promotion (fiche d'un abonnement → Noter une promotion) : le prix d'après et le nombre de mois restants ; la fiche montre « Jusqu'au … puis … » et, la promotion finie, Jalon passe tout seul au nouveau prix à l'ouverture suivante et note le changement de prix (écart par paiement et par an). La promotion se retire d'un toucher.
+- Résumé du dimanche : chaque dimanche à 18 h, une notification donne le nombre d'échéances des 30 jours suivants et la première (programmé pour les quatre prochains dimanches, reprogrammé à chaque ouverture ; rien n'est envoyé quand rien n'approche). Les familles coupées dans les réglages n'y figurent pas.
 - Fiche d'urgence (Sauvegarde → Fiche d'urgence pour un proche) : un PDF des personnes à joindre (téléphones, courriel) et des contrats en cours avec leur référence et leur contact, à confier à un proche.
 - Bandeau « sauvegarde en retard » en haut de l'accueil quand l'envoi hebdomadaire est actif mais que le dernier dépôt date de plus de trois semaines.
 - Déchiffrement sur le PC : `tool/sauvegarde/dechiffrer_sauvegarde.py` relit une sauvegarde hebdomadaire avec la clé de récupération, sans l'appli ; testé en CI.

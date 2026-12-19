@@ -6,6 +6,7 @@
 /// particulières selon le carburant et l'année de première immatriculation.
 library;
 
+import 'due.dart';
 import 'item.dart';
 
 enum CarFuel {
@@ -226,4 +227,54 @@ int? lastKm(Car pCar) => pCar.fills.isEmpty
   }
 
   return (litersPer100: vCl / vKm, centsPerKm: (vCost / vKm).round(), km: vKm);
+}
+
+/// Coût complet au kilomètre : le carburant des pleins notés plus les entretiens du groupe du même
+/// nom que la voiture, faits pendant la même période (entre le premier et le dernier plein, par
+/// kilométrage quand il est connu, par date sinon). Null sans [fuelStats] ou sans entretien chiffré
+/// sur la période.
+({int centsPerKm, int fuelCents, int upkeepCents, int km})? totalCostPerKm(
+  Car pCar,
+  Iterable<JalonItem> pItems,
+) {
+  final vStats = fuelStats(pCar);
+  if (vStats == null) {
+    return null;
+  }
+  final vSorted = [...pCar.fills]..sort((pA, pB) => pA.km.compareTo(pB.km));
+  final vFirst = vSorted.first;
+  final vLast = vSorted.last;
+  var vFuel = 0;
+  for (final vFill in vSorted.skip(1)) {
+    vFuel += vFill.costCents;
+  }
+  var vUpkeep = 0;
+  for (final vItem in pItems) {
+    if (vItem.family != DueFamily.upkeep || vItem.group != pCar.name) {
+      continue;
+    }
+    for (final vDone in vItem.history) {
+      final vCost = vDone.costCents;
+      final vKm = vDone.km;
+      if (vCost == null) {
+        continue;
+      }
+      final vInside = vKm != null
+          ? vKm > vFirst.km && vKm <= vLast.km
+          : !vDone.date.isBefore(vFirst.date) && !vDone.date.isAfter(vLast.date);
+      if (vInside) {
+        vUpkeep += vCost;
+      }
+    }
+  }
+  if (vUpkeep == 0) {
+    return null;
+  }
+
+  return (
+    centsPerKm: ((vFuel + vUpkeep) / vStats.km).round(),
+    fuelCents: vFuel,
+    upkeepCents: vUpkeep,
+    km: vStats.km,
+  );
 }

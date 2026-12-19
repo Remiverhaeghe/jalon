@@ -30,7 +30,11 @@ Future<void> main() async {
     return true;
   };
   // Les familles coupées dans les réglages le sont aussi pour les rappels
-  void applyMuted() => vItems.setMutedFamilies(vSettings.mutedFamilies);
+  void applyMuted() {
+    vItems.setMutedFamilies(vSettings.mutedFamilies);
+    vItems.setReminderHour(vSettings.reminderHour);
+  }
+
   applyMuted();
   vSettings.addListener(applyMuted);
   // Une démarche sans réponse prévient le jour où elle atteint le délai choisi

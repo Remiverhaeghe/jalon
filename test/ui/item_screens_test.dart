@@ -183,6 +183,41 @@ void main() {
     expect(vItems.byId('a')!.priceChanges, isEmpty);
   });
 
+  testWidgets('noter une promotion garde le prix d\'après et la date de fin', (pTester) async {
+    final (vItems, _) = await open(pTester, [sampleSubscription()]);
+
+    await tapText(pTester, 'Streaming test');
+    await tapText(pTester, 'Noter une promotion');
+    await pTester.enterText(find.byKey(const Key('promo-next')), '19,99');
+    await pTester.enterText(find.byKey(const Key('promo-months')), '3');
+    await tapText(pTester, 'Enregistrer');
+
+    final vItem = vItems.byId('a')!;
+    expect(vItem.promoNextCents, 1999);
+    expect(vItem.promoUntil, DateTime(2027, 3, 6));
+    expect(find.text('Tarif promotionnel'), findsOneWidget);
+    expect(find.text('Retirer la promotion'), findsOneWidget);
+  });
+
+  testWidgets('une promotion incomplète n\'est pas notée, et on peut la retirer', (pTester) async {
+    final (vItems, _) = await open(pTester, [sampleSubscription()]);
+
+    await tapText(pTester, 'Streaming test');
+    await tapText(pTester, 'Noter une promotion');
+    await pTester.enterText(find.byKey(const Key('promo-next')), '19,99');
+    await tapText(pTester, 'Enregistrer');
+    expect(vItems.byId('a')!.promoUntil, isNull);
+
+    await tapText(pTester, 'Noter une promotion');
+    await pTester.enterText(find.byKey(const Key('promo-next')), '19,99');
+    await pTester.enterText(find.byKey(const Key('promo-months')), '3');
+    await tapText(pTester, 'Enregistrer');
+    await tapText(pTester, 'Retirer la promotion');
+
+    expect(vItems.byId('a')!.promoUntil, isNull);
+    expect(vItems.byId('a')!.promoNextCents, isNull);
+  });
+
   testWidgets('supprimer demande confirmation, et annuler garde l\'abonnement', (pTester) async {
     final (vItems, _) = await open(pTester, [sampleSubscription()]);
 
