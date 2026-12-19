@@ -136,8 +136,18 @@ void main() {
     expect(vSettings.textScale, 1);
     expect(vSettings.language, 'system');
 
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('text-scale-130')),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
     await pTester.tap(find.byKey(const Key('text-scale-130')));
     await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('language-en')),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
     await pTester.tap(find.byKey(const Key('language-en')));
     await pTester.pumpAndSettle();
 

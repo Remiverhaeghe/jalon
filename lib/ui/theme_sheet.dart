@@ -75,7 +75,7 @@ Future<void> showThemeSheet(BuildContext pContext, SettingsController pSettings)
                     spacing: 8,
                     children: [
                       for (final (vCode, vLabel) in [
-                        ('system', vTexts.themeSystem),
+                        ('system', vTexts.languageSystem),
                         ('fr', vTexts.languageFrench),
                         ('en', vTexts.languageEnglish),
                       ])

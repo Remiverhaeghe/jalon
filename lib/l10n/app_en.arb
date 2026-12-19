@@ -234,6 +234,7 @@
   "textSizeOption": "{percent}%",
   "@textSizeOption": {"placeholders": {"percent": {"type": "int"}}},
   "languageTitle": "Language",
+  "languageSystem": "Phone language",
   "languageFrench": "Français",
   "languageEnglish": "English",
   "lockTitle": "Jalon is locked",
