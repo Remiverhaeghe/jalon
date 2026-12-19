@@ -6,6 +6,15 @@
 
 - Impôts : dans « Ma maison », un écran réunit l'aide à la déclaration, les reçus et le budget de l'année, signale ce qui manque avant de déclarer (un logement sans loyer saisi, des reçus de l'an dernier sans équivalent cette année) et prépare le dossier du comptable : la déclaration et les reçus de l'année en un PDF chiffré par mot de passe.
 - Dons et crédits d'impôt : le bouton d'export partage les reçus de l'année en CSV (date, famille, case, organisme, montant) suivi du total de chaque famille (dépensé, retenu, avantage estimé) pour un tableur ou le comptable.
+- Textes : un test vérifie que chaque texte existe en français et en anglais et que l'anglais emploie les paramètres déclarés en français.
+- Relevés bancaires : les soldes écrits avec un « + » ou entre étoiles (Société Générale) sont lus, et une opération dont le montant vient seul sur la ligne suivante est reprise ; le journal note la forme des lignes à date restées sans opération.
+- Aide à la déclaration : « PDF chiffré pour le comptable » envoie la même page protégée par un mot de passe d'au moins 8 caractères.
+- Synchronisation : un dossier ou une pièce d'identité modifié sur deux appareils garde la version la plus récente (date de modification par fiche) au lieu de la version locale ; sans date, la version locale reste.
+- Budget de l'année : avec le taux de prélèvement de l'avis d'impôt, l'acompte mensuel est estimé d'après le revenu imposable des loyers de l'an dernier (micro ou réel, micro-BIC en meublé) et peut être repris en un geste.
+- Synchronisation : la photo d'un papier prise d'un seul côté et la fin d'une règle de papiers attendus (ou son rythme) sont reprises de l'autre côté, sans rien écraser ; un dossier ou une pièce d'identité présent des deux côtés garde la version locale.
+- Budget de l'année : on note l'acompte mensuel du prélèvement à la source sur les loyers (montant de impots.gouv.fr) ; il compte le 15 de chaque mois dans le budget et la mise de côté.
+- Dons et crédits d'impôt : un bouton pose dans les échéances un rappel annuel le 15 décembre pour rassembler les reçus de l'année (prévenu 30 et 7 jours avant).
+- Dons et crédits d'impôt : un rappel signale les familles de reçus (dons, emploi à domicile, garde d'enfant) notées l'an dernier et pas encore cette année, avant la déclaration.
 - Budget de l'année : la taxe foncière de chaque logement loué y figure, à son jour de paiement quand elle est saisie, sinon prévue le 15 octobre au montant de l'an dernier.
 - Dons et crédits d'impôt : « Lire une photo du reçu » remplit la famille (don, emploi à domicile, garde d'enfant), le montant, la date et l'émetteur d'après le texte du reçu ; tout reste à vérifier avant d'enregistrer.
 - Aide à la déclaration : dans « Ma maison », toutes les cases de l'année réunies en une page (lignes de la 2044, report 4BA, 4BC, 4BB et 4BE, recettes meublées 5ND, dons et crédits d'impôt 7UF, 7DB et 7GA), à imprimer ou partager en PDF.

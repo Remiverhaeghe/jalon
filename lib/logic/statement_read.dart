@@ -28,6 +28,7 @@ class StatementRead {
     required this.checked,
     required this.failed,
     this.corrected = 0,
+    this.unread = const [],
   });
 
   final StatementBank bank;
@@ -38,6 +39,9 @@ class StatementRead {
 
   /// Opérations dont le sens a été retourné d'après les soldes (lecture à plat).
   final int corrected;
+
+  /// Formes des lignes à date que la lecture à plat n'a pas pu transformer en opération.
+  final List<String> unread;
 }
 
 /// Note d'une lecture : sans erreur de solde, puis le plus de soldes contrôlés, puis le plus
@@ -85,6 +89,7 @@ StatementRead readPdfStatement(String pText) {
       checked: vFlat.checked,
       failed: vFlat.failed,
       corrected: vFlat.corrected,
+      unread: vFlat.unread,
     ),
   );
   var vBest = vReads.first;
