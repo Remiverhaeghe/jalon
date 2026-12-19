@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Aide à la déclaration : un bilan de l'année en tête de page (loyers encaissés, charges, revenu imposable au régime le plus favorable, réductions et crédits estimés, acompte versé).
 - Budget de l'année : avec le taux de prélèvement de l'avis d'impôt, l'acompte mensuel est estimé d'après le revenu imposable des loyers de l'an dernier (micro ou réel, micro-BIC en meublé) et peut être repris en un geste.
 - Budget de l'année : on note l'acompte mensuel du prélèvement à la source sur les loyers (montant de impots.gouv.fr) ; il compte le 15 de chaque mois dans le budget et la mise de côté.
 - Budget de l'année : la taxe foncière de chaque logement loué y figure, à son jour de paiement quand elle est saisie, sinon prévue le 15 octobre au montant de l'an dernier.

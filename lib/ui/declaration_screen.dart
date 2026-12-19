@@ -5,6 +5,7 @@ import '../logic/declaration_sheet.dart';
 import '../logic/money.dart';
 import '../logic/tax_receipts.dart';
 import '../logic/text_pdf.dart';
+import '../logic/year_tax_summary.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'receipt_dialog.dart';
@@ -97,6 +98,48 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
     await widget.sharer.shareBytes('declaration-$_year.pdf', vBytes, pMime: 'application/pdf');
   }
 
+  /// Les chiffres clés de l'année, en tête de page.
+  List<Widget> _summaryTiles(AppLocalizations pTexts, String pLanguage) {
+    final vSummary = yearTaxSummary(
+      widget.settings.rental,
+      widget.settings.taxReceipts,
+      widget.settings.taxInstallmentCents,
+      _year,
+    );
+    if (vSummary.isEmpty) {
+      return const [];
+    }
+    String money(int pCents) => formatMoney(pCents, pLanguage: pLanguage);
+    Widget line(String pKey, String pLabel, String pValue) => ListTile(
+      key: Key('decl-summary-$pKey'),
+      dense: true,
+      title: Text(pLabel),
+      trailing: Text(pValue),
+    );
+
+    return [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+        child: Text(pTexts.declSummaryTitle, style: Theme.of(this.context).textTheme.titleSmall),
+      ),
+      if (vSummary.rents > 0) ...[
+        line('rents', pTexts.declSummaryRents, money(vSummary.rents)),
+        if (vSummary.charges > 0)
+          line('charges', pTexts.declSummaryCharges, money(vSummary.charges)),
+        line(
+          'taxable',
+          vSummary.microBetter ? pTexts.declSummaryTaxableMicro : pTexts.declSummaryTaxableReal,
+          money(vSummary.taxable),
+        ),
+      ],
+      if (vSummary.receiptsBenefit > 0)
+        line('benefit', pTexts.declSummaryBenefit, money(vSummary.receiptsBenefit)),
+      if (vSummary.installmentPaid > 0)
+        line('installment', pTexts.declSummaryInstallment, money(vSummary.installmentPaid)),
+      const Divider(),
+    ];
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -133,6 +176,7 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
                   ),
                 ],
               ),
+              ..._summaryTiles(vTexts, vLanguage),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
                 child: Text(vTexts.declHint, style: Theme.of(pContext).textTheme.bodySmall),
