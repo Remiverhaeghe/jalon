@@ -92,8 +92,8 @@ void main() {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     await vSettings.setRental(
-      RentalData(
-        units: const [RentalUnit(id: 'v', name: 'Studio fictif')],
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif')],
       ).withLease(
         RentalLease(
           unitId: 'v',
