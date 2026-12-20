@@ -130,14 +130,7 @@ void main() {
       MemoryPaperStore(
         PaperData(
           folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
-          papers: [
-            Paper(
-              id: 'i',
-              folderId: 'f',
-              kind: PaperKind.identity,
-              period: DateTime(2020),
-            ),
-          ],
+          papers: [Paper(id: 'i', folderId: 'f', kind: PaperKind.identity, period: DateTime(2020))],
         ),
       ),
       clock: () => fixedNow,
