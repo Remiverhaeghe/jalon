@@ -13,6 +13,8 @@
 
 ### Ajouté
 
+- Impôts : une liste « Avant de déclarer » à cocher chaque année (loyers, dépenses, reçus, acompte, avis d'impôt), gardée dans la sauvegarde.
+- Impôts : choisir la zone sur l'annonce de la date limite pose aussi le rappel annuel de la déclaration dans les échéances, s'il n'y est pas déjà.
 - Impôts : la date limite annoncée suit la zone choisie dans le calendrier fiscal ; sans zone, on la choisit d'un geste sur l'annonce.
 - Impôts : un bilan par logement loué (loyers, dépenses et solde de l'année, année par année).
 - Impôts : à l'approche du printemps, l'écran annonce la date limite de déclaration au plus tôt et le nombre de jours restants.

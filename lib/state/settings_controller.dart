@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/material.dart';
 
+import '../logic/declaration_checklist.dart';
 import '../logic/car.dart';
 import '../logic/declarations.dart';
 import '../logic/rental.dart';
@@ -488,6 +489,20 @@ class SettingsController extends ChangeNotifier {
     return DeclarationZone.values.where((pZone) => pZone.name == vSaved).firstOrNull;
   }
 
+  /// Étapes cochées de la liste « avant de déclarer » pour [pYear].
+  Set<DeclarationStep> declarationChecks(int pYear) =>
+      checkedSteps(_saved['declChecks'], pYear);
+
+  Future<void> setDeclarationCheck(
+    int pYear,
+    DeclarationStep pStep, {
+    required bool pChecked,
+  }) async {
+    _saved['declChecks'] = withStep(_saved['declChecks'], pYear, pStep, pChecked: pChecked);
+    notifyListeners();
+    await _write();
+  }
+
   Future<void> setTaxZone(DeclarationZone pZone) async {
     _saved['taxZone'] = pZone.name;
     notifyListeners();
@@ -549,6 +564,7 @@ class SettingsController extends ChangeNotifier {
     'rental',
     'cars',
     'taxZone',
+    'declChecks',
     'meters',
     'incidents',
     'taxReceipts',

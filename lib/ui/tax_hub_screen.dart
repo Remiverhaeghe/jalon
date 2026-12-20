@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/accounting_pdf.dart';
+import '../logic/declaration_checklist.dart';
 import '../logic/declaration_gaps.dart';
 import '../logic/declaration_sheet.dart';
 import '../logic/due.dart';
@@ -39,6 +40,35 @@ class TaxHubScreen extends StatelessWidget {
   Future<void> _push(BuildContext pContext, Widget pScreen) =>
       Navigator.of(pContext).push(MaterialPageRoute<void>(builder: (_) => pScreen));
 
+  /// Pose le rappel annuel de la déclaration dans les échéances d'après [pZone], s'il n'y est pas.
+  Future<void> _ensureReminder(BuildContext pContext, DeclarationZone pZone) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    if (items.items.any((pItem) => pItem.name == vTexts.rentalReminderName)) {
+      return;
+    }
+    await items.save(
+      declarationReminder(
+        pId: items.newId(),
+        pName: vTexts.rentalReminderName,
+        pNote: vTexts.rentalReminderNote,
+        pNow: items.now,
+        pZone: pZone,
+      ),
+    );
+    if (!pContext.mounted) {
+      return;
+    }
+    final vDate = DateFormat.yMMMMd(Localizations.localeOf(pContext).toString());
+    vMessenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          vTexts.rentalReminderAdded(vDate.format(nextDeclarationDeadline(items.now, pZone))),
+        ),
+      ),
+    );
+  }
+
   /// Déclaration de l'année et reçus du profil affiché, en un PDF chiffré par un mot de passe.
   Future<void> _sendToAccountant(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -69,6 +99,14 @@ class TaxHubScreen extends StatelessWidget {
     await sharer.shareBytes('dossier-comptable-$vYear.pdf', vBytes, pMime: 'application/pdf');
   }
 
+  String _stepLabel(AppLocalizations pTexts, DeclarationStep pStep) => switch (pStep) {
+    DeclarationStep.rents => pTexts.taxCheckRents,
+    DeclarationStep.expenses => pTexts.taxCheckExpenses,
+    DeclarationStep.receipts => pTexts.taxCheckReceipts,
+    DeclarationStep.installment => pTexts.taxCheckInstallment,
+    DeclarationStep.notice => pTexts.taxCheckNotice,
+  };
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -98,10 +136,11 @@ class TaxHubScreen extends StatelessWidget {
                     final vZone = await askDeclarationZone(pContext);
                     if (vZone != null) {
                       await settings.setTaxZone(vZone);
+                      await _ensureReminder(pContext, vZone);
                     }
                   },
                   title: Text(
-                    vTexts.taxHubDeadline(
+                    (settings.taxZone == null ? vTexts.taxHubDeadlineEarliest : vTexts.taxHubDeadline)(
                       DateFormat.yMMMMd(
                         Localizations.localeOf(pContext).toString(),
                       ).format(vDeadline),
@@ -118,6 +157,27 @@ class TaxHubScreen extends StatelessWidget {
                     DeclarationGap.receiptsMissing => vTexts.taxHubGapReceipts(vYear, vYear - 1),
                   }),
                 ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                child: Text(
+                  vTexts.taxChecklistTitle(vYear),
+                  style: Theme.of(pContext).textTheme.titleSmall,
+                ),
+              ),
+              for (final vStep in DeclarationStep.values)
+                CheckboxListTile(
+                  key: Key('tax-check-${vStep.name}'),
+                  dense: true,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  title: Text(_stepLabel(vTexts, vStep)),
+                  value: settings.declarationChecks(vYear).contains(vStep),
+                  onChanged: (pValue) => settings.setDeclarationCheck(
+                    vYear,
+                    vStep,
+                    pChecked: pValue ?? false,
+                  ),
+                ),
+              const Divider(),
               ListTile(
                 key: const Key('tax-declaration'),
                 leading: const Icon(Icons.fact_check_outlined),

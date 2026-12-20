@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/declaration_checklist.dart';
 import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/rental_reminder.dart';
 import 'package:jalon/logic/tax_receipts.dart';
@@ -99,6 +100,25 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(vSettings.taxZone, DeclarationZone.third);
+    expect(find.byType(SnackBar), findsOneWidget);
     expect(find.text('Touchez pour choisir votre zone : la date change selon le département.'), findsNothing);
+  });
+
+  testWidgets('la liste avant de déclarer se coche et se garde par année', (pTester) async {
+    final vSettings = await open(pTester);
+
+    expect(vSettings.declarationChecks(2026), isEmpty);
+
+    await pTester.tap(find.byKey(const Key('tax-check-receipts')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.declarationChecks(2026), {DeclarationStep.receipts});
+    expect(vSettings.declarationChecks(2025), isEmpty);
+    expect(pTester.widget<CheckboxListTile>(find.byKey(const Key('tax-check-receipts'))).value, isTrue);
+
+    await pTester.tap(find.byKey(const Key('tax-check-receipts')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.declarationChecks(2026), isEmpty);
   });
 }
