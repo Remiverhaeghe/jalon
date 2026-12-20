@@ -124,4 +124,37 @@ void main() {
     expect(find.byKey(const Key('paper-a')), findsOneWidget);
     expect(find.byKey(const Key('papers-archived')), findsNothing);
   });
+
+  testWidgets('le dossier de location compte les pièces déjà rangées', (pTester) async {
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        PaperData(
+          folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+          papers: [
+            Paper(
+              id: 'i',
+              folderId: 'f',
+              kind: PaperKind.identity,
+              period: DateTime(2020),
+            ),
+          ],
+        ),
+      ),
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 4800);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(FolderScreen(papers: vPapers, folderId: 'f')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('1 pièces prêtes sur 5'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('tenant-file')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tenant-piece-identity')), findsOneWidget);
+    expect(find.text('0 / 3'), findsWidgets);
+  });
 }
