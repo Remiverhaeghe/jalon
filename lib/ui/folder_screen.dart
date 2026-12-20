@@ -17,6 +17,7 @@ import '../logic/text_pdf.dart';
 import '../state/papers_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/proof_store.dart';
+import 'bank_badge.dart';
 import 'letter_text.dart';
 import 'letters_screen.dart';
 import 'paper_text.dart';
@@ -662,6 +663,7 @@ class FolderScreen extends StatelessWidget {
                       ? vTexts.papersHaveTitle(vGroup.papers.length)
                       : vTexts.papersBankGroup(_bankTitle(vTexts, vGroup), vGroup.papers.length),
                   key: Key('bank-group-${vGroup.bank?.id ?? 'other'}-${vGroup.account}'),
+                  bank: vGroup.bank,
                 ),
                 if (vGroup.bank != null) ..._statementAlerts(vTexts, vLocale, vGroup),
                 for (final vPaper in vGroup.papers)
@@ -835,7 +837,17 @@ class FolderScreen extends StatelessWidget {
             SimpleDialogOption(
               key: Key('bank-choice-${vOne.id}'),
               onPressed: () => Navigator.of(pDialog).pop(vOne),
-              child: Text(vOne == StatementBank.unknown ? vTexts.papersBankUnknown : vOne.label),
+              child: Row(
+                children: [
+                  BankBadge(bank: vOne, size: 24),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      vOne == StatementBank.unknown ? vTexts.papersBankUnknown : vOne.label,
+                    ),
+                  ),
+                ],
+              ),
             ),
         ],
       ),
@@ -889,14 +901,25 @@ class FolderScreen extends StatelessWidget {
 }
 
 class _Heading extends StatelessWidget {
-  const _Heading(this.text, {super.key});
+  const _Heading(this.text, {super.key, this.bank});
 
   final String text;
+
+  /// Banque dont la pastille précède le titre d'un groupe de relevés.
+  final StatementBank? bank;
 
   @override
   Widget build(BuildContext pContext) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-    child: Text(text, style: Theme.of(pContext).textTheme.titleMedium),
+    child: Row(
+      children: [
+        if (bank case final StatementBank vBank) ...[
+          BankBadge(bank: vBank),
+          const SizedBox(width: 10),
+        ],
+        Expanded(child: Text(text, style: Theme.of(pContext).textTheme.titleMedium)),
+      ],
+    ),
   );
 }
 
