@@ -12,6 +12,7 @@
 
 ### Ajouté
 
+- Accueil : un bandeau d'état en tête, un feu vert, orange ou rouge et quatre pastilles chiffrées (urgences, budget, retards de papiers, fins de garantie), lisible sans une phrase.
 - Réglages : « Essayer avec des exemples » ajoute quelques échéances fictives pour découvrir l'appli ; proposé seulement tant qu'aucun élément n'existe, jamais mêlé aux vraies données.
 - Fiche du profil : les pièces d'identité avec une fin de validité figurent dans le PDF, la plus proche d'abord, avec le dossier (la personne) concerné.
 - Fiche du profil : les pièces d'identité avec une fin de validité figurent dans le PDF, la plus proche d'abord, avec le dossier (la personne) concerné.
