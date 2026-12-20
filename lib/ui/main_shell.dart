@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/crash_log.dart';
+import '../state/consultation_mode.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
@@ -89,11 +90,39 @@ class _MainShellState extends State<MainShell> {
     };
 
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
+      body: Column(
         children: [
-          for (final vTab in vTabs)
-            _visited.contains(vTab) ? _build(vTab) : const SizedBox.shrink(),
+          ValueListenableBuilder<bool>(
+            valueListenable: ConsultationMode.listenable,
+            builder: (pBuilder, pActive, _) => pActive
+                ? Material(
+                    key: const Key('consultation-banner'),
+                    color: Theme.of(pContext).colorScheme.tertiaryContainer,
+                    child: SafeArea(
+                      bottom: false,
+                      child: ListTile(
+                        dense: true,
+                        leading: const Icon(Icons.visibility_outlined),
+                        title: Text(vTexts.consultationBanner),
+                        trailing: TextButton(
+                          key: const Key('consultation-exit'),
+                          onPressed: () => ConsultationMode.active = false,
+                          child: Text(vTexts.consultationExit),
+                        ),
+                      ),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          Expanded(
+            child: IndexedStack(
+              index: _index,
+              children: [
+                for (final vTab in vTabs)
+                  _visited.contains(vTab) ? _build(vTab) : const SizedBox.shrink(),
+              ],
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(
