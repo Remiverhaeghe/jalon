@@ -56,4 +56,41 @@ void main() {
     expect(find.text('CIC · 3 relevés'), findsOneWidget);
     expect(find.text('Banque non précisée · 1 relevé'), findsNothing);
   });
+
+  testWidgets('un mois manquant, un doublon et un nom de compte se voient', (pTester) async {
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        PaperData(
+          folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+          papers: [
+            _statement('a', 9, pBank: 'cic'),
+            _statement('b', 9, pBank: 'cic'),
+            _statement('c', 11, pBank: 'cic'),
+          ],
+        ),
+      ),
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 4800);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(FolderScreen(papers: vPapers, folderId: 'f')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('bank-missing-cic-')), findsOneWidget);
+    expect(find.textContaining('Relevés manquants'), findsOneWidget);
+    expect(find.byKey(const Key('paper-duplicate-a')), findsOneWidget);
+    expect(find.byKey(const Key('paper-duplicate-b')), findsOneWidget);
+    expect(find.byKey(const Key('paper-duplicate-c')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('paper-account-c')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('account-name')), 'Livret');
+    await pTester.tap(find.byKey(const Key('account-save')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('CIC · Livret · 1 relevé'), findsOneWidget);
+    expect(find.text('CIC · 2 relevés'), findsOneWidget);
+  });
 }
