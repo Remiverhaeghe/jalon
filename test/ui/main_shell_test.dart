@@ -102,9 +102,7 @@ void main() {
     expect(find.textContaining('Rien ne part sur Internet'), findsOneWidget);
   });
 
-  testWidgets('le mode consultation affiche son bandeau et se quitte d\'un geste', (
-    pTester,
-  ) async {
+  testWidgets('le mode consultation affiche son bandeau et se quitte d\'un geste', (pTester) async {
     addTearDown(() => ConsultationMode.active = false);
     await open(pTester);
     await goTo(pTester, 'more');
