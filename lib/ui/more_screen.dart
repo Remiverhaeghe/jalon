@@ -7,13 +7,11 @@ import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
-import 'app_health_screen.dart';
-import 'backup_screen.dart';
 import 'papers_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
 
-/// Onglet Plus : papiers et recherche, données, puis Paramètres.
+/// Onglet Plus : papiers et recherche, puis Paramètres (sauvegarde, journal et santé y sont).
 class MoreScreen extends StatelessWidget {
   const MoreScreen({
     super.key,
@@ -76,29 +74,6 @@ class MoreScreen extends StatelessWidget {
               pTitle: vTexts.papersTitle,
               pBuilder: (_) => PapersScreen(papers: vPapers, settings: vSettings, items: items),
             ),
-          _header(pContext, vTexts.moreData),
-          _tile(
-            pContext,
-            pKey: const Key('more-backup'),
-            pIcon: Icons.save_alt,
-            pTitle: vTexts.backupTitle,
-            pBuilder: (_) => BackupScreen(
-              items: items,
-              papers: papers,
-              settings: vSettings,
-              crashLog: crashLog,
-              pcBridge: pcBridge,
-              weeklySend: weeklySend,
-            ),
-          ),
-          _tile(
-            pContext,
-            pKey: const Key('more-health'),
-            pIcon: Icons.health_and_safety_outlined,
-            pTitle: vTexts.appHealthTitle,
-            pBuilder: (_) =>
-                AppHealthScreen(now: items.now, papers: papers, weeklySend: weeklySend),
-          ),
           const Divider(height: 32),
           if (vSettings != null)
             _tile(
