@@ -346,8 +346,9 @@ void main() {
     await pTester.tap(find.byKey(const Key('backup-month-summary')));
     await pTester.pumpAndSettle();
 
-    expect(vSharer.shared.single.name, 'jalon-mois-2026-12.pdf');
-    expect(vSharer.shared.single.mime, 'application/pdf');
+    expect(vSharer.sharedBytes.single.name, 'jalon-mois-2026-12.pdf');
+    expect(vSharer.sharedBytes.single.mime, 'application/pdf');
+    expect(vSharer.sharedBytes.single.length, greaterThan(100));
   });
 
   String exchangeFile() => jsonEncode({
