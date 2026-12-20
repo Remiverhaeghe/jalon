@@ -7,6 +7,7 @@ import '../logic/money.dart';
 import '../logic/profile_sheet.dart';
 import '../logic/text_pdf.dart';
 import '../storage/file_sharer.dart';
+import 'paper_text.dart' show identityKindText;
 
 /// Les lignes de la fiche : échéances à venir, puis contrats avec référence et contact.
 List<String> profileSheetLines(
@@ -23,6 +24,11 @@ List<String> profileSheetLines(
     '${pDay.format(vEvent.date)} · ${vEvent.item.name}'
         '${vEvent.item.amountCents != null ? ' · ${pMoney(vEvent.item.amountCents!)}' : ''}',
   if (pSheet.events.isNotEmpty) '',
+  if (pSheet.identities.isNotEmpty) '# ${pTexts.profileSheetIdentities}',
+  for (final vIdentity in pSheet.identities)
+    '${identityKindText(pTexts, vIdentity.document.kind)} · ${vIdentity.folder} · '
+        '${pTexts.profileSheetValidUntil(pDay.format(vIdentity.document.expires!))}',
+  if (pSheet.identities.isNotEmpty) '',
   if (pSheet.contracts.isNotEmpty) '# ${pTexts.emergencyContracts}',
   for (final vItem in pSheet.contracts) ...[
     vItem.name,
@@ -38,10 +44,11 @@ Future<bool> shareProfileSheet(
   required String pName,
   required DateTime pNow,
   required FileSharer pSharer,
+  Iterable<SheetIdentity> pIdentities = const [],
 }) async {
   final vTexts = AppLocalizations.of(pContext);
   final vLocale = Localizations.localeOf(pContext);
-  final vSheet = buildProfileSheet(pItems, pNow);
+  final vSheet = buildProfileSheet(pItems, pNow, pIdentities: pIdentities);
   if (vSheet.isEmpty) {
     return false;
   }

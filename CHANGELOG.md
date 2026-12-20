@@ -12,6 +12,7 @@
 
 ### Ajouté
 
+- Fiche du profil : les pièces d'identité avec une fin de validité figurent dans le PDF, la plus proche d'abord, avec le dossier (la personne) concerné.
 - Rappels : une heure de rappel par famille (abonnements, entretien, garanties) dans la feuille d'apparence ; l'heure propre à un élément passe avant, l'heure générale sert par défaut.
 - Accueil : un bouton œil dans la barre du haut bascule le mode consultation.
 - Relevés : variation de chaque compte sur la période lue, prévision de l'année au rythme des mois complets, et écart par famille avec le même mois de l'an dernier ; l'accueil signale les mois de relevé qui manquent, par banque et compte reconnus.

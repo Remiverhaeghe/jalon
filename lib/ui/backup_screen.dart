@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/profile_sheet.dart';
 import '../logic/agenda.dart';
 import '../logic/backup.dart';
 import '../logic/backup_proofs.dart';
@@ -183,6 +184,20 @@ class _BackupScreenState extends State<BackupScreen> {
     }
   }
 
+  /// Pièces d'identité des dossiers du profil montré.
+  List<SheetIdentity> _sheetIdentities() {
+    final vPapers = widget.papers;
+    if (vPapers == null) {
+      return const [];
+    }
+
+    return [
+      for (final vFolder in vPapers.foldersOfView(widget.items.view))
+        for (final vDocument in vPapers.identitiesFor(vFolder.id))
+          SheetIdentity(folder: vFolder.name, document: vDocument),
+    ];
+  }
+
   Future<void> _shareProfileSheet(AppLocalizations pTexts, SettingsController pSettings) async {
     final vOwner = widget.items.view.ownerId;
     final vName = pSettings.profiles
@@ -195,6 +210,7 @@ class _BackupScreenState extends State<BackupScreen> {
       pName: vOwner == null ? pTexts.profileSheetAll : (vName ?? pTexts.profileSheetMe),
       pNow: widget.items.now,
       pSharer: widget.sharer,
+      pIdentities: _sheetIdentities(),
     );
     if (!vDone && mounted) {
       setState(() => _message = pTexts.profileSheetEmpty);
