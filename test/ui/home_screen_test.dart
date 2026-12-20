@@ -393,6 +393,27 @@ void main() {
     expect(find.textContaining('attendu depuis 3 mois'), findsOneWidget);
   });
 
+  testWidgets('la semaine à venir résume les échéances et les paiements', (pTester) async {
+    final vSoon = JalonItem(
+      id: 'soon',
+      family: DueFamily.subscription,
+      name: 'Forfait fictif',
+      amountCents: 2500,
+      period: BillingPeriod.monthly,
+      renewal: DateTime(2026, 12, 8),
+    );
+    await open(pTester, MemoryItemStore([sampleSubscription()]));
+
+    expect(find.byKey(const Key('home-week-card')), findsNothing);
+
+    await open(pTester, MemoryItemStore([vSoon]));
+
+    expect(find.byKey(const Key('home-week-card')), findsOneWidget);
+    expect(find.textContaining('1 échéance cette semaine'), findsOneWidget);
+    expect(find.textContaining('d\'abord Forfait fictif'), findsOneWidget);
+    expect(find.textContaining('à payer'), findsOneWidget);
+  });
+
   testWidgets('un bailleur voit les loyers de l\'année et le rendement net', (pTester) async {
     final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
     await vItems.load();

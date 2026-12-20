@@ -29,6 +29,7 @@ import 'profile_picker.dart';
 import 'reviews_screen.dart';
 import 'search_screen.dart';
 import 'budget_home_card.dart';
+import 'week_home_card.dart';
 import 'rental_home_card.dart';
 import 'tax_home_card.dart';
 import 'security_sheet.dart';
@@ -417,6 +418,7 @@ class _BodyState extends State<_Body> {
             listenable: vSettings,
             builder: (pContext, _) => TaxHomeCard(items: items, settings: vSettings),
           ),
+        WeekHomeCard(items: items),
         if (widget.settings case final SettingsController vSettings)
           ListenableBuilder(
             listenable: vSettings,

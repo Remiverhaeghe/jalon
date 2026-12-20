@@ -11,6 +11,8 @@
 ### Ajouté
 
 - Rappels : une pause « vacances » dans les réglages coupe toutes les notifications (échéances, relances, papiers, résumé du dimanche) jusqu'à un jour choisi, puis elles reviennent d'elles-mêmes.
+- Papiers : après un import, un bouton « Un autre » du message de confirmation relance l'import pour ranger plusieurs documents à la suite.
+- Accueil : une carte « cette semaine » résume les échéances des sept prochains jours, la prochaine et le total des paiements d'abonnement.
 - Accueil : une carte « Logements loués » montre les loyers de l'année, les mois sans bail et le rendement net quand le prix de revient est saisi, avec un accès direct aux logements.
 - Logements loués : le déficit foncier reportable est cumulé sur dix ans, année par année, chaque bénéfice foncier consommant d'abord le déficit le plus ancien ; une carte l'affiche avec la dernière année d'imputation.
 - Papiers : remplacer un papier déjà rangé garde l'ancien parmi les « anciennes versions » du dossier, avec sa photo, au lieu de le supprimer ; un geste le remet dans la liste.
