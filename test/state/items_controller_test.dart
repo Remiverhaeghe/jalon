@@ -316,6 +316,25 @@ void main() {
     expect(vScheduler.calls, hasLength(vCalls));
   });
 
+  test('une pause coupe tous les rappels jusqu\'au jour choisi, puis ils reviennent', () async {
+    final vScheduler = FakeScheduler();
+    final vItems = build(MemoryItemStore([sampleSubscription()]), pScheduler: vScheduler);
+    await vItems.load();
+    expect(vScheduler.calls.last, isNotEmpty);
+
+    await vItems.setPausedUntil(DateTime(2026, 12, 31));
+
+    expect(vScheduler.calls.last, isEmpty);
+
+    final vCalls = vScheduler.calls.length;
+    await vItems.setPausedUntil(DateTime(2026, 12, 31));
+    expect(vScheduler.calls, hasLength(vCalls));
+
+    await vItems.setPausedUntil(null);
+
+    expect(vScheduler.calls.last, isNotEmpty);
+  });
+
   test(
     'l\'heure des rappels déplace tous les rappels, sans reprogrammer si elle ne change pas',
     () async {

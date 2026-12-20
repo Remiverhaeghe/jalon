@@ -53,6 +53,7 @@ Future<void> main() async {
   // Les familles coupées dans les réglages le sont aussi pour les rappels
   void applyMuted() {
     vItems.setMutedFamilies(vSettings.mutedFamilies);
+    vItems.setPausedUntil(vSettings.pausedUntil);
     vItems.setReminderHour(vSettings.reminderHour);
   }
 

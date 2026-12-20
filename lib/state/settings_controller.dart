@@ -343,6 +343,23 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Jour jusqu'auquel les rappels sont en pause (vacances), compris ; nul sans pause.
+  DateTime? get pausedUntil {
+    final vSaved = _saved['pausedUntil'];
+
+    return vSaved is String ? DateTime.tryParse(vSaved) : null;
+  }
+
+  Future<void> setPausedUntil(DateTime? pDay) async {
+    if (pDay == null) {
+      _saved.remove('pausedUntil');
+    } else {
+      _saved['pausedUntil'] = DateTime(pDay.year, pDay.month, pDay.day).toIso8601String();
+    }
+    notifyListeners();
+    await _write();
+  }
+
   /// Journal détaillé : les lignes très fines sont notées aussi (désactivé au départ).
   bool get detailedLog => _saved['detailedLog'] == true;
 
