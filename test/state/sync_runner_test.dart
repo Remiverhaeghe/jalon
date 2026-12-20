@@ -12,7 +12,10 @@ import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/state/sync_runner.dart';
 import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/logic/declaration_checklist.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/rental.dart';
+import 'package:jalon/logic/tax_receipts.dart';
 import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/pc_bridge_store.dart';
 import 'package:jalon/storage/settings_store.dart';
@@ -243,4 +246,65 @@ void main() {
     final vHeld = jsonDecode((await openText(vLink.held!, _phrase))!) as Map<String, Object?>;
     expect((vHeld['proofs'] as Map).keys, contains('ici.jpg'));
   });
+
+  test(
+    'deux appareils se retrouvent : logements, reçus et étapes avant de déclarer passent',
+    () async {
+      final vLink = _MemorySyncLink();
+
+      // Le téléphone note ses données fictives, puis synchronise.
+      final vPhone = SettingsController(MemorySettingsStore());
+      await vPhone.load();
+      await vPhone.setRental(
+        const RentalData(
+          units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+        ),
+      );
+      await vPhone.setTaxReceipts([
+        TaxReceipt(
+          id: 'r',
+          kind: ReceiptKind.donation,
+          date: DateTime(2026, 4, 2),
+          cents: 5000,
+          label: 'Association fictive',
+        ),
+      ]);
+      await vPhone.setDeclarationCheck(2026, DeclarationStep.rents, pChecked: true);
+      final vPhonePapers = PapersController(MemoryPaperStore(), clock: () => fixedNow);
+      await vPhonePapers.load();
+      await runSync(
+        pLink: vLink,
+        pBridgeStore: MemoryPcBridgeStore(_ready),
+        pItems: await _open([sampleSubscription()]),
+        pSettings: vPhone,
+        pPapers: vPhonePapers,
+        pPassphrase: _phrase,
+        pIterations: 1000,
+      );
+
+      // Un second appareil vide reçoit tout, sans rien perdre de ses propres éléments.
+      final vOther = SettingsController(MemorySettingsStore());
+      await vOther.load();
+      final vOtherPapers = PapersController(MemoryPaperStore(), clock: () => fixedNow);
+      await vOtherPapers.load();
+      final vOtherItems = await _open([sampleUpkeep()]);
+      await runSync(
+        pLink: vLink,
+        pBridgeStore: MemoryPcBridgeStore(_ready),
+        pItems: vOtherItems,
+        pSettings: vOther,
+        pPapers: vOtherPapers,
+        pPassphrase: _phrase,
+        pIterations: 1000,
+      );
+
+      expect(vOther.rental.units.single.name, 'Studio fictif');
+      expect(vOther.taxReceipts.single.label, 'Association fictive');
+      expect(vOther.declarationChecks(2026), {DeclarationStep.rents});
+      expect(vOtherItems.items.map((pItem) => pItem.id).toSet(), {
+        sampleUpkeep().id,
+        sampleSubscription().id,
+      });
+    },
+  );
 }
