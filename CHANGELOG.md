@@ -4,12 +4,14 @@
 
 ### Corrigé
 
+- Lecture des PDF : un PDF dont la structure fait échouer l'extracteur de texte (erreur de type) n'est plus refusé ; il est lu page par page par reconnaissance de texte, et le journal garde l'endroit de l'échec.
 - Relevés bancaires : les soldes « ANCIEN SOLDE » et ceux dont le montant est collé à la date sont reconnus, et la ligne qui suit une opération ouverte donne la fin de son libellé et son montant, même collé au dernier mot ; le journal note aussi le dessin des pages dans la visionneuse PDF.
 - Papiers : l'œil d'un papier en PDF l'affiche page par page dans l'appli (agrandissement au pincement) au lieu d'ouvrir directement la feuille de partage ; un bouton en haut l'envoie toujours vers une autre appli, et un PDF qui ne se dessine pas le propose.
 
 ### Ajouté
 
 - Relevés : sous chaque banque, les mois sans relevé sont signalés, un relevé du même mois en double est marqué « doublon possible », et un nom de compte (compte joint, livret) sépare deux comptes de la même banque.
+- Accueil : une carte « À mettre de côté ce mois » donne la somme mensuelle pour couvrir les grosses dépenses qui restent cette année, et ouvre le budget de l'année.
 - Papiers : les relevés de compte d'un dossier se rangent par banque (CIC, Société Générale, LCL…), les mois les plus récents d'abord ; la banque est reconnue sur le texte du relevé, et un bouton permet de la choisir quand elle ne l'est pas.
 - Visionneuse PDF : un double toucher agrandit à l'endroit touché, des boutons + et − zooment, et on se déplace d'un doigt dans tous les sens (jusqu'à huit fois).
 - Tests : une synchronisation de bout en bout entre deux appareils vérifie que logements, reçus fiscaux et étapes avant de déclarer passent de l'un à l'autre (données fictives).
