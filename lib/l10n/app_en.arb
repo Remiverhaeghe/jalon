@@ -147,6 +147,7 @@
   "papersBankChoose": "Choose the statement's bank",
   "papersBankMissing": "Missing statements: {months}",
   "papersBankDuplicate": "Possible duplicate: another statement for the same month",
+  "papersDuplicate": "Possible duplicate: another paper of the same kind for the same period",
   "papersAccountTitle": "Account name",
   "papersAccountHint": "Joint account, savings…",
   "papersArchived": "{count, plural, one{1 replaced older version} other{{count} replaced older versions}}",
