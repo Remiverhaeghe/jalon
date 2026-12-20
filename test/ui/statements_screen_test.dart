@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/rental.dart';
+import 'package:jalon/logic/rental_lease.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
@@ -84,6 +86,41 @@ void main() {
 
     expect(find.byKey(const Key('statements-scanned')), findsNothing);
     expect(find.text('Aucune opération reconnue dans ce fichier.'), findsOneWidget);
+  });
+
+  testWidgets('un loyer retrouvé sur le relevé se note reçu d\'un geste', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRental(
+      RentalData(
+        units: const [RentalUnit(id: 'v', name: 'Studio fictif')],
+      ).withLease(
+        RentalLease(
+          unitId: 'v',
+          tenant: 'Locataire fictif',
+          start: DateTime(2026, 1, 1),
+          rentCents: 65000,
+          chargesCents: 5000,
+        ),
+      ),
+    );
+    const vCsv = 'Date;Libellé;Montant\n03/11/2026;VIR Locataire Test;700,00\n'
+        '10/11/2026;CARTE Carrefour Test;-45,00';
+    await _open(pTester, () async => _bytes(vCsv), pSettings: vSettings);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('statements-rent')), findsOneWidget);
+    expect(find.textContaining('Studio fictif · novembre 2026'), findsOneWidget);
+
+    await pTester.ensureVisible(find.byKey(const Key('statements-rent-apply')));
+    await pTester.tap(find.byKey(const Key('statements-rent-apply')));
+    await pTester.pumpAndSettle();
+
+    final vPayment = vSettings.rental.payments.single;
+    expect(vPayment.month, DateTime(2026, 11));
+    expect(vPayment.receivedOn, DateTime(2026, 11, 3));
+    expect(find.byKey(const Key('statements-rent')), findsNothing);
   });
 
   testWidgets('un relevé CSV : familles et paiement qui revient', (pTester) async {

@@ -9,6 +9,7 @@
 
 ### Ajouté
 
+- Relevés : les loyers retrouvés sur un relevé (entrée du montant du loyer, avec ou sans charges, sur un mois de bail) sont proposés et se notent reçus d'un geste.
 - Relevés : sous chaque banque, les mois sans relevé sont signalés, un relevé du même mois en double est marqué « doublon possible », et un nom de compte (compte joint, livret) sépare deux comptes de la même banque.
 - Papiers : les relevés de compte d'un dossier se rangent par banque (CIC, Société Générale, LCL…), les mois les plus récents d'abord ; la banque est reconnue sur le texte du relevé, et un bouton permet de la choisir quand elle ne l'est pas.
 - Visionneuse PDF : un double toucher agrandit à l'endroit touché, des boutons + et − zooment, et on se déplace d'un doigt dans tous les sens (jusqu'à huit fois).
