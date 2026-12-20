@@ -54,10 +54,7 @@ void main() {
 
     expect(vMissing, [DateTime(2026, 5), DateTime(2026, 6), DateTime(2026, 8)]);
     expect(missingStatementMonths(const [], DateTime(2026, 9, 10)), isEmpty);
-    expect(
-      missingStatementMonths([_statement('a', 8)], DateTime(2026, 9, 10)),
-      isEmpty,
-    );
+    expect(missingStatementMonths([_statement('a', 8)], DateTime(2026, 9, 10)), isEmpty);
   });
 
   test('un relevé du même mois, de la même banque et du même compte est un doublon', () {
@@ -69,10 +66,7 @@ void main() {
     ];
 
     expect(duplicateStatementIds(vPapers), {'a', 'b'});
-    expect(
-      duplicateStatementIds([vPapers[0], vPapers[1].withAccount('Livret')]),
-      isEmpty,
-    );
+    expect(duplicateStatementIds([vPapers[0], vPapers[1].withAccount('Livret')]), isEmpty);
   });
 
   test('deux comptes d\'une même banque font deux groupes', () {

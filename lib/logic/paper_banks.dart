@@ -28,10 +28,7 @@ List<PaperGroup> groupPapersByBank(List<Paper> pPapers) {
   for (final vPaper in pPapers) {
     if (vPaper.kind == PaperKind.bankStatement) {
       final vBank = StatementBank.fromId(vPaper.bank) ?? StatementBank.unknown;
-      vByBank
-          .putIfAbsent(vBank, () => {})
-          .putIfAbsent(vPaper.account ?? '', () => [])
-          .add(vPaper);
+      vByBank.putIfAbsent(vBank, () => {}).putIfAbsent(vPaper.account ?? '', () => []).add(vPaper);
     }
   }
 
