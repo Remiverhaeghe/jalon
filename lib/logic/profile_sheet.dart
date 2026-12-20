@@ -16,11 +16,7 @@ class SheetIdentity {
 }
 
 class ProfileSheet {
-  const ProfileSheet({
-    required this.events,
-    required this.contracts,
-    this.identities = const [],
-  });
+  const ProfileSheet({required this.events, required this.contracts, this.identities = const []});
 
   /// Prochaines échéances, la plus proche d'abord.
   final List<DueEvent> events;
@@ -54,10 +50,8 @@ ProfileSheet buildProfileSheet(
           .toList()
         ..sort((pA, pB) => pA.name.toLowerCase().compareTo(pB.name.toLowerCase()));
 
-  final vIdentities =
-      pIdentities.where((pIdentity) => pIdentity.document.expires != null).toList()..sort(
-        (pA, pB) => pA.document.expires!.compareTo(pB.document.expires!),
-      );
+  final vIdentities = pIdentities.where((pIdentity) => pIdentity.document.expires != null).toList()
+    ..sort((pA, pB) => pA.document.expires!.compareTo(pB.document.expires!));
 
   return ProfileSheet(events: vEvents, contracts: vContracts, identities: vIdentities);
 }
