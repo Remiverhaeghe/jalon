@@ -113,6 +113,8 @@ void main() {
     expect(find.byKey(const Key('consultation-banner')), findsNothing);
     await pTester.tap(find.byKey(const Key('settings-consultation')));
     await pTester.pumpAndSettle();
+    await pTester.tap(find.byType(BackButton));
+    await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('consultation-banner')), findsOneWidget);
     await pTester.tap(find.byKey(const Key('consultation-exit')));
