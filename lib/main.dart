@@ -55,6 +55,7 @@ Future<void> main() async {
     vItems.setMutedFamilies(vSettings.mutedFamilies);
     vItems.setPausedUntil(vSettings.pausedUntil);
     vItems.setReminderHour(vSettings.reminderHour);
+    vItems.setFamilyHours(vSettings.familyHours);
   }
 
   applyMuted();

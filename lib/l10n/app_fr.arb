@@ -1737,6 +1737,8 @@
   "reminderHourTitle": "Heure des rappels",
   "reminderHourOption": "{hour} h",
   "@reminderHourOption": {"placeholders": {"hour": {"type": "int"}}},
+  "reminderHourFamilyTitle": "Heure par famille",
+  "reminderHourFamilyDefault": "Heure générale",
   "followUpTitle": "Relancer une démarche sans réponse après",
   "followUpOption": "{days} jours",
   "@followUpOption": {"placeholders": {"days": {"type": "int"}}},
