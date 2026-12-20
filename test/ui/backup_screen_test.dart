@@ -88,6 +88,9 @@ void main() {
     await pTester.tap(find.text('Restaurer depuis le presse-papiers'));
     await pTester.pumpAndSettle();
     expect(find.text('Remplacer les données ?'), findsOneWidget);
+    expect(find.byKey(const Key('restore-preview')), findsOneWidget);
+    expect(find.textContaining('Avant : 1 éléments'), findsOneWidget);
+    expect(find.textContaining('Après : 2 éléments'), findsOneWidget);
     await pTester.tap(find.widgetWithText(FilledButton, 'Restaurer depuis le presse-papiers'));
     await pTester.pumpAndSettle();
 

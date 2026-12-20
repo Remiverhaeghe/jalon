@@ -500,6 +500,8 @@
   "backupRestoreTitle": "Replace the data?",
   "backupRestoreBody": "{items} will replace what Jalon holds.",
   "@backupRestoreBody": {"placeholders": {"items": {"type": "String"}}},
+  "backupRestorePreview": "Before: {itemsNow} items and {papersNow} papers. After: {itemsNew} items and {papersNew} papers. Nothing is written until you confirm.",
+  "@backupRestorePreview": {"placeholders": {"itemsNow": {"type": "int"}, "itemsNew": {"type": "int"}, "papersNow": {"type": "int"}, "papersNew": {"type": "int"}}},
   "backupRestored": "Restored: {items}",
   "@backupRestored": {"placeholders": {"items": {"type": "String"}}},
   "csvCopy": "Copy as spreadsheet (CSV)",

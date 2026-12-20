@@ -10,6 +10,7 @@
 
 ### Ajouté
 
+- Sauvegarde : avant de restaurer, la confirmation montre ce que Jalon contient (éléments, papiers) et ce qu'il contiendra après, sans rien écrire.
 - Papiers : deux fiches de paie, avis ou attestations de la même période dans un dossier sont signalés comme doublon possible, comme les relevés de compte.
 - Rappels : une pause « vacances » dans les réglages coupe toutes les notifications (échéances, relances, papiers, résumé du dimanche) jusqu'à un jour choisi, puis elles reviennent d'elles-mêmes.
 - Papiers : après un import, un bouton « Un autre » du message de confirmation relance l'import pour ranger plusieurs documents à la suite.
