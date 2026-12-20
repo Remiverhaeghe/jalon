@@ -2,6 +2,10 @@
 
 ## Non publié
 
+### Modifié
+
+- Écrans : les textes explicatifs longs (aide, introduction, conseil) se replient sur deux lignes avec une flèche pour tout lire, dans une trentaine d'écrans, pour alléger la lecture.
+
 ### Corrigé
 
 - Journal : l'échec de lecture d'une photo ou d'une page de PDF scanné note le code de l'erreur de la plate-forme (sans contenu), pour trouver pourquoi la reconnaissance de texte refuse certaines pages.

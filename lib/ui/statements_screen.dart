@@ -41,6 +41,7 @@ import 'statements_insights_section.dart';
 import 'statements_rent_section.dart';
 import 'statements_sections.dart';
 import 'theme.dart';
+import 'expandable_text.dart';
 
 /// Analyse de relevés de compte (export CSV ou PDF) : dépenses par famille, budgets, paiements
 /// qui reviennent, doublons, tendances. Rien n'est enregistré sauf les choix de famille et les
@@ -508,7 +509,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
                             : vTexts.statementsStoredCount(_storedCount),
                       ),
               ),
-            Text(vTexts.statementsIntro),
+            ExpandableText(vTexts.statementsIntro),
             const SizedBox(height: 12),
             FilledButton(
               key: const Key('statements-pick'),

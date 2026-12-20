@@ -10,6 +10,7 @@ import '../logic/statement_money.dart';
 import '../state/settings_controller.dart';
 import '../storage/text_clipboard.dart';
 import 'savings_screen.dart';
+import 'expandable_text.dart';
 
 /// Le récapitulatif du trimestre en lignes à recopier sur le site de la Caf.
 String quarterRecapText(AppLocalizations pTexts, String pLanguage, QuarterSummary pQuarter) {
@@ -127,7 +128,7 @@ List<Widget> statementsMoneySections(
         ),
       Padding(
         padding: const EdgeInsets.only(top: 4),
-        child: Text(pTexts.savingsProposalSources, style: vSmall),
+        child: ExpandableText(pTexts.savingsProposalSources, style: vSmall),
       ),
     ],
     if (pSettings case final SettingsController vSettings) ...[

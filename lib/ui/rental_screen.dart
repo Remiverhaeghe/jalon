@@ -24,6 +24,7 @@ import 'rental_lease_section.dart';
 import 'rental_deficit_card.dart';
 import 'rental_pdf.dart';
 import 'theme.dart';
+import 'expandable_text.dart';
 
 /// Logements loués : loyers et dépenses de chaque logement, puis ce qu'il faut déclarer pour
 /// l'année choisie (lignes de la 2044, déficit, micro ou réel ; partage des dépenses en meublé).
@@ -222,7 +223,7 @@ class _RentalScreenState extends State<RentalScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
             children: [
-              Text(vTexts.rentalIntro),
+              ExpandableText(vTexts.rentalIntro),
               const SizedBox(height: 8),
               LandlordCalendarSection(data: vData, now: widget.now),
               Wrap(

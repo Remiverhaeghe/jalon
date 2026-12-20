@@ -8,6 +8,7 @@ import '../logic/problem_report.dart';
 import '../logic/self_test.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
+import 'expandable_text.dart';
 
 /// Journal de l'appli : ce qu'elle a tenté, le plus récent en haut, filtrable par sujet, à
 /// partager ou à effacer. Il part aussi avec « Tout envoyer au PC ».
@@ -161,7 +162,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          Text(vTexts.activityHint, style: Theme.of(pContext).textTheme.bodySmall),
+          ExpandableText(vTexts.activityHint, style: Theme.of(pContext).textTheme.bodySmall),
           Text(
             'Jalon $appVersionFull',
             key: const Key('activity-version'),
@@ -172,7 +173,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
               key: const Key('activity-detailed'),
               contentPadding: EdgeInsets.zero,
               title: Text(vTexts.activityDetailed),
-              subtitle: Text(vTexts.activityDetailedHint),
+              subtitle: ExpandableText(vTexts.activityDetailedHint),
               value: vSettings.detailedLog,
               onChanged: (pOn) async {
                 await vSettings.setDetailedLog(pOn: pOn);

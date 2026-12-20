@@ -11,6 +11,7 @@ import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import 'theme.dart';
+import 'expandable_text.dart';
 
 /// Impôts du foyer : le calendrier fiscal de l'année selon la zone du département, les dates à
 /// poser dans les échéances d'un toucher, et les dossiers à qui manque l'avis d'impôt de l'année.
@@ -83,7 +84,7 @@ class HouseholdTaxScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
             children: [
-              Text(vTexts.taxIntro),
+              ExpandableText(vTexts.taxIntro),
               const SizedBox(height: 12),
               Text(vTexts.taxZoneLabel, style: Theme.of(pContext).textTheme.titleSmall),
               const SizedBox(height: 4),
@@ -129,7 +130,7 @@ class HouseholdTaxScreen extends StatelessWidget {
                             onPressed: () => _addReminder(pContext, vTexts, vEvent),
                           ),
                   ),
-                Text(vTexts.taxDatesHint, style: Theme.of(pContext).textTheme.bodySmall),
+                ExpandableText(vTexts.taxDatesHint, style: Theme.of(pContext).textTheme.bodySmall),
                 if (papers case final PapersController vPapers) ...[
                   const SizedBox(height: 16),
                   Text(vTexts.taxMissingTitle, style: Theme.of(pContext).textTheme.titleMedium),

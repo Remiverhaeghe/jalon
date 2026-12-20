@@ -11,6 +11,7 @@ import '../logic/statement_budget.dart';
 import '../logic/statement_categories.dart';
 import '../state/settings_controller.dart';
 import 'statements_sections.dart';
+import 'expandable_text.dart';
 
 /// Les pistes d'après les relevés et l'aide à la déclaration trimestrielle de ressources, en bas
 /// de l'écran Relevés.
@@ -85,7 +86,7 @@ List<Widget> statementsAdviceSections(
       ),
     const SizedBox(height: 16),
     Text(pTexts.quarterlyTitle, style: vTitle),
-    Text(pTexts.quarterlyIntro),
+    ExpandableText(pTexts.quarterlyIntro),
     const SizedBox(height: 4),
     for (final vMonth in vQuarter.months)
       Text(
@@ -104,7 +105,7 @@ List<Widget> statementsAdviceSections(
         pTexts.quarterlyMissing(vQuarter.missing.map(vMonthName.format).join(', ')),
         key: const Key('quarterly-missing'),
       ),
-    Padding(padding: const EdgeInsets.only(top: 4), child: Text(pTexts.quarterlyHint)),
+    Padding(padding: const EdgeInsets.only(top: 4), child: ExpandableText(pTexts.quarterlyHint)),
     if (pSettings case final SettingsController vSettings) ...[
       if (!vNoted)
         Padding(

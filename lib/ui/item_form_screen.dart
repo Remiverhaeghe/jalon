@@ -13,6 +13,7 @@ import '../logic/templates.dart';
 import '../storage/proof_store.dart';
 import '../state/items_controller.dart';
 import 'due_text.dart';
+import 'expandable_text.dart';
 
 /// Formulaire d'un élément : création, ou modification quand [existing] est donné. Les champs
 /// suivent la famille : abonnement, entretien ou garantie.
@@ -240,7 +241,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     }
     final vGuess = vText == null ? const ContractGuess() : readContract(vText);
     if (vGuess.isEmpty) {
-      vMessenger.showSnackBar(SnackBar(content: Text(pTexts.contractNothing)));
+      vMessenger.showSnackBar(SnackBar(content: ExpandableText(pTexts.contractNothing)));
 
       return;
     }

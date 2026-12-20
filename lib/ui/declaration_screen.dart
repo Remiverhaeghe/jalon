@@ -11,6 +11,7 @@ import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'receipt_dialog.dart';
 import 'rental_accounting_export.dart';
+import 'expandable_text.dart';
 
 /// Libellé d'une case, dans la langue de l'appli.
 String declarationBoxLabel(AppLocalizations pTexts, DeclarationBoxKind pKind) => switch (pKind) {
@@ -236,13 +237,13 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
               ..._summaryTiles(vTexts, vLanguage),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: Text(vTexts.declHint, style: Theme.of(pContext).textTheme.bodySmall),
+                child: ExpandableText(vTexts.declHint, style: Theme.of(pContext).textTheme.bodySmall),
               ),
               if (vBoxes.isEmpty)
                 Padding(
                   key: const Key('decl-empty'),
                   padding: const EdgeInsets.all(16),
-                  child: Text(vTexts.declEmpty),
+                  child: ExpandableText(vTexts.declEmpty),
                 ),
               for (final vForm in DeclarationForm.values)
                 if (vBoxes.any((pBox) => pBox.form == vForm)) ...[

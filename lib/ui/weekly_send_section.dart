@@ -6,6 +6,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/recovery_crypto.dart';
 import '../logic/weekly_send.dart';
 import '../storage/weekly_send_store.dart';
+import 'expandable_text.dart';
 
 /// Réglage de l'envoi automatique de la sauvegarde vers le PC, une fois par semaine.
 class WeeklySendSection extends StatefulWidget {
@@ -70,7 +71,7 @@ class _WeeklySendSectionState extends State<WeeklySendSection> {
           key: const Key('weekly-send'),
           contentPadding: EdgeInsets.zero,
           title: Text(vTexts.weeklySendTitle),
-          subtitle: Text(vTexts.weeklySendHint),
+          subtitle: ExpandableText(vTexts.weeklySendHint),
           value: _send.isReady,
           onChanged: _toggle,
         ),
@@ -101,7 +102,7 @@ class _KeyDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(vTexts.weeklyKeyBody),
+          ExpandableText(vTexts.weeklyKeyBody),
           const SizedBox(height: 12),
           SelectableText(
             recoveryKeyForReading(recovery),

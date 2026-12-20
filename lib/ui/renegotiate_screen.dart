@@ -5,6 +5,7 @@ import '../logic/money.dart';
 import '../logic/renegotiate.dart';
 import '../state/items_controller.dart';
 import 'item_detail_screen.dart';
+import 'expandable_text.dart';
 
 String _reasonText(
   AppLocalizations pTexts,
@@ -41,7 +42,7 @@ class RenegotiateScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(8),
             children: [
-              Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.renegotiateHint)),
+              Padding(padding: const EdgeInsets.all(8), child: ExpandableText(vTexts.renegotiateHint)),
               if (vFound.isEmpty)
                 Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.renegotiateNone)),
               for (final vCandidate in vFound)
