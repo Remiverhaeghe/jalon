@@ -46,4 +46,38 @@ void main() {
     expect(StatementBank.fromId('x'), isNull);
     expect(StatementBank.cic.label, 'CIC');
   });
+
+  test('les mois sans relevé se comptent jusqu\'au mois dernier', () {
+    final vPapers = [_statement('a', 3), _statement('b', 4), _statement('c', 7)];
+
+    final vMissing = missingStatementMonths(vPapers, DateTime(2026, 9, 10));
+
+    expect(vMissing, [DateTime(2026, 5), DateTime(2026, 6), DateTime(2026, 8)]);
+    expect(missingStatementMonths(const [], DateTime(2026, 9, 10)), isEmpty);
+    expect(missingStatementMonths([_statement('a', 8)], DateTime(2026, 9, 10)), isEmpty);
+  });
+
+  test('un relevé du même mois, de la même banque et du même compte est un doublon', () {
+    final vPapers = [
+      _statement('a', 3, pBank: 'cic'),
+      _statement('b', 3, pBank: 'cic'),
+      _statement('c', 3, pBank: 'lcl'),
+      _statement('d', 4, pBank: 'cic'),
+    ];
+
+    expect(duplicateStatementIds(vPapers), {'a', 'b'});
+    expect(duplicateStatementIds([vPapers[0], vPapers[1].withAccount('Livret')]), isEmpty);
+  });
+
+  test('deux comptes d\'une même banque font deux groupes', () {
+    final vGroups = groupPapersByBank([
+      _statement('a', 3, pBank: 'cic').withAccount('Livret'),
+      _statement('b', 4, pBank: 'cic'),
+    ]);
+
+    expect(vGroups.map((pGroup) => pGroup.account), ['', 'Livret']);
+    expect(vGroups.last.papers.single.id, 'a');
+    expect(_statement('x', 1).withAccount('  ').account, isNull);
+    expect(Paper.fromJson(vGroups.last.papers.single.toJson())!.account, 'Livret');
+  });
 }
