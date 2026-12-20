@@ -158,6 +158,48 @@ void main() {
     expect(vSettings.rental.leases.single.irl, 145.17);
   });
 
+  testWidgets('la lettre de révision demande l\'indice puis part en PDF', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    final vSettings = await open(pTester, vStudio.withLease(vLease), pSharer: vSharer);
+
+    await pTester.tap(find.byKey(const Key('lease-revision-letter-v')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('lease-irl-new')), '145,17');
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('lease-irl-save')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('landlord-name')), 'Bailleur fictif');
+    await pTester.tap(find.byKey(const Key('landlord-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes.single.name, 'revision-loyer.pdf');
+    expect(vSettings.rental.leases.single.rentCents, 65000);
+  });
+
+  testWidgets('la lettre de régularisation des charges part en PDF', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    final vData = vStudio
+        .withLease(vLease.copyWith(end: DateTime(2026, 6, 30)))
+        .withExpense(
+          RentalExpense(
+            id: 'e',
+            unitId: 'v',
+            kind: RentalExpenseKind.recoverable,
+            amountCents: 20000,
+            paidOn: DateTime(2026, 3, 1),
+          ),
+        );
+    await open(pTester, vData, pSharer: vSharer);
+
+    await pTester.tap(find.byKey(const Key('lease-regul-letter-v')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('landlord-name')), 'Bailleur fictif');
+    await pTester.tap(find.byKey(const Key('landlord-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes.single.name, 'regularisation-charges-2026.pdf');
+  });
+
   testWidgets('régularisation et dépôt se lisent ; un bail fini propose un nouveau locataire', (
     pTester,
   ) async {

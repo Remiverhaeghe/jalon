@@ -351,6 +351,7 @@ class _RentalScreenState extends State<RentalScreen> {
               year: _year,
               now: widget.now,
               sharer: widget.sharer,
+              items: widget.items,
             ),
             RentalCoproSection(settings: _settings, unit: pUnit, now: widget.now),
             RentalInspectionSection(
