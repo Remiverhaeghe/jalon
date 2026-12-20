@@ -10,6 +10,8 @@
 
 ### Ajouté
 
+- Relevés : le compte (type et numéro, d'après « n° de compte » ou l'IBAN) est lu sur le relevé et sert à le classer sous sa banque, par exemple « Société Générale · Compte courant 00012345678 » ; un nom de compte choisi à la main n'est jamais remplacé, et le numéro n'est jamais écrit au journal.
+- Relevés : CIC Banque Privée (nom complet, cic.fr, « Crédit Industriel et Commercial ») est rangé dans CIC, même quand le relevé cite aussi le groupe Crédit Mutuel.
 - Accueil : « Organiser l'accueil » permet de ranger les cartes (impôts, semaine, logements, mise de côté) en les faisant glisser et de masquer celles dont on n'a pas besoin ; l'ordre et les cartes masquées entrent dans la sauvegarde.
 - Sauvegarde : avant de restaurer, la confirmation montre ce que Jalon contient (éléments, papiers) et ce qu'il contiendra après, sans rien écrire.
 - Papiers : un « dossier de location » dans chaque dossier montre quelles pièces d'une candidature (identité, trois fiches de paie, avis d'imposition, quittances, assurance) sont déjà rangées.
