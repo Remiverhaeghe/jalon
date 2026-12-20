@@ -141,9 +141,10 @@ YearForecast? yearForecast(
   DateTime pNow, {
   Map<String, StatementCategory> pOverrides = const {},
 }) {
-  final vRows = monthlyTable(pLines, pOverrides: pOverrides)
-      .where((pRow) => pRow.month.year == pNow.year)
-      .toList();
+  final vRows = monthlyTable(
+    pLines,
+    pOverrides: pOverrides,
+  ).where((pRow) => pRow.month.year == pNow.year).toList();
   final vFull = vRows.where((pRow) => pRow.month.month < pNow.month).toList();
   if (vFull.length < 2) {
     return null;
