@@ -7,6 +7,7 @@ import '../logic/profiles.dart';
 import '../logic/statement_account.dart';
 import '../logic/statement_bank.dart';
 import '../storage/paper_store.dart';
+import 'consultation_mode.dart';
 import '../storage/proof_store.dart';
 import '../logic/identity_documents.dart';
 
@@ -231,6 +232,9 @@ class PapersController extends ChangeNotifier {
     DateTime pPeriod, {
     ProofSource? pSource,
   }) async {
+    if (ConsultationMode.active) {
+      return false;
+    }
     final vId = newId();
     String? vProof;
     var rPhoto = true;
@@ -517,6 +521,9 @@ class PapersController extends ChangeNotifier {
   );
 
   Future<void> _apply(PaperData pNext) async {
+    if (ConsultationMode.active) {
+      return;
+    }
     final vBefore = _data;
     await _store.save(pNext);
     _data = pNext;

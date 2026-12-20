@@ -10,6 +10,7 @@ import '../logic/crash_log.dart';
 import '../logic/diagnostic_files.dart';
 import '../logic/pc_bridge.dart';
 import '../net/pc_link.dart';
+import '../state/consultation_mode.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
@@ -125,6 +126,17 @@ class SettingsScreen extends StatelessWidget {
             title: Text(vTexts.themeTitle),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => showThemeSheet(pContext, settings),
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: ConsultationMode.listenable,
+            builder: (pBuilder, pActive, _) => SwitchListTile(
+              key: const Key('settings-consultation'),
+              secondary: const Icon(Icons.visibility_outlined),
+              title: Text(vTexts.consultationTitle),
+              subtitle: Text(vTexts.consultationHint),
+              value: pActive,
+              onChanged: (pValue) => ConsultationMode.active = pValue,
+            ),
           ),
           ListTile(
             key: const Key('settings-lock'),

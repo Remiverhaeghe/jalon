@@ -25,6 +25,7 @@ import '../logic/statement_review.dart';
 import '../logic/vault.dart';
 import '../storage/biometrics.dart';
 import '../storage/settings_store.dart';
+import 'consultation_mode.dart';
 import '../logic/incidents.dart';
 import '../logic/tax_receipts.dart';
 import '../logic/health_claims.dart';
@@ -898,6 +899,9 @@ class SettingsController extends ChangeNotifier {
   }
 
   Future<void> _write() async {
+    if (ConsultationMode.active) {
+      return;
+    }
     try {
       await _store.save(_saved);
       final vChanged = _changedKeys();

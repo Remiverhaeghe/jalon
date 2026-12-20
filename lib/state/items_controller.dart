@@ -14,6 +14,7 @@ import '../logic/sunday_summary.dart';
 import '../logic/widget_data.dart';
 import '../notify/reminder_scheduler.dart';
 import '../storage/item_store.dart';
+import 'consultation_mode.dart';
 import '../storage/proof_store.dart';
 import '../storage/widget_store.dart';
 import '../logic/activity_log.dart';
@@ -199,6 +200,9 @@ class ItemsController extends ChangeNotifier {
 
   /// Ajoute l'élément, ou remplace celui qui porte le même identifiant.
   Future<void> save(JalonItem pItem) async {
+    if (ConsultationMode.active) {
+      return;
+    }
     final vNext = [..._items];
     final vIndex = vNext.indexWhere((pOther) => pOther.id == pItem.id);
     if (vIndex < 0) {
@@ -230,6 +234,9 @@ class ItemsController extends ChangeNotifier {
 
   /// Remplace tout par [pItems] (restauration d'une sauvegarde).
   Future<void> replaceAll(List<JalonItem> pItems) async {
+    if (ConsultationMode.active) {
+      return;
+    }
     final vNext = [...pItems];
     await _store.save(vNext);
     _items = vNext;
@@ -239,6 +246,9 @@ class ItemsController extends ChangeNotifier {
   }
 
   Future<void> remove(String pId) async {
+    if (ConsultationMode.active) {
+      return;
+    }
     final vProof = byId(pId)?.proof;
     final vNext = [
       for (final vItem in _items)
