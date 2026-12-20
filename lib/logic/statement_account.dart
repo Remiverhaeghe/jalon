@@ -32,7 +32,10 @@ String _capital(String pText) {
   final vCapital = vText.isEmpty ? vText : '${vText[0].toUpperCase()}${vText.substring(1)}';
 
   // « Livret a » s'écrit « Livret A »
-  return vCapital.replaceFirstMapped(RegExp(r'^(Livret) ([ab])$'), (pM) => '${pM[1]} ${pM[2]!.toUpperCase()}');
+  return vCapital.replaceFirstMapped(
+    RegExp(r'^(Livret) ([ab])$'),
+    (pM) => '${pM[1]} ${pM[2]!.toUpperCase()}',
+  );
 }
 
 /// Numéro de compte du texte [pText], sans espace ; null quand rien ne le donne.
