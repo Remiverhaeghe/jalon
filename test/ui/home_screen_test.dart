@@ -393,6 +393,30 @@ void main() {
     expect(find.textContaining('attendu depuis 3 mois'), findsOneWidget);
   });
 
+  testWidgets('un bailleur voit les loyers de l\'année et le rendement net', (pTester) async {
+    final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
+    await vItems.load();
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(HomeScreen(items: vItems, settings: vSettings)));
+
+    expect(find.byKey(const Key('home-rental-card')), findsNothing);
+
+    await vSettings.setRental(
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif', priceCents: 12000000)],
+      ).withRent('v', 2026, 720000),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('home-rental-card')), findsOneWidget);
+    expect(find.textContaining('de loyers en 2026'), findsOneWidget);
+    expect(find.textContaining('rendement net 6,0 %'), findsOneWidget);
+  });
+
   testWidgets('les papiers dont le délai est passé se retirent depuis l\'accueil', (pTester) async {
     final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
     await vItems.load();
