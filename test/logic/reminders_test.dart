@@ -124,7 +124,9 @@ void main() {
 
   test('l\'heure de la famille passe avant l\'heure générale, celle de l\'élément avant tout', () {
     final vList = plannedReminders(
-      [_event(DateTime(2027, 1, 20), pRemind: const [3])],
+      [
+        _event(DateTime(2027, 1, 20), pRemind: const [3]),
+      ],
       vNow,
       pHour: 9,
       pFamilyHours: const {DueFamily.subscription: 18},
@@ -143,11 +145,7 @@ void main() {
       kind: DueKind.renewal,
       date: DateTime(2027, 1, 20),
     );
-    final vOther = plannedReminders(
-      [vOwn],
-      vNow,
-      pFamilyHours: const {DueFamily.subscription: 18},
-    );
+    final vOther = plannedReminders([vOwn], vNow, pFamilyHours: const {DueFamily.subscription: 18});
 
     expect(vOther.single.at, DateTime(2027, 1, 17, 7));
   });

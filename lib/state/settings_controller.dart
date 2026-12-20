@@ -440,9 +440,7 @@ class SettingsController extends ChangeNotifier {
 
   /// Fixe l'heure d'une famille ; `null` la remet sur l'heure générale.
   Future<void> setFamilyHour(DueFamily pFamily, int? pHour) async {
-    final vNext = {
-      for (final vEntry in familyHours.entries) vEntry.key.name: vEntry.value,
-    };
+    final vNext = {for (final vEntry in familyHours.entries) vEntry.key.name: vEntry.value};
     if (pHour == null) {
       vNext.remove(pFamily.name);
     } else {
