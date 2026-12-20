@@ -7,18 +7,23 @@ import '../support/fakes.dart';
 
 void main() {
   test('échéances à venir limitées, contrats avec référence ou contact classés par nom', () {
-    JalonItem item(String pId, String pName, {String ref = '', String contact = '', bool stop = false}) =>
-        JalonItem(
-          id: pId,
-          family: DueFamily.subscription,
-          name: pName,
-          reference: ref,
-          contact: contact,
-          stopped: stop,
-          amountCents: 1000,
-          period: BillingPeriod.monthly,
-          renewal: DateTime(2026, 12, 20),
-        );
+    JalonItem item(
+      String pId,
+      String pName, {
+      String ref = '',
+      String contact = '',
+      bool stop = false,
+    }) => JalonItem(
+      id: pId,
+      family: DueFamily.subscription,
+      name: pName,
+      reference: ref,
+      contact: contact,
+      stopped: stop,
+      amountCents: 1000,
+      period: BillingPeriod.monthly,
+      renewal: DateTime(2026, 12, 20),
+    );
     final vSheet = buildProfileSheet([
       item('a', 'Zeta Test', ref: 'REF-1'),
       item('b', 'alpha Test', contact: '0100000000'),
