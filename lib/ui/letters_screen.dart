@@ -6,6 +6,7 @@ import '../storage/file_sharer.dart';
 import '../storage/text_clipboard.dart';
 import 'letter_text.dart';
 import 'termination_text.dart';
+import 'expandable_text.dart';
 
 /// Courriers types : contester un prélèvement, demander le remboursement de frais, annoncer un
 /// changement d'adresse. Rien de ce qu'on saisit n'est enregistré : le texte se compose à l'écran,
@@ -203,8 +204,8 @@ class _LettersScreenState extends State<LettersScreen> {
               child: Text(vTexts.terminationShare),
             ),
             const SizedBox(height: 12),
-            if (_kind == LetterKind.dispute) Text(vTexts.lettersTipDispute),
-            Text(vTexts.terminationTip),
+            if (_kind == LetterKind.dispute) ExpandableText(vTexts.lettersTipDispute),
+            ExpandableText(vTexts.terminationTip),
             if (_message != null) ...[
               const SizedBox(height: 8),
               Semantics(liveRegion: true, child: Text(_message!)),

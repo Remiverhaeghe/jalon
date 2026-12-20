@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../storage/file_sharer.dart';
 import '../storage/text_clipboard.dart';
 import 'termination_text.dart';
+import 'expandable_text.dart';
 
 /// Lettre ou mail de résiliation prêt à envoyer. Ce qu'on saisit (nom, adresse, référence) n'est
 /// jamais enregistré : le texte se compose à l'écran, se copie ou se partage.
@@ -167,7 +168,7 @@ class _TerminationScreenState extends State<TerminationScreen> {
               child: Text(vTexts.terminationShare),
             ),
             const SizedBox(height: 12),
-            Text(vTexts.terminationTip),
+            ExpandableText(vTexts.terminationTip),
             if (_message != null) ...[
               const SizedBox(height: 8),
               Semantics(liveRegion: true, child: Text(_message!)),

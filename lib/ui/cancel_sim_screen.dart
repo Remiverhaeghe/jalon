@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/cancel_simulation.dart';
 import '../logic/money.dart';
 import '../state/items_controller.dart';
+import 'expandable_text.dart';
 
 /// « Et si je résilie ? » : on coche des abonnements, l'écran additionne l'économie et donne la
 /// date où l'arrêt prend vraiment effet. Rien n'est modifié.
@@ -48,7 +49,7 @@ class _CancelSimScreenState extends State<CancelSimScreen> {
       body: ListView(
         padding: const EdgeInsets.all(8),
         children: [
-          Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.cancelSimHint)),
+          Padding(padding: const EdgeInsets.all(8), child: ExpandableText(vTexts.cancelSimHint)),
           if (vList.isEmpty)
             Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.cancelSimNone)),
           for (final vItem in vList)

@@ -11,6 +11,7 @@ import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'borne_mark.dart';
 import 'receipt_dialog.dart';
+import 'expandable_text.dart';
 
 /// Reçus fiscaux de l'année (dons, emploi à domicile, garde d'enfant) : le total de chaque famille,
 /// la case de la déclaration où le reporter et l'avantage estimé.
@@ -223,7 +224,7 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
               if (vYearReceipts.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                  child: Text(
+                  child: ExpandableText(
                     vTexts.receiptsDisclaimer,
                     style: Theme.of(pContext).textTheme.bodySmall,
                   ),

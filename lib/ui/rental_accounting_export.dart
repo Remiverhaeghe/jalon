@@ -9,6 +9,7 @@ import '../logic/rental.dart';
 import '../logic/rental_accounting.dart';
 import '../storage/file_sharer.dart';
 import '../storage/proof_store.dart';
+import 'expandable_text.dart';
 
 /// Ce que le comptable reçoit : le tableau seul, ou le dossier chiffré avec les factures.
 enum AccountingFormat { csv, sealedPdf }
@@ -196,7 +197,10 @@ class _PasswordDialogState extends State<_PasswordDialog> {
             ),
           ),
           const SizedBox(height: 8),
-          Text(vTexts.accountingPasswordHint, style: Theme.of(pContext).textTheme.bodySmall),
+          ExpandableText(
+            vTexts.accountingPasswordHint,
+            style: Theme.of(pContext).textTheme.bodySmall,
+          ),
         ],
       ),
       actions: [

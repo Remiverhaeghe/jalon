@@ -12,6 +12,7 @@ import '../state/settings_controller.dart';
 import 'car_dialogs.dart';
 import 'key_tiles.dart';
 import 'theme.dart';
+import 'expandable_text.dart';
 
 /// Voitures du foyer : vignette Crit'Air, prochain contrôle technique à poser dans les échéances,
 /// pneus à regarder, carnet de pleins avec la consommation et le coût du carburant au kilomètre.
@@ -89,7 +90,7 @@ class CarScreen extends StatelessWidget {
               if (vCars.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Text(vTexts.carNone, textAlign: TextAlign.center),
+                  child: ExpandableText(vTexts.carNone, textAlign: TextAlign.center),
                 ),
               for (final vCar in vCars) _carCard(pBuilder, vTexts, vCar),
             ],
@@ -202,7 +203,7 @@ class CarScreen extends StatelessWidget {
                 ),
               ],
             ),
-            Text(pTexts.carRulesHint, style: Theme.of(pContext).textTheme.bodySmall),
+            ExpandableText(pTexts.carRulesHint, style: Theme.of(pContext).textTheme.bodySmall),
           ],
         ),
       ),

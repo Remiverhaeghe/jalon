@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/pc_bridge.dart';
 import '../storage/pc_bridge_store.dart';
+import 'expandable_text.dart';
 
 /// Réglage du pont vers l'ordinateur : adresse, port et jeton affichés par le récepteur. Rend le
 /// nouveau réglage, ou null si on annule.
@@ -72,7 +73,7 @@ class _PcBridgeDialogState extends State<_PcBridgeDialog> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(vTexts.pcBridgeHint),
+              ExpandableText(vTexts.pcBridgeHint),
               const SizedBox(height: 12),
               TextField(
                 key: const Key('pc-host'),
@@ -95,7 +96,7 @@ class _PcBridgeDialogState extends State<_PcBridgeDialog> {
               if (!_value.isValid && _host.text.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 8),
-                  child: Text(vTexts.pcBridgeInvalid, key: const Key('pc-invalid')),
+                  child: ExpandableText(vTexts.pcBridgeInvalid, key: const Key('pc-invalid')),
                 ),
             ],
           ),

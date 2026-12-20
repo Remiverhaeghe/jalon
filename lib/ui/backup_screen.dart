@@ -47,6 +47,7 @@ import '../logic/app_version.dart';
 import 'activity_screen.dart';
 import 'diagnostics.dart';
 import '../logic/self_test.dart';
+import 'expandable_text.dart';
 
 /// Sauvegarde et restauration par le presse-papiers : aucun réseau, aucune autorisation. On colle
 /// la sauvegarde dans une note, et on la recopie pour restaurer.
@@ -660,7 +661,7 @@ class _BackupScreenState extends State<BackupScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(vTexts.backupIntro),
+            ExpandableText(vTexts.backupIntro),
             const SizedBox(height: 24),
             FilledButton(onPressed: () => _copy(vTexts), child: Text(vTexts.backupCopy)),
             const SizedBox(height: 8),

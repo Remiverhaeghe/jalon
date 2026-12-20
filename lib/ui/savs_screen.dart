@@ -7,6 +7,7 @@ import '../logic/savs_pdf.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'people_screen.dart';
+import 'expandable_text.dart';
 
 /// Dossier de demande SAVS/SAMSAH : on le remplit rubrique par rubrique, les fiches des proches
 /// préremplissent l'identité, et le PDF à champs remplissables se partage. Les réponses restent
@@ -81,7 +82,7 @@ class SavsScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-              Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.savsHint)),
+              Padding(padding: const EdgeInsets.all(8), child: ExpandableText(vTexts.savsHint)),
             ],
           );
         },

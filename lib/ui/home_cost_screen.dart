@@ -5,6 +5,7 @@ import '../logic/home_cost.dart';
 import '../logic/money.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
+import 'expandable_text.dart';
 
 /// « Ce que ma maison coûte » : par année, ce qui revient (abonnements, contrats, entretien) et les
 /// travaux à prévoir, puis les équipements qui ont un certain âge.
@@ -73,7 +74,10 @@ class _HomeCostScreenState extends State<HomeCostScreen> {
               if (vItem.group.isNotEmpty) vItem.group,
           }.toList()..sort();
           if (vGroups.isEmpty) {
-            return Padding(padding: const EdgeInsets.all(16), child: Text(vTexts.homeCostNoGroup));
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: ExpandableText(vTexts.homeCostNoGroup),
+            );
           }
           final vGroup = vGroups.contains(_group)
               ? _group!
@@ -173,7 +177,10 @@ class _HomeCostScreenState extends State<HomeCostScreen> {
                 ),
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: Text(vTexts.equipmentHint, style: Theme.of(pContext).textTheme.bodySmall),
+                child: ExpandableText(
+                  vTexts.equipmentHint,
+                  style: Theme.of(pContext).textTheme.bodySmall,
+                ),
               ),
             ],
           );
