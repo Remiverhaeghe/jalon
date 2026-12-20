@@ -67,6 +67,16 @@ Future<String?> pickTextFile() async {
 /// Lit les octets d'un fichier que l'utilisateur choisit ; null quand il renonce.
 typedef BytesFilePicker = Future<Uint8List?> Function();
 
+/// Lit les octets de plusieurs fichiers choisis d'un coup ; liste vide quand l'utilisateur renonce.
+typedef BytesFilesPicker = Future<List<Uint8List>> Function();
+
+/// Sélecteur de plusieurs fichiers, qui rend le contenu brut de chacun.
+Future<List<Uint8List>> pickBytesFiles() async {
+  final vFiles = await FilePicker.pickFiles();
+
+  return [for (final vFile in vFiles) await vFile.readAsBytes()];
+}
+
 /// Sélecteur de fichiers qui rend le contenu brut (un PDF ne se lit pas comme du texte).
 Future<Uint8List?> pickBytesFile() async {
   final vFile = await FilePicker.pickFile();
