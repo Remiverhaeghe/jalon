@@ -10,6 +10,7 @@
 
 ### Ajouté
 
+- Accueil : une carte « Logements loués » montre les loyers de l'année, les mois sans bail et le rendement net quand le prix de revient est saisi, avec un accès direct aux logements.
 - Relevés : la taxe foncière, l'assurance du propriétaire, le syndic et les frais d'agence retrouvés sur un relevé sont proposés comme dépenses du logement (un seul logement), à noter d'un geste.
 - Relevés : les loyers retrouvés sur un relevé (entrée du montant du loyer, avec ou sans charges, sur un mois de bail) sont proposés et se notent reçus d'un geste.
 - Relevés : sous chaque banque, les mois sans relevé sont signalés, un relevé du même mois en double est marqué « doublon possible », et un nom de compte (compte joint, livret) sépare deux comptes de la même banque.
