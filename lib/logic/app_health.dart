@@ -41,8 +41,10 @@ class AppHealth {
 }
 
 /// Santé de l'appli à la date [pNow] d'après la liste des papiers [pPapers] et l'envoi [pSend].
-AppHealth appHealth(List<Paper> pPapers, WeeklySend pSend, DateTime pNow) {
+AppHealth appHealth(List<Paper> pAllPapers, WeeklySend pSend, DateTime pNow) {
   final vLast = pSend.lastSent;
+  // Les anciennes versions remplacées ne comptent pas
+  final pPapers = pAllPapers.where((pPaper) => !pPaper.archived).toList();
 
   return AppHealth(
     lastSent: vLast,
