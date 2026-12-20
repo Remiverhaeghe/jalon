@@ -7,7 +7,9 @@ StatementLine _line(String pLabel, int pCents, [int pDay = 5]) =>
     StatementLine(date: DateTime(2026, 10, pDay), label: pLabel, cents: pCents);
 
 void main() {
-  const vData = RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]);
+  const vData = RentalData(
+    units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+  );
 
   test('la nature se lit dans le libellé', () {
     expect(expenseKindOfLabel('PRLV TAXE FONCIERE 2026'), RentalExpenseKind.propertyTax);
@@ -40,7 +42,10 @@ void main() {
   test('sans logement ou avec plusieurs, rien n\'est proposé', () {
     final vLines = [_line('TAXE FONCIERE', -80000)];
     const vTwo = RentalData(
-      units: [RentalUnit(id: 'a', name: 'A'), RentalUnit(id: 'b', name: 'B')],
+      units: [
+        RentalUnit(id: 'a', name: 'A'),
+        RentalUnit(id: 'b', name: 'B'),
+      ],
     );
 
     expect(matchRentalExpenses(vLines, const RentalData()), isEmpty);

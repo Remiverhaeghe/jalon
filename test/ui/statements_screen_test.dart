@@ -128,7 +128,9 @@ void main() {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     await vSettings.setRental(
-      const RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]),
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+      ),
     );
     const vCsv =
         'Date;Libellé;Montant\n15/10/2026;PRLV TAXE FONCIERE 2026;-800,00\n'
