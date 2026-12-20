@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/activity_log.dart';
 import '../storage/pdf_pages.dart';
 
 /// Un PDF rangé dans l'appli, lu page par page à l'écran (rendu par le moteur PDF du téléphone),
@@ -28,8 +29,13 @@ class _PdfViewerScreenState extends State<PdfViewerScreen> {
 
   Future<List<Uint8List>> _render() async {
     try {
-      return await widget.rasterize(widget.bytes, pMaxPages: viewerMaxPages);
-    } on Object {
+      final vPages = await widget.rasterize(widget.bytes, pMaxPages: viewerMaxPages);
+      noteActivity('papiers', 'Visionneuse PDF : ${vPages.length} page(s) dessinée(s)');
+
+      return vPages;
+    } on Object catch (pError) {
+      noteActivity('papiers', 'Visionneuse PDF : échec du dessin (${pError.runtimeType})');
+
       return const [];
     }
   }
