@@ -30,6 +30,7 @@ import 'pending_section.dart';
 import 'profile_picker.dart';
 import 'reviews_screen.dart';
 import 'search_screen.dart';
+import 'budget_alert_card.dart';
 import 'budget_home_card.dart';
 import 'home_cards_sheet.dart';
 import 'week_home_card.dart';
@@ -432,6 +433,7 @@ class _BodyState extends State<_Body> {
             listenable: vSettings,
             builder: (pContext, _) => Column(
               children: [
+                BudgetAlertCard(settings: vSettings),
                 for (final vCard in vSettings.homeCards)
                   if (!vSettings.hiddenHomeCards.contains(vCard))
                     switch (vCard) {

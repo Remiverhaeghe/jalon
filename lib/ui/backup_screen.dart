@@ -35,6 +35,7 @@ import '../storage/pc_bridge_store.dart';
 import '../storage/text_clipboard.dart';
 import '../storage/weekly_send_store.dart';
 import 'emergency_sheet_share.dart';
+import 'profile_sheet_share.dart';
 import 'month_summary_share.dart';
 import 'year_review_share.dart';
 import 'pc_bridge_dialog.dart';
@@ -179,6 +180,24 @@ class _BackupScreenState extends State<BackupScreen> {
     }
     if (mounted) {
       setState(() => _message = pTexts.icsImportDone(vPlan.items.length));
+    }
+  }
+
+  Future<void> _shareProfileSheet(AppLocalizations pTexts, SettingsController pSettings) async {
+    final vOwner = widget.items.view.ownerId;
+    final vName = pSettings.profiles
+        .where((pProfile) => pProfile.id == vOwner)
+        .map((pProfile) => pProfile.name)
+        .firstOrNull;
+    final vDone = await shareProfileSheet(
+      context,
+      pItems: widget.items.items,
+      pName: vOwner == null ? pTexts.profileSheetAll : (vName ?? pTexts.profileSheetMe),
+      pNow: widget.items.now,
+      pSharer: widget.sharer,
+    );
+    if (!vDone && mounted) {
+      setState(() => _message = pTexts.profileSheetEmpty);
     }
   }
 
@@ -669,6 +688,12 @@ class _BackupScreenState extends State<BackupScreen> {
               onPressed: () => _shareYearReview(vTexts),
               child: Text(vTexts.yearReviewButton),
             ),
+            if (widget.settings case final SettingsController vSettings)
+              TextButton(
+                key: const Key('backup-profile-sheet'),
+                onPressed: () => _shareProfileSheet(vTexts, vSettings),
+                child: Text(vTexts.profileSheetButton),
+              ),
             if (widget.settings case final SettingsController vSettings)
               TextButton(
                 key: const Key('backup-emergency'),
