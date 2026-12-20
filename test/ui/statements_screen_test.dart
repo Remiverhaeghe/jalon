@@ -41,6 +41,7 @@ Uint8List _pdf() => Uint8List.fromList([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31]);
 Future<ItemsController> _open(
   WidgetTester pTester,
   BytesFilePicker pPick, {
+  BytesFilesPicker? pPickMany,
   PdfTextReader? pReader,
   PdfOcrReader? pOcr,
   SettingsController? pSettings,
@@ -61,6 +62,7 @@ Future<ItemsController> _open(
         sealIterations: 1000,
         clipboard: pClipboard ?? MemoryClipboard(),
         pickFile: pPick,
+        pickFiles: pPickMany ?? () async => const [],
         pdfReader: pReader ?? (_) => throw StateError('pas de PDF'),
         ocrReader: pOcr ?? (_) async => null,
       ),
@@ -114,6 +116,53 @@ void main() {
     expect(find.byKey(const Key('insights-title')), findsOneWidget);
     expect(find.textContaining('Tu as gardé'), findsOneWidget);
     expect(find.byKey(const Key('insights-fixed')), findsOneWidget);
+  });
+
+  testWidgets('plusieurs relevés choisis d\'un coup sont lus ensemble', (pTester) async {
+    await _open(pTester, () async => null, pPickMany: () async => [_bytes(_csv()), _bytes(_csv())]);
+    await pTester.tap(find.byKey(const Key('statements-pick-many')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('insights-title')), findsOneWidget);
+    expect(find.byKey(const Key('tile-income')), findsOneWidget);
+  });
+
+  testWidgets('deux comptes rangés donnent une ligne chacun dans « Par compte »', (pTester) async {
+    final vProofs = MemoryProofStore(next: 'r1.csv');
+    final vPapers = PapersController(MemoryPaperStore(), proofs: vProofs, clock: () => fixedNow);
+    final vFolder = await vPapers.addFolder('Banque test');
+    await vPapers.addPaper(
+      vFolder.id,
+      PaperKind.bankStatement,
+      DateTime(2026, 11),
+      pSource: ProofSource.camera,
+    );
+    vProofs.next = 'r2.csv';
+    await vPapers.addPaper(
+      vFolder.id,
+      PaperKind.bankStatement,
+      DateTime(2026, 10),
+      pSource: ProofSource.camera,
+    );
+    await vProofs.put('r1.csv', _bytes(_csv()));
+    await vProofs.put('r2.csv', _bytes(_csv()));
+    final vPapersList = vPapers.papersFor(vFolder.id);
+    await vPapers.setPaperAccount(vPapersList.first.id, 'Compte courant 111');
+    await vPapers.setPaperAccount(vPapersList.last.id, 'Compte joint 222');
+    final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+
+    await pTester.pumpWidget(
+      localized(StatementsScreen(items: vItems, papers: vPapers, sealIterations: 1000)),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('accounts-title')), findsOneWidget);
+    expect(find.byKey(const Key('accounts-Compte courant 111')), findsOneWidget);
+    expect(find.byKey(const Key('accounts-Compte joint 222')), findsOneWidget);
   });
 
   testWidgets('un loyer retrouvé sur le relevé se note reçu d\'un geste', (pTester) async {
