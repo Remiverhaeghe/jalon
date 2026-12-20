@@ -9,6 +9,8 @@
 
 ### Ajouté
 
+- Papiers : les relevés de compte d'un dossier se rangent par banque (CIC, Société Générale, LCL…), les mois les plus récents d'abord ; la banque est reconnue sur le texte du relevé, et un bouton permet de la choisir quand elle ne l'est pas.
+- Visionneuse PDF : un double toucher agrandit à l'endroit touché, des boutons + et − zooment, et on se déplace d'un doigt dans tous les sens (jusqu'à huit fois).
 - Logements loués : « Rappel de révision » pose une échéance annuelle à la date anniversaire du bail (prévenue 30 et 7 jours avant) ; « Lettre de révision » écrit au locataire le nouveau loyer d'après l'indice saisi, et « Lettre de régularisation » le solde des charges de l'année (à régler ou à rembourser), toutes deux en PDF.
 
 ### Modifié

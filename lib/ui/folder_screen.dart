@@ -4,11 +4,14 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
+import '../logic/fire_and_log.dart';
 import '../logic/invoice_reader.dart';
 import '../logic/money.dart';
 import '../logic/paper_reader.dart';
+import '../logic/paper_banks.dart';
 import '../logic/papers.dart';
 import '../logic/retention.dart';
+import '../logic/statement_bank.dart';
 import '../logic/statement_pdf.dart';
 import '../logic/text_pdf.dart';
 import '../state/papers_controller.dart';
@@ -494,6 +497,12 @@ class FolderScreen extends StatelessWidget {
         if (vFolder == null) {
           return const Scaffold();
         }
+        // Les relevés sans banque la cherchent dans leur texte, une fois chacun par séance
+        if (papers.papersFor(folderId).any(
+          (pPaper) => pPaper.kind == PaperKind.bankStatement && pPaper.bank == null,
+        )) {
+          fireAndLog('banque des relevés', Future.microtask(() => papers.detectBanks(folderId)));
+        }
         final vMissing = papers.missingFor(folderId);
         final vTodos = papers.todosFor(folderId);
         final vRules = papers.rulesFor(folderId);
@@ -642,41 +651,20 @@ class FolderScreen extends StatelessWidget {
                 icon: const Icon(Icons.add),
                 label: Text(vTexts.papersAddRule),
               ),
-              _Heading(vTexts.papersHaveTitle(papers.papersFor(folderId).length)),
-              for (final vPaper in papers.papersFor(folderId))
-                ListTile(
-                  key: Key('paper-${vPaper.id}'),
-                  dense: true,
-                  title: Text(
-                    '${paperKindLabel(vTexts, vPaper.kind)} ${periodText(vLocale, vPaper.period, vPaper.kind.cadence)}',
-                  ),
-                  subtitle: _paperSubtitle(vTexts, vPaper),
-                  trailing: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (vPaper.proof != null && papers.proofs != null) ...[
-                        IconButton(
-                          key: Key('paper-open-${vPaper.id}'),
-                          icon: const Icon(Icons.visibility_outlined),
-                          tooltip: vTexts.papersOpenPaper,
-                          onPressed: () => _open(pContext, vPaper),
+              for (final vGroup in groupPapersByBank(papers.papersFor(folderId))) ...[
+                _Heading(
+                  vGroup.bank == null
+                      ? vTexts.papersHaveTitle(vGroup.papers.length)
+                      : vTexts.papersBankGroup(
+                          vGroup.bank == StatementBank.unknown
+                              ? vTexts.papersBankUnknown
+                              : vGroup.bank!.label,
+                          vGroup.papers.length,
                         ),
-                        IconButton(
-                          key: Key('paper-read-${vPaper.id}'),
-                          icon: const Icon(Icons.find_in_page_outlined),
-                          tooltip: vTexts.papersRead,
-                          onPressed: () => _read(pContext, vPaper),
-                        ),
-                      ],
-                      IconButton(
-                        key: Key('paper-delete-${vPaper.id}'),
-                        icon: const Icon(Icons.delete_outline),
-                        tooltip: vTexts.papersDeletePaper,
-                        onPressed: () => _deletePaper(pContext, vPaper),
-                      ),
-                    ],
-                  ),
+                  key: Key('bank-group-${vGroup.bank?.id ?? 'other'}'),
                 ),
+                for (final vPaper in vGroup.papers) _paperTile(pContext, vTexts, vLocale, vPaper),
+              ],
               _Heading(vTexts.identityTitle),
               IdentitySection(papers: papers, folderId: folderId),
             ],
@@ -684,6 +672,76 @@ class FolderScreen extends StatelessWidget {
         );
       },
     );
+  }
+
+  /// Une ligne de papier : son nom et son mois, l'œil, la lecture, la banque d'un relevé et la
+  /// corbeille.
+  Widget _paperTile(
+    BuildContext pContext,
+    AppLocalizations pTexts,
+    String pLocale,
+    Paper pPaper,
+  ) => ListTile(
+    key: Key('paper-${pPaper.id}'),
+    dense: true,
+    title: Text(
+      '${paperKindLabel(pTexts, pPaper.kind)} ${periodText(pLocale, pPaper.period, pPaper.kind.cadence)}',
+    ),
+    subtitle: _paperSubtitle(pTexts, pPaper),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (pPaper.kind == PaperKind.bankStatement)
+          IconButton(
+            key: Key('paper-bank-${pPaper.id}'),
+            icon: const Icon(Icons.account_balance_outlined),
+            tooltip: pTexts.papersBankChoose,
+            onPressed: () => _chooseBank(pContext, pPaper),
+          ),
+        if (pPaper.proof != null && papers.proofs != null) ...[
+          IconButton(
+            key: Key('paper-open-${pPaper.id}'),
+            icon: const Icon(Icons.visibility_outlined),
+            tooltip: pTexts.papersOpenPaper,
+            onPressed: () => _open(pContext, pPaper),
+          ),
+          IconButton(
+            key: Key('paper-read-${pPaper.id}'),
+            icon: const Icon(Icons.find_in_page_outlined),
+            tooltip: pTexts.papersRead,
+            onPressed: () => _read(pContext, pPaper),
+          ),
+        ],
+        IconButton(
+          key: Key('paper-delete-${pPaper.id}'),
+          icon: const Icon(Icons.delete_outline),
+          tooltip: pTexts.papersDeletePaper,
+          onPressed: () => _deletePaper(pContext, pPaper),
+        ),
+      ],
+    ),
+  );
+
+  /// Choix de la banque d'un relevé, quand elle n'est pas reconnue ou qu'elle est fausse.
+  Future<void> _chooseBank(BuildContext pContext, Paper pPaper) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vBank = await showDialog<StatementBank>(
+      context: pContext,
+      builder: (pDialog) => SimpleDialog(
+        title: Text(vTexts.papersBankChoose),
+        children: [
+          for (final vOne in StatementBank.values)
+            SimpleDialogOption(
+              key: Key('bank-choice-${vOne.id}'),
+              onPressed: () => Navigator.of(pDialog).pop(vOne),
+              child: Text(vOne == StatementBank.unknown ? vTexts.papersBankUnknown : vOne.label),
+            ),
+        ],
+      ),
+    );
+    if (vBank != null) {
+      await papers.setPaperBank(pPaper.id, vBank);
+    }
   }
 
   /// Sous le papier : l'absence de fichier et la durée de conservation, quand il y en a une.
@@ -723,7 +781,7 @@ class FolderScreen extends StatelessWidget {
 }
 
 class _Heading extends StatelessWidget {
-  const _Heading(this.text);
+  const _Heading(this.text, {super.key});
 
   final String text;
 
