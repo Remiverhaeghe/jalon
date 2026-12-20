@@ -158,4 +158,21 @@ void main() {
     expect(vRead.failed, 0);
     expect(vRead.unread, hasLength(1));
   });
+
+  test('une opération dont le montant est collé au dernier mot, sur la même ligne, est lue', () {
+    final vRead = parseFlatStatement(
+      statementText([
+        'ANCIEN SOLDE AU 30/11/20261.000,00',
+        '02/12/2026 02/12/2026 PAIEMENT CB1234 02/12 BOULANGERIE PARIS12,50',
+        '03/12/2026 03/12/2026 PRLV SEPA ABONNEMENT 12,00',
+        'NOUVEAU SOLDE AU 31/12/2026 975,50',
+      ]),
+    );
+
+    expect(vRead.statement.lines.map((v) => v.cents), [-1250, -1200]);
+    expect(vRead.statement.lines.first.label, endsWith('PARIS'));
+    expect(vRead.checked, 1);
+    expect(vRead.failed, 0);
+    expect(vRead.unread, isEmpty);
+  });
 }
