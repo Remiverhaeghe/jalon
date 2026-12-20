@@ -4,8 +4,11 @@ import 'package:jalon/logic/week_summary.dart';
 
 import '../support/fakes.dart';
 
-DueEvent _event(DateTime pDate, {DueKind pKind = DueKind.renewal, String pId = 'a'}) =>
-    DueEvent(item: sampleSubscription(pId: pId), kind: pKind, date: pDate);
+DueEvent _event(DateTime pDate, {DueKind pKind = DueKind.renewal, String pId = 'a'}) => DueEvent(
+  item: sampleSubscription(pId: pId),
+  kind: pKind,
+  date: pDate,
+);
 
 void main() {
   test('seules les échéances des sept jours comptent, avec les paiements d\'abonnement', () {
