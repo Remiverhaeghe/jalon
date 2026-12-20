@@ -34,6 +34,7 @@ import '../storage/text_clipboard.dart';
 import 'key_tiles.dart';
 import 'letters_screen.dart';
 import '../logic/statement_indicators.dart';
+import '../logic/statement_insights.dart';
 import 'category_donut.dart';
 import 'statements_accounts_section.dart';
 import 'statements_indicators_row.dart';
