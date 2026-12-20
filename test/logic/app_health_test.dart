@@ -66,4 +66,22 @@ void main() {
     expect(vFuture.daysSinceSent, isNull);
     expect(vOff.needsAttention, isFalse);
   });
+
+  test('une ancienne version remplacée ne compte pas', () {
+    final vHealth = appHealth(
+      [
+        Paper(
+          id: 'a',
+          folderId: 'f',
+          kind: PaperKind.phoneBill,
+          period: DateTime(2020, 3),
+        ).withArchived(pArchived: true),
+      ],
+      const WeeklySend(),
+      vNow,
+    );
+
+    expect(vHealth.papersWithoutFile, 0);
+    expect(vHealth.papersPastRetention, 0);
+  });
 }

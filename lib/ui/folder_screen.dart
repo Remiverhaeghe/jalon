@@ -668,6 +668,28 @@ class FolderScreen extends StatelessWidget {
                     pDuplicate: _duplicates(vGroup).contains(vPaper.id),
                   ),
               ],
+              if (papers.archivedFor(folderId).isNotEmpty)
+                ExpansionTile(
+                  key: const Key('papers-archived'),
+                  title: Text(vTexts.papersArchived(papers.archivedFor(folderId).length)),
+                  children: [
+                    for (final vPaper in papers.archivedFor(folderId))
+                      ListTile(
+                        key: Key('paper-archived-${vPaper.id}'),
+                        dense: true,
+                        title: Text(
+                          '${paperKindLabel(vTexts, vPaper.kind)} '
+                          '${periodText(vLocale, vPaper.period, vPaper.kind.cadence)}',
+                        ),
+                        trailing: IconButton(
+                          key: Key('paper-restore-${vPaper.id}'),
+                          icon: const Icon(Icons.unarchive_outlined),
+                          tooltip: vTexts.papersRestore,
+                          onPressed: () => papers.setPaperArchived(vPaper.id, pArchived: false),
+                        ),
+                      ),
+                  ],
+                ),
               _Heading(vTexts.identityTitle),
               IdentitySection(papers: papers, folderId: folderId),
             ],

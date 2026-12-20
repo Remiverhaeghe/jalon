@@ -78,8 +78,29 @@ class PapersController extends ChangeNotifier {
 
   List<Paper> papersFor(String pFolderId) => [
     for (final vPaper in _data.papers)
-      if (vPaper.folderId == pFolderId) vPaper,
+      if (vPaper.folderId == pFolderId && !vPaper.archived) vPaper,
   ];
+
+  /// Anciennes versions du dossier, remplacées par un papier plus récent.
+  List<Paper> archivedFor(String pFolderId) => [
+    for (final vPaper in _data.papers)
+      if (vPaper.folderId == pFolderId && vPaper.archived) vPaper,
+  ];
+
+  /// Range le papier [pPaperId] parmi les anciennes versions ([pArchived] vrai) ou le remet dans
+  /// les listes ; son fichier est gardé.
+  Future<void> setPaperArchived(String pPaperId, {required bool pArchived}) => _apply(
+    PaperData(
+      folders: _data.folders,
+      identities: _data.identities,
+      rules: _data.rules,
+      papers: [
+        for (final vPaper in _data.papers)
+          if (vPaper.id == pPaperId) vPaper.withArchived(pArchived: pArchived) else vPaper,
+      ],
+      todos: _data.todos,
+    ),
+  );
 
   List<PaperRule> rulesFor(String pFolderId) => [
     for (final vRule in _data.rules)

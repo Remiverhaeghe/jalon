@@ -93,4 +93,35 @@ void main() {
     expect(find.text('CIC · Livret · 1 relevé'), findsOneWidget);
     expect(find.text('CIC · 2 relevés'), findsOneWidget);
   });
+
+  testWidgets('les anciennes versions se rangent à part et se remettent d\'un geste', (
+    pTester,
+  ) async {
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        PaperData(
+          folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+          papers: [_statement('a', 3).withArchived(pArchived: true), _statement('b', 4)],
+        ),
+      ),
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 4800);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(FolderScreen(papers: vPapers, folderId: 'f')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('paper-b')), findsOneWidget);
+    expect(find.byKey(const Key('paper-a')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('papers-archived')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('paper-restore-a')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('paper-a')), findsOneWidget);
+    expect(find.byKey(const Key('papers-archived')), findsNothing);
+  });
 }
