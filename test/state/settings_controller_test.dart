@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/profiles.dart';
+import 'package:jalon/logic/declaration_checklist.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 
@@ -183,6 +184,18 @@ class _BrokenSettingsStore implements SettingsStore {
 }
 
 void profilesTests() {
+  test('la liste avant de déclarer se garde et part dans la sauvegarde', () async {
+    final vStore = MemorySettingsStore();
+    final vSettings = SettingsController(vStore);
+    await vSettings.load();
+    await vSettings.setDeclarationCheck(2026, DeclarationStep.notice, pChecked: true);
+    final vAgain = SettingsController(vStore);
+    await vAgain.load();
+
+    expect(vAgain.declarationChecks(2026), {DeclarationStep.notice});
+    expect(SettingsController.backupKeys, contains('declChecks'));
+  });
+
   test(
     'les proches et le profil montré se rangent, et un proche retiré rend la main à « moi »',
     () async {
