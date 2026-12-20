@@ -20,6 +20,7 @@ import 'rental_dialogs.dart';
 import 'rental_inspection_section.dart';
 import 'rental_copro_section.dart';
 import 'rental_lease_section.dart';
+import 'rental_deficit_card.dart';
 import 'rental_pdf.dart';
 import 'theme.dart';
 
@@ -244,6 +245,8 @@ class _RentalScreenState extends State<RentalScreen> {
               for (final vUnit in vData.units) _unitCard(vTexts, vData, vUnit, money),
               if (vData.units.any((pUnit) => pUnit.kind == RentalKind.unfurnished))
                 _FoncierCard(lines: foncierReturn(vData, _year), money: money),
+              if (vData.units.any((pUnit) => pUnit.kind == RentalKind.unfurnished))
+                RentalDeficitCard(data: vData, year: _year, money: money),
               if (vData.units.any((pUnit) => pUnit.kind == RentalKind.furnished))
                 _FurnishedCard(summary: furnishedReturn(vData, _year), money: money),
             ],

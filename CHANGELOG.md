@@ -10,6 +10,7 @@
 
 ### Ajouté
 
+- Logements loués : le déficit foncier reportable est cumulé sur dix ans, année par année, chaque bénéfice foncier consommant d'abord le déficit le plus ancien ; une carte l'affiche avec la dernière année d'imputation.
 - Relevés : sous chaque banque, les mois sans relevé sont signalés, un relevé du même mois en double est marqué « doublon possible », et un nom de compte (compte joint, livret) sépare deux comptes de la même banque.
 - Accueil : une carte « À mettre de côté ce mois » donne la somme mensuelle pour couvrir les grosses dépenses qui restent cette année, et ouvre le budget de l'année.
 - Papiers : les relevés de compte d'un dossier se rangent par banque (CIC, Société Générale, LCL…), les mois les plus récents d'abord ; la banque est reconnue sur le texte du relevé, et un bouton permet de la choisir quand elle ne l'est pas.
