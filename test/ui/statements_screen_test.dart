@@ -165,6 +165,39 @@ void main() {
     expect(find.byKey(const Key('accounts-Compte joint 222')), findsOneWidget);
   });
 
+  testWidgets('les plafonds dépassés des relevés rangés sont gardés pour l\'accueil', (
+    pTester,
+  ) async {
+    final vProofs = MemoryProofStore(next: 'r1.csv');
+    final vPapers = PapersController(MemoryPaperStore(), proofs: vProofs, clock: () => fixedNow);
+    final vFolder = await vPapers.addFolder('Banque test');
+    await vPapers.addPaper(
+      vFolder.id,
+      PaperKind.bankStatement,
+      DateTime(2026, 11),
+      pSource: ProofSource.camera,
+    );
+    await vProofs.put('r1.csv', _bytes(_csv()));
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setStatementBudget(StatementCategory.groceries, 1000);
+    final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+
+    await pTester.pumpWidget(
+      localized(
+        StatementsScreen(items: vItems, papers: vPapers, settings: vSettings, sealIterations: 1000),
+      ),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.budgetAlerts.month, DateTime(2026, 11));
+    expect(vSettings.budgetAlerts.alerts.single.category, StatementCategory.groceries);
+  });
+
   testWidgets('un loyer retrouvé sur le relevé se note reçu d\'un geste', (pTester) async {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();

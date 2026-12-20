@@ -12,6 +12,7 @@
 
 ### Ajouté
 
+- Accueil : une carte « Budgets » signale les familles dont le plafond du dernier mois lu est atteint à 80 % ou dépassé ; les alertes sont calculées quand l'écran Relevés lit les relevés rangés et gardées dans les réglages (hors sauvegarde), donc l'accueil ne relit rien.
 - Mode consultation (Paramètres) : tant qu'il est actif, rien ne s'écrit (éléments, papiers, réglages) et un bandeau le rappelle avec un bouton pour le quitter ; il se coupe à chaque lancement, pour montrer l'appli à un proche sans risque de la changer.
 - Relevés : une ligne « Par compte » (entrés, sortis, part gardée du dernier mois) quand les relevés rangés couvrent plusieurs comptes, une prévision de fin de mois (reste estimé après les paiements qui reviennent encore) quand les relevés couvrent le mois en cours, et « Choisir plusieurs relevés » pour en lire plusieurs d'un coup.
 - Navigation : Plus ne garde que les papiers, la recherche et les paramètres ; la sauvegarde, le journal et la santé de l'appli ne sont plus qu'aux Paramètres (fin du doublon avec Plus).
