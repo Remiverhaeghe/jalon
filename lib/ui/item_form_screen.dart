@@ -55,6 +55,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final TextEditingController _lifeYears;
   late final TextEditingController _remind;
   late BillingPeriod _period;
+  int? _hour;
   late DateTime _date;
 
   DueFamily get _family => widget.family;
@@ -92,6 +93,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
       text: (vOld?.remindDays ?? JalonItem.remindDaysFor(_family)).join(', '),
     );
     _period = vOld?.period ?? BillingPeriod.monthly;
+    _hour = vOld?.remindHour;
     _date = switch (_family) {
       DueFamily.subscription => vOld?.renewal ?? vToday.add(const Duration(days: 30)),
       DueFamily.upkeep => vToday,
@@ -308,6 +310,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         ownerId: vOld?.ownerId ?? '',
         stopped: vStopped,
         remindDays: vRemind,
+        remindHour: _hour,
         amountCents: parseCents(_amount.text),
         period: _period,
         renewal: _date,
@@ -326,6 +329,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         ownerId: vOld?.ownerId ?? '',
         stopped: vStopped,
         remindDays: vRemind,
+        remindHour: _hour,
         everyMonths: _intOrNull(_everyMonths.text),
         everyKm: _intOrNull(_everyKm.text),
         history: vOld?.history ?? [DoneEntry(date: _date, km: _intOrNull(_lastKm.text))],
@@ -341,6 +345,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         ownerId: vOld?.ownerId ?? '',
         stopped: vStopped,
         remindDays: vRemind,
+        remindHour: _hour,
         purchased: _date,
         warrantyMonths: _intOrNull(_warrantyMonths.text),
         lifeYears: _intOrNull(_lifeYears.text),
@@ -563,6 +568,27 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
                 decoration: InputDecoration(labelText: vTexts.fieldRemind),
                 validator: (pValue) =>
                     parseRemindDays(pValue ?? '') == null ? vTexts.errorRemind : null,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(vTexts.itemHourTitle),
+                  ChoiceChip(
+                    key: const Key('item-hour-default'),
+                    label: Text(vTexts.itemHourDefault),
+                    selected: _hour == null,
+                    onSelected: (_) => setState(() => _hour = null),
+                  ),
+                  for (final vHour in const [8, 12, 18])
+                    ChoiceChip(
+                      key: Key('item-hour-$vHour'),
+                      label: Text(vTexts.reminderHourOption(vHour)),
+                      selected: _hour == vHour,
+                      onSelected: (_) => setState(() => _hour = vHour),
+                    ),
+                ],
               ),
               const SizedBox(height: 16),
               TextFormField(

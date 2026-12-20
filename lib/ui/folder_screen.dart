@@ -25,6 +25,7 @@ import 'pdf_viewer_screen.dart';
 import 'proof_viewer.dart';
 import 'identity_section.dart';
 import 'statements_screen.dart';
+import 'tenant_file_section.dart';
 import '../state/settings_controller.dart';
 import '../state/items_controller.dart';
 
@@ -668,6 +669,7 @@ class FolderScreen extends StatelessWidget {
                     pDuplicate: _duplicates(vGroup).contains(vPaper.id),
                   ),
               ],
+              TenantFileSection(papers: papers.papersFor(folderId), now: papers.now),
               if (papers.archivedFor(folderId).isNotEmpty)
                 ExpansionTile(
                   key: const Key('papers-archived'),

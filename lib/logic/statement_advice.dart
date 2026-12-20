@@ -4,7 +4,15 @@ import 'statement_recurring.dart';
 import 'statement_review.dart';
 
 /// Pistes tirées d'un relevé : ce qui mérite un coup d'œil, sans jamais dire quoi décider.
-enum AdviceKind { overspend, thinMargin, fees, manyRecurring, cashHigh, topCategory }
+enum AdviceKind {
+  overspend,
+  decliningMonths,
+  thinMargin,
+  fees,
+  manyRecurring,
+  cashHigh,
+  topCategory,
+}
 
 class Advice {
   const Advice(this.kind, {this.first = 0, this.second = 0, this.category});
@@ -50,6 +58,10 @@ List<Advice> buildAdvice(
       Advice(AdviceKind.overspend, first: vMonthlySpent - vMonthlyIncome, second: vMonthlyIncome),
     );
   } else if (vMonthlyIncome > 0) {
+    final vDeficit = lastDeficitStreak(pLines);
+    if (vDeficit != null) {
+      rAdvice.add(Advice(AdviceKind.decliningMonths, first: vDeficit));
+    }
     final vPercent = ((vMonthlyIncome - vMonthlySpent) * 100 / vMonthlyIncome).round();
     if (vPercent < _thinMarginPercent) {
       rAdvice.add(
@@ -104,4 +116,30 @@ List<Advice> buildAdvice(
   }
 
   return rAdvice;
+}
+
+/// Nombre de mois d'affilée, à la fin des lignes, où les sorties dépassent les entrées pour
+/// déclencher la piste « le solde baisse ».
+const decliningStreakMonths = 3;
+
+/// Total des déficits des [decliningStreakMonths] derniers mois quand chacun de ces mois se suit et
+/// finit en négatif ; nul sinon (moins de trois mois, un mois positif, un mois manquant).
+int? lastDeficitStreak(List<StatementLine> pLines) {
+  final vNet = <int, int>{};
+  for (final vLine in pLines) {
+    final vKey = vLine.date.year * 12 + vLine.date.month;
+    vNet[vKey] = (vNet[vKey] ?? 0) + vLine.cents;
+  }
+  final vKeys = vNet.keys.toList()..sort();
+  if (vKeys.length < decliningStreakMonths) {
+    return null;
+  }
+  final vLast = vKeys.sublist(vKeys.length - decliningStreakMonths);
+  for (var vIndex = 0; vIndex < vLast.length; vIndex++) {
+    if (vLast[vIndex] != vLast.first + vIndex || vNet[vLast[vIndex]]! >= 0) {
+      return null;
+    }
+  }
+
+  return -vLast.fold(0, (pSum, pKey) => pSum + vNet[pKey]!);
 }
