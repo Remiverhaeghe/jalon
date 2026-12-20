@@ -173,7 +173,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
               key: const Key('activity-detailed'),
               contentPadding: EdgeInsets.zero,
               title: Text(vTexts.activityDetailed),
-              subtitle: ExpandableText(vTexts.activityDetailedHint),
+              subtitle: Text(vTexts.activityDetailedHint),
               value: vSettings.detailedLog,
               onChanged: (pOn) async {
                 await vSettings.setDetailedLog(pOn: pOn);

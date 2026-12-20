@@ -71,7 +71,7 @@ class _WeeklySendSectionState extends State<WeeklySendSection> {
           key: const Key('weekly-send'),
           contentPadding: EdgeInsets.zero,
           title: Text(vTexts.weeklySendTitle),
-          subtitle: ExpandableText(vTexts.weeklySendHint),
+          subtitle: Text(vTexts.weeklySendHint),
           value: _send.isReady,
           onChanged: _toggle,
         ),

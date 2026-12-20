@@ -25,7 +25,6 @@ import 'pc_bridge_dialog.dart';
 import 'people_screen.dart';
 import 'security_sheet.dart';
 import 'theme_sheet.dart';
-import 'expandable_text.dart';
 
 /// Paramètres : affichage et sécurité, journal et envoi au PC, informations légales.
 class SettingsScreen extends StatelessWidget {
@@ -146,7 +145,7 @@ class SettingsScreen extends StatelessWidget {
                     key: const Key('settings-demo'),
                     leading: const Icon(Icons.auto_awesome_outlined),
                     title: Text(vTexts.demoTitle),
-                    subtitle: ExpandableText(vTexts.demoHint),
+                    subtitle: Text(vTexts.demoHint),
                     onTap: () => items.loadDemo(),
                   )
                 : const SizedBox.shrink(),

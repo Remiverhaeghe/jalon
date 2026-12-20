@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
-import 'expandable_text.dart';
 
 /// Un congé reçu : le jour de réception et si le préavis est réduit à un mois.
 typedef NoticeChoice = ({DateTime received, bool reduced});
@@ -63,7 +62,7 @@ class _NoticeDialogState extends State<_NoticeDialog> {
             value: _reduced,
             onChanged: (pValue) => setState(() => _reduced = pValue ?? false),
             title: Text(vTexts.noticeReduced),
-            subtitle: ExpandableText(vTexts.noticeReducedHint),
+            subtitle: Text(vTexts.noticeReducedHint),
           ),
         ],
       ),
