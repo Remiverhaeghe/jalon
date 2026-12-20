@@ -10,6 +10,7 @@
 
 ### Ajouté
 
+- Sauvegarde : avant de restaurer, la confirmation montre ce que Jalon contient (éléments, papiers) et ce qu'il contiendra après, sans rien écrire.
 - Papiers : un « dossier de location » dans chaque dossier montre quelles pièces d'une candidature (identité, trois fiches de paie, avis d'imposition, quittances, assurance) sont déjà rangées.
 - Rappels : chaque échéance peut avoir sa propre heure de rappel (8, 12 ou 18 h), au lieu de l'heure commune des réglages.
 - Relevés : une piste prévient quand les sorties dépassent les entrées trois mois de suite, avec le total du déficit.

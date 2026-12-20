@@ -554,7 +554,23 @@ class _BackupScreenState extends State<BackupScreen> {
       context: context,
       builder: (pDialogContext) => AlertDialog(
         title: Text(pTexts.backupRestoreTitle),
-        content: Text(pTexts.backupRestoreBody(pTexts.itemsCount(vRestored.length))),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(pTexts.backupRestoreBody(pTexts.itemsCount(vRestored.length))),
+            const SizedBox(height: 12),
+            Text(
+              pTexts.backupRestorePreview(
+                widget.items.items.length,
+                vRestored.length,
+                widget.papers?.data.papers.length ?? 0,
+                vPapers?.papers.length ?? widget.papers?.data.papers.length ?? 0,
+              ),
+              key: const Key('restore-preview'),
+            ),
+          ],
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(pDialogContext).pop(false),

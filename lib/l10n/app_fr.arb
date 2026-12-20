@@ -541,6 +541,8 @@
   "backupRestoreTitle": "Remplacer les données ?",
   "backupRestoreBody": "{items} remplaceront ce que contient Jalon.",
   "@backupRestoreBody": {"placeholders": {"items": {"type": "String"}}},
+  "backupRestorePreview": "Avant : {itemsNow} éléments et {papersNow} papiers. Après : {itemsNew} éléments et {papersNew} papiers. Rien n'est écrit avant que tu confirmes.",
+  "@backupRestorePreview": {"placeholders": {"itemsNow": {"type": "int"}, "itemsNew": {"type": "int"}, "papersNow": {"type": "int"}, "papersNew": {"type": "int"}}},
   "backupRestored": "Restauré : {items}",
   "@backupRestored": {"placeholders": {"items": {"type": "String"}}},
   "csvCopy": "Copier en tableur (CSV)",
