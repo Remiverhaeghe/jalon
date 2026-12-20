@@ -16,7 +16,9 @@ void main() {
     rentCents: 65000,
     chargesCents: 5000,
   );
-  final vData = const RentalData(units: [RentalUnit(id: 'v', name: 'Studio')]).withLease(vLease);
+  final vData = const RentalData(
+    units: [RentalUnit(id: 'v', name: 'Studio')],
+  ).withLease(vLease);
 
   test('une entrée du loyer ou du loyer avec charges se retrouve, une fois par mois', () {
     final vMatches = matchRentPayments([
@@ -45,10 +47,9 @@ void main() {
     expect(matchRentPayments([_line(3, 3, 70000)], vPaid), isEmpty);
     expect(matchRentPayments([_line(3, 1, 70000)], vData), isEmpty);
     expect(
-      matchRentPayments(
-        [_line(3, 9, 70000)],
-        vData.withLease(vLease.copyWith(end: DateTime(2026, 6, 30))),
-      ),
+      matchRentPayments([
+        _line(3, 9, 70000),
+      ], vData.withLease(vLease.copyWith(end: DateTime(2026, 6, 30)))),
       isEmpty,
     );
   });

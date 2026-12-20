@@ -104,7 +104,8 @@ void main() {
         ),
       ),
     );
-    const vCsv = 'Date;Libellé;Montant\n03/11/2026;VIR Locataire Test;700,00\n'
+    const vCsv =
+        'Date;Libellé;Montant\n03/11/2026;VIR Locataire Test;700,00\n'
         '10/11/2026;CARTE Carrefour Test;-45,00';
     await _open(pTester, () async => _bytes(vCsv), pSettings: vSettings);
     await pTester.tap(find.byKey(const Key('statements-pick')));

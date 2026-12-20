@@ -25,10 +25,12 @@ class StatementsRentSection extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
     final vLocale = Localizations.localeOf(pContext);
     final vMonth = DateFormat.yMMMM(vLocale.toString());
-    String unitName(String pUnitId) => [
-      for (final vUnit in vData.units)
-        if (vUnit.id == pUnitId) vUnit.name,
-    ].firstOrNull ?? '';
+    String unitName(String pUnitId) =>
+        [
+          for (final vUnit in vData.units)
+            if (vUnit.id == pUnitId) vUnit.name,
+        ].firstOrNull ??
+        '';
 
     return Card(
       key: const Key('statements-rent'),

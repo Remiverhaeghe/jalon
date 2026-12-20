@@ -655,10 +655,7 @@ class FolderScreen extends StatelessWidget {
                 _Heading(
                   vGroup.bank == null
                       ? vTexts.papersHaveTitle(vGroup.papers.length)
-                      : vTexts.papersBankGroup(
-                          _bankTitle(vTexts, vGroup),
-                          vGroup.papers.length,
-                        ),
+                      : vTexts.papersBankGroup(_bankTitle(vTexts, vGroup), vGroup.papers.length),
                   key: Key('bank-group-${vGroup.bank?.id ?? 'other'}-${vGroup.account}'),
                 ),
                 if (vGroup.bank != null) ..._statementAlerts(vTexts, vLocale, vGroup),
@@ -831,8 +828,7 @@ class FolderScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (pPaper.proof == null) Text(pTexts.papersNoFile),
-        if (pDuplicate)
-          Text(pTexts.papersBankDuplicate, key: Key('paper-duplicate-${pPaper.id}')),
+        if (pDuplicate) Text(pTexts.papersBankDuplicate, key: Key('paper-duplicate-${pPaper.id}')),
         if (vLast != null)
           Text(
             isPastRetention(pPaper, papers.now)
