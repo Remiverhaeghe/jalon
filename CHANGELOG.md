@@ -4,12 +4,16 @@
 
 ### Corrigé
 
+- Lecture des PDF : un PDF dont la structure fait échouer l'extracteur de texte (erreur de type) n'est plus refusé ; il est lu page par page par reconnaissance de texte, et le journal garde l'endroit de l'échec.
 - Relevés bancaires : les soldes « ANCIEN SOLDE » et ceux dont le montant est collé à la date sont reconnus, et la ligne qui suit une opération ouverte donne la fin de son libellé et son montant, même collé au dernier mot ; le journal note aussi le dessin des pages dans la visionneuse PDF.
 - Papiers : l'œil d'un papier en PDF l'affiche page par page dans l'appli (agrandissement au pincement) au lieu d'ouvrir directement la feuille de partage ; un bouton en haut l'envoie toujours vers une autre appli, et un PDF qui ne se dessine pas le propose.
 
 ### Ajouté
 
 - Logements loués : un calendrier du bailleur en tête de l'écran réunit la révision du loyer, l'attestation d'assurance du locataire, la fin de bail et le dépôt de garantie à rendre, avec les retards en rouge.
+- Accueil : une carte « À mettre de côté ce mois » donne la somme mensuelle pour couvrir les grosses dépenses qui restent cette année, et ouvre le budget de l'année.
+- Papiers : les relevés de compte d'un dossier se rangent par banque (CIC, Société Générale, LCL…), les mois les plus récents d'abord ; la banque est reconnue sur le texte du relevé, et un bouton permet de la choisir quand elle ne l'est pas.
+- Visionneuse PDF : un double toucher agrandit à l'endroit touché, des boutons + et − zooment, et on se déplace d'un doigt dans tous les sens (jusqu'à huit fois).
 - Tests : une synchronisation de bout en bout entre deux appareils vérifie que logements, reçus fiscaux et étapes avant de déclarer passent de l'un à l'autre (données fictives).
 - Acompte : la photo de l'avis d'impôt lit aussi le revenu fiscal de référence et le nombre de parts, gardés avec le taux et rappelés sous l'acompte.
 - Logements loués : « Rappel de révision » pose une échéance annuelle à la date anniversaire du bail (prévenue 30 et 7 jours avant) ; « Lettre de révision » écrit au locataire le nouveau loyer d'après l'indice saisi, et « Lettre de régularisation » le solde des charges de l'année (à régler ou à rembourser), toutes deux en PDF.
