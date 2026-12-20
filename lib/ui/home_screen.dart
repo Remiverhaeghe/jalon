@@ -22,6 +22,7 @@ import 'family_shape.dart';
 import 'help_card.dart';
 import 'item_form_screen.dart';
 import 'late_papers_section.dart';
+import 'retention_section.dart';
 import 'papers_screen.dart';
 import 'pending_section.dart';
 import 'profile_picker.dart';
@@ -425,6 +426,16 @@ class _BodyState extends State<_Body> {
             followUpDays: widget.settings?.followUpDays ?? followUpAfterDays,
           ),
           LatePapersSection(papers: vPapers, view: items.view),
+          ListenableBuilder(
+            listenable: vPapers,
+            builder: (pBuilder, _) => RetentionSection(
+              papers: vPapers,
+              folderIds: {
+                for (final vFolder in vPapers.folders)
+                  if (items.view.shows(vFolder.ownerId)) vFolder.id,
+              },
+            ),
+          ),
         ],
         const SizedBox(height: 16),
         if (vAllEvents.isEmpty && items.stopped.isEmpty)
