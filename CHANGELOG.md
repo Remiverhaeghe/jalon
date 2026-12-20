@@ -12,6 +12,7 @@
 
 - Navigation : un onglet Analyses (bilans, relevés, budget de l'année) remplace l'onglet Papiers, qui passe en tête du menu Plus ; les relevés ne s'ouvrent plus qu'à un seul endroit.
 - Résumé du mois en PDF à partager (sauvegarde) : les échéances du mois en cours, triées, avec le nombre et le total des renouvellements d'abonnement qui ont un montant.
+- Relevés : l'écran Relevés (menu Plus et accueil) lit à l'ouverture les relevés déjà rangés dans les dossiers de papiers (les 24 plus récents) et affiche tout de suite l'analyse, au lieu de rester vide tant qu'on n'a pas choisi un fichier ; il dit combien de relevés rangés il a lus, ou qu'il n'y en a aucun.
 - Accueil : « Organiser l'accueil » permet de ranger les cartes (impôts, semaine, logements, mise de côté) en les faisant glisser et de masquer celles dont on n'a pas besoin ; l'ordre et les cartes masquées entrent dans la sauvegarde.
 - Sauvegarde : avant de restaurer, la confirmation montre ce que Jalon contient (éléments, papiers) et ce qu'il contiendra après, sans rien écrire.
 - Papiers : un « dossier de location » dans chaque dossier montre quelles pièces d'une candidature (identité, trois fiches de paie, avis d'imposition, quittances, assurance) sont déjà rangées.
