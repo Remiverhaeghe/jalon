@@ -274,8 +274,14 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.descendant(of: vCalendar, matching: find.text('Révision du loyer')), findsOneWidget);
-    expect(find.descendant(of: vCalendar, matching: find.textContaining('en retard')), findsWidgets);
+    expect(
+      find.descendant(of: vCalendar, matching: find.text('Révision du loyer')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: vCalendar, matching: find.textContaining('en retard')),
+      findsWidgets,
+    );
   });
 
   testWidgets('le rendement et la vacance s\'affichent sur la fiche', (pTester) async {
