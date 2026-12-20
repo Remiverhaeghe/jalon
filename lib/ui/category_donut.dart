@@ -151,12 +151,8 @@ class _CategoryDonutState extends State<CategoryDonut> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                Expanded(
-                  child: Text(StatementsSections.categoryName(vTexts, vShare.category)),
-                ),
-                Text(
-                  '${formatMoney(vShare.cents, pLanguage: vLanguage)} · ${vShare.percent} %',
-                ),
+                Expanded(child: Text(StatementsSections.categoryName(vTexts, vShare.category))),
+                Text('${formatMoney(vShare.cents, pLanguage: vLanguage)} · ${vShare.percent} %'),
               ],
             ),
           ),

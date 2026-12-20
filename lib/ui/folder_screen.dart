@@ -421,13 +421,12 @@ class FolderScreen extends StatelessWidget {
       if (vItems != null && vBytes != null) {
         await vNavigator.push(
           MaterialPageRoute<void>(
-            builder: (_) =>
-                StatementsScreen(
-                  items: vItems,
-                  settings: settings,
-                  initialBytes: vBytes,
-                  collapseDetail: true,
-                ),
+            builder: (_) => StatementsScreen(
+              items: vItems,
+              settings: settings,
+              initialBytes: vBytes,
+              collapseDetail: true,
+            ),
           ),
         );
 

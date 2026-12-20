@@ -35,9 +35,10 @@ void main() {
   });
 
   test('charges fixes : bon sous 50 %, à surveiller jusqu\'à 69, mauvais ensuite', () {
-    IndicatorLevel level(int pFixed) => statementIndicators(null, _insights(fixed: pFixed))
-        .firstWhere((pItem) => pItem.kind == IndicatorKind.fixed)
-        .level;
+    IndicatorLevel level(int pFixed) => statementIndicators(
+      null,
+      _insights(fixed: pFixed),
+    ).firstWhere((pItem) => pItem.kind == IndicatorKind.fixed).level;
 
     expect(level(49), IndicatorLevel.good);
     expect(level(60), IndicatorLevel.warn);
@@ -64,9 +65,10 @@ void main() {
   });
 
   test('paiements inhabituels : bon à zéro, à surveiller à un ou deux, mauvais à trois', () {
-    IndicatorLevel level(int pCount) => statementIndicators(null, _insights(unusual: pCount))
-        .firstWhere((pItem) => pItem.kind == IndicatorKind.unusual)
-        .level;
+    IndicatorLevel level(int pCount) => statementIndicators(
+      null,
+      _insights(unusual: pCount),
+    ).firstWhere((pItem) => pItem.kind == IndicatorKind.unusual).level;
 
     expect(level(0), IndicatorLevel.good);
     expect(level(2), IndicatorLevel.warn);
