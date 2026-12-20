@@ -5,29 +5,43 @@ library;
 
 /// Banques que l'on sait nommer ; [unknown] quand aucun repère n'est trouvé.
 enum StatementBank {
-  creditAgricole('credit-agricole'),
-  bnpParibas('bnp-paribas'),
-  societeGenerale('societe-generale'),
-  banquePostale('banque-postale'),
-  lcl('lcl'),
-  cic('cic'),
-  creditMutuel('credit-mutuel'),
-  caisseEpargne('caisse-epargne'),
-  banquePopulaire('banque-populaire'),
-  boursorama('boursorama'),
-  hsbc('hsbc'),
-  ing('ing'),
-  fortuneo('fortuneo'),
-  helloBank('hello-bank'),
-  n26('n26'),
-  revolut('revolut'),
-  qonto('qonto'),
-  unknown('inconnue');
+  creditAgricole('credit-agricole', 'Crédit Agricole'),
+  bnpParibas('bnp-paribas', 'BNP Paribas'),
+  societeGenerale('societe-generale', 'Société Générale'),
+  banquePostale('banque-postale', 'La Banque Postale'),
+  lcl('lcl', 'LCL'),
+  cic('cic', 'CIC'),
+  creditMutuel('credit-mutuel', 'Crédit Mutuel'),
+  caisseEpargne('caisse-epargne', "Caisse d'Épargne"),
+  banquePopulaire('banque-populaire', 'Banque Populaire'),
+  boursorama('boursorama', 'Boursorama'),
+  hsbc('hsbc', 'HSBC'),
+  ing('ing', 'ING'),
+  fortuneo('fortuneo', 'Fortuneo'),
+  helloBank('hello-bank', 'Hello bank'),
+  n26('n26', 'N26'),
+  revolut('revolut', 'Revolut'),
+  qonto('qonto', 'Qonto'),
+  unknown('inconnue', '');
 
-  const StatementBank(this.id);
+  const StatementBank(this.id, this.label);
 
   /// Identifiant écrit dans le journal.
   final String id;
+
+  /// Nom de la banque, tel qu'on l'écrit ; vide pour [unknown].
+  final String label;
+
+  /// La banque d'identifiant [pId] ; null quand il est inconnu.
+  static StatementBank? fromId(Object? pId) {
+    for (final vBank in values) {
+      if (vBank.id == pId) {
+        return vBank;
+      }
+    }
+
+    return null;
+  }
 }
 
 final _marks = <StatementBank, RegExp>{

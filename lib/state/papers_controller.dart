@@ -4,6 +4,7 @@ import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/papers.dart';
 import '../logic/profiles.dart';
+import '../logic/statement_bank.dart';
 import '../storage/paper_store.dart';
 import '../storage/proof_store.dart';
 import '../logic/identity_documents.dart';
@@ -237,8 +238,76 @@ class PapersController extends ChangeNotifier {
         todos: _data.todos,
       ),
     );
+    if (vProof != null && pKind == PaperKind.bankStatement) {
+      // La banque se lit sur le texte du relevé, une fois le papier rangé
+      fireAndLog('banque du relevé', detectBanks(pFolderId));
+    }
 
     return rPhoto;
+  }
+
+  /// Papiers dont la banque a déjà été cherchée pendant cette séance : un relevé illisible ne se
+  /// relit pas à chaque ouverture du dossier.
+  final _bankTried = <String>{};
+
+  /// Range [pBank] comme banque du relevé [pPaperId] ; [StatementBank.unknown] la retire.
+  Future<void> setPaperBank(String pPaperId, StatementBank pBank) => _apply(
+    PaperData(
+      folders: _data.folders,
+      identities: _data.identities,
+      rules: _data.rules,
+      papers: [
+        for (final vPaper in _data.papers)
+          if (vPaper.id == pPaperId)
+            vPaper.withBank(pBank == StatementBank.unknown ? null : pBank.id)
+          else
+            vPaper,
+      ],
+      todos: _data.todos,
+    ),
+  );
+
+  /// Cherche la banque des relevés de [pFolderId] qui n'en ont pas encore, d'après leur texte, une
+  /// seule fois par séance et par relevé ; ne change rien quand aucune banque n'est reconnue.
+  Future<void> detectBanks(String pFolderId) async {
+    final vStore = proofs;
+    if (vStore == null) {
+      return;
+    }
+    final vFound = <String, StatementBank>{};
+    for (final vPaper in papersFor(pFolderId)) {
+      final vProof = vPaper.proof;
+      if (vPaper.kind != PaperKind.bankStatement ||
+          vPaper.bank != null ||
+          vProof == null ||
+          !_bankTried.add(vPaper.id)) {
+        continue;
+      }
+      final vText = await vStore.searchText(vProof);
+      final vBank = vText == null ? StatementBank.unknown : detectBank(vText);
+      if (vBank != StatementBank.unknown) {
+        vFound[vPaper.id] = vBank;
+      }
+    }
+    if (vFound.isEmpty) {
+      return;
+    }
+    noteActivity('papiers', 'Banque reconnue pour ${vFound.length} relevé(s)');
+    await _apply(
+      PaperData(
+        folders: _data.folders,
+        identities: _data.identities,
+        rules: _data.rules,
+        papers: [
+          for (final vPaper in _data.papers)
+            if (vFound[vPaper.id] case final StatementBank vBank)
+              vPaper.withBank(vBank.id)
+            else
+              vPaper,
+        ],
+        todos: _data.todos,
+      ),
+    );
   }
 
   /// Ajoute des papiers déjà préparés (point du Classeur), sans photo.
