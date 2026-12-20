@@ -717,8 +717,9 @@ void main() {
       await importOnce();
       await pTester.tap(find.byKey(const Key('dup-replace')));
       await pTester.pumpAndSettle();
-      expect(vPapers.data.papers.length, 1);
-      expect(vPapers.data.papers.single.proof, 'doc.pdf');
+      expect(vPapers.papersFor('p').single.proof, 'doc.pdf');
+      expect(vPapers.archivedFor('p').length, 2);
+      expect(vPapers.data.papers.length, 3);
     });
   });
 

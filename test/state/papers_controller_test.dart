@@ -103,6 +103,28 @@ void main() {
     expect(proofs.removed, ['photo.jpg']);
   });
 
+  test('ranger un papier parmi les anciennes versions le garde, avec sa photo', () async {
+    final vFolder = await controller.addFolder('Dossier test');
+    await controller.addPaper(
+      vFolder.id,
+      PaperKind.payslip,
+      DateTime(2026, 11),
+      pSource: ProofSource.camera,
+    );
+    final vId = controller.papersFor(vFolder.id).single.id;
+
+    await controller.setPaperArchived(vId, pArchived: true);
+
+    expect(controller.papersFor(vFolder.id), isEmpty);
+    expect(controller.archivedFor(vFolder.id).single.id, vId);
+    expect(proofs.removed, isEmpty);
+
+    await controller.setPaperArchived(vId, pArchived: false);
+
+    expect(controller.papersFor(vFolder.id).single.id, vId);
+    expect(controller.archivedFor(vFolder.id), isEmpty);
+  });
+
   test('supprimer un dossier retire ses règles, ses papiers, ses à-faire et ses photos', () async {
     final vA = await controller.addFolder('A');
     final vB = await controller.addFolder('B');

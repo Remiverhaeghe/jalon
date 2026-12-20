@@ -152,6 +152,7 @@ class Paper {
     this.proof,
     this.bank,
     this.account,
+    this.archived = false,
   });
 
   final String id;
@@ -168,6 +169,20 @@ class Paper {
   /// Nom du compte d'un relevé (« compte joint », « livret ») quand une banque en tient plusieurs.
   final String? account;
 
+  /// Ancienne version remplacée par un papier plus récent : gardée, mais plus dans les listes.
+  final bool archived;
+
+  Paper withArchived({required bool pArchived}) => Paper(
+    id: id,
+    folderId: folderId,
+    kind: kind,
+    period: period,
+    proof: proof,
+    bank: bank,
+    account: account,
+    archived: pArchived,
+  );
+
   Paper withBank(String? pBank) => Paper(
     id: id,
     folderId: folderId,
@@ -176,6 +191,7 @@ class Paper {
     proof: proof,
     bank: pBank,
     account: account,
+    archived: archived,
   );
 
   Paper withAccount(String? pAccount) => Paper(
@@ -186,6 +202,7 @@ class Paper {
     proof: proof,
     bank: bank,
     account: pAccount == null || pAccount.trim().isEmpty ? null : pAccount.trim(),
+    archived: archived,
   );
 
   Map<String, Object?> toJson() => {
@@ -196,6 +213,7 @@ class Paper {
     if (proof != null) 'proof': proof,
     if (bank != null) 'bank': bank,
     if (account != null) 'account': account,
+    if (archived) 'archived': true,
   };
 
   static Paper? fromJson(Object? pJson) {
@@ -219,6 +237,7 @@ class Paper {
       proof: vProof is String ? vProof : null,
       bank: pJson['bank'] is String ? pJson['bank'] as String : null,
       account: pJson['account'] is String ? pJson['account'] as String : null,
+      archived: pJson['archived'] == true,
     );
   }
 }

@@ -381,4 +381,27 @@ void main() {
     expect(find.textContaining('Sans locataire depuis le'), findsOneWidget);
     expect(find.textContaining('30 jours'), findsOneWidget);
   });
+
+  testWidgets('un déficit foncier reportable se lit avec sa dernière année d\'imputation', (
+    pTester,
+  ) async {
+    await open(
+      pTester,
+      RentalData(
+        units: const [RentalUnit(id: 'v', name: 'Studio fictif')],
+        expenses: [
+          RentalExpense(
+            id: 'i',
+            unitId: 'v',
+            kind: RentalExpenseKind.loanInterest,
+            amountCents: 500000,
+            paidOn: DateTime(2025, 6, 1),
+          ),
+        ],
+      ),
+    );
+
+    expect(find.byKey(const Key('rental-deficit-card')), findsOneWidget);
+    expect(find.textContaining('jusqu\'en 2035'), findsOneWidget);
+  });
 }
