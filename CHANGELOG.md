@@ -10,6 +10,7 @@
 
 ### Ajouté
 
+- Relevés : un PDF protégé par un mot de passe, ou à la structure inconnue, le dit clairement au lieu d'un message unique ; le journal ne garde que le type d'échec.
 - Plus : un écran « Santé de l'appli » dit si l'envoi hebdomadaire vers le PC est à jour, et compte les papiers sans fichier, les papiers à jeter et les relevés sans banque.
 - Accueil : les papiers dont le délai de conservation est passé sont signalés sur l'accueil, avec de quoi les retirer d'un coup.
 - Accueil : la carte « Impôts » compare l'acompte noté à l'estimation (loyers imposables de l'an dernier × taux) et signale un écart de plus de 20 %.
