@@ -151,6 +151,7 @@ class Paper {
     required this.period,
     this.proof,
     this.bank,
+    this.account,
   });
 
   final String id;
@@ -164,8 +165,28 @@ class Paper {
   /// Banque d'un relevé de compte (identifiant de `StatementBank`) ; null tant qu'elle n'est pas lue.
   final String? bank;
 
-  Paper withBank(String? pBank) =>
-      Paper(id: id, folderId: folderId, kind: kind, period: period, proof: proof, bank: pBank);
+  /// Nom du compte d'un relevé (« compte joint », « livret ») quand une banque en tient plusieurs.
+  final String? account;
+
+  Paper withBank(String? pBank) => Paper(
+    id: id,
+    folderId: folderId,
+    kind: kind,
+    period: period,
+    proof: proof,
+    bank: pBank,
+    account: account,
+  );
+
+  Paper withAccount(String? pAccount) => Paper(
+    id: id,
+    folderId: folderId,
+    kind: kind,
+    period: period,
+    proof: proof,
+    bank: bank,
+    account: pAccount == null || pAccount.trim().isEmpty ? null : pAccount.trim(),
+  );
 
   Map<String, Object?> toJson() => {
     'id': id,
@@ -174,6 +195,7 @@ class Paper {
     'period': dateToJson(period),
     if (proof != null) 'proof': proof,
     if (bank != null) 'bank': bank,
+    if (account != null) 'account': account,
   };
 
   static Paper? fromJson(Object? pJson) {
@@ -196,6 +218,7 @@ class Paper {
       period: vPeriod,
       proof: vProof is String ? vProof : null,
       bank: pJson['bank'] is String ? pJson['bank'] as String : null,
+      account: pJson['account'] is String ? pJson['account'] as String : null,
     );
   }
 }
