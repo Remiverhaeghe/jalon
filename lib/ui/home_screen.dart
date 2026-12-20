@@ -28,6 +28,7 @@ import 'profile_picker.dart';
 import 'reviews_screen.dart';
 import 'search_screen.dart';
 import 'budget_home_card.dart';
+import 'week_home_card.dart';
 import 'tax_home_card.dart';
 import 'security_sheet.dart';
 import 'statements_screen.dart';
@@ -415,6 +416,7 @@ class _BodyState extends State<_Body> {
             listenable: vSettings,
             builder: (pContext, _) => TaxHomeCard(items: items, settings: vSettings),
           ),
+        WeekHomeCard(items: items),
         BudgetHomeCard(items: items, settings: widget.settings),
         if (widget.papers case final PapersController vPapers) ...[
           const SizedBox(height: 8),
