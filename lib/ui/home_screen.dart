@@ -135,10 +135,8 @@ class HomeScreen extends StatelessWidget {
             key: const Key('open-search'),
             icon: const Icon(Icons.search),
             tooltip: vTexts.globalSearchTitle,
-            onPressed: () => _push(
-              pContext,
-              SearchScreen(items: items, papers: papers, settings: settings),
-            ),
+            onPressed: () =>
+                _push(pContext, SearchScreen(items: items, papers: papers, settings: settings)),
           ),
         ],
         bottom: !showMenu

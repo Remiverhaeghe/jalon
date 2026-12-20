@@ -49,7 +49,9 @@ Future<void> open(
   pTester.view.devicePixelRatio = 1;
   addTearDown(pTester.view.reset);
   await pTester.pumpWidget(
-    localized(SearchScreen(items: vItems, papers: pWithPapers ? vPapers : null, settings: pSettings)),
+    localized(
+      SearchScreen(items: vItems, papers: pWithPapers ? vPapers : null, settings: pSettings),
+    ),
   );
 }
 
@@ -63,7 +65,9 @@ void main() {
     await open(pTester);
 
     expect(
-      find.text('Chercher dans les éléments, dossiers, papiers, à-faire, dépenses de logement et reçus'),
+      find.text(
+        'Chercher dans les éléments, dossiers, papiers, à-faire, dépenses de logement et reçus',
+      ),
       findsWidgets,
     );
     expect(find.byType(ListTile), findsNothing);
@@ -89,7 +93,9 @@ void main() {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     await vSettings.setRental(
-      const RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]).withExpense(
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+      ).withExpense(
         RentalExpense(
           id: 'e',
           unitId: 'v',
