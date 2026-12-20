@@ -108,6 +108,18 @@ class ItemsController extends ChangeNotifier {
     await _sync();
   }
 
+  var _familyHours = const <DueFamily, int>{};
+
+  /// Heures de rappel propres à une famille (abonnements, entretien, garanties) ; reprogramme
+  /// quand elles changent.
+  Future<void> setFamilyHours(Map<DueFamily, int> pHours) async {
+    if (mapEquals(pHours, _familyHours)) {
+      return;
+    }
+    _familyHours = Map.unmodifiable(pHours);
+    await _sync();
+  }
+
   var _followUps = const <FollowUpReminder>[];
 
   /// Remplace les rappels de relance des démarches en attente et reprogramme ; sans effet si la
@@ -336,6 +348,7 @@ class ItemsController extends ChangeNotifier {
           ],
           now,
           pHour: _hour,
+          pFamilyHours: _familyHours,
         ))
           // Un rappel reporté ne sonne pas avant le jour choisi, ni pendant une pause
           if (!_snoozed(vReminder) && !isPausedAt(vReminder.at, _pausedUntil)) vReminder,

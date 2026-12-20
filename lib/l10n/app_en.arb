@@ -1669,6 +1669,8 @@
   "reminderHourTitle": "Reminder time",
   "reminderHourOption": "{hour}:00",
   "@reminderHourOption": {"placeholders": {"hour": {"type": "int"}}},
+  "reminderHourFamilyTitle": "Time per family",
+  "reminderHourFamilyDefault": "General time",
   "followUpTitle": "Suggest a follow-up after",
   "followUpOption": "{days} days",
   "@followUpOption": {"placeholders": {"days": {"type": "int"}}},
