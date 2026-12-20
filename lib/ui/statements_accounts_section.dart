@@ -47,6 +47,18 @@ List<Widget> statementsAccountsSection(
           key: Key('accounts-${vSummary.name}'),
         ),
       ),
+    for (final vSummary in pSummaries)
+      Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: Text(
+          pTexts.accountsNet(
+            vSummary.name.isEmpty ? pTexts.accountsUnnamed : vSummary.name,
+            money(vSummary.periodNetCents),
+            vSummary.monthCount,
+          ),
+          key: Key('accounts-net-${vSummary.name}'),
+        ),
+      ),
   ];
 }
 
@@ -78,6 +90,38 @@ List<Widget> statementsForecastSection(
         pForecast.upcomingCount,
       ),
       key: const Key('forecast-body'),
+    ),
+  ];
+}
+
+/// Estimation de l'année au rythme des mois lus ; rien sans deux mois complets.
+List<Widget> statementsYearSection(
+  BuildContext pContext,
+  AppLocalizations pTexts, {
+  required YearForecast? pForecast,
+}) {
+  if (pForecast == null) {
+    return const [];
+  }
+  final vLocale = Localizations.localeOf(pContext);
+  String money(int pCents) => formatMoney(pCents, pLanguage: vLocale.languageCode);
+
+  return [
+    const SizedBox(height: 16),
+    Text(
+      pTexts.yearForecastTitle,
+      key: const Key('year-forecast-title'),
+      style: Theme.of(pContext).textTheme.titleMedium,
+    ),
+    const SizedBox(height: 8),
+    Text(
+      pTexts.yearForecastBody(
+        pForecast.monthsRead,
+        money(pForecast.projectedSpentCents),
+        money(pForecast.projectedIncomeCents),
+        money(pForecast.projectedLeftCents),
+      ),
+      key: const Key('year-forecast-body'),
     ),
   ];
 }

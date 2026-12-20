@@ -7,6 +7,7 @@ import 'statement.dart';
 import 'statement_categories.dart';
 import 'statement_money.dart';
 import 'statement_recurring.dart';
+import 'statement_review.dart';
 
 /// Un paiement bien plus élevé que les autres du même commerçant.
 class UnusualCharge {
@@ -20,6 +21,44 @@ class UnusualCharge {
   int get cents => -line.cents;
 }
 
+/// Une famille de dépenses comparée au même mois de l'an dernier.
+class YearChange {
+  const YearChange({required this.category, required this.nowCents, required this.beforeCents});
+
+  final StatementCategory category;
+  final int nowCents;
+  final int beforeCents;
+
+  int get deltaCents => nowCents - beforeCents;
+}
+
+/// Les familles dont la dépense du mois [pMonth] diffère le plus de celle du même mois un an plus
+/// tôt (au moins 10 euros d'écart et un montant l'an dernier), au plus cinq, les plus fortes
+/// d'abord.
+List<YearChange> yearChanges(
+  Iterable<StatementLine> pLines,
+  DateTime pMonth, {
+  Map<String, StatementCategory> pOverrides = const {},
+}) {
+  final vByMonth = spendingByMonth(pLines, pOverrides: pOverrides);
+  final vNow = vByMonth[DateTime(pMonth.year, pMonth.month)] ?? const {};
+  final vBefore = vByMonth[DateTime(pMonth.year - 1, pMonth.month)] ?? const {};
+  final vChanges = [
+    for (final vEntry in vBefore.entries)
+      if (vEntry.key != StatementCategory.income &&
+          vEntry.key != StatementCategory.savings &&
+          vEntry.value > 0 &&
+          ((vNow[vEntry.key] ?? 0) - vEntry.value).abs() >= 1000)
+        YearChange(
+          category: vEntry.key,
+          nowCents: vNow[vEntry.key] ?? 0,
+          beforeCents: vEntry.value,
+        ),
+  ]..sort((pA, pB) => pB.deltaCents.abs().compareTo(pA.deltaCents.abs()));
+
+  return vChanges.take(5).toList();
+}
+
 class StatementInsights {
   const StatementInsights({
     required this.month,
@@ -29,6 +68,7 @@ class StatementInsights {
     required this.fixedPercent,
     required this.biggest,
     required this.unusual,
+    this.yearChanges = const [],
   });
 
   /// Dernier mois couvert par les relevés.
@@ -50,8 +90,15 @@ class StatementInsights {
   final List<StatementLine> biggest;
   final List<UnusualCharge> unusual;
 
+  /// Écarts avec le même mois de l'an dernier, par famille.
+  final List<YearChange> yearChanges;
+
   bool get isEmpty =>
-      keptPercent == null && fixedMonthlyCents == 0 && biggest.isEmpty && unusual.isEmpty;
+      keptPercent == null &&
+      fixedMonthlyCents == 0 &&
+      biggest.isEmpty &&
+      unusual.isEmpty &&
+      yearChanges.isEmpty;
 }
 
 int _median(List<int> pValues) {
@@ -130,5 +177,6 @@ StatementInsights? buildStatementInsights(
     fixedPercent: vAverageIncome > 0 && vFixed > 0 ? percent(vFixed, vAverageIncome) : null,
     biggest: vBiggest.take(5).toList(),
     unusual: unusualCharges(pLines),
+    yearChanges: yearChanges(pLines, vLast.month, pOverrides: pOverrides),
   );
 }
