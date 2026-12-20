@@ -247,4 +247,20 @@ void main() {
       expect(PaperTodo.fromJson(vTodo.toJson())!.stage, TodoStage.todo);
     });
   });
+
+  test('une ancienne version se garde dans le JSON, et un papier ordinaire n\'a pas la clé', () {
+    final vPaper = Paper(
+      id: 'a',
+      folderId: 'f',
+      kind: PaperKind.payslip,
+      period: DateTime(2026, 11),
+    );
+
+    expect(vPaper.toJson().containsKey('archived'), isFalse);
+    expect(Paper.fromJson(vPaper.toJson())!.archived, isFalse);
+
+    final vOld = vPaper.withArchived(pArchived: true).withBank('cic').withAccount('Joint');
+
+    expect(Paper.fromJson(vOld.toJson())!.archived, isTrue);
+  });
 }
