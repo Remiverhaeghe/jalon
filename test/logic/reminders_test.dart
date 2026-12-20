@@ -121,4 +121,32 @@ void main() {
     expect(plannedReminders([vEvent], vNow).single.at, DateTime(2027, 1, 17, 18));
     expect(JalonItem.fromJson(vEvent.item.toJson())!.remindHour, 18);
   });
+
+  test('l\'heure de la famille passe avant l\'heure générale, celle de l\'élément avant tout', () {
+    final vList = plannedReminders(
+      [
+        _event(DateTime(2027, 1, 20), pRemind: const [3]),
+      ],
+      vNow,
+      pHour: 9,
+      pFamilyHours: const {DueFamily.subscription: 18},
+    );
+
+    expect(vList.single.at, DateTime(2027, 1, 17, 18));
+
+    final vOwn = DueEvent(
+      item: const JalonItem(
+        id: 'x',
+        family: DueFamily.subscription,
+        name: 'X',
+        remindDays: [3],
+        remindHour: 7,
+      ),
+      kind: DueKind.renewal,
+      date: DateTime(2027, 1, 20),
+    );
+    final vOther = plannedReminders([vOwn], vNow, pFamilyHours: const {DueFamily.subscription: 18});
+
+    expect(vOther.single.at, DateTime(2027, 1, 17, 7));
+  });
 }
