@@ -100,7 +100,7 @@ final _balance = RegExp(
 // « D », « DB » derrière (un « + » devant ou des étoiles autour, comme à la Société Générale, sont
 // admis), milliers séparés par un point ou une espace.
 final _balanceNamed = RegExp(
-  r'(?:SOLDE\s+PR[EÉ]C[EÉ]DENT|NOUVEAU\s+SOLDE)(?:\s+AU\s+\d{2}/\d{2}/\d{4})?\s+'
+  r'(?:SOLDE\s+PR[EÉ]C[EÉ]DENT|ANCIEN\s+SOLDE|NOUVEAU\s+SOLDE)(?:\s+AU\s+\d{2}/\d{2}/\d{4}\s*|\s+)'
   r'([-+]\s?)?(\d[\d. \u00a0]*,\d{2})(?:\s*(D|DB|DEBIT|DEBITEUR|C|CR|CREDIT|CREDITEUR))?'
   r'(?:\s*\*+)?\s*$',
   caseSensitive: false,

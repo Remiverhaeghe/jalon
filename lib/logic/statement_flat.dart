@@ -21,6 +21,11 @@ final _flatOpen = RegExp(r'^\s*(\d{2}/\d{2}/\d{4})\s+\d{2}/\d{2}/\d{4}\s+(\S.*?)
 
 final _loneAmount = RegExp(r'^\s*(\d{1,3}(?:[.\u00a0 ]\d{3})*,\d{2}|\d+,\d{2})\s*$');
 
+// Fin d'une opération ouverte : la suite du libellé et le montant, parfois collé au dernier mot.
+final _flatTail = RegExp(
+  r'^\s*(.*?[^\d.,\u00a0\s])\s*(\d{1,3}(?:[.\u00a0]\d{3})*,\d{2}|\d+,\d{2})\s*$',
+);
+
 final _creditWords = RegExp(
   r'\b(VIR(?:EMENT)?\s+(?:SEPA\s+|INST(?:ANTANE)?\s+)?RE[CÇ]U|VIR(?:EMENT)?\s+DE\b|REMISE|'
   r'REMBOURSEMENT|AVOIR|DEPOT|D[ÉE]P[ÔO]T|SALAIRE|ANNULATION|ENCAISSEMENT|'
@@ -106,6 +111,7 @@ FlatStatement parseFlatStatement(String pText) {
   int? vPrevious;
   final vUnread = <String>[];
   ({String date, String label})? vPending;
+  var vPendingLines = 0;
   void add(String pDate, String pLabelText, String pAmount) {
     final vLabel = pLabelText.replaceAll(RegExp(r'\s+'), ' ').trim();
     final vDate = parseStatementDate(pDate);
@@ -124,6 +130,7 @@ FlatStatement parseFlatStatement(String pText) {
     if (vPending != null) {
       vUnread.add(lineShape(vPending!.label));
       vPending = null;
+      vPendingLines = 0;
     }
   }
 
@@ -151,10 +158,19 @@ FlatStatement parseFlatStatement(String pText) {
     } else if (_flatOpen.firstMatch(vRow) case final RegExpMatch vOpen) {
       dropPending();
       vPending = (date: vOpen[1]!, label: vOpen[2]!);
+      vPendingLines = 0;
     } else if (_loneAmount.firstMatch(vRow) case final RegExpMatch vLone when vPending != null) {
       final vOpen = vPending!;
       vPending = null;
       add(vOpen.date, vOpen.label, vLone[1]!.replaceAll(' ', ''));
+    } else if (vPending != null && vPendingLines == 0) {
+      // La ligne qui suit une opération ouverte porte la fin du libellé et le montant.
+      vPendingLines++;
+      if (_flatTail.firstMatch(vRow) case final RegExpMatch vTail) {
+        final vOpen = vPending!;
+        vPending = null;
+        add(vOpen.date, '${vOpen.label} ${vTail[1]}', vTail[2]!);
+      }
     }
   }
 
