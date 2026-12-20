@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/state/consultation_mode.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
@@ -99,6 +100,26 @@ void main() {
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('legal-body')), findsOneWidget);
     expect(find.textContaining('Rien ne part sur Internet'), findsOneWidget);
+  });
+
+  testWidgets('le mode consultation affiche son bandeau et se quitte d\'un geste', (
+    pTester,
+  ) async {
+    addTearDown(() => ConsultationMode.active = false);
+    await open(pTester);
+    await goTo(pTester, 'more');
+    await pTester.tap(find.byKey(const Key('more-settings')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('consultation-banner')), findsNothing);
+    await pTester.tap(find.byKey(const Key('settings-consultation')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('consultation-banner')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('consultation-exit')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('consultation-banner')), findsNothing);
   });
 
   testWidgets('Paramètres ouvre les proches et le journal avec envoi au PC', (pTester) async {
