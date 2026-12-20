@@ -665,11 +665,6 @@ class _BackupScreenState extends State<BackupScreen> {
               child: Text(vTexts.monthSummaryButton),
             ),
             TextButton(
-              key: const Key('backup-month-summary'),
-              onPressed: () => _shareMonthSummary(vTexts),
-              child: Text(vTexts.monthSummaryButton),
-            ),
-            TextButton(
               key: const Key('backup-year-review'),
               onPressed: () => _shareYearReview(vTexts),
               child: Text(vTexts.yearReviewButton),
