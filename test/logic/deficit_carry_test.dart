@@ -11,7 +11,9 @@ RentalExpense _interest(int pYear, int pCents) => RentalExpense(
 );
 
 void main() {
-  const vBase = RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]);
+  const vBase = RentalData(
+    units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+  );
 
   RentalData withDeficit2020() =>
       RentalData(units: vBase.units, expenses: [_interest(2020, 500000)]);
