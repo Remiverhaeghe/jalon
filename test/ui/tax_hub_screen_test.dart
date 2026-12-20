@@ -7,12 +7,13 @@ import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/tax_hub_screen.dart';
+import 'package:jalon/ui/unit_year_screen.dart';
 
 import '../support/fakes.dart';
 import '../support/localized.dart';
 
-Future<SettingsController> open(WidgetTester pTester, {bool pGaps = false}) async {
-  final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+Future<SettingsController> open(WidgetTester pTester, {bool pGaps = false, DateTime? pNow}) async {
+  final vItems = ItemsController(MemoryItemStore(const []), clock: () => pNow ?? fixedNow);
   await vItems.load();
   final vSettings = SettingsController(MemorySettingsStore());
   await vSettings.load();
@@ -65,5 +66,24 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.text('Aide à la déclaration'), findsWidgets);
+  });
+
+  testWidgets('la date limite de déclaration apparaît à l\'approche du printemps', (pTester) async {
+    await open(pTester);
+
+    expect(find.byKey(const Key('tax-deadline')), findsNothing);
+
+    await open(pTester, pNow: DateTime(2027, 4, 20));
+
+    expect(find.byKey(const Key('tax-deadline')), findsOneWidget);
+    expect(find.textContaining('J-'), findsOneWidget);
+  });
+
+  testWidgets('le bilan par logement s\'ouvre depuis l\'écran Impôts', (pTester) async {
+    await open(pTester);
+    await pTester.tap(find.byKey(const Key('tax-units')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byType(UnitYearScreen), findsOneWidget);
   });
 }

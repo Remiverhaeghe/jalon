@@ -5,8 +5,10 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/accounting_pdf.dart';
 import '../logic/declaration_gaps.dart';
 import '../logic/declaration_sheet.dart';
+import '../logic/due.dart';
 import '../logic/money.dart';
 import '../logic/profiles.dart';
+import '../logic/rental_reminder.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
@@ -14,6 +16,7 @@ import 'declaration_screen.dart';
 import 'receipt_dialog.dart';
 import 'rental_accounting_export.dart';
 import 'tax_receipts_screen.dart';
+import 'unit_year_screen.dart';
 import 'year_budget_screen.dart';
 
 /// Impôts : la déclaration, les reçus et le budget de l'année au même endroit, ce qui manque avant
@@ -77,8 +80,24 @@ class TaxHubScreen extends StatelessWidget {
         builder: (pContext, _) {
           final vGaps = declarationGaps(settings.rental, settings.taxReceipts, vYear);
 
+          final vDeadline = nextDeclarationDeadline(items.now, DeclarationZone.first);
+          final vDays = daysUntil(vDeadline, items.now);
+
           return ListView(
             children: [
+              if (vDays <= 60)
+                ListTile(
+                  key: const Key('tax-deadline'),
+                  leading: const Icon(Icons.event_outlined),
+                  title: Text(
+                    vTexts.taxHubDeadline(
+                      DateFormat.yMMMMd(
+                        Localizations.localeOf(pContext).toString(),
+                      ).format(vDeadline),
+                      vDays,
+                    ),
+                  ),
+                ),
               for (final vGap in vGaps)
                 ListTile(
                   key: Key('tax-gap-${vGap.name}'),
@@ -118,7 +137,18 @@ class TaxHubScreen extends StatelessWidget {
                 leading: const Icon(Icons.event_note_outlined),
                 title: Text(vTexts.yearBudgetTitle),
                 trailing: const Icon(Icons.chevron_right),
-                onTap: () => _push(pContext, YearBudgetScreen(items: items, settings: settings)),
+                onTap: () => _push(
+                  pContext,
+                  YearBudgetScreen(items: items, settings: settings, readPhoto: readPhoto),
+                ),
+              ),
+              ListTile(
+                key: const Key('tax-units'),
+                leading: const Icon(Icons.real_estate_agent_outlined),
+                title: Text(vTexts.taxHubUnits),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () =>
+                    _push(pContext, UnitYearScreen(settings: settings, clock: () => items.now)),
               ),
               ListTile(
                 key: const Key('tax-accountant'),

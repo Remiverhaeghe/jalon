@@ -192,4 +192,35 @@ void main() {
     expect(vSettings.taxSpouseSharePercent, 50);
     expect(vSettings.taxInstallmentCents, 5250);
   });
+
+  testWidgets('la photo de l\'avis remplit le taux, ou dit qu\'elle n\'a rien lu', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+    await vItems.load();
+    var vText = 'Avis\nTaux de prélèvement à la source : 11,5 %';
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(
+      localized(YearBudgetScreen(items: vItems, settings: vSettings, readPhoto: () async => vText)),
+    );
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('budget-installment')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('installment-photo')));
+    await pTester.pumpAndSettle();
+
+    expect(
+      pTester.widget<TextField>(find.byKey(const Key('installment-rate'))).controller!.text,
+      '11,5',
+    );
+    expect(find.byKey(const Key('installment-photo-message')), findsOneWidget);
+
+    vText = 'Rien d\'utile';
+    await pTester.tap(find.byKey(const Key('installment-photo')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Aucun taux lu'), findsOneWidget);
+  });
 }
