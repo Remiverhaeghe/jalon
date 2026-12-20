@@ -8,6 +8,7 @@ import '../logic/follow_up_reminders.dart';
 import '../logic/item.dart';
 import '../logic/item_changes.dart';
 import '../logic/promo.dart';
+import '../logic/reminder_pause.dart';
 import '../logic/reminders.dart';
 import '../logic/sunday_summary.dart';
 import '../logic/widget_data.dart';
@@ -80,6 +81,17 @@ class ItemsController extends ChangeNotifier {
       return;
     }
     _muted = {...pFamilies};
+    await _sync();
+  }
+
+  DateTime? _pausedUntil;
+
+  /// Met les rappels en pause jusqu'à la fin de [pDay] (nul : pas de pause) et reprogramme.
+  Future<void> setPausedUntil(DateTime? pDay) async {
+    if (pDay == _pausedUntil) {
+      return;
+    }
+    _pausedUntil = pDay;
     await _sync();
   }
 
@@ -301,8 +313,8 @@ class ItemsController extends ChangeNotifier {
           now,
           pHour: _hour,
         ))
-          // Un rappel reporté ne sonne pas avant le jour choisi
-          if (!_snoozed(vReminder)) vReminder,
+          // Un rappel reporté ne sonne pas avant le jour choisi, ni pendant une pause
+          if (!_snoozed(vReminder) && !isPausedAt(vReminder.at, _pausedUntil)) vReminder,
       ];
       final vSummaries = sundaySummaries(
         [
@@ -315,9 +327,18 @@ class ItemsController extends ChangeNotifier {
       );
       await vScheduler.replaceAll(
         vPlanned,
-        pFollowUps: _followUps,
-        pPapers: _papers,
-        pSummaries: vSummaries,
+        pFollowUps: [
+          for (final vFollow in _followUps)
+            if (!isPausedAt(vFollow.at, _pausedUntil)) vFollow,
+        ],
+        pPapers: [
+          for (final vPaper in _papers)
+            if (!isPausedAt(vPaper.at, _pausedUntil)) vPaper,
+        ],
+        pSummaries: [
+          for (final vSummary in vSummaries)
+            if (!isPausedAt(vSummary.at, _pausedUntil)) vSummary,
+        ],
       );
       noteActivity(
         'rappels',

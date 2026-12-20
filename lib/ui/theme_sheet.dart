@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/appearance.dart';
@@ -103,6 +104,40 @@ Future<void> showThemeSheet(BuildContext pContext, SettingsController pSettings)
                     value: !pSettings.mutedFamilies.contains(vFamily),
                     onChanged: (pOn) => pSettings.setFamilyMuted(vFamily, pMuted: !pOn),
                   ),
+                ListTile(
+                  key: const Key('pause-pick'),
+                  leading: const Icon(Icons.beach_access_outlined),
+                  title: Text(vTexts.pauseTitle),
+                  subtitle: Text(
+                    pSettings.pausedUntil == null
+                        ? vTexts.pauseNone
+                        : vTexts.pauseUntil(
+                            DateFormat.yMMMd(
+                              Localizations.localeOf(pSheetContext).toString(),
+                            ).format(pSettings.pausedUntil!),
+                          ),
+                  ),
+                  trailing: pSettings.pausedUntil == null
+                      ? null
+                      : IconButton(
+                          key: const Key('pause-clear'),
+                          icon: const Icon(Icons.close),
+                          tooltip: vTexts.pauseClear,
+                          onPressed: () => pSettings.setPausedUntil(null),
+                        ),
+                  onTap: () async {
+                    final vNow = DateTime.now();
+                    final vDay = await showDatePicker(
+                      context: pSheetContext,
+                      initialDate: pSettings.pausedUntil ?? vNow.add(const Duration(days: 7)),
+                      firstDate: vNow,
+                      lastDate: DateTime(vNow.year + 2, vNow.month, vNow.day),
+                    );
+                    if (vDay != null) {
+                      await pSettings.setPausedUntil(vDay);
+                    }
+                  },
+                ),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(

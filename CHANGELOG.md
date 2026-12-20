@@ -11,6 +11,7 @@
 ### Ajouté
 
 - Papiers : deux fiches de paie, avis ou attestations de la même période dans un dossier sont signalés comme doublon possible, comme les relevés de compte.
+- Rappels : une pause « vacances » dans les réglages coupe toutes les notifications (échéances, relances, papiers, résumé du dimanche) jusqu'à un jour choisi, puis elles reviennent d'elles-mêmes.
 - Papiers : après un import, un bouton « Un autre » du message de confirmation relance l'import pour ranger plusieurs documents à la suite.
 - Accueil : une carte « cette semaine » résume les échéances des sept prochains jours, la prochaine et le total des paiements d'abonnement.
 - Accueil : une carte « Logements loués » montre les loyers de l'année, les mois sans bail et le rendement net quand le prix de revient est saisi, avec un accès direct aux logements.

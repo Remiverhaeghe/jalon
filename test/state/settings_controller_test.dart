@@ -143,6 +143,23 @@ void main() {
     expect(vSettings.themeMode, ThemeMode.light);
   });
 
+  test('la pause des rappels se garde, et se retire', () async {
+    final vStore = MemorySettingsStore();
+    final vSettings = SettingsController(vStore);
+    await vSettings.load();
+    expect(vSettings.pausedUntil, isNull);
+
+    await vSettings.setPausedUntil(DateTime(2026, 12, 24, 15));
+
+    final vAgain = SettingsController(vStore);
+    await vAgain.load();
+    expect(vAgain.pausedUntil, DateTime(2026, 12, 24));
+
+    await vAgain.setPausedUntil(null);
+
+    expect(vAgain.pausedUntil, isNull);
+  });
+
   test('le délai de relance vaut 15 jours tant qu\'on n\'en choisit pas un autre', () async {
     final vStore = MemorySettingsStore();
     final vSettings = SettingsController(vStore);
