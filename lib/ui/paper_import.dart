@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
+import '../logic/fire_and_log.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
 import '../state/papers_controller.dart';
@@ -119,7 +120,20 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
   await pPapers.addPapers([vPaper]);
   vSpan.end('papier rangé : ${vPaper.kind.name}');
   final vFolder = pPapers.folders.firstWhere((pFolder) => pFolder.id == vPaper.folderId);
-  vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importDone(vFolder.name))));
+  vMessenger.showSnackBar(
+    SnackBar(
+      content: Text(vTexts.importDone(vFolder.name)),
+      action: SnackBarAction(
+        key: const Key('import-another'),
+        label: vTexts.importAnother,
+        onPressed: () {
+          if (pContext.mounted) {
+            fireAndLog('import suivant', importPaper(pContext, pPapers));
+          }
+        },
+      ),
+    ),
+  );
 
   return true;
 }

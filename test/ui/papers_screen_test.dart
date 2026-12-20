@@ -421,6 +421,7 @@ void main() {
     expect(vPaper.period, DateTime(2026, 11));
     expect(vPaper.proof, 'doc.pdf');
     expect(find.text('Rangé dans Paul Fictif'), findsOneWidget);
+    expect(find.byKey(const Key('import-another')), findsOneWidget);
   });
 
   testWidgets('renoncer à l\'import efface le document rangé', (pTester) async {

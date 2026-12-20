@@ -10,6 +10,7 @@
 
 ### Ajouté
 
+- Papiers : après un import, un bouton « Un autre » du message de confirmation relance l'import pour ranger plusieurs documents à la suite.
 - Relevés : un PDF protégé par un mot de passe, ou à la structure inconnue, le dit clairement au lieu d'un message unique ; le journal ne garde que le type d'échec.
 - Plus : un écran « Santé de l'appli » dit si l'envoi hebdomadaire vers le PC est à jour, et compte les papiers sans fichier, les papiers à jeter et les relevés sans banque.
 - Accueil : les papiers dont le délai de conservation est passé sont signalés sur l'accueil, avec de quoi les retirer d'un coup.

@@ -104,6 +104,7 @@
   "importDuplicateKeep": "Garder les deux",
   "importDone": "Rangé dans {folder}",
   "@importDone": {"placeholders": {"folder": {"type": "String"}}},
+  "importAnother": "Un autre",
   "classeurIsDocument": "C'est un document, pas le point du Classeur : utilise « Importer un document ».",
   "classeurTitle": "Point du Classeur",
   "classeurInvalid": "Ce fichier n'est pas un point du Classeur (jalon-papiers.json).",

@@ -104,6 +104,7 @@
   "importDuplicateKeep": "Keep both",
   "importDone": "Filed in {folder}",
   "@importDone": {"placeholders": {"folder": {"type": "String"}}},
+  "importAnother": "Another one",
   "classeurIsDocument": "This is a document, not the Classeur summary: use “Import a document”.",
   "classeurTitle": "Classeur report",
   "classeurInvalid": "This file is not a Classeur report (jalon-papiers.json).",
