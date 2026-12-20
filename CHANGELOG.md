@@ -12,6 +12,7 @@
 
 ### Ajouté
 
+- Relevés : en tête, des indicateurs colorés (part gardée, charges fixes, paiements inhabituels, solde) et une roue des dépenses par famille (dernier mois ou toute la période) avec sa légende chiffrée ; le détail de l'analyse est replié derrière « Détail de l'analyse » et l'introduction disparaît une fois un relevé lu.
 - Relevés : variation de chaque compte sur la période lue, prévision de l'année au rythme des mois complets, et écart par famille avec le même mois de l'an dernier ; l'accueil signale les mois de relevé qui manquent, par banque et compte reconnus.
 - Sauvegarde : « Fiche du profil à partager (PDF) » : les prochaines échéances et les contrats avec référence ou contact du profil montré, à envoyer à un proche sans Internet et à lire sans l'appli.
 - Accueil : une carte « Budgets » signale les familles dont le plafond du dernier mois lu est atteint à 80 % ou dépassé ; les alertes sont calculées quand l'écran Relevés lit les relevés rangés et gardées dans les réglages (hors sauvegarde), donc l'accueil ne relit rien.

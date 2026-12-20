@@ -33,7 +33,10 @@ import '../storage/pdf_text.dart';
 import '../storage/text_clipboard.dart';
 import 'key_tiles.dart';
 import 'letters_screen.dart';
+import '../logic/statement_indicators.dart';
+import 'category_donut.dart';
 import 'statements_accounts_section.dart';
+import 'statements_indicators_row.dart';
 import 'statements_advice_sections.dart';
 import 'statements_money_sections.dart';
 import 'statements_expense_section.dart';
@@ -59,9 +62,13 @@ class StatementsScreen extends StatefulWidget {
     this.sealIterations = defaultIterations,
     this.initialBytes,
     this.papers,
+    this.collapseDetail = false,
   });
 
   final ItemsController items;
+
+  /// Replie le détail de l'analyse derrière les indicateurs (l'accueil de l'onglet Analyses).
+  final bool collapseDetail;
 
   /// Réglages où se rangent les choix de famille et les budgets ; sans eux, l'écran les ignore.
   final SettingsController? settings;
@@ -485,6 +492,84 @@ class _StatementsScreenState extends State<StatementsScreen> {
     return {for (final vEntry in vByAccount.entries) vEntry.key: mergeStatements(vEntry.value)};
   }
 
+  /// Tout le détail de l'analyse, sous les indicateurs.
+  List<Widget> _detail(BuildContext pContext, AppLocalizations vTexts, List<StatementLine> vLines) =>
+      [
+        ...statementsInsightsSection(
+            pContext,
+            vTexts,
+            pLines: vLines,
+            pRules: widget.settings?.statementRules ?? const {},
+          ),
+        ...[
+          ...statementsAccountsSection(
+            pContext,
+            vTexts,
+            pSummaries: accountSummaries(
+              _linesByAccount(),
+              pOverrides: widget.settings?.statementRules ?? const {},
+            ),
+          ),
+          ...statementsYearSection(
+            pContext,
+            vTexts,
+            pForecast: yearForecast(
+              vLines,
+              widget.items.now,
+              pOverrides: widget.settings?.statementRules ?? const {},
+            ),
+          ),
+          ...statementsForecastSection(
+            pContext,
+            vTexts,
+            pForecast: monthForecast(
+              vLines,
+              widget.items.now,
+              pOverrides: widget.settings?.statementRules ?? const {},
+            ),
+          ),
+        ],
+        if (widget.settings != null)
+          ListenableBuilder(
+            listenable: widget.settings!,
+            builder: (pBuilder, _) => Column(
+              children: [
+                StatementsRentSection(lines: vLines, settings: widget.settings!),
+                StatementsExpenseSection(lines: vLines, settings: widget.settings!),
+              ],
+            ),
+          ),
+        ...StatementsSections(
+            lines: vLines,
+            skipped: _skipped,
+            checked: _checked,
+            failed: _failed,
+            items: widget.items,
+            settings: widget.settings,
+            added: _added,
+            onAdd: _add,
+            onChanged: () => setState(() {}),
+          ).build(pContext, vTexts),
+        ...statementsAdviceSections(
+            pContext,
+            vTexts,
+            pLines: vLines,
+            pRules: widget.settings?.statementRules ?? const {},
+            pNow: widget.items.now,
+            pSettings: widget.settings,
+            pOnChanged: () => setState(() {}),
+          ),
+        ...statementsMoneySections(
+            pContext,
+            vTexts,
+            pLines: vLines,
+            pRules: widget.settings?.statementRules ?? const {},
+            pNow: widget.items.now,
+            pSettings: widget.settings,
+            pClipboard: widget.clipboard,
+          ),
+      ];
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -508,8 +593,10 @@ class _StatementsScreenState extends State<StatementsScreen> {
                             : vTexts.statementsStoredCount(_storedCount),
                       ),
               ),
-            Text(vTexts.statementsIntro),
-            const SizedBox(height: 12),
+            if (!(widget.collapseDetail && vLines.isNotEmpty)) ...[
+              Text(vTexts.statementsIntro),
+              const SizedBox(height: 12),
+            ],
             FilledButton(
               key: const Key('statements-pick'),
               onPressed: () => _choose(vTexts, pAppend: false),
@@ -560,88 +647,41 @@ class _StatementsScreenState extends State<StatementsScreen> {
                       : AppLocalizations.of(context).statementsScanned,
                 ),
               ),
+            if (vLines.isNotEmpty && widget.collapseDetail)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: StatementsIndicatorsRow(
+                  indicators: statementIndicators(
+                    statementFigures(vLines),
+                    buildStatementInsights(
+                      vLines,
+                      pOverrides: widget.settings?.statementRules ?? const {},
+                    ),
+                  ),
+                ),
+              ),
+            if (vLines.isNotEmpty && widget.collapseDetail)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: CategoryDonut(
+                  lines: vLines,
+                  rules: widget.settings?.statementRules ?? const {},
+                ),
+              ),
             if (statementFigures(vLines) case final vFigures?)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: _figures(pContext, vTexts, vFigures),
               ),
-            if (vLines.isNotEmpty)
-              ...statementsInsightsSection(
-                pContext,
-                vTexts,
-                pLines: vLines,
-                pRules: widget.settings?.statementRules ?? const {},
-              ),
-            if (vLines.isNotEmpty) ...[
-              ...statementsAccountsSection(
-                pContext,
-                vTexts,
-                pSummaries: accountSummaries(
-                  _linesByAccount(),
-                  pOverrides: widget.settings?.statementRules ?? const {},
-                ),
-              ),
-              ...statementsYearSection(
-                pContext,
-                vTexts,
-                pForecast: yearForecast(
-                  vLines,
-                  widget.items.now,
-                  pOverrides: widget.settings?.statementRules ?? const {},
-                ),
-              ),
-              ...statementsForecastSection(
-                pContext,
-                vTexts,
-                pForecast: monthForecast(
-                  vLines,
-                  widget.items.now,
-                  pOverrides: widget.settings?.statementRules ?? const {},
-                ),
-              ),
-            ],
-            if (vLines.isNotEmpty && widget.settings != null)
-              ListenableBuilder(
-                listenable: widget.settings!,
-                builder: (pBuilder, _) => Column(
-                  children: [
-                    StatementsRentSection(lines: vLines, settings: widget.settings!),
-                    StatementsExpenseSection(lines: vLines, settings: widget.settings!),
-                  ],
-                ),
-              ),
-            if (vLines.isNotEmpty)
-              ...StatementsSections(
-                lines: vLines,
-                skipped: _skipped,
-                checked: _checked,
-                failed: _failed,
-                items: widget.items,
-                settings: widget.settings,
-                added: _added,
-                onAdd: _add,
-                onChanged: () => setState(() {}),
-              ).build(pContext, vTexts),
-            if (vLines.isNotEmpty)
-              ...statementsAdviceSections(
-                pContext,
-                vTexts,
-                pLines: vLines,
-                pRules: widget.settings?.statementRules ?? const {},
-                pNow: widget.items.now,
-                pSettings: widget.settings,
-                pOnChanged: () => setState(() {}),
-              ),
-            if (vLines.isNotEmpty)
-              ...statementsMoneySections(
-                pContext,
-                vTexts,
-                pLines: vLines,
-                pRules: widget.settings?.statementRules ?? const {},
-                pNow: widget.items.now,
-                pSettings: widget.settings,
-                pClipboard: widget.clipboard,
-              ),
+            if (vLines.isNotEmpty && widget.collapseDetail)
+              ExpansionTile(
+                key: const Key('statements-detail'),
+                title: Text(vTexts.statementsDetail),
+                tilePadding: EdgeInsets.zero,
+                children: _detail(pContext, vTexts, vLines),
+              )
+            else if (vLines.isNotEmpty)
+              ..._detail(pContext, vTexts, vLines),
           ],
         ),
       ),

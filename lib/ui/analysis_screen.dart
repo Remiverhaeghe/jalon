@@ -56,7 +56,12 @@ class AnalysisScreen extends StatelessWidget {
             pIcon: Icons.account_balance_outlined,
             pTitle: vTexts.statementsTitle,
             pHint: vTexts.analysisStatementsHint,
-            pBuilder: (_) => StatementsScreen(items: items, settings: vSettings, papers: papers),
+            pBuilder: (_) => StatementsScreen(
+              items: items,
+              settings: vSettings,
+              papers: papers,
+              collapseDetail: true,
+            ),
           ),
           if (vSettings != null)
             _tile(
