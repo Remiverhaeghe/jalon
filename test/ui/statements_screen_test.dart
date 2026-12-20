@@ -100,6 +100,18 @@ void main() {
     expect(find.text('Aucune opération reconnue dans ce fichier.'), findsOneWidget);
   });
 
+  testWidgets('le bloc « À retenir » donne la part gardée et les charges qui reviennent', (
+    pTester,
+  ) async {
+    await _open(pTester, () async => _bytes(_csv()));
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('insights-title')), findsOneWidget);
+    expect(find.textContaining('Tu as gardé'), findsOneWidget);
+    expect(find.byKey(const Key('insights-fixed')), findsOneWidget);
+  });
+
   testWidgets('un loyer retrouvé sur le relevé se note reçu d\'un geste', (pTester) async {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
