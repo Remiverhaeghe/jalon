@@ -13,6 +13,9 @@
 ### Ajouté
 
 - Relevés : une ligne « Par compte » (entrés, sortis, part gardée du dernier mois) quand les relevés rangés couvrent plusieurs comptes, une prévision de fin de mois (reste estimé après les paiements qui reviennent encore) quand les relevés couvrent le mois en cours, et « Choisir plusieurs relevés » pour en lire plusieurs d'un coup.
+- Navigation : un onglet Analyses (bilans, relevés, budget de l'année) remplace l'onglet Papiers, qui passe en tête du menu Plus ; les relevés ne s'ouvrent plus qu'à un seul endroit.
+- Résumé du mois en PDF à partager (sauvegarde) : les échéances du mois en cours, triées, avec le nombre et le total des renouvellements d'abonnement qui ont un montant.
+- Relevés : l'écran Relevés (menu Plus et accueil) lit à l'ouverture les relevés déjà rangés dans les dossiers de papiers (les 24 plus récents) et affiche tout de suite l'analyse, au lieu de rester vide tant qu'on n'a pas choisi un fichier ; il dit combien de relevés rangés il a lus, ou qu'il n'y en a aucun.
 - Relevés : un bloc « À retenir » sous les chiffres clés : part des revenus gardée le dernier mois (et en moyenne sur la période), poids des charges qui reviennent dans les revenus, cinq plus grosses dépenses du mois et paiements inhabituels pour leur commerçant (au moins deux fois la médiane).
 - Relevés : l'écran Relevés (menu Plus et accueil) lit à l'ouverture les relevés déjà rangés dans les dossiers de papiers (les 24 plus récents) et affiche tout de suite l'analyse, au lieu de rester vide tant qu'on n'a pas choisi un fichier ; il dit combien de relevés rangés il a lus, ou qu'il n'y en a aucun.
 - Relevés : le compte (type et numéro, d'après « n° de compte » ou l'IBAN) est lu sur le relevé et sert à le classer sous sa banque, par exemple « Société Générale · Compte courant 00012345678 » ; un nom de compte choisi à la main n'est jamais remplacé, et le numéro n'est jamais écrit au journal.

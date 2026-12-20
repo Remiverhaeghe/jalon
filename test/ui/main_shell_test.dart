@@ -40,47 +40,55 @@ void main() {
     await open(pTester);
 
     expect(find.byKey(const Key('main-tabs')), findsOneWidget);
-    for (final vTab in ['today', 'agenda', 'papers', 'house', 'more']) {
+    for (final vTab in ['today', 'agenda', 'house', 'analysis', 'more']) {
       expect(find.byKey(Key('tab-$vTab')), findsOneWidget);
     }
     expect(find.byKey(const Key('home-menu')), findsNothing);
     expect(find.text('Rien à venir'), findsOneWidget);
   });
 
-  testWidgets('sans dossiers de papiers, l\'onglet Papiers n\'existe pas', (pTester) async {
+  testWidgets('sans dossiers de papiers, Plus n\'a pas l\'entrée Papiers', (pTester) async {
     await open(pTester, pWithPapers: false);
+    await goTo(pTester, 'more');
 
-    expect(find.byKey(const Key('tab-papers')), findsNothing);
-    expect(find.byKey(const Key('tab-more')), findsOneWidget);
+    expect(find.byKey(const Key('more-papers')), findsNothing);
+    expect(find.byKey(const Key('more-settings')), findsOneWidget);
   });
 
   testWidgets('chaque onglet ouvre son écran', (pTester) async {
     await open(pTester);
 
-    await goTo(pTester, 'papers');
-    expect(find.textContaining('Aucun dossier'), findsOneWidget);
     await goTo(pTester, 'house');
     expect(find.byKey(const Key('house-rental')), findsOneWidget);
     expect(find.byKey(const Key('house-car')), findsOneWidget);
+    await goTo(pTester, 'analysis');
+    expect(find.byKey(const Key('analysis-reviews')), findsOneWidget);
+    expect(find.byKey(const Key('analysis-statements')), findsOneWidget);
     await goTo(pTester, 'more');
-    expect(find.byKey(const Key('more-reviews')), findsOneWidget);
+    expect(find.byKey(const Key('more-papers')), findsOneWidget);
     expect(find.byKey(const Key('more-settings')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('more-papers')));
+    await pTester.pumpAndSettle();
+    expect(find.textContaining('Aucun dossier'), findsOneWidget);
+    await pTester.tap(find.byType(BackButton));
+    await pTester.pumpAndSettle();
     await goTo(pTester, 'today');
     expect(find.text('Rien à venir'), findsOneWidget);
   });
 
-  testWidgets('Plus ouvre les bilans, et Paramètres les mentions légales et la version', (
+  testWidgets('Analyses ouvre les bilans, et Paramètres les mentions légales et la version', (
     pTester,
   ) async {
     await open(pTester);
-    await goTo(pTester, 'more');
+    await goTo(pTester, 'analysis');
 
-    await pTester.tap(find.byKey(const Key('more-reviews')));
+    await pTester.tap(find.byKey(const Key('analysis-reviews')));
     await pTester.pumpAndSettle();
     expect(find.text('Bilans'), findsWidgets);
     await pTester.tap(find.byType(BackButton));
     await pTester.pumpAndSettle();
 
+    await goTo(pTester, 'more');
     await pTester.tap(find.byKey(const Key('more-settings')));
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('settings-journal')), findsOneWidget);
