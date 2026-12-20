@@ -250,6 +250,27 @@ void main() {
     },
   );
 
+  testWidgets('le calendrier du bailleur liste révision, assurance et retard', (pTester) async {
+    await open(
+      pTester,
+      vStudio.withLease(
+        RentalLease(
+          unitId: 'v',
+          tenant: 'Locataire fictif',
+          start: DateTime(2025, 9, 1),
+          rentCents: 65000,
+          irl: 142.06,
+          tenantInsuranceUntil: DateTime(2026, 11, 30),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('landlord-calendar')), findsOneWidget);
+    expect(find.text('Attestation d\'assurance du locataire à redemander'), findsOneWidget);
+    expect(find.text('Révision du loyer'), findsOneWidget);
+    expect(find.textContaining('en retard'), findsOneWidget);
+  });
+
   testWidgets('le rendement et la vacance s\'affichent sur la fiche', (pTester) async {
     await open(
       pTester,
