@@ -14,7 +14,9 @@ void main() {
 
   testWidgets('la pastille affiche les initiales de la banque', (pTester) async {
     await pTester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: BankBadge(bank: StatementBank.cic))),
+      const MaterialApp(
+        home: Scaffold(body: BankBadge(bank: StatementBank.cic)),
+      ),
     );
 
     expect(find.text('CIC'), findsOneWidget);
