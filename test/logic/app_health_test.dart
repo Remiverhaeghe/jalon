@@ -9,14 +9,14 @@ void main() {
   test('tout va bien quand rien ne manque', () {
     final vHealth = appHealth(
       [
-          Paper(
-            id: 'a',
-            folderId: 'f',
-            kind: PaperKind.payslip,
-            period: DateTime(2026, 11),
-            proof: 'a.jpg',
-          ),
-        ],
+        Paper(
+          id: 'a',
+          folderId: 'f',
+          kind: PaperKind.payslip,
+          period: DateTime(2026, 11),
+          proof: 'a.jpg',
+        ),
+      ],
       WeeklySend(enabled: true, publicKey: 'cle', lastSent: DateTime(2026, 12, 18)),
       vNow,
     );
@@ -28,15 +28,15 @@ void main() {
   test('papiers sans fichier, à jeter, relevé sans banque et envoi en retard se comptent', () {
     final vHealth = appHealth(
       [
-          Paper(id: 'a', folderId: 'f', kind: PaperKind.phoneBill, period: DateTime(2020, 3)),
-          Paper(
-            id: 'b',
-            folderId: 'f',
-            kind: PaperKind.bankStatement,
-            period: DateTime(2026, 11),
-            proof: 'b.pdf',
-          ),
-        ],
+        Paper(id: 'a', folderId: 'f', kind: PaperKind.phoneBill, period: DateTime(2020, 3)),
+        Paper(
+          id: 'b',
+          folderId: 'f',
+          kind: PaperKind.bankStatement,
+          period: DateTime(2026, 11),
+          proof: 'b.pdf',
+        ),
+      ],
       WeeklySend(enabled: true, publicKey: 'cle', lastSent: DateTime(2026, 11, 1)),
       vNow,
     );
