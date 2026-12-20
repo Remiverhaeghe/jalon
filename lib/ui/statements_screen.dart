@@ -12,6 +12,7 @@ import '../logic/money.dart';
 import '../logic/pdf_failure.dart';
 import '../logic/secret_box.dart';
 import '../logic/papers.dart';
+import '../logic/budget_alert.dart';
 import '../logic/statement.dart';
 import '../logic/statement_accounts.dart';
 import '../logic/statement_bank.dart';
@@ -139,6 +140,32 @@ class _StatementsScreenState extends State<StatementsScreen> {
   /// relus par reconnaissance de texte (trop long à l'ouverture).
   static const _storedMax = 24;
 
+  /// Garde pour l'accueil les plafonds atteints le dernier mois lu des relevés rangés.
+  void _publishBudgetAlerts() {
+    final vSettings = widget.settings;
+    final vLines = mergeStatements(_sources);
+    if (vSettings == null || vLines.isEmpty) {
+      return;
+    }
+    final vMonth = monthOf(
+      vLines.map((pLine) => pLine.date).reduce((pA, pB) => pA.isAfter(pB) ? pA : pB),
+    );
+    fireAndLog(
+      'alertes de budget',
+      vSettings.setBudgetAlerts(
+        budgetAlertsOf(
+          budgetStatuses(
+            vLines,
+            vSettings.statementBudgets,
+            vMonth,
+            pOverrides: vSettings.statementRules,
+          ),
+          vMonth,
+        ),
+      ),
+    );
+  }
+
   /// « Société Générale · Compte courant 00012345678 » : la banque et le compte du relevé rangé.
   String _accountLabel(Paper pPaper) {
     final vBank = StatementBank.fromId(pPaper.bank);
@@ -178,6 +205,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
       }
     }
     if (mounted) {
+      _publishBudgetAlerts();
       setState(() {
         _loadingStored = false;
         _storedCount = vRead;

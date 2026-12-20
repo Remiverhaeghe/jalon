@@ -21,6 +21,7 @@ import '../logic/pin_lock.dart';
 import '../logic/savings.dart';
 import '../logic/secret_box.dart';
 import '../logic/statement_categories.dart';
+import '../logic/budget_alert.dart';
 import '../logic/statement_review.dart';
 import '../logic/vault.dart';
 import '../storage/biometrics.dart';
@@ -89,6 +90,20 @@ class SettingsController extends ChangeNotifier {
       vRules[pKey] = pCategory;
     }
     _saved['statementRules'] = rulesToJson(vRules);
+    notifyListeners();
+    await _write();
+  }
+
+  /// Plafonds proches ou dépassés le dernier mois lu, pour l'accueil.
+  BudgetAlerts get budgetAlerts => BudgetAlerts.fromJson(_saved['budgetAlerts']);
+
+  /// Garde les alertes du mois [pMonth] ; n'écrit rien quand elles n'ont pas changé.
+  Future<void> setBudgetAlerts(BudgetAlerts pAlerts) async {
+    final vJson = pAlerts.toJson();
+    if (jsonEncode(_saved['budgetAlerts']) == jsonEncode(vJson)) {
+      return;
+    }
+    _saved['budgetAlerts'] = vJson;
     notifyListeners();
     await _write();
   }
