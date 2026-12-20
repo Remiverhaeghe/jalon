@@ -362,7 +362,7 @@ class FileProofStore implements ProofStore {
       noteActivity(
         'photos',
         'Lecture de la photo impossible : ${pError.runtimeType}'
-        '${pError is PlatformException ? ' (code ${pError.code})' : ''}',
+            '${pError is PlatformException ? ' (code ${pError.code})' : ''}',
         pLevel: LogLevel.error,
       );
 
