@@ -8,6 +8,7 @@ import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/rental.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/paper_store.dart';
@@ -273,6 +274,32 @@ void main() {
 
     expect(find.byKey(const Key('help-card')), findsNothing);
     expect(vSettings.helpSeen, isTrue);
+  });
+
+  testWidgets('un bailleur voit les étapes restantes avant de déclarer', (pTester) async {
+    final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
+    await vItems.load();
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(HomeScreen(items: vItems, settings: vSettings)));
+
+    expect(find.byKey(const Key('home-tax-card')), findsNothing);
+
+    await vSettings.setRental(
+      const RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('home-tax-card')), findsOneWidget);
+    expect(find.textContaining('5 étapes avant de déclarer'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('home-tax-card')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Avant de déclarer ${fixedNow.year}'), findsOneWidget);
   });
 
   testWidgets('le mot de bienvenue ouvre la visite guidée', (pTester) async {
