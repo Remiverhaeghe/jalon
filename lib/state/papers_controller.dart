@@ -267,6 +267,20 @@ class PapersController extends ChangeNotifier {
     ),
   );
 
+  /// Nomme le compte du relevé [pPaperId] (« compte joint ») ; un nom vide le retire.
+  Future<void> setPaperAccount(String pPaperId, String pAccount) => _apply(
+    PaperData(
+      folders: _data.folders,
+      identities: _data.identities,
+      rules: _data.rules,
+      papers: [
+        for (final vPaper in _data.papers)
+          if (vPaper.id == pPaperId) vPaper.withAccount(pAccount) else vPaper,
+      ],
+      todos: _data.todos,
+    ),
+  );
+
   /// Cherche la banque des relevés de [pFolderId] qui n'en ont pas encore, d'après leur texte, une
   /// seule fois par séance et par relevé ; ne change rien quand aucune banque n'est reconnue.
   Future<void> detectBanks(String pFolderId) async {
