@@ -10,6 +10,7 @@
 
 ### Ajouté
 
+- Accueil : une carte « À mettre de côté ce mois » donne la somme mensuelle pour couvrir les grosses dépenses qui restent cette année, et ouvre le budget de l'année.
 - Papiers : les relevés de compte d'un dossier se rangent par banque (CIC, Société Générale, LCL…), les mois les plus récents d'abord ; la banque est reconnue sur le texte du relevé, et un bouton permet de la choisir quand elle ne l'est pas.
 - Visionneuse PDF : un double toucher agrandit à l'endroit touché, des boutons + et − zooment, et on se déplace d'un doigt dans tous les sens (jusqu'à huit fois).
 - Tests : une synchronisation de bout en bout entre deux appareils vérifie que logements, reçus fiscaux et étapes avant de déclarer passent de l'un à l'autre (données fictives).
