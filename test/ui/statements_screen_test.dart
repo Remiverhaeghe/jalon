@@ -124,6 +124,31 @@ void main() {
     expect(find.byKey(const Key('statements-rent')), findsNothing);
   });
 
+  testWidgets('une taxe foncière retrouvée sur le relevé se note en dépense', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRental(
+      const RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]),
+    );
+    const vCsv =
+        'Date;Libellé;Montant\n15/10/2026;PRLV TAXE FONCIERE 2026;-800,00\n'
+        '10/11/2026;CARTE Carrefour Test;-45,00';
+    await _open(pTester, () async => _bytes(vCsv), pSettings: vSettings);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('statements-expense')), findsOneWidget);
+
+    await pTester.ensureVisible(find.byKey(const Key('statements-expense-apply')));
+    await pTester.tap(find.byKey(const Key('statements-expense-apply')));
+    await pTester.pumpAndSettle();
+
+    final vExpense = vSettings.rental.expenses.single;
+    expect(vExpense.kind, RentalExpenseKind.propertyTax);
+    expect(vExpense.amountCents, 80000);
+    expect(find.byKey(const Key('statements-expense')), findsNothing);
+  });
+
   testWidgets('un relevé CSV : familles et paiement qui revient', (pTester) async {
     await _open(pTester, () async => _bytes(_csv()));
     await pTester.tap(find.byKey(const Key('statements-pick')));

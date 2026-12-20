@@ -28,6 +28,7 @@ import 'key_tiles.dart';
 import 'letters_screen.dart';
 import 'statements_advice_sections.dart';
 import 'statements_money_sections.dart';
+import 'statements_expense_section.dart';
 import 'statements_rent_section.dart';
 import 'statements_sections.dart';
 import 'theme.dart';
@@ -404,8 +405,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
             if (vLines.isNotEmpty && widget.settings != null)
               ListenableBuilder(
                 listenable: widget.settings!,
-                builder: (pBuilder, _) =>
+                builder: (pBuilder, _) => Column(
+                  children: [
                     StatementsRentSection(lines: vLines, settings: widget.settings!),
+                    StatementsExpenseSection(lines: vLines, settings: widget.settings!),
+                  ],
+                ),
               ),
             if (vLines.isNotEmpty)
               ...StatementsSections(
