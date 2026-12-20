@@ -351,6 +351,19 @@ void main() {
     expect(vSharer.sharedBytes.single.length, greaterThan(100));
   });
 
+  testWidgets('la fiche du profil part en PDF avec les échéances et contrats', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vSharer = MemoryFileSharer();
+    await open(pTester, MemoryClipboard(), pSharer: vSharer, pSettings: vSettings);
+
+    await pTester.tap(find.byKey(const Key('backup-profile-sheet')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes.single.name, 'jalon-fiche.pdf');
+    expect(vSharer.sharedBytes.single.mime, 'application/pdf');
+  });
+
   String exchangeFile() => jsonEncode({
     'format': 'jalon-echeances',
     'version': 1,
