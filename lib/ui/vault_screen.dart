@@ -7,6 +7,7 @@ import '../logic/vault.dart';
 import '../state/settings_controller.dart';
 import '../storage/text_clipboard.dart';
 import 'borne_mark.dart';
+import 'expandable_text.dart';
 
 /// Coffre d'identifiants : numéros de sécurité sociale, de dossier MDPH, de mutuelle ou de contrat,
 /// cachés à l'écran et copiables d'un geste. Ils restent dans les réglages du téléphone, derrière
@@ -72,7 +73,7 @@ class _VaultScreenState extends State<VaultScreen> {
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
             children: [
-              Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.vaultHint)),
+              Padding(padding: const EdgeInsets.all(8), child: ExpandableText(vTexts.vaultHint)),
               if (vEntries.isEmpty)
                 EmptyNote(
                   text: vTexts.vaultEmpty,
