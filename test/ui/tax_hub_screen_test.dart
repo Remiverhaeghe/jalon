@@ -117,7 +117,10 @@ void main() {
 
     expect(vSettings.declarationChecks(2026), {DeclarationStep.receipts});
     expect(vSettings.declarationChecks(2025), isEmpty);
-    expect(pTester.widget<CheckboxListTile>(find.byKey(const Key('tax-check-receipts'))).value, isTrue);
+    expect(
+      pTester.widget<CheckboxListTile>(find.byKey(const Key('tax-check-receipts'))).value,
+      isTrue,
+    );
 
     await pTester.tap(find.byKey(const Key('tax-check-receipts')));
     await pTester.pumpAndSettle();
