@@ -10,6 +10,7 @@
 
 ### Ajouté
 
+- Logements loués : le déficit foncier reportable est cumulé sur dix ans, année par année, chaque bénéfice foncier consommant d'abord le déficit le plus ancien ; une carte l'affiche avec la dernière année d'imputation.
 - Papiers : remplacer un papier déjà rangé garde l'ancien parmi les « anciennes versions » du dossier, avec sa photo, au lieu de le supprimer ; un geste le remet dans la liste.
 - Relevés : un PDF protégé par un mot de passe, ou à la structure inconnue, le dit clairement au lieu d'un message unique ; le journal ne garde que le type d'échec.
 - Plus : un écran « Santé de l'appli » dit si l'envoi hebdomadaire vers le PC est à jour, et compte les papiers sans fichier, les papiers à jeter et les relevés sans banque.
