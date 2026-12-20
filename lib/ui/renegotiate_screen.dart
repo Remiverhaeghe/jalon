@@ -42,7 +42,10 @@ class RenegotiateScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(8),
             children: [
-              Padding(padding: const EdgeInsets.all(8), child: ExpandableText(vTexts.renegotiateHint)),
+              Padding(
+                padding: const EdgeInsets.all(8),
+                child: ExpandableText(vTexts.renegotiateHint),
+              ),
               if (vFound.isEmpty)
                 Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.renegotiateNone)),
               for (final vCandidate in vFound)

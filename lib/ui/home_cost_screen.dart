@@ -74,7 +74,10 @@ class _HomeCostScreenState extends State<HomeCostScreen> {
               if (vItem.group.isNotEmpty) vItem.group,
           }.toList()..sort();
           if (vGroups.isEmpty) {
-            return Padding(padding: const EdgeInsets.all(16), child: ExpandableText(vTexts.homeCostNoGroup));
+            return Padding(
+              padding: const EdgeInsets.all(16),
+              child: ExpandableText(vTexts.homeCostNoGroup),
+            );
           }
           final vGroup = vGroups.contains(_group)
               ? _group!
@@ -174,7 +177,10 @@ class _HomeCostScreenState extends State<HomeCostScreen> {
                 ),
               Padding(
                 padding: const EdgeInsets.only(top: 8),
-                child: ExpandableText(vTexts.equipmentHint, style: Theme.of(pContext).textTheme.bodySmall),
+                child: ExpandableText(
+                  vTexts.equipmentHint,
+                  style: Theme.of(pContext).textTheme.bodySmall,
+                ),
               ),
             ],
           );

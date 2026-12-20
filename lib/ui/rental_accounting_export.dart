@@ -197,7 +197,10 @@ class _PasswordDialogState extends State<_PasswordDialog> {
             ),
           ),
           const SizedBox(height: 8),
-          ExpandableText(vTexts.accountingPasswordHint, style: Theme.of(pContext).textTheme.bodySmall),
+          ExpandableText(
+            vTexts.accountingPasswordHint,
+            style: Theme.of(pContext).textTheme.bodySmall,
+          ),
         ],
       ),
       actions: [

@@ -237,7 +237,10 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
               ..._summaryTiles(vTexts, vLanguage),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: ExpandableText(vTexts.declHint, style: Theme.of(pContext).textTheme.bodySmall),
+                child: ExpandableText(
+                  vTexts.declHint,
+                  style: Theme.of(pContext).textTheme.bodySmall,
+                ),
               ),
               if (vBoxes.isEmpty)
                 Padding(
