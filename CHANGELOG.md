@@ -11,6 +11,11 @@
 ### Ajouté
 
 - Accueil : une carte « Logements loués » montre les loyers de l'année, les mois sans bail et le rendement net quand le prix de revient est saisi, avec un accès direct aux logements.
+- Relevés : un PDF protégé par un mot de passe, ou à la structure inconnue, le dit clairement au lieu d'un message unique ; le journal ne garde que le type d'échec.
+- Plus : un écran « Santé de l'appli » dit si l'envoi hebdomadaire vers le PC est à jour, et compte les papiers sans fichier, les papiers à jeter et les relevés sans banque.
+- Accueil : les papiers dont le délai de conservation est passé sont signalés sur l'accueil, avec de quoi les retirer d'un coup.
+- Accueil : la carte « Impôts » compare l'acompte noté à l'estimation (loyers imposables de l'an dernier × taux) et signale un écart de plus de 20 %.
+- Logements loués : un calendrier du bailleur en tête de l'écran réunit la révision du loyer, l'attestation d'assurance du locataire, la fin de bail et le dépôt de garantie à rendre, avec les retards en rouge.
 - Relevés : la taxe foncière, l'assurance du propriétaire, le syndic et les frais d'agence retrouvés sur un relevé sont proposés comme dépenses du logement (un seul logement), à noter d'un geste.
 - Relevés : les loyers retrouvés sur un relevé (entrée du montant du loyer, avec ou sans charges, sur un mois de bail) sont proposés et se notent reçus d'un geste.
 - Relevés : sous chaque banque, les mois sans relevé sont signalés, un relevé du même mois en double est marqué « doublon possible », et un nom de compte (compte joint, livret) sépare deux comptes de la même banque.
