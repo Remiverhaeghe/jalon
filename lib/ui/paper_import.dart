@@ -112,7 +112,7 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
     }
     if (vChoice) {
       for (final vOld in vSame) {
-        await pPapers.removePaper(vOld.id);
+        await pPapers.setPaperArchived(vOld.id, pArchived: true);
       }
     }
   }
