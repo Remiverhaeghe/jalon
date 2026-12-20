@@ -107,3 +107,21 @@ Set<String> duplicatePaperIds(List<Paper> pPapers) {
       if (vIds.length > 1) ...vIds,
   };
 }
+
+/// Mois sans relevé d'un compte (banque reconnue seulement).
+class MissingStatements {
+  const MissingStatements({required this.bank, required this.account, required this.months});
+
+  final StatementBank bank;
+  final String account;
+  final List<DateTime> months;
+}
+
+/// Pour chaque banque et compte reconnus de [pPapers], les mois de relevé qui manquent ; les
+/// comptes complets et les relevés de banque inconnue sont ignorés.
+List<MissingStatements> missingByAccount(List<Paper> pPapers, DateTime pNow) => [
+  for (final vGroup in groupPapersByBank(pPapers))
+    if (vGroup.bank != null && vGroup.bank != StatementBank.unknown)
+      if (missingStatementMonths(vGroup.papers, pNow) case final vMonths when vMonths.isNotEmpty)
+        MissingStatements(bank: vGroup.bank!, account: vGroup.account, months: vMonths),
+];

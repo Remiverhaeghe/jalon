@@ -6,6 +6,7 @@ import '../logic/money.dart';
 import '../logic/statement.dart';
 import '../logic/statement_categories.dart';
 import '../logic/statement_insights.dart';
+import 'statements_sections.dart';
 
 /// « À retenir » : part des revenus gardée, poids des charges fixes, plus grosses dépenses du
 /// dernier mois et paiements inhabituels.
@@ -56,6 +57,19 @@ List<Widget> statementsInsightsSection(
         Text(
           pTexts.insightsLine(vDay.format(vLine.date), vLine.label, money(-vLine.cents)),
           key: Key('insights-biggest-${vLine.date.toIso8601String()}-${vLine.cents}'),
+        ),
+    ],
+    if (vInsights.yearChanges.isNotEmpty) ...[
+      const SizedBox(height: 8),
+      Text(pTexts.insightsYear, style: Theme.of(pContext).textTheme.labelLarge),
+      for (final vChange in vInsights.yearChanges)
+        Text(
+          pTexts.insightsYearLine(
+            StatementsSections.categoryName(pTexts, vChange.category),
+            money(vChange.nowCents),
+            money(vChange.beforeCents),
+          ),
+          key: Key('insights-year-${vChange.category.name}'),
         ),
     ],
     if (vInsights.unusual.isNotEmpty) ...[
