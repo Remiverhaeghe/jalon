@@ -113,6 +113,15 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 69. Reçus fiscaux et budget de l'année : reçus de dons, d'emploi à domicile et de garde par année et par profil, lecture d'un reçu en photo, rappel de fin d'année, export CSV avec totaux par famille ; budget des grosses dépenses, mise de côté mensuelle, taxe foncière et acompte de prélèvement à la source (fait ; reste l'estimation du taux d'après l'avis d'imposition)
 70. Impôts : écran réunissant déclaration, reçus et budget, alerte de ce qui manque avant de déclarer, dossier du comptable en PDF chiffré (fait)
 71. Export CSV des relevés bancaires lus (fait)
+72. Relevés par banque et par compte : dossiers par banque détectée, nom de compte, mois manquants, doublons possibles, zoom des PDF (fait)
+73. Rapprochement des loyers et des dépenses de logement avec les relevés (fait : loyers reçus ; taxe foncière, assurance, syndic et agence proposés comme dépenses)
+74. Bailleur : calendrier des échéances, déficit foncier reportable sur dix ans, carte d'accueil des logements, contrôle de l'acompte d'impôt (fait)
+75. Papiers : anciennes versions gardées au remplacement, doublons hors relevés, dossier de location, import enchaîné (fait)
+76. Accueil : carte « cette semaine », « Organiser l'accueil » (ordre et masquage), santé de l'appli, rappel de conservation (fait)
+77. Rappels : pause vacances, heure propre à chaque échéance (fait)
+78. Sauvegarde : aperçu de l'avant et de l'après avant une restauration (fait)
+79. Diagnostic de lecture PDF : mot de passe, structure inconnue, illisible (fait ; reste un test de bout en bout par banque, après un nouveau journal)
+80. Profil en lecture seule et partage d'une fiche sans Internet (à cadrer : touche tous les écrans)
 
 ## À prévoir
 
