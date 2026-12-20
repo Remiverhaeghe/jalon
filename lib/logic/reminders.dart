@@ -1,4 +1,5 @@
 import 'agenda.dart';
+import 'due.dart';
 
 /// Un rappel à envoyer à une heure précise.
 class PlannedReminder {

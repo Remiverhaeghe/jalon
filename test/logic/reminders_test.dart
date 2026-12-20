@@ -135,11 +135,11 @@ void main() {
     expect(vList.single.at, DateTime(2027, 1, 17, 18));
 
     final vOwn = DueEvent(
-      item: JalonItem(
+      item: const JalonItem(
         id: 'x',
         family: DueFamily.subscription,
         name: 'X',
-        remindDays: const [3],
+        remindDays: [3],
         remindHour: 7,
       ),
       kind: DueKind.renewal,
