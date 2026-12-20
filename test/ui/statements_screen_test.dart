@@ -3,16 +3,20 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/rental_lease.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/logic/statement_categories.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/pdf_ocr.dart';
 import 'package:jalon/storage/pdf_text.dart';
+import 'package:jalon/storage/proof_store.dart';
 import 'package:jalon/storage/text_clipboard.dart';
 import 'package:jalon/ui/statements_screen.dart';
 
@@ -432,5 +436,50 @@ void main() {
 
     expect(vClipboard.text, contains('Déclaration trimestrielle'));
     expect(vClipboard.text, contains('2\u202f100,00'));
+  });
+
+  testWidgets('les relevés rangés dans les dossiers sont lus et analysés à l\'ouverture', (
+    pTester,
+  ) async {
+    final vProofs = MemoryProofStore(next: 'r1.csv');
+    final vPapers = PapersController(MemoryPaperStore(), proofs: vProofs, clock: () => fixedNow);
+    final vFolder = await vPapers.addFolder('Banque test');
+    await vPapers.addPaper(
+      vFolder.id,
+      PaperKind.bankStatement,
+      DateTime(2026, 11),
+      pSource: ProofSource.camera,
+    );
+    await vProofs.put('r1.csv', _bytes(_csv()));
+    final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
+    await vItems.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+
+    await pTester.pumpWidget(
+      localized(StatementsScreen(items: vItems, papers: vPapers, sealIterations: 1000)),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('1 relevé rangé lu'), findsOneWidget);
+    expect(find.byKey(const Key('tile-income')), findsOneWidget);
+  });
+
+  testWidgets('sans relevé rangé, l\'écran le dit au lieu de rester vide', (pTester) async {
+    final vPapers = PapersController(
+      MemoryPaperStore(),
+      proofs: MemoryProofStore(),
+      clock: () => fixedNow,
+    );
+    final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
+    await vItems.load();
+
+    await pTester.pumpWidget(
+      localized(StatementsScreen(items: vItems, papers: vPapers, sealIterations: 1000)),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Aucun relevé rangé'), findsOneWidget);
   });
 }

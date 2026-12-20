@@ -81,7 +81,7 @@ class MoreScreen extends StatelessWidget {
             pKey: const Key('more-statements'),
             pIcon: Icons.account_balance_outlined,
             pTitle: vTexts.statementsTitle,
-            pBuilder: (_) => StatementsScreen(items: items, settings: vSettings),
+            pBuilder: (_) => StatementsScreen(items: items, settings: vSettings, papers: papers),
           ),
           _header(pContext, vTexts.moreData),
           _tile(
