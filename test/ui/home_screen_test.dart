@@ -289,7 +289,9 @@ void main() {
     expect(find.byKey(const Key('home-tax-card')), findsNothing);
 
     await vSettings.setRental(
-      const RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]),
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+      ),
     );
     await pTester.pumpAndSettle();
 
