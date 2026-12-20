@@ -128,4 +128,26 @@ void main() {
 
     expect(find.byKey(const Key('contract-fill')), findsNothing);
   });
+
+  testWidgets('l\'heure du rappel se choisit pour l\'élément, par défaut celle des réglages', (
+    pTester,
+  ) async {
+    await open(pTester, DueFamily.subscription);
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('item-hour-18')),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+
+    expect(pTester.widget<ChoiceChip>(find.byKey(const Key('item-hour-default'))).selected, isTrue);
+
+    await pTester.tap(find.byKey(const Key('item-hour-18')));
+    await pTester.pump();
+
+    expect(pTester.widget<ChoiceChip>(find.byKey(const Key('item-hour-18'))).selected, isTrue);
+    expect(
+      pTester.widget<ChoiceChip>(find.byKey(const Key('item-hour-default'))).selected,
+      isFalse,
+    );
+  });
 }
