@@ -353,18 +353,8 @@ void main() {
         PaperData(
           folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
           papers: [
-            Paper(
-              id: 'old',
-              folderId: 'f',
-              kind: PaperKind.phoneBill,
-              period: DateTime(2020, 3),
-            ),
-            Paper(
-              id: 'new',
-              folderId: 'f',
-              kind: PaperKind.phoneBill,
-              period: DateTime(2026, 11),
-            ),
+            Paper(id: 'old', folderId: 'f', kind: PaperKind.phoneBill, period: DateTime(2020, 3)),
+            Paper(id: 'new', folderId: 'f', kind: PaperKind.phoneBill, period: DateTime(2026, 11)),
           ],
         ),
       ),
