@@ -187,7 +187,12 @@ class HomeScreen extends StatelessWidget {
                     label: vTexts.statementsTitle,
                     onTap: () => _push(
                       pContext,
-                      StatementsScreen(items: items, settings: settings, papers: papers),
+                      StatementsScreen(
+                        items: items,
+                        settings: settings,
+                        papers: papers,
+                        collapseDetail: true,
+                      ),
                     ),
                   ),
                   HomeMenuEntry(

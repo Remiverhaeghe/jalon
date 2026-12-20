@@ -47,6 +47,7 @@ Future<ItemsController> _open(
   SettingsController? pSettings,
   FileSharer? pSharer,
   TextClipboard? pClipboard,
+  bool pCollapse = false,
 }) async {
   final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
   await vItems.load();
@@ -58,6 +59,7 @@ Future<ItemsController> _open(
       StatementsScreen(
         items: vItems,
         settings: pSettings,
+        collapseDetail: pCollapse,
         sharer: pSharer ?? MemoryFileSharer(),
         sealIterations: 1000,
         clipboard: pClipboard ?? MemoryClipboard(),
@@ -575,5 +577,22 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.textContaining('Aucun relevé rangé'), findsOneWidget);
+  });
+
+  testWidgets('en vue condensée : indicateurs et roue en tête, détail replié', (pTester) async {
+    await _open(pTester, () async => _bytes(_csv()), pCollapse: true);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('indicator-balance')), findsOneWidget);
+    expect(find.byKey(const Key('category-donut')), findsOneWidget);
+    expect(find.byKey(const Key('donut-total')), findsOneWidget);
+    expect(find.byKey(const Key('donut-row-groceries')), findsOneWidget);
+    expect(find.byKey(const Key('statements-detail')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('donut-period')));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('donut-row-groceries')), findsOneWidget);
   });
 }
