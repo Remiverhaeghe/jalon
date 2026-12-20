@@ -139,10 +139,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
 
-    expect(
-      pTester.widget<ChoiceChip>(find.byKey(const Key('item-hour-default'))).selected,
-      isTrue,
-    );
+    expect(pTester.widget<ChoiceChip>(find.byKey(const Key('item-hour-default'))).selected, isTrue);
 
     await pTester.tap(find.byKey(const Key('item-hour-18')));
     await pTester.pump();

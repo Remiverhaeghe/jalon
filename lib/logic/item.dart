@@ -439,7 +439,10 @@ class JalonItem {
       lifeYears: vLife is int && vLife > 0 ? vLife : null,
       pausedUntil: dateFromJson(pJson['pausedUntil']),
       snoozedUntil: dateFromJson(pJson['snoozedUntil']),
-      remindHour: pJson['remindHour'] is int && (pJson['remindHour'] as int) >= 0 && (pJson['remindHour'] as int) < 24
+      remindHour:
+          pJson['remindHour'] is int &&
+              (pJson['remindHour'] as int) >= 0 &&
+              (pJson['remindHour'] as int) < 24
           ? pJson['remindHour'] as int
           : null,
       proof: vProof is String && vProof.isNotEmpty ? vProof : null,
