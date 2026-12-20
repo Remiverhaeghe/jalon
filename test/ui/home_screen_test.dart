@@ -526,4 +526,16 @@ void main() {
 
     expect(ConsultationMode.active, isFalse);
   });
+
+  testWidgets('le bandeau d\'état de l\'accueil donne un feu et quatre repères chiffrés', (
+    pTester,
+  ) async {
+    await open(pTester, MemoryItemStore());
+
+    expect(find.byKey(const Key('home-status')), findsOneWidget);
+    expect(find.byKey(const Key('status-word')), findsOneWidget);
+    expect(find.byKey(const Key('status-urgent')), findsOneWidget);
+    expect(find.byKey(const Key('status-budget')), findsOneWidget);
+    expect(find.byKey(const Key('status-warranties')), findsOneWidget);
+  });
 }

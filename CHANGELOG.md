@@ -16,6 +16,7 @@
 
 ### Ajouté
 
+- Accueil : un bandeau d'état en tête, un feu vert, orange ou rouge et quatre pastilles chiffrées (urgences, budget, retards de papiers, fins de garantie), lisible sans une phrase.
 - Relevés : en tête, des indicateurs colorés (part gardée, charges fixes, paiements inhabituels, solde) et une roue des dépenses par famille (dernier mois ou toute la période) avec sa légende chiffrée ; le détail de l'analyse est replié derrière « Détail de l'analyse » et l'introduction disparaît une fois un relevé lu.
 - Réglages : « Essayer avec des exemples » ajoute quelques échéances fictives pour découvrir l'appli ; proposé seulement tant qu'aucun élément n'existe, jamais mêlé aux vraies données.
 - Fiche du profil : les pièces d'identité avec une fin de validité figurent dans le PDF, la plus proche d'abord, avec le dossier (la personne) concerné.

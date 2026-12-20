@@ -22,6 +22,7 @@ import 'due_row.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
 import 'help_card.dart';
+import 'home_status_bar.dart';
 import 'item_form_screen.dart';
 import 'late_papers_section.dart';
 import 'retention_section.dart';
@@ -433,6 +434,11 @@ class _BodyState extends State<_Body> {
             style: vStyles.bodyMedium?.copyWith(color: vColors.muted),
           ),
         ],
+        ListenableBuilder(
+          listenable: Listenable.merge([items, ?widget.settings, ?widget.papers]),
+          builder: (pContext, _) =>
+              HomeStatusBar(items: items, settings: widget.settings, papers: widget.papers),
+        ),
         if (widget.settings case final SettingsController vSettings) HelpCard(settings: vSettings),
         if (widget.settings case final SettingsController vSettings)
           ListenableBuilder(
