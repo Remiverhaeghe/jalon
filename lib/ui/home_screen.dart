@@ -174,7 +174,7 @@ class HomeScreen extends StatelessWidget {
                     icon: Icons.account_balance_outlined,
                     label: vTexts.statementsTitle,
                     onTap: () =>
-                        _push(pContext, StatementsScreen(items: items, settings: settings)),
+                        _push(pContext, StatementsScreen(items: items, settings: settings, papers: papers)),
                   ),
                   HomeMenuEntry(
                     key: const Key('open-calendar'),

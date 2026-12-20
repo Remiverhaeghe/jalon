@@ -116,7 +116,8 @@ class MemoryProofStore implements ProofStore {
   ImageProvider? image(String pName) => names.contains(pName) ? MemoryImage(_pixel) : null;
 
   @override
-  Future<Uint8List?> read(String pName) async => names.contains(pName) ? _pixel : null;
+  Future<Uint8List?> read(String pName) async =>
+      names.contains(pName) ? (restored[pName] ?? _pixel) : null;
 
   @override
   Future<String?> readText(String pName) async => names.contains(pName) ? text : null;
