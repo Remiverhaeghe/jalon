@@ -7,6 +7,10 @@
 - Relevés bancaires : les soldes « ANCIEN SOLDE » et ceux dont le montant est collé à la date sont reconnus, et la ligne qui suit une opération ouverte donne la fin de son libellé et son montant, même collé au dernier mot ; le journal note aussi le dessin des pages dans la visionneuse PDF.
 - Papiers : l'œil d'un papier en PDF l'affiche page par page dans l'appli (agrandissement au pincement) au lieu d'ouvrir directement la feuille de partage ; un bouton en haut l'envoie toujours vers une autre appli, et un PDF qui ne se dessine pas le propose.
 
+### Ajouté
+
+- Acompte : la photo de l'avis d'impôt lit aussi le revenu fiscal de référence et le nombre de parts, gardés avec le taux et rappelés sous l'acompte.
+
 ### Modifié
 
 - CI : sur une pull request, l'APK Android ne se construit qu'avec l'étiquette « apk » (les constructions en parallèle se heurtaient aux limites de débit de Maven Central).

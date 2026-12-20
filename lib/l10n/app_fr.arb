@@ -1093,6 +1093,8 @@
   "yearBudgetRatePhoto": "Lire le taux sur l'avis (photo)",
   "yearBudgetRatePhotoRead": "Taux lu sur la photo : vérifiez-le avant d'enregistrer.",
   "yearBudgetRatePhotoNone": "Aucun taux lu sur cette photo : saisissez-le à la main.",
+  "yearBudgetNoticeFigures": "Avis d'impôt : revenu fiscal de référence {income}, {parts} parts",
+  "@yearBudgetNoticeFigures": {"placeholders": {"income": {"type": "String"}, "parts": {"type": "String"}}},
   "yearBudgetSpouseRate": "Taux du conjoint (%)",
   "yearBudgetSpouseShare": "Part des loyers du conjoint (%)",
   "yearBudgetSpouseHelp": "Si une partie des loyers est déclarée par votre conjoint, qui a son propre taux : l'estimation les répartit.",

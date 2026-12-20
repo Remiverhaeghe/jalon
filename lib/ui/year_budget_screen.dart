@@ -84,9 +84,16 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                   leading: const Icon(Icons.account_balance_outlined),
                   title: Text(vTexts.yearBudgetInstallment),
                   subtitle: Text(
-                    vSettings.taxInstallmentCents == 0
-                        ? vTexts.yearBudgetInstallmentNone
-                        : money(vSettings.taxInstallmentCents),
+                    [
+                      vSettings.taxInstallmentCents == 0
+                          ? vTexts.yearBudgetInstallmentNone
+                          : money(vSettings.taxInstallmentCents),
+                      if (vSettings.taxIncomeCents > 0 && vSettings.taxParts > 0)
+                        vTexts.yearBudgetNoticeFigures(
+                          money(vSettings.taxIncomeCents),
+                          vSettings.taxParts.toString().replaceAll('.', ','),
+                        ),
+                    ].join('\n'),
                   ),
                   trailing: const Icon(Icons.edit_outlined),
                   onTap: () async {
@@ -96,6 +103,8 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                       pRate: vSettings.taxRatePercent,
                       pSpouseRate: vSettings.taxRateSpousePercent,
                       pSpouseShare: vSettings.taxSpouseSharePercent,
+                      pIncomeCents: vSettings.taxIncomeCents,
+                      pParts: vSettings.taxParts,
                       pReadPhoto: widget.readPhoto,
                       pBaseCents: rentalTaxableBase(
                         vSettings.rental,
@@ -107,6 +116,10 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                       await vSettings.setTaxSpouse(
                         pRate: vChoice.spouseRate,
                         pSharePercent: vChoice.spouseShare,
+                      );
+                      await vSettings.setTaxNotice(
+                        pIncomeCents: vChoice.incomeCents,
+                        pParts: vChoice.parts,
                       );
                       await vSettings.setTaxInstallmentCents(vChoice.cents);
                     }
