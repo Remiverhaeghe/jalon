@@ -789,7 +789,6 @@ class FolderScreen extends StatelessWidget {
         ],
       ),
     );
-    vField.dispose();
     if (vName != null) {
       await papers.setPaperAccount(pPaper.id, vName);
     }
