@@ -82,3 +82,28 @@ Set<String> duplicateStatementIds(List<Paper> pStatements) {
       if (vIds.length > 1) ...vIds,
   };
 }
+
+/// Sortes de papier dont un seul exemplaire existe par période : un second est un doublon probable.
+/// Les factures d'énergie, de téléphone et les quittances peuvent légitimement se répéter (plusieurs
+/// logements ou lignes).
+const _uniquePerPeriod = {
+  PaperKind.payslip,
+  PaperKind.taxNotice,
+  PaperKind.insuranceCertificate,
+  PaperKind.energyCheque,
+};
+
+/// Identifiants des papiers de [pPapers] (hors relevés) qui se répètent : même sorte, même période.
+Set<String> duplicatePaperIds(List<Paper> pPapers) {
+  final vSeen = <String, List<String>>{};
+  for (final vPaper in pPapers) {
+    if (_uniquePerPeriod.contains(vPaper.kind)) {
+      vSeen.putIfAbsent('${vPaper.kind.name}|${vPaper.period}', () => []).add(vPaper.id);
+    }
+  }
+
+  return {
+    for (final vIds in vSeen.values)
+      if (vIds.length > 1) ...vIds,
+  };
+}

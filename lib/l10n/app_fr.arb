@@ -150,6 +150,7 @@
   "papersBankMissing": "Relevés manquants : {months}",
   "@papersBankMissing": {"placeholders": {"months": {"type": "String"}}},
   "papersBankDuplicate": "Doublon possible : un autre relevé du même mois",
+  "papersDuplicate": "Doublon possible : un autre papier de même sorte pour la même période",
   "papersAccountTitle": "Nom du compte",
   "papersAccountHint": "Compte joint, livret…",
   "papersArchived": "{count, plural, one{1 ancienne version remplacée} other{{count} anciennes versions remplacées}}",

@@ -80,4 +80,20 @@ void main() {
     expect(_statement('x', 1).withAccount('  ').account, isNull);
     expect(Paper.fromJson(vGroups.last.papers.single.toJson())!.account, 'Livret');
   });
+
+  test('deux fiches de paie du même mois sont un doublon, pas deux factures d\'énergie', () {
+    Paper make(String pId, PaperKind pKind, int pMonth) =>
+        Paper(id: pId, folderId: 'f', kind: pKind, period: DateTime(2026, pMonth));
+
+    expect(
+      duplicatePaperIds([
+        make('a', PaperKind.payslip, 3),
+        make('b', PaperKind.payslip, 3),
+        make('c', PaperKind.payslip, 4),
+        make('d', PaperKind.energyBill, 3),
+        make('e', PaperKind.energyBill, 3),
+      ]),
+      {'a', 'b'},
+    );
+  });
 }

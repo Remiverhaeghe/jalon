@@ -763,7 +763,8 @@ class FolderScreen extends StatelessWidget {
     return pGroup.account.isEmpty ? vName : '$vName · ${pGroup.account}';
   }
 
-  Set<String> _duplicates(PaperGroup pGroup) => duplicateStatementIds(pGroup.papers);
+  Set<String> _duplicates(PaperGroup pGroup) =>
+      pGroup.bank == null ? duplicatePaperIds(pGroup.papers) : duplicateStatementIds(pGroup.papers);
 
   /// Alerte sous le titre d'une banque : les mois sans relevé, jusqu'à six.
   List<Widget> _statementAlerts(AppLocalizations pTexts, String pLocale, PaperGroup pGroup) {
@@ -849,7 +850,13 @@ class FolderScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (pPaper.proof == null) Text(pTexts.papersNoFile),
-        if (pDuplicate) Text(pTexts.papersBankDuplicate, key: Key('paper-duplicate-${pPaper.id}')),
+        if (pDuplicate)
+          Text(
+            pPaper.kind == PaperKind.bankStatement
+                ? pTexts.papersBankDuplicate
+                : pTexts.papersDuplicate,
+            key: Key('paper-duplicate-${pPaper.id}'),
+          ),
         if (vLast != null)
           Text(
             isPastRetention(pPaper, papers.now)
