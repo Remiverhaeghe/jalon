@@ -19,7 +19,7 @@ enum StatementBank {
   ing('ing', 'ING'),
   fortuneo('fortuneo', 'Fortuneo'),
   helloBank('hello-bank', 'Hello bank'),
-  n26('n26'),
+  n26('n26', 'N26'),
   revolut('revolut', 'Revolut'),
   qonto('qonto', 'Qonto'),
   unknown('inconnue', '');
