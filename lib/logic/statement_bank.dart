@@ -62,7 +62,10 @@ final _marks = <StatementBank, RegExp>{
     caseSensitive: false,
   ),
   StatementBank.lcl: RegExp(r'\bLCL\b|cr[ée]dit\s+lyonnais|CRLYFRPP'),
-  StatementBank.cic: RegExp(r'\bCIC\b|CMCIFRPP'),
+  StatementBank.cic: RegExp(
+    r'\bCIC\b|\bC\.I\.C\.|CMCIFRPP|cic\.fr|cr[ée]dit\s+industriel\s+et\s+commercial',
+    caseSensitive: false,
+  ),
   StatementBank.creditMutuel: RegExp(
     r'cr[ée]dit\s+mutuel|creditmutuel|CMCIFR2A',
     caseSensitive: false,
@@ -91,6 +94,12 @@ StatementBank detectBank(String pText, {int pHead = 6000}) {
       vMost = vCount;
       vBest = vEntry.key;
     }
+  }
+
+  // Les relevés du CIC (banque privée comprise) citent aussi le groupe Crédit Mutuel : le nom CIC
+  // l'emporte dès qu'il figure
+  if (vBest == StatementBank.creditMutuel && _marks[StatementBank.cic]!.hasMatch(vText)) {
+    return StatementBank.cic;
   }
 
   return vBest;

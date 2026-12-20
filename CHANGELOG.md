@@ -4,6 +4,8 @@
 
 ### Corrigé
 
+- Journal : l'échec de lecture d'une photo ou d'une page de PDF scanné note le code de l'erreur de la plate-forme (sans contenu), pour trouver pourquoi la reconnaissance de texte refuse certaines pages.
+- Relevés bancaires : une opération dont le montant est collé au dernier mot du libellé, sur la même ligne, est lue (le contrôle des soldes d'un relevé Société Générale échouait faute de cette ligne).
 - Lecture des PDF : un PDF dont la structure fait échouer l'extracteur de texte (erreur de type) n'est plus refusé ; il est lu page par page par reconnaissance de texte, et le journal garde l'endroit de l'échec.
 - Relevés bancaires : les soldes « ANCIEN SOLDE » et ceux dont le montant est collé à la date sont reconnus, et la ligne qui suit une opération ouverte donne la fin de son libellé et son montant, même collé au dernier mot ; le journal note aussi le dessin des pages dans la visionneuse PDF.
 - Papiers : l'œil d'un papier en PDF l'affiche page par page dans l'appli (agrandissement au pincement) au lieu d'ouvrir directement la feuille de partage ; un bouton en haut l'envoie toujours vers une autre appli, et un PDF qui ne se dessine pas le propose.
@@ -11,6 +13,9 @@
 ### Ajouté
 
 - Relevés : un bloc « À retenir » sous les chiffres clés : part des revenus gardée le dernier mois (et en moyenne sur la période), poids des charges qui reviennent dans les revenus, cinq plus grosses dépenses du mois et paiements inhabituels pour leur commerçant (au moins deux fois la médiane).
+- Relevés : le compte (type et numéro, d'après « n° de compte » ou l'IBAN) est lu sur le relevé et sert à le classer sous sa banque, par exemple « Société Générale · Compte courant 00012345678 » ; un nom de compte choisi à la main n'est jamais remplacé, et le numéro n'est jamais écrit au journal.
+- Relevés : CIC Banque Privée (nom complet, cic.fr, « Crédit Industriel et Commercial ») est rangé dans CIC, même quand le relevé cite aussi le groupe Crédit Mutuel.
+- Résumé du mois en PDF à partager (sauvegarde) : les échéances du mois en cours, triées, avec le nombre et le total des renouvellements d'abonnement qui ont un montant.
 - Accueil : « Organiser l'accueil » permet de ranger les cartes (impôts, semaine, logements, mise de côté) en les faisant glisser et de masquer celles dont on n'a pas besoin ; l'ordre et les cartes masquées entrent dans la sauvegarde.
 - Sauvegarde : avant de restaurer, la confirmation montre ce que Jalon contient (éléments, papiers) et ce qu'il contiendra après, sans rien écrire.
 - Papiers : un « dossier de location » dans chaque dossier montre quelles pièces d'une candidature (identité, trois fiches de paie, avis d'imposition, quittances, assurance) sont déjà rangées.
