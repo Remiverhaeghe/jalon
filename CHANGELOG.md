@@ -10,6 +10,7 @@
 
 ### Ajouté
 
+- Accueil : la carte « Impôts » compare l'acompte noté à l'estimation (loyers imposables de l'an dernier × taux) et signale un écart de plus de 20 %.
 - Tests : une synchronisation de bout en bout entre deux appareils vérifie que logements, reçus fiscaux et étapes avant de déclarer passent de l'un à l'autre (données fictives).
 - Acompte : la photo de l'avis d'impôt lit aussi le revenu fiscal de référence et le nombre de parts, gardés avec le taux et rappelés sous l'acompte.
 - Logements loués : « Rappel de révision » pose une échéance annuelle à la date anniversaire du bail (prévenue 30 et 7 jours avant) ; « Lettre de révision » écrit au locataire le nouveau loyer d'après l'indice saisi, et « Lettre de régularisation » le solde des charges de l'année (à régler ou à rembourser), toutes deux en PDF.

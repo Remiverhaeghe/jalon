@@ -304,6 +304,30 @@ void main() {
     expect(find.text('Avant de déclarer ${fixedNow.year}'), findsOneWidget);
   });
 
+  testWidgets('un acompte trop bas par rapport à l\'estimation est signalé', (pTester) async {
+    final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
+    await vItems.load();
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRental(
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+      ).withRent('v', 2025, 1200000),
+    );
+    await vSettings.setTaxRatePercent(10);
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(HomeScreen(items: vItems, settings: vSettings)));
+
+    expect(find.textContaining('Vérifiez-le sur impots.gouv.fr'), findsOneWidget);
+
+    await vSettings.setTaxInstallmentCents(7000);
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('impots.gouv.fr'), findsNothing);
+  });
+
   testWidgets('le mot de bienvenue ouvre la visite guidée', (pTester) async {
     final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
     await vItems.load();
