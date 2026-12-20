@@ -9,12 +9,11 @@ import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
 import 'app_health_screen.dart';
 import 'backup_screen.dart';
-import 'reviews_screen.dart';
+import 'papers_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
-import 'statements_screen.dart';
 
-/// Onglet Plus : bilans et outils, données, puis Paramètres.
+/// Onglet Plus : papiers et recherche, données, puis Paramètres.
 class MoreScreen extends StatelessWidget {
   const MoreScreen({
     super.key,
@@ -69,20 +68,14 @@ class MoreScreen extends StatelessWidget {
             pTitle: vTexts.globalSearchTitle,
             pBuilder: (_) => SearchScreen(items: items, papers: papers, settings: vSettings),
           ),
-          _tile(
-            pContext,
-            pKey: const Key('more-reviews'),
-            pIcon: Icons.insights_outlined,
-            pTitle: vTexts.reviewsOpen,
-            pBuilder: (_) => ReviewsScreen(items: items, settings: vSettings, papers: papers),
-          ),
-          _tile(
-            pContext,
-            pKey: const Key('more-statements'),
-            pIcon: Icons.account_balance_outlined,
-            pTitle: vTexts.statementsTitle,
-            pBuilder: (_) => StatementsScreen(items: items, settings: vSettings),
-          ),
+          if (papers case final PapersController vPapers)
+            _tile(
+              pContext,
+              pKey: const Key('more-papers'),
+              pIcon: Icons.folder_copy_outlined,
+              pTitle: vTexts.papersTitle,
+              pBuilder: (_) => PapersScreen(papers: vPapers, settings: vSettings, items: items),
+            ),
           _header(pContext, vTexts.moreData),
           _tile(
             pContext,
