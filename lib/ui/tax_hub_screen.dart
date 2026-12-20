@@ -140,7 +140,9 @@ class TaxHubScreen extends StatelessWidget {
                     }
                   },
                   title: Text(
-                    (settings.taxZone == null ? vTexts.taxHubDeadlineEarliest : vTexts.taxHubDeadline)(
+                    (settings.taxZone == null
+                        ? vTexts.taxHubDeadlineEarliest
+                        : vTexts.taxHubDeadline)(
                       DateFormat.yMMMMd(
                         Localizations.localeOf(pContext).toString(),
                       ).format(vDeadline),
@@ -171,11 +173,8 @@ class TaxHubScreen extends StatelessWidget {
                   controlAffinity: ListTileControlAffinity.leading,
                   title: Text(_stepLabel(vTexts, vStep)),
                   value: settings.declarationChecks(vYear).contains(vStep),
-                  onChanged: (pValue) => settings.setDeclarationCheck(
-                    vYear,
-                    vStep,
-                    pChecked: pValue ?? false,
-                  ),
+                  onChanged: (pValue) =>
+                      settings.setDeclarationCheck(vYear, vStep, pChecked: pValue ?? false),
                 ),
               const Divider(),
               ListTile(

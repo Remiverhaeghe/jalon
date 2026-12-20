@@ -490,8 +490,7 @@ class SettingsController extends ChangeNotifier {
   }
 
   /// Étapes cochées de la liste « avant de déclarer » pour [pYear].
-  Set<DeclarationStep> declarationChecks(int pYear) =>
-      checkedSteps(_saved['declChecks'], pYear);
+  Set<DeclarationStep> declarationChecks(int pYear) => checkedSteps(_saved['declChecks'], pYear);
 
   Future<void> setDeclarationCheck(
     int pYear,

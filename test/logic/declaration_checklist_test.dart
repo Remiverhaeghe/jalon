@@ -20,6 +20,11 @@ void main() {
   test('un contenu illisible ou inconnu est ignoré', () {
     expect(checkedSteps('x', 2026), isEmpty);
     expect(checkedSteps({'2026': 'rents'}, 2026), isEmpty);
-    expect(checkedSteps({'2026': ['rents', 'zzz', 3]}, 2026), {DeclarationStep.rents});
+    expect(
+      checkedSteps({
+        '2026': ['rents', 'zzz', 3],
+      }, 2026),
+      {DeclarationStep.rents},
+    );
   });
 }
