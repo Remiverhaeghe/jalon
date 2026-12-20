@@ -165,6 +165,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('lease-revision-letter-v')));
     await pTester.pumpAndSettle();
     await pTester.enterText(find.byKey(const Key('lease-irl-new')), '145,17');
+    await pTester.pump();
     await pTester.tap(find.byKey(const Key('lease-irl-save')));
     await pTester.pumpAndSettle();
     await pTester.enterText(find.byKey(const Key('landlord-name')), 'Bailleur fictif');
