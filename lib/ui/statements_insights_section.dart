@@ -43,7 +43,10 @@ List<Widget> statementsInsightsSection(
       Text(
         vInsights.fixedPercent == null
             ? pTexts.insightsFixed(money(vInsights.fixedMonthlyCents))
-            : pTexts.insightsFixedShare(money(vInsights.fixedMonthlyCents), vInsights.fixedPercent!),
+            : pTexts.insightsFixedShare(
+                money(vInsights.fixedMonthlyCents),
+                vInsights.fixedPercent!,
+              ),
         key: const Key('insights-fixed'),
       ),
     if (vInsights.biggest.isNotEmpty) ...[
