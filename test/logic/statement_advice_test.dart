@@ -94,4 +94,25 @@ void main() {
     expect(vAdvice.first, 5);
     expect(vAdvice.second, 5 * 1000 * 12);
   });
+
+  group('trois mois de déficit', () {
+    StatementLine line(int pMonth, int pCents) =>
+        StatementLine(date: DateTime(2026, pMonth, 10), label: 'Ligne fictive', cents: pCents);
+
+    test('trois mois de suite en négatif donnent la piste, avec le total', () {
+      final vLines = [line(8, 3000000), line(9, -10000), line(10, -20000), line(11, -30000)];
+
+      expect(lastDeficitStreak(vLines), 60000);
+      expect(
+        buildAdvice(vLines).map((pAdvice) => pAdvice.kind),
+        contains(AdviceKind.decliningMonths),
+      );
+    });
+
+    test('un mois positif, un mois manquant ou deux mois seulement : rien', () {
+      expect(lastDeficitStreak([line(9, -1), line(10, 5), line(11, -1)]), isNull);
+      expect(lastDeficitStreak([line(8, -1), line(10, -1), line(11, -1)]), isNull);
+      expect(lastDeficitStreak([line(10, -1), line(11, -1)]), isNull);
+    });
+  });
 }
