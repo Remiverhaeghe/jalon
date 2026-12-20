@@ -30,7 +30,8 @@ void main() {
   });
 
   test('un avis complet donne les trois valeurs', () {
-    const vText = 'Votre taux de prélèvement : 7,5 %\n'
+    const vText =
+        'Votre taux de prélèvement : 7,5 %\n'
         'Revenu fiscal de référence : 38 400 €\nNombre de parts : 2';
     final vFigures = readTaxNotice(vText);
 

@@ -66,8 +66,5 @@ double? readParts(String pText) {
 }
 
 /// Tout ce qu'on sait lire de [pText] : taux, revenu fiscal de référence et parts.
-TaxNoticeFigures readTaxNotice(String pText) => (
-  rate: readTaxRate(pText),
-  incomeCents: readReferenceIncome(pText),
-  parts: readParts(pText),
-);
+TaxNoticeFigures readTaxNotice(String pText) =>
+    (rate: readTaxRate(pText), incomeCents: readReferenceIncome(pText), parts: readParts(pText));
