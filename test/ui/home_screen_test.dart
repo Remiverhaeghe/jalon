@@ -471,13 +471,17 @@ void main() {
     expect(find.byKey(const Key('retention-open')), findsNothing);
   });
 
-  testWidgets('les cartes de l\'accueil se masquent et se rangent depuis la feuille', (pTester) async {
+  testWidgets('les cartes de l\'accueil se masquent et se rangent depuis la feuille', (
+    pTester,
+  ) async {
     final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
     await vItems.load();
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     await vSettings.setRental(
-      const RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]),
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+      ),
     );
     pTester.view.physicalSize = const Size(800, 3200);
     pTester.view.devicePixelRatio = 1;
@@ -497,7 +501,10 @@ void main() {
     expect(vSettings.homeCards, HomeCard.values);
     expect(SettingsController.backupKeys, containsAll(['homeCards', 'homeHidden']));
 
-    await vSettings.setHomeCards([HomeCard.budget, ...HomeCard.values.where((pOne) => pOne != HomeCard.budget)], {});
+    await vSettings.setHomeCards([
+      HomeCard.budget,
+      ...HomeCard.values.where((pOne) => pOne != HomeCard.budget),
+    ], {});
 
     expect(vSettings.homeCards.first, HomeCard.budget);
   });
