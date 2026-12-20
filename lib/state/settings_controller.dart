@@ -431,6 +431,27 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Revenu fiscal de référence lu sur l'avis d'impôt, en centimes ; 0 s'il n'est pas noté.
+  int get taxIncomeCents {
+    final vValue = _saved['taxIncome'];
+
+    return vValue is int && vValue > 0 ? vValue : 0;
+  }
+
+  /// Nombre de parts lu sur l'avis d'impôt ; 0 s'il n'est pas noté.
+  double get taxParts {
+    final vValue = _saved['taxParts'];
+
+    return vValue is num && vValue > 0 ? vValue.toDouble() : 0;
+  }
+
+  Future<void> setTaxNotice({required int pIncomeCents, required double pParts}) async {
+    _saved['taxIncome'] = pIncomeCents < 0 ? 0 : pIncomeCents;
+    _saved['taxParts'] = pParts < 0 ? 0 : pParts;
+    notifyListeners();
+    await _write();
+  }
+
   /// Taux de prélèvement à la source du foyer, en pourcent ; 0 s'il n'est pas noté.
   double get taxRatePercent {
     final vValue = _saved['taxRate'];
@@ -568,6 +589,8 @@ class SettingsController extends ChangeNotifier {
     'incidents',
     'taxReceipts',
     'taxInstallment',
+    'taxIncome',
+    'taxParts',
     'taxRate',
     'taxRateSpouse',
     'taxSpouseShare',

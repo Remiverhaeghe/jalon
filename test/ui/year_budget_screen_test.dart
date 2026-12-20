@@ -223,4 +223,30 @@ void main() {
 
     expect(find.textContaining('Aucun taux lu'), findsOneWidget);
   });
+
+  testWidgets('la photo de l\'avis garde aussi le revenu fiscal et les parts', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vItems = ItemsController(MemoryItemStore(const []), clock: () => fixedNow);
+    await vItems.load();
+    const vText =
+        'Taux de prélèvement : 9 %\nRevenu fiscal de référence : 38 400 €\nNombre de parts : 2,5';
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(
+      localized(YearBudgetScreen(items: vItems, settings: vSettings, readPhoto: () async => vText)),
+    );
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('budget-installment')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('installment-photo')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('installment-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.taxIncomeCents, 3840000);
+    expect(vSettings.taxParts, 2.5);
+    expect(find.textContaining('2,5 parts'), findsOneWidget);
+  });
 }

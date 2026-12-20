@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/search.dart';
+import 'package:jalon/logic/tax_receipts.dart';
 
 void main() {
   const vItems = [
@@ -85,5 +87,37 @@ void main() {
       expect(textExcerpt('Quittance de loyer', 'facture'), isNull);
       expect(textExcerpt('Quittance de loyer', '  '), isNull);
     });
+  });
+
+  test('cherche aussi les dépenses de logement et les reçus fiscaux', () {
+    final vHits = searchAll(
+      pQuery: '2026-03',
+      pItems: const [],
+      pFolders: const [],
+      pPapers: const [],
+      pTodos: const [],
+      pKindLabel: (pKind) => pKind.name,
+      pExpenses: [
+        RentalExpense(
+          id: 'e1',
+          unitId: 'v',
+          kind: RentalExpenseKind.repair,
+          amountCents: 1000,
+          paidOn: DateTime(2026, 3, 5),
+        ),
+      ],
+      pUnitNames: const {'v': 'Studio'},
+      pExpenseLabel: (pKind) => 'nature ${pKind.name}',
+      pReceipts: [
+        TaxReceipt(id: 'r1', kind: ReceiptKind.donation, date: DateTime(2026, 3, 9), cents: 500),
+        TaxReceipt(id: 'r2', kind: ReceiptKind.donation, date: DateTime(2026, 5, 9), cents: 500),
+      ],
+      pReceiptLabel: (pKind) => 'don',
+    );
+
+    expect(vHits.map((pHit) => pHit.id), ['e1', 'r1']);
+    expect(vHits.first.title, 'nature repair');
+    expect(vHits.first.excerpt, 'Studio · 2026-03');
+    expect(vHits.last.kind, SearchKind.receipt);
   });
 }

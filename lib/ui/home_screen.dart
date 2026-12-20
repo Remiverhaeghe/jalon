@@ -27,6 +27,7 @@ import 'pending_section.dart';
 import 'profile_picker.dart';
 import 'reviews_screen.dart';
 import 'search_screen.dart';
+import 'tax_home_card.dart';
 import 'security_sheet.dart';
 import 'statements_screen.dart';
 import 'theme_sheet.dart';
@@ -135,7 +136,8 @@ class HomeScreen extends StatelessWidget {
             key: const Key('open-search'),
             icon: const Icon(Icons.search),
             tooltip: vTexts.globalSearchTitle,
-            onPressed: () => _push(pContext, SearchScreen(items: items, papers: papers)),
+            onPressed: () =>
+                _push(pContext, SearchScreen(items: items, papers: papers, settings: settings)),
           ),
         ],
         bottom: !showMenu
@@ -407,6 +409,11 @@ class _BodyState extends State<_Body> {
           ),
         ],
         if (widget.settings case final SettingsController vSettings) HelpCard(settings: vSettings),
+        if (widget.settings case final SettingsController vSettings)
+          ListenableBuilder(
+            listenable: vSettings,
+            builder: (pContext, _) => TaxHomeCard(items: items, settings: vSettings),
+          ),
         if (widget.papers case final PapersController vPapers) ...[
           const SizedBox(height: 8),
           PendingSection(
