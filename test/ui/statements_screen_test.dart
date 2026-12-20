@@ -13,6 +13,7 @@ import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/logic/statement_categories.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/pdf_ocr.dart';
 import 'package:jalon/storage/pdf_text.dart';
 import 'package:jalon/storage/proof_store.dart';
