@@ -157,8 +157,13 @@ FlatStatement parseFlatStatement(String pText) {
       add(vMatch[1]!, vMatch[2]!, vMatch[3]!);
     } else if (_flatOpen.firstMatch(vRow) case final RegExpMatch vOpen) {
       dropPending();
-      vPending = (date: vOpen[1]!, label: vOpen[2]!);
-      vPendingLines = 0;
+      if (_flatTail.firstMatch(vOpen[2]!) case final RegExpMatch vGlued) {
+        // Montant collé au dernier mot, sur la même ligne : « … MARCHAND12,50 »
+        add(vOpen[1]!, vGlued[1]!, vGlued[2]!);
+      } else {
+        vPending = (date: vOpen[1]!, label: vOpen[2]!);
+        vPendingLines = 0;
+      }
     } else if (_loneAmount.firstMatch(vRow) case final RegExpMatch vLone when vPending != null) {
       final vOpen = vPending!;
       vPending = null;
