@@ -101,7 +101,10 @@ void main() {
 
     expect(vSettings.taxZone, DeclarationZone.third);
     expect(find.byType(SnackBar), findsOneWidget);
-    expect(find.text('Touchez pour choisir votre zone : la date change selon le département.'), findsNothing);
+    expect(
+      find.text('Touchez pour choisir votre zone : la date change selon le département.'),
+      findsNothing,
+    );
   });
 
   testWidgets('la liste avant de déclarer se coche et se garde par année', (pTester) async {
