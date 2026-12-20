@@ -392,4 +392,36 @@ void main() {
     expect(find.byKey(const Key('late-papers')), findsOneWidget);
     expect(find.textContaining('attendu depuis 3 mois'), findsOneWidget);
   });
+
+  testWidgets('les papiers dont le délai est passé se retirent depuis l\'accueil', (pTester) async {
+    final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
+    await vItems.load();
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        PaperData(
+          folders: const [PaperFolder(id: 'f', name: 'Dossier test')],
+          papers: [
+            Paper(id: 'old', folderId: 'f', kind: PaperKind.phoneBill, period: DateTime(2020, 3)),
+            Paper(id: 'new', folderId: 'f', kind: PaperKind.phoneBill, period: DateTime(2026, 11)),
+          ],
+        ),
+      ),
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(HomeScreen(items: vItems, papers: vPapers)));
+
+    expect(find.byKey(const Key('retention-open')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('retention-open')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('retention-remove')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.data.papers.map((pPaper) => pPaper.id), ['new']);
+    expect(find.byKey(const Key('retention-open')), findsNothing);
+  });
 }
