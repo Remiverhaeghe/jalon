@@ -13,6 +13,8 @@ import '../logic/pdf_failure.dart';
 import '../logic/secret_box.dart';
 import '../logic/papers.dart';
 import '../logic/statement.dart';
+import '../logic/statement_accounts.dart';
+import '../logic/statement_bank.dart';
 import '../logic/statement_csv.dart';
 import '../logic/statement_item.dart';
 import '../logic/statement_pack.dart';
@@ -30,6 +32,7 @@ import '../storage/pdf_text.dart';
 import '../storage/text_clipboard.dart';
 import 'key_tiles.dart';
 import 'letters_screen.dart';
+import 'statements_accounts_section.dart';
 import 'statements_advice_sections.dart';
 import 'statements_money_sections.dart';
 import 'statements_expense_section.dart';
@@ -47,6 +50,7 @@ class StatementsScreen extends StatefulWidget {
     required this.items,
     this.settings,
     this.pickFile = pickBytesFile,
+    this.pickFiles = pickBytesFiles,
     this.pdfReader = readPdfText,
     this.ocrReader = ocrPdfPages,
     this.sharer = const SystemFileSharer(),
@@ -63,6 +67,9 @@ class StatementsScreen extends StatefulWidget {
 
   /// Choix du fichier ; remplacé par un faux dans les tests.
   final BytesFilePicker pickFile;
+
+  /// Choix de plusieurs fichiers d'un coup ; remplacé par un faux dans les tests.
+  final BytesFilesPicker pickFiles;
 
   /// Extraction du texte d'un PDF ; remplacée par un faux dans les tests.
   final PdfTextReader pdfReader;
@@ -93,6 +100,7 @@ class StatementsScreen extends StatefulWidget {
 
 class _StatementsScreenState extends State<StatementsScreen> {
   final _sources = <List<StatementLine>>[];
+  final _sourceAccounts = <String>[];
   var _skipped = 0;
   var _checked = 0;
   var _failed = 0;
@@ -131,6 +139,16 @@ class _StatementsScreenState extends State<StatementsScreen> {
   /// relus par reconnaissance de texte (trop long à l'ouverture).
   static const _storedMax = 24;
 
+  /// « Société Générale · Compte courant 00012345678 » : la banque et le compte du relevé rangé.
+  String _accountLabel(Paper pPaper) {
+    final vBank = StatementBank.fromId(pPaper.bank);
+
+    return [
+      if (vBank != null && vBank != StatementBank.unknown) vBank.label,
+      if (pPaper.account != null) pPaper.account!,
+    ].join(' · ');
+  }
+
   Future<void> _loadStored() async {
     final vPapers = widget.papers;
     final vStore = vPapers?.proofs;
@@ -154,7 +172,13 @@ class _StatementsScreenState extends State<StatementsScreen> {
         continue;
       }
       final vBefore = _sources.length;
-      await _load(vTexts, vBytes, pAppend: true, pAllowOcr: false);
+      await _load(
+        vTexts,
+        vBytes,
+        pAppend: true,
+        pAllowOcr: false,
+        pAccount: _accountLabel(vPaper),
+      );
       if (_sources.length > vBefore) {
         vRead++;
       }
@@ -178,12 +202,20 @@ class _StatementsScreenState extends State<StatementsScreen> {
     await _load(pTexts, vBytes, pAppend: pAppend);
   }
 
+  Future<void> _chooseMany(AppLocalizations pTexts) async {
+    final vFiles = await widget.pickFiles();
+    for (var vAt = 0; vAt < vFiles.length; vAt++) {
+      await _load(pTexts, vFiles[vAt], pAppend: vAt > 0);
+    }
+  }
+
   /// Lit un relevé (PDF, CSV ou dossier chiffré) et l'ajoute à l'analyse.
   Future<void> _load(
     AppLocalizations pTexts,
     Uint8List pBytes, {
     required bool pAppend,
     bool pAllowOcr = true,
+    String pAccount = '',
   }) async {
     final vSpan = startSpan('releves', 'lecture d\'un relevé de ${pBytes.length} octets');
     final vBytes = pBytes;
@@ -265,6 +297,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
     setState(() {
       if (!pAppend) {
         _sources.clear();
+        _sourceAccounts.clear();
         _skipped = 0;
         _checked = 0;
         _failed = 0;
@@ -279,6 +312,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
       _message = null;
       _scanned = vScanned;
       _sources.add(vImport.lines);
+      _sourceAccounts.add(pAccount);
       _skipped += vImport.skipped;
       _checked += vCheck?.checked ?? 0;
       _failed += vCheck?.failed ?? 0;
@@ -336,6 +370,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
       }
       if (!pAppend) {
         _sources.clear();
+        _sourceAccounts.clear();
         _skipped = 0;
         _checked = 0;
         _failed = 0;
@@ -343,6 +378,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
       }
       _message = null;
       _sources.add(vLines);
+      _sourceAccounts.add('');
     });
   }
 
@@ -416,6 +452,17 @@ class _StatementsScreenState extends State<StatementsScreen> {
     );
   }
 
+  /// Opérations lues, regroupées par compte (relevés rangés) ; les fichiers choisis à la main vont
+  /// sous le nom vide.
+  Map<String, List<StatementLine>> _linesByAccount() {
+    final vByAccount = <String, List<List<StatementLine>>>{};
+    for (var vAt = 0; vAt < _sources.length; vAt++) {
+      vByAccount.putIfAbsent(_sourceAccounts[vAt], () => []).add(_sources[vAt]);
+    }
+
+    return {for (final vEntry in vByAccount.entries) vEntry.key: mergeStatements(vEntry.value)};
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -445,6 +492,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
               key: const Key('statements-pick'),
               onPressed: () => _choose(vTexts, pAppend: false),
               child: Text(vTexts.statementsChoose),
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              key: const Key('statements-pick-many'),
+              onPressed: () => _chooseMany(vTexts),
+              child: Text(vTexts.statementsChooseMany),
             ),
             if (vLines.isNotEmpty) ...[
               const SizedBox(height: 8),
@@ -497,6 +550,25 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 pLines: vLines,
                 pRules: widget.settings?.statementRules ?? const {},
               ),
+            if (vLines.isNotEmpty) ...[
+              ...statementsAccountsSection(
+                pContext,
+                vTexts,
+                pSummaries: accountSummaries(
+                  _linesByAccount(),
+                  pOverrides: widget.settings?.statementRules ?? const {},
+                ),
+              ),
+              ...statementsForecastSection(
+                pContext,
+                vTexts,
+                pForecast: monthForecast(
+                  vLines,
+                  widget.items.now,
+                  pOverrides: widget.settings?.statementRules ?? const {},
+                ),
+              ),
+            ],
             if (vLines.isNotEmpty && widget.settings != null)
               ListenableBuilder(
                 listenable: widget.settings!,
