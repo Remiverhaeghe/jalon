@@ -150,6 +150,7 @@ class JalonItem {
     this.lifeYears,
     this.pausedUntil,
     this.snoozedUntil,
+    this.remindHour,
     this.proof,
     this.odometerKm,
     this.odometerOn,
@@ -221,6 +222,9 @@ class JalonItem {
   /// Les rappels de cet élément sont reportés jusqu'à ce jour (compris) : l'échéance, elle, ne
   /// bouge pas.
   final DateTime? snoozedUntil;
+
+  /// Heure du rappel propre à cet élément ; nul : l'heure commune des réglages.
+  final int? remindHour;
 
   /// Facture ou notice : nom du fichier photo rangé sur le téléphone.
   final String? proof;
@@ -331,6 +335,7 @@ class JalonItem {
     lifeYears: lifeYears,
     pausedUntil: clearPause ? null : (pausedUntil ?? this.pausedUntil),
     snoozedUntil: clearSnooze ? null : (snoozedUntil ?? this.snoozedUntil),
+    remindHour: remindHour,
     proof: clearProof ? null : (proof ?? this.proof),
     odometerKm: odometerKm ?? this.odometerKm,
     odometerOn: odometerOn ?? this.odometerOn,
@@ -370,6 +375,7 @@ class JalonItem {
     if (lifeYears != null) 'lifeYears': lifeYears,
     if (pausedUntil != null) 'pausedUntil': dateToJson(pausedUntil!),
     if (snoozedUntil != null) 'snoozedUntil': dateToJson(snoozedUntil!),
+    if (remindHour != null) 'remindHour': remindHour,
     if (proof != null) 'proof': proof,
     if (odometerKm != null) 'odometerKm': odometerKm,
     if (odometerOn != null) 'odometerOn': dateToJson(odometerOn!),
@@ -433,6 +439,9 @@ class JalonItem {
       lifeYears: vLife is int && vLife > 0 ? vLife : null,
       pausedUntil: dateFromJson(pJson['pausedUntil']),
       snoozedUntil: dateFromJson(pJson['snoozedUntil']),
+      remindHour: pJson['remindHour'] is int && (pJson['remindHour'] as int) >= 0 && (pJson['remindHour'] as int) < 24
+          ? pJson['remindHour'] as int
+          : null,
       proof: vProof is String && vProof.isNotEmpty ? vProof : null,
       odometerKm: vOdometer is int ? vOdometer : null,
       odometerOn: dateFromJson(pJson['odometerOn']),

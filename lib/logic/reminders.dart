@@ -15,7 +15,7 @@ class PlannedReminder {
 }
 
 /// Rappels à poser pour les échéances de [pEvents] : un par délai choisi sur l'élément, à
-/// [pHour] heures, ceux déjà passés écartés. Les plus proches d'abord, [pMax] au plus : Android
+/// [pHour] heures (ou l'heure propre à l'élément), ceux déjà passés écartés. Les plus proches d'abord, [pMax] au plus : Android
 /// limite le nombre d'alarmes qu'une appli peut programmer.
 List<PlannedReminder> plannedReminders(
   Iterable<DueEvent> pEvents,
@@ -30,7 +30,12 @@ List<PlannedReminder> plannedReminders(
       continue;
     }
     for (final vDays in vEvent.item.remindDays.toSet()) {
-      final vAt = DateTime(vEvent.date.year, vEvent.date.month, vEvent.date.day - vDays, pHour);
+      final vAt = DateTime(
+        vEvent.date.year,
+        vEvent.date.month,
+        vEvent.date.day - vDays,
+        vEvent.item.remindHour ?? pHour,
+      );
       if (vAt.isAfter(pNow)) {
         rList.add(PlannedReminder(at: vAt, event: vEvent, days: vDays));
       }
