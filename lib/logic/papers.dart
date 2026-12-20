@@ -150,6 +150,7 @@ class Paper {
     required this.kind,
     required this.period,
     this.proof,
+    this.bank,
   });
 
   final String id;
@@ -160,12 +161,19 @@ class Paper {
   final DateTime period;
   final String? proof;
 
+  /// Banque d'un relevé de compte (identifiant de `StatementBank`) ; null tant qu'elle n'est pas lue.
+  final String? bank;
+
+  Paper withBank(String? pBank) =>
+      Paper(id: id, folderId: folderId, kind: kind, period: period, proof: proof, bank: pBank);
+
   Map<String, Object?> toJson() => {
     'id': id,
     'folder': folderId,
     'kind': kind.name,
     'period': dateToJson(period),
     if (proof != null) 'proof': proof,
+    if (bank != null) 'bank': bank,
   };
 
   static Paper? fromJson(Object? pJson) {
@@ -187,6 +195,7 @@ class Paper {
       kind: vKind,
       period: vPeriod,
       proof: vProof is String ? vProof : null,
+      bank: pJson['bank'] is String ? pJson['bank'] as String : null,
     );
   }
 }
