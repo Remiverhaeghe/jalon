@@ -422,6 +422,37 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Heures de rappel choisies par famille ; une famille absente suit l'heure générale.
+  Map<DueFamily, int> get familyHours {
+    final vSaved = _saved['familyHours'];
+    final rMap = <DueFamily, int>{};
+    if (vSaved is Map) {
+      for (final vFamily in DueFamily.values) {
+        final vHour = vSaved[vFamily.name];
+        if (vHour is int && vHour >= 0 && vHour < 24) {
+          rMap[vFamily] = vHour;
+        }
+      }
+    }
+
+    return rMap;
+  }
+
+  /// Fixe l'heure d'une famille ; `null` la remet sur l'heure générale.
+  Future<void> setFamilyHour(DueFamily pFamily, int? pHour) async {
+    final vNext = {
+      for (final vEntry in familyHours.entries) vEntry.key.name: vEntry.value,
+    };
+    if (pHour == null) {
+      vNext.remove(pFamily.name);
+    } else {
+      vNext[pFamily.name] = pHour;
+    }
+    _saved['familyHours'] = vNext;
+    notifyListeners();
+    await _write();
+  }
+
   /// Voitures du foyer : contrôle technique, pneus et pleins.
   List<Car> get cars => carsFromJson(_saved['cars']);
 

@@ -87,6 +87,34 @@ void main() {
     expect(vSettings.reminderHour, 18);
   });
 
+  testWidgets('chaque famille a sa propre heure de rappel, remise à l\'heure générale au besoin', (
+    pTester,
+  ) async {
+    final vSettings = await open(pTester);
+    expect(vSettings.familyHours, isEmpty);
+
+    await pTester.ensureVisible(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('family-hour-warranty')),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+
+    expect(find.byKey(const Key('family-hour-pick-warranty')), findsOneWidget);
+
+    await vSettings.setFamilyHour(DueFamily.warranty, 18);
+    await vSettings.setFamilyHour(DueFamily.upkeep, 99);
+
+    expect(vSettings.familyHours, {DueFamily.warranty: 18});
+
+    await vSettings.setFamilyHour(DueFamily.warranty, null);
+
+    expect(vSettings.familyHours, isEmpty);
+  });
+
   testWidgets('le délai de relance se choisit parmi 7, 15 et 30 jours', (pTester) async {
     final vSettings = await open(pTester);
     expect(vSettings.followUpDays, 15);

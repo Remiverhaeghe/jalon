@@ -15,12 +15,13 @@ class PlannedReminder {
 }
 
 /// Rappels à poser pour les échéances de [pEvents] : un par délai choisi sur l'élément, à
-/// [pHour] heures (ou l'heure propre à l'élément), ceux déjà passés écartés. Les plus proches d'abord, [pMax] au plus : Android
+/// [pHour] heures (ou l'heure propre à l'élément, sinon celle de sa famille dans [pFamilyHours]), ceux déjà passés écartés. Les plus proches d'abord, [pMax] au plus : Android
 /// limite le nombre d'alarmes qu'une appli peut programmer.
 List<PlannedReminder> plannedReminders(
   Iterable<DueEvent> pEvents,
   DateTime pNow, {
   int pHour = 9,
+  Map<DueFamily, int> pFamilyHours = const {},
   int pMax = 60,
 }) {
   final rList = <PlannedReminder>[];
@@ -34,7 +35,7 @@ List<PlannedReminder> plannedReminders(
         vEvent.date.year,
         vEvent.date.month,
         vEvent.date.day - vDays,
-        vEvent.item.remindHour ?? pHour,
+        vEvent.item.remindHour ?? pFamilyHours[vEvent.item.family] ?? pHour,
       );
       if (vAt.isAfter(pNow)) {
         rList.add(PlannedReminder(at: vAt, event: vEvent, days: vDays));

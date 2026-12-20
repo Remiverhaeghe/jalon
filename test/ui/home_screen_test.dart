@@ -4,6 +4,7 @@ import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/money.dart';
 import 'package:jalon/logic/wheel.dart';
+import 'package:jalon/state/consultation_mode.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/state/settings_controller.dart';
@@ -507,5 +508,22 @@ void main() {
     ], {});
 
     expect(vSettings.homeCards.first, HomeCard.budget);
+  });
+
+  testWidgets('le bouton de l\'accueil bascule le mode consultation', (pTester) async {
+    addTearDown(() => ConsultationMode.active = false);
+    await open(pTester, MemoryItemStore());
+
+    expect(ConsultationMode.active, isFalse);
+
+    await pTester.tap(find.byKey(const Key('home-consultation')));
+    await pTester.pump();
+
+    expect(ConsultationMode.active, isTrue);
+
+    await pTester.tap(find.byKey(const Key('home-consultation')));
+    await pTester.pump();
+
+    expect(ConsultationMode.active, isFalse);
   });
 }
