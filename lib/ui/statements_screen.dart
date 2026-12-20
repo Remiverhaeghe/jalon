@@ -6,10 +6,12 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
+import '../logic/fire_and_log.dart';
 import '../logic/key_figures.dart';
 import '../logic/money.dart';
 import '../logic/pdf_failure.dart';
 import '../logic/secret_box.dart';
+import '../logic/papers.dart';
 import '../logic/statement.dart';
 import '../logic/statement_csv.dart';
 import '../logic/statement_item.dart';
@@ -20,6 +22,7 @@ import '../logic/statement_shape.dart';
 import '../logic/statement_recurring.dart';
 import '../logic/statement_review.dart';
 import '../state/items_controller.dart';
+import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pdf_ocr.dart';
@@ -50,6 +53,7 @@ class StatementsScreen extends StatefulWidget {
     this.clipboard = const SystemClipboard(),
     this.sealIterations = defaultIterations,
     this.initialBytes,
+    this.papers,
   });
 
   final ItemsController items;
@@ -79,6 +83,10 @@ class StatementsScreen extends StatefulWidget {
   /// Relevé à analyser dès l'ouverture (un relevé rangé dans un dossier de papiers).
   final Uint8List? initialBytes;
 
+  /// Papiers : les relevés déjà rangés dans les dossiers se lisent à l'ouverture, pour que l'écran
+  /// montre l'analyse sans qu'on choisisse un fichier.
+  final PapersController? papers;
+
   @override
   State<StatementsScreen> createState() => _StatementsScreenState();
 }
@@ -91,6 +99,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
   String? _message;
   var _scanned = false;
   final _added = <String>{};
+  var _loadingStored = false;
+  var _storedCount = 0;
 
   bool _isPdf(Uint8List pBytes) =>
       pBytes.length > 4 &&
@@ -108,6 +118,55 @@ class _StatementsScreenState extends State<StatementsScreen> {
           _load(AppLocalizations.of(context), vBytes, pAppend: false);
         }
       });
+    } else if (widget.papers != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          fireAndLog('relevés rangés', _loadStored());
+        }
+      });
+    }
+  }
+
+  /// Relevés les plus récents des dossiers de papiers : au plus [_storedMax], les scans ne sont pas
+  /// relus par reconnaissance de texte (trop long à l'ouverture).
+  static const _storedMax = 24;
+
+  Future<void> _loadStored() async {
+    final vPapers = widget.papers;
+    final vStore = vPapers?.proofs;
+    if (vPapers == null || vStore == null) {
+      return;
+    }
+    final vTexts = AppLocalizations.of(context);
+    final vStatements = <Paper>[
+      for (final vFolder in vPapers.folders)
+        for (final vPaper in vPapers.papersFor(vFolder.id))
+          if (vPaper.kind == PaperKind.bankStatement && vPaper.proof != null) vPaper,
+    ]..sort((pA, pB) => pB.period.compareTo(pA.period));
+    setState(() => _loadingStored = true);
+    var vRead = 0;
+    for (final vPaper in vStatements.take(_storedMax)) {
+      final vBytes = await vStore.read(vPaper.proof!);
+      if (!mounted) {
+        return;
+      }
+      if (vBytes == null) {
+        continue;
+      }
+      final vBefore = _sources.length;
+      await _load(vTexts, vBytes, pAppend: true, pAllowOcr: false);
+      if (_sources.length > vBefore) {
+        vRead++;
+      }
+    }
+    if (mounted) {
+      setState(() {
+        _loadingStored = false;
+        _storedCount = vRead;
+        if (_sources.isNotEmpty) {
+          _message = null;
+        }
+      });
     }
   }
 
@@ -120,7 +179,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
   }
 
   /// Lit un relevé (PDF, CSV ou dossier chiffré) et l'ajoute à l'analyse.
-  Future<void> _load(AppLocalizations pTexts, Uint8List pBytes, {required bool pAppend}) async {
+  Future<void> _load(
+    AppLocalizations pTexts,
+    Uint8List pBytes, {
+    required bool pAppend,
+    bool pAllowOcr = true,
+  }) async {
     final vSpan = startSpan('releves', 'lecture d\'un relevé de ${pBytes.length} octets');
     final vBytes = pBytes;
     final String vText;
@@ -128,7 +192,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
     if (_isPdf(vBytes)) {
       try {
         var vRead = widget.pdfReader(vBytes);
-        if (vRead.trim().isEmpty) {
+        if (vRead.trim().isEmpty && pAllowOcr) {
           // Un scan : pas de texte dans le PDF, on le lit page par page
           vRead = await widget.ocrReader(vBytes) ?? '';
           vScanned = vRead.isNotEmpty;
@@ -363,6 +427,18 @@ class _StatementsScreenState extends State<StatementsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (widget.papers != null)
+              Padding(
+                key: const Key('statements-stored'),
+                padding: const EdgeInsets.only(bottom: 12),
+                child: _loadingStored
+                    ? const LinearProgressIndicator()
+                    : Text(
+                        _storedCount == 0
+                            ? vTexts.statementsStoredNone
+                            : vTexts.statementsStoredCount(_storedCount),
+                      ),
+              ),
             Text(vTexts.statementsIntro),
             const SizedBox(height: 12),
             FilledButton(
