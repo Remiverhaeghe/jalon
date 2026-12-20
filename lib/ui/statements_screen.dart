@@ -598,10 +598,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
                             : vTexts.statementsStoredCount(_storedCount),
                       ),
               ),
-            ExpandableText(vTexts.statementsIntro),
-            const SizedBox(height: 12),
             if (!(widget.collapseDetail && vLines.isNotEmpty)) ...[
-              Text(vTexts.statementsIntro),
+              ExpandableText(vTexts.statementsIntro),
               const SizedBox(height: 12),
             ],
             FilledButton(
