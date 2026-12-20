@@ -12,6 +12,7 @@
 
 ### Ajouté
 
+- Navigation : Plus ne garde que les papiers, la recherche et les paramètres ; la sauvegarde, le journal et la santé de l'appli ne sont plus qu'aux Paramètres (fin du doublon avec Plus).
 - Navigation : un onglet Analyses (bilans, relevés, budget de l'année) remplace l'onglet Papiers, qui passe en tête du menu Plus ; les relevés ne s'ouvrent plus qu'à un seul endroit.
 - Résumé du mois en PDF à partager (sauvegarde) : les échéances du mois en cours, triées, avec le nombre et le total des renouvellements d'abonnement qui ont un montant.
 - Relevés : l'écran Relevés (menu Plus et accueil) lit à l'ouverture les relevés déjà rangés dans les dossiers de papiers (les 24 plus récents) et affiche tout de suite l'analyse, au lieu de rester vide tant qu'on n'a pas choisi un fichier ; il dit combien de relevés rangés il a lus, ou qu'il n'y en a aucun.

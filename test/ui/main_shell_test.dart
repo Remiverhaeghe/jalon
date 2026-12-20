@@ -93,6 +93,7 @@ void main() {
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('settings-journal')), findsOneWidget);
     expect(find.byKey(const Key('settings-backup')), findsOneWidget);
+    expect(find.byKey(const Key('settings-health')), findsOneWidget);
     expect(find.byKey(const Key('settings-version')), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('settings-legal')));

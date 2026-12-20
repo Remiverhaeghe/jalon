@@ -16,6 +16,7 @@ import '../state/settings_controller.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
 import 'activity_screen.dart';
+import 'app_health_screen.dart';
 import 'backup_screen.dart';
 import 'diagnostics.dart';
 import 'legal_screen.dart';
@@ -169,6 +170,14 @@ class SettingsScreen extends StatelessWidget {
               pcBridge: pcBridge,
               weeklySend: weeklySend,
             ),
+          ),
+          _push(
+            pContext,
+            pKey: const Key('settings-health'),
+            pIcon: Icons.health_and_safety_outlined,
+            pTitle: vTexts.appHealthTitle,
+            pBuilder: (_) =>
+                AppHealthScreen(now: items.now, papers: papers, weeklySend: weeklySend),
           ),
           if (pcBridge case final PcBridgeStore vStore when !kIsWeb)
             ListTile(
