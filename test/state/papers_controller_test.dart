@@ -254,4 +254,29 @@ void main() {
       expect(proofs.searched, hasLength(vSearched));
     },
   );
+
+  test('le compte d\'un relevé se lit sur son texte, sans écraser un nom choisi', () async {
+    final vFolder = await controller.addFolder('Dossier compte');
+    proofs
+      ..text = 'Société Générale\nRELEVÉ DE COMPTE COURANT N° 00012345678'
+      ..next = 'releve.jpg';
+    await controller.addPaper(
+      vFolder.id,
+      PaperKind.bankStatement,
+      DateTime(2026, 9),
+      pSource: ProofSource.camera,
+    );
+    for (var vAt = 0; vAt < 6; vAt++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    final vPaper = controller.papersFor(vFolder.id).single;
+    expect(vPaper.bank, 'societe-generale');
+    expect(vPaper.account, 'Compte courant 00012345678');
+
+    await controller.setPaperAccount(vPaper.id, 'Mon compte');
+    await controller.detectBanks(vFolder.id);
+
+    expect(controller.papersFor(vFolder.id).single.account, 'Mon compte');
+  });
 }

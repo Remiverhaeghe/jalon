@@ -4,6 +4,7 @@ import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/papers.dart';
 import '../logic/profiles.dart';
+import '../logic/statement_account.dart';
 import '../logic/statement_bank.dart';
 import '../storage/paper_store.dart';
 import '../storage/proof_store.dart';
@@ -302,32 +303,44 @@ class PapersController extends ChangeNotifier {
     ),
   );
 
-  /// Cherche la banque des relevés de [pFolderId] qui n'en ont pas encore, d'après leur texte, une
-  /// seule fois par séance et par relevé ; ne change rien quand aucune banque n'est reconnue.
+  /// Cherche la banque et le compte (type et numéro) des relevés de [pFolderId] qui n'en ont pas
+  /// encore, d'après leur texte, une seule fois par séance et par relevé ; ne change rien quand
+  /// rien n'est reconnu. Une banque ou un compte choisi à la main n'est jamais remplacé.
   Future<void> detectBanks(String pFolderId) async {
     final vStore = proofs;
     if (vStore == null) {
       return;
     }
-    final vFound = <String, StatementBank>{};
+    final vBanks = <String, StatementBank>{};
+    final vAccounts = <String, String>{};
     for (final vPaper in papersFor(pFolderId)) {
       final vProof = vPaper.proof;
       if (vPaper.kind != PaperKind.bankStatement ||
-          vPaper.bank != null ||
+          (vPaper.bank != null && vPaper.account != null) ||
           vProof == null ||
           !_bankTried.add(vPaper.id)) {
         continue;
       }
       final vText = await vStore.searchText(vProof);
-      final vBank = vText == null ? StatementBank.unknown : detectBank(vText);
-      if (vBank != StatementBank.unknown) {
-        vFound[vPaper.id] = vBank;
+      if (vText == null) {
+        continue;
+      }
+      final vBank = detectBank(vText);
+      if (vPaper.bank == null && vBank != StatementBank.unknown) {
+        vBanks[vPaper.id] = vBank;
+      }
+      final vAccount = vPaper.account == null ? detectAccount(vText) : null;
+      if (vAccount != null) {
+        vAccounts[vPaper.id] = vAccount;
       }
     }
-    if (vFound.isEmpty) {
+    if (vBanks.isEmpty && vAccounts.isEmpty) {
       return;
     }
-    noteActivity('papiers', 'Banque reconnue pour ${vFound.length} relevé(s)');
+    noteActivity(
+      'papiers',
+      'Banque reconnue pour ${vBanks.length} relevé(s), compte pour ${vAccounts.length}',
+    );
     await _apply(
       PaperData(
         folders: _data.folders,
@@ -335,10 +348,9 @@ class PapersController extends ChangeNotifier {
         rules: _data.rules,
         papers: [
           for (final vPaper in _data.papers)
-            if (vFound[vPaper.id] case final StatementBank vBank)
-              vPaper.withBank(vBank.id)
-            else
-              vPaper,
+            vPaper
+                .withBank(vBanks[vPaper.id]?.id ?? vPaper.bank)
+                .withAccount(vAccounts[vPaper.id] ?? vPaper.account),
         ],
         todos: _data.todos,
       ),
