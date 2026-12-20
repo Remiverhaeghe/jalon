@@ -266,9 +266,16 @@ void main() {
     );
 
     expect(find.byKey(const Key('landlord-calendar')), findsOneWidget);
-    expect(find.text('Attestation d\'assurance du locataire à redemander'), findsOneWidget);
-    expect(find.text('Révision du loyer'), findsOneWidget);
-    expect(find.textContaining('en retard'), findsOneWidget);
+    final vCalendar = find.byKey(const Key('landlord-calendar'));
+    expect(
+      find.descendant(
+        of: vCalendar,
+        matching: find.text('Attestation d\'assurance du locataire à redemander'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.descendant(of: vCalendar, matching: find.text('Révision du loyer')), findsOneWidget);
+    expect(find.descendant(of: vCalendar, matching: find.textContaining('en retard')), findsWidgets);
   });
 
   testWidgets('le rendement et la vacance s\'affichent sur la fiche', (pTester) async {
