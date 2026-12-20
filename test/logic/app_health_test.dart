@@ -8,8 +8,7 @@ void main() {
 
   test('tout va bien quand rien ne manque', () {
     final vHealth = appHealth(
-      PaperData(
-        papers: [
+      [
           Paper(
             id: 'a',
             folderId: 'f',
@@ -18,7 +17,6 @@ void main() {
             proof: 'a.jpg',
           ),
         ],
-      ),
       WeeklySend(enabled: true, publicKey: 'cle', lastSent: DateTime(2026, 12, 18)),
       vNow,
     );
@@ -29,8 +27,7 @@ void main() {
 
   test('papiers sans fichier, à jeter, relevé sans banque et envoi en retard se comptent', () {
     final vHealth = appHealth(
-      PaperData(
-        papers: [
+      [
           Paper(id: 'a', folderId: 'f', kind: PaperKind.phoneBill, period: DateTime(2020, 3)),
           Paper(
             id: 'b',
@@ -40,7 +37,6 @@ void main() {
             proof: 'b.pdf',
           ),
         ],
-      ),
       WeeklySend(enabled: true, publicKey: 'cle', lastSent: DateTime(2026, 11, 1)),
       vNow,
     );
@@ -54,16 +50,16 @@ void main() {
 
   test('un envoi jamais fait ou daté du futur n\'a pas de jours, un envoi coupé ne compte pas', () {
     final vNever = appHealth(
-      const PaperData(),
+      const <Paper>[],
       const WeeklySend(enabled: true, publicKey: 'c'),
       vNow,
     );
     final vFuture = appHealth(
-      const PaperData(),
+      const <Paper>[],
       WeeklySend(enabled: true, publicKey: 'c', lastSent: DateTime(2027)),
       vNow,
     );
-    final vOff = appHealth(const PaperData(), const WeeklySend(), vNow);
+    final vOff = appHealth(const <Paper>[], const WeeklySend(), vNow);
 
     expect(vNever.daysSinceSent, isNull);
     expect(vNever.needsAttention, isTrue);

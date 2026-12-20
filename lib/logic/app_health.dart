@@ -40,16 +40,16 @@ class AppHealth {
       (sendReady && (daysSinceSent == null || daysSinceSent! >= weeklySendLateDays));
 }
 
-/// Santé de l'appli à la date [pNow] d'après les papiers [pPapers] et l'envoi [pSend].
-AppHealth appHealth(PaperData pPapers, WeeklySend pSend, DateTime pNow) {
+/// Santé de l'appli à la date [pNow] d'après la liste des papiers [pPapers] et l'envoi [pSend].
+AppHealth appHealth(List<Paper> pPapers, WeeklySend pSend, DateTime pNow) {
   final vLast = pSend.lastSent;
 
   return AppHealth(
     lastSent: vLast,
     daysSinceSent: vLast == null || vLast.isAfter(pNow) ? null : pNow.difference(vLast).inDays,
-    papersWithoutFile: pPapers.papers.where((pPaper) => pPaper.proof == null).length,
-    papersPastRetention: pastRetention(pPapers.papers, pNow).length,
-    statementsWithoutBank: pPapers.papers
+    papersWithoutFile: pPapers.where((pPaper) => pPaper.proof == null).length,
+    papersPastRetention: pastRetention(pPapers, pNow).length,
+    statementsWithoutBank: pPapers
         .where((pPaper) => pPaper.kind == PaperKind.bankStatement && pPaper.bank == null)
         .length,
     sendReady: pSend.isReady,

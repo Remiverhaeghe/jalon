@@ -47,7 +47,7 @@ class AppHealthScreen extends StatelessWidget {
           return ListenableBuilder(
             listenable: Listenable.merge([?papers]),
             builder: (pContext, _) {
-              final vHealth = appHealth(papers?.data ?? const PaperData(), vSend, now);
+              final vHealth = appHealth(papers?.data.papers ?? const <Paper>[], vSend, now);
               final vDays = vHealth.daysSinceSent;
 
               return ListView(
