@@ -53,4 +53,21 @@ void main() {
     expect(vFound.single.cents, 12000);
     expect(vFound.single.usualCents, 3100);
   });
+
+  test('l\'écart avec le même mois de l\'an dernier ne garde que les familles qui bougent', () {
+    StatementLine at(int pYear, int pMonth, String pLabel, int pCents) =>
+        StatementLine(date: DateTime(pYear, pMonth, 5), label: pLabel, cents: pCents);
+    final vChanges = yearChanges([
+      at(2025, 11, 'CARTE Carrefour Test', -30000),
+      at(2026, 11, 'CARTE Carrefour Test', -45000),
+      at(2025, 11, 'CARTE Pharmacie Test', -2000),
+      at(2026, 11, 'CARTE Pharmacie Test', -2500),
+      at(2026, 11, 'CARTE Nouveau Test', -9000),
+    ], DateTime(2026, 11));
+
+    expect(vChanges, hasLength(1));
+    expect(vChanges.single.nowCents, 45000);
+    expect(vChanges.single.beforeCents, 30000);
+    expect(vChanges.single.deltaCents, 15000);
+  });
 }

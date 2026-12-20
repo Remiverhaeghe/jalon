@@ -13,12 +13,20 @@ class AccountSummary {
     required this.month,
     required this.incomeCents,
     required this.spentCents,
+    this.periodNetCents = 0,
+    this.monthCount = 1,
   });
 
   final String name;
   final DateTime month;
   final int incomeCents;
   final int spentCents;
+
+  /// Variation du compte sur toute la période lue (entrées moins sorties de tous les mois).
+  final int periodNetCents;
+
+  /// Nombre de mois couverts par les relevés de ce compte.
+  final int monthCount;
 
   int get leftCents => incomeCents - spentCents;
 
@@ -46,6 +54,8 @@ List<AccountSummary> accountSummaries(
         month: vLast.month,
         incomeCents: vLast.incomeCents,
         spentCents: vLast.spentCents,
+        periodNetCents: pByAccount[vName]!.fold(0, (pSum, pLine) => pSum + pLine.cents),
+        monthCount: vTable.length,
       ),
     );
   }
@@ -103,5 +113,48 @@ MonthForecast? monthForecast(
     upcomingCents: vUpcoming.fold(0, (pSum, pFound) => pSum + pFound.cents),
     upcomingCount: vUpcoming.length,
     daysLeft: vLastDay.day - pNow.day,
+  );
+}
+
+/// Ce que l'année donne au rythme des mois lus : dépenses et revenus de l'année, et leur total
+/// estimé en tenant le rythme mensuel moyen jusqu'en décembre.
+class YearForecast {
+  const YearForecast({
+    required this.monthsRead,
+    required this.spentSoFarCents,
+    required this.projectedSpentCents,
+    required this.projectedIncomeCents,
+  });
+
+  final int monthsRead;
+  final int spentSoFarCents;
+  final int projectedSpentCents;
+  final int projectedIncomeCents;
+
+  int get projectedLeftCents => projectedIncomeCents - projectedSpentCents;
+}
+
+/// Prévision de l'année de [pNow] d'après au moins deux mois lus ; null sinon. Le mois en cours,
+/// incomplet, ne sert pas à la moyenne.
+YearForecast? yearForecast(
+  List<StatementLine> pLines,
+  DateTime pNow, {
+  Map<String, StatementCategory> pOverrides = const {},
+}) {
+  final vRows = monthlyTable(
+    pLines,
+    pOverrides: pOverrides,
+  ).where((pRow) => pRow.month.year == pNow.year).toList();
+  final vFull = vRows.where((pRow) => pRow.month.month < pNow.month).toList();
+  if (vFull.length < 2) {
+    return null;
+  }
+  int sum(Iterable<int> pValues) => pValues.fold(0, (pTotal, pValue) => pTotal + pValue);
+
+  return YearForecast(
+    monthsRead: vFull.length,
+    spentSoFarCents: sum(vRows.map((pRow) => pRow.spentCents)),
+    projectedSpentCents: (sum(vFull.map((pRow) => pRow.spentCents)) / vFull.length * 12).round(),
+    projectedIncomeCents: (sum(vFull.map((pRow) => pRow.incomeCents)) / vFull.length * 12).round(),
   );
 }
