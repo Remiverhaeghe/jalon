@@ -165,7 +165,9 @@ void main() {
     expect(find.byKey(const Key('accounts-Compte joint 222')), findsOneWidget);
   });
 
-  testWidgets('les plafonds dépassés des relevés rangés sont gardés pour l\'accueil', (pTester) async {
+  testWidgets('les plafonds dépassés des relevés rangés sont gardés pour l\'accueil', (
+    pTester,
+  ) async {
     final vProofs = MemoryProofStore(next: 'r1.csv');
     final vPapers = PapersController(MemoryPaperStore(), proofs: vProofs, clock: () => fixedNow);
     final vFolder = await vPapers.addFolder('Banque test');
@@ -187,12 +189,7 @@ void main() {
 
     await pTester.pumpWidget(
       localized(
-        StatementsScreen(
-          items: vItems,
-          papers: vPapers,
-          settings: vSettings,
-          sealIterations: 1000,
-        ),
+        StatementsScreen(items: vItems, papers: vPapers, settings: vSettings, sealIterations: 1000),
       ),
     );
     await pTester.pumpAndSettle();
