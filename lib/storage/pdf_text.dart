@@ -10,6 +10,22 @@ import '../logic/text_quality.dart';
 typedef PdfTextReader = String Function(Uint8List pBytes);
 
 String readPdfText(Uint8List pBytes) {
+  try {
+    return _readPdfText(pBytes);
+  } on TypeError catch (pError, pStack) {
+    // Une structure de PDF que l'extracteur ne sait pas lire : pas de texte, la lecture par
+    // reconnaissance des pages prend le relais. Les trois premières lignes de la pile disent où.
+    noteActivity(
+      'lecture',
+      'Extraction du texte impossible (${pError.runtimeType}) : '
+          '${pStack.toString().split('\n').take(3).map((pLine) => pLine.trim()).join(' | ')}',
+    );
+
+    return '';
+  }
+}
+
+String _readPdfText(Uint8List pBytes) {
   final vDocument = PdfDocument(inputBytes: pBytes);
   try {
     final vExtractor = PdfTextExtractor(vDocument);

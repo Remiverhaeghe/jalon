@@ -6,7 +6,14 @@ import '../logic/tax_installment.dart';
 import '../logic/tax_notice.dart';
 
 /// Acompte noté et taux de prélèvement du foyer.
-typedef InstallmentChoice = ({int cents, double rate, double spouseRate, double spouseShare});
+typedef InstallmentChoice = ({
+  int cents,
+  double rate,
+  double spouseRate,
+  double spouseShare,
+  int incomeCents,
+  double parts,
+});
 
 /// Demande l'acompte mensuel du prélèvement à la source, pré-rempli avec [pCents], et le taux de
 /// prélèvement [pRate] (en pourcent) qui sert à l'estimer d'après [pBaseCents], le revenu imposable
@@ -19,6 +26,8 @@ Future<InstallmentChoice?> askInstallment(
   required int pBaseCents,
   double pSpouseRate = 0,
   double pSpouseShare = 0,
+  int pIncomeCents = 0,
+  double pParts = 0,
   Future<String?> Function()? pReadPhoto,
 }) => showDialog<InstallmentChoice>(
   context: pContext,
@@ -28,6 +37,8 @@ Future<InstallmentChoice?> askInstallment(
     baseCents: pBaseCents,
     spouseRate: pSpouseRate,
     spouseShare: pSpouseShare,
+    incomeCents: pIncomeCents,
+    parts: pParts,
     readPhoto: pReadPhoto,
   ),
 );
@@ -47,6 +58,8 @@ class _InstallmentDialog extends StatefulWidget {
     required this.baseCents,
     required this.spouseRate,
     required this.spouseShare,
+    required this.incomeCents,
+    required this.parts,
     this.readPhoto,
   });
 
@@ -55,6 +68,8 @@ class _InstallmentDialog extends StatefulWidget {
   final int baseCents;
   final double spouseRate;
   final double spouseShare;
+  final int incomeCents;
+  final double parts;
 
   /// Photo de l'avis d'impôt lue sur le téléphone ; absente, pas de bouton.
   final Future<String?> Function()? readPhoto;
@@ -76,6 +91,8 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
     text: widget.spouseShare == 0 ? '' : widget.spouseShare.toString().replaceAll('.', ','),
   );
 
+  late int _incomeCents = widget.incomeCents;
+  late double _parts = widget.parts;
   String? _photoMessage;
 
   /// Photo de l'avis : le taux lu remplit le champ, à vérifier.
@@ -84,8 +101,11 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
     if (!mounted || vText == null) {
       return;
     }
-    final vRate = readTaxRate(vText);
+    final vFigures = readTaxNotice(vText);
+    final vRate = vFigures.rate;
     setState(() {
+      _incomeCents = vFigures.incomeCents ?? _incomeCents;
+      _parts = vFigures.parts ?? _parts;
       if (vRate == null) {
         _photoMessage = pTexts.yearBudgetRatePhotoNone;
 
@@ -206,6 +226,8 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
                       rate: vRate,
                       spouseRate: vSpouseRate,
                       spouseShare: vSpouseShare,
+                      incomeCents: _incomeCents,
+                      parts: _parts,
                     ),
             );
           },
