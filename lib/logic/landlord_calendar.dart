@@ -50,11 +50,7 @@ List<LandlordEvent> landlordCalendar(RentalData pData, DateTime pNow, {int pHori
     } else {
       add(LandlordEventKind.leaseEnd, vEnd, vLease);
       if (vLease.depositCents > 0) {
-        add(
-          LandlordEventKind.depositDeadline,
-          depositDeadline(vLease, pConforming: true),
-          vLease,
-        );
+        add(LandlordEventKind.depositDeadline, depositDeadline(vLease, pConforming: true), vLease);
       }
     }
   }

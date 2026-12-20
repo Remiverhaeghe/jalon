@@ -47,10 +47,7 @@ class LandlordCalendarSection extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
-              child: Text(
-                vTexts.landlordCalTitle,
-                style: Theme.of(pContext).textTheme.titleMedium,
-              ),
+              child: Text(vTexts.landlordCalTitle, style: Theme.of(pContext).textTheme.titleMedium),
             ),
             for (final (vIndex, vEvent) in vEvents.indexed)
               ListTile(
