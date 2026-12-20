@@ -7,6 +7,7 @@ import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
 
 import '../logic/proof_crypto.dart';
@@ -360,7 +361,8 @@ class FileProofStore implements ProofStore {
       developer.log('Lecture de la photo impossible : $pError', name: 'jalon.photos');
       noteActivity(
         'photos',
-        'Lecture de la photo impossible : ${pError.runtimeType}',
+        'Lecture de la photo impossible : ${pError.runtimeType}'
+            '${pError is PlatformException ? ' (code ${pError.code})' : ''}',
         pLevel: LogLevel.error,
       );
 

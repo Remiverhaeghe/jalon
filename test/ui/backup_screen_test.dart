@@ -339,6 +339,18 @@ void main() {
     expect(vFile.content, contains('Streaming test'));
   });
 
+  testWidgets('le résumé du mois part en PDF avec les échéances du mois', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    await open(pTester, MemoryClipboard(), pSharer: vSharer);
+
+    await pTester.tap(find.byKey(const Key('backup-month-summary')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.sharedBytes.single.name, 'jalon-mois-2026-12.pdf');
+    expect(vSharer.sharedBytes.single.mime, 'application/pdf');
+    expect(vSharer.sharedBytes.single.length, greaterThan(100));
+  });
+
   String exchangeFile() => jsonEncode({
     'format': 'jalon-echeances',
     'version': 1,
