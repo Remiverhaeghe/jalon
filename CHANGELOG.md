@@ -10,6 +10,7 @@
 
 ### Ajouté
 
+- Rappels : chaque échéance peut avoir sa propre heure de rappel (8, 12 ou 18 h), au lieu de l'heure commune des réglages.
 - Relevés : une piste prévient quand les sorties dépassent les entrées trois mois de suite, avec le total du déficit.
 - Papiers : deux fiches de paie, avis ou attestations de la même période dans un dossier sont signalés comme doublon possible, comme les relevés de compte.
 - Rappels : une pause « vacances » dans les réglages coupe toutes les notifications (échéances, relances, papiers, résumé du dimanche) jusqu'à un jour choisi, puis elles reviennent d'elles-mêmes.

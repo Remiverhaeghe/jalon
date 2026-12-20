@@ -708,6 +708,8 @@
   "fieldGroup": "Group",
   "fieldGroupHint": "A car, the house… to see what each costs a year",
   "fieldRemind": "Reminders (days before, e.g. 14, 3)",
+  "itemHourTitle": "Reminder time",
+  "itemHourDefault": "Default time",
   "errorRemind": "Invalid list of days",
   "fieldEveryMonths": "Every … months",
   "fieldEveryKm": "Every … km (optional)",

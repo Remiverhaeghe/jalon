@@ -743,6 +743,8 @@
   "fieldGroup": "Groupe",
   "fieldGroupHint": "Une voiture, la maison… pour chiffrer ce que chacun coûte par an",
   "fieldRemind": "Rappels (jours avant, par exemple 14, 3)",
+  "itemHourTitle": "Heure du rappel",
+  "itemHourDefault": "Heure des réglages",
   "errorRemind": "Liste de jours invalide",
   "fieldEveryMonths": "Tous les … mois",
   "fieldEveryKm": "Tous les … km (facultatif)",
