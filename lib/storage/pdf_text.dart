@@ -18,7 +18,7 @@ String readPdfText(Uint8List pBytes) {
     noteActivity(
       'lecture',
       'Extraction du texte impossible (${pError.runtimeType}) : '
-      '${pStack.toString().split('\n').take(3).map((pLine) => pLine.trim()).join(' | ')}',
+          '${pStack.toString().split('\n').take(3).map((pLine) => pLine.trim()).join(' | ')}',
     );
 
     return '';
