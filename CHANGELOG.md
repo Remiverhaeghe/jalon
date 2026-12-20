@@ -10,6 +10,7 @@
 
 ### Ajouté
 
+- Résumé du mois en PDF à partager (sauvegarde) : les échéances du mois en cours, triées, avec le nombre et le total des renouvellements d'abonnement qui ont un montant.
 - Accueil : « Organiser l'accueil » permet de ranger les cartes (impôts, semaine, logements, mise de côté) en les faisant glisser et de masquer celles dont on n'a pas besoin ; l'ordre et les cartes masquées entrent dans la sauvegarde.
 - Sauvegarde : avant de restaurer, la confirmation montre ce que Jalon contient (éléments, papiers) et ce qu'il contiendra après, sans rien écrire.
 - Papiers : un « dossier de location » dans chaque dossier montre quelles pièces d'une candidature (identité, trois fiches de paie, avis d'imposition, quittances, assurance) sont déjà rangées.
