@@ -12,6 +12,8 @@
 
 ### Ajouté
 
+- Réglages : « Essayer avec des exemples » ajoute quelques échéances fictives pour découvrir l'appli ; proposé seulement tant qu'aucun élément n'existe, jamais mêlé aux vraies données.
+- Fiche du profil : les pièces d'identité avec une fin de validité figurent dans le PDF, la plus proche d'abord, avec le dossier (la personne) concerné.
 - Fiche du profil : les pièces d'identité avec une fin de validité figurent dans le PDF, la plus proche d'abord, avec le dossier (la personne) concerné.
 - Rappels : une heure de rappel par famille (abonnements, entretien, garanties) dans la feuille d'apparence ; l'heure propre à un élément passe avant, l'heure générale sert par défaut.
 - Accueil : un bouton œil dans la barre du haut bascule le mode consultation.

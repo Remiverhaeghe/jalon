@@ -228,6 +228,8 @@
   "settingsDisplay": "Display and security",
   "settingsJournal": "App log",
   "settingsJournalHint": "What the app does, problem report, run all tests",
+  "demoTitle": "Try with examples",
+  "demoHint": "Adds a few sample due dates to explore the app; offered only while nothing is entered.",
   "consultationTitle": "View-only mode",
   "consultationHint": "Nothing can be changed while it is on; it turns off at every launch.",
   "consultationBanner": "View-only mode: nothing can be changed.",

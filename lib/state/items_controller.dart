@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 
 import '../logic/agenda.dart';
+import '../logic/demo_data.dart';
 import '../logic/due.dart';
 import '../logic/follow_up_reminders.dart';
 import '../logic/item.dart';
@@ -211,6 +212,19 @@ class ItemsController extends ChangeNotifier {
   }
 
   /// Ajoute l'élément, ou remplace celui qui porte le même identifiant.
+  /// Ajoute le jeu fictif pour découvrir l'appli ; sans effet dès qu'il existe un élément, pour ne
+  /// jamais se mêler aux vraies données.
+  Future<bool> loadDemo() async {
+    if (_items.isNotEmpty || ConsultationMode.active) {
+      return false;
+    }
+    for (final vItem in demoItems(now)) {
+      await save(vItem);
+    }
+
+    return true;
+  }
+
   Future<void> save(JalonItem pItem) async {
     if (ConsultationMode.active) {
       return;

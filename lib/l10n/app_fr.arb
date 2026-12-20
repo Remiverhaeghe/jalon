@@ -237,6 +237,8 @@
   "settingsDisplay": "Affichage et sécurité",
   "settingsJournal": "Journal de l'appli",
   "settingsJournalHint": "Ce que fait l'appli, rapport de problème, tout tester",
+  "demoTitle": "Essayer avec des exemples",
+  "demoHint": "Ajoute quelques échéances fictives pour découvrir l'appli ; proposé seulement tant que rien n'est saisi.",
   "consultationTitle": "Mode consultation",
   "consultationHint": "Rien ne peut être modifié tant qu'il est actif ; il se coupe à chaque lancement.",
   "consultationBanner": "Mode consultation : rien ne se modifie.",

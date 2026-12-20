@@ -92,4 +92,17 @@ void main() {
     expect(vLink.sent, isEmpty);
     expect(find.textContaining('Dépôt arrêté'), findsOneWidget);
   });
+
+  testWidgets('sans donnée, le jeu d\'exemples se propose, puis disparaît une fois ajouté', (
+    pTester,
+  ) async {
+    await open(pTester, pLink: MemoryPcLink());
+
+    expect(find.byKey(const Key('settings-demo')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('settings-demo')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('settings-demo')), findsNothing);
+  });
 }
