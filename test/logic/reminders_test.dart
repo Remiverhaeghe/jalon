@@ -104,4 +104,21 @@ void main() {
       expect(groupReminders(const []), isEmpty);
     });
   });
+
+  test('l\'heure propre à un élément passe avant l\'heure commune', () {
+    final vEvent = DueEvent(
+      item: const JalonItem(
+        id: 'h',
+        family: DueFamily.subscription,
+        name: 'Heure',
+        remindDays: [3],
+        remindHour: 18,
+      ),
+      kind: DueKind.renewal,
+      date: DateTime(2027, 1, 20),
+    );
+
+    expect(plannedReminders([vEvent], vNow).single.at, DateTime(2027, 1, 17, 18));
+    expect(JalonItem.fromJson(vEvent.item.toJson())!.remindHour, 18);
+  });
 }

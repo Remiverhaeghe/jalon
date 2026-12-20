@@ -11,6 +11,10 @@
 ### Ajouté
 
 - Accueil : « Organiser l'accueil » permet de ranger les cartes (impôts, semaine, logements, mise de côté) en les faisant glisser et de masquer celles dont on n'a pas besoin ; l'ordre et les cartes masquées entrent dans la sauvegarde.
+- Sauvegarde : avant de restaurer, la confirmation montre ce que Jalon contient (éléments, papiers) et ce qu'il contiendra après, sans rien écrire.
+- Papiers : un « dossier de location » dans chaque dossier montre quelles pièces d'une candidature (identité, trois fiches de paie, avis d'imposition, quittances, assurance) sont déjà rangées.
+- Rappels : chaque échéance peut avoir sa propre heure de rappel (8, 12 ou 18 h), au lieu de l'heure commune des réglages.
+- Relevés : une piste prévient quand les sorties dépassent les entrées trois mois de suite, avec le total du déficit.
 - Papiers : deux fiches de paie, avis ou attestations de la même période dans un dossier sont signalés comme doublon possible, comme les relevés de compte.
 - Rappels : une pause « vacances » dans les réglages coupe toutes les notifications (échéances, relances, papiers, résumé du dimanche) jusqu'à un jour choisi, puis elles reviennent d'elles-mêmes.
 - Papiers : après un import, un bouton « Un autre » du message de confirmation relance l'import pour ranger plusieurs documents à la suite.

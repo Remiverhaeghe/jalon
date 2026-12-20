@@ -36,6 +36,7 @@ List<Widget> statementsAdviceSections(
 
   String text(Advice pAdvice) => switch (pAdvice.kind) {
     AdviceKind.overspend => pTexts.adviceOverspend(money(pAdvice.first), money(pAdvice.second)),
+    AdviceKind.decliningMonths => pTexts.adviceDeclining(money(pAdvice.first)),
     AdviceKind.thinMargin => pTexts.adviceThinMargin(
       pAdvice.first.toString(),
       money(pAdvice.second),
