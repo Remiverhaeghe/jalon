@@ -60,9 +60,7 @@ class AppHealthScreen extends StatelessWidget {
                         : vDays == null
                         ? vTexts.appHealthSendNever
                         : vTexts.appHealthSendDays(vDays),
-                    pOk:
-                        !vHealth.sendReady ||
-                        (vDays != null && vDays < weeklySendLateDays),
+                    pOk: !vHealth.sendReady || (vDays != null && vDays < weeklySendLateDays),
                   ),
                   _row(
                     vTexts,
