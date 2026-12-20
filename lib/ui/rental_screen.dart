@@ -19,6 +19,7 @@ import 'rental_accounting_export.dart';
 import 'rental_dialogs.dart';
 import 'rental_inspection_section.dart';
 import 'rental_copro_section.dart';
+import 'landlord_calendar_section.dart';
 import 'rental_lease_section.dart';
 import 'rental_pdf.dart';
 import 'theme.dart';
@@ -222,6 +223,7 @@ class _RentalScreenState extends State<RentalScreen> {
             children: [
               Text(vTexts.rentalIntro),
               const SizedBox(height: 8),
+              LandlordCalendarSection(data: vData, now: widget.now),
               Wrap(
                 spacing: 8,
                 children: [

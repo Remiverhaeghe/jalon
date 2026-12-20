@@ -8,6 +8,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
 import '../logic/key_figures.dart';
 import '../logic/money.dart';
+import '../logic/pdf_failure.dart';
 import '../logic/secret_box.dart';
 import '../logic/statement.dart';
 import '../logic/statement_csv.dart';
@@ -133,8 +134,18 @@ class _StatementsScreenState extends State<StatementsScreen> {
         }
         vText = vRead;
       } on Object catch (pError) {
-        vSpan.end('lecture du PDF impossible : ${pError.runtimeType}', pLevel: LogLevel.error);
-        setState(() => _message = pTexts.statementsPdfFailed);
+        final vFailure = classifyPdfError(pError);
+        vSpan.end(
+          'lecture du PDF impossible : ${pError.runtimeType} (${vFailure.name})',
+          pLevel: LogLevel.error,
+        );
+        setState(
+          () => _message = switch (vFailure) {
+            PdfFailure.protectedByPassword => pTexts.statementsPdfProtected,
+            PdfFailure.unknownStructure => pTexts.statementsPdfStructure,
+            PdfFailure.unreadable => pTexts.statementsPdfFailed,
+          },
+        );
 
         return;
       }
