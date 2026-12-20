@@ -12,6 +12,7 @@
 
 ### Ajouté
 
+- Réglages : « Essayer avec des exemples » ajoute quelques échéances fictives pour découvrir l'appli ; proposé seulement tant qu'aucun élément n'existe, jamais mêlé aux vraies données.
 - Fiche du profil : les pièces d'identité avec une fin de validité figurent dans le PDF, la plus proche d'abord, avec le dossier (la personne) concerné.
 - Sauvegarde : « Fiche du profil à partager (PDF) » : les prochaines échéances et les contrats avec référence ou contact du profil montré, à envoyer à un proche sans Internet et à lire sans l'appli.
 - Accueil : une carte « Budgets » signale les familles dont le plafond du dernier mois lu est atteint à 80 % ou dépassé ; les alertes sont calculées quand l'écran Relevés lit les relevés rangés et gardées dans les réglages (hors sauvegarde), donc l'accueil ne relit rien.
