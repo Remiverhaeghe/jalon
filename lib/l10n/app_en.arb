@@ -494,6 +494,8 @@
   "statementsIntro": "Pick a statement from your bank (PDF or CSV export): spending is sorted by category and recurring payments are spotted. Nothing is saved and nothing leaves the phone.",
   "statementsChoose": "Choose a statement",
   "statementsPdfFailed": "This PDF could not be read: try your bank's CSV export.",
+  "statementsPdfProtected": "This PDF is password-protected: remove the protection from your bank's app (or export the CSV), then try again.",
+  "statementsPdfStructure": "This PDF has a structure the app cannot read: try your bank's CSV export, or send the log so it can be looked at.",
   "statementsScanned": "This statement is a scan read by text recognition: a figure may be misread, check the balances before relying on it.",
   "statementsScannedUnchecked": "This statement is a scan read by text recognition and no balance could be checked: re-read the amounts before relying on it.",
   "statementsEmpty": "No transaction recognised in this file.",

@@ -65,6 +65,18 @@ Future<ItemsController> _open(
 }
 
 void main() {
+  testWidgets('un PDF protégé par mot de passe le dit clairement', (pTester) async {
+    await _open(
+      pTester,
+      () async => _pdf(),
+      pReader: (_) => throw Exception('Cannot open an encrypted document'),
+    );
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('mot de passe'), findsOneWidget);
+  });
+
   testWidgets('un relevé scanné est lu par reconnaissance de texte, avec un avertissement', (
     pTester,
   ) async {
