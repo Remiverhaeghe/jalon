@@ -66,7 +66,7 @@ class MoreScreen extends StatelessWidget {
             pKey: const Key('more-search'),
             pIcon: Icons.search,
             pTitle: vTexts.globalSearchTitle,
-            pBuilder: (_) => SearchScreen(items: items, papers: papers),
+            pBuilder: (_) => SearchScreen(items: items, papers: papers, settings: vSettings),
           ),
           _tile(
             pContext,

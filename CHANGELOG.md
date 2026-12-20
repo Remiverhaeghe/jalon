@@ -18,6 +18,8 @@
 
 ### Ajouté
 
+- Accueil : pour un bailleur, une carte « Impôts » donne le nombre d'étapes restantes avant de déclarer et la date limite, et ouvre l'écran Impôts.
+- Recherche partout : trouve aussi les dépenses de logement (libellé, nature, logement, mois) et les reçus fiscaux (organisme, nature, mois), et les ouvre dans leur écran.
 - Impôts : une liste « Avant de déclarer » à cocher chaque année (loyers, dépenses, reçus, acompte, avis d'impôt), gardée dans la sauvegarde.
 - Impôts : choisir la zone sur l'annonce de la date limite pose aussi le rappel annuel de la déclaration dans les échéances, s'il n'y est pas déjà.
 - Impôts : la date limite annoncée suit la zone choisie dans le calendrier fiscal ; sans zone, on la choisit d'un geste sur l'annonce.

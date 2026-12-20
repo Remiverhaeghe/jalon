@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/rental.dart';
+import 'package:jalon/logic/tax_receipts.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/papers_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/paper_store.dart';
+import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/search_screen.dart';
 
 import '../support/fakes.dart';
@@ -13,6 +17,7 @@ import '../support/localized.dart';
 Future<void> open(
   WidgetTester pTester, {
   bool pWithPapers = true,
+  SettingsController? pSettings,
   MemoryProofStore? pProofs,
 }) async {
   final vItems = ItemsController(
@@ -44,7 +49,9 @@ Future<void> open(
   pTester.view.devicePixelRatio = 1;
   addTearDown(pTester.view.reset);
   await pTester.pumpWidget(
-    localized(SearchScreen(items: vItems, papers: pWithPapers ? vPapers : null)),
+    localized(
+      SearchScreen(items: vItems, papers: pWithPapers ? vPapers : null, settings: pSettings),
+    ),
   );
 }
 
@@ -57,7 +64,12 @@ void main() {
   testWidgets('avant de taper, l\'écran dit quoi chercher', (pTester) async {
     await open(pTester);
 
-    expect(find.text('Chercher dans les éléments, dossiers, papiers et à-faire'), findsWidgets);
+    expect(
+      find.text(
+        'Chercher dans les éléments, dossiers, papiers, à-faire, dépenses de logement et reçus',
+      ),
+      findsWidgets,
+    );
     expect(find.byType(ListTile), findsNothing);
   });
 
@@ -75,6 +87,48 @@ void main() {
 
     expect(find.byKey(const Key('hit-paper-p')), findsOneWidget);
     expect(find.text('Fiche de paie 2026-09'), findsOneWidget);
+  });
+
+  testWidgets('trouve une dépense de logement et un reçu fiscal', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRental(
+      const RentalData(
+        units: [RentalUnit(id: 'v', name: 'Studio fictif')],
+      ).withExpense(
+        RentalExpense(
+          id: 'e',
+          unitId: 'v',
+          kind: RentalExpenseKind.repair,
+          amountCents: 12000,
+          paidOn: DateTime(2026, 3, 5),
+          label: 'Chaudière',
+        ),
+      ),
+    );
+    await vSettings.setTaxReceipts([
+      TaxReceipt(
+        id: 'r',
+        kind: ReceiptKind.donation,
+        date: DateTime(2026, 4, 2),
+        cents: 5000,
+        label: 'Association fictive',
+      ),
+    ]);
+    await open(pTester, pSettings: vSettings);
+
+    await type(pTester, 'chaudière');
+
+    expect(find.byKey(const Key('hit-expense-e')), findsOneWidget);
+
+    await type(pTester, 'association');
+
+    expect(find.byKey(const Key('hit-receipt-r')), findsOneWidget);
+
+    await type(pTester, 'studio');
+
+    expect(find.byKey(const Key('hit-expense-e')), findsOneWidget);
+    expect(find.byKey(const Key('hit-receipt-r')), findsNothing);
   });
 
   testWidgets('rien de trouvé le dit', (pTester) async {

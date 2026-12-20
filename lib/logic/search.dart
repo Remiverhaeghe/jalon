@@ -1,8 +1,10 @@
 import 'item.dart';
 import 'papers.dart';
+import 'rental.dart';
+import 'tax_receipts.dart';
 
 /// Ce qu'une recherche peut trouver.
-enum SearchKind { item, folder, paper, todo }
+enum SearchKind { item, folder, paper, todo, expense, receipt }
 
 /// Un résultat : de quoi l'afficher et de quoi ouvrir la bonne fiche.
 class SearchHit {
@@ -16,7 +18,7 @@ class SearchHit {
 
   final SearchKind kind;
 
-  /// Identifiant de l'élément, du dossier, du papier ou de l'à-faire trouvé.
+  /// Identifiant de l'élément, du dossier, du papier, de l'à-faire, de la dépense ou du reçu.
   final String id;
   final String title;
 
@@ -54,7 +56,8 @@ const minSearchLength = 2;
 /// Cherche [pQuery] dans les éléments (nom, note, groupe), les dossiers, les papiers (type, mois et
 /// texte lu sur leur photo, donné par [pPaperTexts] selon l'identifiant du papier) et les à-faire,
 /// sans tenir compte des majuscules. [pKindLabel] donne le libellé d'un type de papier, qui vit
-/// dans les textes de l'appli.
+/// dans les textes de l'appli. Les dépenses de logement (libellé, nature, logement, mois) et les
+/// reçus fiscaux (organisme, nature, mois) se cherchent aussi quand ils sont donnés.
 List<SearchHit> searchAll({
   required String pQuery,
   required List<JalonItem> pItems,
@@ -63,6 +66,11 @@ List<SearchHit> searchAll({
   required List<PaperTodo> pTodos,
   required String Function(PaperKind) pKindLabel,
   Map<String, String> pPaperTexts = const {},
+  List<RentalExpense> pExpenses = const [],
+  Map<String, String> pUnitNames = const {},
+  String Function(RentalExpenseKind)? pExpenseLabel,
+  List<TaxReceipt> pReceipts = const [],
+  String Function(ReceiptKind)? pReceiptLabel,
 }) {
   final vQuery = pQuery.trim().toLowerCase();
   if (vQuery.length < minSearchLength) {
@@ -108,6 +116,39 @@ List<SearchHit> searchAll({
           folderId: vTodo.folderId,
         ),
       );
+    }
+  }
+  if (pExpenseLabel != null) {
+    for (final vExpense in pExpenses) {
+      final vLabel = pExpenseLabel(vExpense.kind);
+      final vUnit = pUnitNames[vExpense.unitId] ?? '';
+      final vMonth = _month(vExpense.paidOn);
+      if (has(vExpense.label) || has(vLabel) || has(vUnit) || has(vMonth)) {
+        rHits.add(
+          SearchHit(
+            kind: SearchKind.expense,
+            id: vExpense.id,
+            title: vExpense.label.isEmpty ? vLabel : vExpense.label,
+            excerpt: '$vUnit · $vMonth',
+          ),
+        );
+      }
+    }
+  }
+  if (pReceiptLabel != null) {
+    for (final vReceipt in pReceipts) {
+      final vLabel = pReceiptLabel(vReceipt.kind);
+      final vMonth = _month(vReceipt.date);
+      if (has(vReceipt.label) || has(vLabel) || has(vMonth)) {
+        rHits.add(
+          SearchHit(
+            kind: SearchKind.receipt,
+            id: vReceipt.id,
+            title: vReceipt.label.isEmpty ? vLabel : vReceipt.label,
+            excerpt: '$vLabel · $vMonth',
+          ),
+        );
+      }
     }
   }
 
