@@ -4,8 +4,11 @@ import 'package:jalon/logic/month_summary.dart';
 
 import '../support/fakes.dart';
 
-DueEvent _event(DateTime pDate, String pId, {DueKind pKind = DueKind.renewal}) =>
-    DueEvent(item: sampleSubscription(pId: pId), kind: pKind, date: pDate);
+DueEvent _event(DateTime pDate, String pId, {DueKind pKind = DueKind.renewal}) => DueEvent(
+  item: sampleSubscription(pId: pId),
+  kind: pKind,
+  date: pDate,
+);
 
 void main() {
   test('seules les échéances du mois comptent, triées, avec le total des renouvellements', () {
