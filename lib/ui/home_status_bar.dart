@@ -58,7 +58,9 @@ class HomeStatusBar extends StatelessWidget {
                   size: 36,
                 ),
                 const SizedBox(width: 12),
-                Text(vWord, key: const Key('status-word'), style: vTheme.textTheme.titleLarge),
+                Expanded(
+                  child: Text(vWord, key: const Key('status-word'), style: vTheme.textTheme.titleLarge),
+                ),
               ],
             ),
             const SizedBox(height: 12),
