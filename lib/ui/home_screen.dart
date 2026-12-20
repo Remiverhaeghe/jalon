@@ -10,6 +10,7 @@ import '../logic/levels.dart';
 import '../logic/pending.dart' show followUpAfterDays;
 import '../logic/money.dart';
 import '../logic/wheel.dart';
+import '../state/consultation_mode.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
@@ -140,6 +141,15 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          ValueListenableBuilder<bool>(
+            valueListenable: ConsultationMode.listenable,
+            builder: (pBuilderContext, vActive, _) => IconButton(
+              key: const Key('home-consultation'),
+              icon: Icon(vActive ? Icons.visibility : Icons.visibility_outlined),
+              tooltip: vTexts.consultationTitle,
+              onPressed: () => ConsultationMode.active = !vActive,
+            ),
+          ),
           IconButton(
             key: const Key('open-search'),
             icon: const Icon(Icons.search),

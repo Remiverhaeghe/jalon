@@ -160,6 +160,34 @@ Future<void> showThemeSheet(BuildContext pContext, SettingsController pSettings)
                     ],
                   ),
                 ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                  child: Text(
+                    vTexts.reminderHourFamilyTitle,
+                    style: Theme.of(pSheetContext).textTheme.titleSmall,
+                  ),
+                ),
+                for (final vFamily in DueFamily.values)
+                  ListTile(
+                    key: Key('family-hour-${vFamily.name}'),
+                    title: Text(familyLabel(vTexts, vFamily)),
+                    trailing: DropdownButton<int?>(
+                      key: Key('family-hour-pick-${vFamily.name}'),
+                      value: pSettings.familyHours[vFamily],
+                      items: [
+                        DropdownMenuItem<int?>(
+                          value: null,
+                          child: Text(vTexts.reminderHourFamilyDefault),
+                        ),
+                        for (final vHour in const [7, 8, 9, 12, 18, 20])
+                          DropdownMenuItem<int?>(
+                            value: vHour,
+                            child: Text(vTexts.reminderHourOption(vHour)),
+                          ),
+                      ],
+                      onChanged: (pHour) => pSettings.setFamilyHour(vFamily, pHour),
+                    ),
+                  ),
                 const Divider(),
                 Padding(
                   padding: const EdgeInsets.all(16),

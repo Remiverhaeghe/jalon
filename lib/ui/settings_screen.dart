@@ -138,6 +138,18 @@ class SettingsScreen extends StatelessWidget {
               onChanged: (pValue) => ConsultationMode.active = pValue,
             ),
           ),
+          ListenableBuilder(
+            listenable: items,
+            builder: (pBuilder, _) => items.allItems.isEmpty
+                ? ListTile(
+                    key: const Key('settings-demo'),
+                    leading: const Icon(Icons.auto_awesome_outlined),
+                    title: Text(vTexts.demoTitle),
+                    subtitle: Text(vTexts.demoHint),
+                    onTap: () => items.loadDemo(),
+                  )
+                : const SizedBox.shrink(),
+          ),
           ListTile(
             key: const Key('settings-lock'),
             leading: const Icon(Icons.lock_outline),

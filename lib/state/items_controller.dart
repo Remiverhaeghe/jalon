@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/foundation.dart';
 
 import '../logic/agenda.dart';
+import '../logic/demo_data.dart';
 import '../logic/due.dart';
 import '../logic/follow_up_reminders.dart';
 import '../logic/item.dart';
@@ -107,6 +108,18 @@ class ItemsController extends ChangeNotifier {
     await _sync();
   }
 
+  var _familyHours = const <DueFamily, int>{};
+
+  /// Heures de rappel propres à une famille (abonnements, entretien, garanties) ; reprogramme
+  /// quand elles changent.
+  Future<void> setFamilyHours(Map<DueFamily, int> pHours) async {
+    if (mapEquals(pHours, _familyHours)) {
+      return;
+    }
+    _familyHours = Map.unmodifiable(pHours);
+    await _sync();
+  }
+
   var _followUps = const <FollowUpReminder>[];
 
   /// Remplace les rappels de relance des démarches en attente et reprogramme ; sans effet si la
@@ -199,6 +212,19 @@ class ItemsController extends ChangeNotifier {
   }
 
   /// Ajoute l'élément, ou remplace celui qui porte le même identifiant.
+  /// Ajoute le jeu fictif pour découvrir l'appli ; sans effet dès qu'il existe un élément, pour ne
+  /// jamais se mêler aux vraies données.
+  Future<bool> loadDemo() async {
+    if (_items.isNotEmpty || ConsultationMode.active) {
+      return false;
+    }
+    for (final vItem in demoItems(now)) {
+      await save(vItem);
+    }
+
+    return true;
+  }
+
   Future<void> save(JalonItem pItem) async {
     if (ConsultationMode.active) {
       return;
@@ -322,6 +348,7 @@ class ItemsController extends ChangeNotifier {
           ],
           now,
           pHour: _hour,
+          pFamilyHours: _familyHours,
         ))
           // Un rappel reporté ne sonne pas avant le jour choisi, ni pendant une pause
           if (!_snoozed(vReminder) && !isPausedAt(vReminder.at, _pausedUntil)) vReminder,
