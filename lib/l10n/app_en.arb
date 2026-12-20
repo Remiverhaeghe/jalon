@@ -563,6 +563,8 @@
   "statementsAdviceTitle": "Pointers",
   "adviceOverspend": "Spending exceeds income by {over} a month on average (income: {income}). Look at what can come down first.",
   "@adviceOverspend": {"placeholders": {"over": {"type": "String"}, "income": {"type": "String"}}},
+  "adviceDeclining": "Outgoings have exceeded incomings three months in a row, {amount} in total: worth checking what changed.",
+  "@adviceDeclining": {"placeholders": {"amount": {"type": "String"}}},
   "adviceThinMargin": "Only {percent}% of income is left at the end of the month ({left}). A thin margin leaves little room for surprises.",
   "@adviceThinMargin": {"placeholders": {"percent": {"type": "String"}, "left": {"type": "String"}}},
   "adviceFees": "Bank fees: {amount} over the period. Ask your bank whether they can be refunded, or compare its prices.",
