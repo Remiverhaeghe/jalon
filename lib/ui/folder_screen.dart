@@ -656,14 +656,20 @@ class FolderScreen extends StatelessWidget {
                   vGroup.bank == null
                       ? vTexts.papersHaveTitle(vGroup.papers.length)
                       : vTexts.papersBankGroup(
-                          vGroup.bank == StatementBank.unknown
-                              ? vTexts.papersBankUnknown
-                              : vGroup.bank!.label,
+                          _bankTitle(vTexts, vGroup),
                           vGroup.papers.length,
                         ),
-                  key: Key('bank-group-${vGroup.bank?.id ?? 'other'}'),
+                  key: Key('bank-group-${vGroup.bank?.id ?? 'other'}-${vGroup.account}'),
                 ),
-                for (final vPaper in vGroup.papers) _paperTile(pContext, vTexts, vLocale, vPaper),
+                if (vGroup.bank != null) ..._statementAlerts(vTexts, vLocale, vGroup),
+                for (final vPaper in vGroup.papers)
+                  _paperTile(
+                    pContext,
+                    vTexts,
+                    vLocale,
+                    vPaper,
+                    pDuplicate: _duplicates(vGroup).contains(vPaper.id),
+                  ),
               ],
               _Heading(vTexts.identityTitle),
               IdentitySection(papers: papers, folderId: folderId),
@@ -680,14 +686,15 @@ class FolderScreen extends StatelessWidget {
     BuildContext pContext,
     AppLocalizations pTexts,
     String pLocale,
-    Paper pPaper,
-  ) => ListTile(
+    Paper pPaper, {
+    bool pDuplicate = false,
+  }) => ListTile(
     key: Key('paper-${pPaper.id}'),
     dense: true,
     title: Text(
       '${paperKindLabel(pTexts, pPaper.kind)} ${periodText(pLocale, pPaper.period, pPaper.kind.cadence)}',
     ),
-    subtitle: _paperSubtitle(pTexts, pPaper),
+    subtitle: _paperSubtitle(pTexts, pPaper, pDuplicate: pDuplicate),
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -697,6 +704,13 @@ class FolderScreen extends StatelessWidget {
             icon: const Icon(Icons.account_balance_outlined),
             tooltip: pTexts.papersBankChoose,
             onPressed: () => _chooseBank(pContext, pPaper),
+          ),
+        if (pPaper.kind == PaperKind.bankStatement)
+          IconButton(
+            key: Key('paper-account-${pPaper.id}'),
+            icon: const Icon(Icons.edit_note_outlined),
+            tooltip: pTexts.papersAccountTitle,
+            onPressed: () => _nameAccount(pContext, pPaper),
           ),
         if (pPaper.proof != null && papers.proofs != null) ...[
           IconButton(
@@ -722,6 +736,68 @@ class FolderScreen extends StatelessWidget {
     ),
   );
 
+  String _bankTitle(AppLocalizations pTexts, PaperGroup pGroup) {
+    final vName = pGroup.bank == StatementBank.unknown
+        ? pTexts.papersBankUnknown
+        : pGroup.bank!.label;
+
+    return pGroup.account.isEmpty ? vName : '$vName · ${pGroup.account}';
+  }
+
+  Set<String> _duplicates(PaperGroup pGroup) => duplicateStatementIds(pGroup.papers);
+
+  /// Alerte sous le titre d'une banque : les mois sans relevé, jusqu'à six.
+  List<Widget> _statementAlerts(AppLocalizations pTexts, String pLocale, PaperGroup pGroup) {
+    final vMissing = missingStatementMonths(pGroup.papers, papers.now);
+    if (vMissing.isEmpty || pGroup.bank == StatementBank.unknown) {
+      return const [];
+    }
+    final vShown = vMissing.reversed.take(6).toList().reversed;
+    final vText = [
+      for (final vMonth in vShown) periodText(pLocale, vMonth, PaperCadence.monthly),
+      if (vMissing.length > 6) '…',
+    ].join(', ');
+
+    return [
+      ListTile(
+        key: Key('bank-missing-${pGroup.bank!.id}-${pGroup.account}'),
+        dense: true,
+        leading: const Icon(Icons.warning_amber_outlined),
+        title: Text(pTexts.papersBankMissing(vText)),
+      ),
+    ];
+  }
+
+  /// Nom du compte d'un relevé, pour distinguer deux comptes de la même banque.
+  Future<void> _nameAccount(BuildContext pContext, Paper pPaper) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vField = TextEditingController(text: pPaper.account ?? '');
+    final vName = await showDialog<String>(
+      context: pContext,
+      builder: (pDialog) => AlertDialog(
+        title: Text(vTexts.papersAccountTitle),
+        content: TextField(
+          key: const Key('account-name'),
+          controller: vField,
+          autofocus: true,
+          decoration: InputDecoration(hintText: vTexts.papersAccountHint),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(pDialog).pop(), child: Text(vTexts.cancel)),
+          FilledButton(
+            key: const Key('account-save'),
+            onPressed: () => Navigator.of(pDialog).pop(vField.text),
+            child: Text(vTexts.save),
+          ),
+        ],
+      ),
+    );
+    vField.dispose();
+    if (vName != null) {
+      await papers.setPaperAccount(pPaper.id, vName);
+    }
+  }
+
   /// Choix de la banque d'un relevé, quand elle n'est pas reconnue ou qu'elle est fausse.
   Future<void> _chooseBank(BuildContext pContext, Paper pPaper) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -745,9 +821,9 @@ class FolderScreen extends StatelessWidget {
   }
 
   /// Sous le papier : l'absence de fichier et la durée de conservation, quand il y en a une.
-  Widget? _paperSubtitle(AppLocalizations pTexts, Paper pPaper) {
+  Widget? _paperSubtitle(AppLocalizations pTexts, Paper pPaper, {bool pDuplicate = false}) {
     final vLast = keepUntil(pPaper);
-    if (pPaper.proof != null && vLast == null) {
+    if (pPaper.proof != null && vLast == null && !pDuplicate) {
       return null;
     }
 
@@ -755,6 +831,8 @@ class FolderScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         if (pPaper.proof == null) Text(pTexts.papersNoFile),
+        if (pDuplicate)
+          Text(pTexts.papersBankDuplicate, key: Key('paper-duplicate-${pPaper.id}')),
         if (vLast != null)
           Text(
             isPastRetention(pPaper, papers.now)
