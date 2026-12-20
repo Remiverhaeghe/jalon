@@ -6,6 +6,10 @@
 
 - Papiers : l'œil d'un papier en PDF l'affiche page par page dans l'appli (agrandissement au pincement) au lieu d'ouvrir directement la feuille de partage ; un bouton en haut l'envoie toujours vers une autre appli, et un PDF qui ne se dessine pas le propose.
 
+### Ajouté
+
+- Logements loués : « Rappel de révision » pose une échéance annuelle à la date anniversaire du bail (prévenue 30 et 7 jours avant) ; « Lettre de révision » écrit au locataire le nouveau loyer d'après l'indice saisi, et « Lettre de régularisation » le solde des charges de l'année (à régler ou à rembourser), toutes deux en PDF.
+
 ### Modifié
 
 - CI : sur une pull request, l'APK Android ne se construit qu'avec l'étiquette « apk » (les constructions en parallèle se heurtaient aux limites de débit de Maven Central).

@@ -10,6 +10,7 @@
 library;
 
 import 'agenda.dart';
+import 'due.dart';
 import 'item.dart';
 import 'rental.dart';
 
@@ -180,6 +181,30 @@ int leaseMonths(RentalLease pLease, int pYear) {
       .fold(0, (pSum, pExpense) => pSum + pExpense.amountCents);
 
   return (provisions: vProvisions, actual: vActual, balance: vActual - vProvisions);
+}
+
+/// Rappel annuel de la révision du loyer : un entretien tous les 12 mois dont le dernier passage est
+/// placé un an avant la prochaine date anniversaire du bail, pour que l'échéance tombe dessus ;
+/// prévenu 30 et 7 jours avant. Marquer « fait » après la révision le recale sur l'année suivante.
+JalonItem leaseRevisionReminder({
+  required String pId,
+  required String pName,
+  required String pNote,
+  required RentalLease pLease,
+  required DateTime pNow,
+}) {
+  final vNext = nextAnniversary(pLease, pNow);
+  final vPrevious = addMonths(vNext, -12);
+
+  return JalonItem(
+    id: pId,
+    family: DueFamily.upkeep,
+    name: pName,
+    note: pNote,
+    everyMonths: 12,
+    remindDays: const [30, 7],
+    history: [DoneEntry(date: vPrevious)],
+  );
 }
 
 /// Date limite de restitution du dépôt : un mois après la fin du bail si l'état des lieux de sortie

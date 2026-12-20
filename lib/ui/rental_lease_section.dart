@@ -9,6 +9,7 @@ import '../logic/rental_lease.dart';
 import '../logic/rental_notice.dart';
 import '../logic/rental_payments.dart';
 import '../logic/text_pdf.dart';
+import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'rent_receipt_pdf.dart';
@@ -25,6 +26,7 @@ class RentalLeaseSection extends StatelessWidget {
     required this.year,
     required this.now,
     required this.sharer,
+    this.items,
   });
 
   final SettingsController settings;
@@ -32,6 +34,9 @@ class RentalLeaseSection extends StatelessWidget {
   final int year;
   final DateTime now;
   final FileSharer sharer;
+
+  /// Échéances où poser le rappel de révision ; sans elles, pas de bouton de rappel.
+  final ItemsController? items;
 
   RentalData get _data => settings.rental;
 
@@ -52,6 +57,123 @@ class RentalLeaseSection extends StatelessWidget {
     await settings.setRental(
       _data.withLease(
         pLease.copyWith(rentCents: revisedRent(pLease.rentCents, pLease.irl, vIrl), irl: vIrl),
+      ),
+    );
+  }
+
+  /// Lettre au locataire en PDF : l'en-tête commun, [pSubject], le corps, puis la formule de fin.
+  Future<void> _sendLetter(
+    BuildContext pContext,
+    RentalLease pLease,
+    Landlord pLandlord, {
+    required String pSubject,
+    required String pBody,
+    required String pFile,
+  }) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLocale = Localizations.localeOf(pContext).toString();
+    final vBytes = await buildTextPdf(pSubject, [
+      '${pLandlord.name}, ${pLandlord.address}',
+      vTexts.rentLetterTo(pLease.tenant, pLease.address.isEmpty ? unit.name : pLease.address),
+      vTexts.rentLetterDate(DateFormat.yMMMMd(vLocale).format(now)),
+      '',
+      pSubject,
+      '',
+      pBody,
+      '',
+      vTexts.terminationBye,
+      pLandlord.name,
+    ]);
+    await sharer.shareBytes(pFile, vBytes, pMime: 'application/pdf');
+  }
+
+  /// Lettre annonçant le nouveau loyer d'après l'indice saisi, à la prochaine date anniversaire.
+  Future<void> _revisionLetter(BuildContext pContext, RentalLease pLease) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLocale = Localizations.localeOf(pContext).toString();
+    final vLanguage = Localizations.localeOf(pContext).languageCode;
+    final vIrl = await askIrl(pContext, pLease);
+    if (vIrl == null || !pContext.mounted) {
+      return;
+    }
+    final vLandlord = await _landlord(pContext);
+    if (vLandlord == null || !pContext.mounted) {
+      return;
+    }
+    String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
+    await _sendLetter(
+      pContext,
+      pLease,
+      vLandlord,
+      pSubject: vTexts.leaseLetterRevisionSubject,
+      pBody: vTexts.leaseLetterRevisionBody(
+        DateFormat.yMMMMd(vLocale).format(nextAnniversary(pLease, now)),
+        money(pLease.rentCents),
+        money(revisedRent(pLease.rentCents, pLease.irl, vIrl)),
+        pLease.irl?.toString().replaceAll('.', ',') ?? '',
+        vIrl.toString().replaceAll('.', ','),
+      ),
+      pFile: 'revision-loyer.pdf',
+    );
+  }
+
+  /// Lettre de régularisation des charges de l'année : ce que le locataire doit ou se fait rendre.
+  Future<void> _regulLetter(BuildContext pContext, RentalLease pLease) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLanguage = Localizations.localeOf(pContext).languageCode;
+    final vLandlord = await _landlord(pContext);
+    if (vLandlord == null || !pContext.mounted) {
+      return;
+    }
+    final vRegul = chargesRegularization(_data, pLease, year);
+    String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
+    await _sendLetter(
+      pContext,
+      pLease,
+      vLandlord,
+      pSubject: vTexts.leaseLetterRegulSubject(year),
+      pBody: vRegul.balance >= 0
+          ? vTexts.leaseLetterRegulDue(
+              year,
+              money(vRegul.provisions),
+              money(vRegul.actual),
+              money(vRegul.balance),
+            )
+          : vTexts.leaseLetterRegulBack(
+              year,
+              money(vRegul.provisions),
+              money(vRegul.actual),
+              money(-vRegul.balance),
+            ),
+      pFile: 'regularisation-charges-$year.pdf',
+    );
+  }
+
+  /// Pose le rappel annuel de la révision du loyer dans les échéances.
+  Future<void> _addRevisionReminder(
+    BuildContext pContext,
+    ItemsController pItems,
+    RentalLease pLease,
+  ) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vLocale = Localizations.localeOf(pContext).toString();
+    await pItems.save(
+      leaseRevisionReminder(
+        pId: pItems.newId(),
+        pName: vTexts.leaseRevisionReminderName(unit.name),
+        pNote: vTexts.leaseRevisionReminderNote,
+        pLease: pLease,
+        pNow: pItems.now,
+      ),
+    );
+    vMessenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          vTexts.leaseRevisionReminderAdded(
+            DateFormat.yMMMMd(vLocale).format(nextAnniversary(pLease, pItems.now)),
+          ),
+        ),
       ),
     );
   }
@@ -372,6 +494,31 @@ class RentalLeaseSection extends StatelessWidget {
                 onPressed: () => _revise(pContext, vLease),
                 icon: const Icon(Icons.trending_up),
                 label: Text(vTexts.leaseRevise),
+              ),
+            if (vEnd == null && vLease.irl != null)
+              TextButton.icon(
+                key: Key('lease-revision-letter-${unit.id}'),
+                onPressed: () => _revisionLetter(pContext, vLease),
+                icon: const Icon(Icons.mail_outline),
+                label: Text(vTexts.leaseLetterRevision),
+              ),
+            if (vEnd == null && vLease.irl != null)
+              if (items case final ItemsController vItems
+                  when !vItems.items.any(
+                    (pItem) => pItem.name == vTexts.leaseRevisionReminderName(unit.name),
+                  ))
+                TextButton.icon(
+                  key: Key('lease-revision-reminder-${unit.id}'),
+                  onPressed: () => _addRevisionReminder(pContext, vItems, vLease),
+                  icon: const Icon(Icons.alarm_add_outlined),
+                  label: Text(vTexts.leaseRevisionReminder),
+                ),
+            if (vRegul != null)
+              TextButton.icon(
+                key: Key('lease-regul-letter-${unit.id}'),
+                onPressed: () => _regulLetter(pContext, vLease),
+                icon: const Icon(Icons.balance_outlined),
+                label: Text(vTexts.leaseLetterRegul),
               ),
             if (vEnd != null)
               TextButton.icon(

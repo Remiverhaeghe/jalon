@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/agenda.dart';
 import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/rental_lease.dart';
 
@@ -111,5 +112,19 @@ void main() {
 
     expect(vData.withoutLease(vLease).leases, isEmpty);
     expect(vData.withoutUnit('v').leases, isEmpty);
+  });
+
+  test('le rappel de révision tombe sur la prochaine date anniversaire du bail', () {
+    final vReminder = leaseRevisionReminder(
+      pId: 'r',
+      pName: 'Révision du loyer',
+      pNote: 'Indice à lire sur le site de l\'Insee.',
+      pLease: vLease,
+      pNow: DateTime(2026, 12, 16),
+    );
+
+    expect(nextMaintenance(vReminder), DateTime(2027, 9, 1));
+    expect(vReminder.everyMonths, 12);
+    expect(vReminder.remindDays, [30, 7]);
   });
 }
