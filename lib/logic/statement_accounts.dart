@@ -92,9 +92,10 @@ MonthForecast? monthForecast(
     return null;
   }
   final vToday = DateTime(pNow.year, pNow.month, pNow.day);
-  final vUpcoming = detectSubscriptions(pLines, pOverrides: pOverrides)
-      .where((pFound) => pFound.next.isAfter(vToday) && !pFound.next.isAfter(vLastDay))
-      .toList();
+  final vUpcoming = detectSubscriptions(
+    pLines,
+    pOverrides: pOverrides,
+  ).where((pFound) => pFound.next.isAfter(vToday) && !pFound.next.isAfter(vLastDay)).toList();
 
   return MonthForecast(
     incomeCents: vRow.first.incomeCents,

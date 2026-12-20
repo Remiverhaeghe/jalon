@@ -119,11 +119,7 @@ void main() {
   });
 
   testWidgets('plusieurs relevés choisis d\'un coup sont lus ensemble', (pTester) async {
-    await _open(
-      pTester,
-      () async => null,
-      pPickMany: () async => [_bytes(_csv()), _bytes(_csv())],
-    );
+    await _open(pTester, () async => null, pPickMany: () async => [_bytes(_csv()), _bytes(_csv())]);
     await pTester.tap(find.byKey(const Key('statements-pick-many')));
     await pTester.pumpAndSettle();
 

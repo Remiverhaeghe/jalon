@@ -172,13 +172,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
         continue;
       }
       final vBefore = _sources.length;
-      await _load(
-        vTexts,
-        vBytes,
-        pAppend: true,
-        pAllowOcr: false,
-        pAccount: _accountLabel(vPaper),
-      );
+      await _load(vTexts, vBytes, pAppend: true, pAllowOcr: false, pAccount: _accountLabel(vPaper));
       if (_sources.length > vBefore) {
         vRead++;
       }
