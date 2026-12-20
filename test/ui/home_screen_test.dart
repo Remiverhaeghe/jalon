@@ -328,6 +328,30 @@ void main() {
     expect(find.textContaining('impots.gouv.fr'), findsNothing);
   });
 
+  testWidgets('une grosse dépense à venir donne la mise de côté du mois', (pTester) async {
+    await open(pTester, MemoryItemStore([sampleSubscription()]));
+
+    expect(find.byKey(const Key('home-budget-card')), findsNothing);
+
+    final vInsurance = JalonItem(
+      id: 'ins',
+      family: DueFamily.subscription,
+      name: 'Assurance habitation',
+      amountCents: 60000,
+      period: BillingPeriod.yearly,
+      renewal: DateTime(2026, 12, 20),
+    );
+    await open(pTester, MemoryItemStore([vInsurance]));
+
+    expect(find.byKey(const Key('home-budget-card')), findsOneWidget);
+    expect(find.textContaining('600,00'), findsWidgets);
+
+    await pTester.tap(find.byKey(const Key('home-budget-card')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Année 2026'), findsOneWidget);
+  });
+
   testWidgets('le mot de bienvenue ouvre la visite guidée', (pTester) async {
     final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
     await vItems.load();
