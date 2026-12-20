@@ -4,7 +4,15 @@ import 'statement_recurring.dart';
 import 'statement_review.dart';
 
 /// Pistes tirées d'un relevé : ce qui mérite un coup d'œil, sans jamais dire quoi décider.
-enum AdviceKind { overspend, decliningMonths, thinMargin, fees, manyRecurring, cashHigh, topCategory }
+enum AdviceKind {
+  overspend,
+  decliningMonths,
+  thinMargin,
+  fees,
+  manyRecurring,
+  cashHigh,
+  topCategory,
+}
 
 class Advice {
   const Advice(this.kind, {this.first = 0, this.second = 0, this.category});

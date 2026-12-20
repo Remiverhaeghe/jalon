@@ -100,12 +100,7 @@ void main() {
         StatementLine(date: DateTime(2026, pMonth, 10), label: 'Ligne fictive', cents: pCents);
 
     test('trois mois de suite en négatif donnent la piste, avec le total', () {
-      final vLines = [
-        line(8, 3000000),
-        line(9, -10000),
-        line(10, -20000),
-        line(11, -30000),
-      ];
+      final vLines = [line(8, 3000000), line(9, -10000), line(10, -20000), line(11, -30000)];
 
       expect(lastDeficitStreak(vLines), 60000);
       expect(
