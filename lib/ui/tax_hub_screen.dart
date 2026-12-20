@@ -136,7 +136,9 @@ class TaxHubScreen extends StatelessWidget {
                     final vZone = await askDeclarationZone(pContext);
                     if (vZone != null) {
                       await settings.setTaxZone(vZone);
-                      await _ensureReminder(pContext, vZone);
+                      if (pContext.mounted) {
+                        await _ensureReminder(pContext, vZone);
+                      }
                     }
                   },
                   title: Text(
