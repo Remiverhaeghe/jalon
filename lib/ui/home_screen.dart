@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
 import '../logic/crash_log.dart';
 import '../logic/due.dart';
+import '../logic/home_cards.dart';
 import '../logic/filter.dart';
 import '../logic/levels.dart';
 import '../logic/pending.dart' show followUpAfterDays;
@@ -29,6 +30,7 @@ import 'profile_picker.dart';
 import 'reviews_screen.dart';
 import 'search_screen.dart';
 import 'budget_home_card.dart';
+import 'home_cards_sheet.dart';
 import 'week_home_card.dart';
 import 'rental_home_card.dart';
 import 'tax_home_card.dart';
@@ -416,15 +418,32 @@ class _BodyState extends State<_Body> {
         if (widget.settings case final SettingsController vSettings)
           ListenableBuilder(
             listenable: vSettings,
-            builder: (pContext, _) => TaxHomeCard(items: items, settings: vSettings),
-          ),
-        WeekHomeCard(items: items),
-        if (widget.settings case final SettingsController vSettings)
-          ListenableBuilder(
-            listenable: vSettings,
-            builder: (pContext, _) => RentalHomeCard(items: items, settings: vSettings),
-          ),
-        BudgetHomeCard(items: items, settings: widget.settings),
+            builder: (pContext, _) => Column(
+              children: [
+                for (final vCard in vSettings.homeCards)
+                  if (!vSettings.hiddenHomeCards.contains(vCard))
+                    switch (vCard) {
+                      HomeCard.tax => TaxHomeCard(items: items, settings: vSettings),
+                      HomeCard.week => WeekHomeCard(items: items),
+                      HomeCard.rental => RentalHomeCard(items: items, settings: vSettings),
+                      HomeCard.budget => BudgetHomeCard(items: items, settings: vSettings),
+                    },
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    key: const Key('home-cards-edit'),
+                    onPressed: () => showHomeCardsSheet(pContext, vSettings),
+                    icon: const Icon(Icons.tune),
+                    label: Text(vTexts.homeCardsEdit),
+                  ),
+                ),
+              ],
+            ),
+          )
+        else ...[
+          WeekHomeCard(items: items),
+          BudgetHomeCard(items: items, settings: null),
+        ],
         if (widget.papers case final PapersController vPapers) ...[
           const SizedBox(height: 8),
           PendingSection(

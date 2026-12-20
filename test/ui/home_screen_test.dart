@@ -8,6 +8,7 @@ import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/home_cards.dart';
 import 'package:jalon/logic/rental.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/storage/item_store.dart';
@@ -468,5 +469,36 @@ void main() {
 
     expect(vPapers.data.papers.map((pPaper) => pPaper.id), ['new']);
     expect(find.byKey(const Key('retention-open')), findsNothing);
+  });
+
+  testWidgets('les cartes de l\'accueil se masquent et se rangent depuis la feuille', (pTester) async {
+    final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
+    await vItems.load();
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRental(
+      const RentalData(units: [RentalUnit(id: 'v', name: 'Studio fictif')]),
+    );
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(HomeScreen(items: vItems, settings: vSettings)));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('home-rental-card')), findsOneWidget);
+
+    await pTester.ensureVisible(find.byKey(const Key('home-cards-edit')));
+    await pTester.tap(find.byKey(const Key('home-cards-edit')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('home-card-rental')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.hiddenHomeCards, {HomeCard.rental});
+    expect(vSettings.homeCards, HomeCard.values);
+    expect(SettingsController.backupKeys, containsAll(['homeCards', 'homeHidden']));
+
+    await vSettings.setHomeCards([HomeCard.budget, ...HomeCard.values.where((pOne) => pOne != HomeCard.budget)], {});
+
+    expect(vSettings.homeCards.first, HomeCard.budget);
   });
 }

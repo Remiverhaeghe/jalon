@@ -6,9 +6,11 @@ import 'package:flutter/material.dart';
 import '../logic/declaration_checklist.dart';
 import '../logic/car.dart';
 import '../logic/declarations.dart';
+import '../logic/home_cards.dart';
 import '../logic/rental.dart';
 import '../logic/rental_reminder.dart';
 import '../logic/due.dart';
+import '../logic/home_cards.dart';
 import '../logic/home_cost.dart';
 import '../logic/payslip_codec.dart';
 import '../logic/people.dart';
@@ -343,6 +345,19 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Cartes de l'accueil dans l'ordre choisi.
+  List<HomeCard> get homeCards => orderedCards(_saved['homeCards']);
+
+  /// Cartes de l'accueil masquées.
+  Set<HomeCard> get hiddenHomeCards => hiddenCards(_saved['homeHidden']);
+
+  Future<void> setHomeCards(List<HomeCard> pOrder, Set<HomeCard> pHidden) async {
+    _saved['homeCards'] = [for (final vCard in pOrder) vCard.name];
+    _saved['homeHidden'] = [for (final vCard in pHidden) vCard.name];
+    notifyListeners();
+    await _write();
+  }
+
   /// Jour jusqu'auquel les rappels sont en pause (vacances), compris ; nul sans pause.
   DateTime? get pausedUntil {
     final vSaved = _saved['pausedUntil'];
@@ -588,6 +603,8 @@ class SettingsController extends ChangeNotifier {
     'vault',
     'goals',
     'muted',
+    'homeCards',
+    'homeHidden',
     'homeWorks',
     'equipmentYears',
     'followUpDays',
