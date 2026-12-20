@@ -553,6 +553,15 @@ class _StatementsScreenState extends State<StatementsScreen> {
                   pOverrides: widget.settings?.statementRules ?? const {},
                 ),
               ),
+              ...statementsYearSection(
+                pContext,
+                vTexts,
+                pForecast: yearForecast(
+                  vLines,
+                  widget.items.now,
+                  pOverrides: widget.settings?.statementRules ?? const {},
+                ),
+              ),
               ...statementsForecastSection(
                 pContext,
                 vTexts,

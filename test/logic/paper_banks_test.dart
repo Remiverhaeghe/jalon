@@ -96,4 +96,31 @@ void main() {
       {'a', 'b'},
     );
   });
+
+  test('les mois manquants se listent par banque et compte reconnus, sans la banque inconnue', () {
+    Paper statement(String pId, DateTime pPeriod, String? pBank, [String? pAccount]) => Paper(
+      id: pId,
+      folderId: 'f',
+      kind: PaperKind.bankStatement,
+      period: pPeriod,
+      bank: pBank,
+      account: pAccount,
+    );
+
+    final vMissing = missingByAccount([
+      statement('a', DateTime(2026, 8), 'cic', 'Compte joint'),
+      statement('b', DateTime(2026, 10), 'cic', 'Compte joint'),
+      statement('c', DateTime(2026, 8), 'lcl'),
+      statement('d', DateTime(2026, 9), 'lcl'),
+      statement('e', DateTime(2026, 8), null),
+      statement('f', DateTime(2026, 10), null),
+    ], DateTime(2026, 12, 6));
+
+    expect(vMissing.map((pEntry) => '${pEntry.bank.id}|${pEntry.account}'), [
+      'lcl|',
+      'cic|Compte joint',
+    ]);
+    expect(vMissing.last.months, [DateTime(2026, 9), DateTime(2026, 11)]);
+    expect(vMissing.first.months, [DateTime(2026, 10), DateTime(2026, 11)]);
+  });
 }

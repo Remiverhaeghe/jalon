@@ -47,4 +47,36 @@ void main() {
     expect(monthForecast(vLines, DateTime(2026, 12, 6)), isNull);
     expect(monthForecast([line(12, 1, 'VIR Salaire Test', 1)], DateTime(2026, 12, 31)), isNull);
   });
+
+  test('la variation du compte compte tous les mois lus', () {
+    final vSummaries = accountSummaries({
+      'SG': [
+        line(10, 1, 'VIR Salaire Test', 200000),
+        line(10, 5, 'CARTE Carrefour Test', -50000),
+        line(11, 1, 'VIR Salaire Test', 200000),
+        line(11, 5, 'CARTE Carrefour Test', -80000),
+      ],
+    });
+
+    expect(vSummaries.single.periodNetCents, 270000);
+    expect(vSummaries.single.monthCount, 2);
+  });
+
+  test('l\'année se prévoit au rythme des mois complets, au moins deux', () {
+    final vLines = [
+      for (var vMonth = 1; vMonth <= 3; vMonth++) ...[
+        line(vMonth, 1, 'VIR Salaire Test', 200000),
+        line(vMonth, 5, 'CARTE Carrefour Test', -100000),
+      ],
+    ];
+
+    final vForecast = yearForecast(vLines, DateTime(2026, 4, 10))!;
+
+    expect(vForecast.monthsRead, 3);
+    expect(vForecast.spentSoFarCents, 300000);
+    expect(vForecast.projectedSpentCents, 1200000);
+    expect(vForecast.projectedIncomeCents, 2400000);
+    expect(vForecast.projectedLeftCents, 1200000);
+    expect(yearForecast(vLines, DateTime(2026, 2, 10)), isNull);
+  });
 }

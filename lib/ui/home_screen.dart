@@ -30,6 +30,7 @@ import 'profile_picker.dart';
 import 'reviews_screen.dart';
 import 'search_screen.dart';
 import 'budget_home_card.dart';
+import 'missing_statements_card.dart';
 import 'home_cards_sheet.dart';
 import 'week_home_card.dart';
 import 'rental_home_card.dart';
@@ -448,6 +449,7 @@ class _BodyState extends State<_Body> {
         ],
         if (widget.papers case final PapersController vPapers) ...[
           const SizedBox(height: 8),
+          MissingStatementsCard(papers: vPapers, items: items),
           PendingSection(
             papers: vPapers,
             followUpDays: widget.settings?.followUpDays ?? followUpAfterDays,
