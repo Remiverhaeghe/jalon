@@ -10,6 +10,7 @@
 
 ### Ajouté
 
+- Plus : un écran « Santé de l'appli » dit si l'envoi hebdomadaire vers le PC est à jour, et compte les papiers sans fichier, les papiers à jeter et les relevés sans banque.
 - Accueil : les papiers dont le délai de conservation est passé sont signalés sur l'accueil, avec de quoi les retirer d'un coup.
 - Accueil : la carte « Impôts » compare l'acompte noté à l'estimation (loyers imposables de l'an dernier × taux) et signale un écart de plus de 20 %.
 - Logements loués : un calendrier du bailleur en tête de l'écran réunit la révision du loyer, l'attestation d'assurance du locataire, la fin de bail et le dépôt de garantie à rendre, avec les retards en rouge.

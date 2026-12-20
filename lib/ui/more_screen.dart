@@ -7,6 +7,7 @@ import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
+import 'app_health_screen.dart';
 import 'backup_screen.dart';
 import 'reviews_screen.dart';
 import 'search_screen.dart';
@@ -96,6 +97,14 @@ class MoreScreen extends StatelessWidget {
               pcBridge: pcBridge,
               weeklySend: weeklySend,
             ),
+          ),
+          _tile(
+            pContext,
+            pKey: const Key('more-health'),
+            pIcon: Icons.health_and_safety_outlined,
+            pTitle: vTexts.appHealthTitle,
+            pBuilder: (_) =>
+                AppHealthScreen(now: items.now, papers: papers, weeklySend: weeklySend),
           ),
           const Divider(height: 32),
           if (vSettings != null)
