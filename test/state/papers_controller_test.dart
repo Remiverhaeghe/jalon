@@ -199,34 +199,37 @@ void main() {
     },
   );
 
-  test('la banque d\'un relevé se lit sur son texte, une seule fois, et se corrige à la main', () async {
-    final vFolder = await controller.addFolder('Dossier test');
-    proofs
-      ..text = 'Relevé de compte\nCIC\nwww.cic.fr'
-      ..next = 'releve.jpg';
-    await controller.addPaper(
-      vFolder.id,
-      PaperKind.bankStatement,
-      DateTime(2026, 9),
-      pSource: ProofSource.camera,
-    );
-    for (var vAt = 0; vAt < 6; vAt++) {
-      await Future<void>.delayed(Duration.zero);
-    }
+  test(
+    'la banque d\'un relevé se lit sur son texte, une seule fois, et se corrige à la main',
+    () async {
+      final vFolder = await controller.addFolder('Dossier test');
+      proofs
+        ..text = 'Relevé de compte\nCIC\nwww.cic.fr'
+        ..next = 'releve.jpg';
+      await controller.addPaper(
+        vFolder.id,
+        PaperKind.bankStatement,
+        DateTime(2026, 9),
+        pSource: ProofSource.camera,
+      );
+      for (var vAt = 0; vAt < 6; vAt++) {
+        await Future<void>.delayed(Duration.zero);
+      }
 
-    expect(controller.papersFor(vFolder.id).single.bank, 'cic');
+      expect(controller.papersFor(vFolder.id).single.bank, 'cic');
 
-    final vId = controller.papersFor(vFolder.id).single.id;
-    await controller.setPaperBank(vId, StatementBank.lcl);
+      final vId = controller.papersFor(vFolder.id).single.id;
+      await controller.setPaperBank(vId, StatementBank.lcl);
 
-    expect(controller.papersFor(vFolder.id).single.bank, 'lcl');
+      expect(controller.papersFor(vFolder.id).single.bank, 'lcl');
 
-    await controller.setPaperBank(vId, StatementBank.unknown);
-    final vSearched = proofs.searched.length;
-    await controller.detectBanks(vFolder.id);
+      await controller.setPaperBank(vId, StatementBank.unknown);
+      final vSearched = proofs.searched.length;
+      await controller.detectBanks(vFolder.id);
 
-    // Déjà cherchée pendant la séance : le relevé n'est pas relu, la banque reste à choisir
-    expect(controller.papersFor(vFolder.id).single.bank, isNull);
-    expect(proofs.searched, hasLength(vSearched));
-  });
+      // Déjà cherchée pendant la séance : le relevé n'est pas relu, la banque reste à choisir
+      expect(controller.papersFor(vFolder.id).single.bank, isNull);
+      expect(proofs.searched, hasLength(vSearched));
+    },
+  );
 }

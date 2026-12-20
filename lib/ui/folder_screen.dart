@@ -498,9 +498,9 @@ class FolderScreen extends StatelessWidget {
           return const Scaffold();
         }
         // Les relevés sans banque la cherchent dans leur texte, une fois chacun par séance
-        if (papers.papersFor(folderId).any(
-          (pPaper) => pPaper.kind == PaperKind.bankStatement && pPaper.bank == null,
-        )) {
+        if (papers
+            .papersFor(folderId)
+            .any((pPaper) => pPaper.kind == PaperKind.bankStatement && pPaper.bank == null)) {
           fireAndLog('banque des relevés', Future.microtask(() => papers.detectBanks(folderId)));
         }
         final vMissing = papers.missingFor(folderId);
