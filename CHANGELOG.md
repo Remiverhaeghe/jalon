@@ -9,6 +9,7 @@
 
 ### Ajouté
 
+- Acompte : la photo de l'avis d'impôt lit aussi le revenu fiscal de référence et le nombre de parts, gardés avec le taux et rappelés sous l'acompte.
 - Logements loués : « Rappel de révision » pose une échéance annuelle à la date anniversaire du bail (prévenue 30 et 7 jours avant) ; « Lettre de révision » écrit au locataire le nouveau loyer d'après l'indice saisi, et « Lettre de régularisation » le solde des charges de l'année (à régler ou à rembourser), toutes deux en PDF.
 
 ### Modifié

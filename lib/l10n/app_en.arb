@@ -1058,6 +1058,7 @@
   "yearBudgetRatePhoto": "Read the rate from the notice (photo)",
   "yearBudgetRatePhotoRead": "Rate read from the photo: check it before saving.",
   "yearBudgetRatePhotoNone": "No rate read from this photo: enter it by hand.",
+  "yearBudgetNoticeFigures": "Tax notice: reference taxable income {income}, {parts} shares",
   "yearBudgetSpouseRate": "Partner's rate (%)",
   "yearBudgetSpouseShare": "Partner's share of the rents (%)",
   "yearBudgetSpouseHelp": "If part of the rents is declared by your partner, who has their own rate: the estimate splits them.",
