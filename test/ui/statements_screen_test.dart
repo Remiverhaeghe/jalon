@@ -100,12 +100,7 @@ void main() {
 
   testWidgets('les relevés posés sur le PC se récupèrent et s\'analysent', (pTester) async {
     final vLink = MemoryPcLink()..box['releve.csv'] = _csv();
-    await _open(
-      pTester,
-      () async => null,
-      pPcStore: MemoryPcBridgeStore(_pcReady),
-      pPcLink: vLink,
-    );
+    await _open(pTester, () async => null, pPcStore: MemoryPcBridgeStore(_pcReady), pPcLink: vLink);
     await pTester.tap(find.byKey(const Key('statements-from-pc')));
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('pcbox-file-0')), findsOneWidget);
@@ -117,12 +112,7 @@ void main() {
 
   testWidgets('un fichier décoché reste sur le PC, et annuler ne lit rien', (pTester) async {
     final vLink = MemoryPcLink()..box['releve.csv'] = _csv();
-    await _open(
-      pTester,
-      () async => null,
-      pPcStore: MemoryPcBridgeStore(_pcReady),
-      pPcLink: vLink,
-    );
+    await _open(pTester, () async => null, pPcStore: MemoryPcBridgeStore(_pcReady), pPcLink: vLink);
     await pTester.tap(find.byKey(const Key('statements-from-pc')));
     await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('pcbox-file-0')));
@@ -140,12 +130,7 @@ void main() {
 
   testWidgets('une boîte vide ou un refus du PC se disent en une phrase', (pTester) async {
     final vLink = MemoryPcLink();
-    await _open(
-      pTester,
-      () async => null,
-      pPcStore: MemoryPcBridgeStore(_pcReady),
-      pPcLink: vLink,
-    );
+    await _open(pTester, () async => null, pPcStore: MemoryPcBridgeStore(_pcReady), pPcLink: vLink);
     await pTester.tap(find.byKey(const Key('statements-from-pc')));
     await pTester.pumpAndSettle();
     expect(find.textContaining('a-envoyer'), findsOneWidget);

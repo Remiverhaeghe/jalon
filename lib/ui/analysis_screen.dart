@@ -13,13 +13,7 @@ import 'year_budget_screen.dart';
 
 /// Onglet Analyses : bilans, relevés de compte (lus dans les dossiers de papiers) et budget.
 class AnalysisScreen extends StatelessWidget {
-  const AnalysisScreen({
-    super.key,
-    required this.items,
-    this.settings,
-    this.papers,
-    this.pcBridge,
-  });
+  const AnalysisScreen({super.key, required this.items, this.settings, this.papers, this.pcBridge});
 
   final ItemsController items;
   final SettingsController? settings;
