@@ -91,4 +91,11 @@ void main() {
       'Promotion ends in 3 days: the price will change',
     );
   });
+
+  test('les boutons de report de la notification demandent un ou sept jours', () {
+    expect(LocalReminderScheduler.snoozeDaysOf(LocalReminderScheduler.snoozeDayActionId), 1);
+    expect(LocalReminderScheduler.snoozeDaysOf(LocalReminderScheduler.snoozeWeekActionId), 7);
+    expect(LocalReminderScheduler.snoozeDaysOf('autre'), isNull);
+    expect(LocalReminderScheduler.snoozeDaysOf(null), isNull);
+  });
 }

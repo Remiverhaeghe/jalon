@@ -34,8 +34,8 @@ Future<(ItemsController, SettingsController, PapersController)> openAppServices(
     scheduler: vScheduler,
   );
   await vItems.load();
-  vScheduler.onSnooze = (pId) async {
-    await vItems.snoozeById(pId, 1);
+  vScheduler.onSnooze = (pId, pDays) async {
+    await vItems.snoozeById(pId, pDays);
   };
   await vScheduler.handleLaunch().catchError((Object _) {});
   final vSettings = SettingsController(

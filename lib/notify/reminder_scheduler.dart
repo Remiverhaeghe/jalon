@@ -81,18 +81,27 @@ class LocalReminderScheduler implements ReminderScheduler {
   final AppLocalizations Function() textsFor;
 
   /// Reporte les rappels de l'élément d'un jour ; branché par l'appli sur ses éléments.
-  Future<void> Function(String pItemId)? onSnooze;
+  Future<void> Function(String pItemId, int pDays)? onSnooze;
 
   final FlutterLocalNotificationsPlugin _plugin;
   var _ready = false;
 
   /// Identifiant de l'action « Reporter d'un jour » d'une notification.
-  static const snoozeActionId = 'snooze';
+  static const snoozeDayActionId = 'snooze1';
+  static const snoozeWeekActionId = 'snooze7';
+
+  /// Nombre de jours de report que demande l'action [pActionId] ; null pour toute autre action.
+  static int? snoozeDaysOf(String? pActionId) => switch (pActionId) {
+    snoozeDayActionId => 1,
+    snoozeWeekActionId => 7,
+    _ => null,
+  };
 
   void _answer(NotificationResponse pResponse) {
     final vItem = pResponse.payload;
-    if (pResponse.actionId == snoozeActionId && vItem != null && vItem.isNotEmpty) {
-      onSnooze?.call(vItem);
+    final vDays = snoozeDaysOf(pResponse.actionId);
+    if (vDays != null && vItem != null && vItem.isNotEmpty) {
+      onSnooze?.call(vItem, vDays);
     }
   }
 
@@ -153,7 +162,11 @@ class LocalReminderScheduler implements ReminderScheduler {
             vReminder.at,
             vReminder.event.item.name,
             reminderBody(vTexts, vReminder),
-            pSnooze: (vReminder.event.item.id, vTexts.reminderSnoozeAction),
+            pSnooze: (
+              vReminder.event.item.id,
+              vTexts.reminderSnoozeAction,
+              vTexts.reminderSnoozeWeekAction,
+            ),
           );
         }
       }
@@ -191,7 +204,7 @@ class LocalReminderScheduler implements ReminderScheduler {
     DateTime pAt,
     String pTitle,
     String pBody, {
-    (String, String)? pSnooze,
+    (String, String, String)? pSnooze,
   }) {
     final vUtc = pAt.toUtc();
 
@@ -210,8 +223,10 @@ class LocalReminderScheduler implements ReminderScheduler {
           priority: Priority.high,
           styleInformation: BigTextStyleInformation(pBody),
           actions: [
-            if (pSnooze != null)
-              AndroidNotificationAction(snoozeActionId, pSnooze.$2, showsUserInterface: true),
+            if (pSnooze != null) ...[
+              AndroidNotificationAction(snoozeDayActionId, pSnooze.$2, showsUserInterface: true),
+              AndroidNotificationAction(snoozeWeekActionId, pSnooze.$3, showsUserInterface: true),
+            ],
           ],
         ),
       ),
