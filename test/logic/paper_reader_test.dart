@@ -45,6 +45,38 @@ void main() {
     expect(readPaperKind('rien de connu'), isNull);
   });
 
+  test('un relevé de compte garde sa sorte malgré les noms de commerçants des opérations', () {
+    final vText = plainText(
+      'RELEVE ET INFORMATIONS BANCAIRES octobre 2026 '
+      'Date Date valeur Opération Débit EUROS Crédit EUROS SOLDE CREDITEUR AU 30/09/2026 '
+      '01/10/2026 01/10/2026 PRLV SEPA ENGIE 45,00 02/10/2026 02/10/2026 PRLV SEPA EDF 30,00 '
+      '03/10/2026 03/10/2026 PRLV SEPA ORANGE SA 20,00',
+    );
+
+    expect(readPaperKind(vText), PaperKind.bankStatement);
+  });
+
+  test('un relevé d\'assurance vie et une estimation retraite se reconnaissent', () {
+    expect(
+      readPaperKind(
+        plainText(
+          'RELEVÉ ANNUEL DE SITUATION DE VOTRE CONTRAT assurance vie au 31/12/2025 '
+          'Valeur de votre épargne, versements effectués en 2025',
+        ),
+      ),
+      PaperKind.lifeInsurance,
+    );
+    expect(
+      readPaperKind(
+        plainText(
+          'Estimation retraite, sous le logo Info Retraite. Montant de votre retraite '
+          'selon l\'âge de départ',
+        ),
+      ),
+      PaperKind.pensionStatement,
+    );
+  });
+
   test('le dossier se trouve par tous les mots de son nom, rien à égalité', () {
     expect(readPaperFolder('paul fictif', vFolders), 'p');
     expect(readPaperFolder('paul seulement', vFolders), isNull);

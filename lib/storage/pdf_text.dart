@@ -11,7 +11,16 @@ typedef PdfTextReader = String Function(Uint8List pBytes);
 
 String readPdfText(Uint8List pBytes) {
   try {
-    return _readPdfText(pBytes);
+    final vText = _readPdfText(pBytes);
+    if (looksGarbled(vText)) {
+      // Polices sans table de correspondance : le texte livré est cassé. Vide, il laisse la
+      // reconnaissance de texte lire les pages dessinées.
+      noteActivity('lecture', 'Texte du PDF illisible (caractères cassés) : lecture des pages');
+
+      return '';
+    }
+
+    return vText;
   } on TypeError catch (pError, pStack) {
     // Une structure de PDF que l'extracteur ne sait pas lire : pas de texte, la lecture par
     // reconnaissance des pages prend le relais. Les trois premières lignes de la pile disent où.

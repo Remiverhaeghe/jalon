@@ -9,6 +9,8 @@ import 'papers.dart';
 int? retentionYears(PaperKind pKind) => switch (pKind) {
   PaperKind.payslip => null,
   PaperKind.identity => null,
+  PaperKind.lifeInsurance => null,
+  PaperKind.pensionStatement => null,
   PaperKind.other => null,
   PaperKind.rentReceipt => 3,
   PaperKind.taxNotice => 3,

@@ -8,6 +8,9 @@
 
 ### Corrigé
 
+- Papiers : un relevé de compte n'est plus pris pour une facture d'énergie ou de téléphone quand des opérations citent Engie, EDF ou Orange ; l'en-tête et les colonnes du relevé pèsent plus que les noms de commerçants.
+- PDF : un texte aux caractères cassés (polices sans table de correspondance, relevés d'assurance vie) n'est plus gardé tel quel ; la lecture passe aux pages dessinées.
+- Sécurité : la sauvegarde automatique d'Android est coupée (`allowBackup` à faux) ; papiers et clés restent sur le téléphone, la sauvegarde chiffrée de l'appli sert à changer de téléphone.
 - Journal : l'échec de lecture d'une photo ou d'une page de PDF scanné note le code de l'erreur de la plate-forme (sans contenu), pour trouver pourquoi la reconnaissance de texte refuse certaines pages.
 - Relevés bancaires : une opération dont le montant est collé au dernier mot du libellé, sur la même ligne, est lue (le contrôle des soldes d'un relevé Société Générale échouait faute de cette ligne).
 - Lecture des PDF : un PDF dont la structure fait échouer l'extracteur de texte (erreur de type) n'est plus refusé ; il est lu page par page par reconnaissance de texte, et le journal garde l'endroit de l'échec.
