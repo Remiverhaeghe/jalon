@@ -10,6 +10,7 @@ import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/logic/custom_categories.dart';
 import 'package:jalon/logic/statement_categories.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
@@ -427,6 +428,29 @@ void main() {
 
     expect(vSettings.statementRules['zorglub test'], StatementCategory.leisure);
     expect(find.byKey(const Key('sort-zorglub test')), findsNothing);
+  });
+
+  testWidgets('créer une famille à soi pour un commerçant inconnu', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    addTearDown(() => applyCustomCategories(const []));
+    final vCsv = ['Date;Libellé;Montant', '05/11/2026;Zorglub Test;-30,00'].join('\n');
+    await _open(pTester, () async => _bytes(vCsv), pSettings: vSettings);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('sort-zorglub test')));
+    await pTester.pumpAndSettle();
+    await pTester.ensureVisible(find.byKey(const Key('category-new')));
+    await pTester.tap(find.byKey(const Key('category-new')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('custom-category-name')), 'Chat');
+    await pTester.enterText(find.byKey(const Key('custom-category-words')), 'Véto, croquettes');
+    await pTester.tap(find.byKey(const Key('custom-category-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.statementRules['zorglub test'], StatementCategory.custom1);
+    expect(vSettings.customCategories.single.name, 'Chat');
+    expect(vSettings.customCategories.single.words, ['veto', 'croquettes']);
   });
 
   testWidgets('un budget se fixe depuis la famille', (pTester) async {

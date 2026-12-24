@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/custom_categories.dart';
 import 'package:jalon/logic/profiles.dart';
+import 'package:jalon/logic/statement_categories.dart';
 import 'package:jalon/logic/declaration_checklist.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
@@ -105,6 +107,31 @@ void main() {
       expect(vSettings.hasPin, isFalse);
       expect(vStore.saved.containsKey('pin'), isFalse);
     });
+  });
+
+  test('une famille de dépenses à soi se garde, se sauvegarde et oublie ses choix en partant', () async {
+    final vStore = MemorySettingsStore();
+    final vSettings = SettingsController(vStore);
+    await vSettings.load();
+    addTearDown(() => applyCustomCategories(const []));
+    await vSettings.setCustomCategory(
+      StatementCategory.custom1,
+      const CustomCategory(slot: StatementCategory.custom1, name: 'Chat', words: ['veto']),
+    );
+    await vSettings.setStatementRule('clinique', StatementCategory.custom1);
+    await vSettings.setStatementBudget(StatementCategory.custom1, 5000);
+
+    final vReload = SettingsController(vStore);
+    await vReload.load();
+    expect(vReload.customCategories.single.name, 'Chat');
+    expect(customCategoryName(StatementCategory.custom1), 'Chat');
+    expect(SettingsController.backupKeys, contains('customCategories'));
+
+    await vReload.setCustomCategory(StatementCategory.custom1, null);
+    expect(vReload.customCategories, isEmpty);
+    expect(vReload.statementRules, isEmpty);
+    expect(vReload.statementBudgets, isEmpty);
+    expect(customCategoryName(StatementCategory.custom1), isNull);
   });
 
   test('sans réglage rangé, le thème suit le téléphone', () async {
