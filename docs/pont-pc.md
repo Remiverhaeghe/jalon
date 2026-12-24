@@ -85,3 +85,10 @@ Même chose pour une sauvegarde : Sauvegarde → « Restaurer depuis le PC » pr
 et le restaure comme un fichier choisi sur le téléphone (la sauvegarde chiffrée demande toujours son
 mot de passe ou sa clé de récupération). Les papiers ne repartent jamais vers le PC en clair : l'import
 ne fait que lire le dossier `a-envoyer`.
+
+## Après un import de papiers
+
+Quand l'envoi hebdomadaire est activé et le PC réglé, la sauvegarde chiffrée pour la clé de
+récupération part aussitôt après un import réussi (fichier `jalon-sauvegarde-hebdo-…json`, avec les
+papiers rangés), au lieu d'attendre la semaine. Le chiffrement est le même ; un échec se retente à
+l'ouverture suivante, et la date du dernier envoi ne change qu'après un dépôt réussi.

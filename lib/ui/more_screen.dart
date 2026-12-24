@@ -77,6 +77,7 @@ class MoreScreen extends StatelessWidget {
                 settings: vSettings,
                 items: items,
                 pcBridge: pcBridge,
+                weeklySend: weeklySend,
               ),
             ),
           const Divider(height: 32),

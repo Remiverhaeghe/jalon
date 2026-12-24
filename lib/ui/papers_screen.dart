@@ -9,8 +9,10 @@ import '../net/pc_link.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/weekly_send_runner.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pc_bridge_store.dart';
+import '../storage/weekly_send_store.dart';
 import 'child_vaccines_action.dart';
 import 'prescription_dialog.dart';
 import 'retention_section.dart';
@@ -32,6 +34,7 @@ class PapersScreen extends StatelessWidget {
     this.pickFile = pickTextFile,
     this.pcBridge,
     this.pcLink = const HttpPcLink(),
+    this.weeklySend,
   });
 
   /// Réglage du pont PC : s'il est là, l'import propose les PDF posés sur l'ordinateur.
@@ -39,6 +42,9 @@ class PapersScreen extends StatelessWidget {
 
   /// Échange avec le PC ; remplacé par une fausse dans les tests.
   final PcLink pcLink;
+
+  /// Envoi hebdomadaire : s'il est prêt, la sauvegarde chiffrée part sur le PC après un import.
+  final WeeklySendStore? weeklySend;
 
   final PapersController papers;
 
@@ -50,6 +56,30 @@ class PapersScreen extends StatelessWidget {
 
   /// Abonnements dont le point du Classeur met les montants à jour ; sans eux, seuls les papiers.
   final ItemsController? items;
+
+  /// Importe des papiers, puis dépose la sauvegarde chiffrée sur le PC quand c'est réglé.
+  Future<void> _import(BuildContext pContext) async {
+    final vSaved = await importPaper(
+      pContext,
+      papers,
+      settings: settings,
+      pcBridge: pcBridge,
+      pcLink: pcLink,
+    );
+    final vWeekly = weeklySend;
+    final vBridge = pcBridge;
+    final vItems = items;
+    if (vSaved && vWeekly != null && vBridge != null && vItems != null) {
+      await sendBackupNow(
+        pStore: vWeekly,
+        pBridgeStore: vBridge,
+        pLink: pcLink,
+        pItems: vItems,
+        pPapers: papers,
+        pSettings: settings,
+      );
+    }
+  }
 
   /// L'enfant dont on voit les papiers : le profil montré, quand il a une date de naissance.
   Profile? _viewedChild() {
@@ -329,13 +359,7 @@ class PapersScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: FilledButton.icon(
                   key: const Key('import-paper'),
-                  onPressed: () => importPaper(
-                    pContext,
-                    papers,
-                    settings: settings,
-                    pcBridge: pcBridge,
-                    pcLink: pcLink,
-                  ),
+                  onPressed: () => _import(pContext),
                   icon: const Icon(Icons.upload_file_outlined),
                   label: Text(vTexts.importTitle),
                 ),
