@@ -114,7 +114,7 @@ final _ownPhone = RegExp(
 );
 
 final _ownEmail = RegExp(
-  r'(?:votre|vos|mon|ma)[ \t]+(?:adresse[ \t]+)?(?:e-?mail|mail|courriel)[^\n@]{0,25}'
+  r'(?:votre|vos|mon|ma)[ \t]+(?:adresse[ \t]+)?(?:e-?mail|mail|courriel)[^\n@]{0,25}?'
   r'([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})',
   caseSensitive: false,
 );
