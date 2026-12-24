@@ -12,6 +12,7 @@ import '../logic/rental_reminder.dart';
 import '../logic/due.dart';
 import '../logic/home_cost.dart';
 import '../logic/payslip_codec.dart';
+import '../logic/custom_categories.dart';
 import '../logic/people.dart';
 import '../logic/profiles.dart';
 import '../logic/sync_merge.dart';
@@ -77,6 +78,29 @@ class SettingsController extends ChangeNotifier {
 
   /// Familles choisies par l'utilisateur pour des commerçants (clé de commerçant vers famille).
   Map<String, StatementCategory> get statementRules => rulesFromJson(_saved['statementRules']);
+
+  /// Familles de dépenses créées par l'utilisateur (six au plus).
+  List<CustomCategory> get customCategories => customCategoriesFromJson(_saved['customCategories']);
+
+  /// Retient une famille de l'utilisateur, ou la retire quand [pCategory] est null pour [pSlot] ;
+  /// les choix faits pour des commerçants vers une famille retirée sont oubliés.
+  Future<void> setCustomCategory(StatementCategory pSlot, CustomCategory? pCategory) async {
+    final vAll = [
+      for (final vOther in customCategories)
+        if (vOther.slot != pSlot) vOther,
+      ?pCategory,
+    ];
+    _saved['customCategories'] = customCategoriesToJson(vAll);
+    applyCustomCategories(vAll);
+    if (pCategory == null) {
+      final vRules = {...statementRules}..removeWhere((_, pValue) => pValue == pSlot);
+      _saved['statementRules'] = rulesToJson(vRules);
+      final vBudgets = {...statementBudgets}..remove(pSlot);
+      _saved['statementBudgets'] = budgetsToJson(vBudgets);
+    }
+    notifyListeners();
+    await _write();
+  }
 
   /// Plafond mensuel par famille, en centimes.
   Map<StatementCategory, int> get statementBudgets => budgetsFromJson(_saved['statementBudgets']);
@@ -659,6 +683,7 @@ class SettingsController extends ChangeNotifier {
     'declarations',
     'statementBudgets',
     'statementRules',
+    'customCategories',
     'rental',
     'cars',
     'taxZone',
@@ -825,6 +850,7 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> load() async {
     _saved = {...await _store.load()};
+    applyCustomCategories(customCategories);
     _written = {for (final vEntry in _saved.entries) vEntry.key: jsonEncode(vEntry.value)};
     ActivityLog.detailed = _saved['detailedLog'] == true;
     _themeMode = ThemeMode.values.firstWhere(

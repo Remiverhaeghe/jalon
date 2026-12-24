@@ -20,6 +20,7 @@
 
 ### Ajouté
 
+- Relevés : jusqu'à six familles de dépenses à soi (nom et mots du libellé, par exemple « Chat » avec « véto, croquettes »), créées depuis le rangement d'un commerçant ; elles apparaissent dans la roue, les budgets et les alertes, et partent dans la sauvegarde.
 - Rappels : un bouton « Reporter d'un jour » dans la notification d'une échéance ouvre l'appli et décale les rappels de l'élément d'un jour, sans toucher à l'échéance.
 - Contacts : l'import d'un papier lit aussi l'adresse du destinataire (sous son nom) et sa naissance, et propose de remplir ou créer sa fiche contact d'un geste, sans écraser ce qui est déjà saisi ; les coordonnées de la banque ne sont jamais lues.
 - Contacts : deux liens de plus, « Famille » et « Ami », à côté de parent, frère ou sœur, conjoint, enfant et autre.
