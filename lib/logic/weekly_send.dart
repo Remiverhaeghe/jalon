@@ -79,3 +79,26 @@ int? weeklySendLateBy(WeeklySend pSend, DateTime pNow) {
 
   return vDays >= weeklySendLateDays ? vDays : null;
 }
+
+/// État de l'envoi vers le PC d'un coup d'œil : à jour, en retard ou silencieux.
+enum SendLevel { fresh, late, silent }
+
+/// Niveau de l'envoi : à jour jusqu'à une semaine, en retard jusqu'à trois semaines, silencieux
+/// au-delà. Un envoi jamais fait est en retard (il vient d'être activé) ; null quand l'envoi n'est
+/// pas prêt. Une date dans le futur (horloge changée) compte comme en retard.
+SendLevel? sendLevelOf(WeeklySend pSend, DateTime pNow) {
+  final vLast = pSend.lastSent;
+  if (!pSend.isReady) {
+    return null;
+  }
+  if (vLast == null || vLast.isAfter(pNow)) {
+    return SendLevel.late;
+  }
+  final vDays = pNow.difference(vLast).inDays;
+  if (vDays >= weeklySendLateDays) {
+    return SendLevel.silent;
+  }
+
+  return vDays >= weeklySendDays ? SendLevel.late : SendLevel.fresh;
+}
+

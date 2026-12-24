@@ -47,4 +47,25 @@ void main() {
       expect(weeklySendLateBy(vOn.copyWith(lastSent: DateTime(2027, 1, 1)), vNow), isNull);
     });
   });
+
+  group('niveau de l\'envoi', () {
+    final vNow = DateTime(2026, 12, 18);
+    const vOn = WeeklySend(enabled: true, publicKey: 'cle');
+
+    test('rien à dire quand l\'envoi n\'est pas prêt', () {
+      expect(sendLevelOf(const WeeklySend(), vNow), isNull);
+    });
+
+    test('à jour, en retard, silencieux selon l\'âge du dernier envoi', () {
+      expect(sendLevelOf(vOn.copyWith(lastSent: DateTime(2026, 12, 12)), vNow), SendLevel.fresh);
+      expect(sendLevelOf(vOn.copyWith(lastSent: DateTime(2026, 12, 11)), vNow), SendLevel.late);
+      expect(sendLevelOf(vOn.copyWith(lastSent: DateTime(2026, 11, 28)), vNow), SendLevel.late);
+      expect(sendLevelOf(vOn.copyWith(lastSent: DateTime(2026, 11, 27)), vNow), SendLevel.silent);
+    });
+
+    test('jamais envoyé ou date dans le futur : en retard', () {
+      expect(sendLevelOf(vOn, vNow), SendLevel.late);
+      expect(sendLevelOf(vOn.copyWith(lastSent: DateTime(2027)), vNow), SendLevel.late);
+    });
+  });
 }

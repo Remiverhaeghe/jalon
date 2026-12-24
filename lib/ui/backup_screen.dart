@@ -813,7 +813,7 @@ class _BackupScreenState extends State<BackupScreen> {
               ),
             ],
             if (widget.weeklySend case final WeeklySendStore vWeekly)
-              if (widget.pcBridge != null) WeeklySendSection(store: vWeekly),
+              if (widget.pcBridge != null) WeeklySendSection(store: vWeekly, now: () => widget.items.now),
             if (_message != null) ...[
               const SizedBox(height: 16),
               Semantics(liveRegion: true, child: Text(_message!)),
