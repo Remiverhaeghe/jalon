@@ -80,3 +80,8 @@ posés dans `<dossier>\jalon\a-envoyer` sur l'ordinateur (récepteur à jour : `
 `GET /boite/fichier`). On coche ceux que l'on veut ; ils sont lus comme des relevés choisis sur le
 téléphone. Même réseau privé, même jeton, 25 Mo par fichier ; rien n'est supprimé sur le PC et rien
 d'autre que le jeton ne part du téléphone.
+
+Même chose pour une sauvegarde : Sauvegarde → « Restaurer depuis le PC » prend le premier fichier coché
+et le restaure comme un fichier choisi sur le téléphone (la sauvegarde chiffrée demande toujours son
+mot de passe ou sa clé de récupération). Les papiers ne repartent jamais vers le PC en clair : l'import
+ne fait que lire le dossier `a-envoyer`.

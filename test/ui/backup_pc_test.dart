@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/activity_log.dart';
+import 'package:jalon/logic/backup.dart';
 import 'package:jalon/logic/crash_log.dart';
 import 'package:jalon/logic/pc_bridge.dart';
 import 'package:jalon/logic/secret_box.dart';
@@ -209,5 +210,23 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(vLink.sent, isEmpty);
+  });
+
+  testWidgets('une sauvegarde posée sur le PC se récupère et se restaure', (pTester) async {
+    final vLink = MemoryPcLink();
+    await open(pTester, pStore: MemoryPcBridgeStore(_ready), pLink: vLink);
+    vLink.box['sauvegarde.json'] = exportBackup([sampleSubscription()], fixedNow);
+    await pTester.tap(find.byKey(const Key('backup-restore-pc')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('pcbox-get')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('restore-preview')), findsOneWidget);
+  });
+
+  testWidgets('sans pont PC, pas de restauration depuis le PC', (pTester) async {
+    await open(pTester, pStore: null, pLink: MemoryPcLink());
+
+    expect(find.byKey(const Key('backup-restore-pc')), findsNothing);
   });
 }
