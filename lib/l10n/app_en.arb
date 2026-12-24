@@ -115,6 +115,8 @@
   "importManyDone": "{count, plural, =1{1 paper filed.} other{{count} papers filed.}}",
   "@importManyDone": {"placeholders": {"count": {"type": "int"}}},
   "importManyFolderMissing": "Folder to choose",
+  "importManyCreateFolders": "{count, plural, =1{Create the folder} other{Create the {count} folders}}",
+  "@importManyCreateFolders": {"placeholders": {"count": {"type": "int"}}},
   "importManyDuplicate": "already filed",
   "importManyEdit": "Edit",
   "classeurIsDocument": "This is a document, not the Classeur summary: use “Import a document”.",
