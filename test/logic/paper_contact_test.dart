@@ -28,6 +28,19 @@ void main() {
     expect(readPaperContact('né le 31/02/1980').birthDate, isNull);
   });
 
+  test("téléphone et e-mail ne sont lus que s'ils sont ceux de la personne", () {
+    final vOwn = readPaperContact(
+      'Votre téléphone : 06 12 34 56 78\nVotre adresse e-mail : marc.fictif@demo.test',
+    );
+    expect(vOwn.mobile, '06 12 34 56 78');
+    expect(vOwn.phone, '');
+    expect(vOwn.email, 'marc.fictif@demo.test');
+    final vLandline = readPaperContact('Votre numéro de téléphone +33 4 78 00 00 00');
+    expect(vLandline.phone, '04 78 00 00 00');
+    final vBank = readPaperContact('Service client : 01 23 45 67 89\ncontact@banque-demo.test');
+    expect(vBank.isEmpty, isTrue);
+  });
+
   test("compléter une fiche n'écrase rien de saisi", () {
     const vPerson = Person(
       id: 'a',
@@ -44,6 +57,12 @@ void main() {
     expect(vDone.birthDate, DateTime(1980));
     expect(vDone.birthPlace, 'Lyon');
     expect(vDone.role, PersonRole.spouse);
+    final vMore = completePerson(
+      vPerson,
+      const PaperContact(mobile: '06 00 00 00 00', email: 'a@demo.test'),
+    );
+    expect(vMore.mobile, '06 00 00 00 00');
+    expect(vMore.email, 'a@demo.test');
   });
 
   test('une fiche se retrouve par son nom dans un sens ou dans l\'autre, ou se crée', () {
