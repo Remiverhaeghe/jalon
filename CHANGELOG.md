@@ -7,8 +7,8 @@
 - Écrans : les textes explicatifs longs (aide, introduction, conseil) se replient sur deux lignes avec une flèche pour tout lire, dans une trentaine d'écrans, pour alléger la lecture.
 
 ### Corrigé
-- Relevés : les opérations placées avant le premier en-tête « Débit / Crédit » d'un PDF en mise en page sont lues avec les colonnes du relevé au lieu d'être écartées, ce qui faussait le contrôle des soldes.
 
+- Relevés : les opérations placées avant le premier en-tête « Débit / Crédit » d'un PDF en mise en page sont lues avec les colonnes du relevé au lieu d'être écartées, ce qui faussait le contrôle des soldes.
 - Papiers : un relevé de compte n'est plus pris pour une facture d'énergie ou de téléphone quand des opérations citent Engie, EDF ou Orange ; l'en-tête et les colonnes du relevé pèsent plus que les noms de commerçants.
 - PDF : un texte aux caractères cassés (polices sans table de correspondance, relevés d'assurance vie) n'est plus gardé tel quel ; la lecture passe aux pages dessinées.
 - Sécurité : la sauvegarde automatique d'Android est coupée (`allowBackup` à faux) ; papiers et clés restent sur le téléphone, la sauvegarde chiffrée de l'appli sert à changer de téléphone.
