@@ -20,6 +20,7 @@
 
 ### Ajouté
 
+- Rappels : un bouton « Reporter d'un jour » dans la notification d'une échéance ouvre l'appli et décale les rappels de l'élément d'un jour, sans toucher à l'échéance.
 - Budgets : les plafonds de l'accueil se recalculent à l'ouverture de l'appli depuis les derniers relevés rangés (au plus six, sans reconnaissance de scan, sans ouvrir les dossiers chiffrés), sans attendre l'écran Relevés.
 - Accessibilité : quand le téléphone demande un texte à contraste élevé, l'appli prend une palette plus contrastée (au moins 7:1 pour les textes et les familles), de nuit comme de jour.
 - Analyses : « Garanties de l'année », une pastille chiffrée par mois et la liste des garanties qui se terminent (jours restants, déjà finies grisées).

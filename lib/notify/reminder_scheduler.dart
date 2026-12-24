@@ -80,8 +80,31 @@ class LocalReminderScheduler implements ReminderScheduler {
   /// Donne les textes à utiliser, pour suivre la langue du téléphone.
   final AppLocalizations Function() textsFor;
 
+  /// Reporte les rappels de l'élément d'un jour ; branché par l'appli sur ses éléments.
+  Future<void> Function(String pItemId)? onSnooze;
+
   final FlutterLocalNotificationsPlugin _plugin;
   var _ready = false;
+
+  /// Identifiant de l'action « Reporter d'un jour » d'une notification.
+  static const snoozeActionId = 'snooze';
+
+  void _answer(NotificationResponse pResponse) {
+    final vItem = pResponse.payload;
+    if (pResponse.actionId == snoozeActionId && vItem != null && vItem.isNotEmpty) {
+      onSnooze?.call(vItem);
+    }
+  }
+
+  /// Applique l'action de la notification qui a ouvert l'appli (appli fermée au moment du geste).
+  Future<void> handleLaunch() async {
+    await _init();
+    final vDetails = await _plugin.getNotificationAppLaunchDetails();
+    final vResponse = vDetails?.notificationResponse;
+    if (vDetails != null && vDetails.didNotificationLaunchApp && vResponse != null) {
+      _answer(vResponse);
+    }
+  }
 
   Future<void> _init() async {
     if (_ready) {
@@ -91,6 +114,7 @@ class LocalReminderScheduler implements ReminderScheduler {
       settings: const InitializationSettings(
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
       ),
+      onDidReceiveNotificationResponse: _answer,
     );
     _ready = true;
   }
@@ -129,6 +153,7 @@ class LocalReminderScheduler implements ReminderScheduler {
             vReminder.at,
             vReminder.event.item.name,
             reminderBody(vTexts, vReminder),
+            pSnooze: (vReminder.event.item.id, vTexts.reminderSnoozeAction),
           );
         }
       }
@@ -161,13 +186,20 @@ class LocalReminderScheduler implements ReminderScheduler {
     if (pSummary.latePapers > 0) pTexts.sundaySummaryLatePapers(pSummary.latePapers),
   ].join(' ');
 
-  Future<void> _show(int pId, DateTime pAt, String pTitle, String pBody) {
+  Future<void> _show(
+    int pId,
+    DateTime pAt,
+    String pTitle,
+    String pBody, {
+    (String, String)? pSnooze,
+  }) {
     final vUtc = pAt.toUtc();
 
     return _plugin.zonedSchedule(
       id: pId,
       title: pTitle,
       body: pBody,
+      payload: pSnooze?.$1,
       scheduledDate: tz.TZDateTime.utc(vUtc.year, vUtc.month, vUtc.day, vUtc.hour, vUtc.minute),
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
@@ -177,6 +209,10 @@ class LocalReminderScheduler implements ReminderScheduler {
           importance: Importance.high,
           priority: Priority.high,
           styleInformation: BigTextStyleInformation(pBody),
+          actions: [
+            if (pSnooze != null)
+              AndroidNotificationAction(snoozeActionId, pSnooze.$2, showsUserInterface: true),
+          ],
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
