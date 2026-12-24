@@ -1,0 +1,189 @@
+import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/activity_log.dart';
+import '../logic/paper_reader.dart';
+import '../logic/papers.dart';
+import '../state/papers_controller.dart';
+import 'paper_import.dart';
+import 'paper_text.dart';
+
+/// Un papier d'un lot : le fichier rangé, ce qui en a été lu et le papier qui en sortira.
+class _Row {
+  _Row({required this.id, required this.proof, required this.reading, required this.textFound});
+
+  final String id;
+  final String proof;
+  final PaperReading reading;
+  final bool textFound;
+
+  /// Choix (ou correction) de l'utilisateur ; null tant que rien n'est confirmé.
+  Paper? paper;
+  bool selected = true;
+}
+
+/// Importe plusieurs PDF d'un coup : chacun est rangé chiffré et lu sur le téléphone, puis une
+/// seule liste montre la sorte, le mois et le dossier compris pour chacun. Un toucher corrige une
+/// ligne, un bouton range tout. Rend vrai quand au moins un papier est rangé.
+Future<bool> importPaperBatch(BuildContext pContext, PapersController pPapers) async {
+  final vTexts = AppLocalizations.of(pContext);
+  final vMessenger = ScaffoldMessenger.of(pContext);
+  final vProofs = pPapers.proofs;
+  if (vProofs == null || pPapers.folders.isEmpty) {
+    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importNoFolder)));
+
+    return false;
+  }
+  final vSpan = startSpan('import', 'import par lot');
+  final vKept = await vProofs.addPdfs(pPapers.newId);
+  if (vKept.isEmpty) {
+    vSpan.end('aucun fichier');
+
+    return false;
+  }
+  final vRows = <_Row>[];
+  for (final (vId, vName) in vKept) {
+    final vText = await vProofs.searchText(vName);
+    final vReading = readPaper(vText ?? '', pPapers.folders);
+    final vRow = _Row(id: vId, proof: vName, reading: vReading, textFound: vText != null);
+    // Un seul dossier : inutile de le demander
+    final vFolder = vReading.folderId ?? (pPapers.folders.length == 1 ? pPapers.folders.first.id : null);
+    if (vFolder != null) {
+      final vKind = vReading.kind ?? PaperKind.other;
+      final vPeriod = vReading.period ?? DateTime(pPapers.now.year, pPapers.now.month);
+      vRow.paper = Paper(
+        id: vId,
+        folderId: vFolder,
+        kind: vKind,
+        period: periodOf(vPeriod, vKind.cadence),
+        proof: vName,
+      );
+    }
+    vRows.add(vRow);
+  }
+  vSpan.note(
+    '${vRows.length} fichiers, ${vRows.where((pRow) => pRow.paper != null).length} classés d\'office',
+  );
+  if (!pContext.mounted) {
+    await _removeAll(pPapers, vRows);
+
+    return false;
+  }
+  final vChosen = await showDialog<List<Paper>>(
+    context: pContext,
+    builder: (_) => _BatchDialog(rows: vRows, papers: pPapers),
+  );
+  if (vChosen == null) {
+    vSpan.end('annulé par l\'utilisateur');
+    await _removeAll(pPapers, vRows);
+
+    return false;
+  }
+  final vKeep = {for (final vPaper in vChosen) vPaper.proof};
+  await _removeAll(pPapers, [
+    for (final vRow in vRows)
+      if (!vKeep.contains(vRow.proof)) vRow,
+  ]);
+  await pPapers.addPapers(vChosen);
+  vSpan.end('${vChosen.length} papiers rangés sur ${vRows.length}');
+  vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importManyDone(vChosen.length))));
+
+  return vChosen.isNotEmpty;
+}
+
+Future<void> _removeAll(PapersController pPapers, List<_Row> pRows) async {
+  for (final vRow in pRows) {
+    await pPapers.proofs?.remove(vRow.proof);
+  }
+}
+
+class _BatchDialog extends StatefulWidget {
+  const _BatchDialog({required this.rows, required this.papers});
+
+  final List<_Row> rows;
+  final PapersController papers;
+
+  @override
+  State<_BatchDialog> createState() => _BatchDialogState();
+}
+
+class _BatchDialogState extends State<_BatchDialog> {
+  bool _already(Paper pPaper) => widget.papers
+      .papersFor(pPaper.folderId)
+      .any((pOther) => pOther.kind == pPaper.kind && pOther.period == pPaper.period);
+
+  Future<void> _edit(_Row pRow) async {
+    final vPaper = await askPaperImport(
+      context,
+      id: pRow.id,
+      proof: pRow.proof,
+      reading: pRow.reading,
+      textFound: pRow.textFound,
+      folders: widget.papers.folders,
+      now: widget.papers.now,
+    );
+    if (vPaper != null) {
+      setState(() {
+        pRow.paper = vPaper;
+        pRow.selected = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLocale = Localizations.localeOf(pContext).toString();
+    final vReady = [
+      for (final vRow in widget.rows)
+        if (vRow.selected && vRow.paper != null) vRow.paper!,
+    ];
+
+    return AlertDialog(
+      title: Text(vTexts.importManyTitle(widget.rows.length)),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final (vAt, vRow) in widget.rows.indexed)
+              CheckboxListTile(
+                key: Key('batch-row-$vAt'),
+                value: vRow.selected && vRow.paper != null,
+                onChanged: vRow.paper == null
+                    ? null
+                    : (pValue) => setState(() => vRow.selected = pValue ?? false),
+                title: Text(
+                  vRow.paper == null
+                      ? vTexts.importManyFolderMissing
+                      : paperKindLabel(vTexts, vRow.paper!.kind),
+                ),
+                subtitle: vRow.paper == null
+                    ? null
+                    : Text(
+                        '${vRow.paper!.kind.cadence == PaperCadence.monthly ? DateFormat.yMMMM(vLocale).format(vRow.paper!.period) : vRow.paper!.period.year}'
+                        ' · ${widget.papers.folders.firstWhere((pFolder) => pFolder.id == vRow.paper!.folderId).name}'
+                        '${_already(vRow.paper!) ? ' · ${vTexts.importManyDuplicate}' : ''}',
+                      ),
+                secondary: IconButton(
+                  key: Key('batch-edit-$vAt'),
+                  icon: const Icon(Icons.edit_outlined),
+                  tooltip: vTexts.importManyEdit,
+                  onPressed: () => _edit(vRow),
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
+        FilledButton(
+          key: const Key('batch-save'),
+          onPressed: vReady.isEmpty ? null : () => Navigator.pop(pContext, vReady),
+          child: Text(vTexts.importManySave(vReady.length)),
+        ),
+      ],
+    );
+  }
+}

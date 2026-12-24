@@ -20,6 +20,7 @@
 
 ### Ajouté
 
+- Papiers : « Plusieurs PDF d'un coup » à l'import choisit plusieurs fichiers, les range chiffrés, lit chacun sur le téléphone et montre une seule liste (sorte, mois, dossier) ; un toucher corrige une ligne, une case l'écarte, un bouton range tout. Un papier déjà rangé est signalé.
 - Papiers : deux sortes de plus, « Assurance vie » (relevé annuel de situation du contrat) et « Estimation retraite » (Info Retraite), reconnues à l'import et rangées dans le bon dossier.
 - Papiers : une pastille ronde (initiales et couleur propres, sans logo officiel) précède chaque banque dans les groupes de relevés et dans le choix de la banque.
 - Accueil : un bandeau d'état en tête, un feu vert, orange ou rouge et quatre pastilles chiffrées (urgences, budget, retards de papiers, fins de garantie), lisible sans une phrase.

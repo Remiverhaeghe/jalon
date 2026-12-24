@@ -1,0 +1,91 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:jalon/logic/papers.dart';
+import 'package:jalon/state/papers_controller.dart';
+import 'package:jalon/storage/paper_store.dart';
+import 'package:jalon/ui/papers_screen.dart';
+
+import '../support/fakes.dart';
+import '../support/localized.dart';
+
+final _now = DateTime(2026, 12, 20, 9);
+
+Future<PapersController> _open(
+  WidgetTester pTester,
+  MemoryProofStore pProofs,
+  List<PaperFolder> pFolders,
+) async {
+  final vPapers = PapersController(
+    MemoryPaperStore(PaperData(folders: pFolders)),
+    proofs: pProofs,
+    clock: () => _now,
+  );
+  await vPapers.load();
+  pTester.view.physicalSize = const Size(800, 3200);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
+  await initializeDateFormatting('fr');
+  await pTester.pumpWidget(localized(PapersScreen(papers: vPapers)));
+  await pTester.tap(find.byKey(const Key('import-paper')));
+  await pTester.pumpAndSettle();
+  await pTester.tap(find.byKey(const Key('import-pdfs')));
+  await pTester.pumpAndSettle();
+
+  return vPapers;
+}
+
+void main() {
+  testWidgets('plusieurs PDF sont lus, listés, puis rangés d\'un seul geste', (pTester) async {
+    final vProofs = MemoryProofStore()
+      ..batch.addAll(['a.pdf', 'b.pdf'])
+      ..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
+    final vPapers = await _open(pTester, vProofs, const [PaperFolder(id: 'p', name: 'Paul Fictif')]);
+
+    expect(find.text('Ranger 2 papiers'), findsWidgets);
+    expect(find.byKey(const Key('batch-row-0')), findsOneWidget);
+    expect(find.byKey(const Key('batch-row-1')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('batch-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.data.papers, hasLength(2));
+    expect(vPapers.data.papers.every((pPaper) => pPaper.kind == PaperKind.payslip), isTrue);
+    expect(vPapers.data.papers.map((pPaper) => pPaper.proof), containsAll(['a.pdf', 'b.pdf']));
+    expect(find.text('2 papiers rangés.'), findsOneWidget);
+  });
+
+  testWidgets('une ligne décochée n\'est pas rangée et son fichier est effacé', (pTester) async {
+    final vProofs = MemoryProofStore()
+      ..batch.addAll(['a.pdf', 'b.pdf'])
+      ..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
+    final vPapers = await _open(pTester, vProofs, const [PaperFolder(id: 'p', name: 'Paul Fictif')]);
+
+    await pTester.tap(find.byKey(const Key('batch-row-1')));
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('batch-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.data.papers.map((pPaper) => pPaper.proof), ['a.pdf']);
+    expect(vProofs.removed, ['b.pdf']);
+  });
+
+  testWidgets('sans dossier reconnu, la ligne demande un choix et rien ne se range', (pTester) async {
+    final vProofs = MemoryProofStore()
+      ..batch.add('a.pdf')
+      ..text = 'Bulletin de salaire, période du 01/11/2026';
+    final vPapers = await _open(pTester, vProofs, const [
+      PaperFolder(id: 'p', name: 'Paul Fictif'),
+      PaperFolder(id: 'm', name: 'Marie Exemple'),
+    ]);
+
+    expect(find.text('Dossier à choisir'), findsOneWidget);
+    expect(pTester.widget<FilledButton>(find.byKey(const Key('batch-save'))).onPressed, isNull);
+
+    await pTester.tap(find.text('Annuler'));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.data.papers, isEmpty);
+    expect(vProofs.removed, ['a.pdf']);
+  });
+}
