@@ -20,6 +20,7 @@
 
 ### Ajouté
 
+- Accessibilité : quand le téléphone demande un texte à contraste élevé, l'appli prend une palette plus contrastée (au moins 7:1 pour les textes et les familles), de nuit comme de jour.
 - Papiers : deux sortes de plus, « Assurance vie » (relevé annuel de situation du contrat) et « Estimation retraite » (Info Retraite), reconnues à l'import et rangées dans le bon dossier.
 - Papiers : une pastille ronde (initiales et couleur propres, sans logo officiel) précède chaque banque dans les groupes de relevés et dans le choix de la banque.
 - Accueil : un bandeau d'état en tête, un feu vert, orange ou rouge et quatre pastilles chiffrées (urgences, budget, retards de papiers, fins de garantie), lisible sans une phrase.
