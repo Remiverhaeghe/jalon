@@ -128,7 +128,9 @@ String _formatPhone(String pRaw) {
     vDigits = '0${vDigits.substring(2)}';
   }
 
-  return [for (var vAt = 0; vAt < vDigits.length; vAt += 2) vDigits.substring(vAt, vAt + 2)].join(' ');
+  return [
+    for (var vAt = 0; vAt < vDigits.length; vAt += 2) vDigits.substring(vAt, vAt + 2),
+  ].join(' ');
 }
 
 /// Coordonnées lues sur le texte brut [pText] ; vide quand rien n'est sûr.
