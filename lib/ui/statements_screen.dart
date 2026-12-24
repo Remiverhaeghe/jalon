@@ -225,18 +225,13 @@ class _StatementsScreenState extends State<StatementsScreen> {
     }
   }
 
-  Future<void> _choose(AppLocalizations pTexts, {required bool pAppend}) async {
-    final vBytes = await widget.pickFile();
-    if (vBytes == null) {
-      return;
-    }
-    await _load(pTexts, vBytes, pAppend: pAppend);
-  }
-
-  Future<void> _chooseMany(AppLocalizations pTexts) async {
+  /// Un seul geste pour un ou plusieurs relevés : chacun est lu et réuni aux précédents, sans
+  /// doublons ; le premier remplace l'analyse seulement quand il n'y en a pas encore.
+  Future<void> _chooseAny(AppLocalizations pTexts) async {
     final vFiles = await widget.pickFiles();
+    final vHadLines = mergeStatements(_sources).isNotEmpty;
     for (var vAt = 0; vAt < vFiles.length; vAt++) {
-      await _load(pTexts, vFiles[vAt], pAppend: vAt > 0);
+      await _load(pTexts, vFiles[vAt], pAppend: vAt > 0 || vHadLines);
     }
   }
 
@@ -621,7 +616,30 @@ class _StatementsScreenState extends State<StatementsScreen> {
     final vLines = mergeStatements(_sources);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.statementsTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.statementsTitle),
+        actions: [
+          if (vLines.isNotEmpty)
+            PopupMenuButton<String>(
+              key: const Key('statements-more'),
+              tooltip: vTexts.statementsExport,
+              icon: const Icon(Icons.ios_share),
+              onSelected: (pAction) => pAction == 'csv' ? _exportCsv() : _export(vTexts),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  key: const Key('statements-export'),
+                  value: 'sealed',
+                  child: Text(vTexts.statementsExport),
+                ),
+                PopupMenuItem(
+                  key: const Key('statements-export-csv'),
+                  value: 'csv',
+                  child: Text(vTexts.statementsExportCsv),
+                ),
+              ],
+            ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -644,35 +662,9 @@ class _StatementsScreenState extends State<StatementsScreen> {
             ],
             FilledButton(
               key: const Key('statements-pick'),
-              onPressed: () => _choose(vTexts, pAppend: false),
+              onPressed: () => _chooseAny(vTexts),
               child: Text(vTexts.statementsChoose),
             ),
-            const SizedBox(height: 8),
-            OutlinedButton(
-              key: const Key('statements-pick-many'),
-              onPressed: () => _chooseMany(vTexts),
-              child: Text(vTexts.statementsChooseMany),
-            ),
-            if (vLines.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              OutlinedButton(
-                key: const Key('statements-append'),
-                onPressed: () => _choose(vTexts, pAppend: true),
-                child: Text(vTexts.statementsAddAnother),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                key: const Key('statements-export'),
-                onPressed: () => _export(vTexts),
-                child: Text(vTexts.statementsExport),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton(
-                key: const Key('statements-export-csv'),
-                onPressed: _exportCsv,
-                child: Text(vTexts.statementsExportCsv),
-              ),
-            ],
             TextButton(
               key: const Key('letters-open'),
               onPressed: () => Navigator.of(pContext).push(
