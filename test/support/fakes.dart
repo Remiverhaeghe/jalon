@@ -127,7 +127,7 @@ class MemoryProofStore implements ProofStore {
   }
 
   @override
-  Future<List<(String, String)>> addPdfBytes(
+  Future<List<(String, String)>> addFileBytes(
     String Function() pNewId,
     List<Uint8List> pFiles,
   ) async {
