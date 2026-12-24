@@ -30,6 +30,20 @@ int layoutCreditColumn(String pRow) {
   return vCredit == null ? -1 : vDebit.end + vCredit.start;
 }
 
+/// Position de la colonne « Crédit » du premier en-tête du texte, -1 sans en-tête. Une opération
+/// qui précède l'en-tête (suite de la page d'avant) se lit avec les colonnes du relevé plutôt que
+/// d'être écartée, ce qui fausserait le contrôle des soldes.
+int _firstCreditColumn(List<String> pRows) {
+  for (final vRow in pRows) {
+    final vAt = layoutCreditColumn(vRow);
+    if (vAt >= 0) {
+      return vAt;
+    }
+  }
+
+  return -1;
+}
+
 /// Vrai quand le texte contient l'en-tête d'un relevé PDF lu en mise en page.
 bool isLayoutStatement(String pText) {
   return pText.split(RegExp(r'\r?\n')).any((pRow) => layoutCreditColumn(pRow) >= 0);
@@ -44,7 +58,7 @@ StatementImport parseLayoutStatement(String pText) {
   final vRows = pText.split(RegExp(r'\r?\n'));
   final rLines = <StatementLine>[];
   var vSkipped = 0;
-  var vCreditStart = -1;
+  var vCreditStart = _firstCreditColumn(vRows);
   var vIndex = 0;
   while (vIndex < vRows.length) {
     final vRow = vRows[vIndex].trimRight();
@@ -151,8 +165,9 @@ BalanceCheck checkLayoutBalances(String pText) {
   var vMoves = 0;
   var vOps = 0;
   var vTitles = 0;
-  var vCreditStart = -1;
-  for (final vRaw in pText.split(RegExp(r'\r?\n'))) {
+  final vAllRows = pText.split(RegExp(r'\r?\n'));
+  var vCreditStart = _firstCreditColumn(vAllRows);
+  for (final vRaw in vAllRows) {
     final vRow = vRaw.trimRight();
     final vCreditAt = layoutCreditColumn(vRow);
     if (vCreditAt >= 0) {
