@@ -61,7 +61,7 @@ Future<bool> importPaperBatch(
   final vSpan = startSpan('import', 'import par lot');
   final vKept = pickedBytes == null
       ? await vProofs.addPdfs(pPapers.newId)
-      : await vProofs.addPdfBytes(pPapers.newId, pickedBytes);
+      : await vProofs.addFileBytes(pPapers.newId, pickedBytes);
   if (vKept.isEmpty) {
     vSpan.end('aucun fichier');
 

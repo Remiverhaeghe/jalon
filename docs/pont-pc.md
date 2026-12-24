@@ -85,3 +85,6 @@ Même chose pour une sauvegarde : Sauvegarde → « Restaurer depuis le PC » pr
 et le restaure comme un fichier choisi sur le téléphone (la sauvegarde chiffrée demande toujours son
 mot de passe ou sa clé de récupération). Les papiers ne repartent jamais vers le PC en clair : l'import
 ne fait que lire le dossier `a-envoyer`.
+
+Pour les papiers, les PDF et les photos (JPEG, PNG) sont gardés : le type se reconnaît aux premiers
+octets du fichier, pas à son nom ; tout autre fichier est écarté.
