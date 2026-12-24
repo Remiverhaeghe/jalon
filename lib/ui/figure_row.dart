@@ -72,9 +72,7 @@ class LineRow extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
-          ),
+          Expanded(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis)),
           const SizedBox(width: 12),
           Column(
             crossAxisAlignment: CrossAxisAlignment.end,
