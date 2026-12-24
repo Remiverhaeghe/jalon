@@ -5,9 +5,11 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
+import '../logic/paper_contact.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
 import '../state/papers_controller.dart';
+import '../state/settings_controller.dart';
 import '../storage/proof_store.dart';
 import 'paper_batch_import.dart';
 import 'paper_text.dart';
@@ -18,7 +20,11 @@ const _manyPdfs = 'pdfs';
 /// Importe un document (PDF, photo ou scan) : il est rangé chiffré, son texte est lu sur le
 /// téléphone, la sorte, le mois et la personne en sont déduits, puis l'utilisateur confirme ou
 /// corrige avant que le papier soit rangé dans le dossier. Rend vrai quand un papier est rangé.
-Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async {
+Future<bool> importPaper(
+  BuildContext pContext,
+  PapersController pPapers, {
+  SettingsController? settings,
+}) async {
   final vTexts = AppLocalizations.of(pContext);
   final vMessenger = ScaffoldMessenger.of(pContext);
   final vProofs = pPapers.proofs;
@@ -78,7 +84,9 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
   vSpan.note(
     '${vText == null ? 'aucun texte' : '${vText.length} caractères'}, '
     'sorte ${vReading.kind?.name ?? 'non lue'}, mois ${vReading.period == null ? 'non lu' : 'lu'}, '
-    'dossier ${vReading.folderId == null ? 'non lu' : 'lu'}',
+    'dossier ${vReading.folderId == null ? 'non lu' : 'lu'}, '
+    'personne ${vReading.person == null ? 'non lue' : 'lue'}, '
+    'coordonnées ${vReading.contact == null ? 'non lues' : 'lues'}',
   );
   if (!pContext.mounted) {
     await vProofs.remove(vName);
@@ -94,6 +102,10 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
       textFound: vText != null,
       folders: pPapers.folders,
       now: pPapers.now,
+      onCreateFolder: pPapers.addFolder,
+      onFillContact: settings == null
+          ? null
+          : (pName, pContact) => fillContact(settings, pPapers.newId, pName, pContact),
     ),
   );
   if (vPaper == null) {
@@ -143,7 +155,7 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
         label: vTexts.importAnother,
         onPressed: () {
           if (pContext.mounted) {
-            fireAndLog('import suivant', importPaper(pContext, pPapers));
+            fireAndLog('import suivant', importPaper(pContext, pPapers, settings: settings));
           }
         },
       ),
@@ -199,7 +211,15 @@ class _ImportDialog extends StatefulWidget {
     required this.textFound,
     required this.folders,
     required this.now,
+    this.onCreateFolder,
+    this.onFillContact,
   });
+
+  /// Crée le dossier d'une personne lue sur le papier ; sans lui, pas de proposition.
+  final Future<PaperFolder> Function(String pName)? onCreateFolder;
+
+  /// Remplit ou crée la fiche contact de la personne avec ce qui est lu ; sans lui, rien n'est proposé.
+  final Future<void> Function(String pName, PaperContact pContact)? onFillContact;
 
   final String id;
   final String proof;
@@ -214,6 +234,23 @@ class _ImportDialog extends StatefulWidget {
 
 class _ImportDialogState extends State<_ImportDialog> {
   late String? _folder = widget.reading.folderId;
+  late final List<PaperFolder> _folders = [...widget.folders];
+  bool _contactDone = false;
+
+  /// Personne dont on remplit la fiche : celle lue sur le papier, sinon le dossier choisi.
+  String? get _contactName {
+    if (widget.reading.person != null && _folder == null) {
+      return widget.reading.person;
+    }
+    for (final vFolder in _folders) {
+      if (vFolder.id == _folder) {
+        return vFolder.name;
+      }
+    }
+
+    return widget.reading.person;
+  }
+
   late var _kind = widget.reading.kind ?? PaperKind.other;
   late var _period = widget.reading.period ?? DateTime(widget.now.year, widget.now.month);
 
@@ -253,20 +290,62 @@ class _ImportDialogState extends State<_ImportDialog> {
               style: Theme.of(pContext).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              key: const Key('import-folder'),
-              initialValue: _folder,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: vTexts.importFolder,
-                helperText: vReading.folderId == null ? vTexts.importChooseFolder : null,
+            // Un dossier créé change la liste : le champ repart de la valeur choisie
+            KeyedSubtree(
+              key: ValueKey(_folders.length),
+              child: DropdownButtonFormField<String>(
+                key: const Key('import-folder'),
+                initialValue: _folder,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: vTexts.importFolder,
+                  helperText: vReading.folderId == null ? vTexts.importChooseFolder : null,
+                ),
+                items: [
+                  for (final vFolder in _folders)
+                    DropdownMenuItem(value: vFolder.id, child: Text(vFolder.name)),
+                ],
+                onChanged: (pId) => setState(() => _folder = pId),
               ),
-              items: [
-                for (final vFolder in widget.folders)
-                  DropdownMenuItem(value: vFolder.id, child: Text(vFolder.name)),
-              ],
-              onChanged: (pId) => setState(() => _folder = pId),
             ),
+            if (_folder == null && vReading.person != null && widget.onCreateFolder != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ActionChip(
+                  key: const Key('import-new-folder'),
+                  avatar: const Icon(Icons.person_add_alt_1_outlined, size: 18),
+                  label: Text(vTexts.importCreateFolder(vReading.person!)),
+                  onPressed: () async {
+                    final vFolder = await widget.onCreateFolder!(vReading.person!);
+                    if (mounted) {
+                      setState(() {
+                        _folders.add(vFolder);
+                        _folder = vFolder.id;
+                      });
+                    }
+                  },
+                ),
+              ),
+            if (widget.onFillContact != null && vReading.contact != null && _contactName != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ActionChip(
+                  key: const Key('import-fill-contact'),
+                  avatar: Icon(
+                    _contactDone ? Icons.check_circle_outline : Icons.contact_page_outlined,
+                    size: 18,
+                  ),
+                  label: Text(vTexts.importFillContact(_contactName!)),
+                  onPressed: _contactDone
+                      ? null
+                      : () async {
+                          await widget.onFillContact!(_contactName!, vReading.contact!);
+                          if (mounted) {
+                            setState(() => _contactDone = true);
+                          }
+                        },
+                ),
+              ),
             DropdownButtonFormField<PaperKind>(
               key: const Key('import-kind'),
               initialValue: _kind,
@@ -334,3 +413,16 @@ Future<Paper?> askPaperImport(
     now: now,
   ),
 );
+
+/// Remplit la fiche contact de [pName] avec [pContact], ou la crée : rien de déjà saisi n'est écrasé.
+Future<void> fillContact(
+  SettingsController pSettings,
+  String Function() pNewId,
+  String pName,
+  PaperContact pContact,
+) async {
+  final vPerson = personNamed(pSettings.people, pName);
+  await pSettings.setPerson(
+    vPerson == null ? newPerson(pNewId(), pName, pContact) : completePerson(vPerson, pContact),
+  );
+}
