@@ -7,6 +7,7 @@ import '../state/settings_controller.dart';
 import '../storage/proof_store.dart';
 import 'reviews_screen.dart';
 import 'statements_screen.dart';
+import 'warranty_year_screen.dart';
 import 'year_budget_screen.dart';
 
 /// Onglet Analyses : bilans, relevés de compte (lus dans les dossiers de papiers) et budget.
@@ -79,6 +80,14 @@ class AnalysisScreen extends StatelessWidget {
                 },
               ),
             ),
+          _tile(
+            pContext,
+            pKey: const Key('analysis-warranties'),
+            pIcon: Icons.shield_outlined,
+            pTitle: vTexts.warrantyYearTitle,
+            pHint: vTexts.analysisWarrantiesHint,
+            pBuilder: (_) => WarrantyYearScreen(items: items),
+          ),
         ],
       ),
     );

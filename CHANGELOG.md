@@ -21,6 +21,9 @@
 ### Ajouté
 
 - Accessibilité : quand le téléphone demande un texte à contraste élevé, l'appli prend une palette plus contrastée (au moins 7:1 pour les textes et les familles), de nuit comme de jour.
+- Analyses : « Garanties de l'année », une pastille chiffrée par mois et la liste des garanties qui se terminent (jours restants, déjà finies grisées).
+- Sécurité : le contenu de l'appli n'apparaît plus dans la liste des applications récentes et les captures d'écran sont bloquées (papiers, relevés et pièces d'identité n'ont pas à traîner).
+- Papiers : « Plusieurs PDF d'un coup » à l'import choisit plusieurs fichiers, les range chiffrés, lit chacun sur le téléphone et montre une seule liste (sorte, mois, dossier) ; un toucher corrige une ligne, une case l'écarte, un bouton range tout. Un papier déjà rangé est signalé.
 - Papiers : deux sortes de plus, « Assurance vie » (relevé annuel de situation du contrat) et « Estimation retraite » (Info Retraite), reconnues à l'import et rangées dans le bon dossier.
 - Papiers : une pastille ronde (initiales et couleur propres, sans logo officiel) précède chaque banque dans les groupes de relevés et dans le choix de la banque.
 - Accueil : un bandeau d'état en tête, un feu vert, orange ou rouge et quatre pastilles chiffrées (urgences, budget, retards de papiers, fins de garantie), lisible sans une phrase.

@@ -9,7 +9,11 @@ import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
 import '../state/papers_controller.dart';
 import '../storage/proof_store.dart';
+import 'paper_batch_import.dart';
 import 'paper_text.dart';
+
+/// Valeur de la feuille de choix pour « plusieurs PDF ».
+const _manyPdfs = 'pdfs';
 
 /// Importe un document (PDF, photo ou scan) : il est rangé chiffré, son texte est lu sur le
 /// téléphone, la sorte, le mois et la personne en sont déduits, puis l'utilisateur confirme ou
@@ -23,7 +27,7 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
 
     return false;
   }
-  final vSource = await showModalBottomSheet<ProofSource>(
+  final vSource = await showModalBottomSheet<Object>(
     context: pContext,
     builder: (pSheet) => SafeArea(
       child: Column(
@@ -31,13 +35,14 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
         children: [
           for (final (vPick, vIcon, vLabel) in [
             (ProofSource.pdf, Icons.picture_as_pdf_outlined, vTexts.proofPdf),
+            (_manyPdfs, Icons.library_books_outlined, vTexts.importMany),
             (ProofSource.camera, Icons.photo_camera_outlined, vTexts.proofCamera),
             (ProofSource.gallery, Icons.photo_library_outlined, vTexts.proofGallery),
             if (defaultTargetPlatform == TargetPlatform.android)
               (ProofSource.scan, Icons.document_scanner_outlined, vTexts.proofScan),
           ])
             ListTile(
-              key: Key('import-${vPick.name}'),
+              key: Key('import-${vPick is ProofSource ? vPick.name : vPick}'),
               leading: Icon(vIcon),
               title: Text(vLabel),
               onTap: () => Navigator.pop(pSheet, vPick),
@@ -47,6 +52,16 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
     ),
   );
   if (vSource == null) {
+    return false;
+  }
+  if (vSource == _manyPdfs) {
+    if (!pContext.mounted) {
+      return false;
+    }
+
+    return importPaperBatch(pContext, pPapers);
+  }
+  if (vSource is! ProofSource) {
     return false;
   }
   final vSpan = startSpan('import', 'import ${vSource.name}');
@@ -298,3 +313,24 @@ class _ImportDialogState extends State<_ImportDialog> {
     );
   }
 }
+
+/// Le dialogue de confirmation d'un papier lu, pour qu'un import par lot puisse corriger une ligne.
+Future<Paper?> askPaperImport(
+  BuildContext pContext, {
+  required String id,
+  required String proof,
+  required PaperReading reading,
+  required bool textFound,
+  required List<PaperFolder> folders,
+  required DateTime now,
+}) => showDialog<Paper>(
+  context: pContext,
+  builder: (_) => _ImportDialog(
+    id: id,
+    proof: proof,
+    reading: reading,
+    textFound: textFound,
+    folders: folders,
+    now: now,
+  ),
+);
