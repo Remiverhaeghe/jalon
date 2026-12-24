@@ -72,3 +72,11 @@ le réglage oublie la clé publique ; la réactiver crée une nouvelle clé.
   part chiffrée ; le fichier des échéances et le journal des plantages partent en clair sur le
   Wi-Fi de la maison.
 - La version web n'a ni ce bouton ni l'envoi automatique.
+
+## Récupérer du PC
+
+Dans l'autre sens, Relevés → « Récupérer du PC » (visible quand le PC est réglé) liste les fichiers
+posés dans `<dossier>\jalon\a-envoyer` sur l'ordinateur (récepteur à jour : `GET /boite` et
+`GET /boite/fichier`). On coche ceux que l'on veut ; ils sont lus comme des relevés choisis sur le
+téléphone. Même réseau privé, même jeton, 25 Mo par fichier ; rien n'est supprimé sur le PC et rien
+d'autre que le jeton ne part du téléphone.

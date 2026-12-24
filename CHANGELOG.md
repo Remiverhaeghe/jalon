@@ -19,6 +19,7 @@
 - Papiers : l'œil d'un papier en PDF l'affiche page par page dans l'appli (agrandissement au pincement) au lieu d'ouvrir directement la feuille de partage ; un bouton en haut l'envoie toujours vers une autre appli, et un PDF qui ne se dessine pas le propose.
 
 ### Ajouté
+- Relevés : « Récupérer du PC » liste les fichiers posés dans le dossier `a-envoyer` de Jalon sur l'ordinateur (réseau de la maison, même jeton que l'envoi), les coche tous et les analyse comme ceux du téléphone.
 
 - Relevés : un seul bouton « Ajouter des relevés » (un ou plusieurs, réunis sans doublons à ce qui est déjà lu) ; les exports passent dans un menu en haut de l'écran.
 - Contacts : une fiche dont le nom correspond à un dossier de papiers montre un bouton « Ses papiers » qui ouvre ce dossier.

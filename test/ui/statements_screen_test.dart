@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/rental_lease.dart';
+import 'package:jalon/net/pc_link.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
@@ -15,6 +16,8 @@ import 'package:jalon/logic/statement_categories.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/paper_store.dart';
+import 'package:jalon/storage/pc_bridge_store.dart';
+import 'package:jalon/logic/pc_bridge.dart';
 import 'package:jalon/storage/pdf_ocr.dart';
 import 'package:jalon/storage/pdf_text.dart';
 import 'package:jalon/storage/proof_store.dart';
@@ -23,6 +26,7 @@ import 'package:jalon/ui/statements_screen.dart';
 
 import '../support/fakes.dart';
 import '../support/localized.dart';
+import 'backup_pc_test.dart' show MemoryPcLink;
 
 String _csv() {
   final vRows = ['Date;Libellé;Montant'];
@@ -49,6 +53,8 @@ Future<ItemsController> _open(
   FileSharer? pSharer,
   TextClipboard? pClipboard,
   bool pCollapse = false,
+  PcBridgeStore? pPcStore,
+  PcLink? pPcLink,
 }) async {
   final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
   await vItems.load();
@@ -61,6 +67,8 @@ Future<ItemsController> _open(
         items: vItems,
         settings: pSettings,
         collapseDetail: pCollapse,
+        pcBridge: pPcStore,
+        pcLink: pPcLink ?? MemoryPcLink(),
         sharer: pSharer ?? MemoryFileSharer(),
         sealIterations: 1000,
         clipboard: pClipboard ?? MemoryClipboard(),
@@ -81,7 +89,74 @@ Future<ItemsController> _open(
   return vItems;
 }
 
+const _pcReady = PcBridge(host: '192.168.1.20', token: 'jeton-fictif');
+
 void main() {
+  testWidgets('sans pont PC, pas de bouton « Récupérer du PC »', (pTester) async {
+    await _open(pTester, () async => null);
+
+    expect(find.byKey(const Key('statements-from-pc')), findsNothing);
+  });
+
+  testWidgets('les relevés posés sur le PC se récupèrent et s\'analysent', (pTester) async {
+    final vLink = MemoryPcLink()..box['releve.csv'] = _csv();
+    await _open(
+      pTester,
+      () async => null,
+      pPcStore: MemoryPcBridgeStore(_pcReady),
+      pPcLink: vLink,
+    );
+    await pTester.tap(find.byKey(const Key('statements-from-pc')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('pcbox-file-0')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('pcbox-get')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('statements-more')), findsOneWidget);
+  });
+
+  testWidgets('un fichier décoché reste sur le PC, et annuler ne lit rien', (pTester) async {
+    final vLink = MemoryPcLink()..box['releve.csv'] = _csv();
+    await _open(
+      pTester,
+      () async => null,
+      pPcStore: MemoryPcBridgeStore(_pcReady),
+      pPcLink: vLink,
+    );
+    await pTester.tap(find.byKey(const Key('statements-from-pc')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('pcbox-file-0')));
+    await pTester.tap(find.byKey(const Key('pcbox-get')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('statements-more')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('statements-from-pc')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('pcbox-cancel')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('statements-more')), findsNothing);
+  });
+
+  testWidgets('une boîte vide ou un refus du PC se disent en une phrase', (pTester) async {
+    final vLink = MemoryPcLink();
+    await _open(
+      pTester,
+      () async => null,
+      pPcStore: MemoryPcBridgeStore(_pcReady),
+      pPcLink: vLink,
+    );
+    await pTester.tap(find.byKey(const Key('statements-from-pc')));
+    await pTester.pumpAndSettle();
+    expect(find.textContaining('a-envoyer'), findsOneWidget);
+
+    vLink.boxError = 'jeton refusé par le récepteur';
+    await pTester.tap(find.byKey(const Key('statements-from-pc')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('jeton refusé'), findsOneWidget);
+  });
+
   testWidgets('un PDF protégé par mot de passe le dit clairement', (pTester) async {
     await _open(
       pTester,

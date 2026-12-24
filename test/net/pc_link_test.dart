@@ -23,6 +23,13 @@ void main() {
     );
   });
 
+  test('lire la boîte du PC refuse aussi une adresse hors du réseau de la maison', () {
+    const vBridge = PcBridge(host: '8.8.8.8', token: 'abcdefgh');
+
+    expect(vLink.listBox(vBridge), throwsA(isA<PcLinkException>()));
+    expect(vLink.fetch(vBridge, 'a.csv'), throwsA(isA<PcLinkException>()));
+  });
+
   test('le motif se lit tel quel', () {
     expect(const PcLinkException('jeton refusé').toString(), 'jeton refusé');
   });

@@ -66,6 +66,7 @@ class _MainShellState extends State<MainShell> {
       items: widget.items,
       settings: widget.settings,
       papers: widget.papers,
+      pcBridge: widget.pcBridge,
     ),
     _Tab.more => MoreScreen(
       items: widget.items,
