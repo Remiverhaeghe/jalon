@@ -48,11 +48,7 @@ class FigureRow extends StatelessWidget {
             Text(title!, style: Theme.of(pContext).textTheme.labelLarge),
             const SizedBox(height: 8),
           ],
-          Row(
-            children: [
-              for (final vFigure in figures) Expanded(child: vFigure),
-            ],
-          ),
+          Row(children: [for (final vFigure in figures) Expanded(child: vFigure)]),
         ],
       ),
     ),

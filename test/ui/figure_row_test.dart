@@ -30,7 +30,11 @@ void main() {
   testWidgets('sans titre, seuls les chiffres s\'affichent', (pTester) async {
     await pTester.pumpWidget(
       localized(
-        const Scaffold(body: FigureRow(figures: [Figure(label: 'Reste', value: '10,00 €')])),
+        const Scaffold(
+          body: FigureRow(
+            figures: [Figure(label: 'Reste', value: '10,00 €')],
+          ),
+        ),
       ),
     );
 
