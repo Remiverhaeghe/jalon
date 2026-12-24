@@ -78,7 +78,8 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
   vSpan.note(
     '${vText == null ? 'aucun texte' : '${vText.length} caractères'}, '
     'sorte ${vReading.kind?.name ?? 'non lue'}, mois ${vReading.period == null ? 'non lu' : 'lu'}, '
-    'dossier ${vReading.folderId == null ? 'non lu' : 'lu'}',
+    'dossier ${vReading.folderId == null ? 'non lu' : 'lu'}, '
+    'personne ${vReading.person == null ? 'non lue' : 'lue'}',
   );
   if (!pContext.mounted) {
     await vProofs.remove(vName);
@@ -94,6 +95,7 @@ Future<bool> importPaper(BuildContext pContext, PapersController pPapers) async 
       textFound: vText != null,
       folders: pPapers.folders,
       now: pPapers.now,
+      onCreateFolder: pPapers.addFolder,
     ),
   );
   if (vPaper == null) {
@@ -199,7 +201,11 @@ class _ImportDialog extends StatefulWidget {
     required this.textFound,
     required this.folders,
     required this.now,
+    this.onCreateFolder,
   });
+
+  /// Crée le dossier d'une personne lue sur le papier ; sans lui, pas de proposition.
+  final Future<PaperFolder> Function(String pName)? onCreateFolder;
 
   final String id;
   final String proof;
@@ -214,6 +220,7 @@ class _ImportDialog extends StatefulWidget {
 
 class _ImportDialogState extends State<_ImportDialog> {
   late String? _folder = widget.reading.folderId;
+  late final List<PaperFolder> _folders = [...widget.folders];
   late var _kind = widget.reading.kind ?? PaperKind.other;
   late var _period = widget.reading.period ?? DateTime(widget.now.year, widget.now.month);
 
@@ -253,20 +260,42 @@ class _ImportDialogState extends State<_ImportDialog> {
               style: Theme.of(pContext).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              key: const Key('import-folder'),
-              initialValue: _folder,
-              isExpanded: true,
-              decoration: InputDecoration(
-                labelText: vTexts.importFolder,
-                helperText: vReading.folderId == null ? vTexts.importChooseFolder : null,
+            // Un dossier créé change la liste : le champ repart de la valeur choisie
+            KeyedSubtree(
+              key: ValueKey(_folders.length),
+              child: DropdownButtonFormField<String>(
+                key: const Key('import-folder'),
+                initialValue: _folder,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: vTexts.importFolder,
+                  helperText: vReading.folderId == null ? vTexts.importChooseFolder : null,
+                ),
+                items: [
+                  for (final vFolder in _folders)
+                    DropdownMenuItem(value: vFolder.id, child: Text(vFolder.name)),
+                ],
+                onChanged: (pId) => setState(() => _folder = pId),
               ),
-              items: [
-                for (final vFolder in widget.folders)
-                  DropdownMenuItem(value: vFolder.id, child: Text(vFolder.name)),
-              ],
-              onChanged: (pId) => setState(() => _folder = pId),
             ),
+            if (_folder == null && vReading.person != null && widget.onCreateFolder != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ActionChip(
+                  key: const Key('import-new-folder'),
+                  avatar: const Icon(Icons.person_add_alt_1_outlined, size: 18),
+                  label: Text(vTexts.importCreateFolder(vReading.person!)),
+                  onPressed: () async {
+                    final vFolder = await widget.onCreateFolder!(vReading.person!);
+                    if (mounted) {
+                      setState(() {
+                        _folders.add(vFolder);
+                        _folder = vFolder.id;
+                      });
+                    }
+                  },
+                ),
+              ),
             DropdownButtonFormField<PaperKind>(
               key: const Key('import-kind'),
               initialValue: _kind,

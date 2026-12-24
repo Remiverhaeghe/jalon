@@ -96,6 +96,8 @@
   "importFound": "Lu dans le document : vérifie puis range.",
   "importFolder": "Dossier",
   "importChooseFolder": "Personne non trouvée dans le texte",
+  "importCreateFolder": "Créer le dossier « {name} »",
+  "@importCreateFolder": {"placeholders": {"name": {"type": "String"}}},
   "importSave": "Ranger",
   "importDuplicateTitle": "Déjà rangé",
   "importDuplicateBody": "Un papier « {kind} » existe déjà pour {period} dans ce dossier.",

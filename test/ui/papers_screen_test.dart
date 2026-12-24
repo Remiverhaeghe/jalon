@@ -386,6 +386,41 @@ void main() {
     });
   });
 
+  testWidgets('une personne lue sur le papier sans dossier : on propose de le créer', (
+    pTester,
+  ) async {
+    final vProofs = MemoryProofStore(next: 'doc.pdf')
+      ..text = 'Bulletin de salaire, période du 01/11/2026\nMonsieur MARC FICTIF\n1 rue Demo';
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        const PaperData(folders: [PaperFolder(id: 'p', name: 'Autre personne')]),
+      ),
+      proofs: vProofs,
+      clock: () => fixedNow,
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await initializeDateFormatting('fr');
+    await pTester.pumpWidget(localized(PapersScreen(papers: vPapers)));
+
+    await pTester.tap(find.byKey(const Key('import-paper')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('import-pdf')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Créer le dossier « Marc Fictif »'), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('import-new-folder')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('import-new-folder')), findsNothing);
+    await pTester.tap(find.byKey(const Key('import-save')));
+    await pTester.pumpAndSettle();
+
+    final vCreated = vPapers.folders.firstWhere((pFolder) => pFolder.name == 'Marc Fictif');
+    expect(vPapers.data.papers.single.folderId, vCreated.id);
+  });
+
   testWidgets('un document importé est lu, rangé dans le dossier de la personne', (pTester) async {
     final vProofs = MemoryProofStore(next: 'doc.pdf')
       ..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';

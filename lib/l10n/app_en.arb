@@ -96,6 +96,7 @@
   "importFound": "Read from the document: check then file it.",
   "importFolder": "Folder",
   "importChooseFolder": "Person not found in the text",
+  "importCreateFolder": "Create the folder “{name}”",
   "importSave": "File it",
   "importDuplicateTitle": "Already filed",
   "importDuplicateBody": "A \"{kind}\" paper already exists for {period} in this folder.",
