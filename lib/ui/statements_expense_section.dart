@@ -6,6 +6,7 @@ import '../logic/expense_matching.dart';
 import '../logic/money.dart';
 import '../logic/statement.dart';
 import '../state/settings_controller.dart';
+import 'figure_row.dart';
 
 /// Sous le relevé : les dépenses de logement retrouvées (taxe foncière, assurance, syndic, agence)
 /// et un bouton pour les noter. Absente sans logement unique ou sans dépense retrouvée.
@@ -37,12 +38,10 @@ class StatementsExpenseSection extends StatelessWidget {
               style: Theme.of(pContext).textTheme.titleMedium,
             ),
             for (final vMatch in vMatches)
-              Text(
-                vTexts.statementsExpenseLine(
-                  vTexts.rentalKindName(vMatch.kind.name),
-                  vDate.format(vMatch.line.date),
-                  formatMoney(vMatch.line.cents.abs(), pLanguage: vLocale.languageCode),
-                ),
+              LineRow(
+                label: vTexts.rentalKindName(vMatch.kind.name),
+                value: formatMoney(vMatch.line.cents.abs(), pLanguage: vLocale.languageCode),
+                hint: vDate.format(vMatch.line.date),
               ),
             Align(
               alignment: Alignment.centerRight,

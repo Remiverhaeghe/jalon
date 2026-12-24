@@ -12,6 +12,7 @@ import '../logic/statement_categories.dart';
 import '../state/settings_controller.dart';
 import 'statements_sections.dart';
 import 'expandable_text.dart';
+import 'figure_row.dart';
 
 /// Les pistes d'après les relevés et l'aide à la déclaration trimestrielle de ressources, en bas
 /// de l'écran Relevés.
@@ -55,6 +56,19 @@ List<Widget> statementsAdviceSections(
     ),
   };
 
+  (String, String) tag(Advice pAdvice) => switch (pAdvice.kind) {
+    AdviceKind.overspend => (pTexts.adviceTagOverspend, money(pAdvice.first)),
+    AdviceKind.decliningMonths => (pTexts.adviceTagDeclining, money(pAdvice.first)),
+    AdviceKind.thinMargin => (pTexts.adviceTagThinMargin, '${pAdvice.first} %'),
+    AdviceKind.fees => (pTexts.adviceTagFees, money(pAdvice.first)),
+    AdviceKind.manyRecurring => (pTexts.adviceTagRecurring, '${pAdvice.first}'),
+    AdviceKind.cashHigh => (pTexts.adviceTagCash, '${pAdvice.first} %'),
+    AdviceKind.topCategory => (
+      StatementsSections.categoryName(pTexts, pAdvice.category ?? StatementCategory.other),
+      '${pAdvice.first} %',
+    ),
+  };
+
   return [
     const SizedBox(height: 16),
     Text(pTexts.statementsAdviceTitle, style: vTitle),
@@ -62,9 +76,14 @@ List<Widget> statementsAdviceSections(
       Text(pTexts.adviceNone, key: const Key('advice-none'))
     else
       for (final vItem in vAdvice)
-        Padding(
-          padding: const EdgeInsets.only(top: 4),
-          child: Text(text(vItem), key: Key('advice-${vItem.kind.name}')),
+        ExpansionTile(
+          key: Key('advice-${vItem.kind.name}'),
+          tilePadding: EdgeInsets.zero,
+          title: Text(tag(vItem).$1),
+          trailing: Text(tag(vItem).$2, style: Theme.of(pContext).textTheme.titleSmall),
+          childrenPadding: const EdgeInsets.only(bottom: 8),
+          expandedAlignment: Alignment.centerLeft,
+          children: [Text(text(vItem))],
         ),
     Padding(
       padding: const EdgeInsets.only(top: 4),
@@ -89,20 +108,15 @@ List<Widget> statementsAdviceSections(
     ExpandableText(pTexts.quarterlyIntro),
     const SizedBox(height: 4),
     for (final vMonth in vQuarter.months)
-      Text(
-        pTexts.quarterlyMonthRow(
-          vMonthName.format(vMonth),
-          money(vQuarter.incomeByMonth[vMonth] ?? 0),
-        ),
-      ),
-    Text(
-      pTexts.quarterlyTotal(money(vQuarter.totalCents)),
+      LineRow(label: vMonthName.format(vMonth), value: money(vQuarter.incomeByMonth[vMonth] ?? 0)),
+    LineRow(
       key: const Key('quarterly-total'),
-      style: const TextStyle(fontWeight: FontWeight.w600),
+      label: pTexts.figQuarterTotal,
+      value: money(vQuarter.totalCents),
     ),
     if (!vQuarter.complete)
       Text(
-        pTexts.quarterlyMissing(vQuarter.missing.map(vMonthName.format).join(', ')),
+        pTexts.figMissing(vQuarter.missing.map(vMonthName.format).join(', ')),
         key: const Key('quarterly-missing'),
       ),
     Padding(padding: const EdgeInsets.only(top: 4), child: ExpandableText(pTexts.quarterlyHint)),
@@ -132,21 +146,22 @@ List<Widget> statementsAdviceSections(
           ListTile(
             key: Key('declaration-${vRecord.firstMonth.toIso8601String()}'),
             contentPadding: EdgeInsets.zero,
-            title: Text(
-              pTexts.declarationRow(
-                vMonthName.format(vRecord.firstMonth),
-                money(vRecord.totalCents),
-                vDay.format(vRecord.doneOn),
-              ),
-            ),
-            trailing: IconButton(
-              key: Key('declaration-remove-${vRecord.firstMonth.toIso8601String()}'),
-              icon: const Icon(Icons.delete_outline),
-              tooltip: pTexts.declarationRemove,
-              onPressed: () async {
-                await vSettings.removeDeclaration(vRecord.firstMonth);
-                pOnChanged?.call();
-              },
+            title: Text(vMonthName.format(vRecord.firstMonth)),
+            subtitle: Text(vDay.format(vRecord.doneOn)),
+            trailing: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(money(vRecord.totalCents), style: Theme.of(pContext).textTheme.titleSmall),
+                IconButton(
+                  key: Key('declaration-remove-${vRecord.firstMonth.toIso8601String()}'),
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: pTexts.declarationRemove,
+                  onPressed: () async {
+                    await vSettings.removeDeclaration(vRecord.firstMonth);
+                    pOnChanged?.call();
+                  },
+                ),
+              ],
             ),
           ),
       ],

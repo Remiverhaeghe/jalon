@@ -54,3 +54,97 @@ class FigureRow extends StatelessWidget {
     ),
   );
 }
+
+/// Une ligne de tableau : le libellé à gauche, le montant à droite, un repère facultatif dessous.
+class LineRow extends StatelessWidget {
+  const LineRow({super.key, required this.label, required this.value, this.hint});
+
+  final String label;
+  final String value;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vStyles = Theme.of(pContext).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis)),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(value, style: vStyles.titleSmall),
+              if (hint != null)
+                Text(
+                  hint!,
+                  style: vStyles.bodySmall?.copyWith(color: Theme.of(pContext).colorScheme.outline),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Une ligne de tableau : un libellé et des cellules chiffrées de même largeur.
+typedef TableEntry = ({Key key, String label, List<String> cells});
+
+/// Un petit tableau : titres de colonnes courts, puis une ligne par entrée.
+class FigureTable extends StatelessWidget {
+  const FigureTable({super.key, required this.headers, required this.entries});
+
+  final List<String> headers;
+  final List<TableEntry> entries;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vStyles = Theme.of(pContext).textTheme;
+    final vMuted = vStyles.bodySmall?.copyWith(color: Theme.of(pContext).colorScheme.outline);
+
+    Widget cells(List<String> pCells, TextStyle? pStyle) => Expanded(
+      flex: 2 * pCells.length,
+      child: Row(
+        children: [
+          for (final vCell in pCells)
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(vCell, style: pStyle),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            const Expanded(flex: 3, child: SizedBox.shrink()),
+            cells(headers, vMuted),
+          ],
+        ),
+        for (final vEntry in entries)
+          Padding(
+            key: vEntry.key,
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Text(vEntry.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+                cells(vEntry.cells, vStyles.bodyMedium),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
