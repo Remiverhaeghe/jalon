@@ -46,15 +46,13 @@ String _title(String pWord) {
   return pWord
       .split('-')
       .map(
-        (pPart) => pPart.isEmpty
-            ? pPart
-            : '${pPart[0].toUpperCase()}${pPart.substring(1).toLowerCase()}',
+        (pPart) =>
+            pPart.isEmpty ? pPart : '${pPart[0].toUpperCase()}${pPart.substring(1).toLowerCase()}',
       )
       .join('-');
 }
 
-String _titled(String pName) =>
-    pName.trim().split(RegExp(r'[ \t]+')).map(_title).join(' ');
+String _titled(String pName) => pName.trim().split(RegExp(r'[ \t]+')).map(_title).join(' ');
 
 bool _plausible(String pName) {
   final vWords = pName.toLowerCase().split(RegExp(r'[ \t]+'));
