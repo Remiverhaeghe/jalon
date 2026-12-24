@@ -109,30 +109,33 @@ void main() {
     });
   });
 
-  test('une famille de dépenses à soi se garde, se sauvegarde et oublie ses choix en partant', () async {
-    final vStore = MemorySettingsStore();
-    final vSettings = SettingsController(vStore);
-    await vSettings.load();
-    addTearDown(() => applyCustomCategories(const []));
-    await vSettings.setCustomCategory(
-      StatementCategory.custom1,
-      const CustomCategory(slot: StatementCategory.custom1, name: 'Chat', words: ['veto']),
-    );
-    await vSettings.setStatementRule('clinique', StatementCategory.custom1);
-    await vSettings.setStatementBudget(StatementCategory.custom1, 5000);
+  test(
+    'une famille de dépenses à soi se garde, se sauvegarde et oublie ses choix en partant',
+    () async {
+      final vStore = MemorySettingsStore();
+      final vSettings = SettingsController(vStore);
+      await vSettings.load();
+      addTearDown(() => applyCustomCategories(const []));
+      await vSettings.setCustomCategory(
+        StatementCategory.custom1,
+        const CustomCategory(slot: StatementCategory.custom1, name: 'Chat', words: ['veto']),
+      );
+      await vSettings.setStatementRule('clinique', StatementCategory.custom1);
+      await vSettings.setStatementBudget(StatementCategory.custom1, 5000);
 
-    final vReload = SettingsController(vStore);
-    await vReload.load();
-    expect(vReload.customCategories.single.name, 'Chat');
-    expect(customCategoryName(StatementCategory.custom1), 'Chat');
-    expect(SettingsController.backupKeys, contains('customCategories'));
+      final vReload = SettingsController(vStore);
+      await vReload.load();
+      expect(vReload.customCategories.single.name, 'Chat');
+      expect(customCategoryName(StatementCategory.custom1), 'Chat');
+      expect(SettingsController.backupKeys, contains('customCategories'));
 
-    await vReload.setCustomCategory(StatementCategory.custom1, null);
-    expect(vReload.customCategories, isEmpty);
-    expect(vReload.statementRules, isEmpty);
-    expect(vReload.statementBudgets, isEmpty);
-    expect(customCategoryName(StatementCategory.custom1), isNull);
-  });
+      await vReload.setCustomCategory(StatementCategory.custom1, null);
+      expect(vReload.customCategories, isEmpty);
+      expect(vReload.statementRules, isEmpty);
+      expect(vReload.statementBudgets, isEmpty);
+      expect(customCategoryName(StatementCategory.custom1), isNull);
+    },
+  );
 
   test('sans réglage rangé, le thème suit le téléphone', () async {
     final vSettings = SettingsController(MemorySettingsStore());
