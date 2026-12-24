@@ -264,7 +264,7 @@ class PapersScreen extends StatelessWidget {
               tooltip: vTexts.peopleOpen,
               onPressed: () => Navigator.of(
                 pContext,
-              ).push(MaterialPageRoute<void>(builder: (_) => PeopleScreen(settings: vSettings))),
+              ).push(MaterialPageRoute<void>(builder: (_) => PeopleScreen(settings: vSettings, papers: papers))),
             ),
           if (settings case final SettingsController vSettings)
             IconButton(

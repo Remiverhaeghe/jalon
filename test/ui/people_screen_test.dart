@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/people.dart';
+import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/storage/text_clipboard.dart';
 import 'package:jalon/ui/people_screen.dart';
@@ -48,5 +52,29 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(vSettings.people, isEmpty);
+  });
+
+  testWidgets('une fiche au nom d\'un dossier de papiers propose d\'ouvrir ses papiers', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setPerson(
+      const Person(id: 'p1', role: PersonRole.other, lastName: 'Fictif', firstName: 'Marc'),
+    );
+    await vSettings.setPerson(
+      const Person(id: 'p2', role: PersonRole.other, lastName: 'Autre', firstName: 'Anne'),
+    );
+    final vPapers = PapersController(
+      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'f', name: 'Marc Fictif')])),
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(PeopleScreen(settings: vSettings, papers: vPapers)));
+
+    expect(find.byKey(const Key('person-papers-p1')), findsOneWidget);
+    expect(find.byKey(const Key('person-papers-p2')), findsNothing);
   });
 }
