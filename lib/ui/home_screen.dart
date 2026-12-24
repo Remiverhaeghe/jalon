@@ -193,6 +193,7 @@ class HomeScreen extends StatelessWidget {
                         settings: settings,
                         papers: papers,
                         collapseDetail: true,
+                        pcBridge: pcBridge,
                       ),
                     ),
                   ),

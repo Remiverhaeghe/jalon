@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
+import '../storage/pc_bridge_store.dart';
 import '../state/settings_controller.dart';
 import '../storage/proof_store.dart';
 import 'reviews_screen.dart';
@@ -12,11 +13,14 @@ import 'year_budget_screen.dart';
 
 /// Onglet Analyses : bilans, relevés de compte (lus dans les dossiers de papiers) et budget.
 class AnalysisScreen extends StatelessWidget {
-  const AnalysisScreen({super.key, required this.items, this.settings, this.papers});
+  const AnalysisScreen({super.key, required this.items, this.settings, this.papers, this.pcBridge});
 
   final ItemsController items;
   final SettingsController? settings;
   final PapersController? papers;
+
+  /// Réglage du pont PC, pour récupérer des relevés posés sur l'ordinateur.
+  final PcBridgeStore? pcBridge;
 
   Widget _tile(
     BuildContext pContext, {
@@ -62,6 +66,7 @@ class AnalysisScreen extends StatelessWidget {
               settings: vSettings,
               papers: papers,
               collapseDetail: true,
+              pcBridge: pcBridge,
             ),
           ),
           if (vSettings != null)

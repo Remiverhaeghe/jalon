@@ -24,15 +24,18 @@ import '../logic/statement_pdf.dart';
 import '../logic/statement_shape.dart';
 import '../logic/statement_recurring.dart';
 import '../logic/statement_review.dart';
+import '../net/pc_link.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
+import '../storage/pc_bridge_store.dart';
 import '../storage/pdf_ocr.dart';
 import '../storage/pdf_text.dart';
 import '../storage/text_clipboard.dart';
 import 'key_tiles.dart';
 import 'letters_screen.dart';
+import 'pc_box_picker.dart';
 import '../logic/statement_indicators.dart';
 import '../logic/statement_insights.dart';
 import 'category_donut.dart';
@@ -65,9 +68,17 @@ class StatementsScreen extends StatefulWidget {
     this.initialBytes,
     this.papers,
     this.collapseDetail = false,
+    this.pcBridge,
+    this.pcLink = const HttpPcLink(),
   });
 
   final ItemsController items;
+
+  /// Réglage du pont PC : s'il est là, un bouton récupère les relevés posés sur l'ordinateur.
+  final PcBridgeStore? pcBridge;
+
+  /// Échange avec le PC ; remplacé par une fausse dans les tests.
+  final PcLink pcLink;
 
   /// Replie le détail de l'analyse derrière les indicateurs (l'accueil de l'onglet Analyses).
   final bool collapseDetail;
@@ -232,6 +243,28 @@ class _StatementsScreenState extends State<StatementsScreen> {
     final vHadLines = mergeStatements(_sources).isNotEmpty;
     for (var vAt = 0; vAt < vFiles.length; vAt++) {
       await _load(pTexts, vFiles[vAt], pAppend: vAt > 0 || vHadLines);
+    }
+  }
+
+  /// Récupère sur le PC (dossier `a-envoyer`) les relevés que l'on y a posés, et les lit comme
+  /// ceux que l'on choisit sur le téléphone.
+  Future<void> _fromPc(AppLocalizations pTexts) async {
+    final vStore = widget.pcBridge;
+    if (vStore == null) {
+      return;
+    }
+    final vResult = await pickFromPc(context, vStore, widget.pcLink);
+    if (!mounted) {
+      return;
+    }
+    if (vResult.message != null) {
+      setState(() => _message = vResult.message);
+
+      return;
+    }
+    final vHadLines = mergeStatements(_sources).isNotEmpty;
+    for (var vAt = 0; vAt < vResult.files.length; vAt++) {
+      await _load(pTexts, vResult.files[vAt], pAppend: vAt > 0 || vHadLines);
     }
   }
 
@@ -665,6 +698,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
               onPressed: () => _chooseAny(vTexts),
               child: Text(vTexts.statementsChoose),
             ),
+            if (widget.pcBridge != null)
+              TextButton(
+                key: const Key('statements-from-pc'),
+                onPressed: () => _fromPc(vTexts),
+                child: Text(vTexts.statementsFromPc),
+              ),
             TextButton(
               key: const Key('letters-open'),
               onPressed: () => Navigator.of(pContext).push(

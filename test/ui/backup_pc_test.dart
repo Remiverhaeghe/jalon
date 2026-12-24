@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,6 +23,10 @@ class MemoryPcLink implements PcLink {
   final int? refuseFrom;
   final sent = <String, String>{};
 
+  /// Ce que le PC garde pour le téléphone ; [boxError] fait refuser la lecture.
+  final box = <String, String>{};
+  String? boxError;
+
   @override
   Future<void> send(PcBridge pBridge, String pFileName, List<int> pBytes) async {
     if (refuseFrom != null && sent.length >= refuseFrom!) {
@@ -29,6 +34,19 @@ class MemoryPcLink implements PcLink {
     }
     sent[pFileName] = utf8.decode(pBytes);
   }
+
+  @override
+  Future<List<PcBoxFile>> listBox(PcBridge pBridge) async {
+    if (boxError != null) {
+      throw PcLinkException(boxError!);
+    }
+
+    return [for (final vEntry in box.entries) PcBoxFile(vEntry.key, vEntry.value.length)];
+  }
+
+  @override
+  Future<Uint8List> fetch(PcBridge pBridge, String pFileName) async =>
+      Uint8List.fromList(utf8.encode(box[pFileName]!));
 }
 
 const _ready = PcBridge(host: '192.168.1.20', token: 'jeton-fictif');
