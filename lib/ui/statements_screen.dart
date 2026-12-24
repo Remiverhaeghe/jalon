@@ -530,83 +530,83 @@ class _StatementsScreenState extends State<StatementsScreen> {
     List<StatementLine> vLines,
   ) => [
     [
-    ...statementsInsightsSection(
-      pContext,
-      vTexts,
-      pLines: vLines,
-      pRules: widget.settings?.statementRules ?? const {},
-    ),
-    ...[
-      ...statementsAccountsSection(
+      ...statementsInsightsSection(
         pContext,
         vTexts,
-        pSummaries: accountSummaries(
-          _linesByAccount(),
-          pOverrides: widget.settings?.statementRules ?? const {},
-        ),
+        pLines: vLines,
+        pRules: widget.settings?.statementRules ?? const {},
       ),
-      ...statementsYearSection(
-        pContext,
-        vTexts,
-        pForecast: yearForecast(
-          vLines,
-          widget.items.now,
-          pOverrides: widget.settings?.statementRules ?? const {},
+      ...[
+        ...statementsAccountsSection(
+          pContext,
+          vTexts,
+          pSummaries: accountSummaries(
+            _linesByAccount(),
+            pOverrides: widget.settings?.statementRules ?? const {},
+          ),
         ),
-      ),
-      ...statementsForecastSection(
-        pContext,
-        vTexts,
-        pForecast: monthForecast(
-          vLines,
-          widget.items.now,
-          pOverrides: widget.settings?.statementRules ?? const {},
+        ...statementsYearSection(
+          pContext,
+          vTexts,
+          pForecast: yearForecast(
+            vLines,
+            widget.items.now,
+            pOverrides: widget.settings?.statementRules ?? const {},
+          ),
         ),
-      ),
-    ],
-    ],
-    [
-    if (widget.settings != null)
-      ListenableBuilder(
-        listenable: widget.settings!,
-        builder: (pBuilder, _) => Column(
-          children: [
-            StatementsRentSection(lines: vLines, settings: widget.settings!),
-            StatementsExpenseSection(lines: vLines, settings: widget.settings!),
-          ],
+        ...statementsForecastSection(
+          pContext,
+          vTexts,
+          pForecast: monthForecast(
+            vLines,
+            widget.items.now,
+            pOverrides: widget.settings?.statementRules ?? const {},
+          ),
         ),
-      ),
-    ...StatementsSections(
-      lines: vLines,
-      skipped: _skipped,
-      checked: _checked,
-      failed: _failed,
-      items: widget.items,
-      settings: widget.settings,
-      added: _added,
-      onAdd: _add,
-      onChanged: () => setState(() {}),
-    ).build(pContext, vTexts),
+      ],
     ],
     [
-    ...statementsAdviceSections(
-      pContext,
-      vTexts,
-      pLines: vLines,
-      pRules: widget.settings?.statementRules ?? const {},
-      pNow: widget.items.now,
-      pSettings: widget.settings,
-      pOnChanged: () => setState(() {}),
-    ),
-    ...statementsMoneySections(
-      pContext,
-      vTexts,
-      pLines: vLines,
-      pRules: widget.settings?.statementRules ?? const {},
-      pNow: widget.items.now,
-      pSettings: widget.settings,
-      pClipboard: widget.clipboard,
-    ),
+      if (widget.settings != null)
+        ListenableBuilder(
+          listenable: widget.settings!,
+          builder: (pBuilder, _) => Column(
+            children: [
+              StatementsRentSection(lines: vLines, settings: widget.settings!),
+              StatementsExpenseSection(lines: vLines, settings: widget.settings!),
+            ],
+          ),
+        ),
+      ...StatementsSections(
+        lines: vLines,
+        skipped: _skipped,
+        checked: _checked,
+        failed: _failed,
+        items: widget.items,
+        settings: widget.settings,
+        added: _added,
+        onAdd: _add,
+        onChanged: () => setState(() {}),
+      ).build(pContext, vTexts),
+    ],
+    [
+      ...statementsAdviceSections(
+        pContext,
+        vTexts,
+        pLines: vLines,
+        pRules: widget.settings?.statementRules ?? const {},
+        pNow: widget.items.now,
+        pSettings: widget.settings,
+        pOnChanged: () => setState(() {}),
+      ),
+      ...statementsMoneySections(
+        pContext,
+        vTexts,
+        pLines: vLines,
+        pRules: widget.settings?.statementRules ?? const {},
+        pNow: widget.items.now,
+        pSettings: widget.settings,
+        pClipboard: widget.clipboard,
+      ),
     ],
   ];
 
