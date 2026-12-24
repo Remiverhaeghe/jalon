@@ -6,6 +6,7 @@ import '../logic/activity_log.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
 import '../state/papers_controller.dart';
+import '../state/settings_controller.dart';
 import 'paper_import.dart';
 import 'paper_text.dart';
 
@@ -26,7 +27,11 @@ class _Row {
 /// Importe plusieurs PDF d'un coup : chacun est rangé chiffré et lu sur le téléphone, puis une
 /// seule liste montre la sorte, le mois et le dossier compris pour chacun. Un toucher corrige une
 /// ligne, un bouton range tout. Rend vrai quand au moins un papier est rangé.
-Future<bool> importPaperBatch(BuildContext pContext, PapersController pPapers) async {
+Future<bool> importPaperBatch(
+  BuildContext pContext,
+  PapersController pPapers, {
+  SettingsController? settings,
+}) async {
   final vTexts = AppLocalizations.of(pContext);
   final vMessenger = ScaffoldMessenger.of(pContext);
   final vProofs = pPapers.proofs;
@@ -73,7 +78,7 @@ Future<bool> importPaperBatch(BuildContext pContext, PapersController pPapers) a
   }
   final vChosen = await showDialog<List<Paper>>(
     context: pContext,
-    builder: (_) => _BatchDialog(rows: vRows, papers: pPapers),
+    builder: (_) => _BatchDialog(rows: vRows, papers: pPapers, settings: settings),
   );
   if (vChosen == null) {
     vSpan.end('annulé par l\'utilisateur');
@@ -100,10 +105,11 @@ Future<void> _removeAll(PapersController pPapers, List<_Row> pRows) async {
 }
 
 class _BatchDialog extends StatefulWidget {
-  const _BatchDialog({required this.rows, required this.papers});
+  const _BatchDialog({required this.rows, required this.papers, this.settings});
 
   final List<_Row> rows;
   final PapersController papers;
+  final SettingsController? settings;
 
   @override
   State<_BatchDialog> createState() => _BatchDialogState();
@@ -123,6 +129,11 @@ class _BatchDialogState extends State<_BatchDialog> {
       textFound: pRow.textFound,
       folders: widget.papers.folders,
       now: widget.papers.now,
+      onCreateFolder: widget.papers.addFolder,
+      onFillContact: widget.settings == null
+          ? null
+          : (pName, pContact) =>
+                fillContact(widget.settings!, widget.papers.newId, pName, pContact),
     );
     if (vPaper != null) {
       setState(() {
