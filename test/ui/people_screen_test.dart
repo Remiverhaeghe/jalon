@@ -66,7 +66,11 @@ void main() {
       const Person(id: 'p2', role: PersonRole.other, lastName: 'Autre', firstName: 'Anne'),
     );
     final vPapers = PapersController(
-      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'f', name: 'Marc Fictif')])),
+      MemoryPaperStore(
+        const PaperData(
+          folders: [PaperFolder(id: 'f', name: 'Marc Fictif')],
+        ),
+      ),
     );
     await vPapers.load();
     pTester.view.physicalSize = const Size(800, 3200);

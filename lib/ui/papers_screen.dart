@@ -262,9 +262,11 @@ class PapersScreen extends StatelessWidget {
               key: const Key('open-people'),
               icon: const Icon(Icons.groups_outlined),
               tooltip: vTexts.peopleOpen,
-              onPressed: () => Navigator.of(
-                pContext,
-              ).push(MaterialPageRoute<void>(builder: (_) => PeopleScreen(settings: vSettings, papers: papers))),
+              onPressed: () => Navigator.of(pContext).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => PeopleScreen(settings: vSettings, papers: papers),
+                ),
+              ),
             ),
           if (settings case final SettingsController vSettings)
             IconButton(
