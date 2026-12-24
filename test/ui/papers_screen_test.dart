@@ -425,12 +425,18 @@ void main() {
     expect(vPapers.data.papers.single.folderId, vCreated.id);
   });
 
-  testWidgets("l'adresse lue sur le papier remplit la fiche contact de la personne", (pTester) async {
+  testWidgets("l'adresse lue sur le papier remplit la fiche contact de la personne", (
+    pTester,
+  ) async {
     final vProofs = MemoryProofStore(next: 'doc.pdf')
       ..text =
           'Bulletin de salaire, période du 01/11/2026\nMonsieur MARC FICTIF\n12 rue des Lilas\n69000 LYON';
     final vPapers = PapersController(
-      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'p', name: 'Autre personne')])),
+      MemoryPaperStore(
+        const PaperData(
+          folders: [PaperFolder(id: 'p', name: 'Autre personne')],
+        ),
+      ),
       proofs: vProofs,
       clock: () => fixedNow,
     );

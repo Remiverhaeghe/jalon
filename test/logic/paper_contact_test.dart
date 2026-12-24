@@ -47,7 +47,9 @@ void main() {
   });
 
   test('une fiche se retrouve par son nom dans un sens ou dans l\'autre, ou se crée', () {
-    const vPeople = [Person(id: 'a', role: PersonRole.other, lastName: 'Fictif', firstName: 'Marc')];
+    const vPeople = [
+      Person(id: 'a', role: PersonRole.other, lastName: 'Fictif', firstName: 'Marc'),
+    ];
     expect(personNamed(vPeople, 'Fictif Marc')?.id, 'a');
     expect(personNamed(vPeople, 'Autre Nom'), isNull);
     final vNew = newPerson('n', 'Anne Demo-Test', const PaperContact(address: 'x'));
