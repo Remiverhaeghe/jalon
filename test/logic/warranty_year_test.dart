@@ -21,7 +21,7 @@ void main() {
       final vList = warrantiesEndingIn(
         [
           warranty('b', DateTime(2025, 12, 20), 12),
-          warranty('a', DateTime(2024, 3, 10), 36),
+          warranty('a', DateTime(2023, 3, 10), 36),
           warranty('autre', DateTime(2025, 1, 1), 60),
           warranty('arretee', DateTime(2025, 1, 1), 12, pStopped: true),
         ],
@@ -38,8 +38,8 @@ void main() {
   test('les autres familles et les garanties sans date sont ignorées', () {
     final vList = warrantiesEndingIn(
       [
-        JalonItem(id: 's', family: DueFamily.subscription, name: 'Abo'),
-        JalonItem(id: 'w', family: DueFamily.warranty, name: 'Sans date'),
+        const JalonItem(id: 's', family: DueFamily.subscription, name: 'Abo'),
+        const JalonItem(id: 'w', family: DueFamily.warranty, name: 'Sans date'),
       ],
       2026,
       vNow,
