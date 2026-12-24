@@ -1,19 +1,39 @@
 /// Coordonnées de la personne lues sur un papier (adresse du destinataire, naissance), pour
 /// remplir sa fiche contact. Lu seulement sur le téléphone ; rien de lu n'est écrit dans un journal.
-/// Seule l'adresse placée juste sous le nom du destinataire est prise : les coordonnées de la
-/// banque ou de l'employeur (téléphone, e-mail, siège) ne sont jamais lues.
+/// Seule l'adresse placée juste sous le nom du destinataire est prise, et le téléphone ou l'e-mail
+/// seulement quand le papier dit « votre » : les coordonnées de la banque ou de l'employeur
+/// (téléphone, e-mail, siège) ne sont jamais lues.
 library;
 
 import 'people.dart';
 
 class PaperContact {
-  const PaperContact({this.address = '', this.birthDate, this.birthPlace = ''});
+  const PaperContact({
+    this.address = '',
+    this.birthDate,
+    this.birthPlace = '',
+    this.phone = '',
+    this.mobile = '',
+    this.email = '',
+  });
 
   final String address;
   final DateTime? birthDate;
   final String birthPlace;
 
-  bool get isEmpty => address.isEmpty && birthDate == null && birthPlace.isEmpty;
+  /// Téléphone fixe, portable et e-mail, lus seulement quand le papier les donne comme ceux de la
+  /// personne (« Votre téléphone : … ») : ceux de la banque ou de l'employeur ne sont jamais pris.
+  final String phone;
+  final String mobile;
+  final String email;
+
+  bool get isEmpty =>
+      address.isEmpty &&
+      birthDate == null &&
+      birthPlace.isEmpty &&
+      phone.isEmpty &&
+      mobile.isEmpty &&
+      email.isEmpty;
 }
 
 final _salutationLine = RegExp(
@@ -87,6 +107,30 @@ final _birthDateLabel = RegExp(
   caseSensitive: false,
 );
 
+final _ownPhone = RegExp(
+  r'(?:votre|vos|mon|ma)[ \t]+(?:num[ée]ro[ \t]+de[ \t]+)?(?:t[ée]l[ée]phone|t[ée]l\.?|portable|mobile)'
+  r'[^\n\d]{0,25}((?:\+33|0033|0)[ \t.]?[1-9](?:[ \t.]?\d{2}){4})(?!\d)',
+  caseSensitive: false,
+);
+
+final _ownEmail = RegExp(
+  r'(?:votre|vos|mon|ma)[ \t]+(?:adresse[ \t]+)?(?:e-?mail|mail|courriel)[^\n@]{0,25}'
+  r'([A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,})',
+  caseSensitive: false,
+);
+
+/// « 06 12 34 56 78 » depuis « +33 6 12 34 56 78 », « 06.12.34.56.78 » ou collé.
+String _formatPhone(String pRaw) {
+  var vDigits = pRaw.replaceAll(RegExp(r'[^0-9]'), '');
+  if (vDigits.startsWith('0033')) {
+    vDigits = '0${vDigits.substring(4)}';
+  } else if (vDigits.startsWith('33') && vDigits.length == 11) {
+    vDigits = '0${vDigits.substring(2)}';
+  }
+
+  return [for (var vAt = 0; vAt < vDigits.length; vAt += 2) vDigits.substring(vAt, vAt + 2)].join(' ');
+}
+
 /// Coordonnées lues sur le texte brut [pText] ; vide quand rien n'est sûr.
 PaperContact readPaperContact(String pText) {
   final vAddress = _addressBelowName(pText.split(RegExp(r'\r?\n')));
@@ -111,7 +155,20 @@ PaperContact readPaperContact(String pText) {
     };
   }
 
-  return PaperContact(address: vAddress, birthDate: vBirth, birthPlace: vPlace);
+  final vPhone = switch (_ownPhone.firstMatch(pText)) {
+    final RegExpMatch vMatch => _formatPhone(vMatch[1]!),
+    null => '',
+  };
+  final vMobile = vPhone.startsWith('06') || vPhone.startsWith('07');
+
+  return PaperContact(
+    address: vAddress,
+    birthDate: vBirth,
+    birthPlace: vPlace,
+    phone: vMobile ? '' : vPhone,
+    mobile: vMobile ? vPhone : '',
+    email: _ownEmail.firstMatch(pText)?[1] ?? '',
+  );
 }
 
 /// Fiche [pPerson] complétée par [pContact] : seuls les champs vides se remplissent, rien de saisi
@@ -124,9 +181,9 @@ Person completePerson(Person pPerson, PaperContact pContact) => Person(
   birthDate: pPerson.birthDate ?? pContact.birthDate,
   birthPlace: pPerson.birthPlace.isEmpty ? pContact.birthPlace : pPerson.birthPlace,
   address: pPerson.address.isEmpty ? pContact.address : pPerson.address,
-  phone: pPerson.phone,
-  mobile: pPerson.mobile,
-  email: pPerson.email,
+  phone: pPerson.phone.isEmpty ? pContact.phone : pPerson.phone,
+  mobile: pPerson.mobile.isEmpty ? pContact.mobile : pPerson.mobile,
+  email: pPerson.email.isEmpty ? pContact.email : pPerson.email,
 );
 
 String _key(String pName) {
