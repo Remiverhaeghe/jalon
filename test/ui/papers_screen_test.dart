@@ -395,7 +395,9 @@ void main() {
       ..text = 'Bulletin de salaire, période du 01/11/2026\nMonsieur MARC FICTIF\n1 rue Demo';
     final vPapers = PapersController(
       MemoryPaperStore(
-        const PaperData(folders: [PaperFolder(id: 'p', name: 'Autre personne')]),
+        const PaperData(
+          folders: [PaperFolder(id: 'p', name: 'Autre personne')],
+        ),
       ),
       proofs: vProofs,
       clock: () => fixedNow,

@@ -12,7 +12,8 @@ void main() {
   });
 
   test('une carte d\'identité donne « Prénom Nom » d\'après les étiquettes', () {
-    const vCard = 'RÉPUBLIQUE FRANÇAISE\nNOM / Surname\nDUPONT\nPrénoms / Given names\nJEAN, Paul\n';
+    const vCard =
+        'RÉPUBLIQUE FRANÇAISE\nNOM / Surname\nDUPONT\nPrénoms / Given names\nJEAN, Paul\n';
 
     expect(readPaperPerson(vCard), 'Jean Dupont');
   });
