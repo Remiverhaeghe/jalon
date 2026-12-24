@@ -3,6 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/pc_bridge.dart';
+import 'package:jalon/logic/recovery_crypto.dart';
+import 'package:jalon/logic/weekly_send.dart';
+import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/weekly_send_store.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/pc_bridge_store.dart';
@@ -219,5 +224,48 @@ void main() {
 
     expect(find.textContaining('a-envoyer'), findsOneWidget);
     expect(vPapers.data.papers, isEmpty);
+  });
+
+  testWidgets('après un import, la sauvegarde chiffrée part sur le PC si l\'envoi est prêt', (
+    pTester,
+  ) async {
+    final vProofs = MemoryProofStore()..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
+    final vLink = MemoryPcLink()..box['bulletin.pdf'] = '%PDF-1.4 fictif';
+    final vPapers = PapersController(
+      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'p', name: 'Paul Fictif')])),
+      proofs: vProofs,
+      clock: () => _now,
+    );
+    await vPapers.load();
+    final vItems = ItemsController(MemoryItemStore([]), clock: () => _now);
+    await vItems.load();
+    final vKeys = await newRecoveryKeys();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await initializeDateFormatting('fr');
+    await pTester.pumpWidget(
+      localized(
+        PapersScreen(
+          papers: vPapers,
+          items: vItems,
+          pcBridge: MemoryPcBridgeStore(
+            const PcBridge(host: '192.168.1.20', token: 'jeton-fictif'),
+          ),
+          pcLink: vLink,
+          weeklySend: MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey)),
+        ),
+      ),
+    );
+    await pTester.tap(find.byKey(const Key('import-paper')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('import-pc')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('pcbox-get')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('batch-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vLink.sent.keys.single, startsWith('jalon-sauvegarde-hebdo-'));
   });
 }

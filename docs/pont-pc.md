@@ -80,3 +80,10 @@ posés dans `<dossier>\jalon\a-envoyer` sur l'ordinateur (récepteur à jour : `
 `GET /boite/fichier`). On coche ceux que l'on veut ; ils sont lus comme des relevés choisis sur le
 téléphone. Même réseau privé, même jeton, 25 Mo par fichier ; rien n'est supprimé sur le PC et rien
 d'autre que le jeton ne part du téléphone.
+
+## Après un import de papiers
+
+Quand l'envoi hebdomadaire est activé et le PC réglé, la sauvegarde chiffrée pour la clé de
+récupération part aussitôt après un import réussi (fichier `jalon-sauvegarde-hebdo-…json`, avec les
+papiers rangés), au lieu d'attendre la semaine. Le chiffrement est le même ; un échec se retente à
+l'ouverture suivante, et la date du dernier envoi ne change qu'après un dépôt réussi.
