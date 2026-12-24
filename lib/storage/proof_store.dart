@@ -39,6 +39,10 @@ abstract interface class ProofStore {
   /// fichier ; null quand l'utilisateur renonce (ou que le fichier choisi n'est pas un PDF).
   Future<String?> add(String pItemId, ProofSource pSource);
 
+  /// Choisit plusieurs PDF d'un coup et les range chez l'appli ; rend pour chacun l'identifiant que
+  /// [pNewId] a donné et le nom du fichier rangé. Vide quand on renonce.
+  Future<List<(String, String)>> addPdfs(String Function() pNewId);
+
   /// Image du fichier [pName] ; null quand il n'existe plus ou qu'il est un PDF.
   ImageProvider? image(String pName);
 
@@ -80,6 +84,24 @@ class PickedProof {
 /// Choix d'une pièce : rend ce qui a été choisi, ou null quand on renonce.
 typedef ProofPicker = Future<PickedProof?> Function(ProofSource pSource);
 
+/// Choix de plusieurs PDF à la fois : rend ce qui a été choisi (rien quand on renonce ; les fichiers
+/// qui ne sont pas des PDF sont écartés).
+typedef ProofBatchPicker = Future<List<PickedProof>> Function();
+
+/// Sélecteur de fichiers du système, plusieurs PDF d'un coup.
+Future<List<PickedProof>> pickSystemPdfs() async {
+  final vFiles = await FilePicker.pickFiles();
+  final rPicked = <PickedProof>[];
+  for (final vFile in vFiles) {
+    final vBytes = await vFile.readAsBytes();
+    if (looksLikePdf(vBytes)) {
+      rPicked.add(PickedProof('pdf', () async => vBytes));
+    }
+  }
+
+  return rPicked;
+}
+
 /// Appareil photo, galerie et sélecteur de fichiers du système : l'appli ne demande aucune
 /// permission, c'est l'application du système qui donne la photo ou le fichier. Les photos sont
 /// redimensionnées et compressées pour rester légères.
@@ -119,6 +141,7 @@ class FileProofStore implements ProofStore {
   FileProofStore(
     this.folder, {
     this.picker = pickSystemProof,
+    this.batchPicker = pickSystemPdfs,
     this.recognizer = recognizeSystemText,
     this.vault = const SecureKeyVault(),
     this.pdfReader = readPdfText,
@@ -134,6 +157,7 @@ class FileProofStore implements ProofStore {
 
   final Directory folder;
   final ProofPicker picker;
+  final ProofBatchPicker batchPicker;
   final TextRecognizerFn recognizer;
   final KeyVault vault;
   final DateTime Function() _clock;
@@ -141,16 +165,30 @@ class FileProofStore implements ProofStore {
   @override
   Future<String?> add(String pItemId, ProofSource pSource) async {
     final vPicked = await picker(pSource);
-    if (vPicked == null) {
-      return null;
+
+    return vPicked == null ? null : _keep(pItemId, vPicked);
+  }
+
+  @override
+  Future<List<(String, String)>> addPdfs(String Function() pNewId) async {
+    final rKept = <(String, String)>[];
+    for (final vPicked in await batchPicker()) {
+      final vId = pNewId();
+      rKept.add((vId, await _keep(vId, vPicked)));
     }
+
+    return rKept;
+  }
+
+  /// Range [pPicked] chiffré sous un nom tiré de [pItemId] et rend ce nom.
+  Future<String> _keep(String pItemId, PickedProof pPicked) async {
     await folder.create(recursive: true);
-    final rName = '$pItemId-${_clock().millisecondsSinceEpoch}.${vPicked.extension}';
+    final rName = '$pItemId-${_clock().millisecondsSinceEpoch}.${pPicked.extension}';
     final vKey = await vault.key();
-    final vSealed = await sealBytes(await vPicked.bytes(), vKey);
+    final vSealed = await sealBytes(await pPicked.bytes(), vKey);
     await File('${folder.path}/$rName').writeAsBytes(vSealed, flush: true);
-    if (vPicked.pages.isNotEmpty) {
-      await _keepScanText(rName, vPicked.pages, vKey);
+    if (pPicked.pages.isNotEmpty) {
+      await _keepScanText(rName, pPicked.pages, vKey);
     }
 
     return rName;

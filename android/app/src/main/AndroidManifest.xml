@@ -11,7 +11,7 @@
         android:label="Jalon"
         android:allowBackup="false"
         android:fullBackupContent="false"
-        android:name="${applicationName}"
+        android:name=".JalonApplication"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
