@@ -20,6 +20,7 @@
 
 ### Ajouté
 
+- Relevés : un seul bouton « Ajouter des relevés » (un ou plusieurs, réunis sans doublons à ce qui est déjà lu) ; les exports passent dans un menu en haut de l'écran.
 - Relevés : la création d'une famille à soi propose aussi son plafond mensuel, modifiable ensuite avec la famille.
 - Contacts : le téléphone et l'e-mail sont aussi lus sur un papier, mais seulement quand il dit « votre téléphone » ou « votre adresse e-mail » ; ceux de la banque ou de l'employeur ne sont jamais pris.
 - Contacts : une pastille chiffrée sur chaque fiche dit combien d'infos manquent (adresse, naissance, téléphone, e-mail) ; une coche quand tout est rempli.
