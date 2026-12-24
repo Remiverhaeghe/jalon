@@ -148,6 +148,35 @@ void main() {
     expect(find.textContaining('jeton refusé'), findsOneWidget);
   });
 
+  testWidgets('une récupération réussie allume le rond de la dernière récupération', (pTester) async {
+    final vLink = MemoryPcLink()..box['releve.csv'] = _csv();
+    await _open(
+      pTester,
+      () async => null,
+      pPcStore: MemoryPcBridgeStore(_pcReady),
+      pPcLink: vLink,
+    );
+    expect(find.byKey(const Key('pc-fetch-light-fresh')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('statements-from-pc')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('pcbox-get')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('pc-fetch-light-fresh')), findsOneWidget);
+  });
+
+  testWidgets('le rond d\'une ancienne récupération est orange', (pTester) async {
+    await _open(
+      pTester,
+      () async => null,
+      pPcStore: MemoryPcBridgeStore(_pcReady.withLastFetch(fixedNow.subtract(const Duration(days: 10)))),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('pc-fetch-light-late')), findsOneWidget);
+  });
+
   testWidgets('une boîte vide ou un refus du PC se disent en une phrase', (pTester) async {
     final vLink = MemoryPcLink();
     await _open(pTester, () async => null, pPcStore: MemoryPcBridgeStore(_pcReady), pPcLink: vLink);

@@ -20,6 +20,7 @@ import '../logic/statement_csv.dart';
 import '../logic/statement_item.dart';
 import '../logic/statement_pack.dart';
 import '../logic/statement_read.dart';
+import '../logic/weekly_send.dart';
 import '../logic/statement_pdf.dart';
 import '../logic/statement_shape.dart';
 import '../logic/statement_recurring.dart';
@@ -130,6 +131,9 @@ class _StatementsScreenState extends State<StatementsScreen> {
 
   /// Fichiers qui attendent sur le PC, connus après un appui sur le bouton de vérification.
   int? _pcWaiting;
+
+  /// Dernière récupération réussie sur le PC, pour le rond d'état.
+  DateTime? _lastFetch;
   var _scanned = false;
   final _added = <String>{};
   var _loadingStored = false;
@@ -145,6 +149,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
   @override
   void initState() {
     super.initState();
+    fireAndLog('dernière récupération', _loadLastFetch());
     if (widget.initialBytes case final vBytes?) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
@@ -250,6 +255,17 @@ class _StatementsScreenState extends State<StatementsScreen> {
     }
   }
 
+  Future<void> _loadLastFetch() async {
+    final vStore = widget.pcBridge;
+    if (vStore == null) {
+      return;
+    }
+    final vBridge = await vStore.load();
+    if (mounted) {
+      setState(() => _lastFetch = vBridge.lastFetch);
+    }
+  }
+
   /// Demande au PC combien de fichiers l'attendent ; un geste, jamais en tâche de fond.
   Future<void> _checkPc(AppLocalizations pTexts) async {
     final vStore = widget.pcBridge;
@@ -282,7 +298,16 @@ class _StatementsScreenState extends State<StatementsScreen> {
     if (vStore == null) {
       return;
     }
-    final vResult = await pickFromPc(context, vStore, widget.pcLink);
+    final vResult = await pickFromPc(
+      context,
+      vStore,
+      widget.pcLink,
+      now: () => widget.items.now,
+    );
+    if (!mounted) {
+      return;
+    }
+    await _loadLastFetch();
     if (!mounted) {
       return;
     }
@@ -743,6 +768,20 @@ class _StatementsScreenState extends State<StatementsScreen> {
                       ),
                     ),
                   ),
+                  if (fetchLevelOf(_lastFetch, widget.items.now) case final SendLevel vLevel)
+                    Container(
+                      key: Key('pc-fetch-light-${vLevel.name}'),
+                      width: 12,
+                      height: 12,
+                      decoration: BoxDecoration(
+                        color: switch (vLevel) {
+                          SendLevel.fresh => Colors.green,
+                          SendLevel.late => Colors.orange,
+                          SendLevel.silent => Colors.red,
+                        },
+                        shape: BoxShape.circle,
+                      ),
+                    ),
                   IconButton(
                     key: const Key('statements-pc-check'),
                     tooltip: vTexts.pcBoxCheck,

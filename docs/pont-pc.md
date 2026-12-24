@@ -103,3 +103,11 @@ de récupération de l'envoi hebdomadaire, dans `jalon-papier-…json` : le nom 
 rien ne part sans cette clé (le bouton n'existe que si l'envoi hebdomadaire et le PC sont réglés).
 Sur le PC, `python3 tool/sauvegarde/dechiffrer_sauvegarde.py jalon-papier-….json` demande la clé et
 réécrit le fichier d'origine à côté, lisible par vous seul.
+
+## Tout un dossier, et la dernière récupération
+
+« Envoyer le dossier au PC (chiffré) » (en haut d'un dossier de papiers) envoie un fichier
+`jalon-papier-N-…json` par papier qui a un fichier, chiffré comme un papier seul. À côté du bouton
+« Voir ce qui attend sur le PC » (Relevés), un rond dit l'âge de la dernière récupération réussie :
+vert jusqu'à une semaine, orange jusqu'à trois, rouge au-delà ; la date est gardée dans
+`pont-pc.json`, avec le jeton, hors sauvegarde.

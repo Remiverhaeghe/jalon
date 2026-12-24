@@ -4,6 +4,7 @@ import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/analysis_screen.dart';
@@ -50,5 +51,32 @@ void main() {
 
     expect(find.text('Budget de l\'année'), findsWidgets);
     expect(find.byKey(const Key('year-wheel')), findsNothing);
+  });
+
+  testWidgets('le PDF de la roue se partage avec le payé, le reste et les dépenses', (pTester) async {
+    final vSharer = MemoryFileSharer();
+    final vItems = ItemsController(
+      MemoryItemStore([_insurance('a', DateTime(fixedNow.year, fixedNow.month, 28))]),
+      clock: () => fixedNow,
+    );
+    await vItems.load();
+    await pTester.pumpWidget(
+      localized(
+        AnalysisScreen(
+          items: vItems,
+          settings: SettingsController(MemorySettingsStore()),
+          sharer: vSharer,
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+    await pTester.runAsync(() async {
+      await pTester.tap(find.byKey(const Key('year-wheel-share')));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await pTester.pump();
+
+    expect(vSharer.sharedBytes.single.name, 'jalon-budget-${fixedNow.year}.pdf');
+    expect(vSharer.sharedBytes.single.mime, 'application/pdf');
   });
 }

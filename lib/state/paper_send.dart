@@ -22,6 +22,7 @@ Future<PaperSendResult> sendPaperToPc({
   required PcBridgeStore pBridgeStore,
   required PcLink pLink,
   required DateTime pNow,
+  String pTopic = 'papier',
 }) async {
   final vSend = await pWeekly.load();
   if (!vSend.isReady) {
@@ -40,7 +41,7 @@ Future<PaperSendResult> sendPaperToPc({
       paperEnvelopeJson(pProofName, vBytes),
       vSend.publicKey,
     );
-    await pLink.send(vBridge, bridgeFileName('papier', 'json', pNow), utf8.encode(vSealed));
+    await pLink.send(vBridge, bridgeFileName(pTopic, 'json', pNow), utf8.encode(vSealed));
   } on Object catch (pError) {
     noteActivity(
       'papiers',

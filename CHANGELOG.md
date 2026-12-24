@@ -20,6 +20,9 @@
 - Papiers : l'œil d'un papier en PDF l'affiche page par page dans l'appli (agrandissement au pincement) au lieu d'ouvrir directement la feuille de partage ; un bouton en haut l'envoie toujours vers une autre appli, et un PDF qui ne se dessine pas le propose.
 
 ### Ajouté
+- Papiers : « Envoyer le dossier au PC (chiffré) » dépose d'un coup tous les papiers d'un dossier qui ont un fichier, un fichier chiffré par papier.
+- Analyses : la roue de l'année s'exporte en PDF (payé, reste à payer et grosses dépenses par date).
+- Relevés : un rond vert, orange ou rouge dit l'âge de la dernière récupération réussie sur le PC.
 - Papiers : un bouton « Envoyer au PC (chiffré) » sur chaque papier dépose son fichier, chiffré pour la clé de récupération de l'envoi hebdomadaire, sous un nom qui ne dit rien de lui ; `dechiffrer_sauvegarde.py` le réécrit tel quel (PDF ou photo). Rien ne part sans cette clé.
 - Papiers : « Récupérer du PC » accepte aussi les photos (JPEG, PNG) posées dans le dossier `a-envoyer`, lues et rangées comme les PDF ; les autres fichiers sont écartés.
 - Analyses : une roue de l'année en tête de l'écran montre la part des grosses dépenses déjà payée et, au centre, ce qu'il reste à payer ; un toucher ouvre le budget de l'année.

@@ -10,16 +10,38 @@ import 'theme.dart';
 /// Roue de l'année en tête de l'écran Analyses : la part déjà payée en couleur, le reste à venir
 /// en gris, et au centre ce qu'il reste à payer. Un toucher ouvre le budget de l'année.
 class YearWheelCard extends StatelessWidget {
-  const YearWheelCard({super.key, required this.wheel, required this.onTap});
+  const YearWheelCard({super.key, required this.wheel, required this.onTap, this.onShare});
 
   final YearWheel wheel;
   final VoidCallback onTap;
+
+  /// Exporte la roue en PDF ; sans lui, pas de bouton.
+  final VoidCallback? onShare;
 
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vColors = JalonColors.of(pContext);
 
+    return Stack(
+      children: [
+        _wheel(pContext, vTexts, vColors),
+        if (onShare != null)
+          Positioned(
+            top: 4,
+            right: 8,
+            child: IconButton(
+              key: const Key('year-wheel-share'),
+              icon: const Icon(Icons.picture_as_pdf_outlined),
+              tooltip: vTexts.yearWheelShare,
+              onPressed: onShare,
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _wheel(BuildContext pContext, AppLocalizations vTexts, JalonColors vColors) {
     return Semantics(
       label:
           '${vTexts.yearBudgetTitle} : ${formatMoney(wheel.comingCents, pLanguage: vTexts.localeName)}',
