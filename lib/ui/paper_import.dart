@@ -250,6 +250,7 @@ class _ImportDialogState extends State<_ImportDialog> {
 
     return widget.reading.person;
   }
+
   late var _kind = widget.reading.kind ?? PaperKind.other;
   late var _period = widget.reading.period ?? DateTime(widget.now.year, widget.now.month);
 
