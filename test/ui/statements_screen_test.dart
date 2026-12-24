@@ -340,7 +340,13 @@ void main() {
 
     expect(find.byKey(const Key('statements-rent')), findsOneWidget);
     expect(find.text('Studio fictif'), findsOneWidget);
-    expect(find.text('novembre 2026'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('statements-rent')),
+        matching: find.text('novembre 2026'),
+      ),
+      findsOneWidget,
+    );
 
     await pTester.ensureVisible(find.byKey(const Key('statements-rent-apply')));
     await pTester.tap(find.byKey(const Key('statements-rent-apply')));
