@@ -126,6 +126,7 @@ void main() {
       ..text = 'Bulletin de salaire, période du 01/11/2026\nMonsieur MARC FICTIF\n1 rue Demo';
     final vPapers = await _open(pTester, vProofs, const [
       PaperFolder(id: 'p', name: 'Autre personne'),
+      PaperFolder(id: 'q', name: 'Troisième nom'),
     ]);
 
     await pTester.tap(find.byKey(const Key('batch-create-folders')));
