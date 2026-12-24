@@ -8,6 +8,7 @@
 
 ### Corrigé
 
+- Relevés PDF : quand l'extraction en mise en page de la bibliothèque plante (relevés CIC), le texte est reconstruit à partir des mots et de leur position, au lieu de renoncer et de passer à la reconnaissance de texte.
 - Journal : l'échec de lecture d'une photo ou d'une page de PDF scanné note le code de l'erreur de la plate-forme (sans contenu), pour trouver pourquoi la reconnaissance de texte refuse certaines pages.
 - Relevés bancaires : une opération dont le montant est collé au dernier mot du libellé, sur la même ligne, est lue (le contrôle des soldes d'un relevé Société Générale échouait faute de cette ligne).
 - Lecture des PDF : un PDF dont la structure fait échouer l'extracteur de texte (erreur de type) n'est plus refusé ; il est lu page par page par reconnaissance de texte, et le journal garde l'endroit de l'échec.
