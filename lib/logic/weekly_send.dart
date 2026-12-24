@@ -119,4 +119,3 @@ SendLevel? fetchLevelOf(DateTime? pLastFetch, DateTime pNow) {
 
   return vDays >= weeklySendDays ? SendLevel.late : SendLevel.fresh;
 }
-

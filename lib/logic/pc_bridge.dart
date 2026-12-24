@@ -35,12 +35,7 @@ bool isPrivateAddress(String pHost) {
 }
 
 class PcBridge {
-  const PcBridge({
-    this.host = '',
-    this.port = defaultBridgePort,
-    this.token = '',
-    this.lastFetch,
-  });
+  const PcBridge({this.host = '', this.port = defaultBridgePort, this.token = '', this.lastFetch});
 
   final String host;
   final int port;
@@ -57,9 +52,7 @@ class PcBridge {
       isPrivateAddress(host.trim()) && port >= 1024 && port <= 65535 && token.trim().length >= 8;
 }
 
-String pcBridgeJson(PcBridge pBridge) => const JsonEncoder.withIndent(
-  '  ',
-).convert({
+String pcBridgeJson(PcBridge pBridge) => const JsonEncoder.withIndent('  ').convert({
   'version': 1,
   'host': pBridge.host,
   'port': pBridge.port,

@@ -53,9 +53,10 @@ void main() {
   });
 
   test('la date de la dernière récupération se garde et se relit', () {
-    final vBridge = const PcBridge(host: '192.168.1.20', token: 'jeton-fictif').withLastFetch(
-      DateTime(2026, 12, 24, 15),
-    );
+    final vBridge = const PcBridge(
+      host: '192.168.1.20',
+      token: 'jeton-fictif',
+    ).withLastFetch(DateTime(2026, 12, 24, 15));
     final vBack = parsePcBridge(pcBridgeJson(vBridge));
 
     expect(vBack.lastFetch, DateTime(2026, 12, 24, 15));

@@ -298,12 +298,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
     if (vStore == null) {
       return;
     }
-    final vResult = await pickFromPc(
-      context,
-      vStore,
-      widget.pcLink,
-      now: () => widget.items.now,
-    );
+    final vResult = await pickFromPc(context, vStore, widget.pcLink, now: () => widget.items.now);
     if (!mounted) {
       return;
     }

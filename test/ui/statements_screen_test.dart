@@ -148,14 +148,11 @@ void main() {
     expect(find.textContaining('jeton refusé'), findsOneWidget);
   });
 
-  testWidgets('une récupération réussie allume le rond de la dernière récupération', (pTester) async {
+  testWidgets('une récupération réussie allume le rond de la dernière récupération', (
+    pTester,
+  ) async {
     final vLink = MemoryPcLink()..box['releve.csv'] = _csv();
-    await _open(
-      pTester,
-      () async => null,
-      pPcStore: MemoryPcBridgeStore(_pcReady),
-      pPcLink: vLink,
-    );
+    await _open(pTester, () async => null, pPcStore: MemoryPcBridgeStore(_pcReady), pPcLink: vLink);
     expect(find.byKey(const Key('pc-fetch-light-fresh')), findsNothing);
 
     await pTester.tap(find.byKey(const Key('statements-from-pc')));
@@ -170,7 +167,9 @@ void main() {
     await _open(
       pTester,
       () async => null,
-      pPcStore: MemoryPcBridgeStore(_pcReady.withLastFetch(fixedNow.subtract(const Duration(days: 10)))),
+      pPcStore: MemoryPcBridgeStore(
+        _pcReady.withLastFetch(fixedNow.subtract(const Duration(days: 10))),
+      ),
     );
     await pTester.pumpAndSettle();
 

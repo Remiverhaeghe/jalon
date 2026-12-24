@@ -53,7 +53,9 @@ void main() {
     expect(find.byKey(const Key('year-wheel')), findsNothing);
   });
 
-  testWidgets('le PDF de la roue se partage avec le payé, le reste et les dépenses', (pTester) async {
+  testWidgets('le PDF de la roue se partage avec le payé, le reste et les dépenses', (
+    pTester,
+  ) async {
     final vSharer = MemoryFileSharer();
     final vItems = ItemsController(
       MemoryItemStore([_insurance('a', DateTime(fixedNow.year, fixedNow.month, 28))]),
