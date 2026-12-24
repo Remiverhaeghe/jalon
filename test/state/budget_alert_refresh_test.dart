@@ -12,7 +12,8 @@ import 'package:jalon/storage/settings_store.dart';
 
 import '../support/fakes.dart';
 
-const _csv = 'Date;Libellé;Montant\n05/12/2026;CARREFOUR MARKET;-85,00\n09/12/2026;CARREFOUR CITY;-20,00\n';
+const _csv =
+    'Date;Libellé;Montant\n05/12/2026;CARREFOUR MARKET;-85,00\n09/12/2026;CARREFOUR CITY;-20,00\n';
 
 void main() {
   late MemoryProofStore vProofs;
@@ -29,7 +30,9 @@ void main() {
 
   Future<void> shelve(String pName, Uint8List pBytes, {DateTime? pPeriod}) async {
     await vProofs.put(pName, pBytes);
-    final vFolder = vPapers.folders.isEmpty ? await vPapers.addFolder('Banque') : vPapers.folders.first;
+    final vFolder = vPapers.folders.isEmpty
+        ? await vPapers.addFolder('Banque')
+        : vPapers.folders.first;
     await vPapers.addPapers([
       Paper(
         id: 'p-$pName',
