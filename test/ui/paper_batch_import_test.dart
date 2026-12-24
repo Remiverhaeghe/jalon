@@ -197,6 +197,9 @@ void main() {
       clock: () => _now,
     );
     await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
     await initializeDateFormatting('fr');
     await pTester.pumpWidget(
       localized(
