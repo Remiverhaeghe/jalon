@@ -117,4 +117,27 @@ void main() {
     final vCreated = vPapers.folders.firstWhere((pFolder) => pFolder.name == 'Marc Fictif');
     expect(vPapers.data.papers.single.folderId, vCreated.id);
   });
+
+  testWidgets('un geste crée les dossiers des personnes lues et range leurs papiers', (
+    pTester,
+  ) async {
+    final vProofs = MemoryProofStore()
+      ..batch.addAll(['a.pdf', 'b.pdf'])
+      ..text = 'Bulletin de salaire, période du 01/11/2026\nMonsieur MARC FICTIF\n1 rue Demo';
+    final vPapers = await _open(pTester, vProofs, const [
+      PaperFolder(id: 'p', name: 'Autre personne'),
+      PaperFolder(id: 'q', name: 'Troisième nom'),
+    ]);
+
+    await pTester.tap(find.byKey(const Key('batch-create-folders')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('batch-create-folders')), findsNothing);
+    await pTester.tap(find.byKey(const Key('batch-save')));
+    await pTester.pumpAndSettle();
+
+    final vCreated = vPapers.folders.where((pFolder) => pFolder.name == 'Marc Fictif');
+    expect(vCreated, hasLength(1));
+    expect(vPapers.data.papers, hasLength(2));
+    expect(vPapers.data.papers.every((pPaper) => pPaper.folderId == vCreated.single.id), isTrue);
+  });
 }

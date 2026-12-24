@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
+import '../logic/paper_contact.dart';
 import '../logic/people.dart';
 import '../logic/savs_form.dart';
+import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/text_clipboard.dart';
+import 'folder_screen.dart';
 import 'savs_screen.dart';
 import 'vault_screen.dart';
 import 'borne_mark.dart';
@@ -47,9 +50,13 @@ class PeopleScreen extends StatefulWidget {
     required this.settings,
     this.clipboard = const SystemClipboard(),
     this.newId,
+    this.papers,
   });
 
   final SettingsController settings;
+
+  /// Papiers, pour ouvrir le dossier d'une fiche ; sans eux, pas de lien vers les papiers.
+  final PapersController? papers;
   final TextClipboard clipboard;
 
   /// Générateur d'identifiants, fixé dans les tests.
@@ -168,6 +175,22 @@ class _PeopleScreenState extends State<PeopleScreen> {
                     onTap: () => _edit(vPerson),
                     trailing: Wrap(
                       children: [
+                        if (widget.papers case final PapersController vPapers
+                            when folderOfPerson(vPapers.folders, vPerson) != null)
+                          IconButton(
+                            key: Key('person-papers-${vPerson.id}'),
+                            tooltip: vTexts.peopleOpenPapers,
+                            icon: const Icon(Icons.folder_open_outlined),
+                            onPressed: () => Navigator.of(pContext).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => FolderScreen(
+                                  papers: vPapers,
+                                  folderId: folderOfPerson(vPapers.folders, vPerson)!.id,
+                                  settings: widget.settings,
+                                ),
+                              ),
+                            ),
+                          ),
                         IconButton(
                           key: Key('person-copy-${vPerson.id}'),
                           tooltip: vTexts.peopleCopy,

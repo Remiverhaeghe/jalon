@@ -21,6 +21,8 @@
 ### Ajouté
 
 - Relevés : un seul bouton « Ajouter des relevés » (un ou plusieurs, réunis sans doublons à ce qui est déjà lu) ; les exports passent dans un menu en haut de l'écran.
+- Contacts : une fiche dont le nom correspond à un dossier de papiers montre un bouton « Ses papiers » qui ouvre ce dossier.
+- Papiers : l'import de plusieurs PDF propose « Créer les dossiers » : un geste crée le dossier de chaque personne lue sans dossier et y range ses papiers.
 - Rappels : la notification d'une échéance propose aussi « Reporter d'une semaine », à côté de « Reporter d'un jour ».
 - Relevés : la création d'une famille à soi propose aussi son plafond mensuel, modifiable ensuite avec la famille.
 - Contacts : le téléphone et l'e-mail sont aussi lus sur un papier, mais seulement quand il dit « votre téléphone » ou « votre adresse e-mail » ; ceux de la banque ou de l'employeur ne sont jamais pris.

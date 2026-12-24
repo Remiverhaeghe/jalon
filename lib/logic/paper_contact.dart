@@ -5,6 +5,7 @@
 /// (téléphone, e-mail, siège) ne sont jamais lues.
 library;
 
+import 'papers.dart';
 import 'people.dart';
 
 class PaperContact {
@@ -219,4 +220,19 @@ Person newPerson(String pId, String pName, PaperContact pContact) {
     ),
     pContact,
   );
+}
+
+/// Le dossier de papiers qui porte le nom de la fiche [pPerson] (dans un sens ou dans l'autre).
+PaperFolder? folderOfPerson(List<PaperFolder> pFolders, Person pPerson) {
+  final vKey = _key('${pPerson.firstName.trim()} ${pPerson.lastName.trim()}');
+  if (vKey.trim().isEmpty) {
+    return null;
+  }
+  for (final vFolder in pFolders) {
+    if (_key(vFolder.name.trim()) == vKey) {
+      return vFolder;
+    }
+  }
+
+  return null;
 }

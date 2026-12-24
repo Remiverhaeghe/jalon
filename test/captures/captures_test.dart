@@ -8,10 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/app.dart';
+import 'package:jalon/logic/people.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/people_screen.dart';
 import 'package:jalon/ui/statements_screen.dart';
 import 'package:jalon/ui/theme.dart';
 import 'package:jalon/l10n/gen/app_localizations.dart';
@@ -162,5 +164,49 @@ void main() {
     await pTester.pumpAndSettle();
 
     await _capture('07-releves');
+  });
+
+  testWidgets('contacts', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2340);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vSettings = SettingsController(
+      MemorySettingsStore({
+        'people': peopleToJson([
+          Person(
+            id: 'a',
+            role: PersonRole.concerned,
+            lastName: 'Fictif',
+            firstName: 'Marc',
+            birthDate: DateTime(1980, 4, 3),
+            address: '12 rue des Lilas, 69000 Lyon',
+            mobile: '06 00 00 00 00',
+            email: 'marc@demo.test',
+          ),
+          const Person(
+            id: 'b',
+            role: PersonRole.family,
+            lastName: 'Exemple',
+            firstName: 'Anne',
+            mobile: '06 11 11 11 11',
+          ),
+          const Person(id: 'c', role: PersonRole.friend, lastName: 'Demo', firstName: 'Léa'),
+        ]),
+      }),
+    );
+    await vSettings.load();
+    await pTester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: PeopleScreen(settings: vSettings),
+      ),
+    );
+    await pTester.pumpAndSettle();
+
+    await _capture('08-contacts');
   });
 }
