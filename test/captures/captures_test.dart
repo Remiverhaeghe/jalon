@@ -9,11 +9,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/app.dart';
 import 'package:jalon/logic/pc_bridge.dart';
+import 'package:jalon/logic/weekly_send.dart';
 import 'package:jalon/logic/people.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/pc_bridge_store.dart';
+import 'package:jalon/storage/weekly_send_store.dart';
+import 'package:jalon/ui/analysis_screen.dart';
+import 'package:jalon/ui/backup_screen.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/people_screen.dart';
 import 'package:jalon/ui/statements_screen.dart';
@@ -200,6 +204,64 @@ void main() {
     await pTester.pumpAndSettle();
 
     await _capture('09-recuperer-pc');
+  });
+
+  testWidgets('analyses avec la roue de l\'année', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2340);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vItems = ItemsController(MemoryItemStore(demoItems()), clock: () => demoNow);
+    await vItems.load();
+    await pTester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: AnalysisScreen(items: vItems, settings: SettingsController(MemorySettingsStore())),
+      ),
+    );
+    await pTester.pumpAndSettle();
+
+    await _capture('10-analyses-roue');
+  });
+
+  testWidgets('sauvegarde avec le rond d\'envoi au PC', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2340);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vItems = ItemsController(MemoryItemStore(demoItems()), clock: () => demoNow);
+    await vItems.load();
+    await pTester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: BackupScreen(
+          items: vItems,
+          pcBridge: MemoryPcBridgeStore(const PcBridge(host: '192.168.1.20', token: 'jeton-fictif')),
+          weeklySend: MemoryWeeklySendStore(
+            WeeklySend(
+              enabled: true,
+              publicKey: 'cle',
+              lastSent: demoNow.subtract(const Duration(days: 2)),
+            ),
+          ),
+        ),
+      ),
+    );
+    await pTester.pumpAndSettle();
+    await pTester.dragUntilVisible(
+      find.byKey(const Key('weekly-send')),
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await pTester.pumpAndSettle();
+
+    await _capture('11-sauvegarde-pc');
   });
 
   testWidgets('contacts', (pTester) async {
