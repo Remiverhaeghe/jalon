@@ -154,7 +154,7 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: StatementsScreen(
           items: vItems,
-          pickFile: () async => Uint8List.fromList(utf8.encode(demoStatementCsv())),
+          pickFiles: () async => [Uint8List.fromList(utf8.encode(demoStatementCsv()))],
         ),
       ),
     );
