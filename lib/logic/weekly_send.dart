@@ -101,4 +101,3 @@ SendLevel? sendLevelOf(WeeklySend pSend, DateTime pNow) {
 
   return vDays >= weeklySendDays ? SendLevel.late : SendLevel.fresh;
 }
-
