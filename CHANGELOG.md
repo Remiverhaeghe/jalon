@@ -20,6 +20,7 @@
 
 ### Ajouté
 
+- Sécurité : le contenu de l'appli n'apparaît plus dans la liste des applications récentes et les captures d'écran sont bloquées (papiers, relevés et pièces d'identité n'ont pas à traîner).
 - Papiers : deux sortes de plus, « Assurance vie » (relevé annuel de situation du contrat) et « Estimation retraite » (Info Retraite), reconnues à l'import et rangées dans le bon dossier.
 - Papiers : une pastille ronde (initiales et couleur propres, sans logo officiel) précède chaque banque dans les groupes de relevés et dans le choix de la banque.
 - Accueil : un bandeau d'état en tête, un feu vert, orange ou rouge et quatre pastilles chiffrées (urgences, budget, retards de papiers, fins de garantie), lisible sans une phrase.
