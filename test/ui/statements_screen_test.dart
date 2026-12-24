@@ -615,6 +615,12 @@ void main() {
     expect(find.byKey(const Key('donut-total')), findsOneWidget);
     expect(find.byKey(const Key('donut-row-groceries')), findsOneWidget);
     expect(find.byKey(const Key('statements-detail')), findsOneWidget);
+    // Le détail se range en trois paquets repliés, chacun derrière un titre court
+    await pTester.tap(find.byKey(const Key('statements-detail')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('statements-group-0')), findsOneWidget);
+    expect(find.text('Où va l\'argent'), findsOneWidget);
+    expect(find.byKey(const Key('statements-group-2')), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('donut-period')));
     await pTester.pump();

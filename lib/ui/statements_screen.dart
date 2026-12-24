@@ -494,12 +494,47 @@ class _StatementsScreenState extends State<StatementsScreen> {
     return {for (final vEntry in vByAccount.entries) vEntry.key: mergeStatements(vEntry.value)};
   }
 
-  /// Tout le détail de l'analyse, sous les indicateurs.
+  /// Tout le détail à plat (l'écran des relevés seul).
   List<Widget> _detail(
     BuildContext pContext,
     AppLocalizations vTexts,
     List<StatementLine> vLines,
+  ) => [for (final vGroup in _detailGroups(pContext, vTexts, vLines)) ...vGroup];
+
+  /// Le détail rangé en trois paquets, chacun replié derrière un titre court (l'onglet Analyses).
+  Widget _groupedDetail(
+    BuildContext pContext,
+    AppLocalizations vTexts,
+    List<StatementLine> vLines,
+  ) {
+    final vGroups = _detailGroups(pContext, vTexts, vLines);
+    final vTitles = [
+      (Icons.donut_small_outlined, vTexts.statementsGroupSpending),
+      (Icons.event_repeat_outlined, vTexts.statementsGroupPayments),
+      (Icons.lightbulb_outline, vTexts.statementsGroupAdvice),
+    ];
+
+    return Column(
+      children: [
+        for (final (vAt, vGroup) in vGroups.indexed)
+          if (vGroup.isNotEmpty)
+            ExpansionTile(
+              key: Key('statements-group-$vAt'),
+              leading: Icon(vTitles[vAt].$1),
+              title: Text(vTitles[vAt].$2),
+              tilePadding: EdgeInsets.zero,
+              children: vGroup,
+            ),
+      ],
+    );
+  }
+
+  List<List<Widget>> _detailGroups(
+    BuildContext pContext,
+    AppLocalizations vTexts,
+    List<StatementLine> vLines,
   ) => [
+    [
     ...statementsInsightsSection(
       pContext,
       vTexts,
@@ -534,6 +569,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
         ),
       ),
     ],
+    ],
+    [
     if (widget.settings != null)
       ListenableBuilder(
         listenable: widget.settings!,
@@ -555,6 +592,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
       onAdd: _add,
       onChanged: () => setState(() {}),
     ).build(pContext, vTexts),
+    ],
+    [
     ...statementsAdviceSections(
       pContext,
       vTexts,
@@ -573,6 +612,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
       pSettings: widget.settings,
       pClipboard: widget.clipboard,
     ),
+    ],
   ];
 
   @override
@@ -683,7 +723,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 key: const Key('statements-detail'),
                 title: Text(vTexts.statementsDetail),
                 tilePadding: EdgeInsets.zero,
-                children: _detail(pContext, vTexts, vLines),
+                children: [_groupedDetail(pContext, vTexts, vLines)],
               )
             else if (vLines.isNotEmpty)
               ..._detail(pContext, vTexts, vLines),
