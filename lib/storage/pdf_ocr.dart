@@ -1,6 +1,8 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/services.dart' show PlatformException;
+
 import '../logic/activity_log.dart';
 import 'pdf_pages.dart';
 import 'text_recognizer.dart';
@@ -44,8 +46,19 @@ Future<String?> ocrPdfPages(
 
     return vTexts.isEmpty ? null : vTexts.join('\n');
   } on Object catch (pError) {
-    vSpan.end('relevé scanné illisible : ${pError.runtimeType}', pLevel: LogLevel.error);
+    // Le code et le début du message de la plate-forme disent d'où vient la panne (modèle absent,
+    // page non dessinée…) ; ils décrivent le système, jamais le contenu du relevé.
+    final vWhere = pError is PlatformException
+        ? ' (code ${pError.code}${pError.message == null ? '' : ', ${_cut(pError.message!)}'})'
+        : '';
+    vSpan.end('relevé scanné illisible : ${pError.runtimeType}$vWhere', pLevel: LogLevel.error);
 
     return null;
   }
+}
+
+String _cut(String pText) {
+  final vOne = pText.replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  return vOne.length <= 120 ? vOne : '${vOne.substring(0, 120)}…';
 }
