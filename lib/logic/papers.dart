@@ -12,6 +12,8 @@ enum PaperKind {
   bankStatement(PaperCadence.monthly),
   taxNotice(PaperCadence.yearly),
   insuranceCertificate(PaperCadence.yearly),
+  lifeInsurance(PaperCadence.yearly),
+  pensionStatement(PaperCadence.yearly),
   energyCheque(PaperCadence.yearly),
   identity(PaperCadence.once),
   other(PaperCadence.once);

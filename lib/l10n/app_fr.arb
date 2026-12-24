@@ -415,6 +415,8 @@
   "paperKindBankStatement": "Relevé de compte",
   "paperKindTaxNotice": "Avis d'impôt",
   "paperKindInsuranceCertificate": "Attestation d'assurance",
+  "paperKindLifeInsurance": "Assurance vie",
+  "paperKindPensionStatement": "Estimation retraite",
   "paperKindEnergyCheque": "Chèque énergie",
   "paperKindIdentity": "Pièce d'identité",
   "paperKindOther": "Autre papier",

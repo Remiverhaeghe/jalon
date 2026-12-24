@@ -26,7 +26,8 @@ TYPES = {
     ]),
     "bankStatement": ("releve-bancaire", "mensuel", [
         "releve de compte", "extrait de compte", "releve bancaire", "solde crediteur", "solde debiteur",
-        "ancien solde", "nouveau solde",
+        "ancien solde", "nouveau solde", "releve et informations bancaires", "date valeur",
+        "debit euros", "credit euros",
     ]),
     "taxNotice": ("impots", "annuel", [
         "avis d'impot", "impot sur le revenu", "taxe fonciere", "avis de situation declarative",
@@ -35,6 +36,14 @@ TYPES = {
     "insuranceCertificate": ("assurance", "annuel", [
         "attestation d'assurance", "assurance habitation", "responsabilite civile",
         "attestation multirisque",
+    ]),
+    "lifeInsurance": ("assurance-vie", "annuel", [
+        "assurance vie", "assurance-vie", "situation de votre contrat", "valeur de votre epargne",
+        "versements effectues", "plus-value de votre contrat",
+    ]),
+    "pensionStatement": ("retraite", "annuel", [
+        "estimation retraite", "info retraite", "montant de votre retraite", "age de depart",
+        "droit a l'information",
     ]),
     "energyCheque": ("cheque-energie", "annuel", ["cheque energie", "chequeenergie"]),
     "identity": ("identite", "unique", [

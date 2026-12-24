@@ -382,6 +382,8 @@
   "paperKindBankStatement": "Bank statement",
   "paperKindTaxNotice": "Tax notice",
   "paperKindInsuranceCertificate": "Insurance certificate",
+  "paperKindLifeInsurance": "Life insurance",
+  "paperKindPensionStatement": "Pension estimate",
   "paperKindEnergyCheque": "Energy cheque",
   "paperKindIdentity": "ID document",
   "paperKindOther": "Other paper",

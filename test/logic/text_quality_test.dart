@@ -12,4 +12,10 @@ void main() {
     expect(looksSpaceless('${'A' * 150}\t${'B' * 150}'), isTrue);
     expect(looksSpaceless('${'A' * 100} ${'B' * 100}\u00A0${'C' * 100}'), isTrue);
   });
+
+  test('un texte aux caractères cassés est reconnu, pas un texte français ordinaire', () {
+    expect(looksGarbled('\u0001\uFFFD\u0007 ' * 120), isTrue);
+    expect(looksGarbled('Relevé annuel de situation de votre contrat. ' * 10), isFalse);
+    expect(looksGarbled('\uFFFD' * 50), isFalse);
+  });
 }

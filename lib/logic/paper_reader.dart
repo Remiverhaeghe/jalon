@@ -46,6 +46,12 @@ const paperKeywords = <PaperKind, List<String>>{
     'solde debiteur',
     'ancien solde',
     'nouveau solde',
+    // Les colonnes et l'en-tête d'un relevé pèsent plus que les noms de commerçants des opérations
+    // (un « ENGIE » ou un « ORANGE » dans la liste ne fait pas une facture)
+    'releve et informations bancaires',
+    'date valeur',
+    'debit euros',
+    'credit euros',
   ],
   PaperKind.taxNotice: [
     "avis d'impot",
@@ -60,6 +66,21 @@ const paperKeywords = <PaperKind, List<String>>{
     'assurance habitation',
     'responsabilite civile',
     'attestation multirisque',
+  ],
+  PaperKind.lifeInsurance: [
+    'assurance vie',
+    'assurance-vie',
+    'situation de votre contrat',
+    'valeur de votre epargne',
+    'versements effectues',
+    'plus-value de votre contrat',
+  ],
+  PaperKind.pensionStatement: [
+    'estimation retraite',
+    'info retraite',
+    'montant de votre retraite',
+    'age de depart',
+    'droit a l\'information',
   ],
   PaperKind.energyCheque: ['cheque energie', 'chequeenergie'],
   PaperKind.identity: ["carte nationale d'identite", 'passeport', 'permis de conduire'],
