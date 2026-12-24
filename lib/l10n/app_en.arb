@@ -1789,6 +1789,7 @@
   "reminderDigestTitle": "{count} due dates",
   "@reminderDigestTitle": {"placeholders": {"count": {"type": "int"}}},
   "reminderSnoozeAction": "Snooze one day",
+  "reminderSnoozeWeekAction": "Snooze one week",
   "sundaySummaryTitle": "Your week with Jalon",
   "@sundaySummaryTitle": {},
   "sundaySummaryBody": "{count, plural, =1{1 due date in the next 30 days} other{{count} due dates in the next 30 days}}. The first one: {name}, {when}.",
