@@ -72,6 +72,20 @@ void main() {
     expect(vImport.skipped, 1);
   });
 
+  test('une opération avant le premier en-tête se lit avec ses colonnes et le contrôle tient', () {
+    final vText = [
+      _row('01/11/2026', 'PRLV SEPA TEST', '10,00'),
+      _header(),
+      '${' ' * 87}SOLDE CREDITEUR AU 31/10/2026${' ' * 40}100,00',
+      _row('03/11/2026', 'VIR TEST', '5,00', pCredit: true),
+      '${' ' * 87}SOLDE CREDITEUR AU 30/11/2026${' ' * 40}95,00',
+    ].join('\n');
+    final vImport = parseLayoutStatement(vText);
+
+    expect(vImport.skipped, 0);
+    expect(vImport.lines.map((pLine) => pLine.cents).toList(), [-1000, 500]);
+  });
+
   test('plusieurs pages : l\'en-tête de chaque page compte', () {
     final vShifted = [
       '${' ' * 180}Débit EUROS${' ' * 15}Crédit EUROS',
