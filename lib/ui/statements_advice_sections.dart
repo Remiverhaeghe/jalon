@@ -108,10 +108,7 @@ List<Widget> statementsAdviceSections(
     ExpandableText(pTexts.quarterlyIntro),
     const SizedBox(height: 4),
     for (final vMonth in vQuarter.months)
-      LineRow(
-        label: vMonthName.format(vMonth),
-        value: money(vQuarter.incomeByMonth[vMonth] ?? 0),
-      ),
+      LineRow(label: vMonthName.format(vMonth), value: money(vQuarter.incomeByMonth[vMonth] ?? 0)),
     LineRow(
       key: const Key('quarterly-total'),
       label: pTexts.figQuarterTotal,
@@ -156,14 +153,14 @@ List<Widget> statementsAdviceSections(
               children: [
                 Text(money(vRecord.totalCents), style: Theme.of(pContext).textTheme.titleSmall),
                 IconButton(
-              key: Key('declaration-remove-${vRecord.firstMonth.toIso8601String()}'),
-              icon: const Icon(Icons.delete_outline),
-              tooltip: pTexts.declarationRemove,
-              onPressed: () async {
-                await vSettings.removeDeclaration(vRecord.firstMonth);
-                pOnChanged?.call();
-              },
-            ),
+                  key: Key('declaration-remove-${vRecord.firstMonth.toIso8601String()}'),
+                  icon: const Icon(Icons.delete_outline),
+                  tooltip: pTexts.declarationRemove,
+                  onPressed: () async {
+                    await vSettings.removeDeclaration(vRecord.firstMonth);
+                    pOnChanged?.call();
+                  },
+                ),
               ],
             ),
           ),
