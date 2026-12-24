@@ -21,6 +21,8 @@
 
 ### Ajouté
 - Papiers : « Récupérer du PC » accepte aussi les photos (JPEG, PNG) posées dans le dossier `a-envoyer`, lues et rangées comme les PDF ; les autres fichiers sont écartés.
+- Analyses : une roue de l'année en tête de l'écran montre la part des grosses dépenses déjà payée et, au centre, ce qu'il reste à payer ; un toucher ouvre le budget de l'année.
+- Sauvegarde : un rond vert, orange ou rouge à côté de l'envoi hebdomadaire dit d'un coup d'œil si le dernier envoi au PC date de moins d'une semaine, de moins de trois semaines ou de plus.
 - Papiers : après un import, la sauvegarde chiffrée pour la clé de récupération part tout de suite sur le PC quand l'envoi hebdomadaire est activé et le PC réglé, sans attendre la semaine ; les papiers ne partent jamais en clair.
 - Sauvegarde : « Restaurer depuis le PC » récupère une sauvegarde posée dans le dossier `a-envoyer` et la restaure comme un fichier choisi sur le téléphone.
 - Relevés : un bouton « Voir ce qui attend sur le PC » affiche le nombre de fichiers prêts à récupérer, sur appui seulement.
