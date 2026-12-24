@@ -242,7 +242,9 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: BackupScreen(
           items: vItems,
-          pcBridge: MemoryPcBridgeStore(const PcBridge(host: '192.168.1.20', token: 'jeton-fictif')),
+          pcBridge: MemoryPcBridgeStore(
+            const PcBridge(host: '192.168.1.20', token: 'jeton-fictif'),
+          ),
           weeklySend: MemoryWeeklySendStore(
             WeeklySend(
               enabled: true,
