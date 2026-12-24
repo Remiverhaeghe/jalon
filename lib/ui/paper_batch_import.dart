@@ -48,7 +48,8 @@ Future<bool> importPaperBatch(BuildContext pContext, PapersController pPapers) a
     final vReading = readPaper(vText ?? '', pPapers.folders);
     final vRow = _Row(id: vId, proof: vName, reading: vReading, textFound: vText != null);
     // Un seul dossier : inutile de le demander
-    final vFolder = vReading.folderId ?? (pPapers.folders.length == 1 ? pPapers.folders.first.id : null);
+    final vFolder =
+        vReading.folderId ?? (pPapers.folders.length == 1 ? pPapers.folders.first.id : null);
     if (vFolder != null) {
       final vKind = vReading.kind ?? PaperKind.other;
       final vPeriod = vReading.period ?? DateTime(pPapers.now.year, pPapers.now.month);

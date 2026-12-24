@@ -183,8 +183,7 @@ class FileProofStore implements ProofStore {
   /// Range [pPicked] chiffré sous un nom tiré de [pItemId] et rend ce nom.
   Future<String> _keep(String pItemId, PickedProof pPicked) async {
     await folder.create(recursive: true);
-    final rName =
-        '$pItemId-${_clock().millisecondsSinceEpoch}.${pPicked.extension}';
+    final rName = '$pItemId-${_clock().millisecondsSinceEpoch}.${pPicked.extension}';
     final vKey = await vault.key();
     final vSealed = await sealBytes(await pPicked.bytes(), vKey);
     await File('${folder.path}/$rName').writeAsBytes(vSealed, flush: true);

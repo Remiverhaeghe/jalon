@@ -40,7 +40,9 @@ void main() {
     final vProofs = MemoryProofStore()
       ..batch.addAll(['a.pdf', 'b.pdf'])
       ..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
-    final vPapers = await _open(pTester, vProofs, const [PaperFolder(id: 'p', name: 'Paul Fictif')]);
+    final vPapers = await _open(pTester, vProofs, const [
+      PaperFolder(id: 'p', name: 'Paul Fictif'),
+    ]);
 
     expect(find.text('Ranger 2 papiers'), findsWidgets);
     expect(find.byKey(const Key('batch-row-0')), findsOneWidget);
@@ -59,7 +61,9 @@ void main() {
     final vProofs = MemoryProofStore()
       ..batch.addAll(['a.pdf', 'b.pdf'])
       ..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
-    final vPapers = await _open(pTester, vProofs, const [PaperFolder(id: 'p', name: 'Paul Fictif')]);
+    final vPapers = await _open(pTester, vProofs, const [
+      PaperFolder(id: 'p', name: 'Paul Fictif'),
+    ]);
 
     await pTester.tap(find.byKey(const Key('batch-row-1')));
     await pTester.pump();
@@ -70,7 +74,9 @@ void main() {
     expect(vProofs.removed, ['b.pdf']);
   });
 
-  testWidgets('sans dossier reconnu, la ligne demande un choix et rien ne se range', (pTester) async {
+  testWidgets('sans dossier reconnu, la ligne demande un choix et rien ne se range', (
+    pTester,
+  ) async {
     final vProofs = MemoryProofStore()
       ..batch.add('a.pdf')
       ..text = 'Bulletin de salaire, période du 01/11/2026';
