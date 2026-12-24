@@ -24,9 +24,7 @@ Future<void> _open(WidgetTester pTester, List<JalonItem> pItems) async {
   final vItems = ItemsController(MemoryItemStore(pItems), clock: () => fixedNow);
   await vItems.load();
   await pTester.pumpWidget(
-    localized(
-      AnalysisScreen(items: vItems, settings: SettingsController(MemorySettingsStore())),
-    ),
+    localized(AnalysisScreen(items: vItems, settings: SettingsController(MemorySettingsStore()))),
   );
   await pTester.pumpAndSettle();
 }

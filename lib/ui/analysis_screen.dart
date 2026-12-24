@@ -71,11 +71,9 @@ class AnalysisScreen extends StatelessWidget {
 
       return YearWheelCard(
         wheel: vWheel,
-        onTap: () => Navigator.of(pContext).push(
-          MaterialPageRoute<void>(
-            builder: (_) => _budgetScreen(pSettings),
-          ),
-        ),
+        onTap: () => Navigator.of(
+          pContext,
+        ).push(MaterialPageRoute<void>(builder: (_) => _budgetScreen(pSettings))),
       );
     },
   );

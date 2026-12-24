@@ -21,7 +21,8 @@ class YearWheelCard extends StatelessWidget {
     final vColors = JalonColors.of(pContext);
 
     return Semantics(
-      label: '${vTexts.yearBudgetTitle} : ${formatMoney(wheel.comingCents, pLanguage: vTexts.localeName)}',
+      label:
+          '${vTexts.yearBudgetTitle} : ${formatMoney(wheel.comingCents, pLanguage: vTexts.localeName)}',
       button: true,
       child: InkWell(
         key: const Key('year-wheel'),
@@ -49,7 +50,9 @@ class YearWheelCard extends StatelessWidget {
                       ),
                       Text(
                         vTexts.yearBudgetTitle,
-                        style: Theme.of(pContext).textTheme.bodySmall?.copyWith(color: vColors.muted),
+                        style: Theme.of(
+                          pContext,
+                        ).textTheme.bodySmall?.copyWith(color: vColors.muted),
                       ),
                     ],
                   ),
