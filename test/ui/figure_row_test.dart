@@ -40,4 +40,16 @@ void main() {
 
     expect(find.text('Reste'), findsOneWidget);
   });
+
+  testWidgets('une ligne de tableau met le montant à droite, le repère dessous', (pTester) async {
+    await pTester.pumpWidget(
+      localized(
+        const Scaffold(body: LineRow(label: 'Courses', value: '120,00 €', hint: '12 déc.')),
+      ),
+    );
+
+    expect(find.text('Courses'), findsOneWidget);
+    expect(find.text('120,00 €'), findsOneWidget);
+    expect(find.text('12 déc.'), findsOneWidget);
+  });
 }

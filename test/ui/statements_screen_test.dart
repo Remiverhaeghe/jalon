@@ -231,7 +231,7 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('insights-title')), findsOneWidget);
-    expect(find.textContaining('Tu as gardé'), findsOneWidget);
+    expect(find.byKey(const Key('insights-kept')), findsOneWidget);
     expect(find.byKey(const Key('insights-fixed')), findsOneWidget);
   });
 

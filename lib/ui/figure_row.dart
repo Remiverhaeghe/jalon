@@ -54,3 +54,41 @@ class FigureRow extends StatelessWidget {
     ),
   );
 }
+
+/// Une ligne de tableau : le libellé à gauche, le montant à droite, un repère facultatif dessous.
+class LineRow extends StatelessWidget {
+  const LineRow({super.key, required this.label, required this.value, this.hint});
+
+  final String label;
+  final String value;
+  final String? hint;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vStyles = Theme.of(pContext).textTheme;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Text(label, maxLines: 2, overflow: TextOverflow.ellipsis),
+          ),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(value, style: vStyles.titleSmall),
+              if (hint != null)
+                Text(
+                  hint!,
+                  style: vStyles.bodySmall?.copyWith(color: Theme.of(pContext).colorScheme.outline),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
