@@ -225,6 +225,21 @@ class ItemsController extends ChangeNotifier {
     return true;
   }
 
+  /// Reporte les rappels de l'élément [pId] jusqu'à [pDays] jours après aujourd'hui (depuis une
+  /// notification) ; faux quand l'élément n'existe plus. L'échéance ne bouge pas.
+  Future<bool> snoozeById(String pId, int pDays) async {
+    final vIndex = _items.indexWhere((pItem) => pItem.id == pId);
+    if (vIndex < 0) {
+      return false;
+    }
+    final vNow = now;
+    await save(
+      _items[vIndex].copyWith(snoozedUntil: DateTime(vNow.year, vNow.month, vNow.day + pDays)),
+    );
+
+    return true;
+  }
+
   Future<void> save(JalonItem pItem) async {
     if (ConsultationMode.active) {
       return;

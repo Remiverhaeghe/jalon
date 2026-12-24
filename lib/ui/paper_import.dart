@@ -65,7 +65,7 @@ Future<bool> importPaper(
       return false;
     }
 
-    return importPaperBatch(pContext, pPapers);
+    return importPaperBatch(pContext, pPapers, settings: settings);
   }
   if (vSource is! ProofSource) {
     return false;
@@ -402,6 +402,8 @@ Future<Paper?> askPaperImport(
   required bool textFound,
   required List<PaperFolder> folders,
   required DateTime now,
+  Future<PaperFolder> Function(String pName)? onCreateFolder,
+  Future<void> Function(String pName, PaperContact pContact)? onFillContact,
 }) => showDialog<Paper>(
   context: pContext,
   builder: (_) => _ImportDialog(
@@ -411,6 +413,8 @@ Future<Paper?> askPaperImport(
     textFound: textFound,
     folders: folders,
     now: now,
+    onCreateFolder: onCreateFolder,
+    onFillContact: onFillContact,
   ),
 );
 
