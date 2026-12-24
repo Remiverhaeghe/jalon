@@ -52,4 +52,27 @@ void main() {
     expect(find.text('120,00 €'), findsOneWidget);
     expect(find.text('12 déc.'), findsOneWidget);
   });
+
+  testWidgets('le tableau met les titres de colonnes une fois, puis une ligne par entrée', (
+    pTester,
+  ) async {
+    await pTester.pumpWidget(
+      localized(
+        const Scaffold(
+          body: FigureTable(
+            headers: ['Entrées', 'Sorties'],
+            entries: [
+              (key: Key('row-a'), label: 'Janvier', cells: ['10 €', '8 €']),
+              (key: Key('row-b'), label: 'Février', cells: ['12 €', '9 €']),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Entrées'), findsOneWidget);
+    expect(find.byKey(const Key('row-a')), findsOneWidget);
+    expect(find.text('Février'), findsOneWidget);
+    expect(find.text('9 €'), findsOneWidget);
+  });
 }

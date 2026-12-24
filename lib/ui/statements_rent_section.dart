@@ -6,6 +6,7 @@ import '../logic/money.dart';
 import '../logic/rent_matching.dart';
 import '../logic/statement.dart';
 import '../state/settings_controller.dart';
+import 'figure_row.dart';
 
 /// Sous le relevé : les loyers retrouvés (entrée du montant du loyer sur un mois de bail) et un
 /// bouton pour les noter reçus. Absente sans bail ou sans loyer retrouvé.
@@ -44,12 +45,10 @@ class StatementsRentSection extends StatelessWidget {
               style: Theme.of(pContext).textTheme.titleMedium,
             ),
             for (final vMatch in vMatches)
-              Text(
-                vTexts.statementsRentLine(
-                  unitName(vMatch.lease.unitId),
-                  vMonth.format(vMatch.month),
-                  formatMoney(vMatch.line.cents, pLanguage: vLocale.languageCode),
-                ),
+              LineRow(
+                label: unitName(vMatch.lease.unitId),
+                value: formatMoney(vMatch.line.cents, pLanguage: vLocale.languageCode),
+                hint: vMonth.format(vMatch.month),
               ),
             Align(
               alignment: Alignment.centerRight,

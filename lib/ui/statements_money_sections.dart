@@ -11,6 +11,7 @@ import '../state/settings_controller.dart';
 import '../storage/text_clipboard.dart';
 import 'savings_screen.dart';
 import 'expandable_text.dart';
+import 'figure_row.dart';
 
 /// Le récapitulatif du trimestre en lignes à recopier sur le site de la Caf.
 String quarterRecapText(AppLocalizations pTexts, String pLanguage, QuarterSummary pQuarter) {
@@ -56,46 +57,38 @@ List<Widget> statementsMoneySections(
   return [
     const SizedBox(height: 16),
     Text(pTexts.monthTableTitle, style: vTitle),
-    for (final vRow in vTable)
-      Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: Text(
-          pTexts.monthTableRow(
-            vMonthName.format(vRow.month),
-            money(vRow.incomeCents),
-            money(vRow.spentCents),
-            money(vRow.leftCents),
+    FigureTable(
+      headers: [pTexts.figIncome, pTexts.figSpent, pTexts.figLeft],
+      entries: [
+        for (final vRow in vTable)
+          (
+            key: Key('month-row-${vRow.month.toIso8601String()}'),
+            label: vMonthName.format(vRow.month),
+            cells: [money(vRow.incomeCents), money(vRow.spentCents), money(vRow.leftCents)],
           ),
-          key: Key('month-row-${vRow.month.toIso8601String()}'),
-        ),
-      ),
+      ],
+    ),
     if (vChanges.isNotEmpty) ...[
       const SizedBox(height: 16),
       Text(pTexts.amountChangeTitle, style: vTitle),
       for (final vChange in vChanges)
-        Padding(
-          padding: const EdgeInsets.only(top: 2),
-          child: Text(
-            pTexts.amountChangeRow(
-              vChange.label,
-              money(vChange.beforeCents),
-              money(vChange.nowCents),
-              vDay.format(vChange.on),
-            ),
-            key: Key('amount-change-${vChange.label}'),
-          ),
+        LineRow(
+          key: Key('amount-change-${vChange.label}'),
+          label: vChange.label,
+          value: money(vChange.nowCents),
+          hint: '${money(vChange.beforeCents)} → ${vDay.format(vChange.on)}',
         ),
     ],
     if (vYear != null) ...[
       const SizedBox(height: 16),
       Text(pTexts.yearBillsTitle, style: vTitle),
-      Text(
-        pTexts.yearBillsRow(
-          '${vMonthName.format(vYear.months.first)} – ${vMonthName.format(vYear.months.last)}',
-          money(vYear.thisYearCents),
-          money(vYear.lastYearCents),
-        ),
+      FigureRow(
         key: const Key('year-bills'),
+        title: '${vMonthName.format(vYear.months.first)} – ${vMonthName.format(vYear.months.last)}',
+        figures: [
+          Figure(label: pTexts.figThisYear, value: money(vYear.thisYearCents)),
+          Figure(label: pTexts.figBefore, value: money(vYear.lastYearCents)),
+        ],
       ),
     ],
     if (vProposal != null) ...[

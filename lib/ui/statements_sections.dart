@@ -13,6 +13,7 @@ import '../logic/statement_review.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import 'custom_category_dialog.dart';
+import 'figure_row.dart';
 
 /// Les blocs de résultat de l'écran Relevés, calculés d'après les lignes déjà lues.
 class StatementsSections {
@@ -108,18 +109,19 @@ class StatementsSections {
           child: Text(failed == 0 ? pTexts.statementsCheckOk : pTexts.statementsCheckBad),
         ),
       const SizedBox(height: 8),
-      Text(pTexts.statementsIncome(money(incomeCents(lines)))),
-      Text(pTexts.statementsSpent(money(vTotalSpent))),
-      Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: Text(
-          pTexts.statementsLeft(
-            vMonthName.format(vLastMonth),
-            money(vLeft.incomeCents),
-            money(vLeft.fixedCents),
-            money(vLeft.leftCents),
-          ),
-        ),
+      FigureRow(
+        figures: [
+          Figure(label: pTexts.figIncome, value: money(incomeCents(lines))),
+          Figure(label: pTexts.figSpent, value: money(vTotalSpent)),
+        ],
+      ),
+      FigureRow(
+        title: vMonthName.format(vLastMonth),
+        figures: [
+          Figure(label: pTexts.figIncome, value: money(vLeft.incomeCents)),
+          Figure(label: pTexts.figFixedPayments, value: money(vLeft.fixedCents)),
+          Figure(label: pTexts.figLeft, value: money(vLeft.leftCents)),
+        ],
       ),
       const SizedBox(height: 16),
       Text(pTexts.statementsByCategory, style: vTitle),
@@ -130,23 +132,19 @@ class StatementsSections {
         const SizedBox(height: 16),
         Text(pTexts.statementsMonths, style: vTitle),
         for (final vEntry in vByMonth.entries)
-          Text(
-            pTexts.statementsMonthRow(
-              vMonthName.format(vEntry.key),
-              money(vEntry.value.values.fold(0, (pSum, pValue) => pSum + pValue)),
-            ),
+          LineRow(
+            label: vMonthName.format(vEntry.key),
+            value: money(vEntry.value.values.fold(0, (pSum, pValue) => pSum + pValue)),
           ),
       ],
       if (vRising.isNotEmpty) ...[
         const SizedBox(height: 16),
         Text(pTexts.statementsRising, style: vTitle),
         for (final vTrend in vRising)
-          Text(
-            pTexts.statementsRisingRow(
-              categoryName(pTexts, vTrend.category),
-              money(vTrend.lastCents),
-              money(vTrend.averageCents),
-            ),
+          LineRow(
+            label: categoryName(pTexts, vTrend.category),
+            value: money(vTrend.lastCents),
+            hint: pTexts.figAverageBefore(money(vTrend.averageCents)),
           ),
       ],
       const SizedBox(height: 16),
@@ -165,9 +163,9 @@ class StatementsSections {
         const SizedBox(height: 16),
         Text(pTexts.statementsLoans, style: vTitle),
         for (final vLoan in vLoans)
-          Text(
-            pTexts.statementsLoanRow(
-              nameFromKey(vLoan.key),
+          LineRow(
+            label: nameFromKey(vLoan.key),
+            value: pTexts.figPerMonth(
               money(vLoan.period == BillingPeriod.monthly ? vLoan.cents : vLoan.yearlyCents ~/ 12),
             ),
           ),
@@ -176,10 +174,10 @@ class StatementsSections {
         const SizedBox(height: 16),
         Text(pTexts.statementsDuplicates, style: vTitle),
         for (final vDuplicate in vDuplicates)
-          Text(
-            pTexts.statementsDuplicateRow(
-              nameFromKey(merchantKey(vDuplicate.first.label)),
-              money(-vDuplicate.first.cents),
+          LineRow(
+            label: nameFromKey(merchantKey(vDuplicate.first.label)),
+            value: money(-vDuplicate.first.cents),
+            hint: pTexts.figTwoDates(
               vDay.format(vDuplicate.first.date),
               vDay.format(vDuplicate.second.date),
             ),

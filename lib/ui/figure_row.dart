@@ -92,3 +92,61 @@ class LineRow extends StatelessWidget {
     );
   }
 }
+
+/// Une ligne de tableau : un libellé et des cellules chiffrées de même largeur.
+typedef TableEntry = ({Key key, String label, List<String> cells});
+
+/// Un petit tableau : titres de colonnes courts, puis une ligne par entrée.
+class FigureTable extends StatelessWidget {
+  const FigureTable({super.key, required this.headers, required this.entries});
+
+  final List<String> headers;
+  final List<TableEntry> entries;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vStyles = Theme.of(pContext).textTheme;
+    final vMuted = vStyles.bodySmall?.copyWith(color: Theme.of(pContext).colorScheme.outline);
+
+    Widget cells(List<String> pCells, TextStyle? pStyle) => Expanded(
+      flex: 2 * pCells.length,
+      child: Row(
+        children: [
+          for (final vCell in pCells)
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text(vCell, style: pStyle),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    return Column(
+      children: [
+        Row(
+          children: [
+            const Expanded(flex: 3, child: SizedBox.shrink()),
+            cells(headers, vMuted),
+          ],
+        ),
+        for (final vEntry in entries)
+          Padding(
+            key: vEntry.key,
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 3,
+                  child: Text(vEntry.label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+                cells(vEntry.cells, vStyles.bodyMedium),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
