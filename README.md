@@ -24,7 +24,7 @@ Données fictives, générées par la CI à chaque fusion sur `main`.
 
 ## Relevés de compte
 
-L'écran « Relevés » lit un export CSV ou un PDF de la banque, sur le téléphone, sans rien envoyer : dépenses par famille avec des budgets mensuels, reste à vivre, familles qui montent, paiements qui reviennent (à ajouter aux abonnements), prix qui change, abonnements saisis mais plus prélevés, prêts, doublons possibles, contrôle des soldes d'un PDF. Plusieurs relevés se réunissent sans doublons. Seuls les choix de famille et les budgets sont gardés, dans les réglages.
+L'écran « Relevés » lit un export CSV ou un PDF de la banque, sur le téléphone, sans rien envoyer : dépenses par famille avec des budgets mensuels, reste à vivre, familles qui montent, paiements qui reviennent (à ajouter aux abonnements), prix qui change, abonnements saisis mais plus prélevés, prêts, doublons possibles, contrôle des soldes d'un PDF. Plusieurs relevés se réunissent sans doublons. Jusqu'à six familles à soi (nom et mots du libellé) s'ajoutent aux familles connues. Seuls les choix de famille, les familles à soi et les budgets sont gardés, dans les réglages.
 
 ## Stack
 

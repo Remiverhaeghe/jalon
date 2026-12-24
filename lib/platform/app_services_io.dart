@@ -24,15 +24,20 @@ import '../storage/widget_store.dart';
 /// notifications locales.
 Future<(ItemsController, SettingsController, PapersController)> openAppServices() async {
   final vFolder = await getApplicationDocumentsDirectory();
+  final vScheduler = LocalReminderScheduler(
+    textsFor: () => reminderTexts(ui.PlatformDispatcher.instance.locale),
+  );
   final vItems = ItemsController(
     FileItemStore(File('${vFolder.path}/jalon.json')),
     widget: FileWidgetStore(File('${vFolder.path}/widget.json')),
     proofs: FileProofStore(Directory('${vFolder.path}/proofs')),
-    scheduler: LocalReminderScheduler(
-      textsFor: () => reminderTexts(ui.PlatformDispatcher.instance.locale),
-    ),
+    scheduler: vScheduler,
   );
   await vItems.load();
+  vScheduler.onSnooze = (pId) async {
+    await vItems.snoozeById(pId, 1);
+  };
+  await vScheduler.handleLaunch().catchError((Object _) {});
   final vSettings = SettingsController(
     FileSettingsStore(File('${vFolder.path}/settings.json')),
     biometrics: SystemBiometrics(),

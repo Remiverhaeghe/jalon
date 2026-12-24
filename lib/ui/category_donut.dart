@@ -23,6 +23,12 @@ Color categoryColor(StatementCategory pCategory) => const [
   Color(0xFF8E9BAE), // savings (non dessinée)
   Color(0xFFD96BA8), // fees
   Color(0xFF7A7F87), // other
+  Color(0xFFE8935C), // custom1
+  Color(0xFF5CB8E8), // custom2
+  Color(0xFFA6D95C), // custom3
+  Color(0xFFE85C9A), // custom4
+  Color(0xFF8C7CE8), // custom5
+  Color(0xFF5CE8C0), // custom6
 ][pCategory.index];
 
 class _DonutPainter extends CustomPainter {
