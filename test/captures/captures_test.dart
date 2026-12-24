@@ -8,16 +8,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/app.dart';
+import 'package:jalon/logic/pc_bridge.dart';
 import 'package:jalon/logic/people.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/pc_bridge_store.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/people_screen.dart';
 import 'package:jalon/ui/statements_screen.dart';
 import 'package:jalon/ui/theme.dart';
 import 'package:jalon/l10n/gen/app_localizations.dart';
 
+import '../ui/backup_pc_test.dart' show MemoryPcLink;
 import 'demo.dart';
 
 /// Polices : Barlow de l'appli et Roboto, MaterialIcons du SDK. Sans elles, les tests dessinent
@@ -164,6 +167,39 @@ void main() {
     await pTester.pumpAndSettle();
 
     await _capture('07-releves');
+  });
+
+  testWidgets('récupérer du PC', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2340);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    final vItems = ItemsController(MemoryItemStore(demoItems()), clock: () => demoNow);
+    await vItems.load();
+    final vLink = MemoryPcLink()
+      ..box['releve-novembre.csv'] = demoStatementCsv()
+      ..box['releve-decembre.csv'] = demoStatementCsv();
+    await pTester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: StatementsScreen(
+          items: vItems,
+          pcBridge: MemoryPcBridgeStore(
+            const PcBridge(host: '192.168.1.20', token: 'jeton-fictif'),
+          ),
+          pcLink: vLink,
+        ),
+      ),
+    );
+    await pTester.tap(find.byKey(const Key('statements-pc-check')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('statements-from-pc')));
+    await pTester.pumpAndSettle();
+
+    await _capture('09-recuperer-pc');
   });
 
   testWidgets('contacts', (pTester) async {

@@ -39,6 +39,7 @@ import 'emergency_sheet_share.dart';
 import 'profile_sheet_share.dart';
 import 'month_summary_share.dart';
 import 'year_review_share.dart';
+import 'pc_box_picker.dart';
 import 'pc_bridge_dialog.dart';
 import 'weekly_send_section.dart';
 import '../logic/activity_log.dart';
@@ -567,8 +568,33 @@ class _BackupScreenState extends State<BackupScreen> {
     );
   }
 
-  Future<void> _restore(AppLocalizations pTexts, {bool pFromFile = false}) async {
-    final vText = pFromFile ? await widget.pickFile() : await widget.clipboard.read();
+  Future<void> _restore(
+    AppLocalizations pTexts, {
+    bool pFromFile = false,
+    bool pFromPc = false,
+  }) async {
+    String? vText;
+    if (pFromPc) {
+      final vStore = widget.pcBridge;
+      if (vStore == null) {
+        return;
+      }
+      final vResult = await pickFromPc(context, vStore, widget.pcLink);
+      if (!mounted) {
+        return;
+      }
+      if (vResult.message != null) {
+        setState(() => _message = vResult.message);
+
+        return;
+      }
+      if (vResult.files.isEmpty) {
+        return;
+      }
+      vText = utf8.decode(vResult.files.first, allowMalformed: true);
+    } else {
+      vText = pFromFile ? await widget.pickFile() : await widget.clipboard.read();
+    }
     if (vText == null && pFromFile) {
       return;
     }
@@ -676,6 +702,14 @@ class _BackupScreenState extends State<BackupScreen> {
               onPressed: () => _restore(vTexts, pFromFile: true),
               child: Text(vTexts.backupRestoreFile),
             ),
+            if (widget.pcBridge != null) ...[
+              const SizedBox(height: 8),
+              OutlinedButton(
+                key: const Key('backup-restore-pc'),
+                onPressed: () => _restore(vTexts, pFromPc: true),
+                child: Text(vTexts.backupRestorePc),
+              ),
+            ],
             const SizedBox(height: 8),
             OutlinedButton(
               key: const Key('backup-sealed'),

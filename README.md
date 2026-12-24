@@ -20,7 +20,7 @@ Données fictives, générées par la CI à chaque fusion sur `main`.
 |---|---|---|
 | ![Accueil](docs/captures/01-accueil.png) | ![Accueil clair](docs/captures/02-accueil-clair.png) | ![Abonnement](docs/captures/03-abonnement.png) |
 | ![Entretien](docs/captures/04-entretien.png) | ![Économie](docs/captures/05-economie.png) | ![Calendrier](docs/captures/06-calendrier.png) |
-| ![Relevés](docs/captures/07-releves.png) | ![Contacts](docs/captures/08-contacts.png) | |
+| ![Relevés](docs/captures/07-releves.png) | ![Contacts](docs/captures/08-contacts.png) | ![Récupérer du PC](docs/captures/09-recuperer-pc.png) |
 
 ## Relevés de compte
 
