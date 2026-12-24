@@ -61,8 +61,7 @@ Future<bool> askCustomCategory(
   );
   final vNewName = vName.text.trim();
   final vNewWords = parseCategoryWords(vWords.text);
-  vName.dispose();
-  vWords.dispose();
+  // Pas de dispose ici : le dialogue se redessine encore pendant sa fermeture
   if (vAction == 'delete') {
     await pSettings.setCustomCategory(pSlot, null);
 
