@@ -145,10 +145,15 @@ void main() {
   });
 
   testWidgets('les PDF posés sur le PC se récupèrent et se rangent comme un lot', (pTester) async {
-    final vProofs = MemoryProofStore()..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
+    final vProofs = MemoryProofStore()
+      ..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
     final vLink = MemoryPcLink()..box['bulletin.pdf'] = '%PDF-1.4 fictif';
     final vPapers = PapersController(
-      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'p', name: 'Paul Fictif')])),
+      MemoryPaperStore(
+        const PaperData(
+          folders: [PaperFolder(id: 'p', name: 'Paul Fictif')],
+        ),
+      ),
       proofs: vProofs,
       clock: () => _now,
     );
@@ -183,7 +188,11 @@ void main() {
 
   testWidgets('une boîte vide du PC le dit et ne range rien', (pTester) async {
     final vPapers = PapersController(
-      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'p', name: 'Paul Fictif')])),
+      MemoryPaperStore(
+        const PaperData(
+          folders: [PaperFolder(id: 'p', name: 'Paul Fictif')],
+        ),
+      ),
       proofs: MemoryProofStore(),
       clock: () => _now,
     );
