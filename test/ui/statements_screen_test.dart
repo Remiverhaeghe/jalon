@@ -445,12 +445,14 @@ void main() {
     await pTester.pumpAndSettle();
     await pTester.enterText(find.byKey(const Key('custom-category-name')), 'Chat');
     await pTester.enterText(find.byKey(const Key('custom-category-words')), 'Véto, croquettes');
+    await pTester.enterText(find.byKey(const Key('custom-category-budget')), '45,50');
     await pTester.tap(find.byKey(const Key('custom-category-save')));
     await pTester.pumpAndSettle();
 
     expect(vSettings.statementRules['zorglub test'], StatementCategory.custom1);
     expect(vSettings.customCategories.single.name, 'Chat');
     expect(vSettings.customCategories.single.words, ['veto', 'croquettes']);
+    expect(vSettings.statementBudgets[StatementCategory.custom1], 4550);
   });
 
   testWidgets('un budget se fixe depuis la famille', (pTester) async {

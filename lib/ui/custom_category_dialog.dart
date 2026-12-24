@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/custom_categories.dart';
+import '../logic/money.dart';
 import '../logic/statement_categories.dart';
 import '../state/settings_controller.dart';
 
@@ -21,6 +22,10 @@ Future<bool> askCustomCategory(
   }
   final vName = TextEditingController(text: vCurrent?.name ?? '');
   final vWords = TextEditingController(text: vCurrent?.words.join(', ') ?? '');
+  final vLimit = pSettings.statementBudgets[pSlot];
+  final vBudget = TextEditingController(
+    text: vLimit == null ? '' : (vLimit / 100).toStringAsFixed(vLimit % 100 == 0 ? 0 : 2),
+  );
   final vAction = await showDialog<String>(
     context: pContext,
     builder: (pDialog) => AlertDialog(
@@ -40,6 +45,12 @@ Future<bool> askCustomCategory(
               labelText: vTexts.customCategoryWords,
               helperText: vTexts.customCategoryWordsHint,
             ),
+          ),
+          TextField(
+            key: const Key('custom-category-budget'),
+            controller: vBudget,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: vTexts.customCategoryBudget),
           ),
         ],
       ),
@@ -61,6 +72,7 @@ Future<bool> askCustomCategory(
   );
   final vNewName = vName.text.trim();
   final vNewWords = parseCategoryWords(vWords.text);
+  final vNewBudget = parseCents(vBudget.text);
   // Pas de dispose ici : le dialogue se redessine encore pendant sa fermeture
   if (vAction == 'delete') {
     await pSettings.setCustomCategory(pSlot, null);
@@ -74,6 +86,7 @@ Future<bool> askCustomCategory(
     pSlot,
     CustomCategory(slot: pSlot, name: vNewName, words: vNewWords),
   );
+  await pSettings.setStatementBudget(pSlot, vNewBudget);
 
   return true;
 }

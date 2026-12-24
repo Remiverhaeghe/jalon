@@ -789,6 +789,7 @@
   "customCategoryName": "Nom",
   "customCategoryWords": "Mots du libellé",
   "customCategoryWordsHint": "Séparés par une virgule : véto, croquettes",
+  "customCategoryBudget": "Plafond mensuel en € (facultatif)",
   "customCategoryDelete": "Supprimer",
   "statementsAutoCategory": "Choix automatique",
   "statementsOneMonth": "Un seul mois dans ce relevé : ajoute-en d'autres pour voir les tendances.",
