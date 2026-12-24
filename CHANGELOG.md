@@ -20,6 +20,7 @@
 
 ### Ajouté
 
+- Contacts : une pastille chiffrée sur chaque fiche dit combien d'infos manquent (adresse, naissance, téléphone, e-mail) ; une coche quand tout est rempli.
 - Papiers : l'import de plusieurs PDF d'un coup propose aussi, ligne par ligne, de créer le dossier de la personne lue et de remplir sa fiche contact.
 - Relevés : jusqu'à six familles de dépenses à soi (nom et mots du libellé, par exemple « Chat » avec « véto, croquettes »), créées depuis le rangement d'un commerçant ; elles apparaissent dans la roue, les budgets et les alertes, et partent dans la sauvegarde.
 - Rappels : un bouton « Reporter d'un jour » dans la notification d'une échéance ouvre l'appli et décale les rappels de l'élément d'un jour, sans toucher à l'échéance.
