@@ -184,6 +184,7 @@ class HomeScreen extends StatelessWidget {
                           settings: settings,
                           items: items,
                           pcBridge: pcBridge,
+                          weeklySend: weeklySend,
                         ),
                       ),
                     ),
