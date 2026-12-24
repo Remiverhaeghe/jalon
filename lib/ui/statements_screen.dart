@@ -489,85 +489,125 @@ class _StatementsScreenState extends State<StatementsScreen> {
     return {for (final vEntry in vByAccount.entries) vEntry.key: mergeStatements(vEntry.value)};
   }
 
-  /// Tout le détail de l'analyse, sous les indicateurs.
+  /// Tout le détail à plat (l'écran des relevés seul).
   List<Widget> _detail(
     BuildContext pContext,
     AppLocalizations vTexts,
     List<StatementLine> vLines,
+  ) => [for (final vGroup in _detailGroups(pContext, vTexts, vLines)) ...vGroup];
+
+  /// Le détail rangé en trois paquets, chacun replié derrière un titre court (l'onglet Analyses).
+  Widget _groupedDetail(
+    BuildContext pContext,
+    AppLocalizations vTexts,
+    List<StatementLine> vLines,
+  ) {
+    final vGroups = _detailGroups(pContext, vTexts, vLines);
+    final vTitles = [
+      (Icons.donut_small_outlined, vTexts.statementsGroupSpending),
+      (Icons.event_repeat_outlined, vTexts.statementsGroupPayments),
+      (Icons.lightbulb_outline, vTexts.statementsGroupAdvice),
+    ];
+
+    return Column(
+      children: [
+        for (final (vAt, vGroup) in vGroups.indexed)
+          if (vGroup.isNotEmpty)
+            ExpansionTile(
+              key: Key('statements-group-$vAt'),
+              leading: Icon(vTitles[vAt].$1),
+              title: Text(vTitles[vAt].$2),
+              tilePadding: EdgeInsets.zero,
+              children: vGroup,
+            ),
+      ],
+    );
+  }
+
+  List<List<Widget>> _detailGroups(
+    BuildContext pContext,
+    AppLocalizations vTexts,
+    List<StatementLine> vLines,
   ) => [
-    ...statementsInsightsSection(
-      pContext,
-      vTexts,
-      pLines: vLines,
-      pRules: widget.settings?.statementRules ?? const {},
-    ),
-    ...[
-      ...statementsAccountsSection(
+    [
+      ...statementsInsightsSection(
         pContext,
         vTexts,
-        pSummaries: accountSummaries(
-          _linesByAccount(),
-          pOverrides: widget.settings?.statementRules ?? const {},
-        ),
+        pLines: vLines,
+        pRules: widget.settings?.statementRules ?? const {},
       ),
-      ...statementsYearSection(
+      ...[
+        ...statementsAccountsSection(
+          pContext,
+          vTexts,
+          pSummaries: accountSummaries(
+            _linesByAccount(),
+            pOverrides: widget.settings?.statementRules ?? const {},
+          ),
+        ),
+        ...statementsYearSection(
+          pContext,
+          vTexts,
+          pForecast: yearForecast(
+            vLines,
+            widget.items.now,
+            pOverrides: widget.settings?.statementRules ?? const {},
+          ),
+        ),
+        ...statementsForecastSection(
+          pContext,
+          vTexts,
+          pForecast: monthForecast(
+            vLines,
+            widget.items.now,
+            pOverrides: widget.settings?.statementRules ?? const {},
+          ),
+        ),
+      ],
+    ],
+    [
+      if (widget.settings != null)
+        ListenableBuilder(
+          listenable: widget.settings!,
+          builder: (pBuilder, _) => Column(
+            children: [
+              StatementsRentSection(lines: vLines, settings: widget.settings!),
+              StatementsExpenseSection(lines: vLines, settings: widget.settings!),
+            ],
+          ),
+        ),
+      ...StatementsSections(
+        lines: vLines,
+        skipped: _skipped,
+        checked: _checked,
+        failed: _failed,
+        items: widget.items,
+        settings: widget.settings,
+        added: _added,
+        onAdd: _add,
+        onChanged: () => setState(() {}),
+      ).build(pContext, vTexts),
+    ],
+    [
+      ...statementsAdviceSections(
         pContext,
         vTexts,
-        pForecast: yearForecast(
-          vLines,
-          widget.items.now,
-          pOverrides: widget.settings?.statementRules ?? const {},
-        ),
+        pLines: vLines,
+        pRules: widget.settings?.statementRules ?? const {},
+        pNow: widget.items.now,
+        pSettings: widget.settings,
+        pOnChanged: () => setState(() {}),
       ),
-      ...statementsForecastSection(
+      ...statementsMoneySections(
         pContext,
         vTexts,
-        pForecast: monthForecast(
-          vLines,
-          widget.items.now,
-          pOverrides: widget.settings?.statementRules ?? const {},
-        ),
+        pLines: vLines,
+        pRules: widget.settings?.statementRules ?? const {},
+        pNow: widget.items.now,
+        pSettings: widget.settings,
+        pClipboard: widget.clipboard,
       ),
     ],
-    if (widget.settings != null)
-      ListenableBuilder(
-        listenable: widget.settings!,
-        builder: (pBuilder, _) => Column(
-          children: [
-            StatementsRentSection(lines: vLines, settings: widget.settings!),
-            StatementsExpenseSection(lines: vLines, settings: widget.settings!),
-          ],
-        ),
-      ),
-    ...StatementsSections(
-      lines: vLines,
-      skipped: _skipped,
-      checked: _checked,
-      failed: _failed,
-      items: widget.items,
-      settings: widget.settings,
-      added: _added,
-      onAdd: _add,
-      onChanged: () => setState(() {}),
-    ).build(pContext, vTexts),
-    ...statementsAdviceSections(
-      pContext,
-      vTexts,
-      pLines: vLines,
-      pRules: widget.settings?.statementRules ?? const {},
-      pNow: widget.items.now,
-      pSettings: widget.settings,
-      pOnChanged: () => setState(() {}),
-    ),
-    ...statementsMoneySections(
-      pContext,
-      vTexts,
-      pLines: vLines,
-      pRules: widget.settings?.statementRules ?? const {},
-      pNow: widget.items.now,
-      pSettings: widget.settings,
-      pClipboard: widget.clipboard,
-    ),
   ];
 
   @override
@@ -675,7 +715,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 key: const Key('statements-detail'),
                 title: Text(vTexts.statementsDetail),
                 tilePadding: EdgeInsets.zero,
-                children: _detail(pContext, vTexts, vLines),
+                children: [_groupedDetail(pContext, vTexts, vLines)],
               )
             else if (vLines.isNotEmpty)
               ..._detail(pContext, vTexts, vLines),
