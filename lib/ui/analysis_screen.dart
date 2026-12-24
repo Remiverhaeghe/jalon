@@ -42,13 +42,11 @@ class AnalysisScreen extends StatelessWidget {
     required Key pKey,
     required IconData pIcon,
     required String pTitle,
-    required String pHint,
     required WidgetBuilder pBuilder,
   }) => ListTile(
     key: pKey,
     leading: Icon(pIcon),
     title: Text(pTitle),
-    subtitle: Text(pHint),
     trailing: const Icon(Icons.chevron_right),
     onTap: () => Navigator.of(pContext).push(MaterialPageRoute<void>(builder: pBuilder)),
   );
@@ -109,7 +107,6 @@ class AnalysisScreen extends StatelessWidget {
             pKey: const Key('analysis-reviews'),
             pIcon: Icons.insights_outlined,
             pTitle: vTexts.reviewsOpen,
-            pHint: vTexts.analysisReviewsHint,
             pBuilder: (_) => ReviewsScreen(items: items, settings: vSettings, papers: papers),
           ),
           _tile(
@@ -117,7 +114,6 @@ class AnalysisScreen extends StatelessWidget {
             pKey: const Key('analysis-statements'),
             pIcon: Icons.account_balance_outlined,
             pTitle: vTexts.statementsTitle,
-            pHint: vTexts.analysisStatementsHint,
             pBuilder: (_) => StatementsScreen(
               items: items,
               settings: vSettings,
@@ -132,7 +128,6 @@ class AnalysisScreen extends StatelessWidget {
               pKey: const Key('analysis-budget'),
               pIcon: Icons.pie_chart_outline,
               pTitle: vTexts.yearBudgetTitle,
-              pHint: vTexts.analysisBudgetHint,
               pBuilder: (_) => _budgetScreen(vSettings),
             ),
           _tile(
@@ -140,7 +135,6 @@ class AnalysisScreen extends StatelessWidget {
             pKey: const Key('analysis-warranties'),
             pIcon: Icons.shield_outlined,
             pTitle: vTexts.warrantyYearTitle,
-            pHint: vTexts.analysisWarrantiesHint,
             pBuilder: (_) => WarrantyYearScreen(items: items),
           ),
         ],

@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Analyses : les phrases deviennent des chiffres rangés en rangées (par compte, fin du mois, année au rythme actuel) et les tuiles de l'écran n'ont plus de sous-titre.
 - Écrans : les textes explicatifs longs (aide, introduction, conseil) se replient sur deux lignes avec une flèche pour tout lire, dans une trentaine d'écrans, pour alléger la lecture.
 
 ### Corrigé
