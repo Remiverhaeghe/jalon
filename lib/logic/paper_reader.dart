@@ -4,6 +4,8 @@
 /// en lettres, le nom du dossier cherché dans le texte.
 library;
 
+import 'paper_contact.dart';
+import 'paper_person.dart';
 import 'papers.dart';
 import 'text_quality.dart';
 
@@ -135,7 +137,7 @@ String plainText(String pText) {
 
 /// Ce qui a été compris d'un papier ; un champ nul quand rien de sûr n'a été trouvé.
 class PaperReading {
-  const PaperReading({this.kind, this.period, this.folderId});
+  const PaperReading({this.kind, this.period, this.folderId, this.person, this.contact});
 
   final PaperKind? kind;
 
@@ -145,7 +147,15 @@ class PaperReading {
   /// Dossier de la personne dont le nom apparaît dans le texte.
   final String? folderId;
 
-  bool get isEmpty => kind == null && period == null && folderId == null;
+  /// Nom de la personne lu sur le papier quand aucun dossier ne porte son nom ; sert à proposer d'en
+  /// créer un.
+  final String? person;
+
+  /// Adresse et naissance lues sur le papier, pour remplir la fiche contact ; null si rien lu.
+  final PaperContact? contact;
+
+  bool get isEmpty =>
+      kind == null && period == null && folderId == null && person == null && contact == null;
 }
 
 /// Nombre de mots-clés de chaque sorte qui répondent à [pFound] ; les sortes sans mot trouvé
@@ -279,10 +289,16 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
   final vPlain = plainText(pText);
   final vKind = readPaperKind(vPlain);
   final vPeriod = readPaperPeriod(vPlain);
+  final vFolderId = readPaperFolder(vPlain, pFolders);
 
   return PaperReading(
     kind: vKind,
     period: vPeriod == null || vKind == null ? vPeriod : periodOf(vPeriod, vKind.cadence),
-    folderId: readPaperFolder(vPlain, pFolders),
+    folderId: vFolderId,
+    person: vFolderId == null ? readPaperPerson(pText) : null,
+    contact: switch (readPaperContact(pText)) {
+      final PaperContact vContact when !vContact.isEmpty => vContact,
+      _ => null,
+    },
   );
 }
