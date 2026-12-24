@@ -1,7 +1,7 @@
 import 'item.dart';
 
 /// Lien d'une personne avec celle qu'on accompagne.
-enum PersonRole { concerned, spouse, child, parent, sibling, family, friend, other }
+enum PersonRole { concerned, parent, sibling, spouse, child, family, friend, other }
 
 /// Une fiche d'identité pour remplir les dossiers sans tout retaper : nom, naissance, adresse,
 /// téléphones. Tout reste sur le téléphone.

@@ -76,7 +76,8 @@ final _born = RegExp(
 );
 
 final _birthLabel = RegExp(
-  r"(?:lieu[ \t]+de[ \t]+naissance|place[ \t]+of[ \t]+birth)[ \t]*[:/]?[ \t]*\n?[ \t]*([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'\-]+(?:[ \t]+[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'\-]+)?)",
+  r"(?:lieu[ \t]+de[ \t]+naissance)[ \t]*(?:/[ \t]*place[ \t]+of[ \t]+birth)?[ \t]*[:/]?[ \t]*\n?[ \t]*"
+  r"([A-Za-zÀ-ÖØ-öø-ÿ'\-]+(?:[ \t]+[A-Za-zÀ-ÖØ-öø-ÿ'\-]+)?)",
   caseSensitive: false,
 );
 
@@ -102,8 +103,11 @@ PaperContact readPaperContact(String pText) {
   };
   if (vPlace.isEmpty) {
     vPlace = switch (_birthLabel.firstMatch(pText)) {
-      final RegExpMatch vMatch => _city(vMatch[1]!),
-      null => '',
+      // Un lieu s'écrit avec une majuscule : « Place of » ou une phrase n'en est pas un.
+      final RegExpMatch vMatch when vMatch[1]![0] == vMatch[1]![0].toUpperCase() => _city(
+        vMatch[1]!,
+      ),
+      _ => '',
     };
   }
 
