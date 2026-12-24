@@ -44,7 +44,9 @@ void main() {
   testWidgets('une ligne de tableau met le montant à droite, le repère dessous', (pTester) async {
     await pTester.pumpWidget(
       localized(
-        const Scaffold(body: LineRow(label: 'Courses', value: '120,00 €', hint: '12 déc.')),
+        const Scaffold(
+          body: LineRow(label: 'Courses', value: '120,00 €', hint: '12 déc.'),
+        ),
       ),
     );
 
