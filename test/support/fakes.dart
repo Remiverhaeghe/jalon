@@ -112,6 +112,20 @@ class MemoryProofStore implements ProofStore {
     return vName;
   }
 
+  /// Noms que « plusieurs PDF » rend, dans l'ordre.
+  final batch = <String>[];
+
+  @override
+  Future<List<(String, String)>> addPdfs(String Function() pNewId) async {
+    final rKept = <(String, String)>[];
+    for (final vName in batch) {
+      names.add(vName);
+      rKept.add((pNewId(), vName));
+    }
+
+    return rKept;
+  }
+
   @override
   ImageProvider? image(String pName) => names.contains(pName) ? MemoryImage(_pixel) : null;
 
