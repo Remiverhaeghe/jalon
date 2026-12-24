@@ -1,0 +1,68 @@
+import 'dart:convert';
+
+import '../logic/budget_alert.dart';
+import '../logic/papers.dart';
+import '../logic/statement.dart';
+import '../logic/statement_review.dart';
+import '../logic/statement_text.dart';
+import '../storage/pdf_text.dart';
+import 'papers_controller.dart';
+import 'settings_controller.dart';
+
+/// Relevés rangés relus à l'ouverture : les plus récents seulement, pour ne pas ralentir le
+/// démarrage.
+const budgetRefreshMax = 6;
+
+/// Recalcule à l'ouverture les alertes de budget de l'accueil à partir des relevés rangés, sans
+/// attendre qu'on ouvre l'écran Relevés. Ne fait rien sans plafond réglé. Les scans ne sont pas
+/// relus par reconnaissance de texte (trop long), les dossiers chiffrés non plus. Rien du contenu
+/// des relevés n'est journalisé.
+Future<void> refreshBudgetAlerts({
+  required PapersController pPapers,
+  required SettingsController pSettings,
+  PdfTextReader pPdfReader = readPdfText,
+}) async {
+  final vBudgets = pSettings.statementBudgets;
+  final vStore = pPapers.proofs;
+  if (vBudgets.isEmpty || vStore == null) {
+    return;
+  }
+  final vStatements = <Paper>[
+    for (final vFolder in pPapers.folders)
+      for (final vPaper in pPapers.papersFor(vFolder.id))
+        if (vPaper.kind == PaperKind.bankStatement && vPaper.proof != null) vPaper,
+  ]..sort((pA, pB) => pB.period.compareTo(pA.period));
+  final vFiles = <List<StatementLine>>[];
+  for (final vPaper in vStatements.take(budgetRefreshMax)) {
+    // Une pause entre deux relevés laisse l'écran respirer pendant la lecture des PDF
+    await Future<void>.delayed(Duration.zero);
+    final vBytes = await vStore.read(vPaper.proof!);
+    if (vBytes == null) {
+      continue;
+    }
+    final vIsPdf = isPdfBytes(vBytes);
+    final String vText;
+    try {
+      vText = vIsPdf ? pPdfReader(vBytes) : utf8.decode(vBytes, allowMalformed: true);
+    } on Object {
+      continue;
+    }
+    final vLines = statementFromText(vText, pIsPdf: vIsPdf)?.lines;
+    if (vLines != null && vLines.isNotEmpty) {
+      vFiles.add(vLines);
+    }
+  }
+  final vMerged = mergeStatements(vFiles);
+  if (vMerged.isEmpty) {
+    return;
+  }
+  final vMonth = monthOf(
+    vMerged.map((pLine) => pLine.date).reduce((pA, pB) => pA.isAfter(pB) ? pA : pB),
+  );
+  await pSettings.setBudgetAlerts(
+    budgetAlertsOf(
+      budgetStatuses(vMerged, vBudgets, vMonth, pOverrides: pSettings.statementRules),
+      vMonth,
+    ),
+  );
+}
