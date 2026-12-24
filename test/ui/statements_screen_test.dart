@@ -339,7 +339,8 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('statements-rent')), findsOneWidget);
-    expect(find.textContaining('Studio fictif · novembre 2026'), findsOneWidget);
+    expect(find.text('Studio fictif'), findsOneWidget);
+    expect(find.text('novembre 2026'), findsOneWidget);
 
     await pTester.ensureVisible(find.byKey(const Key('statements-rent-apply')));
     await pTester.tap(find.byKey(const Key('statements-rent-apply')));
