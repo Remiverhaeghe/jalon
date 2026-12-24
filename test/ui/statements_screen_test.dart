@@ -65,7 +65,13 @@ Future<ItemsController> _open(
         sealIterations: 1000,
         clipboard: pClipboard ?? MemoryClipboard(),
         pickFile: pPick,
-        pickFiles: pPickMany ?? () async => const [],
+        pickFiles:
+            pPickMany ??
+            () async {
+              final vBytes = await pPick();
+
+              return vBytes == null ? const [] : [vBytes];
+            },
         pdfReader: pReader ?? (_) => throw StateError('pas de PDF'),
         ocrReader: pOcr ?? (_) async => null,
       ),
@@ -123,7 +129,7 @@ void main() {
 
   testWidgets('plusieurs relevés choisis d\'un coup sont lus ensemble', (pTester) async {
     await _open(pTester, () async => null, pPickMany: () async => [_bytes(_csv()), _bytes(_csv())]);
-    await pTester.tap(find.byKey(const Key('statements-pick-many')));
+    await pTester.tap(find.byKey(const Key('statements-pick')));
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('insights-title')), findsOneWidget);
@@ -408,7 +414,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('statements-pick')));
     await pTester.pumpAndSettle();
     expect(find.textContaining('9 opérations lues'), findsOneWidget);
-    await pTester.tap(find.byKey(const Key('statements-append')));
+    await pTester.tap(find.byKey(const Key('statements-pick')));
     await pTester.pumpAndSettle();
 
     expect(find.textContaining('9 opérations lues'), findsOneWidget);
@@ -476,6 +482,8 @@ void main() {
     await _open(pTester, () async => _bytes(_csv()), pSharer: vSharer);
     await pTester.tap(find.byKey(const Key('statements-pick')));
     await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('statements-more')));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('statements-export')));
     await pTester.pumpAndSettle();
     await pTester.enterText(find.byKey(const Key('pack-pass')), 'motdepasse1');
@@ -504,6 +512,8 @@ void main() {
     await _open(pTester, () async => _bytes(_csv()), pSharer: vSharer);
     await pTester.tap(find.byKey(const Key('statements-pick')));
     await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('statements-more')));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('statements-export-csv')));
     await pTester.pumpAndSettle();
 
@@ -515,6 +525,8 @@ void main() {
     final vSharer = MemoryFileSharer();
     await _open(pTester, () async => _bytes(_csv()), pSharer: vSharer);
     await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('statements-more')));
     await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('statements-export')));
     await pTester.pumpAndSettle();

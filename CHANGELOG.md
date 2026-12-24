@@ -20,6 +20,7 @@
 
 ### Ajouté
 
+- Relevés : un seul bouton « Ajouter des relevés » (un ou plusieurs, réunis sans doublons à ce qui est déjà lu) ; les exports passent dans un menu en haut de l'écran.
 - Contacts : une fiche dont le nom correspond à un dossier de papiers montre un bouton « Ses papiers » qui ouvre ce dossier.
 - Papiers : l'import de plusieurs PDF propose « Créer les dossiers » : un geste crée le dossier de chaque personne lue sans dossier et y range ses papiers.
 - Rappels : la notification d'une échéance propose aussi « Reporter d'une semaine », à côté de « Reporter d'un jour ».
