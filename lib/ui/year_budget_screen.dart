@@ -11,6 +11,7 @@ import '../state/settings_controller.dart';
 import 'borne_mark.dart';
 import 'installment_dialog.dart';
 import 'expandable_text.dart';
+import 'figure_row.dart';
 
 /// Les grosses dépenses d'une année, mois par mois, et ce qu'il faut mettre de côté chaque mois
 /// pour les couvrir.
@@ -133,23 +134,24 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                   family: DueFamily.subscription,
                 )
               else ...[
-                ListTile(
+                FigureRow(
                   key: const Key('budget-total'),
-                  title: Text(vTexts.yearBudgetTotal(money(vProvision.totalCents))),
-                  subtitle: Text(vTexts.yearBudgetMonthly(money(vProvision.monthlyCents))),
+                  figures: [
+                    Figure(label: vTexts.figBigExpenses, value: money(vProvision.totalCents)),
+                    Figure(label: vTexts.figMonthly, value: money(vProvision.monthlyCents)),
+                  ],
                 ),
                 if (vProvision.monthsLeft > 0 && vProvision.remainingCents > 0)
-                  ListTile(
+                  FigureRow(
                     key: const Key('budget-remaining'),
-                    title: Text(
-                      vTexts.yearBudgetRemaining(
-                        money(vProvision.remainingCents),
-                        vProvision.monthsLeft,
+                    figures: [
+                      Figure(label: vTexts.figToPay, value: money(vProvision.remainingCents)),
+                      Figure(label: vTexts.figMonthsLeft, value: '${vProvision.monthsLeft}'),
+                      Figure(
+                        label: vTexts.figMonthly,
+                        value: money(vProvision.remainingMonthlyCents),
                       ),
-                    ),
-                    subtitle: Text(
-                      vTexts.yearBudgetRemainingMonthly(money(vProvision.remainingMonthlyCents)),
-                    ),
+                    ],
                   ),
                 for (var vIndex = 0; vIndex < 12; vIndex++)
                   if (vTotals[vIndex] > 0) ...[

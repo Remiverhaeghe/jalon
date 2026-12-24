@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Budget de l'année : le total, ce qu'il reste à payer et la somme à mettre de côté par mois sont des chiffres en rangées au lieu de phrases.
 - Analyses : conseils (un titre, un chiffre, la phrase au toucher), déclaration trimestrielle, entrées et dépenses, mois par mois, loyers et dépenses de logement, paiements en double et hausses passent en chiffres et en petits tableaux au lieu de phrases.
 - Analyses : « À retenir » montre la part gardée et les charges fixes en chiffres, et les grosses dépenses, écarts de l'an dernier et paiements inhabituels en lignes à deux colonnes au lieu de phrases.
 - Analyses : les phrases deviennent des chiffres rangés en rangées (par compte, fin du mois, année au rythme actuel) et les tuiles de l'écran n'ont plus de sous-titre.
