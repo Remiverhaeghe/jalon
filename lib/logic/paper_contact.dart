@@ -1,0 +1,159 @@
+/// Coordonnées de la personne lues sur un papier (adresse du destinataire, naissance), pour
+/// remplir sa fiche contact. Lu seulement sur le téléphone ; rien de lu n'est écrit dans un journal.
+/// Seule l'adresse placée juste sous le nom du destinataire est prise : les coordonnées de la
+/// banque ou de l'employeur (téléphone, e-mail, siège) ne sont jamais lues.
+library;
+
+import 'people.dart';
+
+class PaperContact {
+  const PaperContact({this.address = '', this.birthDate, this.birthPlace = ''});
+
+  final String address;
+  final DateTime? birthDate;
+  final String birthPlace;
+
+  bool get isEmpty => address.isEmpty && birthDate == null && birthPlace.isEmpty;
+}
+
+final _salutationLine = RegExp(
+  r'^[ \t]*(?:Monsieur|MONSIEUR|Madame|MADAME|Mademoiselle|MADEMOISELLE|M OU MME|M ET MME|'
+  r'MME OU M|Mme|MME|Mlle|MLLE|Mr|MR|M\.?)[ \t]+[A-ZÀ-ÖØ-Þ]',
+);
+
+final _street = RegExp(
+  r'^[ \t]*\d{1,4}(?:[ \t]?(?:bis|ter|BIS|TER))?[ ,]+(?:rue|RUE|Rue|avenue|AVENUE|Avenue|av\.|AV\.|'
+  r'boulevard|BOULEVARD|Boulevard|bd|BD|chemin|CHEMIN|Chemin|impasse|IMPASSE|Impasse|'
+  r'all[ée]e|ALL[ÉE]E|Allée|place|PLACE|Place|route|ROUTE|Route|square|SQUARE|Square|quai|QUAI|'
+  r'Quai|cours|COURS|Cours|passage|PASSAGE|Passage|r[ée]sidence|R[ÉE]SIDENCE|Résidence|'
+  r'lotissement|LOTISSEMENT|Lotissement)\b[^\n]{2,70}$',
+);
+
+final _postal = RegExp(r"^[ \t]*(\d{5})[ \t]+([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ' \-]{1,40})[ \t]*$");
+
+String _city(String pCity) => pCity
+    .trim()
+    .split(RegExp(r'[ \t]+'))
+    .map(
+      (pWord) => pWord
+          .split('-')
+          .map(
+            (pPart) => pPart.isEmpty
+                ? pPart
+                : '${pPart[0].toUpperCase()}${pPart.substring(1).toLowerCase()}',
+          )
+          .join('-'),
+    )
+    .join(' ');
+
+/// Adresse de la rue et ville sous la ligne du destinataire (cinq lignes au plus après lui).
+String _addressBelowName(List<String> pLines) {
+  for (var vIndex = 0; vIndex < pLines.length; vIndex++) {
+    if (!_salutationLine.hasMatch(pLines[vIndex])) {
+      continue;
+    }
+    final vEnd = vIndex + 6 < pLines.length ? vIndex + 6 : pLines.length;
+    for (var vStreet = vIndex + 1; vStreet < vEnd; vStreet++) {
+      if (!_street.hasMatch(pLines[vStreet])) {
+        continue;
+      }
+      for (var vTown = vStreet + 1; vTown < vEnd + 1 && vTown < pLines.length; vTown++) {
+        final vMatch = _postal.firstMatch(pLines[vTown]);
+        if (vMatch != null) {
+          return '${pLines[vStreet].trim()}, ${vMatch[1]} ${_city(vMatch[2]!)}';
+        }
+      }
+    }
+  }
+
+  return '';
+}
+
+final _born = RegExp(
+  r'n[ée]{1,2}(?:\(e\))?[ \t]+le[ \t]+(\d{1,2}[/.\-]\d{1,2}[/.\-]\d{4})'
+  r"(?:[ \t]+[àa][ \t]+([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'\-]+(?:[ \t]+[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'\-]+)?))?",
+  caseSensitive: false,
+);
+
+final _birthLabel = RegExp(
+  r"(?:lieu[ \t]+de[ \t]+naissance|place[ \t]+of[ \t]+birth)[ \t]*[:/]?[ \t]*\n?[ \t]*([A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'\-]+(?:[ \t]+[A-ZÀ-ÖØ-Þ][A-Za-zÀ-ÖØ-öø-ÿ'\-]+)?)",
+  caseSensitive: false,
+);
+
+final _birthDateLabel = RegExp(
+  r'(?:date[ \t]+de[ \t]+naissance|date[ \t]+of[ \t]+birth)[ \t]*[:/]?[ \t]*\n?[ \t]*'
+  r'(\d{1,2}[ /.\-]\d{1,2}[ /.\-]\d{4})',
+  caseSensitive: false,
+);
+
+/// Coordonnées lues sur le texte brut [pText] ; vide quand rien n'est sûr.
+PaperContact readPaperContact(String pText) {
+  final vAddress = _addressBelowName(pText.split(RegExp(r'\r?\n')));
+  DateTime? vBirth;
+  var vPlace = '';
+  final vBorn = _born.firstMatch(pText);
+  if (vBorn != null) {
+    vBirth = parseFrenchDate(vBorn[1]!);
+    vPlace = vBorn[2] == null ? '' : _city(vBorn[2]!);
+  }
+  vBirth ??= switch (_birthDateLabel.firstMatch(pText)) {
+    final RegExpMatch vMatch => parseFrenchDate(vMatch[1]!.replaceAll(' ', '/')),
+    null => null,
+  };
+  if (vPlace.isEmpty) {
+    vPlace = switch (_birthLabel.firstMatch(pText)) {
+      final RegExpMatch vMatch => _city(vMatch[1]!),
+      null => '',
+    };
+  }
+
+  return PaperContact(address: vAddress, birthDate: vBirth, birthPlace: vPlace);
+}
+
+/// Fiche [pPerson] complétée par [pContact] : seuls les champs vides se remplissent, rien de saisi
+/// n'est écrasé.
+Person completePerson(Person pPerson, PaperContact pContact) => Person(
+  id: pPerson.id,
+  role: pPerson.role,
+  lastName: pPerson.lastName,
+  firstName: pPerson.firstName,
+  birthDate: pPerson.birthDate ?? pContact.birthDate,
+  birthPlace: pPerson.birthPlace.isEmpty ? pContact.birthPlace : pPerson.birthPlace,
+  address: pPerson.address.isEmpty ? pContact.address : pPerson.address,
+  phone: pPerson.phone,
+  mobile: pPerson.mobile,
+  email: pPerson.email,
+);
+
+String _key(String pName) {
+  final vWords = pName.toLowerCase().split(RegExp(r'[ \t]+'))..sort();
+
+  return vWords.join(' ');
+}
+
+/// La fiche qui porte le nom [pName] (dans un sens ou dans l'autre), ou null.
+Person? personNamed(List<Person> pPeople, String pName) {
+  final vKey = _key(pName.trim());
+  for (final vPerson in pPeople) {
+    if (_key('${vPerson.firstName.trim()} ${vPerson.lastName.trim()}') == vKey) {
+      return vPerson;
+    }
+  }
+
+  return null;
+}
+
+/// Nouvelle fiche au nom [pName] (« Prénom Nom ») avec les coordonnées lues.
+Person newPerson(String pId, String pName, PaperContact pContact) {
+  final vWords = pName.trim().split(RegExp(r'[ \t]+'));
+
+  return completePerson(
+    Person(
+      id: pId,
+      role: PersonRole.other,
+      firstName: vWords.first,
+      lastName: vWords.skip(1).join(' '),
+    ),
+    pContact,
+  );
+}

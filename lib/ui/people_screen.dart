@@ -16,6 +16,8 @@ String personRoleLabel(AppLocalizations pTexts, PersonRole pRole) => switch (pRo
   PersonRole.sibling => pTexts.peopleRoleSibling,
   PersonRole.spouse => pTexts.peopleRoleSpouse,
   PersonRole.child => pTexts.peopleRoleChild,
+  PersonRole.family => pTexts.peopleRoleFamily,
+  PersonRole.friend => pTexts.peopleRoleFriend,
   PersonRole.other => pTexts.peopleRoleOther,
 };
 

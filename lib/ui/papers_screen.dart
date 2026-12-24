@@ -317,7 +317,7 @@ class PapersScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: FilledButton.icon(
                   key: const Key('import-paper'),
-                  onPressed: () => importPaper(pContext, papers),
+                  onPressed: () => importPaper(pContext, papers, settings: settings),
                   icon: const Icon(Icons.upload_file_outlined),
                   label: Text(vTexts.importTitle),
                 ),
