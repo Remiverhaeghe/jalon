@@ -100,4 +100,29 @@ void main() {
 
     expect(find.byKey(const Key('paper-send-p')), findsNothing);
   });
+
+  testWidgets('tout le dossier part au PC, un fichier par papier', (pTester) async {
+    final vKeys = await newRecoveryKeys();
+    final vLink = MemoryPcLink();
+    await _open(
+      pTester,
+      pWeekly: MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey)),
+      pLink: vLink,
+    );
+    await pTester.tap(find.byKey(const Key('folder-send-pc')));
+    await pTester.pumpAndSettle();
+
+    expect(vLink.sent.keys.single, startsWith('jalon-papier-1-'));
+    expect(find.text('1 papier envoyé au PC, chiffré.'), findsOneWidget);
+  });
+
+  testWidgets('envoyer le dossier sans clé le dit et ne part rien', (pTester) async {
+    final vLink = MemoryPcLink();
+    await _open(pTester, pWeekly: MemoryWeeklySendStore(), pLink: vLink);
+    await pTester.tap(find.byKey(const Key('folder-send-pc')));
+    await pTester.pumpAndSettle();
+
+    expect(vLink.sent, isEmpty);
+    expect(find.textContaining('envoi chaque semaine'), findsOneWidget);
+  });
 }

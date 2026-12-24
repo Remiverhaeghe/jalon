@@ -18,7 +18,12 @@ class PcBoxResult {
 
 /// Propose les fichiers que le PC garde pour Jalon (dossier `a-envoyer` du récepteur), tous
 /// cochés, et rapporte ceux que l'on garde. Rien ne part du téléphone que le jeton, en en-tête.
-Future<PcBoxResult> pickFromPc(BuildContext pContext, PcBridgeStore pStore, PcLink pLink) async {
+Future<PcBoxResult> pickFromPc(
+  BuildContext pContext,
+  PcBridgeStore pStore,
+  PcLink pLink, {
+  DateTime Function() now = DateTime.now,
+}) async {
   final vTexts = AppLocalizations.of(pContext);
   final vBridge = await readyPcBridge(pContext, pStore);
   if (vBridge == null || !pContext.mounted) {
@@ -46,6 +51,7 @@ Future<PcBoxResult> pickFromPc(BuildContext pContext, PcBridgeStore pStore, PcLi
       vFiles.add(await pLink.fetch(vBridge, vFile.name));
     }
     noteActivity('pont', '${vFiles.length} fichier(s) récupéré(s)');
+    await pStore.save(vBridge.withLastFetch(now()));
 
     return PcBoxResult(files: vFiles);
   } on PcLinkException catch (pError) {

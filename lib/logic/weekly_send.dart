@@ -101,3 +101,21 @@ SendLevel? sendLevelOf(WeeklySend pSend, DateTime pNow) {
 
   return vDays >= weeklySendDays ? SendLevel.late : SendLevel.fresh;
 }
+
+/// Niveau de la dernière récupération réussie sur le PC, avec les mêmes seuils que l'envoi : à jour
+/// jusqu'à une semaine, en retard jusqu'à trois, silencieux au-delà. Null tant qu'il n'y en a pas
+/// eu ; une date dans le futur compte comme en retard.
+SendLevel? fetchLevelOf(DateTime? pLastFetch, DateTime pNow) {
+  if (pLastFetch == null) {
+    return null;
+  }
+  if (pLastFetch.isAfter(pNow)) {
+    return SendLevel.late;
+  }
+  final vDays = pNow.difference(pLastFetch).inDays;
+  if (vDays >= weeklySendLateDays) {
+    return SendLevel.silent;
+  }
+
+  return vDays >= weeklySendDays ? SendLevel.late : SendLevel.fresh;
+}

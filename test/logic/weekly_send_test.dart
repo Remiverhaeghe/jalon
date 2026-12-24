@@ -68,4 +68,19 @@ void main() {
       expect(sendLevelOf(vOn.copyWith(lastSent: DateTime(2027)), vNow), SendLevel.late);
     });
   });
+
+  group('niveau de la dernière récupération', () {
+    final vNow = DateTime(2026, 12, 18);
+
+    test('rien tant qu\'il n\'y a pas eu de récupération', () {
+      expect(fetchLevelOf(null, vNow), isNull);
+    });
+
+    test('à jour, en retard, silencieux selon l\'âge', () {
+      expect(fetchLevelOf(DateTime(2026, 12, 12), vNow), SendLevel.fresh);
+      expect(fetchLevelOf(DateTime(2026, 12, 11), vNow), SendLevel.late);
+      expect(fetchLevelOf(DateTime(2026, 11, 27), vNow), SendLevel.silent);
+      expect(fetchLevelOf(DateTime(2027), vNow), SendLevel.late);
+    });
+  });
 }
