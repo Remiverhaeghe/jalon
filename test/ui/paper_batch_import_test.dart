@@ -229,10 +229,15 @@ void main() {
   testWidgets('après un import, la sauvegarde chiffrée part sur le PC si l\'envoi est prêt', (
     pTester,
   ) async {
-    final vProofs = MemoryProofStore()..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
+    final vProofs = MemoryProofStore()
+      ..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
     final vLink = MemoryPcLink()..box['bulletin.pdf'] = '%PDF-1.4 fictif';
     final vPapers = PapersController(
-      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'p', name: 'Paul Fictif')])),
+      MemoryPaperStore(
+        const PaperData(
+          folders: [PaperFolder(id: 'p', name: 'Paul Fictif')],
+        ),
+      ),
       proofs: vProofs,
       clock: () => _now,
     );

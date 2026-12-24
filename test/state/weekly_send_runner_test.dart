@@ -136,14 +136,17 @@ void main() {
   );
 
   group('envoi tout de suite après un import', () {
-    Future<WeeklySendResult> now(MemoryWeeklySendStore pStore, MemoryPcLink pLink, PcBridge pBridge) =>
-        sendBackupNow(
-          pStore: pStore,
-          pBridgeStore: MemoryPcBridgeStore(pBridge),
-          pLink: pLink,
-          pItems: vItems,
-          pNow: fixedNow,
-        );
+    Future<WeeklySendResult> now(
+      MemoryWeeklySendStore pStore,
+      MemoryPcLink pLink,
+      PcBridge pBridge,
+    ) => sendBackupNow(
+      pStore: pStore,
+      pBridgeStore: MemoryPcBridgeStore(pBridge),
+      pLink: pLink,
+      pItems: vItems,
+      pNow: fixedNow,
+    );
 
     test('dépose seulement la sauvegarde chiffrée pour la clé', () async {
       final vStore = MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey));
