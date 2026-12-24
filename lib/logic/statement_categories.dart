@@ -14,6 +14,23 @@ enum StatementCategory {
   savings,
   fees,
   other,
+
+  /// Six places pour les familles que l'utilisateur crée lui-même (nom et mots-clés).
+  custom1,
+  custom2,
+  custom3,
+  custom4,
+  custom5,
+  custom6;
+
+  /// Vrai pour une famille créée par l'utilisateur.
+  bool get isCustom => index >= StatementCategory.custom1.index;
+}
+
+/// Mots-clés des familles de l'utilisateur, posés par les réglages ; ils passent avant les mots
+/// connus mais après le choix fait pour un commerçant.
+abstract final class CustomCategoryRules {
+  static List<(StatementCategory, List<String>)> rules = const [];
 }
 
 /// Mots (entiers, sans accents) qui rangent un libellé ; le premier groupe qui correspond gagne,
@@ -151,6 +168,11 @@ StatementCategory categorize(
     return vChosen;
   }
   final vText = ' ${normalizeLabel(pLabel)} ';
+  for (final (vCategory, vWords) in CustomCategoryRules.rules) {
+    if (vWords.any((pWord) => vText.contains(' $pWord '))) {
+      return vCategory;
+    }
+  }
   for (final (vCategory, vWords) in _rules) {
     if (vCategory == StatementCategory.income && pCents <= 0) {
       continue;

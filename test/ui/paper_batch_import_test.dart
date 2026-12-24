@@ -94,4 +94,27 @@ void main() {
     expect(vPapers.data.papers, isEmpty);
     expect(vProofs.removed, ['a.pdf']);
   });
+
+  testWidgets('une personne lue sans dossier : la ligne se corrige en créant son dossier', (
+    pTester,
+  ) async {
+    final vProofs = MemoryProofStore()
+      ..batch.add('a.pdf')
+      ..text = 'Bulletin de salaire, période du 01/11/2026\nMonsieur MARC FICTIF\n1 rue Demo';
+    final vPapers = await _open(pTester, vProofs, const [
+      PaperFolder(id: 'p', name: 'Autre personne'),
+    ]);
+
+    await pTester.tap(find.byKey(const Key('batch-edit-0')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('import-new-folder')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('import-save')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('batch-save')));
+    await pTester.pumpAndSettle();
+
+    final vCreated = vPapers.folders.firstWhere((pFolder) => pFolder.name == 'Marc Fictif');
+    expect(vPapers.data.papers.single.folderId, vCreated.id);
+  });
 }

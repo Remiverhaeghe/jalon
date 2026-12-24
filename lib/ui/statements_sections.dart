@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/custom_categories.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
 import '../logic/statement.dart';
@@ -11,6 +12,7 @@ import '../logic/statement_recurring.dart';
 import '../logic/statement_review.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
+import 'custom_category_dialog.dart';
 
 /// Les blocs de résultat de l'écran Relevés, calculés d'après les lignes déjà lues.
 class StatementsSections {
@@ -50,6 +52,12 @@ class StatementsSections {
         StatementCategory.savings => pTexts.statementsCatSavings,
         StatementCategory.fees => pTexts.statementsCatFees,
         StatementCategory.other => pTexts.statementsCatOther,
+        StatementCategory.custom1 ||
+        StatementCategory.custom2 ||
+        StatementCategory.custom3 ||
+        StatementCategory.custom4 ||
+        StatementCategory.custom5 ||
+        StatementCategory.custom6 => customCategoryName(pCategory) ?? pTexts.statementsCatCustom,
       };
 
   static String _period(AppLocalizations pTexts, BillingPeriod pPeriod) => switch (pPeriod) {
@@ -221,10 +229,45 @@ class StatementsSections {
         title: Text(pTexts.statementsPickCategory),
         children: [
           for (final vCategory in StatementCategory.values)
+            if (!vCategory.isCustom || customCategoryName(vCategory) != null)
+              SimpleDialogOption(
+                key: Key('category-${vCategory.name}'),
+                onPressed: () => Navigator.of(pDialog).pop(vCategory),
+                child: Row(
+                  children: [
+                    Expanded(child: Text(categoryName(pTexts, vCategory))),
+                    if (vCategory.isCustom)
+                      IconButton(
+                        key: Key('edit-${vCategory.name}'),
+                        tooltip: pTexts.customCategoryEdit,
+                        icon: const Icon(Icons.edit_outlined, size: 20),
+                        onPressed: () async {
+                          await askCustomCategory(pDialog, vSettings, vCategory);
+                          if (pDialog.mounted) {
+                            Navigator.of(pDialog).pop();
+                          }
+                          onChanged();
+                        },
+                      ),
+                  ],
+                ),
+              ),
+          if (freeCustomSlot(vSettings.customCategories) case final StatementCategory vFree)
             SimpleDialogOption(
-              key: Key('category-${vCategory.name}'),
-              onPressed: () => Navigator.of(pDialog).pop(vCategory),
-              child: Text(categoryName(pTexts, vCategory)),
+              key: const Key('category-new'),
+              onPressed: () async {
+                final vMade = await askCustomCategory(pDialog, vSettings, vFree);
+                if (pDialog.mounted) {
+                  Navigator.of(pDialog).pop(vMade ? vFree : null);
+                }
+              },
+              child: Row(
+                children: [
+                  const Icon(Icons.add, size: 20),
+                  const SizedBox(width: 8),
+                  Text(pTexts.customCategoryNew),
+                ],
+              ),
             ),
         ],
       ),

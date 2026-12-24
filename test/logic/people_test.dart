@@ -40,6 +40,22 @@ void main() {
     expect(Person.fromJson({'id': 'x', 'role': 'inconnu'})!.role, PersonRole.other);
   });
 
+  test('les infos qui manquent à une fiche se comptent', () {
+    expect(const Person(id: 'a', role: PersonRole.other).missingCount, 4);
+    expect(
+      Person(
+        id: 'a',
+        role: PersonRole.other,
+        address: '1 rue Demo',
+        birthDate: DateTime(1980),
+        mobile: '0600000000',
+        email: 'a@demo.test',
+      ).missingCount,
+      0,
+    );
+    expect(const Person(id: 'a', role: PersonRole.other, phone: '0100000000').missingCount, 3);
+  });
+
   test('la personne concernée passe devant, les autres gardent leur ordre', () {
     final vSorted = sortedPeople(const [
       Person(id: '1', role: PersonRole.parent),

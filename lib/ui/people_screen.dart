@@ -142,7 +142,22 @@ class _PeopleScreenState extends State<PeopleScreen> {
                 Card(
                   child: ListTile(
                     key: Key('person-${vPerson.id}'),
-                    leading: const Icon(Icons.person_outline),
+                    leading: Tooltip(
+                      message: vPerson.missingCount == 0
+                          ? vTexts.peopleComplete
+                          : vTexts.peopleMissing(vPerson.missingCount),
+                      child: Badge(
+                        key: Key('person-missing-${vPerson.id}'),
+                        isLabelVisible: vPerson.missingCount > 0,
+                        label: Text('${vPerson.missingCount}'),
+                        backgroundColor: Colors.orange.shade800,
+                        child: Icon(
+                          vPerson.missingCount == 0
+                              ? Icons.check_circle_outline
+                              : Icons.person_outline,
+                        ),
+                      ),
+                    ),
                     title: Text(vPerson.displayName.isEmpty ? '—' : vPerson.displayName),
                     subtitle: Text(
                       [

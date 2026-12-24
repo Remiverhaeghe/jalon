@@ -96,6 +96,21 @@ void main() {
   });
 
   test(
+    'reporter depuis une notification décale les rappels, un élément inconnu est ignoré',
+    () async {
+      final vItem = sampleSubscription();
+      final vItems = build(MemoryItemStore([vItem]));
+      await vItems.load();
+
+      expect(await vItems.snoozeById('inconnu', 1), isFalse);
+      expect(await vItems.snoozeById(vItem.id, 1), isTrue);
+
+      final vSaved = vItems.allItems.single.snoozedUntil;
+      expect(vSaved, DateTime(fixedNow.year, fixedNow.month, fixedNow.day + 1));
+    },
+  );
+
+  test(
     'save ajoute puis remplace, et demande l\'accord aux notifications une seule fois',
     () async {
       final vStore = MemoryItemStore();
