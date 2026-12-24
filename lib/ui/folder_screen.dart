@@ -28,6 +28,7 @@ import 'paper_text.dart';
 import '../storage/pdf_pages.dart';
 import 'pdf_viewer_screen.dart';
 import 'proof_viewer.dart';
+import 'folder_send_all.dart';
 import 'identity_section.dart';
 import 'journal_sheet.dart';
 import 'statements_screen.dart';
@@ -565,6 +566,20 @@ class FolderScreen extends StatelessWidget {
                 tooltip: vTexts.folderExport,
                 onPressed: () => _export(pContext, vFolder),
               ),
+              if (pcBridge != null && weeklySend != null)
+                IconButton(
+                  key: const Key('folder-send-pc'),
+                  icon: const Icon(Icons.computer_outlined),
+                  tooltip: vTexts.papersSendFolder,
+                  onPressed: () => sendFolderToPc(
+                    pContext,
+                    pPapers: papers,
+                    pFolderId: folderId,
+                    pBridge: pcBridge!,
+                    pWeekly: weeklySend!,
+                    pLink: pcLink,
+                  ),
+                ),
               IconButton(
                 key: const Key('folder-delete'),
                 icon: const Icon(Icons.delete_outline),

@@ -35,20 +35,30 @@ bool isPrivateAddress(String pHost) {
 }
 
 class PcBridge {
-  const PcBridge({this.host = '', this.port = defaultBridgePort, this.token = ''});
+  const PcBridge({this.host = '', this.port = defaultBridgePort, this.token = '', this.lastFetch});
 
   final String host;
   final int port;
   final String token;
+
+  /// Dernière récupération réussie sur le PC ; null tant qu'il n'y en a pas eu.
+  final DateTime? lastFetch;
+
+  PcBridge withLastFetch(DateTime pAt) =>
+      PcBridge(host: host, port: port, token: token, lastFetch: pAt);
 
   /// Prêt à servir : une adresse du réseau de la maison, un port valide et un jeton.
   bool get isValid =>
       isPrivateAddress(host.trim()) && port >= 1024 && port <= 65535 && token.trim().length >= 8;
 }
 
-String pcBridgeJson(PcBridge pBridge) => const JsonEncoder.withIndent(
-  '  ',
-).convert({'version': 1, 'host': pBridge.host, 'port': pBridge.port, 'token': pBridge.token});
+String pcBridgeJson(PcBridge pBridge) => const JsonEncoder.withIndent('  ').convert({
+  'version': 1,
+  'host': pBridge.host,
+  'port': pBridge.port,
+  'token': pBridge.token,
+  if (pBridge.lastFetch != null) 'lastFetch': pBridge.lastFetch!.toIso8601String(),
+});
 
 /// Relit le fichier ; un fichier abîmé redonne un pont vide.
 PcBridge parsePcBridge(String pText) {
@@ -60,11 +70,13 @@ PcBridge parsePcBridge(String pText) {
     final vHost = vDecoded['host'];
     final vPort = vDecoded['port'];
     final vToken = vDecoded['token'];
+    final vFetch = vDecoded['lastFetch'];
 
     return PcBridge(
       host: vHost is String ? vHost : '',
       port: vPort is int ? vPort : defaultBridgePort,
       token: vToken is String ? vToken : '',
+      lastFetch: vFetch is String ? DateTime.tryParse(vFetch) : null,
     );
   } on FormatException {
     return const PcBridge();

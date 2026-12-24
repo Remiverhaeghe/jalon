@@ -5,6 +5,7 @@ import '../logic/year_budget.dart';
 import '../logic/year_wheel.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
+import '../storage/file_sharer.dart';
 import '../storage/pc_bridge_store.dart';
 import '../state/settings_controller.dart';
 import '../storage/proof_store.dart';
@@ -12,11 +13,19 @@ import 'reviews_screen.dart';
 import 'statements_screen.dart';
 import 'warranty_year_screen.dart';
 import 'year_wheel_card.dart';
+import 'year_wheel_share.dart';
 import 'year_budget_screen.dart';
 
 /// Onglet Analyses : bilans, relevés de compte (lus dans les dossiers de papiers) et budget.
 class AnalysisScreen extends StatelessWidget {
-  const AnalysisScreen({super.key, required this.items, this.settings, this.papers, this.pcBridge});
+  const AnalysisScreen({
+    super.key,
+    required this.items,
+    this.settings,
+    this.papers,
+    this.pcBridge,
+    this.sharer = const SystemFileSharer(),
+  });
 
   final ItemsController items;
   final SettingsController? settings;
@@ -24,6 +33,9 @@ class AnalysisScreen extends StatelessWidget {
 
   /// Réglage du pont PC, pour récupérer des relevés posés sur l'ordinateur.
   final PcBridgeStore? pcBridge;
+
+  /// Envoi du PDF de la roue ; remplacé par un faux dans les tests.
+  final FileSharer sharer;
 
   Widget _tile(
     BuildContext pContext, {
@@ -53,22 +65,26 @@ class AnalysisScreen extends StatelessWidget {
     listenable: Listenable.merge([items, pSettings]),
     builder: (pContext, _) {
       final vNow = items.now;
-      final vWheel = yearWheelOf(
-        bigExpensesOfYear(
-          items.items,
-          vNow.year,
-          pRental: pSettings.rental,
-          pInstallmentCents: pSettings.taxInstallmentCents,
-        ),
+      final vExpenses = bigExpensesOfYear(
+        items.items,
         vNow.year,
-        vNow,
+        pRental: pSettings.rental,
+        pInstallmentCents: pSettings.taxInstallmentCents,
       );
+      final vWheel = yearWheelOf(vExpenses, vNow.year, vNow);
       if (vWheel.isEmpty) {
         return const SizedBox.shrink();
       }
 
       return YearWheelCard(
         wheel: vWheel,
+        onShare: () => shareYearWheel(
+          pContext,
+          pExpenses: vExpenses,
+          pYear: vNow.year,
+          pNow: vNow,
+          pSharer: sharer,
+        ),
         onTap: () => Navigator.of(
           pContext,
         ).push(MaterialPageRoute<void>(builder: (_) => _budgetScreen(pSettings))),
