@@ -1,0 +1,76 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/statement_categories.dart';
+import 'package:jalon/state/budget_alert_refresh.dart';
+import 'package:jalon/state/papers_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/paper_store.dart';
+import 'package:jalon/storage/settings_store.dart';
+
+import '../support/fakes.dart';
+
+const _csv =
+    'Date;Libellé;Montant\n05/12/2026;CARREFOUR MARKET;-85,00\n09/12/2026;CARREFOUR CITY;-20,00\n';
+
+void main() {
+  late MemoryProofStore vProofs;
+  late PapersController vPapers;
+  late SettingsController vSettings;
+
+  setUp(() async {
+    vProofs = MemoryProofStore();
+    vPapers = PapersController(MemoryPaperStore(), proofs: vProofs, clock: () => fixedNow);
+    await vPapers.load();
+    vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+  });
+
+  Future<void> shelve(String pName, Uint8List pBytes, {DateTime? pPeriod}) async {
+    await vProofs.put(pName, pBytes);
+    final vFolder = vPapers.folders.isEmpty
+        ? await vPapers.addFolder('Banque')
+        : vPapers.folders.first;
+    await vPapers.addPapers([
+      Paper(
+        id: 'p-$pName',
+        folderId: vFolder.id,
+        kind: PaperKind.bankStatement,
+        period: pPeriod ?? DateTime(2026, 12),
+        proof: pName,
+      ),
+    ]);
+  }
+
+  test('sans plafond réglé, rien n\'est lu ni écrit', () async {
+    await shelve('a.csv', Uint8List.fromList(utf8.encode(_csv)));
+
+    await refreshBudgetAlerts(pPapers: vPapers, pSettings: vSettings);
+
+    expect(vSettings.budgetAlerts.alerts, isEmpty);
+    expect(vSettings.budgetAlerts.month, isNull);
+  });
+
+  test('un plafond presque atteint dans le relevé rangé devient une alerte', () async {
+    await vSettings.setStatementBudget(StatementCategory.groceries, 12000);
+    await shelve('a.csv', Uint8List.fromList(utf8.encode(_csv)));
+
+    await refreshBudgetAlerts(pPapers: vPapers, pSettings: vSettings);
+
+    final vAlerts = vSettings.budgetAlerts;
+    expect(vAlerts.month, DateTime(2026, 12));
+    expect(vAlerts.alerts.single.category, StatementCategory.groceries);
+    expect(vAlerts.alerts.single.spentCents, 10500);
+  });
+
+  test('un relevé illisible ou vide est écarté sans rien changer', () async {
+    await vSettings.setStatementBudget(StatementCategory.groceries, 12000);
+    await shelve('b.csv', Uint8List.fromList(utf8.encode('rien de lisible')));
+
+    await refreshBudgetAlerts(pPapers: vPapers, pSettings: vSettings);
+
+    expect(vSettings.budgetAlerts.month, isNull);
+  });
+}

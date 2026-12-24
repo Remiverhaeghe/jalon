@@ -20,6 +20,7 @@
 
 ### Ajouté
 
+- Budgets : les plafonds de l'accueil se recalculent à l'ouverture de l'appli depuis les derniers relevés rangés (au plus six, sans reconnaissance de scan, sans ouvrir les dossiers chiffrés), sans attendre l'écran Relevés.
 - Accessibilité : quand le téléphone demande un texte à contraste élevé, l'appli prend une palette plus contrastée (au moins 7:1 pour les textes et les familles), de nuit comme de jour.
 - Analyses : « Garanties de l'année », une pastille chiffrée par mois et la liste des garanties qui se terminent (jours restants, déjà finies grisées).
 - Sécurité : le contenu de l'appli n'apparaît plus dans la liste des applications récentes et les captures d'écran sont bloquées (papiers, relevés et pièces d'identité n'ont pas à traîner).

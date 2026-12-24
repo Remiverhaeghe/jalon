@@ -14,6 +14,7 @@ import 'logic/pending.dart';
 import 'net/pc_link.dart';
 import 'platform/app_services.dart';
 import 'ui/trace_observer.dart';
+import 'state/budget_alert_refresh.dart';
 import 'state/weekly_send_runner.dart';
 
 Future<void> main() async {
@@ -114,6 +115,11 @@ Future<void> main() async {
       ),
     );
   }
+  // Les plafonds de budget de l'accueil se recalculent à l'ouverture, sans passer par les Relevés
+  fireAndLog(
+    'alertes de budget au lancement',
+    refreshBudgetAlerts(pPapers: vPapers, pSettings: vSettings),
+  );
   runApp(
     JalonApp(
       items: vItems,
