@@ -134,12 +134,7 @@ void main() {
     final vLink = MemoryPcLink()
       ..box['a.csv'] = _csv()
       ..box['b.csv'] = _csv();
-    await _open(
-      pTester,
-      () async => null,
-      pPcStore: MemoryPcBridgeStore(_pcReady),
-      pPcLink: vLink,
-    );
+    await _open(pTester, () async => null, pPcStore: MemoryPcBridgeStore(_pcReady), pPcLink: vLink);
     expect(find.text('2'), findsNothing);
 
     await pTester.tap(find.byKey(const Key('statements-pc-check')));
