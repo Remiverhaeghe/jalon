@@ -11,6 +11,7 @@
 - Papiers : un relevé de compte n'est plus pris pour une facture d'énergie ou de téléphone quand des opérations citent Engie, EDF ou Orange ; l'en-tête et les colonnes du relevé pèsent plus que les noms de commerçants.
 - PDF : un texte aux caractères cassés (polices sans table de correspondance, relevés d'assurance vie) n'est plus gardé tel quel ; la lecture passe aux pages dessinées.
 - Sécurité : la sauvegarde automatique d'Android est coupée (`allowBackup` à faux) ; papiers et clés restent sur le téléphone, la sauvegarde chiffrée de l'appli sert à changer de téléphone.
+- Relevés PDF : quand l'extraction en mise en page de la bibliothèque plante (relevés CIC), le texte est reconstruit à partir des mots et de leur position, au lieu de renoncer et de passer à la reconnaissance de texte.
 - Journal : l'échec de lecture d'une photo ou d'une page de PDF scanné note le code de l'erreur de la plate-forme (sans contenu), pour trouver pourquoi la reconnaissance de texte refuse certaines pages.
 - Relevés bancaires : une opération dont le montant est collé au dernier mot du libellé, sur la même ligne, est lue (le contrôle des soldes d'un relevé Société Générale échouait faute de cette ligne).
 - Lecture des PDF : un PDF dont la structure fait échouer l'extracteur de texte (erreur de type) n'est plus refusé ; il est lu page par page par reconnaissance de texte, et le journal garde l'endroit de l'échec.
@@ -19,6 +20,7 @@
 
 ### Ajouté
 
+- Papiers : deux sortes de plus, « Assurance vie » (relevé annuel de situation du contrat) et « Estimation retraite » (Info Retraite), reconnues à l'import et rangées dans le bon dossier.
 - Papiers : une pastille ronde (initiales et couleur propres, sans logo officiel) précède chaque banque dans les groupes de relevés et dans le choix de la banque.
 - Accueil : un bandeau d'état en tête, un feu vert, orange ou rouge et quatre pastilles chiffrées (urgences, budget, retards de papiers, fins de garantie), lisible sans une phrase.
 - Relevés : en tête, des indicateurs colorés (part gardée, charges fixes, paiements inhabituels, solde) et une roue des dépenses par famille (dernier mois ou toute la période) avec sa légende chiffrée ; le détail de l'analyse est replié derrière « Détail de l'analyse » et l'introduction disparaît une fois un relevé lu.
