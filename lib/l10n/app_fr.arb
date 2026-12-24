@@ -117,6 +117,8 @@
   "importManyDone": "{count, plural, =1{1 papier rangé.} other{{count} papiers rangés.}}",
   "@importManyDone": {"placeholders": {"count": {"type": "int"}}},
   "importManyFolderMissing": "Dossier à choisir",
+  "importManyCreateFolders": "{count, plural, =1{Créer le dossier} other{Créer les {count} dossiers}}",
+  "@importManyCreateFolders": {"placeholders": {"count": {"type": "int"}}},
   "importManyDuplicate": "déjà rangé",
   "importManyEdit": "Corriger",
   "classeurIsDocument": "C'est un document, pas le point du Classeur : utilise « Importer un document ».",

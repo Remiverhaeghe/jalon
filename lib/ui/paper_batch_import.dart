@@ -24,6 +24,21 @@ class _Row {
   bool selected = true;
 }
 
+/// Le papier d'une ligne rangé dans le dossier [pFolder] : la sorte et le mois lus, sinon « autre »
+/// et le mois en cours.
+Paper _paperFor(_Row pRow, String pFolder, DateTime pNow) {
+  final vKind = pRow.reading.kind ?? PaperKind.other;
+  final vPeriod = pRow.reading.period ?? DateTime(pNow.year, pNow.month);
+
+  return Paper(
+    id: pRow.id,
+    folderId: pFolder,
+    kind: vKind,
+    period: periodOf(vPeriod, vKind.cadence),
+    proof: pRow.proof,
+  );
+}
+
 /// Importe plusieurs PDF d'un coup : chacun est rangé chiffré et lu sur le téléphone, puis une
 /// seule liste montre la sorte, le mois et le dossier compris pour chacun. Un toucher corrige une
 /// ligne, un bouton range tout. Rend vrai quand au moins un papier est rangé.
@@ -56,15 +71,7 @@ Future<bool> importPaperBatch(
     final vFolder =
         vReading.folderId ?? (pPapers.folders.length == 1 ? pPapers.folders.first.id : null);
     if (vFolder != null) {
-      final vKind = vReading.kind ?? PaperKind.other;
-      final vPeriod = vReading.period ?? DateTime(pPapers.now.year, pPapers.now.month);
-      vRow.paper = Paper(
-        id: vId,
-        folderId: vFolder,
-        kind: vKind,
-        period: periodOf(vPeriod, vKind.cadence),
-        proof: vName,
-      );
+      vRow.paper = _paperFor(vRow, vFolder, pPapers.now);
     }
     vRows.add(vRow);
   }
@@ -119,6 +126,29 @@ class _BatchDialogState extends State<_BatchDialog> {
   bool _already(Paper pPaper) => widget.papers
       .papersFor(pPaper.folderId)
       .any((pOther) => pOther.kind == pPaper.kind && pOther.period == pPaper.period);
+
+  /// Personnes lues sur des lignes sans dossier, sans doublon.
+  List<String> get _missingPeople => {
+    for (final vRow in widget.rows)
+      if (vRow.paper == null && vRow.reading.person != null) vRow.reading.person!,
+  }.toList();
+
+  /// Crée le dossier de chaque personne lue sans dossier et y range ses lignes.
+  Future<void> _createFolders() async {
+    final vFolders = <String, PaperFolder>{};
+    for (final vName in _missingPeople) {
+      vFolders[vName] = await widget.papers.addFolder(vName);
+    }
+    setState(() {
+      for (final vRow in widget.rows) {
+        final vFolder = vFolders[vRow.reading.person];
+        if (vRow.paper == null && vFolder != null) {
+          vRow.paper = _paperFor(vRow, vFolder.id, widget.papers.now);
+          vRow.selected = true;
+        }
+      }
+    });
+  }
 
   Future<void> _edit(_Row pRow) async {
     final vPaper = await askPaperImport(
@@ -189,6 +219,12 @@ class _BatchDialogState extends State<_BatchDialog> {
         ),
       ),
       actions: [
+        if (_missingPeople.isNotEmpty)
+          TextButton(
+            key: const Key('batch-create-folders'),
+            onPressed: _createFolders,
+            child: Text(vTexts.importManyCreateFolders(_missingPeople.length)),
+          ),
         TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
         FilledButton(
           key: const Key('batch-save'),
