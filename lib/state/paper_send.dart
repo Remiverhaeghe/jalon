@@ -36,10 +36,17 @@ Future<PaperSendResult> sendPaperToPc({
     return PaperSendResult.missing;
   }
   try {
-    final vSealed = await encryptForRecovery(paperEnvelopeJson(pProofName, vBytes), vSend.publicKey);
+    final vSealed = await encryptForRecovery(
+      paperEnvelopeJson(pProofName, vBytes),
+      vSend.publicKey,
+    );
     await pLink.send(vBridge, bridgeFileName('papier', 'json', pNow), utf8.encode(vSealed));
   } on Object catch (pError) {
-    noteActivity('papiers', 'Envoi d\'un papier impossible : ${pError.runtimeType}', pLevel: LogLevel.error);
+    noteActivity(
+      'papiers',
+      'Envoi d\'un papier impossible : ${pError.runtimeType}',
+      pLevel: LogLevel.error,
+    );
 
     return PaperSendResult.failed;
   }
