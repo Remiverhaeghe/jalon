@@ -36,6 +36,7 @@ import '../storage/text_clipboard.dart';
 import 'key_tiles.dart';
 import 'letters_screen.dart';
 import 'pc_box_picker.dart';
+import 'pc_bridge_dialog.dart';
 import '../logic/statement_indicators.dart';
 import '../logic/statement_insights.dart';
 import 'category_donut.dart';
@@ -126,6 +127,9 @@ class _StatementsScreenState extends State<StatementsScreen> {
   var _checked = 0;
   var _failed = 0;
   String? _message;
+
+  /// Fichiers qui attendent sur le PC, connus après un appui sur le bouton de vérification.
+  int? _pcWaiting;
   var _scanned = false;
   final _added = <String>{};
   var _loadingStored = false;
@@ -243,6 +247,31 @@ class _StatementsScreenState extends State<StatementsScreen> {
     final vHadLines = mergeStatements(_sources).isNotEmpty;
     for (var vAt = 0; vAt < vFiles.length; vAt++) {
       await _load(pTexts, vFiles[vAt], pAppend: vAt > 0 || vHadLines);
+    }
+  }
+
+  /// Demande au PC combien de fichiers l'attendent ; un geste, jamais en tâche de fond.
+  Future<void> _checkPc(AppLocalizations pTexts) async {
+    final vStore = widget.pcBridge;
+    if (vStore == null) {
+      return;
+    }
+    final vBridge = await readyPcBridge(context, vStore);
+    if (vBridge == null || !mounted) {
+      return;
+    }
+    try {
+      final vBox = await widget.pcLink.listBox(vBridge);
+      if (mounted) {
+        setState(() {
+          _pcWaiting = vBox.length;
+          _message = null;
+        });
+      }
+    } on PcLinkException catch (pError) {
+      if (mounted) {
+        setState(() => _message = pTexts.pcBoxFailed(pError.reason));
+      }
     }
   }
 
@@ -659,10 +688,28 @@ class _StatementsScreenState extends State<StatementsScreen> {
               child: Text(vTexts.statementsChoose),
             ),
             if (widget.pcBridge != null)
-              TextButton(
-                key: const Key('statements-from-pc'),
-                onPressed: () => _fromPc(vTexts),
-                child: Text(vTexts.statementsFromPc),
+              Row(
+                children: [
+                  Flexible(
+                    child: TextButton(
+                      key: const Key('statements-from-pc'),
+                      onPressed: () => _fromPc(vTexts),
+                      child: Badge(
+                        key: const Key('statements-pc-waiting'),
+                        isLabelVisible: _pcWaiting != null && _pcWaiting! > 0,
+                        label: Text('${_pcWaiting ?? 0}'),
+                        offset: const Offset(16, -6),
+                        child: Text(vTexts.statementsFromPc),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: const Key('statements-pc-check'),
+                    tooltip: vTexts.pcBoxCheck,
+                    icon: const Icon(Icons.sync),
+                    onPressed: () => _checkPc(vTexts),
+                  ),
+                ],
               ),
             TextButton(
               key: const Key('letters-open'),

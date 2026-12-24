@@ -501,6 +501,7 @@
   "@pcFailed": {"placeholders": {"reason": {"type": "String"}}},
   "pcBoxTitle": "Files on the PC",
   "pcBoxGet": "Fetch",
+  "pcBoxCheck": "See what is waiting on the PC",
   "pcBoxEmpty": "Nothing to fetch: put your files in Jalon's \"a-envoyer\" folder on the PC.",
   "pcBoxFailed": "Fetch stopped: {reason}",
   "@pcBoxFailed": {"placeholders": {"reason": {"type": "String"}}},

@@ -536,6 +536,7 @@
   "@pcFailed": {"placeholders": {"reason": {"type": "String"}}},
   "pcBoxTitle": "Fichiers du PC",
   "pcBoxGet": "Récupérer",
+  "pcBoxCheck": "Voir ce qui attend sur le PC",
   "pcBoxEmpty": "Rien à récupérer : pose tes fichiers dans le dossier « a-envoyer » de Jalon, sur le PC.",
   "pcBoxFailed": "Récupération arrêtée : {reason}",
   "@pcBoxFailed": {"placeholders": {"reason": {"type": "String"}}},
