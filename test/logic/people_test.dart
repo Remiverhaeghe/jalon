@@ -33,6 +33,13 @@ void main() {
     expect(vPeople.single.role, PersonRole.other);
   });
 
+  test('les liens famille et ami se relisent, un lien inconnu devient autre', () {
+    for (final vRole in [PersonRole.family, PersonRole.friend]) {
+      expect(Person.fromJson(Person(id: 'x', role: vRole).toJson())!.role, vRole);
+    }
+    expect(Person.fromJson({'id': 'x', 'role': 'inconnu'})!.role, PersonRole.other);
+  });
+
   test('la personne concernée passe devant, les autres gardent leur ordre', () {
     final vSorted = sortedPeople(const [
       Person(id: '1', role: PersonRole.parent),
