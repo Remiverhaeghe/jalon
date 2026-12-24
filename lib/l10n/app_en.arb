@@ -544,6 +544,7 @@
   "backupRestore": "Restore from the clipboard",
   "backupShareFile": "Send the backup as a file",
   "backupRestoreFile": "Restore from a file",
+  "backupRestorePc": "Restore from the PC",
   "backupRestoreTitle": "Replace the data?",
   "backupRestoreBody": "{items} will replace what Jalon holds.",
   "@backupRestoreBody": {"placeholders": {"items": {"type": "String"}}},

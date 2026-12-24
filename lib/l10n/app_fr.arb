@@ -579,6 +579,7 @@
   "backupRestore": "Restaurer depuis le presse-papiers",
   "backupShareFile": "Envoyer la sauvegarde en fichier",
   "backupRestoreFile": "Restaurer depuis un fichier",
+  "backupRestorePc": "Restaurer depuis le PC",
   "backupRestoreTitle": "Remplacer les données ?",
   "backupRestoreBody": "{items} remplaceront ce que contient Jalon.",
   "@backupRestoreBody": {"placeholders": {"items": {"type": "String"}}},
