@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/paper_contact.dart';
+import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/people.dart';
 
 void main() {
@@ -75,5 +76,16 @@ void main() {
     expect(vNew.firstName, 'Anne');
     expect(vNew.lastName, 'Demo-Test');
     expect(vNew.address, 'x');
+  });
+
+  test('le dossier de papiers d\'une fiche se retrouve par son nom', () {
+    const vFolders = [
+      PaperFolder(id: 'x', name: 'Autre Personne'),
+      PaperFolder(id: 'm', name: 'Fictif Marc'),
+    ];
+    const vPerson = Person(id: 'a', role: PersonRole.other, lastName: 'Fictif', firstName: 'Marc');
+    expect(folderOfPerson(vFolders, vPerson)?.id, 'm');
+    expect(folderOfPerson(vFolders, const Person(id: 'b', role: PersonRole.other)), isNull);
+    expect(folderOfPerson(const [], vPerson), isNull);
   });
 }

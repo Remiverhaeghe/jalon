@@ -348,6 +348,7 @@
   "peopleComplete": "Card complete",
   "peopleMissing": "{count, plural, =1{1 detail to fill in} other{{count} details to fill in}}",
   "@peopleMissing": {"placeholders": {"count": {"type": "int"}}},
+  "peopleOpenPapers": "Their papers",
   "peopleLastName": "Last name",
   "peopleFirstName": "First name",
   "peopleBirthDate": "Birth date",

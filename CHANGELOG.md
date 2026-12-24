@@ -20,6 +20,7 @@
 
 ### Ajouté
 
+- Contacts : une fiche dont le nom correspond à un dossier de papiers montre un bouton « Ses papiers » qui ouvre ce dossier.
 - Papiers : l'import de plusieurs PDF propose « Créer les dossiers » : un geste crée le dossier de chaque personne lue sans dossier et y range ses papiers.
 - Rappels : la notification d'une échéance propose aussi « Reporter d'une semaine », à côté de « Reporter d'un jour ».
 - Relevés : la création d'une famille à soi propose aussi son plafond mensuel, modifiable ensuite avec la famille.

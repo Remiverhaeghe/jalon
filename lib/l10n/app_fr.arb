@@ -383,6 +383,7 @@
   "peopleComplete": "Fiche complète",
   "peopleMissing": "{count, plural, =1{1 info à compléter} other{{count} infos à compléter}}",
   "@peopleMissing": {"placeholders": {"count": {"type": "int"}}},
+  "peopleOpenPapers": "Ses papiers",
   "peopleLastName": "Nom",
   "peopleFirstName": "Prénom",
   "peopleBirthDate": "Date de naissance",
