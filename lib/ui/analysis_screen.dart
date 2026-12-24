@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/year_budget.dart';
+import '../logic/year_wheel.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../storage/pc_bridge_store.dart';
@@ -9,6 +11,7 @@ import '../storage/proof_store.dart';
 import 'reviews_screen.dart';
 import 'statements_screen.dart';
 import 'warranty_year_screen.dart';
+import 'year_wheel_card.dart';
 import 'year_budget_screen.dart';
 
 /// Onglet Analyses : bilans, relevés de compte (lus dans les dossiers de papiers) et budget.
@@ -38,6 +41,45 @@ class AnalysisScreen extends StatelessWidget {
     onTap: () => Navigator.of(pContext).push(MaterialPageRoute<void>(builder: pBuilder)),
   );
 
+  Widget _budgetScreen(SettingsController pSettings) => YearBudgetScreen(
+    items: items,
+    settings: pSettings,
+    readPhoto: switch (items.proofs) {
+      final ProofStore vProofs => () => vProofs.readPhoto(ProofSource.camera),
+      null => null,
+    },
+  );
+
+  /// La roue de l'année : rien quand aucune grosse dépense n'est prévue.
+  Widget _yearWheel(BuildContext pContext, SettingsController pSettings) => ListenableBuilder(
+    listenable: Listenable.merge([items, pSettings]),
+    builder: (pContext, _) {
+      final vNow = items.now;
+      final vWheel = yearWheelOf(
+        bigExpensesOfYear(
+          items.items,
+          vNow.year,
+          pRental: pSettings.rental,
+          pInstallmentCents: pSettings.taxInstallmentCents,
+        ),
+        vNow.year,
+        vNow,
+      );
+      if (vWheel.isEmpty) {
+        return const SizedBox.shrink();
+      }
+
+      return YearWheelCard(
+        wheel: vWheel,
+        onTap: () => Navigator.of(pContext).push(
+          MaterialPageRoute<void>(
+            builder: (_) => _budgetScreen(pSettings),
+          ),
+        ),
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -47,6 +89,7 @@ class AnalysisScreen extends StatelessWidget {
       appBar: AppBar(title: Text(vTexts.navAnalysis)),
       body: ListView(
         children: [
+          if (vSettings != null) _yearWheel(pContext, vSettings),
           _tile(
             pContext,
             pKey: const Key('analysis-reviews'),
@@ -76,14 +119,7 @@ class AnalysisScreen extends StatelessWidget {
               pIcon: Icons.pie_chart_outline,
               pTitle: vTexts.yearBudgetTitle,
               pHint: vTexts.analysisBudgetHint,
-              pBuilder: (_) => YearBudgetScreen(
-                items: items,
-                settings: vSettings,
-                readPhoto: switch (items.proofs) {
-                  final ProofStore vProofs => () => vProofs.readPhoto(ProofSource.camera),
-                  null => null,
-                },
-              ),
+              pBuilder: (_) => _budgetScreen(vSettings),
             ),
           _tile(
             pContext,
