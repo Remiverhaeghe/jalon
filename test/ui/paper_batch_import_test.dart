@@ -2,12 +2,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/pc_bridge.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/storage/paper_store.dart';
+import 'package:jalon/storage/pc_bridge_store.dart';
 import 'package:jalon/ui/papers_screen.dart';
 
 import '../support/fakes.dart';
 import '../support/localized.dart';
+import 'backup_pc_test.dart' show MemoryPcLink;
 
 final _now = DateTime(2026, 12, 20, 9);
 
@@ -139,5 +142,70 @@ void main() {
     expect(vCreated, hasLength(1));
     expect(vPapers.data.papers, hasLength(2));
     expect(vPapers.data.papers.every((pPaper) => pPaper.folderId == vCreated.single.id), isTrue);
+  });
+
+  testWidgets('les PDF posés sur le PC se récupèrent et se rangent comme un lot', (pTester) async {
+    final vProofs = MemoryProofStore()..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
+    final vLink = MemoryPcLink()..box['bulletin.pdf'] = '%PDF-1.4 fictif';
+    final vPapers = PapersController(
+      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'p', name: 'Paul Fictif')])),
+      proofs: vProofs,
+      clock: () => _now,
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await initializeDateFormatting('fr');
+    await pTester.pumpWidget(
+      localized(
+        PapersScreen(
+          papers: vPapers,
+          pcBridge: MemoryPcBridgeStore(
+            const PcBridge(host: '192.168.1.20', token: 'jeton-fictif'),
+          ),
+          pcLink: vLink,
+        ),
+      ),
+    );
+    await pTester.tap(find.byKey(const Key('import-paper')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('import-pc')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('pcbox-get')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('batch-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.data.papers, hasLength(1));
+    expect(vPapers.data.papers.single.kind, PaperKind.payslip);
+  });
+
+  testWidgets('une boîte vide du PC le dit et ne range rien', (pTester) async {
+    final vPapers = PapersController(
+      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'p', name: 'Paul Fictif')])),
+      proofs: MemoryProofStore(),
+      clock: () => _now,
+    );
+    await vPapers.load();
+    await initializeDateFormatting('fr');
+    await pTester.pumpWidget(
+      localized(
+        PapersScreen(
+          papers: vPapers,
+          pcBridge: MemoryPcBridgeStore(
+            const PcBridge(host: '192.168.1.20', token: 'jeton-fictif'),
+          ),
+          pcLink: MemoryPcLink(),
+        ),
+      ),
+    );
+    await pTester.tap(find.byKey(const Key('import-paper')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('import-pc')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('a-envoyer'), findsOneWidget);
+    expect(vPapers.data.papers, isEmpty);
   });
 }

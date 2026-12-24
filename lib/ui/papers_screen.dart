@@ -5,10 +5,12 @@ import '../logic/due.dart';
 import '../logic/procedures.dart';
 import '../logic/papers.dart';
 import '../logic/profiles.dart';
+import '../net/pc_link.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
+import '../storage/pc_bridge_store.dart';
 import 'child_vaccines_action.dart';
 import 'prescription_dialog.dart';
 import 'retention_section.dart';
@@ -28,7 +30,15 @@ class PapersScreen extends StatelessWidget {
     this.settings,
     this.items,
     this.pickFile = pickTextFile,
+    this.pcBridge,
+    this.pcLink = const HttpPcLink(),
   });
+
+  /// Réglage du pont PC : s'il est là, l'import propose les PDF posés sur l'ordinateur.
+  final PcBridgeStore? pcBridge;
+
+  /// Échange avec le PC ; remplacé par une fausse dans les tests.
+  final PcLink pcLink;
 
   final PapersController papers;
 
@@ -319,7 +329,7 @@ class PapersScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: FilledButton.icon(
                   key: const Key('import-paper'),
-                  onPressed: () => importPaper(pContext, papers, settings: settings),
+                  onPressed: () => importPaper(pContext, papers, settings: settings, pcBridge: pcBridge, pcLink: pcLink),
                   icon: const Icon(Icons.upload_file_outlined),
                   label: Text(vTexts.importTitle),
                 ),

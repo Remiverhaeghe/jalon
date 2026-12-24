@@ -72,7 +72,12 @@ class MoreScreen extends StatelessWidget {
               pKey: const Key('more-papers'),
               pIcon: Icons.folder_copy_outlined,
               pTitle: vTexts.papersTitle,
-              pBuilder: (_) => PapersScreen(papers: vPapers, settings: vSettings, items: items),
+              pBuilder: (_) => PapersScreen(
+                papers: vPapers,
+                settings: vSettings,
+                items: items,
+                pcBridge: pcBridge,
+              ),
             ),
           const Divider(height: 32),
           if (vSettings != null)

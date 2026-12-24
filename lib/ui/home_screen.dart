@@ -179,7 +179,12 @@ class HomeScreen extends StatelessWidget {
                       label: vTexts.papersTitle,
                       onTap: () => _push(
                         pContext,
-                        PapersScreen(papers: vPapers, settings: settings, items: items),
+                        PapersScreen(
+                          papers: vPapers,
+                          settings: settings,
+                          items: items,
+                          pcBridge: pcBridge,
+                        ),
                       ),
                     ),
                   HomeMenuEntry(
