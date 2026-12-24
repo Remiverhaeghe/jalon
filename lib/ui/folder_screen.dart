@@ -14,8 +14,12 @@ import '../logic/retention.dart';
 import '../logic/statement_bank.dart';
 import '../logic/statement_pdf.dart';
 import '../logic/text_pdf.dart';
+import '../net/pc_link.dart';
+import '../state/paper_send.dart';
 import '../state/papers_controller.dart';
 import '../storage/file_sharer.dart';
+import '../storage/pc_bridge_store.dart';
+import '../storage/weekly_send_store.dart';
 import '../storage/proof_store.dart';
 import 'bank_badge.dart';
 import 'letter_text.dart';
@@ -25,6 +29,7 @@ import '../storage/pdf_pages.dart';
 import 'pdf_viewer_screen.dart';
 import 'proof_viewer.dart';
 import 'identity_section.dart';
+import 'journal_sheet.dart';
 import 'statements_screen.dart';
 import 'tenant_file_section.dart';
 import '../state/settings_controller.dart';
@@ -40,6 +45,9 @@ class FolderScreen extends StatelessWidget {
     this.rasterizer = rasterizeSystemPdf,
     this.items,
     this.settings,
+    this.pcBridge,
+    this.weeklySend,
+    this.pcLink = const HttpPcLink(),
   });
 
   final PapersController papers;
@@ -53,6 +61,11 @@ class FolderScreen extends StatelessWidget {
   /// comme une facture.
   final ItemsController? items;
   final SettingsController? settings;
+
+  /// Pont PC et envoi hebdomadaire : s'ils sont là, chaque papier peut partir au PC, chiffré.
+  final PcBridgeStore? pcBridge;
+  final WeeklySendStore? weeklySend;
+  final PcLink pcLink;
 
   Future<void> _export(BuildContext pContext, PaperFolder pFolder) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -210,7 +223,7 @@ class FolderScreen extends StatelessWidget {
   Future<void> _journal(BuildContext pContext, String pTodoId) => showModalBottomSheet<void>(
     context: pContext,
     isScrollControlled: true,
-    builder: (_) => _JournalSheet(papers: papers, todoId: pTodoId),
+    builder: (_) => JournalSheet(papers: papers, todoId: pTodoId),
   );
 
   Future<void> _addTodo(BuildContext pContext) async {
@@ -306,6 +319,30 @@ class FolderScreen extends StatelessWidget {
       await papers.removeFolder(folderId);
       vNavigator.pop();
     }
+  }
+
+  /// Envoie le fichier du papier au PC, chiffré pour la clé de l'envoi hebdomadaire.
+  Future<void> _sendToPc(BuildContext pContext, Paper pPaper) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vResult = await sendPaperToPc(
+      pProofName: pPaper.proof!,
+      pProofs: papers.proofs!,
+      pWeekly: weeklySend!,
+      pBridgeStore: pcBridge!,
+      pLink: pcLink,
+      pNow: papers.now,
+    );
+    vMessenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (vResult) {
+          PaperSendResult.sent => vTexts.papersSentPc,
+          PaperSendResult.noKey => vTexts.papersSendNoKey,
+          PaperSendResult.missing => vTexts.proofMissing,
+          PaperSendResult.noBridge || PaperSendResult.failed => vTexts.papersSendFailed,
+        }),
+      ),
+    );
   }
 
   /// Ouvre le fichier d'un papier : une photo en grand, un PDF dans l'appli que l'utilisateur
@@ -746,6 +783,13 @@ class FolderScreen extends StatelessWidget {
             tooltip: pTexts.papersOpenPaper,
             onPressed: () => _open(pContext, pPaper),
           ),
+          if (pcBridge != null && weeklySend != null)
+            IconButton(
+              key: Key('paper-send-${pPaper.id}'),
+              icon: const Icon(Icons.computer_outlined),
+              tooltip: pTexts.papersSendPc,
+              onPressed: () => _sendToPc(pContext, pPaper),
+            ),
           IconButton(
             key: Key('paper-read-${pPaper.id}'),
             icon: const Icon(Icons.find_in_page_outlined),
@@ -921,78 +965,4 @@ class _Heading extends StatelessWidget {
       ],
     ),
   );
-}
-
-/// Journal d'une démarche : ce qui s'est dit, quand, avec qui.
-class _JournalSheet extends StatefulWidget {
-  const _JournalSheet({required this.papers, required this.todoId});
-
-  final PapersController papers;
-  final String todoId;
-
-  @override
-  State<_JournalSheet> createState() => _JournalSheetState();
-}
-
-class _JournalSheetState extends State<_JournalSheet> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _add() async {
-    await widget.papers.addTodoNote(widget.todoId, _controller.text);
-    _controller.clear();
-  }
-
-  @override
-  Widget build(BuildContext pContext) {
-    final vTexts = AppLocalizations.of(pContext);
-    final vLocale = Localizations.localeOf(pContext).languageCode;
-
-    return ListenableBuilder(
-      listenable: widget.papers,
-      builder: (pBuilder, _) {
-        final vNotes = [
-          for (final vTodo in widget.papers.data.todos)
-            if (vTodo.id == widget.todoId) ...vTodo.notes,
-        ];
-
-        return Padding(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.viewInsetsOf(pContext).bottom),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(vTexts.todoJournal, style: Theme.of(pContext).textTheme.titleMedium),
-              if (vNotes.isEmpty) Text(vTexts.todoJournalEmpty),
-              for (final vNote in vNotes.reversed)
-                ListTile(
-                  dense: true,
-                  title: Text(vNote.text),
-                  subtitle: Text(DateFormat.yMMMMd(vLocale).format(vNote.on)),
-                ),
-              TextField(
-                key: const Key('journal-text'),
-                controller: _controller,
-                decoration: InputDecoration(
-                  labelText: vTexts.todoJournalHint,
-                  suffixIcon: IconButton(
-                    key: const Key('journal-add'),
-                    tooltip: vTexts.todoJournalAdd,
-                    icon: const Icon(Icons.add),
-                    onPressed: _add,
-                  ),
-                ),
-                onSubmitted: (_) => _add(),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
 }
