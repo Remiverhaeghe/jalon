@@ -69,6 +69,8 @@ class JalonApp extends StatelessWidget {
       // Sombre (Roue) la nuit et clair le jour tant qu'on ne choisit pas : voir les réglages
       theme: buildTheme(pBrightness: Brightness.light),
       darkTheme: buildTheme(),
+      highContrastTheme: buildTheme(pBrightness: Brightness.light, pHighContrast: true),
+      highContrastDarkTheme: buildTheme(pHighContrast: true),
       themeMode: settings?.themeMode ?? ThemeMode.system,
       locale: switch (settings?.language) {
         'fr' => const Locale('fr'),

@@ -63,6 +63,30 @@ class JalonColors extends ThemeExtension<JalonColors> {
     warranty: Color(0xFF2F5FB8),
   );
 
+  /// Nuit à fort contraste : texte blanc, fond plus noir, familles plus claires.
+  static const nightHigh = JalonColors(
+    ground: Color(0xFF000814),
+    surface: Color(0xFF0F1B2D),
+    track: Color(0xFF4A6087),
+    text: Color(0xFFFFFFFF),
+    muted: Color(0xFFDCE5F2),
+    subscription: Color(0xFFFFD36B),
+    upkeep: Color(0xFF6BE8D6),
+    warranty: Color(0xFFB5D2FF),
+  );
+
+  /// Jour à fort contraste : texte noir, fond blanc, familles plus sombres.
+  static const dayHigh = JalonColors(
+    ground: Color(0xFFFFFFFF),
+    surface: Color(0xFFFFFFFF),
+    track: Color(0xFF8795AB),
+    text: Color(0xFF000000),
+    muted: Color(0xFF2B374A),
+    subscription: Color(0xFF5E4700),
+    upkeep: Color(0xFF004F46),
+    warranty: Color(0xFF15397A),
+  );
+
   static JalonColors of(BuildContext pContext) => Theme.of(pContext).extension<JalonColors>()!;
 
   @override
@@ -108,9 +132,16 @@ class JalonColors extends ThemeExtension<JalonColors> {
 /// Police de l'appli, embarquée (assets/fonts).
 const bodyFont = 'Barlow';
 
-/// Thème de l'appli : sombre par défaut, ou clair avec [Brightness.light].
-ThemeData buildTheme({Brightness pBrightness = Brightness.dark}) {
-  final vColors = pBrightness == Brightness.dark ? JalonColors.night : JalonColors.day;
+/// Thème de l'appli : sombre par défaut, ou clair avec [Brightness.light]. [pHighContrast] suit le
+/// réglage « texte à contraste élevé » du téléphone.
+ThemeData buildTheme({Brightness pBrightness = Brightness.dark, bool pHighContrast = false}) {
+  final vDark = pBrightness == Brightness.dark;
+  final vColors = switch ((vDark, pHighContrast)) {
+    (true, false) => JalonColors.night,
+    (false, false) => JalonColors.day,
+    (true, true) => JalonColors.nightHigh,
+    (false, true) => JalonColors.dayHigh,
+  };
   final vScheme = ColorScheme.fromSeed(
     seedColor: vColors.subscription,
     brightness: pBrightness,
