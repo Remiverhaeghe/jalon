@@ -128,6 +128,26 @@ void main() {
     expect(find.byKey(const Key('statements-more')), findsNothing);
   });
 
+  testWidgets('le bouton de vérification compte ce qui attend sur le PC, à la demande', (
+    pTester,
+  ) async {
+    final vLink = MemoryPcLink()
+      ..box['a.csv'] = _csv()
+      ..box['b.csv'] = _csv();
+    await _open(pTester, () async => null, pPcStore: MemoryPcBridgeStore(_pcReady), pPcLink: vLink);
+    expect(find.text('2'), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('statements-pc-check')));
+    await pTester.pumpAndSettle();
+    expect(find.text('2'), findsOneWidget);
+
+    vLink.boxError = 'jeton refusé par le récepteur';
+    await pTester.tap(find.byKey(const Key('statements-pc-check')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('jeton refusé'), findsOneWidget);
+  });
+
   testWidgets('une boîte vide ou un refus du PC se disent en une phrase', (pTester) async {
     final vLink = MemoryPcLink();
     await _open(pTester, () async => null, pPcStore: MemoryPcBridgeStore(_pcReady), pPcLink: vLink);

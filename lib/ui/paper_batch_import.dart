@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -46,6 +48,7 @@ Future<bool> importPaperBatch(
   BuildContext pContext,
   PapersController pPapers, {
   SettingsController? settings,
+  List<Uint8List>? pickedBytes,
 }) async {
   final vTexts = AppLocalizations.of(pContext);
   final vMessenger = ScaffoldMessenger.of(pContext);
@@ -56,7 +59,9 @@ Future<bool> importPaperBatch(
     return false;
   }
   final vSpan = startSpan('import', 'import par lot');
-  final vKept = await vProofs.addPdfs(pPapers.newId);
+  final vKept = pickedBytes == null
+      ? await vProofs.addPdfs(pPapers.newId)
+      : await vProofs.addPdfBytes(pPapers.newId, pickedBytes);
   if (vKept.isEmpty) {
     vSpan.end('aucun fichier');
 

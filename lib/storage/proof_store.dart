@@ -43,6 +43,10 @@ abstract interface class ProofStore {
   /// [pNewId] a donné et le nom du fichier rangé. Vide quand on renonce.
   Future<List<(String, String)>> addPdfs(String Function() pNewId);
 
+  /// Range des PDF déjà en main (récupérés sur le PC) comme [addPdfs] : chacun est chiffré ; ce qui
+  /// n'est pas un PDF est écarté.
+  Future<List<(String, String)>> addPdfBytes(String Function() pNewId, List<Uint8List> pFiles);
+
   /// Image du fichier [pName] ; null quand il n'existe plus ou qu'il est un PDF.
   ImageProvider? image(String pName);
 
@@ -179,6 +183,31 @@ class FileProofStore implements ProofStore {
 
     return rKept;
   }
+
+  @override
+  Future<List<(String, String)>> addPdfBytes(
+    String Function() pNewId,
+    List<Uint8List> pFiles,
+  ) async {
+    final rKept = <(String, String)>[];
+    for (final vBytes in pFiles) {
+      if (!_looksLikePdf(vBytes)) {
+        continue;
+      }
+      final vId = pNewId();
+      rKept.add((vId, await _keep(vId, PickedProof('pdf', () async => vBytes))));
+    }
+
+    return rKept;
+  }
+
+  /// Un PDF commence par « %PDF ».
+  static bool _looksLikePdf(Uint8List pBytes) =>
+      pBytes.length > 4 &&
+      pBytes[0] == 0x25 &&
+      pBytes[1] == 0x50 &&
+      pBytes[2] == 0x44 &&
+      pBytes[3] == 0x46;
 
   /// Range [pPicked] chiffré sous un nom tiré de [pItemId] et rend ce nom.
   Future<String> _keep(String pItemId, PickedProof pPicked) async {

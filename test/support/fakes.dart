@@ -127,6 +127,21 @@ class MemoryProofStore implements ProofStore {
   }
 
   @override
+  Future<List<(String, String)>> addPdfBytes(
+    String Function() pNewId,
+    List<Uint8List> pFiles,
+  ) async {
+    final rKept = <(String, String)>[];
+    for (var vAt = 0; vAt < pFiles.length; vAt++) {
+      final vName = 'pc-$vAt.pdf';
+      names.add(vName);
+      rKept.add((pNewId(), vName));
+    }
+
+    return rKept;
+  }
+
+  @override
   ImageProvider? image(String pName) => names.contains(pName) ? MemoryImage(_pixel) : null;
 
   @override

@@ -8,14 +8,20 @@ import '../logic/fire_and_log.dart';
 import '../logic/paper_contact.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
+import '../net/pc_link.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../storage/pc_bridge_store.dart';
 import '../storage/proof_store.dart';
 import 'paper_batch_import.dart';
 import 'paper_text.dart';
+import 'pc_box_picker.dart';
 
 /// Valeur de la feuille de choix pour « plusieurs PDF ».
 const _manyPdfs = 'pdfs';
+
+/// Valeur de la feuille de choix pour « les PDF posés sur le PC ».
+const _fromPc = 'pc';
 
 /// Importe un document (PDF, photo ou scan) : il est rangé chiffré, son texte est lu sur le
 /// téléphone, la sorte, le mois et la personne en sont déduits, puis l'utilisateur confirme ou
@@ -24,6 +30,8 @@ Future<bool> importPaper(
   BuildContext pContext,
   PapersController pPapers, {
   SettingsController? settings,
+  PcBridgeStore? pcBridge,
+  PcLink pcLink = const HttpPcLink(),
 }) async {
   final vTexts = AppLocalizations.of(pContext);
   final vMessenger = ScaffoldMessenger.of(pContext);
@@ -42,6 +50,7 @@ Future<bool> importPaper(
           for (final (vPick, vIcon, vLabel) in [
             (ProofSource.pdf, Icons.picture_as_pdf_outlined, vTexts.proofPdf),
             (_manyPdfs, Icons.library_books_outlined, vTexts.importMany),
+            if (pcBridge != null) (_fromPc, Icons.computer_outlined, vTexts.statementsFromPc),
             (ProofSource.camera, Icons.photo_camera_outlined, vTexts.proofCamera),
             (ProofSource.gallery, Icons.photo_library_outlined, vTexts.proofGallery),
             if (defaultTargetPlatform == TargetPlatform.android)
@@ -66,6 +75,25 @@ Future<bool> importPaper(
     }
 
     return importPaperBatch(pContext, pPapers, settings: settings);
+  }
+  if (vSource == _fromPc && pcBridge != null) {
+    if (!pContext.mounted) {
+      return false;
+    }
+    final vResult = await pickFromPc(pContext, pcBridge, pcLink);
+    if (!pContext.mounted) {
+      return false;
+    }
+    if (vResult.message != null) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vResult.message!)));
+
+      return false;
+    }
+    if (vResult.files.isEmpty) {
+      return false;
+    }
+
+    return importPaperBatch(pContext, pPapers, settings: settings, pickedBytes: vResult.files);
   }
   if (vSource is! ProofSource) {
     return false;
