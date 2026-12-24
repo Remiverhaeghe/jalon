@@ -134,4 +134,52 @@ void main() {
       expect(vItemsText, contains('Streaming test'));
     },
   );
+
+  group('envoi tout de suite après un import', () {
+    Future<WeeklySendResult> now(
+      MemoryWeeklySendStore pStore,
+      MemoryPcLink pLink,
+      PcBridge pBridge,
+    ) => sendBackupNow(
+      pStore: pStore,
+      pBridgeStore: MemoryPcBridgeStore(pBridge),
+      pLink: pLink,
+      pItems: vItems,
+      pNow: fixedNow,
+    );
+
+    test('dépose seulement la sauvegarde chiffrée pour la clé', () async {
+      final vStore = MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey));
+      final vLink = MemoryPcLink();
+
+      expect(await now(vStore, vLink, _ready), WeeklySendResult.sent);
+
+      expect(vLink.sent.keys.single, startsWith('jalon-sauvegarde-hebdo-'));
+      final vClear = await decryptWithRecovery(vLink.sent.values.single, vKeys.recovery);
+      expect(jsonDecode(vClear!) as Map, contains('items'));
+      expect(vStore.saved.lastSent, fixedNow);
+    });
+
+    test('rien ne part sans envoi hebdomadaire prêt ni PC réglé', () async {
+      final vLink = MemoryPcLink();
+
+      expect(await now(MemoryWeeklySendStore(), vLink, _ready), WeeklySendResult.notDue);
+      expect(
+        await now(
+          MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey)),
+          vLink,
+          const PcBridge(),
+        ),
+        WeeklySendResult.noBridge,
+      );
+      expect(vLink.sent, isEmpty);
+    });
+
+    test('un refus du PC se note sans rien dater', () async {
+      final vStore = MemoryWeeklySendStore(WeeklySend(enabled: true, publicKey: vKeys.publicKey));
+
+      expect(await now(vStore, MemoryPcLink(refuseFrom: 0), _ready), WeeklySendResult.failed);
+      expect(vStore.saved.lastSent, isNull);
+    });
+  });
 }

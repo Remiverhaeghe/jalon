@@ -82,3 +82,48 @@ Future<WeeklySendResult> runWeeklySend({
 
   return WeeklySendResult.sent;
 }
+
+/// Dépose tout de suite la sauvegarde chiffrée pour la clé de récupération, après un import de
+/// papiers : les papiers rangés sont ainsi sur le PC sans attendre la semaine. Rien ne part sans
+/// l'envoi hebdomadaire activé (donc sans clé) ni sans PC réglé ; un échec se retente à
+/// l'ouverture suivante. Les papiers ne partent jamais en clair.
+Future<WeeklySendResult> sendBackupNow({
+  required WeeklySendStore pStore,
+  required PcBridgeStore pBridgeStore,
+  required PcLink pLink,
+  required ItemsController pItems,
+  PapersController? pPapers,
+  SettingsController? pSettings,
+  DateTime? pNow,
+}) async {
+  final vNow = pNow ?? pItems.now;
+  final vSend = await pStore.load();
+  if (!vSend.isReady) {
+    return WeeklySendResult.notDue;
+  }
+  final vBridge = await pBridgeStore.load();
+  if (!vBridge.isValid) {
+    return WeeklySendResult.noBridge;
+  }
+  try {
+    final vClear = await buildBackupClear(pItems: pItems, pPapers: pPapers, pSettings: pSettings);
+    final vSealed = await encryptForRecovery(vClear, vSend.publicKey);
+    await pLink.send(
+      vBridge,
+      bridgeFileName('sauvegarde-hebdo', 'json', vNow),
+      utf8.encode(vSealed),
+    );
+  } on Object catch (pError) {
+    noteActivity(
+      'envoi-semaine',
+      'Envoi après import impossible : ${pError.runtimeType}',
+      pLevel: LogLevel.error,
+    );
+
+    return WeeklySendResult.failed;
+  }
+  await pStore.save(vSend.copyWith(lastSent: vNow));
+  noteActivity('envoi-semaine', 'Sauvegarde déposée sur le PC après un import');
+
+  return WeeklySendResult.sent;
+}

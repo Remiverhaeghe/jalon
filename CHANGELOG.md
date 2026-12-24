@@ -21,6 +21,7 @@
 
 ### Ajouté
 - Papiers : « Récupérer du PC » accepte aussi les photos (JPEG, PNG) posées dans le dossier `a-envoyer`, lues et rangées comme les PDF ; les autres fichiers sont écartés.
+- Papiers : après un import, la sauvegarde chiffrée pour la clé de récupération part tout de suite sur le PC quand l'envoi hebdomadaire est activé et le PC réglé, sans attendre la semaine ; les papiers ne partent jamais en clair.
 - Sauvegarde : « Restaurer depuis le PC » récupère une sauvegarde posée dans le dossier `a-envoyer` et la restaure comme un fichier choisi sur le téléphone.
 - Relevés : un bouton « Voir ce qui attend sur le PC » affiche le nombre de fichiers prêts à récupérer, sur appui seulement.
 - Papiers : l'import propose « Récupérer du PC » pour ranger d'un coup les PDF posés dans le dossier `a-envoyer` du PC.

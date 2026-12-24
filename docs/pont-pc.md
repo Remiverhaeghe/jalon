@@ -88,3 +88,10 @@ ne fait que lire le dossier `a-envoyer`.
 
 Pour les papiers, les PDF et les photos (JPEG, PNG) sont gardés : le type se reconnaît aux premiers
 octets du fichier, pas à son nom ; tout autre fichier est écarté.
+
+## Après un import de papiers
+
+Quand l'envoi hebdomadaire est activé et le PC réglé, la sauvegarde chiffrée pour la clé de
+récupération part aussitôt après un import réussi (fichier `jalon-sauvegarde-hebdo-…json`, avec les
+papiers rangés), au lieu d'attendre la semaine. Le chiffrement est le même ; un échec se retente à
+l'ouverture suivante, et la date du dernier envoi ne change qu'après un dépôt réussi.
