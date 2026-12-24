@@ -13,6 +13,7 @@ import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/paper_store.dart';
+import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/folder_screen.dart';
 import 'package:jalon/ui/paper_text.dart';
 import 'package:jalon/ui/papers_screen.dart';
