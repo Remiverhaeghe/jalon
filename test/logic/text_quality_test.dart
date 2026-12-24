@@ -14,7 +14,7 @@ void main() {
   });
 
   test('un texte aux caractères cassés est reconnu, pas un texte français ordinaire', () {
-    expect(looksGarbled('${'\u0001\uFFFD\u0007 ' * 120}'), isTrue);
+    expect(looksGarbled('\u0001\uFFFD\u0007 ' * 120), isTrue);
     expect(looksGarbled('Relevé annuel de situation de votre contrat. ' * 10), isFalse);
     expect(looksGarbled('\uFFFD' * 50), isFalse);
   });
