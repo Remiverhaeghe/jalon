@@ -5,6 +5,8 @@ La sauvegarde est chiffrée pour une clé de récupération que l'appli a montr�
 échange de clés X25519 avec une clé éphémère, dérivation HKDF-SHA256, chiffrement AES-256-GCM
 (voir lib/logic/recovery_crypto.dart). Le script écrit le contenu en clair (le même JSON que la
 sauvegarde chiffrée par mot de passe, une fois ouverte) à côté du fichier, lisible par vous seul.
+Un fichier `jalon-papier-…json` (un papier envoyé seul depuis l'appli) est réécrit tel qu'il était
+(PDF ou photo), sous son nom d'origine.
 
     python3 dechiffrer_sauvegarde.py jalon-sauvegarde-hebdo-20261218-120000.json
 
@@ -68,9 +70,24 @@ def dechiffrer(enveloppe: str, cle_de_recuperation: str) -> str:
 
 def ecrire_prive(chemin: Path, texte: str) -> None:
     """Écrit le fichier lisible par son seul propriétaire (il contient les papiers et le coffre)."""
+    ecrire_octets_prive(chemin, texte.encode("utf-8"))
+
+
+def ecrire_octets_prive(chemin: Path, octets: bytes) -> None:
     descripteur = os.open(chemin, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-    with os.fdopen(descripteur, "w", encoding="utf-8") as fichier:
-        fichier.write(texte)
+    with os.fdopen(descripteur, "wb") as fichier:
+        fichier.write(octets)
+
+
+def papier_de(clair: str) -> tuple[str, bytes] | None:
+    """Nom et contenu du papier quand [clair] est l'enveloppe d'un papier envoyé seul, sinon None."""
+    try:
+        racine = json.loads(clair)
+        papier = racine["papier"]
+        nom = Path(str(papier["nom"])).name
+        return (nom, base64.b64decode(papier["donnees"], validate=True)) if nom else None
+    except (ValueError, KeyError, TypeError):
+        return None
 
 
 def main(arguments: list[str] | None = None) -> int:
@@ -84,6 +101,12 @@ def main(arguments: list[str] | None = None) -> int:
     except (SauvegardeIllisible, OSError, UnicodeDecodeError) as erreur:
         print(f"Impossible : {erreur}", file=sys.stderr)
         return 1
+    papier = papier_de(clair)
+    if papier is not None:
+        sortie = options.sortie or options.fichier.with_name(papier[0])
+        ecrire_octets_prive(sortie, papier[1])
+        print(f"Papier déchiffré : {sortie}")
+        return 0
     sortie = options.sortie or options.fichier.with_name(options.fichier.stem + "-clair.json")
     ecrire_prive(sortie, clair)
     print(f"Sauvegarde déchiffrée : {sortie}")

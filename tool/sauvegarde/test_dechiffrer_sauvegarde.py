@@ -90,6 +90,24 @@ class TestDechiffrer(unittest.TestCase):
             self.assertEqual(sortie.read_text(encoding="utf-8"), '{"items":"x"}')
             self.assertEqual(stat.S_IMODE(sortie.stat().st_mode), 0o600)
 
+    def test_un_papier_envoye_seul_est_reecrit_tel_quel(self):
+        contenu = b"%PDF-1.4 fictif \x00\xff"
+        enveloppe = json.dumps(
+            {"papier": {"nom": "../x-1.pdf", "donnees": base64.b64encode(contenu).decode()}}
+        )
+        with tempfile.TemporaryDirectory() as dossier:
+            fichier = Path(dossier) / "jalon-papier-1.json"
+            fichier.write_text(chiffrer(enveloppe, self.graine), encoding="utf-8")
+            with mock.patch("getpass.getpass", return_value=self.cle):
+                self.assertEqual(outil.main([str(fichier)]), 0)
+            sortie = Path(dossier) / "x-1.pdf"
+            self.assertEqual(sortie.read_bytes(), contenu)
+            self.assertEqual(stat.S_IMODE(sortie.stat().st_mode), 0o600)
+
+    def test_papier_de_refuse_ce_qui_n_est_pas_une_enveloppe(self):
+        for texte in ("pas du json", "[]", '{"papier":{}}', '{"papier":{"nom":"","donnees":""}}'):
+            self.assertIsNone(outil.papier_de(texte))
+
     def test_main_echoue_proprement(self):
         with tempfile.TemporaryDirectory() as dossier:
             fichier = Path(dossier) / "x.json"

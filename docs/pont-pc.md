@@ -95,3 +95,11 @@ Quand l'envoi hebdomadaire est activé et le PC réglé, la sauvegarde chiffrée
 récupération part aussitôt après un import réussi (fichier `jalon-sauvegarde-hebdo-…json`, avec les
 papiers rangés), au lieu d'attendre la semaine. Le chiffrement est le même ; un échec se retente à
 l'ouverture suivante, et la date du dernier envoi ne change qu'après un dépôt réussi.
+
+## Envoyer un papier seul
+
+Sur chaque papier, « Envoyer au PC (chiffré) » dépose son fichier (PDF ou photo) chiffré pour la clé
+de récupération de l'envoi hebdomadaire, dans `jalon-papier-…json` : le nom ne dit rien du papier, et
+rien ne part sans cette clé (le bouton n'existe que si l'envoi hebdomadaire et le PC sont réglés).
+Sur le PC, `python3 tool/sauvegarde/dechiffrer_sauvegarde.py jalon-papier-….json` demande la clé et
+réécrit le fichier d'origine à côté, lisible par vous seul.
