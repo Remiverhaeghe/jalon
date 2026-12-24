@@ -30,6 +30,13 @@ class Person {
   final String mobile;
   final String email;
 
+  /// Nombre d'infos qui manquent à la fiche : adresse, naissance, un téléphone, un e-mail.
+  int get missingCount =>
+      (address.trim().isEmpty ? 1 : 0) +
+      (birthDate == null ? 1 : 0) +
+      (phone.trim().isEmpty && mobile.trim().isEmpty ? 1 : 0) +
+      (email.trim().isEmpty ? 1 : 0);
+
   /// « Prénom NOM », ou ce qui est saisi si l'un des deux manque.
   String get displayName => [
     firstName.trim(),

@@ -31,6 +31,11 @@ void main() {
 
     expect(vSettings.people.single.birthDate, DateTime(1990, 3, 4));
     expect(find.text('Camille EXEMPLE'), findsOneWidget);
+    // Adresse et e-mail manquent : la pastille dit 2
+    expect(
+      find.descendant(of: find.byKey(const Key('person-missing-p1')), matching: find.text('2')),
+      findsOneWidget,
+    );
 
     await pTester.tap(find.byKey(const Key('person-copy-p1')));
     await pTester.pump();

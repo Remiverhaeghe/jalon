@@ -20,6 +20,7 @@
 
 ### Ajouté
 
+- Contacts : une pastille chiffrée sur chaque fiche dit combien d'infos manquent (adresse, naissance, téléphone, e-mail) ; une coche quand tout est rempli.
 - Contacts : l'import d'un papier lit aussi l'adresse du destinataire (sous son nom) et sa naissance, et propose de remplir ou créer sa fiche contact d'un geste, sans écraser ce qui est déjà saisi ; les coordonnées de la banque ne sont jamais lues.
 - Contacts : deux liens de plus, « Famille » et « Ami », à côté de parent, frère ou sœur, conjoint, enfant et autre.
 - Papiers : la personne dont le nom figure sur le papier (avis d'impôt, relevé, bulletin, carte d'identité) est lue ; quand son dossier n'existe pas encore, l'import propose de le créer d'un geste. Le nom n'est jamais écrit dans un journal.
