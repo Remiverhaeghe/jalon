@@ -109,4 +109,40 @@ void main() {
     await settle(pTester);
     expect(find.text('Remplacer les données ?'), findsOneWidget);
   });
+
+  testWidgets('un rond dit si le dernier envoi est à jour, en retard ou silencieux', (
+    pTester,
+  ) async {
+    final vNow = DateTime(2026, 12, 18);
+    for (final (vDays, vLevel) in [(2, 'fresh'), (10, 'late'), (30, 'silent')]) {
+      final vStore = MemoryWeeklySendStore(
+        WeeklySend(
+          enabled: true,
+          publicKey: 'cle',
+          lastSent: vNow.subtract(Duration(days: vDays)),
+        ),
+      );
+      await pTester.pumpWidget(
+        localized(
+          Scaffold(
+            key: ValueKey(vDays),
+            body: WeeklySendSection(store: vStore, now: () => vNow),
+          ),
+        ),
+      );
+      await settle(pTester);
+
+      expect(find.byKey(Key('send-light-$vLevel')), findsOneWidget);
+    }
+  });
+
+  testWidgets('sans envoi prêt, pas de rond', (pTester) async {
+    await pTester.pumpWidget(
+      localized(Scaffold(body: WeeklySendSection(store: MemoryWeeklySendStore()))),
+    );
+    await settle(pTester);
+
+    expect(find.byKey(const Key('send-light-fresh')), findsNothing);
+    expect(find.byKey(const Key('send-light-late')), findsNothing);
+  });
 }

@@ -10,9 +10,12 @@ import 'expandable_text.dart';
 
 /// Réglage de l'envoi automatique de la sauvegarde vers le PC, une fois par semaine.
 class WeeklySendSection extends StatefulWidget {
-  const WeeklySendSection({super.key, required this.store});
+  const WeeklySendSection({super.key, required this.store, this.now = DateTime.now});
 
   final WeeklySendStore store;
+
+  /// Heure du jour, pour le rond d'état ; remplacée par une heure fixe dans les tests.
+  final DateTime Function() now;
 
   @override
   State<WeeklySendSection> createState() => _WeeklySendSectionState();
@@ -75,11 +78,33 @@ class _WeeklySendSectionState extends State<WeeklySendSection> {
           value: _send.isReady,
           onChanged: _toggle,
         ),
-        Text(
-          vLast == null
-              ? vTexts.weeklySendNever
-              : vTexts.weeklySendLast(DateFormat.yMd(vTexts.localeName).format(vLast)),
-          key: const Key('weekly-send-last'),
+        Row(
+          children: [
+            if (sendLevelOf(_send, widget.now()) case final SendLevel vLevel) ...[
+              Container(
+                key: Key('send-light-${vLevel.name}'),
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  color: switch (vLevel) {
+                    SendLevel.fresh => Colors.green,
+                    SendLevel.late => Colors.orange,
+                    SendLevel.silent => Colors.red,
+                  },
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+            ],
+            Flexible(
+              child: Text(
+                vLast == null
+                    ? vTexts.weeklySendNever
+                    : vTexts.weeklySendLast(DateFormat.yMd(vTexts.localeName).format(vLast)),
+                key: const Key('weekly-send-last'),
+              ),
+            ),
+          ],
         ),
       ],
     );
