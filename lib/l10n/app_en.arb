@@ -749,6 +749,7 @@
   "customCategoryName": "Name",
   "customCategoryWords": "Words in the label",
   "customCategoryWordsHint": "Separated by commas: vet, kibble",
+  "customCategoryBudget": "Monthly limit in € (optional)",
   "customCategoryDelete": "Delete",
   "statementsAutoCategory": "Automatic choice",
   "statementsOneMonth": "Only one month in this statement: add more to see trends.",
