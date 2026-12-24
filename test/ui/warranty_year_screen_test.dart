@@ -9,10 +9,7 @@ import '../support/fakes.dart';
 import '../support/localized.dart';
 
 Future<void> open(WidgetTester pTester, List<JalonItem> pItems) async {
-  final vItems = ItemsController(
-    MemoryItemStore(pItems),
-    clock: () => fixedNow,
-  );
+  final vItems = ItemsController(MemoryItemStore(pItems), clock: () => fixedNow);
   await vItems.load();
   pTester.view.physicalSize = const Size(800, 3200);
   pTester.view.devicePixelRatio = 1;
@@ -32,7 +29,9 @@ void main() {
     expect(find.byKey(const Key('warranty-empty')), findsNothing);
   });
 
-  testWidgets('sans garantie, l\'écran le dit, et l\'année précédente se consulte', (pTester) async {
+  testWidgets('sans garantie, l\'écran le dit, et l\'année précédente se consulte', (
+    pTester,
+  ) async {
     await open(pTester, [sampleSubscription()]);
 
     expect(find.byKey(const Key('warranty-empty')), findsOneWidget);
