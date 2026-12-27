@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/l10n/gen/app_localizations.dart';
 import 'package:jalon/logic/statement.dart';
-import 'package:jalon/ui/statements_year_section.dart';
+import 'package:jalon/ui/statements_year_balance_section.dart';
 
 import '../support/localized.dart';
 
@@ -24,7 +24,7 @@ List<StatementLine> _year(int pYear, int pSpentCents) => [
 Widget _body(List<StatementLine> pLines) => Scaffold(
   body: Builder(
     builder: (pContext) => Column(
-      children: statementsYearSection(
+      children: statementsYearBalanceSection(
         pContext,
         AppLocalizations.of(pContext),
         pLines: pLines,
