@@ -139,3 +139,6 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - D. Documents : bilan de l'année, pistes pour l'impôt et dossier de prêt en PDF depuis les relevés
 - E. Foyer : avances entre proches avec partage à deux et vue par profil (le suivi à deux de qui doit combien se fait par ces mêmes avances)
 - F. Solidité : un test de parcours des relevés (virement, salaire, prix, découvert, prêt) et des écrans récents contrôlés à police 2x et sur les cibles tactiles
+- I. Crédits : prêts rangés avec mensualité, reste dû et intérêts, simulation de remboursement anticipé et de rachat
+- J. Contrats : liste « À renégocier » (prix en hausse, promotion qui finit) avec le gain par an ; le coût de la voiture au kilomètre existait déjà ; le coût au mètre carré de la maison et l'alerte garantie-panne restent à faire
+- K. Sécurité : réglage « Masquer les montants » ; verrouillage de l'écran relevés seul, sauvegarde automatique avec rond d'état et test de restauration à faire
