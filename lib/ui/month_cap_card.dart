@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
 import '../logic/month_cap.dart';
 import '../state/settings_controller.dart';
+import 'money_overview_screen.dart';
 
 Color _capColor(BuildContext pContext, CapLight pLight) => switch (pLight) {
   CapLight.good => Colors.green.shade400,
@@ -41,6 +42,12 @@ class MonthCapCard extends StatelessWidget {
           style: Theme.of(pContext).textTheme.titleMedium,
         ),
         subtitle: Text(vTexts.monthCapDays(vCap.daysLeft)),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(pContext).push(
+          MaterialPageRoute<void>(
+            builder: (_) => MoneyOverviewScreen(settings: settings, now: now),
+          ),
+        ),
       ),
     );
   }

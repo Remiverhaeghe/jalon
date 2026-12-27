@@ -39,4 +39,26 @@ void main() {
     );
     expect(find.byKey(const Key('home-month-cap')), findsNothing);
   });
+
+  testWidgets('un appui sur la carte ouvre « Mon argent »', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRawSetting(
+      monthCapKey,
+      MonthCap(month: DateTime(2026, 12), perDayCents: 4200, daysLeft: 9).toJson(),
+    );
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: MonthCapCard(settings: vSettings, now: DateTime(2026, 12, 22)),
+        ),
+      ),
+    );
+
+    await pTester.tap(find.byKey(const Key('home-month-cap')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Mon argent'), findsWidgets);
+    expect(find.byKey(const Key('money-cap')), findsOneWidget);
+  });
 }
