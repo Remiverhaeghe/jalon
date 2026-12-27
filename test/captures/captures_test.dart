@@ -8,16 +8,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/app.dart';
+import 'package:jalon/logic/month_cap.dart';
+import 'package:jalon/logic/net_worth.dart';
 import 'package:jalon/logic/pc_bridge.dart';
+import 'package:jalon/logic/retirement.dart';
 import 'package:jalon/logic/weekly_send.dart';
 import 'package:jalon/logic/people.dart';
+import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/retirement_store.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/pc_bridge_store.dart';
 import 'package:jalon/storage/weekly_send_store.dart';
 import 'package:jalon/ui/analysis_screen.dart';
 import 'package:jalon/ui/backup_screen.dart';
+import 'package:jalon/ui/holdings_screen.dart';
+import 'package:jalon/ui/income_tax_screen.dart';
+import 'package:jalon/ui/retirement_screen.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/people_screen.dart';
 import 'package:jalon/ui/statements_screen.dart';
@@ -308,5 +316,96 @@ void main() {
     await pTester.pumpAndSettle();
 
     await _capture('08-contacts');
+  });
+
+  Future<void> screen(WidgetTester pTester, Widget pHome) async {
+    pTester.view.physicalSize = const Size(1080, 2340);
+    pTester.view.devicePixelRatio = 3;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(
+      MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(),
+        locale: const Locale('fr'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: pHome,
+      ),
+    );
+    await pTester.pumpAndSettle();
+  }
+
+  testWidgets('patrimoine avec sa courbe et son objectif', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    for (final vHolding in const [
+      Holding(id: 'a', name: 'Compte courant', kind: HoldingKind.available, cents: 240000),
+      Holding(id: 'b', name: 'Livret', kind: HoldingKind.available, cents: 1150000),
+      Holding(id: 'c', name: 'Assurance vie', kind: HoldingKind.blocked, cents: 3200000),
+    ]) {
+      await vSettings.setHolding(vHolding);
+    }
+    for (var vMonth = 0; vMonth < 6; vMonth++) {
+      await vSettings.recordNetWorthNow(DateTime(2026, 7 + vMonth), 4200000 + vMonth * 150000);
+    }
+    await vSettings.setNetWorthGoal(7000000);
+    await screen(pTester, HoldingsScreen(settings: vSettings, now: demoNow));
+
+    await _capture('12-patrimoine');
+  });
+
+  testWidgets('retraite avec son feu', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRetirementPlan(
+      const RetirementPlan(
+        incomeCents: 300000,
+        pensionCents: 180000,
+        yearsLeft: 22,
+        savedCents: 2500000,
+      ),
+    );
+    await screen(pTester, RetirementScreen(settings: vSettings));
+
+    await _capture('13-retraite');
+  });
+
+  testWidgets('estimation de l\'impôt', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await screen(pTester, IncomeTaxScreen(settings: vSettings));
+    await pTester.enterText(find.byKey(const Key('tax-income')), '42000');
+    await pTester.enterText(find.byKey(const Key('tax-parts')), '2');
+    await pTester.tap(find.byKey(const Key('tax-couple')));
+    await pTester.tap(find.byKey(const Key('tax-run')));
+    await pTester.pumpAndSettle();
+
+    await _capture('14-impot');
+  });
+
+  testWidgets('accueil avec le cap du mois', (pTester) async {
+    pTester.view.physicalSize = const Size(1080, 2340);
+    pTester.view.devicePixelRatio = 3;
+    pTester.platformDispatcher.localeTestValue = const Locale('fr');
+    pTester.platformDispatcher.localesTestValue = const [Locale('fr')];
+    addTearDown(pTester.view.reset);
+    addTearDown(pTester.platformDispatcher.clearLocaleTestValue);
+    addTearDown(pTester.platformDispatcher.clearLocalesTestValue);
+    final vItems = ItemsController(MemoryItemStore(demoItems()), clock: () => demoNow);
+    await vItems.load();
+    final vSettings = SettingsController(MemorySettingsStore({'helpSeen': true}));
+    await vSettings.load();
+    await vSettings.setRawSetting(
+      monthCapKey,
+      MonthCap(
+        month: DateTime(demoNow.year, demoNow.month),
+        perDayCents: 4200,
+        daysLeft: 9,
+      ).toJson(),
+    );
+    await pTester.pumpWidget(JalonApp(items: vItems, settings: vSettings));
+    await pTester.pumpAndSettle();
+
+    await _capture('15-cap-du-mois');
   });
 }
