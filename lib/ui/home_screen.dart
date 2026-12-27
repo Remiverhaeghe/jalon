@@ -444,13 +444,12 @@ class _BodyState extends State<_Body> {
         ],
         ListenableBuilder(
           listenable: Listenable.merge([items, ?widget.settings, ?widget.papers]),
-          builder: (pContext, _) =>
-              HomeStatusBar(
-                items: items,
-                settings: widget.settings,
-                papers: widget.papers,
-                weeklySend: widget.weeklySend,
-              ),
+          builder: (pContext, _) => HomeStatusBar(
+            items: items,
+            settings: widget.settings,
+            papers: widget.papers,
+            weeklySend: widget.weeklySend,
+          ),
         ),
         if (widget.settings case final SettingsController vSettings) HelpCard(settings: vSettings),
         if (widget.settings case final SettingsController vSettings)

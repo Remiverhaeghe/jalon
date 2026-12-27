@@ -13,7 +13,11 @@ Future<void> _open(WidgetTester pTester, WeeklySendStore? pStore) async {
   final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
   await vItems.load();
   await pTester.pumpWidget(
-    localized(Scaffold(body: HomeStatusBar(items: vItems, weeklySend: pStore))),
+    localized(
+      Scaffold(
+        body: HomeStatusBar(items: vItems, weeklySend: pStore),
+      ),
+    ),
   );
   await pTester.pumpAndSettle();
 }
@@ -33,7 +37,10 @@ void main() {
 
     expect(find.byKey(const Key('status-send')), findsOneWidget);
     expect(find.text('Envoi au PC'), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('status-send')), matching: find.text('10')), findsOneWidget);
+    expect(
+      find.descendant(of: find.byKey(const Key('status-send')), matching: find.text('10')),
+      findsOneWidget,
+    );
   });
 
   testWidgets('envoi non réglé : pas de pastille', (pTester) async {

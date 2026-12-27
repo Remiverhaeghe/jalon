@@ -76,7 +76,10 @@ void main() {
   group('repère de l\'envoi au PC', () {
     test('absent tant que l\'envoi n\'est pas prêt', () {
       expect(sendStatusOf(const WeeklySend(), fixedNow), isNull);
-      expect(homeStatus([_event(30)], fixedNow).any((pTile) => pTile.kind == StatusKind.send), isFalse);
+      expect(
+        homeStatus([_event(30)], fixedNow).any((pTile) => pTile.kind == StatusKind.send),
+        isFalse,
+      );
     });
 
     test('vert à jour, orange en retard, rouge silencieux, avec les jours écoulés', () {
