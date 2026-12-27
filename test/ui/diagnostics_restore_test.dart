@@ -12,7 +12,9 @@ void main() {
   test('la vérification de relecture relit la sauvegarde et retrouve les éléments', () async {
     final vItems = ItemsController(MemoryItemStore(), clock: () => fixedNow);
     await vItems.load();
-    await vItems.save(const JalonItem(id: 'a', family: DueFamily.subscription, name: 'Contrat test'));
+    await vItems.save(
+      const JalonItem(id: 'a', family: DueFamily.subscription, name: 'Contrat test'),
+    );
 
     final vResults = await runSelfTest(selfChecks(vItems, null));
     final vRestore = vResults.firstWhere((pOne) => pOne.id == 'restore');
