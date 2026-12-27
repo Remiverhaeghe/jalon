@@ -96,8 +96,7 @@ int capReserveCents(
     if (vLine.date.year == pNow.year &&
         vLine.date.month == pNow.month &&
         vLine.cents < 0 &&
-        categorize(vLine.label, vLine.cents, pOverrides: pOverrides) ==
-            StatementCategory.savings) {
+        categorize(vLine.label, vLine.cents, pOverrides: pOverrides) == StatementCategory.savings) {
       vSaved -= vLine.cents;
     }
   }
