@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/advances.dart';
 import 'package:jalon/logic/money.dart';
 import 'package:jalon/logic/month_cap.dart';
 import 'package:jalon/logic/net_worth.dart';
+import 'package:jalon/state/advances_store.dart';
 import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
@@ -47,5 +49,30 @@ void main() {
     expect(find.byKey(const Key('money-goal-watch')), findsOneWidget);
     expect(find.text('10 %'), findsOneWidget);
     expect(find.text(formatMoney(10000, pLanguage: 'fr')), findsOneWidget);
+  });
+
+  testWidgets('l\'argent reçu d\'un proche est montré à part et sorti du patrimoine net', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setHolding(
+      const Holding(id: 'a', name: 'Compte test', kind: HoldingKind.available, cents: 100000),
+    );
+    await vSettings.setAdvance(
+      Advance(
+        id: 'p',
+        who: 'Proche test',
+        label: 'Confié',
+        cents: -30000,
+        date: DateTime(2026, 12, 1),
+        repaidCents: 5000,
+      ),
+    );
+    await pTester.pumpWidget(localized(MoneyOverviewScreen(settings: vSettings, now: fixedNow)));
+
+    expect(find.byKey(const Key('money-held')), findsOneWidget);
+    expect(find.text(formatMoney(25000, pLanguage: 'fr')), findsOneWidget);
+    expect(find.text(formatMoney(75000, pLanguage: 'fr')), findsOneWidget);
   });
 }

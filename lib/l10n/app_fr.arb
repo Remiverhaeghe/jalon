@@ -904,6 +904,8 @@
   "moneyOverviewCap": "Cap du mois",
   "moneyOverviewNoCap": "Pas encore de prévision",
   "moneyOverviewDebt": "Crédits restants",
+  "moneyOverviewHeld": "À rendre à un proche",
+  "holdingsHeld": "À rendre",
   "moneyOverviewSaved": "Patrimoine net",
   "holdingsOpen": "Patrimoine",
   "holdingsTitle": "Patrimoine",

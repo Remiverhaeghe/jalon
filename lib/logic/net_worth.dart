@@ -66,21 +66,26 @@ class NetWorth {
     required this.availableCents,
     required this.blockedCents,
     required this.debtCents,
+    this.heldCents = 0,
   });
 
   final int availableCents;
   final int blockedCents;
   final int debtCents;
 
+  /// Argent qu'on a reçu mais qui n'est pas à soi et qu'il faudra rendre (avances « Je dois »).
+  final int heldCents;
+
   int get totalCents => availableCents + blockedCents;
-  int get netCents => totalCents - debtCents;
+  int get netCents => totalCents - debtCents - heldCents;
 
   /// Part du disponible dans le total, de 0 à 1 ; 0 sans rien ou quand le total n'est pas positif.
   double get availableShare => totalCents <= 0 ? 0 : availableCents / totalCents;
 }
 
-/// Le patrimoine de [pHoldings] avec [pDebtCents] de crédits restant dus.
-NetWorth netWorthOf(Iterable<Holding> pHoldings, {int pDebtCents = 0}) {
+/// Le patrimoine de [pHoldings] avec [pDebtCents] de crédits restant dus et [pHeldCents] d'argent
+/// à rendre à un proche.
+NetWorth netWorthOf(Iterable<Holding> pHoldings, {int pDebtCents = 0, int pHeldCents = 0}) {
   var vAvailable = 0;
   var vBlocked = 0;
   for (final vOne in pHoldings) {
@@ -91,7 +96,12 @@ NetWorth netWorthOf(Iterable<Holding> pHoldings, {int pDebtCents = 0}) {
     }
   }
 
-  return NetWorth(availableCents: vAvailable, blockedCents: vBlocked, debtCents: pDebtCents);
+  return NetWorth(
+    availableCents: vAvailable,
+    blockedCents: vBlocked,
+    debtCents: pDebtCents,
+    heldCents: pHeldCents,
+  );
 }
 
 /// Le patrimoine net relevé pour un mois : [month] est le premier jour du mois.

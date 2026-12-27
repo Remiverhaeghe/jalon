@@ -6,6 +6,7 @@ import '../logic/money_overview.dart';
 import '../logic/net_worth.dart';
 import '../state/money_overview_store.dart';
 import '../state/settings_controller.dart';
+import 'advances_screen.dart';
 import 'holdings_screen.dart';
 import 'loans_screen.dart';
 
@@ -110,6 +111,16 @@ class MoneyOverviewScreen extends StatelessWidget {
                 pValue: vMoney(vOne.debtCents),
                 pOnTap: () => open(() => LoansScreen(settings: settings, now: now)),
               ),
+              if (vOne.heldCents > 0)
+                _tile(
+                  pContext,
+                  pKey: const Key('money-held'),
+                  pLight: null,
+                  pIcon: Icons.volunteer_activism_outlined,
+                  pTitle: vTexts.moneyOverviewHeld,
+                  pValue: vMoney(vOne.heldCents),
+                  pOnTap: () => open(() => AdvancesScreen(settings: settings, now: now)),
+                ),
               if (vOne.goalCents > 0)
                 _tile(
                   pContext,

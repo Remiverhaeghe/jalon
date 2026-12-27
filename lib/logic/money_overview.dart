@@ -12,12 +12,16 @@ class MoneyOverview {
     required this.netCents,
     required this.debtCents,
     required this.goalCents,
+    this.heldCents = 0,
   });
 
   final MonthCap? cap;
   final int netCents;
   final int debtCents;
   final int goalCents;
+
+  /// Argent reçu d'un proche qu'il faudra rendre ; déjà retiré du patrimoine net.
+  final int heldCents;
 
   MoneyLight? get capLight => switch (cap?.light) {
     null => null,
