@@ -25,9 +25,7 @@ class PrivacyScreen extends StatelessWidget {
                   children: [
                     Icon(pIcon, color: pColor),
                     const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(pTitle, style: Theme.of(pContext).textTheme.titleMedium),
-                    ),
+                    Expanded(child: Text(pTitle, style: Theme.of(pContext).textTheme.titleMedium)),
                   ],
                 ),
                 const SizedBox(height: 8),
@@ -42,13 +40,11 @@ class PrivacyScreen extends StatelessWidget {
       appBar: AppBar(title: Text(vTexts.privacyTitle)),
       body: ListView(
         children: [
-          group(
-            const Key('privacy-kept'),
-            Icons.smartphone,
-            vScheme.primary,
-            vTexts.privacyKept,
-            [vTexts.privacyKeptItems, vTexts.privacyKeptPapers, vTexts.privacyKeptSettings],
-          ),
+          group(const Key('privacy-kept'), Icons.smartphone, vScheme.primary, vTexts.privacyKept, [
+            vTexts.privacyKeptItems,
+            vTexts.privacyKeptPapers,
+            vTexts.privacyKeptSettings,
+          ]),
           group(
             const Key('privacy-never'),
             Icons.lock_outline,
