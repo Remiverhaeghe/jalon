@@ -25,6 +25,7 @@ import '../logic/statement_pdf.dart';
 import '../logic/statement_shape.dart';
 import '../logic/statement_recurring.dart';
 import '../logic/statement_review.dart';
+import '../logic/statement_transfers.dart';
 import '../net/pc_link.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
@@ -47,6 +48,7 @@ import 'statements_advice_sections.dart';
 import 'statements_money_sections.dart';
 import 'statements_expense_section.dart';
 import 'statements_insights_section.dart';
+import 'statements_transfers_section.dart';
 import 'statements_rent_section.dart';
 import 'statements_sections.dart';
 import 'theme.dart';
@@ -172,7 +174,10 @@ class _StatementsScreenState extends State<StatementsScreen> {
   /// Garde pour l'accueil les plafonds atteints le dernier mois lu des relevés rangés.
   void _publishBudgetAlerts() {
     final vSettings = widget.settings;
-    final vLines = mergeStatements(_sources);
+    final vLines = splitTransfers(
+      mergeStatements(_sources),
+      pOverrides: vSettings?.statementRules ?? const {},
+    ).kept;
     if (vSettings == null || vLines.isEmpty) {
       return;
     }
@@ -576,15 +581,17 @@ class _StatementsScreenState extends State<StatementsScreen> {
     BuildContext pContext,
     AppLocalizations vTexts,
     List<StatementLine> vLines,
-  ) => [for (final vGroup in _detailGroups(pContext, vTexts, vLines)) ...vGroup];
+    TransferSplit vSplit,
+  ) => [for (final vGroup in _detailGroups(pContext, vTexts, vLines, vSplit)) ...vGroup];
 
   /// Le détail rangé en trois paquets, chacun replié derrière un titre court (l'onglet Analyses).
   Widget _groupedDetail(
     BuildContext pContext,
     AppLocalizations vTexts,
     List<StatementLine> vLines,
+    TransferSplit vSplit,
   ) {
-    final vGroups = _detailGroups(pContext, vTexts, vLines);
+    final vGroups = _detailGroups(pContext, vTexts, vLines, vSplit);
     final vTitles = [
       (Icons.donut_small_outlined, vTexts.statementsGroupSpending),
       (Icons.event_repeat_outlined, vTexts.statementsGroupPayments),
@@ -610,8 +617,10 @@ class _StatementsScreenState extends State<StatementsScreen> {
     BuildContext pContext,
     AppLocalizations vTexts,
     List<StatementLine> vLines,
+    TransferSplit vSplit,
   ) => [
     [
+      ...statementsTransfersSection(pContext, vTexts, pSplit: vSplit),
       ...statementsInsightsSection(
         pContext,
         vTexts,
@@ -695,7 +704,11 @@ class _StatementsScreenState extends State<StatementsScreen> {
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
-    final vLines = mergeStatements(_sources);
+    final vSplit = splitTransfers(
+      mergeStatements(_sources),
+      pOverrides: widget.settings?.statementRules ?? const {},
+    );
+    final vLines = vSplit.kept;
 
     return Scaffold(
       appBar: AppBar(
@@ -835,10 +848,10 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 key: const Key('statements-detail'),
                 title: Text(vTexts.statementsDetail),
                 tilePadding: EdgeInsets.zero,
-                children: [_groupedDetail(pContext, vTexts, vLines)],
+                children: [_groupedDetail(pContext, vTexts, vLines, vSplit)],
               )
             else if (vLines.isNotEmpty)
-              ..._detail(pContext, vTexts, vLines),
+              ..._detail(pContext, vTexts, vLines, vSplit),
           ],
         ),
       ),

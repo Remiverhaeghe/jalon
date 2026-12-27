@@ -48,7 +48,7 @@ List<Advice> buildAdvice(
   final vMonths = {for (final vLine in pLines) monthOf(vLine.date)}.length;
   final vSpent = spendingByCategory(pLines, pOverrides: pOverrides);
   final vTotalSpent = vSpent.values.fold(0, (pSum, pValue) => pSum + pValue);
-  final vIncome = incomeCents(pLines);
+  final vIncome = incomeCents(pLines, pOverrides: pOverrides);
   final vMonthlySpent = (vTotalSpent / vMonths).round();
   final vMonthlyIncome = (vIncome / vMonths).round();
   final rAdvice = <Advice>[];

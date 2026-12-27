@@ -29,7 +29,7 @@ List<MonthRow> monthlyTable(
     for (final vMonth in vMonths)
       MonthRow(
         month: vMonth,
-        incomeCents: incomeCents(vByMonth[vMonth]!),
+        incomeCents: incomeCents(vByMonth[vMonth]!, pOverrides: pOverrides),
         spentCents: _spent(vByMonth[vMonth]!, pOverrides),
       ),
   ];

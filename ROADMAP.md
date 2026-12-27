@@ -122,6 +122,7 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 78. Sauvegarde : aperçu de l'avant et de l'après avant une restauration (fait)
 79. Diagnostic de lecture PDF : mot de passe, structure inconnue, illisible (fait ; reste un test de bout en bout par banque, après un nouveau journal)
 80. Profil en lecture seule et partage d'une fiche sans Internet (à cadrer : touche tous les écrans)
+81. Virements entre ses comptes écartés de l'analyse, épargne nette (fait)
 
 ## À prévoir
 

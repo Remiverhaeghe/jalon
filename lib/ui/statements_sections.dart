@@ -51,6 +51,7 @@ class StatementsSections {
         StatementCategory.shopping => pTexts.statementsCatShopping,
         StatementCategory.cash => pTexts.statementsCatCash,
         StatementCategory.savings => pTexts.statementsCatSavings,
+        StatementCategory.transfer => pTexts.statementsCatTransfer,
         StatementCategory.fees => pTexts.statementsCatFees,
         StatementCategory.other => pTexts.statementsCatOther,
         StatementCategory.custom1 ||
@@ -111,7 +112,10 @@ class StatementsSections {
       const SizedBox(height: 8),
       FigureRow(
         figures: [
-          Figure(label: pTexts.figIncome, value: money(incomeCents(lines))),
+          Figure(
+            label: pTexts.figIncome,
+            value: money(incomeCents(lines, pOverrides: vRules)),
+          ),
           Figure(label: pTexts.figSpent, value: money(vTotalSpent)),
         ],
       ),

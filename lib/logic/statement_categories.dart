@@ -12,6 +12,9 @@ enum StatementCategory {
   shopping,
   cash,
   savings,
+
+  /// Argent qui passe d'un de ses comptes à un autre : ni revenu ni dépense, hors des budgets.
+  transfer,
   fees,
   other,
 
@@ -38,6 +41,7 @@ abstract final class CustomCategoryRules {
 const _rules = <(StatementCategory, List<String>)>[
   (StatementCategory.cash, ['retrait', 'dab', 'distributeur']),
   (StatementCategory.fees, ['frais', 'commission', 'cotisation carte', 'agios']),
+  (StatementCategory.transfer, ['virement interne', 'vir interne', 'transfert', 'virt interne']),
   (StatementCategory.savings, ['livret', 'epargne', 'assurance vie', 'pea', 'liquidite']),
   (StatementCategory.income, ['salaire', 'paie', 'caf', 'france travail', 'pole emploi']),
   (
@@ -202,11 +206,16 @@ Map<StatementCategory, int> spendingByCategory(
   return rTotals;
 }
 
-/// Total des entrées d'argent, en centimes.
-int incomeCents(Iterable<StatementLine> pLines) {
+/// Total des entrées d'argent, en centimes. Une reprise d'épargne (livret, assurance vie) n'est pas
+/// un revenu : elle reste à soi.
+int incomeCents(
+  Iterable<StatementLine> pLines, {
+  Map<String, StatementCategory> pOverrides = const {},
+}) {
   var rTotal = 0;
   for (final vLine in pLines) {
-    if (vLine.cents > 0) {
+    if (vLine.cents > 0 &&
+        categorize(vLine.label, vLine.cents, pOverrides: pOverrides) != StatementCategory.savings) {
       rTotal += vLine.cents;
     }
   }
