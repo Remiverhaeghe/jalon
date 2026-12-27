@@ -493,6 +493,7 @@
   "selfTestData": "Data",
   "selfTestPdf": "PDF reader",
   "selfTestJournal": "Log",
+  "selfTestRestore": "Backup read-back",
   "selfTestPhotos": "Photo storage",
   "crashNone": "No crash noted on this phone.",
   "pcSend": "Send everything to the PC",
