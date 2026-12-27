@@ -146,3 +146,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - K. Sécurité : réglage « Masquer les montants » ; verrouillage de l'écran relevés seul, sauvegarde automatique avec rond d'état et test de restauration à faire
 - S. Transparence : écran « Ce que l'appli garde » dans Plus ; export complet, effacement d'un dossier à faire
 - M. Accueil : carte « cap du mois » (reste par jour avec feu) ; le résumé du dimanche, la semaine et la roue de l'année existaient déjà ; note de santé financière et frise des dix jours non faites (déjà couvertes par la semaine)
+- N. Patrimoine : comptes et placements saisis, disponible ou bloqué, total et net après crédits ; courbe du patrimoine et objectif à venir
