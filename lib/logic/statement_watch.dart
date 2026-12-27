@@ -3,6 +3,7 @@
 library;
 
 import 'income_forecast.dart';
+import 'item.dart';
 import 'overdraft.dart';
 import 'statement.dart';
 import 'statement_categories.dart';
