@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Accueil : un appui sur la carte du cap du mois ouvre l'écran « Mon argent ».
 - Relevés : une frise des mois lus, une pastille par mois (verte, orange ou rouge selon ce qui reste des entrées).
 - Découvert à venir : le solde est projeté sur trente jours, et non plus jusqu'à la fin du mois, avec ses paiements et ses entrées attendus.
 - Relevés : une carte des dépenses de tous les jours : paiements des trente prochains jours, petites sorties qui se répètent, trois commerçants où l'on dépense le plus avec l'écart des deux mois d'avant.
