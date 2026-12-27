@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/net_worth.dart';
 import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
@@ -52,5 +53,26 @@ void main() {
     expect(vSharer.shared.single.name, 'jalon-saisies.csv');
     expect(vSharer.shared.single.mime, 'text/csv');
     expect(vSharer.shared.single.content, startsWith('type;nom;montant;detail'));
+  });
+
+  testWidgets('on fixe un objectif et la barre avance avec le net', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setHolding(
+      const Holding(id: 'a', name: 'Compte test', kind: HoldingKind.available, cents: 100000),
+    );
+    await pTester.pumpWidget(localized(HoldingsScreen(settings: vSettings, now: fixedNow)));
+
+    await pTester.tap(find.byKey(const Key('holdings-goal')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('holdings-goal-amount')), '4000');
+    await pTester.tap(find.byKey(const Key('holdings-goal-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.netWorthGoalCents, 400000);
+    final vBar = pTester.widget<LinearProgressIndicator>(
+      find.byKey(const Key('holdings-goal-progress')),
+    );
+    expect(vBar.value, 0.25);
   });
 }

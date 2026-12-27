@@ -2,6 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/net_worth.dart';
 
 void main() {
+  test('la part de l\'objectif atteinte reste entre 0 et 1', () {
+    expect(goalProgress(250, 1000), 0.25);
+    expect(goalProgress(2000, 1000), 1);
+    expect(goalProgress(-5, 1000), 0);
+    expect(goalProgress(500, 0), 0);
+  });
+
   historyTests();
   const vAll = [
     Holding(id: 'a', name: 'Compte test', kind: HoldingKind.available, cents: 300000),

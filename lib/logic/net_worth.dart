@@ -150,3 +150,7 @@ List<NetWorthPoint> recordNetWorth(List<NetWorthPoint> pHistory, DateTime pNow, 
       ? vAll.sublist(vAll.length - netWorthHistoryMonths)
       : vAll;
 }
+
+/// Part de l'objectif atteinte par [pNetCents], de 0 à 1 ; 0 sans objectif ou en dessous de zéro.
+double goalProgress(int pNetCents, int pGoalCents) =>
+    pGoalCents <= 0 ? 0 : (pNetCents / pGoalCents).clamp(0, 1).toDouble();
