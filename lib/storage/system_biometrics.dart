@@ -33,7 +33,8 @@ class SystemBiometrics implements Biometrics {
     try {
       return await _auth.authenticate(
         localizedReason: pReason,
-        options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
+        biometricOnly: true,
+        persistAcrossBackgrounding: true,
       );
     } on Object catch (pError) {
       developer.log('Empreinte refusée : $pError', name: 'jalon.empreinte');
