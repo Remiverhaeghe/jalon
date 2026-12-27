@@ -14,6 +14,7 @@ import '../logic/statement_review.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
 import 'custom_category_dialog.dart';
+import 'category_icon.dart';
 import 'figure_row.dart';
 
 /// Les blocs de résultat de l'écran Relevés, calculés d'après les lignes déjà lues.
@@ -227,6 +228,8 @@ class StatementsSections {
                 onPressed: () => Navigator.of(pDialog).pop(vCategory),
                 child: Row(
                   children: [
+                    Icon(categoryIcon(vCategory), size: 20),
+                    const SizedBox(width: 8),
                     Expanded(child: Text(categoryName(pTexts, vCategory))),
                     if (vCategory.isCustom)
                       IconButton(
@@ -353,7 +356,13 @@ class StatementsSections {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${categoryName(pTexts, pRow.key)} · ${pMoney(pRow.value)}'),
+            Row(
+              children: [
+                Icon(categoryIcon(pRow.key), size: 18, color: vColor),
+                const SizedBox(width: 6),
+                Expanded(child: Text('${categoryName(pTexts, pRow.key)} · ${pMoney(pRow.value)}')),
+              ],
+            ),
             LinearProgressIndicator(value: pTotal == 0 ? 0 : pRow.value / pTotal, color: vColor),
             if (vStatus != null)
               Text(
