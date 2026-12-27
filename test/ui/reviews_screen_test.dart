@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/home_surface_store.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/storage/item_store.dart';
@@ -100,6 +101,15 @@ void main() {
     expect(vSettings.homeWorks.single.estimateCents, 800000);
     expect(find.textContaining('Toiture test'), findsOneWidget);
     expect(find.textContaining('2028 :'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('home-surface')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('home-surface-field')), '100');
+    await pTester.tap(find.byKey(const Key('home-surface-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.homeSurfaceM2, 100);
+    expect(find.byKey(const Key('home-m2-2028')), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('equipment-years-15')));
     await pTester.pumpAndSettle();

@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/home_cost.dart';
 import '../logic/money.dart';
 import '../state/items_controller.dart';
+import '../state/home_surface_store.dart';
 import '../state/settings_controller.dart';
 import 'expandable_text.dart';
 
@@ -47,6 +48,17 @@ class _HomeCostScreenState extends State<HomeCostScreen> {
         ),
       );
     }
+  }
+
+  Future<void> _askSurface(SettingsController pSettings) async {
+    final vResult = await showDialog<String>(
+      context: context,
+      builder: (pDialog) => _SurfaceForm(current: pSettings.homeSurfaceM2),
+    );
+    if (vResult == null) {
+      return;
+    }
+    await pSettings.setHomeSurface(int.tryParse(vResult.trim()));
   }
 
   @override
@@ -110,6 +122,20 @@ class _HomeCostScreenState extends State<HomeCostScreen> {
                     ),
                 ],
               ),
+              if (vSettings != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    key: const Key('home-surface'),
+                    onPressed: () => _askSurface(vSettings),
+                    icon: const Icon(Icons.square_foot),
+                    label: Text(
+                      vSettings.homeSurfaceM2 == 0
+                          ? vTexts.homeSurfaceSet
+                          : vTexts.homeSurfaceValue(vSettings.homeSurfaceM2),
+                    ),
+                  ),
+                ),
               const SizedBox(height: 8),
               for (final vYear in vYears)
                 Padding(
@@ -127,6 +153,17 @@ class _HomeCostScreenState extends State<HomeCostScreen> {
                         key: Key('home-year-${vYear.year}'),
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
+                      if (vSettings != null &&
+                          costPerSquareMeterCents(vYear.totalCents, vSettings.homeSurfaceM2) !=
+                              null)
+                        Text(
+                          vTexts.homeCostPerM2(
+                            money(
+                              costPerSquareMeterCents(vYear.totalCents, vSettings.homeSurfaceM2)!,
+                            ),
+                          ),
+                          key: Key('home-m2-${vYear.year}'),
+                        ),
                       for (final vWork in vYear.works)
                         Row(
                           children: [
@@ -248,6 +285,51 @@ class _WorkFormState extends State<_WorkForm> {
         FilledButton(
           key: const Key('work-save'),
           onPressed: () => Navigator.of(pContext).pop([_name.text, _year.text, _estimate.text]),
+          child: Text(vTexts.save),
+        ),
+      ],
+    );
+  }
+}
+
+/// Boîte de saisie de la surface : son champ vit et se libère avec elle.
+class _SurfaceForm extends StatefulWidget {
+  const _SurfaceForm({required this.current});
+
+  final int current;
+
+  @override
+  State<_SurfaceForm> createState() => _SurfaceFormState();
+}
+
+class _SurfaceFormState extends State<_SurfaceForm> {
+  late final _field = TextEditingController(
+    text: widget.current == 0 ? '' : widget.current.toString(),
+  );
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.homeSurfaceSet),
+      content: TextField(
+        key: const Key('home-surface-field'),
+        controller: _field,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(suffixText: vTexts.homeSurfaceUnit),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          key: const Key('home-surface-save'),
+          onPressed: () => Navigator.of(pContext).pop(_field.text),
           child: Text(vTexts.save),
         ),
       ],

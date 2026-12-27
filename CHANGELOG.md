@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Maison : la surface se saisit, et chaque année du coût de la maison dit aussi ce que ça fait par mètre carré.
 - Accueil : un appui sur la carte du cap du mois ouvre l'écran « Mon argent ».
 - Relevés : une frise des mois lus, une pastille par mois (verte, orange ou rouge selon ce qui reste des entrées).
 - Découvert à venir : le solde est projeté sur trente jours, et non plus jusqu'à la fin du mois, avec ses paiements et ses entrées attendus.
