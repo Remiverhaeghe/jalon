@@ -8,6 +8,7 @@ import '../state/settings_controller.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
 import 'papers_screen.dart';
+import 'privacy_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
 
@@ -80,6 +81,13 @@ class MoreScreen extends StatelessWidget {
                 weeklySend: weeklySend,
               ),
             ),
+          _tile(
+            pContext,
+            pKey: const Key('more-privacy'),
+            pIcon: Icons.privacy_tip_outlined,
+            pTitle: vTexts.privacyTitle,
+            pBuilder: (_) => const PrivacyScreen(),
+          ),
           const Divider(height: 32),
           if (vSettings != null)
             _tile(

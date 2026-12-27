@@ -144,3 +144,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - I. Crédits : prêts rangés avec mensualité, reste dû et intérêts, simulation de remboursement anticipé et de rachat
 - J. Contrats : liste « À renégocier » (prix en hausse, promotion qui finit) avec le gain par an ; le coût de la voiture au kilomètre existait déjà ; le coût au mètre carré de la maison et l'alerte garantie-panne restent à faire
 - K. Sécurité : réglage « Masquer les montants » ; verrouillage de l'écran relevés seul, sauvegarde automatique avec rond d'état et test de restauration à faire
+- S. Transparence : écran « Ce que l'appli garde » dans Plus ; export complet, effacement d'un dossier à faire
