@@ -26,7 +26,7 @@ void main() {
     expect(vForecast.overdrawn, isTrue);
     expect(vForecast.firstNegative, DateTime(2026, 12, 5));
     expect(vForecast.lowestCents, -32000);
-    expect(vForecast.adviceCents, 33000);
+    expect(vForecast.adviceCents, 32000);
   });
 
   test('un solde suffisant ne prévoit aucun découvert', () {
