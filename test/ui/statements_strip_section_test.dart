@@ -22,7 +22,9 @@ Widget _body(List<CashFlowMonth> pMonths) => Scaffold(
 );
 
 void main() {
-  testWidgets('une pastille par mois, rouge quand les sorties dépassent les entrées', (pTester) async {
+  testWidgets('une pastille par mois, rouge quand les sorties dépassent les entrées', (
+    pTester,
+  ) async {
     await pTester.pumpWidget(localized(_body([_month(1, 100000), _month(2, 250000)])));
 
     expect(find.byKey(const Key('months-strip')), findsOneWidget);
