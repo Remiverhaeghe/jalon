@@ -444,6 +444,8 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
 
+    await pTester.ensureVisible(find.byKey(const Key('declaration-note')));
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('declaration-note')));
     await pTester.pumpAndSettle();
 
