@@ -2,8 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/statement.dart';
 import 'package:jalon/logic/statement_check.dart';
 
-StatementLine _line(int pMonth, int pDay, {String label = 'Test', int cents = -1000, int year = 2026}) =>
-    StatementLine(date: DateTime(year, pMonth, pDay), label: label, cents: cents);
+StatementLine _line(
+  int pMonth,
+  int pDay, {
+  String label = 'Test',
+  int cents = -1000,
+  int year = 2026,
+}) => StatementLine(date: DateTime(year, pMonth, pDay), label: label, cents: cents);
 
 void main() {
   test('moins de deux lignes : rien à contrôler', () {
@@ -26,10 +31,7 @@ void main() {
   });
 
   test('un trou entre deux mois, y compris au passage d\'une année, est signalé', () {
-    final vCheck = checkStatements([
-      _line(11, 5, year: 2025),
-      _line(2, 5),
-    ])!;
+    final vCheck = checkStatements([_line(11, 5, year: 2025), _line(2, 5)])!;
 
     expect(vCheck.missingMonths, [DateTime(2025, 12), DateTime(2026, 1)]);
   });
