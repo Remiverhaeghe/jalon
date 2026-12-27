@@ -15,10 +15,7 @@ void main() {
   });
 
   test('un trou entre deux années ne donne pas d\'écart', () {
-    final vChanges = taxChanges([
-      vA,
-      const TaxNotice(year: 2026, incomeCents: 1, taxCents: 1),
-    ]);
+    final vChanges = taxChanges([vA, const TaxNotice(year: 2026, incomeCents: 1, taxCents: 1)]);
 
     expect(vChanges.first.taxDeltaCents, isNull);
   });
@@ -37,7 +34,13 @@ void main() {
 
     expect(vBack.length, 2);
     expect(vBack.first.year, 2024);
-    expect(taxNoticesFromJson([{'y': 'x'}, 2]), isEmpty);
+    expect(
+      taxNoticesFromJson([
+        {'y': 'x'},
+        2,
+      ]),
+      isEmpty,
+    );
     expect(taxNoticesFromJson(null), isEmpty);
   });
 }

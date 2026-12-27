@@ -42,12 +42,11 @@ List<Object?> taxNoticesToJson(List<TaxNotice> pNotices) => [
 ];
 
 /// [pNotices] avec l'avis de [pNew] posé : il remplace celui de la même année ; trié par année.
-List<TaxNotice> withNotice(List<TaxNotice> pNotices, TaxNotice pNew) =>
-    [
-      for (final vOne in pNotices)
-        if (vOne.year != pNew.year) vOne,
-      pNew,
-    ]..sort((pA, pB) => pA.year.compareTo(pB.year));
+List<TaxNotice> withNotice(List<TaxNotice> pNotices, TaxNotice pNew) => [
+  for (final vOne in pNotices)
+    if (vOne.year != pNew.year) vOne,
+  pNew,
+]..sort((pA, pB) => pA.year.compareTo(pB.year));
 
 /// Un avis et son écart avec l'année d'avant (null sans année d'avant).
 class TaxChange {

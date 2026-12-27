@@ -28,7 +28,12 @@ String moneyExportCsv({
   void add(String pType, String pName, int pCents, String pDetail) =>
       rLines.add([pType, csvCell(pName), _euros(pCents), csvCell(pDetail)].join(';'));
   for (final vOne in pHoldings) {
-    add('compte', vOne.name, vOne.cents, vOne.kind == HoldingKind.blocked ? 'bloque' : 'disponible');
+    add(
+      'compte',
+      vOne.name,
+      vOne.cents,
+      vOne.kind == HoldingKind.blocked ? 'bloque' : 'disponible',
+    );
   }
   for (final vOne in pLoans) {
     add(
