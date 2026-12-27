@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Tests : un parcours complet des relevés (virement entre comptes, salaire, prix en hausse, découvert, dossier de prêt) et les écrans d'avances et d'épargne contrôlés à police agrandie et sur la taille des cibles tactiles.
 - Analyses : « Avances entre proches » note l'argent prêté ou dû, avec le reste à rendre, un remboursement en une ou plusieurs fois, le solde par personne, un rappel rouge après soixante jours et le partage d'une dépense à deux (la moitié est comptée) ; chaque profil voit les siennes.
 - Analyses : une rangée « Documents » écrit en PDF et partage par la feuille du téléphone le bilan de l'année (entrées, sorties, épargné, familles, paiements qui reviennent), des pistes pour l'impôt (dons, emploi à domicile, garde d'enfant repérés dans les libellés, avec la case de la déclaration) et un dossier de prêt de moyennes mensuelles sans aucun libellé d'opération.
 - Épargne : un objectif peut se remplir tout seul avec l'épargne détectée dans les relevés depuis son mois de départ (un seul à la fois) ; l'écran montre un feu par mois face au prévu, ce que le rythme réel donne dans douze mois et, par objectif, le mois où il sera atteint à ce rythme.

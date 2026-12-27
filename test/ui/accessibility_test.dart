@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/advances.dart';
+import 'package:jalon/logic/cash_flow.dart';
 import 'package:jalon/logic/vault.dart';
+import 'package:jalon/state/advances_store.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/advances_screen.dart';
 import 'package:jalon/ui/home_screen.dart';
 import 'package:jalon/ui/reviews_screen.dart';
 import 'package:jalon/ui/savings_screen.dart';
@@ -90,7 +94,40 @@ void main() {
     Widget savings() =>
         SavingsScreen(settings: SettingsController(MemorySettingsStore()), now: fixedNow);
 
+    Future<Widget> advances() async {
+      final vSettings = SettingsController(MemorySettingsStore());
+      await vSettings.load();
+      await vSettings.setAdvance(
+        Advance(
+          id: 'a',
+          who: 'Proche test',
+          label: 'Courses test',
+          cents: 5000,
+          date: DateTime(2026, 9, 1),
+        ),
+      );
+
+      return AdvancesScreen(settings: vSettings, now: fixedNow);
+    }
+
+    Widget savingsWithFlow() => SavingsScreen(
+      settings: SettingsController(MemorySettingsStore()),
+      now: fixedNow,
+      detectedCents: 8000,
+      flow: [
+        for (var vMonth = 7; vMonth <= 11; vMonth++)
+          CashFlowMonth(
+            month: DateTime(2026, vMonth),
+            incomeCents: 200000,
+            spentCents: 150000,
+            savedCents: 8000,
+          ),
+      ],
+    );
+
     final vBuilders = <String, Future<Widget> Function()>{
+      'avances entre proches': advances,
+      'épargne au rythme réel': () async => savingsWithFlow(),
       'coffre': vault,
       'bilans': reviews,
       'objectifs d\'épargne': () async => savings(),

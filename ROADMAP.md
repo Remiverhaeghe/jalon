@@ -138,3 +138,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - C. Épargne : objectif rempli par l'épargne détectée, feu par mois face au prévu, projection à douze mois au rythme réel
 - D. Documents : bilan de l'année, pistes pour l'impôt et dossier de prêt en PDF depuis les relevés
 - E. Foyer : avances entre proches avec partage à deux et vue par profil (le suivi à deux de qui doit combien se fait par ces mêmes avances)
+- F. Solidité : un test de parcours des relevés (virement, salaire, prix, découvert, prêt) et des écrans récents contrôlés à police 2x et sur les cibles tactiles
