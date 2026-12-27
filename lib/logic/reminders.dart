@@ -1,6 +1,9 @@
 import 'agenda.dart';
 import 'due.dart';
 
+/// Délai du rappel ajouté avant un gros paiement : trois jours.
+const bigPaymentDays = 3;
+
 /// Un rappel à envoyer à une heure précise.
 class PlannedReminder {
   const PlannedReminder({required this.at, required this.event, required this.days});
@@ -24,6 +27,7 @@ List<PlannedReminder> plannedReminders(
   int pHour = 9,
   Map<DueFamily, int> pFamilyHours = const {},
   int pMax = 60,
+  int pBigCents = 0,
 }) {
   final rList = <PlannedReminder>[];
   for (final vEvent in pEvents) {
@@ -31,7 +35,15 @@ List<PlannedReminder> plannedReminders(
     if (vEvent.kind == DueKind.mileage) {
       continue;
     }
-    for (final vDays in vEvent.item.remindDays.toSet()) {
+    // Un gros paiement d'abonnement prévient aussi trois jours avant, même sans ce délai choisi
+    final vAmount = vEvent.item.amountCents;
+    final vBig =
+        pBigCents > 0 &&
+        vEvent.kind == DueKind.renewal &&
+        vEvent.item.family == DueFamily.subscription &&
+        vAmount != null &&
+        vAmount >= pBigCents;
+    for (final vDays in {...vEvent.item.remindDays, if (vBig) bigPaymentDays}) {
       final vAt = DateTime(
         vEvent.date.year,
         vEvent.date.month,

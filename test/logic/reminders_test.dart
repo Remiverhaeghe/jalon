@@ -149,4 +149,24 @@ void main() {
 
     expect(vOther.single.at, DateTime(2027, 1, 17, 7));
   });
+
+  test('un gros paiement prévient aussi trois jours avant, un petit non', () {
+    JalonItem item(String pId, int pCents) => JalonItem(
+      id: pId,
+      family: DueFamily.subscription,
+      name: pId,
+      amountCents: pCents,
+      remindDays: const [14],
+    );
+    DueEvent event(JalonItem pItem) =>
+        DueEvent(item: pItem, kind: DueKind.renewal, date: DateTime(2027, 1, 20));
+
+    final vBig = plannedReminders([event(item('gros', 30000))], vNow, pBigCents: 20000);
+    final vSmall = plannedReminders([event(item('petit', 1000))], vNow, pBigCents: 20000);
+    final vOff = plannedReminders([event(item('gros', 30000))], vNow);
+
+    expect(vBig.map((pOne) => pOne.days).toList()..sort(), [3, 14]);
+    expect(vSmall.map((pOne) => pOne.days), [14]);
+    expect(vOff.map((pOne) => pOne.days), [14]);
+  });
 }

@@ -120,6 +120,18 @@ class ItemsController extends ChangeNotifier {
     await _sync();
   }
 
+  var _bigPaymentCents = 0;
+
+  /// Seuil à partir duquel un abonnement prévient aussi trois jours avant ; 0 : jamais. Reprogramme
+  /// quand il change.
+  Future<void> setBigPaymentCents(int pCents) async {
+    if (pCents == _bigPaymentCents) {
+      return;
+    }
+    _bigPaymentCents = pCents;
+    await _sync();
+  }
+
   var _followUps = const <FollowUpReminder>[];
 
   /// Remplace les rappels de relance des démarches en attente et reprogramme ; sans effet si la
@@ -364,6 +376,7 @@ class ItemsController extends ChangeNotifier {
           now,
           pHour: _hour,
           pFamilyHours: _familyHours,
+          pBigCents: _bigPaymentCents,
         ))
           // Un rappel reporté ne sonne pas avant le jour choisi, ni pendant une pause
           if (!_snoozed(vReminder) && !isPausedAt(vReminder.at, _pausedUntil)) vReminder,
