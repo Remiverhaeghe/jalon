@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Découvert : sous les chiffres, une barre par jour montre le solde jusqu'à la fin du mois d'après les paiements et la paie attendus, en rouge quand il passe sous zéro.
 - Patrimoine : on peut fixer un objectif de patrimoine net, avec une barre qui avance avec le net.
 - Export : un bouton de l'écran Patrimoine partage en CSV tout ce qui est saisi à la main (comptes, crédits, avances, objectifs d'épargne) ; le fichier part par la feuille de partage, sur un geste.
 - Santé : « Tout tester » relit aussi la sauvegarde qu'il vient de fabriquer et vérifie qu'elle redonne le même nombre d'éléments.
