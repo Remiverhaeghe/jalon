@@ -38,9 +38,11 @@ List<Widget> savingsPaceSection(
   return [
     Padding(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      child: Row(
+      child: Wrap(
         key: const Key('savings-lights'),
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        alignment: WrapAlignment.spaceBetween,
+        spacing: 8,
+        runSpacing: 8,
         children: [
           for (final vMonth in vLast)
             Column(
