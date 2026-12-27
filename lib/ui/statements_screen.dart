@@ -739,7 +739,11 @@ class _StatementsScreenState extends State<StatementsScreen> {
       if (widget.settings != null)
         StatementsLoansSection(settings: widget.settings!, now: widget.items.now),
       if (widget.settings != null)
-        StatementsHoldingsSection(settings: widget.settings!, now: widget.items.now),
+        StatementsHoldingsSection(
+          settings: widget.settings!,
+          now: widget.items.now,
+          sharer: widget.sharer,
+        ),
       if (widget.settings != null)
         ListenableBuilder(
           listenable: widget.settings!,

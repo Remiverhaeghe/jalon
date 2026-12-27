@@ -885,6 +885,7 @@
   "holdingsNet": "Après crédits",
   "holdingsAvailable": "Disponible",
   "holdingsBlocked": "Bloqué",
+  "holdingsExport": "Exporter mes saisies en CSV",
   "retirementOpen": "Retraite",
   "retirementTitle": "Retraite",
   "retirementIncome": "Revenu net par mois, en euros",
