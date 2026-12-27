@@ -139,13 +139,9 @@ void main() {
         DateTime(2026, 12, 2),
         DateTime(2026, 12, 31),
       );
-      final vCurve = balanceCurve(
-        100000,
-        DateTime(2026, 12, 2),
-        DateTime(2026, 12, 31),
-        [_payment(60000, 5)],
-        vIncome,
-      );
+      final vCurve = balanceCurve(100000, DateTime(2026, 12, 2), DateTime(2026, 12, 31), [
+        _payment(60000, 5),
+      ], vIncome);
 
       expect(vCurve, hasLength(30));
       expect(vCurve.first.cents, 100000);
