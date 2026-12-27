@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/fire_and_log.dart';
 import '../logic/home_status.dart';
 import '../logic/late_papers.dart';
 import '../logic/statement_indicators.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../storage/weekly_send_store.dart';
 
 Color _levelColor(BuildContext pContext, IndicatorLevel pLevel) => switch (pLevel) {
   IndicatorLevel.good => Colors.green.shade400,
@@ -15,21 +17,54 @@ Color _levelColor(BuildContext pContext, IndicatorLevel pLevel) => switch (pLeve
 };
 
 /// Bandeau de l'accueil : un feu global et quatre pastilles chiffrées, lisibles sans une phrase.
-class HomeStatusBar extends StatelessWidget {
-  const HomeStatusBar({super.key, required this.items, this.settings, this.papers});
+class HomeStatusBar extends StatefulWidget {
+  const HomeStatusBar({
+    super.key,
+    required this.items,
+    this.settings,
+    this.papers,
+    this.weeklySend,
+  });
 
   final ItemsController items;
   final SettingsController? settings;
   final PapersController? papers;
 
+  /// Envoi hebdomadaire au PC : donne la pastille « envoi » quand il est prêt.
+  final WeeklySendStore? weeklySend;
+
+  @override
+  State<HomeStatusBar> createState() => _HomeStatusBarState();
+}
+
+class _HomeStatusBarState extends State<HomeStatusBar> {
+  WeeklySend? _send;
+
+  @override
+  void initState() {
+    super.initState();
+    fireAndLog('envoi au PC (accueil)', _loadSend());
+  }
+
+  Future<void> _loadSend() async {
+    final vSend = await widget.weeklySend?.load();
+    if (mounted && vSend != null) {
+      setState(() => _send = vSend);
+    }
+  }
+
   @override
   Widget build(BuildContext pContext) {
+    final items = widget.items;
+    final settings = widget.settings;
+    final papers = widget.papers;
     final vTexts = AppLocalizations.of(pContext);
     final vTiles = homeStatus(
       items.events,
       items.now,
       pBudget: settings?.budgetAlerts,
-      pLatePapers: papers == null ? null : latePapers(papers!.data, items.now).length,
+      pLatePapers: papers == null ? null : latePapers(papers.data, items.now).length,
+      pSend: _send == null ? null : sendStatusOf(_send!, items.now),
     );
     final vLevel = overallLevel(vTiles);
     final vColor = _levelColor(pContext, vLevel);
@@ -93,6 +128,7 @@ class HomeStatusBar extends StatelessWidget {
                             StatusKind.budget => vTexts.statusBudget,
                             StatusKind.papers => vTexts.statusPapers,
                             StatusKind.warranties => vTexts.statusWarranties,
+                            StatusKind.send => vTexts.statusSend,
                           },
                           textAlign: TextAlign.center,
                           style: vTheme.textTheme.bodySmall,

@@ -1189,6 +1189,7 @@
   "statusBudget": "Budget",
   "statusPapers": "Retards papiers",
   "statusWarranties": "Fins de garantie",
+  "statusSend": "Envoi au PC",
   "budgetAlertTitle": "Budgets de {month}",
   "@budgetAlertTitle": {"placeholders": {"month": {"type": "String"}}},
   "budgetAlertOver": "{category} : {spent} dépensés, plafond de {limit} dépassé",

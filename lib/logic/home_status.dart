@@ -6,8 +6,9 @@ import 'budget_alert.dart';
 import 'due.dart';
 import 'levels.dart';
 import 'statement_indicators.dart';
+import 'weekly_send.dart';
 
-enum StatusKind { urgent, budget, papers, warranties }
+enum StatusKind { urgent, budget, papers, warranties, send }
 
 class StatusTile {
   const StatusTile({required this.kind, required this.level, required this.count});
@@ -15,6 +16,26 @@ class StatusTile {
   final StatusKind kind;
   final IndicatorLevel level;
   final int count;
+}
+
+/// L'envoi vers le PC : son niveau et le nombre de jours depuis le dernier envoi (0 si jamais fait).
+class SendStatus {
+  const SendStatus({required this.level, required this.days});
+
+  final SendLevel level;
+  final int days;
+}
+
+/// L'état de l'envoi [pSend] à [pNow] ; null quand l'envoi n'est pas prêt (pas de repère alors).
+SendStatus? sendStatusOf(WeeklySend pSend, DateTime pNow) {
+  final vLevel = sendLevelOf(pSend, pNow);
+  if (vLevel == null) {
+    return null;
+  }
+  final vLast = pSend.lastSent;
+  final vDays = vLast == null || vLast.isAfter(pNow) ? 0 : pNow.difference(vLast).inDays;
+
+  return SendStatus(level: vLevel, days: vDays);
 }
 
 /// Dans combien de jours une fin de garantie compte comme proche.
@@ -33,6 +54,7 @@ List<StatusTile> homeStatus(
   DateTime pNow, {
   BudgetAlerts? pBudget,
   int? pLatePapers,
+  SendStatus? pSend,
 }) {
   final vUrgent = pEvents.where((pEvent) => levelOf(pEvent, pNow) == DueLevel.urgent).length;
   final vWarranties = pEvents.where((pEvent) {
@@ -60,6 +82,16 @@ List<StatusTile> homeStatus(
       level: vWarranties == 0 ? IndicatorLevel.good : IndicatorLevel.warn,
       count: vWarranties,
     ),
+    if (pSend != null)
+      StatusTile(
+        kind: StatusKind.send,
+        level: switch (pSend.level) {
+          SendLevel.fresh => IndicatorLevel.good,
+          SendLevel.late => IndicatorLevel.warn,
+          SendLevel.silent => IndicatorLevel.bad,
+        },
+        count: pSend.days,
+      ),
   ];
 }
 

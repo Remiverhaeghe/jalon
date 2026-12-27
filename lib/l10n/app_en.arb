@@ -1151,6 +1151,7 @@
   "statusBudget": "Budget",
   "statusPapers": "Late papers",
   "statusWarranties": "Warranty ends",
+  "statusSend": "Sent to PC",
   "budgetAlertTitle": "Budgets for {month}",
   "@budgetAlertTitle": {"placeholders": {"month": {"type": "String"}}},
   "budgetAlertOver": "{category}: {spent} spent, {limit} limit exceeded",

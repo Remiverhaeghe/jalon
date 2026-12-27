@@ -23,6 +23,7 @@
 - Papiers : l'œil d'un papier en PDF l'affiche page par page dans l'appli (agrandissement au pincement) au lieu d'ouvrir directement la feuille de partage ; un bouton en haut l'envoie toujours vers une autre appli, et un PDF qui ne se dessine pas le propose.
 
 ### Ajouté
+- Accueil : une pastille « Envoi au PC » rejoint la barre d'état (vert à jour, orange en retard, rouge au-delà de trois semaines, avec les jours depuis le dernier envoi) quand l'envoi hebdomadaire est prêt.
 - Papiers : « Envoyer le dossier au PC (chiffré) » dépose d'un coup tous les papiers d'un dossier qui ont un fichier, un fichier chiffré par papier.
 - Analyses : la roue de l'année s'exporte en PDF (payé, reste à payer et grosses dépenses par date).
 - Relevés : un rond vert, orange ou rouge dit l'âge de la dernière récupération réussie sur le PC.
