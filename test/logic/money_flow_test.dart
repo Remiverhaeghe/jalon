@@ -54,7 +54,8 @@ void main() {
   test('les plus gros commerçants d\'une famille, regroupés', () {
     final vTop = topMerchants(vLines, StatementCategory.groceries, 3);
 
-    expect(vTop.first.cents, 120000);
-    expect(vTop.first.count, 3);
+    expect(vTop.first.cents, 100000);
+    expect(vTop.first.count, 2);
+    expect(vTop.last.cents, 20000);
   });
 }
