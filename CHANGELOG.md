@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Épargne : un objectif peut se remplir tout seul avec l'épargne détectée dans les relevés depuis son mois de départ (un seul à la fois) ; l'écran montre un feu par mois face au prévu, ce que le rythme réel donne dans douze mois et, par objectif, le mois où il sera atteint à ce rythme.
 - Accueil : la carte des budgets devient « À regarder » quand il n'y a pas de plafond atteint : un montant au moins triple de l'habituel pour un commerçant, un prélèvement régulier passé deux fois dans le mois, un prix qui monte et un découvert à moins de cinq jours (si le solde est saisi). Le repère budget de l'accueil les compte.
 - Analyses : l'application repère le salaire et les entrées régulières (au moins trois mois sur six, montants proches) et leur jour habituel ; la paie encore attendue avant la fin du mois compte dans le reste prévu et dans le découvert prévu, qui l'affiche en « Paie attendue ».
 - Bilans : les relevés rangés dans les dossiers alimentent maintenant le bilan : entrées, sorties et épargné des douze derniers mois, puis la barre « Où part l'argent » ; les virements entre vos comptes n'y comptent pas.

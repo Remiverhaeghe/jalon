@@ -136,6 +136,7 @@ List<Widget> statementsMoneySections(
               now: pNow,
               suggestedCents: vProposal?.suggestedCents ?? 0,
               detectedCents: averageSavedCents(cashFlow(pLines, pOverrides: pRules)),
+              flow: cashFlow(pLines, pOverrides: pRules),
             ),
           ),
         ),

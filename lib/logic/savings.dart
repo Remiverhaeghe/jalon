@@ -1,3 +1,5 @@
+import 'item.dart';
+
 /// Un objectif d'épargne : une somme à atteindre, ce qui est déjà de côté et ce qu'on y met chaque
 /// mois, tout en centimes.
 class SavingsGoal {
@@ -8,6 +10,7 @@ class SavingsGoal {
     this.savedCents = 0,
     this.monthlyCents = 0,
     this.ownerId = '',
+    this.autoFrom,
   });
 
   final String id;
@@ -18,6 +21,10 @@ class SavingsGoal {
 
   /// Profil à qui appartient l'objectif ; vide pour « moi ».
   final String ownerId;
+
+  /// Premier mois dont l'épargne détectée dans les relevés s'ajoute à l'objectif ; null quand il
+  /// ne se remplit pas tout seul.
+  final DateTime? autoFrom;
 
   int get leftCents => targetCents > savedCents ? targetCents - savedCents : 0;
 
@@ -42,7 +49,14 @@ class SavingsGoal {
   /// Part atteinte, de 0 à 1.
   double get ratio => targetCents <= 0 ? 0 : (savedCents / targetCents).clamp(0, 1).toDouble();
 
-  SavingsGoal copyWith({String? name, int? targetCents, int? savedCents, int? monthlyCents}) =>
+  SavingsGoal copyWith({
+    String? name,
+    int? targetCents,
+    int? savedCents,
+    int? monthlyCents,
+    DateTime? autoFrom,
+    bool clearAuto = false,
+  }) =>
       SavingsGoal(
         id: id,
         name: name ?? this.name,
@@ -50,6 +64,7 @@ class SavingsGoal {
         savedCents: savedCents ?? this.savedCents,
         monthlyCents: monthlyCents ?? this.monthlyCents,
         ownerId: ownerId,
+        autoFrom: clearAuto ? null : (autoFrom ?? this.autoFrom),
       );
 
   Map<String, Object?> toJson() => {
@@ -59,6 +74,7 @@ class SavingsGoal {
     'saved': savedCents,
     'monthly': monthlyCents,
     if (ownerId.isNotEmpty) 'owner': ownerId,
+    if (autoFrom != null) 'auto': dateToJson(autoFrom!),
   };
 
   static SavingsGoal? fromJson(Object? pJson) {
@@ -81,6 +97,7 @@ class SavingsGoal {
       savedCents: vSaved is int && vSaved >= 0 ? vSaved : 0,
       monthlyCents: vMonthly is int && vMonthly >= 0 ? vMonthly : 0,
       ownerId: pJson['owner'] is String ? (pJson['owner']! as String) : '',
+      autoFrom: dateFromJson(pJson['auto']),
     );
   }
 }

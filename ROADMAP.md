@@ -135,3 +135,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 
 - A. Revenus et prévisions : salaire et entrées régulières repérés avec leur jour, paie attendue comptée dans le reste et le découvert prévu, courbe du solde jour par jour (logique faite, courbe d'écran à venir)
 - B. Alertes : montant hors de l'ordinaire, double prélèvement, prix en hausse et découvert proche, montrés à l'accueil (notifications et réglage de l'heure à venir)
+- C. Épargne : objectif rempli par l'épargne détectée, feu par mois face au prévu, projection à douze mois au rythme réel
