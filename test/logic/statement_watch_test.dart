@@ -48,7 +48,11 @@ void main() {
   });
 
   test('un prélèvement régulier passé deux fois dans le mois est un double', () {
-    final vFound = watchAlerts([..._gym(), _line(12, 5, 'PRLV Salle Sport Test', -3000), _line(12, 6, 'PRLV Salle Sport Test', -3000)], _now);
+    final vFound = watchAlerts([
+      ..._gym(),
+      _line(12, 5, 'PRLV Salle Sport Test', -3000),
+      _line(12, 6, 'PRLV Salle Sport Test', -3000),
+    ], _now);
 
     expect(vFound.single.kind, WatchKind.doubled);
     expect(vFound.single.cents, 3000);
@@ -74,7 +78,10 @@ void main() {
 
     expect(vSoon.where((pOne) => pOne.kind == WatchKind.overdraft), hasLength(1));
     expect(vFar.where((pOne) => pOne.kind == WatchKind.overdraft), isEmpty);
-    expect(watchAlerts(vLines, DateTime(2026, 12, 9)).where((pOne) => pOne.kind == WatchKind.overdraft), isEmpty);
+    expect(
+      watchAlerts(vLines, DateTime(2026, 12, 9)).where((pOne) => pOne.kind == WatchKind.overdraft),
+      isEmpty,
+    );
   });
 
   test('les alertes se relisent depuis le JSON, les entrées abîmées sont écartées', () {

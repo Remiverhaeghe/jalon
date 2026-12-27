@@ -91,7 +91,9 @@ List<WatchAlert> watchAlerts(
     final vKey = merchantKey(vLine.label);
     final vBefore = [
       for (final vOther in pLines)
-        if (vOther.cents < 0 && monthOf(vOther.date).isBefore(vMonth) && merchantKey(vOther.label) == vKey)
+        if (vOther.cents < 0 &&
+            monthOf(vOther.date).isBefore(vMonth) &&
+            merchantKey(vOther.label) == vKey)
           -vOther.cents,
     ];
     if (vBefore.length >= 3 && -vLine.cents >= _median(vBefore) * unusualFactor) {
