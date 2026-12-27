@@ -72,7 +72,11 @@ void main() {
       await pTester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 400)));
     }
 
-    expect(vSharer.names, ['jalon-bilan-2026.pdf', 'jalon-impots-2026.pdf', 'jalon-dossier-pret.pdf']);
+    expect(vSharer.names, [
+      'jalon-bilan-2026.pdf',
+      'jalon-impots-2026.pdf',
+      'jalon-dossier-pret.pdf',
+    ]);
   });
 
   testWidgets('les lignes des trois documents', (pTester) async {
