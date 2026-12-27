@@ -59,7 +59,12 @@ void main() {
     final vLines = [_line(1, 'SALAIRE ENTREPRISE TEST', 300000), _line(5, 'MARCHE TEST', -50000)];
     final vNow = DateTime(2026, 12, 10);
     final vBase = monthCapOf(vLines, vNow)!;
-    const vGoal = SavingsGoal(id: 'g', name: 'Vacances test', targetCents: 500000, monthlyCents: 30000);
+    const vGoal = SavingsGoal(
+      id: 'g',
+      name: 'Vacances test',
+      targetCents: 500000,
+      monthlyCents: 30000,
+    );
 
     final vReserve = capReserveCents(const [vGoal], vLines, vNow);
     final vReduced = monthCapOf(vLines, vNow, pReserveCents: vReserve)!;
@@ -67,15 +72,24 @@ void main() {
     expect(vReserve, 30000);
     expect(vReduced.perDayCents, lessThan(vBase.perDayCents));
     expect(
-      capReserveCents(const [vGoal], [
-        ...vLines,
-        _line(6, 'VIREMENT EPARGNE LIVRET A', -20000),
-      ], vNow),
+      capReserveCents(
+        const [vGoal],
+        [...vLines, _line(6, 'VIREMENT EPARGNE LIVRET A', -20000)],
+        vNow,
+      ),
       lessThan(30000),
     );
     expect(
       capReserveCents(
-        const [SavingsGoal(id: 'f', name: 'Fini test', targetCents: 100, savedCents: 100, monthlyCents: 5000)],
+        const [
+          SavingsGoal(
+            id: 'f',
+            name: 'Fini test',
+            targetCents: 100,
+            savedCents: 100,
+            monthlyCents: 5000,
+          ),
+        ],
         vLines,
         vNow,
       ),
