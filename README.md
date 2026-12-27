@@ -21,7 +21,8 @@ Données fictives, générées par la CI à chaque fusion sur `main`.
 | ![Accueil](docs/captures/01-accueil.png) | ![Accueil clair](docs/captures/02-accueil-clair.png) | ![Abonnement](docs/captures/03-abonnement.png) |
 | ![Entretien](docs/captures/04-entretien.png) | ![Économie](docs/captures/05-economie.png) | ![Calendrier](docs/captures/06-calendrier.png) |
 | ![Relevés](docs/captures/07-releves.png) | ![Contacts](docs/captures/08-contacts.png) | ![Récupérer du PC](docs/captures/09-recuperer-pc.png) |
-| ![Analyses](docs/captures/10-analyses-roue.png) | ![Sauvegarde](docs/captures/11-sauvegarde-pc.png) | |
+| ![Analyses](docs/captures/10-analyses-roue.png) | ![Sauvegarde](docs/captures/11-sauvegarde-pc.png) | ![Patrimoine](docs/captures/12-patrimoine.png) |
+| ![Retraite](docs/captures/13-retraite.png) | ![Impôt](docs/captures/14-impot.png) | ![Cap du mois](docs/captures/15-cap-du-mois.png) |
 
 ## Relevés de compte
 

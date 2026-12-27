@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Captures : le patrimoine, la retraite, l'estimation de l'impôt et le cap du mois rejoignent les captures du README, sur des données fictives.
 - Interne : les réglages de l'avis d'impôt (revenu, parts, taux, part du conjoint) passent dans leur propre fichier ; `settings_controller.dart` repasse sous les mille lignes.
 - Impôts : « Mes avis d'impôt » range le revenu et l'impôt de chaque année et montre l'écart avec l'année d'avant.
 - Découvert : sous les chiffres, une barre par jour montre le solde jusqu'à la fin du mois d'après les paiements et la paie attendus, en rouge quand il passe sous zéro.
