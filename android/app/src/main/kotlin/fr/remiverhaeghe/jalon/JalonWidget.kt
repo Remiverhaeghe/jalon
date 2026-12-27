@@ -52,6 +52,7 @@ class JalonWidget : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
         val lines = readLines(context)
+        val cap = readCap(context)
         val open = context.packageManager.getLaunchIntentForPackage(context.packageName)?.let {
             PendingIntent.getActivity(context, 0, it, PendingIntent.FLAG_IMMUTABLE)
         }
@@ -60,6 +61,12 @@ class JalonWidget : AppWidgetProvider() {
         )
         for (id in ids) {
             val views = RemoteViews(context.packageName, R.layout.jalon_widget)
+            if (cap == null) {
+                views.setViewVisibility(R.id.jalon_cap, View.GONE)
+            } else {
+                views.setTextViewText(R.id.jalon_cap, cap)
+                views.setViewVisibility(R.id.jalon_cap, View.VISIBLE)
+            }
             for ((index, slot) in slots.withIndex()) {
                 val line = lines.getOrNull(index)
                 if (line == null) {
@@ -78,6 +85,33 @@ class JalonWidget : AppWidgetProvider() {
     }
 
     private fun french(): Boolean = Locale.getDefault().language == "fr"
+
+    /**
+     * Le cap du mois, lu dans `cap.json` : ce qu'on peut encore dépenser par jour. Rien quand le
+     * fichier manque, que le mois n'est plus le bon ou que les montants sont masqués (l'appli n'écrit
+     * alors aucun montant).
+     */
+    private fun readCap(context: Context): String? {
+        val file = File(context.dataDir, "app_flutter/cap.json")
+        if (!file.exists()) {
+            return null
+        }
+        return try {
+            val json = JSONObject(file.readText())
+            if (!json.has("perDayCents") || !json.has("month")) {
+                return null
+            }
+            val now = LocalDate.now()
+            val month = "%04d-%02d".format(now.year, now.monthValue)
+            if (json.getString("month") != month) {
+                return null
+            }
+            val euros = String.format(Locale.getDefault(), "%.2f", json.getLong("perDayCents") / 100.0)
+            if (french()) "$euros € par jour" else "€$euros per day"
+        } catch (e: Exception) {
+            null
+        }
+    }
 
     /** Une ligne par échéance : forme et couleur de la famille, temps restant, nom. */
     private fun readLines(context: Context): List<CharSequence> {

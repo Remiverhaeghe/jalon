@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import '../logic/activity_log.dart';
 import '../logic/crash_log.dart';
 import '../notify/reminder_scheduler.dart';
+import '../state/cap_widget_sync.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
@@ -44,6 +45,7 @@ Future<(ItemsController, SettingsController, PapersController)> openAppServices(
   );
   await vSettings.load();
   vItems.onRemoved = vSettings.noteItemDeleted;
+  syncCapWidget(vSettings, FileWidgetStore(File('${vFolder.path}/cap.json')));
 
   final vPapers = PapersController(
     FilePaperStore(File('${vFolder.path}/papiers.json')),
