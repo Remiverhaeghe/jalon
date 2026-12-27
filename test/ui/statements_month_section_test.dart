@@ -13,9 +13,15 @@ List<StatementLine> _lines() {
     final vYear = 2025 + (9 + vIndex) ~/ 12;
     final vMonth = (9 + vIndex) % 12 + 1;
     rLines
-      ..add(StatementLine(date: DateTime(vYear, vMonth, 3), label: 'PRLV Loyer Test', cents: -60000))
       ..add(
-        StatementLine(date: DateTime(vYear, vMonth, 12), label: 'CARTE Carrefour Test', cents: -30000),
+        StatementLine(date: DateTime(vYear, vMonth, 3), label: 'PRLV Loyer Test', cents: -60000),
+      )
+      ..add(
+        StatementLine(
+          date: DateTime(vYear, vMonth, 12),
+          label: 'CARTE Carrefour Test',
+          cents: -30000,
+        ),
       )
       ..add(
         StatementLine(
