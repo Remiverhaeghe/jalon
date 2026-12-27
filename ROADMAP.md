@@ -150,3 +150,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - O. Retraite : écran de saisie (revenu, pension estimée, années, épargne) avec taux de couverture, écart, capital et versement mensuel ; lecture d'une simulation papier et rappel annuel à faire
 - P et Q : déjà couverts par le calendrier fiscal, l'acompte, le bilan fiscal, les baux, quittances, révisions et rendements ; reste l'estimation de l'impôt et la comparaison des avis
 - P. Impôts : estimation de l'impôt (barème 2026, revenus 2025) ; comparaison des avis d'une année à l'autre à faire
+- N (suite). Courbe du patrimoine net mois par mois ; objectif de patrimoine à faire

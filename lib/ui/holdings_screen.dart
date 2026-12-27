@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
@@ -35,8 +36,22 @@ class HoldingsScreen extends StatelessWidget {
           ownerId: ownerForNew(settings.profileView),
         ),
       );
+      await _record();
     }
   }
+
+  NetWorth _worth() {
+    final vAll = inView(settings.holdings, settings.profileView, (pOne) => pOne.ownerId);
+    final vDebt = inView(
+      settings.loans,
+      settings.profileView,
+      (pOne) => pOne.ownerId,
+    ).fold(0, (pSum, pOne) => pSum + loanState(pOne, now).remainingCents);
+
+    return netWorthOf(vAll, pDebtCents: vDebt);
+  }
+
+  Future<void> _record() => settings.recordNetWorthNow(now, _worth().netCents);
 
   @override
   Widget build(BuildContext pContext) {
@@ -96,6 +111,12 @@ class HoldingsScreen extends StatelessWidget {
                   ],
                 ),
               ],
+              if (settings.netWorthHistory.length > 1)
+                _Curve(
+                  key: const Key('holdings-curve'),
+                  points: settings.netWorthHistory,
+                  month: DateFormat.MMM(Localizations.localeOf(pContext).toString()),
+                ),
               for (final vOne in vAll)
                 ListTile(
                   key: Key('holding-${vOne.id}'),
@@ -108,7 +129,10 @@ class HoldingsScreen extends StatelessWidget {
                     key: Key('holding-delete-${vOne.id}'),
                     tooltip: vTexts.deleteItem,
                     icon: const Icon(Icons.delete_outline),
-                    onPressed: () => settings.removeHolding(vOne.id),
+                    onPressed: () async {
+                      await settings.removeHolding(vOne.id);
+                      await _record();
+                    },
                   ),
                 ),
             ],
@@ -186,6 +210,54 @@ class _HoldingFormState extends State<_HoldingForm> {
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
         FilledButton(key: const Key('holding-save'), onPressed: _submit, child: Text(vTexts.save)),
       ],
+    );
+  }
+}
+
+/// Courbe du patrimoine net, un trait par mois relevé : la plus haute valeur fait la hauteur pleine.
+class _Curve extends StatelessWidget {
+  const _Curve({super.key, required this.points, required this.month});
+
+  final List<NetWorthPoint> points;
+  final DateFormat month;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vLow = points.map((pOne) => pOne.netCents).reduce((pA, pB) => pA < pB ? pA : pB);
+    final vHigh = points.map((pOne) => pOne.netCents).reduce((pA, pB) => pA > pB ? pA : pB);
+    final vSpan = vHigh - vLow == 0 ? 1 : vHigh - vLow;
+    final vColor = Theme.of(pContext).colorScheme.primary;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: SizedBox(
+        height: 96,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final vOne in points.length > 12 ? points.sublist(points.length - 12) : points)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      Container(
+                        key: Key('curve-${vOne.month.year}-${vOne.month.month}'),
+                        height: 8 + 56 * (vOne.netCents - vLow) / vSpan,
+                        color: vColor,
+                      ),
+                      Text(
+                        month.format(vOne.month),
+                        style: Theme.of(pContext).textTheme.labelSmall,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

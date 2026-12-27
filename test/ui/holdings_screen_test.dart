@@ -28,6 +28,8 @@ void main() {
     expect(vSettings.holdings.single.cents, 150050);
     expect(find.byKey(const Key('holdings-summary')), findsOneWidget);
     expect(find.text('Placement test'), findsOneWidget);
+    expect(vSettings.netWorthHistory.single.netCents, 150050);
+    expect(find.byKey(const Key('holdings-curve')), findsNothing);
 
     await pTester.tap(find.byKey(Key('holding-delete-${vSettings.holdings.single.id}')));
     await pTester.pumpAndSettle();
