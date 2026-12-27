@@ -72,6 +72,35 @@
                 <data android:mimeType="image/*" />
             </intent-filter>
         </activity>
+        <!-- Scan : l'appareil photo du système photographie un ticket, repris comme une image
+             partagée. Le fournisseur ne montre que le dossier temporaire du scan. -->
+        <activity
+            android:name=".ScanActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.scanprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/scan_paths" />
+        </provider>
+        <!-- Tuile des réglages rapides : masquer ou montrer les montants. -->
+        <service
+            android:name=".HideAmountsTileService"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/tile_hide_amounts"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
         <!-- Widget d'écran d'accueil : les prochaines échéances. -->
         <receiver
             android:name=".JalonWidget"

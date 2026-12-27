@@ -4,4 +4,7 @@
     <string name="shortcut_add_long">Ajouter un élément</string>
     <string name="shortcut_dictate_short">Dicter</string>
     <string name="shortcut_dictate_long">Dicter un élément</string>
+    <string name="shortcut_scan_short">Scanner</string>
+    <string name="shortcut_scan_long">Scanner un ticket ou une facture</string>
+    <string name="tile_hide_amounts">Masquer les montants</string>
 </resources>

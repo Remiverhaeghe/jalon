@@ -56,7 +56,7 @@ class JalonApp extends StatelessWidget {
   Widget _shared(Widget pChild) {
     final vInbox = shareInbox;
 
-    return vInbox == null ? pChild : ShareListener(inbox: vInbox, items: items, child: pChild);
+    return vInbox == null ? pChild : ShareListener(inbox: vInbox, items: items, settings: settings, child: pChild);
   }
 
   @override

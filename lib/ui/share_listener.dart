@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
 import '../logic/shared_payload.dart';
 import '../state/items_controller.dart';
+import '../state/settings_controller.dart';
 import '../storage/share_inbox.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
@@ -22,12 +23,16 @@ class ShareListener extends StatefulWidget {
     required this.items,
     required this.child,
     this.reader = readSharedText,
+    this.settings,
   });
 
   final ShareInbox inbox;
   final ItemsController items;
   final Widget child;
   final SharedTextReader reader;
+
+  /// Réglages, pour la demande de masquage venue de la tuile des réglages rapides.
+  final SettingsController? settings;
 
   @override
   State<ShareListener> createState() => _ShareListenerState();
@@ -64,6 +69,11 @@ class _ShareListenerState extends State<ShareListener> with WidgetsBindingObserv
     try {
       final vPayload = await widget.inbox.take();
       if (vPayload == null || !mounted) {
+        return;
+      }
+      if (vPayload.kind == SharedKind.hide) {
+        await widget.settings?.setAmountsHidden(pOn: vPayload.hidden);
+
         return;
       }
       final vTexts = AppLocalizations.of(context);
