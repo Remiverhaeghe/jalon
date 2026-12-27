@@ -71,6 +71,12 @@ OverdraftForecast overdraftForecast(
   );
 }
 
+/// Jusqu'où le solde est projeté : trente jours après [pToday], sans s'arrêter à la fin du mois.
+const overdraftHorizonDays = 30;
+
+DateTime overdraftHorizon(DateTime pToday) =>
+    DateTime(pToday.year, pToday.month, pToday.day + overdraftHorizonDays);
+
 /// Paiements qui reviennent après [pToday] et jusqu'à [pLastDay] inclus.
 List<DetectedSubscription> paymentsUntil(
   Iterable<DetectedSubscription> pFound,

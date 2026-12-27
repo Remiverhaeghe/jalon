@@ -164,3 +164,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - Mon argent : écran d'ensemble en quatre rubriques avec un feu global
 - Contrôle des relevés : doublons possibles et mois manquants
 - Dépenses de tous les jours : paiements à venir, petites fuites, commerçants en tête
+- Prévision du solde sur trente jours

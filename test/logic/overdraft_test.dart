@@ -50,4 +50,9 @@ void main() {
 
     expect(vUntil.map((pFound) => pFound.key), ['b']);
   });
+
+  test('le solde est projeté sur trente jours, au-delà de la fin du mois', () {
+    expect(overdraftHorizon(DateTime(2026, 12, 20, 15)), DateTime(2027, 1, 19));
+    expect(overdraftHorizon(DateTime(2026, 1, 31)), DateTime(2026, 3, 2));
+  });
 }
