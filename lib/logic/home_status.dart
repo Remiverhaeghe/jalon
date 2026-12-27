@@ -70,7 +70,9 @@ List<StatusTile> homeStatus(
     StatusTile(kind: StatusKind.urgent, level: _byCount(vUrgent), count: vUrgent),
     StatusTile(
       kind: StatusKind.budget,
-      level: vAlerts.any((pAlert) => pAlert.over) || vWatch.any((pOne) => pOne.kind == WatchKind.overdraft)
+      level:
+          vAlerts.any((pAlert) => pAlert.over) ||
+              vWatch.any((pOne) => pOne.kind == WatchKind.overdraft)
           ? IndicatorLevel.bad
           : vAlerts.isNotEmpty || vWatch.isNotEmpty
           ? IndicatorLevel.warn

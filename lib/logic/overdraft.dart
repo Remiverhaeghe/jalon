@@ -39,15 +39,16 @@ OverdraftForecast overdraftForecast(
   Iterable<ExpectedIncome> pIncomes = const [],
 }) {
   final vPayments = [...pUpcoming]..sort((pA, pB) => pA.next.compareTo(pB.next));
-  final vEvents = <(DateTime, int)>[
-    for (final vIncome in pIncomes) (vIncome.date, vIncome.income.cents),
-    for (final vPayment in vPayments) (vPayment.next, -vPayment.cents),
-  ]..sort((pA, pB) {
-    final vByDay = pA.$1.compareTo(pB.$1);
+  final vEvents =
+      <(DateTime, int)>[
+        for (final vIncome in pIncomes) (vIncome.date, vIncome.income.cents),
+        for (final vPayment in vPayments) (vPayment.next, -vPayment.cents),
+      ]..sort((pA, pB) {
+        final vByDay = pA.$1.compareTo(pB.$1);
 
-    // Le même jour, les paiements passent avant les entrées : le pire cas.
-    return vByDay != 0 ? vByDay : pA.$2.compareTo(pB.$2);
-  });
+        // Le même jour, les paiements passent avant les entrées : le pire cas.
+        return vByDay != 0 ? vByDay : pA.$2.compareTo(pB.$2);
+      });
   var vBalance = pBalanceCents;
   var vLowest = pBalanceCents;
   DateTime? vFirst;
