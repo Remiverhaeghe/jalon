@@ -819,7 +819,10 @@ class _StatementsScreenState extends State<StatementsScreen> {
   Widget build(BuildContext pContext) {
     final vLockSettings = widget.settings;
     if (vLockSettings != null && vLockSettings.lockStatements && !_unlocked) {
-      return LockScreen(settings: vLockSettings, onUnlocked: () => setState(() => _unlocked = true));
+      return LockScreen(
+        settings: vLockSettings,
+        onUnlocked: () => setState(() => _unlocked = true),
+      );
     }
     final vTexts = AppLocalizations.of(pContext);
     final vSplit = splitTransfers(
