@@ -22,6 +22,7 @@ import 'key_tiles.dart';
 import 'cancel_sim_screen.dart';
 import 'renegotiate_screen.dart';
 import 'rental_screen.dart';
+import 'reviews_money_section.dart';
 import 'shopping_screen.dart';
 import 'theme.dart';
 import 'tour_screen.dart';
@@ -155,6 +156,8 @@ class ReviewsScreen extends StatelessWidget {
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
             child: _figures(pContext, vTexts),
           ),
+          if (papers != null && settings != null)
+            ReviewsMoneySection(papers: papers!, settings: settings!),
           ListTile(
             key: const Key('review-car'),
             leading: const Icon(Icons.directions_car_outlined),

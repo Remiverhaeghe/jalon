@@ -1073,6 +1073,8 @@
   "procCarYear": "Car: inspection and insurance",
   "reviewsOpen": "Reviews",
   "reviewsTitle": "Reviews",
+  "reviewsMoneyTitle": "{count, plural, =1{Last month} other{Last {count} months}}",
+  "@reviewsMoneyTitle": {"placeholders": {"count": {"type": "int"}}},
   "taxTitle": "Household taxes",
   "taxIntro": "The year's dates for income tax and property tax, to add to your due dates in one tap.",
   "taxZoneLabel": "Household's department",

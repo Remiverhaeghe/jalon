@@ -25,10 +25,18 @@ Color flowColor(StatementCategory pCategory) => _palette[pCategory.index % _pale
 /// « Où part l'argent » : une barre unique coupée en parts (familles, épargné, reste), la période au
 /// choix (1, 3 ou 12 mois) et, au toucher d'une famille, ses plus gros commerçants.
 class MoneyFlowSection extends StatefulWidget {
-  const MoneyFlowSection({super.key, required this.lines, required this.overrides});
+  const MoneyFlowSection({
+    super.key,
+    required this.lines,
+    required this.overrides,
+    this.initialSpan = 1,
+  });
 
   final List<StatementLine> lines;
   final Map<String, StatementCategory> overrides;
+
+  /// Période de départ, en mois : 1, 3 ou 12.
+  final int initialSpan;
 
   @override
   State<MoneyFlowSection> createState() => _MoneyFlowSectionState();
@@ -37,7 +45,7 @@ class MoneyFlowSection extends StatefulWidget {
 class _MoneyFlowSectionState extends State<MoneyFlowSection> {
   static const _spans = [1, 3, 12];
 
-  int _span = 1;
+  late int _span = widget.initialSpan;
   StatementCategory? _picked;
 
   @override

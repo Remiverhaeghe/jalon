@@ -27,13 +27,40 @@ Future<void> refreshBudgetAlerts({
   if (vBudgets.isEmpty || vStore == null) {
     return;
   }
+  final vMerged = await storedStatementLines(pPapers: pPapers, pPdfReader: pPdfReader);
+  if (vMerged.isEmpty) {
+    return;
+  }
+  final vMonth = monthOf(
+    vMerged.map((pLine) => pLine.date).reduce((pA, pB) => pA.isAfter(pB) ? pA : pB),
+  );
+  await pSettings.setBudgetAlerts(
+    budgetAlertsOf(
+      budgetStatuses(vMerged, vBudgets, vMonth, pOverrides: pSettings.statementRules),
+      vMonth,
+    ),
+  );
+}
+
+/// Opérations des relevés rangés dans les dossiers, les [pMax] plus récents, fusionnées. Les scans
+/// ne sont pas relus par reconnaissance de texte et les dossiers chiffrés non plus ; un relevé
+/// illisible est écarté. Rien du contenu n'est journalisé.
+Future<List<StatementLine>> storedStatementLines({
+  required PapersController pPapers,
+  int pMax = budgetRefreshMax,
+  PdfTextReader pPdfReader = readPdfText,
+}) async {
+  final vStore = pPapers.proofs;
+  if (vStore == null) {
+    return const [];
+  }
   final vStatements = <Paper>[
     for (final vFolder in pPapers.folders)
       for (final vPaper in pPapers.papersFor(vFolder.id))
         if (vPaper.kind == PaperKind.bankStatement && vPaper.proof != null) vPaper,
   ]..sort((pA, pB) => pB.period.compareTo(pA.period));
   final vFiles = <List<StatementLine>>[];
-  for (final vPaper in vStatements.take(budgetRefreshMax)) {
+  for (final vPaper in vStatements.take(pMax)) {
     // Une pause entre deux relevés laisse l'écran respirer pendant la lecture des PDF
     await Future<void>.delayed(Duration.zero);
     final vBytes = await vStore.read(vPaper.proof!);
@@ -52,17 +79,6 @@ Future<void> refreshBudgetAlerts({
       vFiles.add(vLines);
     }
   }
-  final vMerged = mergeStatements(vFiles);
-  if (vMerged.isEmpty) {
-    return;
-  }
-  final vMonth = monthOf(
-    vMerged.map((pLine) => pLine.date).reduce((pA, pB) => pA.isAfter(pB) ? pA : pB),
-  );
-  await pSettings.setBudgetAlerts(
-    budgetAlertsOf(
-      budgetStatuses(vMerged, vBudgets, vMonth, pOverrides: pSettings.statementRules),
-      vMonth,
-    ),
-  );
+
+  return mergeStatements(vFiles);
 }
