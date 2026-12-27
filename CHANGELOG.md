@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Plus : un écran « Ce que l'appli garde » dit en trois groupes ce qui reste sur le téléphone, ce qui ne part jamais et ce qui ne part que sur un geste.
 - Sécurité : un réglage « Masquer les montants » remplace tous les montants par des points, pour montrer l'écran sans dévoiler ses comptes.
 - Crédits : un écran suit chaque crédit saisi (capital, taux, durée, première mensualité) avec le capital restant, la fin, les intérêts déjà payés et la mensualité libérée à la fin ; deux simulations donnent les mois et les intérêts économisés par un remboursement anticipé, et le gain d'un rachat à un autre taux avec ses frais.
 - Budgets : la boîte du plafond propose la médiane des trois mois d'avant, à valider d'un toucher ; une famille garde ce qui n'a pas été dépensé des trois mois d'avant (« Reporté », au plus deux fois le plafond) ; la prévision de fin de mois donne le reste par semaine ; un objectif peut avoir un mois cible (fêtes, vacances) et dit ce qu'il faut mettre de côté chaque mois.
