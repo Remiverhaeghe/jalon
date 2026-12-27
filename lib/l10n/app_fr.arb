@@ -859,6 +859,8 @@
   "savingsSaved": "Déjà de côté (€)",
   "savingsMonthly": "Mis de côté par mois (€)",
   "savingsDetected": "Détecté par mois",
+  "capReserveTitle": "Réserver l'épargne dans le cap",
+  "capReserveHint": "Ce qu'il reste à mettre de côté ce mois-ci est retiré du cap par jour.",
   "savingsPlanned": "Prévu par mois",
   "savingsDue": "Prêt pour",
   "savingsNoDue": "Sans date",

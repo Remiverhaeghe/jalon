@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Cap du mois : un interrupteur de l'écran d'épargne (désactivé au départ) retire du cap ce qu'il reste à mettre de côté ce mois-ci pour les objectifs.
 - Argent confié : ce qu'un proche t'a donné et que tu dois lui rendre (une avance « Je dois ») sort du patrimoine net, s'affiche « À rendre » dans le patrimoine et dans « Mon argent », et baisse à chaque remboursement.
 - Rappels : un abonnement dont le paiement dépasse un seuil choisi (désactivé au départ) prévient aussi trois jours avant.
 - Sécurité : le code d'ouverture peut aussi garder l'écran des relevés seul, redemandé à chaque ouverture.

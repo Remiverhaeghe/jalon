@@ -3,11 +3,13 @@ import 'dart:convert';
 import '../logic/budget_alert.dart';
 import '../logic/month_cap.dart';
 import '../logic/papers.dart';
+import '../logic/profiles.dart';
 import '../logic/statement.dart';
 import '../logic/statement_review.dart';
 import '../logic/statement_watch.dart';
 import '../logic/statement_text.dart';
 import '../storage/pdf_text.dart';
+import 'cap_reserve_store.dart';
 import 'papers_controller.dart';
 import 'settings_controller.dart';
 
@@ -46,7 +48,19 @@ Future<void> refreshBudgetAlerts({
   final vNow = pNow ?? DateTime.now();
   await pSettings.setRawSetting(
     monthCapKey,
-    monthCapOf(vMerged, vNow, pOverrides: pSettings.statementRules)?.toJson(),
+    monthCapOf(
+      vMerged,
+      vNow,
+      pOverrides: pSettings.statementRules,
+      pReserveCents: pSettings.capReserveGoals
+          ? capReserveCents(
+              inView(pSettings.goals, pSettings.profileView, (pGoal) => pGoal.ownerId),
+              vMerged,
+              vNow,
+              pOverrides: pSettings.statementRules,
+            )
+          : 0,
+    )?.toJson(),
   );
   await pSettings.setBudgetAlerts(
     vBase.withWatch(

@@ -9,6 +9,7 @@ import '../logic/profiles.dart';
 import '../logic/savings.dart';
 import '../logic/savings_pace.dart';
 import '../logic/statement.dart' show parseSignedCents;
+import '../state/cap_reserve_store.dart';
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
 import 'figure_row.dart';
@@ -118,6 +119,15 @@ class SavingsScreen extends StatelessWidget {
                       value: money(vGoals.fold(0, (pSum, pGoal) => pSum + pGoal.monthlyCents)),
                     ),
                   ],
+                ),
+              if (vGoals.isNotEmpty)
+                SwitchListTile(
+                  key: const Key('cap-reserve-switch'),
+                  secondary: const Icon(Icons.speed),
+                  title: Text(vTexts.capReserveTitle),
+                  subtitle: Text(vTexts.capReserveHint),
+                  value: settings.capReserveGoals,
+                  onChanged: (pOn) => settings.setCapReserveGoals(pOn: pOn),
                 ),
               if (vGoals.isEmpty)
                 EmptyNote(

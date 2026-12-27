@@ -170,3 +170,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - Verrouillage de l'écran des relevés seul
 - Rappel avant un gros paiement
 - Argent confié par un proche : à rendre, sorti du patrimoine net
+- Réserve d'épargne dans le cap du mois
