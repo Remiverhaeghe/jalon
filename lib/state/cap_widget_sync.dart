@@ -8,7 +8,11 @@ import 'settings_controller.dart';
 /// Tient `cap.json` à jour : écrit le cap du mois au départ puis à chaque changement des réglages
 /// (nouveau cap calculé, montants masqués ou non). N'écrit que si le contenu a changé. Une erreur
 /// d'écriture n'arrête rien : le widget garde alors sa dernière ligne.
-void syncCapWidget(SettingsController pSettings, WidgetStore pStore, {DateTime Function()? pClock}) {
+void syncCapWidget(
+  SettingsController pSettings,
+  WidgetStore pStore, {
+  DateTime Function()? pClock,
+}) {
   String? vLast;
 
   Future<void> write() async {
