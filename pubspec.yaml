@@ -30,7 +30,7 @@ dependencies:
   # Clé des pièces jointes dans le coffre d'Android (Keystore), sans réseau ni permission
   flutter_secure_storage: ^11.2.0
   # Empreinte digitale pour ouvrir l'appli à la place du code, sans réseau
-  local_auth: ^2.3.0
+  local_auth: ^3.0.4
   # Lecture du texte d'un relevé PDF, en Dart pur, sur l'appareil, sans réseau (licence communautaire Syncfusion)
   syncfusion_flutter_pdf: ^34.1.32
   # Dessin des pages d'un PDF scanné pour en lire le texte (moteur PDF d'Android, sans réseau)
