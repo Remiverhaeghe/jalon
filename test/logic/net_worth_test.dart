@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/net_worth.dart';
 
 void main() {
+  historyTests();
   const vAll = [
     Holding(id: 'a', name: 'Compte test', kind: HoldingKind.available, cents: 300000),
     Holding(id: 'b', name: 'Livret test', kind: HoldingKind.available, cents: 100000),
@@ -41,5 +42,34 @@ void main() {
       'p1',
     );
     expect(holdingsFromJson(null), isEmpty);
+  });
+}
+
+void historyTests() {
+  group('courbe du patrimoine', () {
+    test('un seul point par mois, trié, et les plus anciens sont écartés', () {
+      var vHistory = <NetWorthPoint>[];
+      vHistory = recordNetWorth(vHistory, DateTime(2026, 11, 20), 100);
+      vHistory = recordNetWorth(vHistory, DateTime(2026, 10, 3), 90);
+      vHistory = recordNetWorth(vHistory, DateTime(2026, 11, 28), 120);
+
+      expect(vHistory.map((pOne) => pOne.netCents), [90, 120]);
+
+      for (var vIndex = 0; vIndex < 30; vIndex++) {
+        vHistory = recordNetWorth(vHistory, DateTime(2024, 1 + vIndex), vIndex);
+      }
+      expect(vHistory.length, netWorthHistoryMonths);
+    });
+
+    test('un point se range en JSON, un point abîmé est écarté', () {
+      final vBack = netWorthHistoryFromJson(
+        netWorthHistoryToJson([NetWorthPoint(month: DateTime(2026, 12), netCents: 5)]),
+      );
+
+      expect(vBack.single.month, DateTime(2026, 12));
+      expect(vBack.single.netCents, 5);
+      expect(netWorthHistoryFromJson([{'m': '2026-13', 'n': 1}, {'m': 'x'}, 3]), isEmpty);
+      expect(netWorthHistoryFromJson(null), isEmpty);
+    });
   });
 }
