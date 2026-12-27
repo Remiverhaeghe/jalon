@@ -102,7 +102,7 @@ void main() {
     });
 
     test('le jour 31 est ramené au dernier jour d\'un mois plus court', () {
-      const vIncome = DetectedIncome(
+      final vIncome = DetectedIncome(
         key: 'x',
         label: 'x',
         cents: 100,
