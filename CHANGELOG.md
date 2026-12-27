@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Relevés : un contrôle signale les lignes en double possibles et les mois sans relevé, seulement quand quelque chose cloche.
 - Mon argent : un écran dans « Plus » qui réunit le cap du mois, le patrimoine net, les crédits restants et l'objectif, chacun avec son feu, et une phrase qui dit combien de points sont à regarder.
 - Budgets : chaque famille de dépenses a son dessin (courses, logement, transport…), le même dans les budgets, les alertes, la répartition et le choix d'une famille.
 - Relevés : un bilan de l'année lue donne les entrées, les sorties et l'épargne, avec l'écart des sorties face aux mêmes mois de l'an dernier, dès trois mois lus.

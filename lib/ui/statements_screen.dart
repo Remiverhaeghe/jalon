@@ -59,6 +59,7 @@ import 'statements_advances_section.dart';
 import 'statements_documents_section.dart';
 import 'statements_holdings_section.dart';
 import 'statements_loans_section.dart';
+import 'statements_check_section.dart';
 import 'statements_year_balance_section.dart';
 import 'statements_month_section.dart';
 import 'statements_transfers_section.dart';
@@ -634,6 +635,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
     TransferSplit vSplit,
   ) => [
     [
+      ...statementsCheckSection(pContext, vTexts, pLines: vLines),
       ...statementsSortSection(
         pContext,
         vTexts,

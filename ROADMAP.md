@@ -162,3 +162,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - Suite du 27 décembre. Bilan de l'année lue (entrées, sorties, épargne, écart avec l'an dernier) ; budgets par famille, avances à deux et préavis de fin de contrat existaient déjà
 - Icônes des familles de budget : un dessin par famille dans les budgets, les alertes, la répartition et le choix d'une famille
 - Mon argent : écran d'ensemble en quatre rubriques avec un feu global
+- Contrôle des relevés : doublons possibles et mois manquants
