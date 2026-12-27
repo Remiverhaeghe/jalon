@@ -1,69 +1,81 @@
-/// Contrats à renégocier : un abonnement dont le prix a monté depuis le début, ou dont la promotion
-/// finit bientôt, avec ce qu'on peut récupérer par an en retrouvant l'ancien prix.
-library;
-
 import 'due.dart';
 import 'item.dart';
+import 'money.dart';
 
-/// Une piste de renégociation sur un abonnement.
-class RenegotiateLead {
-  const RenegotiateLead({
+/// Pourquoi un contrat mérite un coup d'œil.
+enum RenegotiateReason { recentRise, renewalSoon, costly }
+
+/// Fenêtre, en jours, où un renouvellement proche rend la renégociation facile.
+const renewalWindowDays = 120;
+
+/// Fenêtre, en jours, où une hausse de prix est considérée comme récente.
+const recentRiseDays = 365;
+
+/// Un contrat à regarder : son coût annuel et les raisons de le regarder.
+class RenegotiateCandidate {
+  const RenegotiateCandidate({
     required this.item,
-    required this.riseYearlyCents,
-    required this.promoYearlyCents,
+    required this.yearlyCents,
+    required this.reasons,
+    this.riseYearlyCents = 0,
   });
 
   final JalonItem item;
+  final int yearlyCents;
+  final List<RenegotiateReason> reasons;
 
-  /// Hausse de prix déjà passée, ramenée à l'année ; 0 sans hausse.
+  /// Ce que les hausses des douze derniers mois ajoutent à l'année, en centimes.
   final int riseYearlyCents;
-
-  /// Hausse à venir quand la promotion finit, ramenée à l'année ; 0 sans promotion proche.
-  final int promoYearlyCents;
-
-  int get yearlyCents => riseYearlyCents + promoYearlyCents;
 }
 
-/// Gain minimal par an, en centimes, pour qu'une piste compte : 10 €.
-const renegotiateMinCents = 1000;
-
-/// Dans combien de jours une fin de promotion compte comme proche.
-const renegotiatePromoDays = 90;
-
-/// Les pistes de [pItems] au jour [pNow], de la plus rentable à la moins rentable. Seuls les
-/// abonnements actifs avec un montant et un rythme comptent.
-List<RenegotiateLead> renegotiateLeads(Iterable<JalonItem> pItems, DateTime pNow) {
-  final rLeads = <RenegotiateLead>[];
+/// Les abonnements en cours à regarder, ceux qui ont le plus de raisons puis le plus cher d'abord :
+/// une hausse de prix dans l'année, un renouvellement dans les [renewalWindowDays] jours, un coût
+/// annuel d'au moins [pCostlyCents]. Aucune économie n'est devinée : seuls les faits saisis comptent.
+List<RenegotiateCandidate> renegotiationCandidates(
+  Iterable<JalonItem> pItems,
+  DateTime pNow, {
+  int pCostlyCents = 30000,
+}) {
+  final rFound = <RenegotiateCandidate>[];
   for (final vItem in pItems) {
-    final vAmount = vItem.amountCents;
-    final vPeriod = vItem.period;
-    if (vItem.family != DueFamily.subscription ||
-        vItem.stopped ||
-        vAmount == null ||
-        vPeriod == null) {
+    if (vItem.family != DueFamily.subscription || vItem.stopped || vItem.isPaused(pNow)) {
       continue;
     }
-    final vPerYear = 12 ~/ vPeriod.months;
-    var vRise = 0;
-    if (vItem.priceChanges.isNotEmpty) {
-      final vSorted = [...vItem.priceChanges]..sort((pA, pB) => pA.date.compareTo(pB.date));
-      final vGap = vAmount - vSorted.first.fromCents;
-      vRise = vGap > 0 ? vGap * vPerYear : 0;
+    final vYearly = subscriptionYearlyCents(vItem);
+    if (vYearly <= 0) {
+      continue;
     }
-    var vPromo = 0;
-    final vUntil = vItem.promoUntil;
-    final vNext = vItem.promoNextCents;
-    if (vUntil != null && vNext != null && vNext > vAmount) {
-      final vDays = daysUntil(vUntil, pNow);
-      if (vDays >= 0 && vDays <= renegotiatePromoDays) {
-        vPromo = (vNext - vAmount) * vPerYear;
+    final vPayments = 12 ~/ (vItem.period?.months ?? 12);
+    var vRise = 0;
+    for (final vChange in vItem.priceChanges) {
+      final vAge = daysUntil(pNow, vChange.date);
+      if (vChange.deltaCents > 0 && vAge >= 0 && vAge <= recentRiseDays) {
+        vRise += vChange.deltaCents * vPayments;
       }
     }
-    if (vRise + vPromo >= renegotiateMinCents) {
-      rLeads.add(RenegotiateLead(item: vItem, riseYearlyCents: vRise, promoYearlyCents: vPromo));
+    final vRenewal = vItem.renewal;
+    final vDays = vRenewal == null ? null : daysUntil(vRenewal, pNow);
+    final vReasons = [
+      if (vRise > 0) RenegotiateReason.recentRise,
+      if (vDays != null && vDays >= 0 && vDays <= renewalWindowDays) RenegotiateReason.renewalSoon,
+      if (vYearly >= pCostlyCents) RenegotiateReason.costly,
+    ];
+    if (vReasons.isNotEmpty) {
+      rFound.add(
+        RenegotiateCandidate(
+          item: vItem,
+          yearlyCents: vYearly,
+          reasons: vReasons,
+          riseYearlyCents: vRise,
+        ),
+      );
     }
   }
-  rLeads.sort((pA, pB) => pB.yearlyCents.compareTo(pA.yearlyCents));
+  rFound.sort((pA, pB) {
+    final vByReasons = pB.reasons.length.compareTo(pA.reasons.length);
 
-  return rLeads;
+    return vByReasons != 0 ? vByReasons : pB.yearlyCents.compareTo(pA.yearlyCents);
+  });
+
+  return rFound;
 }
