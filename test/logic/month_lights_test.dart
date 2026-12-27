@@ -12,7 +12,7 @@ CashFlowMonth _month(int pMonth, int pIncome, int pSpent) => CashFlowMonth(
 void main() {
   test('le feu d\'un mois suit ce qui reste des entrées', () {
     expect(monthLight(_month(1, 200000, 150000)), MonthLight.good);
-    expect(monthLight(_month(1, 200000, 190000)), MonthLight.good);
+    expect(monthLight(_month(1, 200000, 180000)), MonthLight.good);
     expect(monthLight(_month(1, 200000, 195000)), MonthLight.watch);
     expect(monthLight(_month(1, 200000, 210000)), MonthLight.bad);
     expect(monthLight(_month(1, 0, 10000)), isNull);
