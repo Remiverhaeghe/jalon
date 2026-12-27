@@ -82,7 +82,11 @@ void main() {
       Advance(id: 'a', who: 'Test A', label: '', cents: 8000, date: DateTime(2026, 12, 1)),
     );
     await pTester.pumpWidget(
-      localized(Scaffold(body: StatementsAdvancesSection(settings: vSettings, now: fixedNow))),
+      localized(
+        Scaffold(
+          body: StatementsAdvancesSection(settings: vSettings, now: fixedNow),
+        ),
+      ),
     );
 
     expect(find.byKey(const Key('advances-summary')), findsOneWidget);

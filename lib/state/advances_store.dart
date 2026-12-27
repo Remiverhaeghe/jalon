@@ -16,8 +16,11 @@ extension AdvancesSettings on SettingsController {
     await setRawSetting('advances', advancesToJson(vAll));
   }
 
-  Future<void> removeAdvance(String pId) => setRawSetting('advances', advancesToJson([
-    for (final vOne in advances)
-      if (vOne.id != pId) vOne,
-  ]));
+  Future<void> removeAdvance(String pId) => setRawSetting(
+    'advances',
+    advancesToJson([
+      for (final vOne in advances)
+        if (vOne.id != pId) vOne,
+    ]),
+  );
 }
