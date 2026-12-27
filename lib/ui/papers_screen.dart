@@ -23,6 +23,7 @@ import 'paper_text.dart';
 import 'payslips_screen.dart';
 import 'people_screen.dart';
 import 'borne_mark.dart';
+import 'figure_row.dart';
 
 /// Les dossiers de papiers : un par personne, avec ce qui manque et ce qu'il reste à faire.
 class PapersScreen extends StatelessWidget {
@@ -277,6 +278,28 @@ class PapersScreen extends StatelessWidget {
     }
   }
 
+  /// Deux pastilles : papiers manquants (ambre) et choses à faire (bleu), la phrase pour la lecture
+  /// d'écran.
+  Widget _folderCounts(AppLocalizations pTexts, String pFolderId) {
+    final vMissing = papers.missingFor(pFolderId).length;
+    final vTodos = papers.todosFor(pFolderId).length;
+
+    return Semantics(
+      label: pTexts.papersFolderSummary(vMissing, vTodos),
+      excludeSemantics: true,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CountDot(key: Key('folder-missing-$pFolderId'), count: vMissing, color: Colors.amber),
+          const SizedBox(width: 6),
+          CountDot(key: Key('folder-todos-$pFolderId'), count: vTodos, color: Colors.lightBlue),
+          const SizedBox(width: 4),
+          const Icon(Icons.chevron_right),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -371,13 +394,7 @@ class PapersScreen extends StatelessWidget {
                   onLongPress: settings == null ? null : () => _moveFolder(pContext, vFolder),
                   leading: const Icon(Icons.folder_outlined),
                   title: Text(vFolder.name),
-                  subtitle: Text(
-                    vTexts.papersFolderSummary(
-                      papers.missingFor(vFolder.id).length,
-                      papers.todosFor(vFolder.id).length,
-                    ),
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: _folderCounts(vTexts, vFolder.id),
                   onTap: () => Navigator.of(pContext).push(
                     MaterialPageRoute<void>(
                       builder: (_) => FolderScreen(

@@ -148,3 +148,29 @@ class FigureTable extends StatelessWidget {
     );
   }
 }
+
+/// Une pastille ronde chiffrée : grise à zéro, colorée dès qu'il y a quelque chose à voir.
+class CountDot extends StatelessWidget {
+  const CountDot({super.key, required this.count, required this.color});
+
+  final int count;
+  final Color color;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vActive = count > 0;
+    final vTone = vActive ? color : Theme.of(pContext).colorScheme.outline;
+
+    return Container(
+      width: 28,
+      height: 28,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: vTone.withValues(alpha: vActive ? 0.2 : 0.08),
+        border: Border.all(color: vTone, width: 1.5),
+      ),
+      child: Text('$count', style: Theme.of(pContext).textTheme.labelMedium),
+    );
+  }
+}
