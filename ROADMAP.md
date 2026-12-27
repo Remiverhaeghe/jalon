@@ -153,3 +153,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - N (suite). Courbe du patrimoine net mois par mois ; objectif de patrimoine à faire
 - K (suite). La sauvegarde automatique avec son rond d'état existait déjà ; « Tout tester » relit maintenant la sauvegarde (test de restauration)
 - S (suite). Export CSV des saisies à la main depuis le patrimoine ; effacement d'un dossier à faire
+- N (fin). Objectif de patrimoine net avec barre de progression ; notifications des alertes et rappel annuel de la retraite écartés : ils demandent une tâche de fond que l'appli ne lance pas hors ouverture

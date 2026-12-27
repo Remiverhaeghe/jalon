@@ -11,6 +11,16 @@ extension HoldingsSettings on SettingsController {
     netWorthHistoryToJson(recordNetWorth(netWorthHistory, pNow, pNetCents)),
   );
 
+  /// Objectif de patrimoine net en centimes ; 0 quand il n'y en a pas.
+  int get netWorthGoalCents {
+    final vValue = rawSetting('holdingsGoal');
+
+    return vValue is int && vValue > 0 ? vValue : 0;
+  }
+
+  Future<void> setNetWorthGoal(int? pCents) =>
+      setRawSetting('holdingsGoal', pCents == null || pCents <= 0 ? null : pCents);
+
   List<Holding> get holdings => holdingsFromJson(rawSetting('holdings'));
 
   Future<void> setHolding(Holding pHolding) async {

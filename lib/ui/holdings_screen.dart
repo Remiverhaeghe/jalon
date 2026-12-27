@@ -71,6 +71,39 @@ class HoldingsScreen extends StatelessWidget {
 
   Future<void> _record() => settings.recordNetWorthNow(now, _worth().netCents);
 
+  Future<void> _askGoal(BuildContext pContext) async {
+    final vCents = await showDialog<int>(
+      context: pContext,
+      builder: (pDialog) => const _GoalForm(),
+    );
+    if (vCents != null) {
+      await settings.setNetWorthGoal(vCents);
+    }
+  }
+
+  Widget _goal(
+    BuildContext pContext,
+    AppLocalizations pTexts,
+    int pNetCents,
+    String Function(int) pMoney,
+  ) {
+    final vGoal = settings.netWorthGoalCents;
+
+    return ListTile(
+      key: const Key('holdings-goal'),
+      leading: const Icon(Icons.flag_outlined),
+      title: Text(vGoal == 0 ? pTexts.holdingsGoalSet : pTexts.holdingsGoalOf(pMoney(vGoal))),
+      subtitle: vGoal == 0
+          ? null
+          : LinearProgressIndicator(
+              key: const Key('holdings-goal-progress'),
+              value: goalProgress(pNetCents, vGoal),
+              minHeight: 8,
+            ),
+      onTap: () => _askGoal(pContext),
+    );
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -140,6 +173,7 @@ class HoldingsScreen extends StatelessWidget {
                   ],
                 ),
               ],
+              if (vAll.isNotEmpty) _goal(pContext, vTexts, vWorth.netCents, money),
               if (settings.netWorthHistory.length > 1)
                 _Curve(
                   key: const Key('holdings-curve'),
@@ -287,6 +321,52 @@ class _Curve extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Saisie de l'objectif : le champ vit et se libère avec la boîte.
+class _GoalForm extends StatefulWidget {
+  const _GoalForm();
+
+  @override
+  State<_GoalForm> createState() => _GoalFormState();
+}
+
+class _GoalFormState extends State<_GoalForm> {
+  final _amount = TextEditingController();
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.holdingsGoalSet),
+      content: TextField(
+        key: const Key('holdings-goal-amount'),
+        controller: _amount,
+        keyboardType: TextInputType.number,
+        decoration: InputDecoration(labelText: vTexts.holdingsAmount),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          key: const Key('holdings-goal-save'),
+          onPressed: () {
+            final vCents = parseCents(_amount.text);
+            if (vCents != null) {
+              Navigator.of(pContext).pop(vCents);
+            }
+          },
+          child: Text(vTexts.save),
+        ),
+      ],
     );
   }
 }
