@@ -68,7 +68,14 @@ void historyTests() {
 
       expect(vBack.single.month, DateTime(2026, 12));
       expect(vBack.single.netCents, 5);
-      expect(netWorthHistoryFromJson([{'m': '2026-13', 'n': 1}, {'m': 'x'}, 3]), isEmpty);
+      expect(
+        netWorthHistoryFromJson([
+          {'m': '2026-13', 'n': 1},
+          {'m': 'x'},
+          3,
+        ]),
+        isEmpty,
+      );
       expect(netWorthHistoryFromJson(null), isEmpty);
     });
   });

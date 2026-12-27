@@ -208,11 +208,7 @@ class _HoldingFormState extends State<_HoldingForm> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
-        FilledButton(
-          key: const Key('holding-save'),
-          onPressed: _submit,
-          child: Text(vTexts.save),
-        ),
+        FilledButton(key: const Key('holding-save'), onPressed: _submit, child: Text(vTexts.save)),
       ],
     );
   }
@@ -251,7 +247,10 @@ class _Curve extends StatelessWidget {
                         height: 8 + 56 * (vOne.netCents - vLow) / vSpan,
                         color: vColor,
                       ),
-                      Text(month.format(vOne.month), style: Theme.of(pContext).textTheme.labelSmall),
+                      Text(
+                        month.format(vOne.month),
+                        style: Theme.of(pContext).textTheme.labelSmall,
+                      ),
                     ],
                   ),
                 ),

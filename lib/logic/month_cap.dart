@@ -26,7 +26,11 @@ class MonthCap {
       ? CapLight.watch
       : CapLight.good;
 
-  Map<String, Object?> toJson() => {'m': '${month.year}-${month.month}', 'p': perDayCents, 'd': daysLeft};
+  Map<String, Object?> toJson() => {
+    'm': '${month.year}-${month.month}',
+    'p': perDayCents,
+    'd': daysLeft,
+  };
 
   static MonthCap? fromJson(Object? pJson) {
     if (pJson is! Map<String, Object?>) {

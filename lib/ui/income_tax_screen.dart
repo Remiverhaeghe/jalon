@@ -20,7 +20,9 @@ class IncomeTaxScreen extends StatefulWidget {
 class _IncomeTaxScreenState extends State<IncomeTaxScreen> {
   final _income = TextEditingController();
   late final _parts = TextEditingController(
-    text: widget.settings.taxParts > 0 ? widget.settings.taxParts.toString().replaceAll('.', ',') : '',
+    text: widget.settings.taxParts > 0
+        ? widget.settings.taxParts.toString().replaceAll('.', ',')
+        : '',
   );
   late var _couple = widget.settings.taxParts >= 2;
   TaxEstimate? _estimate;
@@ -86,7 +88,8 @@ class _IncomeTaxScreenState extends State<IncomeTaxScreen> {
                 ),
                 Figure(
                   label: vTexts.incomeTaxAverage,
-                  value: '${vEstimate.averageRatePercent.toStringAsFixed(1).replaceAll('.', vLanguage == 'fr' ? ',' : '.')} %',
+                  value:
+                      '${vEstimate.averageRatePercent.toStringAsFixed(1).replaceAll('.', vLanguage == 'fr' ? ',' : '.')} %',
                 ),
                 Figure(
                   label: vTexts.incomeTaxMarginal,
@@ -96,10 +99,7 @@ class _IncomeTaxScreenState extends State<IncomeTaxScreen> {
             ),
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Text(
-                vTexts.incomeTaxNote,
-                style: Theme.of(pContext).textTheme.bodySmall,
-              ),
+              child: Text(vTexts.incomeTaxNote, style: Theme.of(pContext).textTheme.bodySmall),
             ),
           ],
         ],
