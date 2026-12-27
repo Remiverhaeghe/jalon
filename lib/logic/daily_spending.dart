@@ -64,7 +64,12 @@ class MerchantSpend {
 }
 
 class SmallLeaks {
-  const SmallLeaks({required this.month, required this.totalCents, required this.count, required this.top});
+  const SmallLeaks({
+    required this.month,
+    required this.totalCents,
+    required this.count,
+    required this.top,
+  });
 
   final DateTime month;
   final int totalCents;
@@ -143,7 +148,10 @@ List<MerchantSpend> topMerchants(
   if (vMonth == null) {
     return const [];
   }
-  final vBefore = [DateTime(vMonth.year, vMonth.month - 1), DateTime(vMonth.year, vMonth.month - 2)];
+  final vBefore = [
+    DateTime(vMonth.year, vMonth.month - 1),
+    DateTime(vMonth.year, vMonth.month - 2),
+  ];
   final vNow = <String, List<StatementLine>>{};
   final vOld = <String, int>{};
   for (final vLine in pLines) {

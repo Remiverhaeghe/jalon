@@ -26,7 +26,8 @@ StatementCheck? checkStatements(Iterable<StatementLine> pLines) {
   var vDuplicates = 0;
   final vMonths = <int>{};
   for (final vLine in vLines) {
-    final vKey = '${vLine.date.year}-${vLine.date.month}-${vLine.date.day}|${vLine.cents}|${vLine.label}';
+    final vKey =
+        '${vLine.date.year}-${vLine.date.month}-${vLine.date.day}|${vLine.cents}|${vLine.label}';
     if (!vSeen.add(vKey)) {
       vDuplicates++;
     }
