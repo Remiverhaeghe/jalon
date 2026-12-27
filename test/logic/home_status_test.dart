@@ -6,6 +6,7 @@ import 'package:jalon/logic/home_status.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/statement_categories.dart';
 import 'package:jalon/logic/statement_indicators.dart';
+import 'package:jalon/logic/statement_watch.dart';
 import 'package:jalon/logic/weekly_send.dart';
 
 import '../support/fakes.dart';
@@ -41,6 +42,27 @@ void main() {
     expect(_tile(vMany, StatusKind.urgent).level, IndicatorLevel.bad);
     expect(_tile(vMany, StatusKind.urgent).count, 3);
     expect(overallLevel(vMany), IndicatorLevel.bad);
+  });
+
+  test('budget : un repérage rend le repère orange, un découvert proche le rend rouge', () {
+    BudgetAlerts watch(WatchKind pKind) => BudgetAlerts(
+      month: DateTime(2026, 12),
+      alerts: const [],
+      watch: [WatchAlert(kind: pKind, label: 'Test', cents: 100)],
+    );
+
+    final vPrice = _tile(
+      homeStatus(const [], fixedNow, pBudget: watch(WatchKind.priceUp)),
+      StatusKind.budget,
+    );
+    final vOverdraft = _tile(
+      homeStatus(const [], fixedNow, pBudget: watch(WatchKind.overdraft)),
+      StatusKind.budget,
+    );
+
+    expect(vPrice.level, IndicatorLevel.warn);
+    expect(vPrice.count, 1);
+    expect(vOverdraft.level, IndicatorLevel.bad);
   });
 
   test('budget : orange près du plafond, rouge une fois dépassé', () {
