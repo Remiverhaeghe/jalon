@@ -288,7 +288,7 @@ class HomeScreen extends StatelessWidget {
               child: ListenableBuilder(
                 listenable: items,
                 builder: (pBuilderContext, _) =>
-                    _Body(items: items, papers: papers, settings: settings),
+                    _Body(items: items, papers: papers, settings: settings, weeklySend: weeklySend),
               ),
             ),
           ],
@@ -302,11 +302,12 @@ class HomeScreen extends StatelessWidget {
 const _filterThreshold = 3;
 
 class _Body extends StatefulWidget {
-  const _Body({required this.items, this.papers, this.settings});
+  const _Body({required this.items, this.papers, this.settings, this.weeklySend});
 
   final ItemsController items;
   final PapersController? papers;
   final SettingsController? settings;
+  final WeeklySendStore? weeklySend;
 
   @override
   State<_Body> createState() => _BodyState();
@@ -443,8 +444,12 @@ class _BodyState extends State<_Body> {
         ],
         ListenableBuilder(
           listenable: Listenable.merge([items, ?widget.settings, ?widget.papers]),
-          builder: (pContext, _) =>
-              HomeStatusBar(items: items, settings: widget.settings, papers: widget.papers),
+          builder: (pContext, _) => HomeStatusBar(
+            items: items,
+            settings: widget.settings,
+            papers: widget.papers,
+            weeklySend: widget.weeklySend,
+          ),
         ),
         if (widget.settings case final SettingsController vSettings) HelpCard(settings: vSettings),
         if (widget.settings case final SettingsController vSettings)

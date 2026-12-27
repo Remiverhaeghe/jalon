@@ -6,6 +6,7 @@ import 'package:jalon/logic/home_status.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/statement_categories.dart';
 import 'package:jalon/logic/statement_indicators.dart';
+import 'package:jalon/logic/weekly_send.dart';
 
 import '../support/fakes.dart';
 
@@ -70,5 +71,39 @@ void main() {
     expect(_tile(vTiles, StatusKind.papers).level, IndicatorLevel.bad);
     expect(_tile(vTiles, StatusKind.warranties).count, 1);
     expect(_tile(vTiles, StatusKind.warranties).level, IndicatorLevel.warn);
+  });
+
+  group('repère de l\'envoi au PC', () {
+    test('absent tant que l\'envoi n\'est pas prêt', () {
+      expect(sendStatusOf(const WeeklySend(), fixedNow), isNull);
+      expect(
+        homeStatus([_event(30)], fixedNow).any((pTile) => pTile.kind == StatusKind.send),
+        isFalse,
+      );
+    });
+
+    test('vert à jour, orange en retard, rouge silencieux, avec les jours écoulés', () {
+      WeeklySend sent(int pDaysAgo) => WeeklySend(
+        enabled: true,
+        publicKey: 'cle',
+        lastSent: fixedNow.subtract(Duration(days: pDaysAgo)),
+      );
+      StatusTile tile(WeeklySend pSend) =>
+          _tile(homeStatus([], fixedNow, pSend: sendStatusOf(pSend, fixedNow)), StatusKind.send);
+
+      expect(tile(sent(2)).level, IndicatorLevel.good);
+      expect(tile(sent(2)).count, 2);
+      expect(tile(sent(10)).level, IndicatorLevel.warn);
+      expect(tile(sent(30)).level, IndicatorLevel.bad);
+      expect(tile(sent(30)).count, 30);
+    });
+
+    test('jamais envoyé : en retard, zéro jour ; la pire pastille donne le feu global', () {
+      const vNever = WeeklySend(enabled: true, publicKey: 'cle');
+      final vTiles = homeStatus([], fixedNow, pSend: sendStatusOf(vNever, fixedNow));
+
+      expect(_tile(vTiles, StatusKind.send).count, 0);
+      expect(overallLevel(vTiles), IndicatorLevel.warn);
+    });
   });
 }
