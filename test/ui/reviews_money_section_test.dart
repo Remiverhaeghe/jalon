@@ -14,10 +14,7 @@ StatementLine _line(int pMonth, String pLabel, int pCents) =>
     StatementLine(date: DateTime(2026, pMonth, 5), label: pLabel, cents: pCents);
 
 void main() {
-  Future<void> open(
-    WidgetTester pTester,
-    List<StatementLine> pLines,
-  ) async {
+  Future<void> open(WidgetTester pTester, List<StatementLine> pLines) async {
     final vPapers = PapersController(MemoryPaperStore(), clock: () => fixedNow);
     await vPapers.load();
     final vSettings = SettingsController(MemorySettingsStore());
@@ -38,7 +35,9 @@ void main() {
     await pTester.pump();
   }
 
-  testWidgets('les relevés rangés chiffrent l\'année et montrent où part l\'argent', (pTester) async {
+  testWidgets('les relevés rangés chiffrent l\'année et montrent où part l\'argent', (
+    pTester,
+  ) async {
     await open(pTester, [
       _line(10, 'Salaire fictif', 300000),
       _line(10, 'Carrefour', -60000),
