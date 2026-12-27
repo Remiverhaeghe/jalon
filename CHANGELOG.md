@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Patrimoine : un écran range les comptes et placements saisis, séparés en disponible et bloqué, avec le total et le net après les crédits suivis.
 - Accueil : une carte « cap du mois » donne ce qu'on peut encore dépenser par jour jusqu'à la fin du mois, avec un feu vert, orange ou rouge, d'après les relevés rangés.
 - Plus : un écran « Ce que l'appli garde » dit en trois groupes ce qui reste sur le téléphone, ce qui ne part jamais et ce qui ne part que sur un geste.
 - Sécurité : un réglage « Masquer les montants » remplace tous les montants par des points, pour montrer l'écran sans dévoiler ses comptes.

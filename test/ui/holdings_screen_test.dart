@@ -1,0 +1,37 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/state/holdings_store.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/holdings_screen.dart';
+
+import '../support/fakes.dart';
+import '../support/localized.dart';
+
+void main() {
+  testWidgets('on ajoute un compte bloqué, le patrimoine se calcule, on le retire', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await pTester.pumpWidget(localized(HoldingsScreen(settings: vSettings, now: fixedNow)));
+
+    await pTester.tap(find.byKey(const Key('holding-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('holding-name')), 'Placement test');
+    await pTester.enterText(find.byKey(const Key('holding-amount')), '1500,50');
+    await pTester.tap(find.text('Bloqué'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('holding-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.holdings.single.cents, 150050);
+    expect(find.byKey(const Key('holdings-summary')), findsOneWidget);
+    expect(find.text('Placement test'), findsOneWidget);
+
+    await pTester.tap(find.byKey(Key('holding-delete-${vSettings.holdings.single.id}')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.holdings, isEmpty);
+    expect(find.text('Aucun compte suivi.'), findsOneWidget);
+  });
+}
