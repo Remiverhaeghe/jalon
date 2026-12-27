@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Relevés : une carte des dépenses de tous les jours : paiements des trente prochains jours, petites sorties qui se répètent, trois commerçants où l'on dépense le plus avec l'écart des deux mois d'avant.
 - Relevés : un contrôle signale les lignes en double possibles et les mois sans relevé, seulement quand quelque chose cloche.
 - Mon argent : un écran dans « Plus » qui réunit le cap du mois, le patrimoine net, les crédits restants et l'objectif, chacun avec son feu, et une phrase qui dit combien de points sont à regarder.
 - Budgets : chaque famille de dépenses a son dessin (courses, logement, transport…), le même dans les budgets, les alertes, la répartition et le choix d'une famille.
