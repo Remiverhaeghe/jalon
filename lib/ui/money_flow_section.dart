@@ -114,9 +114,8 @@ class _MoneyFlowSectionState extends State<MoneyFlowSection> {
             key: Key('flow-${vSlice.category?.name ?? vSlice.kind.name}'),
             onTap: vSlice.category == null
                 ? null
-                : () => setState(
-                    () => _picked = _picked == vSlice.category ? null : vSlice.category,
-                  ),
+                : () =>
+                      setState(() => _picked = _picked == vSlice.category ? null : vSlice.category),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
               child: Row(
@@ -128,7 +127,10 @@ class _MoneyFlowSectionState extends State<MoneyFlowSection> {
                   ),
                   const SizedBox(width: 8),
                   Expanded(child: Text(nameOf(vSlice))),
-                  Text('${vFlow.percentOf(vSlice)} %', style: Theme.of(pContext).textTheme.bodySmall),
+                  Text(
+                    '${vFlow.percentOf(vSlice)} %',
+                    style: Theme.of(pContext).textTheme.bodySmall,
+                  ),
                   const SizedBox(width: 12),
                   SizedBox(
                     width: 84,

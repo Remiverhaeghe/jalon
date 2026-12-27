@@ -42,7 +42,10 @@ void main() {
   });
 
   test('dépenses au-dessus des revenus : pas de reste', () {
-    final vFlow = moneyFlow([_line(11, 'Salaire fictif', 10000), _line(11, 'Carrefour', -30000)], 1)!;
+    final vFlow = moneyFlow([
+      _line(11, 'Salaire fictif', 10000),
+      _line(11, 'Carrefour', -30000),
+    ], 1)!;
 
     expect(vFlow.totalCents, 30000);
     expect(vFlow.slices.any((pSlice) => pSlice.kind == FlowKind.left), isFalse);

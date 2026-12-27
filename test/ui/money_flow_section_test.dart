@@ -9,7 +9,9 @@ StatementLine _line(String pLabel, int pCents) =>
     StatementLine(date: DateTime(2026, 11, 5), label: pLabel, cents: pCents);
 
 void main() {
-  testWidgets('la barre liste les familles et un toucher montre leurs commerçants', (pTester) async {
+  testWidgets('la barre liste les familles et un toucher montre leurs commerçants', (
+    pTester,
+  ) async {
     await pTester.pumpWidget(
       localized(
         Scaffold(
@@ -44,7 +46,11 @@ void main() {
 
   testWidgets('sans opération, rien', (pTester) async {
     await pTester.pumpWidget(
-      localized(const Scaffold(body: MoneyFlowSection(lines: [], overrides: {}))),
+      localized(
+        const Scaffold(
+          body: MoneyFlowSection(lines: [], overrides: {}),
+        ),
+      ),
     );
 
     expect(find.byKey(const Key('flow-title')), findsNothing);

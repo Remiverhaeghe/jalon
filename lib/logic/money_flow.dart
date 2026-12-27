@@ -29,7 +29,8 @@ class MoneyFlow {
   final int incomeCents;
 
   /// Part d'une tranche en pourcentage entier du total.
-  int percentOf(FlowSlice pSlice) => totalCents <= 0 ? 0 : (pSlice.cents * 100 / totalCents).round();
+  int percentOf(FlowSlice pSlice) =>
+      totalCents <= 0 ? 0 : (pSlice.cents * 100 / totalCents).round();
 }
 
 /// Premier jour de la fenêtre de [pMonths] mois qui finit avec le dernier mois de [pLines].
