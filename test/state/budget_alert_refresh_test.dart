@@ -44,13 +44,23 @@ void main() {
     ]);
   }
 
-  test('sans plafond réglé, rien n\'est lu ni écrit', () async {
+  test('sans plafond réglé ni montant inhabituel, aucune alerte', () async {
     await shelve('a.csv', Uint8List.fromList(utf8.encode(_csv)));
 
-    await refreshBudgetAlerts(pPapers: vPapers, pSettings: vSettings);
+    await refreshBudgetAlerts(pPapers: vPapers, pSettings: vSettings, pNow: DateTime(2026, 12, 10));
 
     expect(vSettings.budgetAlerts.alerts, isEmpty);
-    expect(vSettings.budgetAlerts.month, isNull);
+    expect(vSettings.budgetAlerts.isEmpty, isTrue);
+  });
+
+  test('un montant hors de l\'ordinaire est repéré même sans plafond', () async {
+    const vCsv =
+        'Date;Libellé;Montant\n05/09/2026;PRLV Garage Test;-40,00\n05/10/2026;PRLV Garage Test;-40,00\n05/11/2026;PRLV Garage Test;-40,00\n05/12/2026;PRLV Garage Test;-400,00\n';
+    await shelve('c.csv', Uint8List.fromList(utf8.encode(vCsv)));
+
+    await refreshBudgetAlerts(pPapers: vPapers, pSettings: vSettings, pNow: DateTime(2026, 12, 10));
+
+    expect(vSettings.budgetAlerts.watch.single.cents, 40000);
   });
 
   test('un plafond presque atteint dans le relevé rangé devient une alerte', () async {

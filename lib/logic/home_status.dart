@@ -6,6 +6,7 @@ import 'budget_alert.dart';
 import 'due.dart';
 import 'levels.dart';
 import 'statement_indicators.dart';
+import 'statement_watch.dart';
 import 'weekly_send.dart';
 
 enum StatusKind { urgent, budget, papers, warranties, send }
@@ -63,17 +64,18 @@ List<StatusTile> homeStatus(
     return pEvent.kind == DueKind.expiry && vDays >= 0 && vDays <= warrantySoonDays;
   }).length;
   final vAlerts = pBudget?.alerts ?? const <BudgetAlert>[];
+  final vWatch = pBudget?.watch ?? const <WatchAlert>[];
 
   return [
     StatusTile(kind: StatusKind.urgent, level: _byCount(vUrgent), count: vUrgent),
     StatusTile(
       kind: StatusKind.budget,
-      level: vAlerts.any((pAlert) => pAlert.over)
+      level: vAlerts.any((pAlert) => pAlert.over) || vWatch.any((pOne) => pOne.kind == WatchKind.overdraft)
           ? IndicatorLevel.bad
-          : vAlerts.isNotEmpty
+          : vAlerts.isNotEmpty || vWatch.isNotEmpty
           ? IndicatorLevel.warn
           : IndicatorLevel.good,
-      count: vAlerts.length,
+      count: vAlerts.length + vWatch.length,
     ),
     if (pLatePapers != null)
       StatusTile(kind: StatusKind.papers, level: _byCount(pLatePapers), count: pLatePapers),

@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
+import '../logic/statement_watch.dart';
 import '../state/settings_controller.dart';
 import 'statements_sections.dart';
 
@@ -17,7 +18,7 @@ class BudgetAlertCard extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vAlerts = settings.budgetAlerts;
     final vMonth = vAlerts.month;
-    if (vMonth == null || vAlerts.alerts.isEmpty) {
+    if (vMonth == null || vAlerts.isEmpty) {
       return const SizedBox.shrink();
     }
     final vTexts = AppLocalizations.of(pContext);
@@ -32,10 +33,14 @@ class BudgetAlertCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              vTexts.budgetAlertTitle(DateFormat.yMMMM(vLocale.toString()).format(vMonth)),
+              vAlerts.alerts.isEmpty
+                  ? vTexts.watchTitle
+                  : vTexts.budgetAlertTitle(DateFormat.yMMMM(vLocale.toString()).format(vMonth)),
               style: Theme.of(pContext).textTheme.titleSmall,
             ),
             const SizedBox(height: 8),
+            for (final vOne in vAlerts.watch)
+              Text(_watchText(vTexts, vOne, money), key: Key('watch-${vOne.kind.name}')),
             for (final vAlert in vAlerts.alerts)
               Text(
                 vAlert.over
@@ -57,3 +62,11 @@ class BudgetAlertCard extends StatelessWidget {
     );
   }
 }
+
+String _watchText(AppLocalizations pTexts, WatchAlert pAlert, String Function(int) pMoney) =>
+    switch (pAlert.kind) {
+      WatchKind.unusual => pTexts.watchUnusual(pAlert.label, pMoney(pAlert.cents)),
+      WatchKind.doubled => pTexts.watchDoubled(pAlert.label, pMoney(pAlert.cents)),
+      WatchKind.priceUp => pTexts.watchPriceUp(pAlert.label, pMoney(pAlert.cents)),
+      WatchKind.overdraft => pTexts.watchOverdraft(pMoney(pAlert.cents)),
+    };
