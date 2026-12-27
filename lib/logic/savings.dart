@@ -11,6 +11,7 @@ class SavingsGoal {
     this.monthlyCents = 0,
     this.ownerId = '',
     this.autoFrom,
+    this.dueMonth,
   });
 
   final String id;
@@ -25,6 +26,21 @@ class SavingsGoal {
   /// Premier mois dont l'épargne détectée dans les relevés s'ajoute à l'objectif ; null quand il
   /// ne se remplit pas tout seul.
   final DateTime? autoFrom;
+
+  /// Mois où la somme doit être prête (fêtes, vacances) ; null sans échéance.
+  final DateTime? dueMonth;
+
+  /// Ce qu'il faut mettre de côté chaque mois pour être prêt à [dueMonth], arrondi au centime
+  /// supérieur ; null sans échéance. Le mois de l'échéance ou passé : tout le reste d'un coup.
+  int? neededMonthlyCents(DateTime pNow) {
+    final vDue = dueMonth;
+    if (vDue == null) {
+      return null;
+    }
+    final vMonths = (vDue.year * 12 + vDue.month) - (pNow.year * 12 + pNow.month);
+
+    return vMonths <= 0 ? leftCents : (leftCents / vMonths).ceil();
+  }
 
   int get leftCents => targetCents > savedCents ? targetCents - savedCents : 0;
 
@@ -56,6 +72,8 @@ class SavingsGoal {
     int? monthlyCents,
     DateTime? autoFrom,
     bool clearAuto = false,
+    DateTime? dueMonth,
+    bool clearDue = false,
   }) => SavingsGoal(
     id: id,
     name: name ?? this.name,
@@ -64,6 +82,7 @@ class SavingsGoal {
     monthlyCents: monthlyCents ?? this.monthlyCents,
     ownerId: ownerId,
     autoFrom: clearAuto ? null : (autoFrom ?? this.autoFrom),
+    dueMonth: clearDue ? null : (dueMonth ?? this.dueMonth),
   );
 
   Map<String, Object?> toJson() => {
@@ -74,6 +93,7 @@ class SavingsGoal {
     'monthly': monthlyCents,
     if (ownerId.isNotEmpty) 'owner': ownerId,
     if (autoFrom != null) 'auto': dateToJson(autoFrom!),
+    if (dueMonth != null) 'due': dateToJson(dueMonth!),
   };
 
   static SavingsGoal? fromJson(Object? pJson) {
@@ -97,6 +117,7 @@ class SavingsGoal {
       monthlyCents: vMonthly is int && vMonthly >= 0 ? vMonthly : 0,
       ownerId: pJson['owner'] is String ? (pJson['owner']! as String) : '',
       autoFrom: dateFromJson(pJson['auto']),
+      dueMonth: dateFromJson(pJson['due']),
     );
   }
 }

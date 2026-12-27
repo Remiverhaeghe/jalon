@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/custom_categories.dart';
 import '../logic/item.dart';
+import '../logic/budget_plan.dart';
 import '../logic/money.dart';
 import '../logic/statement.dart';
 import '../logic/statement_categories.dart';
@@ -88,6 +89,7 @@ class StatementsSections {
       for (final vStatus in budgetStatuses(lines, vBudgets, vLastMonth, pOverrides: vRules))
         vStatus.category: vStatus,
     };
+    final vCarry = budgetCarry(lines, vBudgets, vLastMonth, pOverrides: vRules);
     final vUnseen = unseenSubscriptions(items.items, lines);
     final vLoans = detectedLoans(vFound);
     final vDuplicates = duplicateCharges(lines);
@@ -128,7 +130,8 @@ class StatementsSections {
       ),
       const SizedBox(height: 16),
       Text(pTexts.statementsByCategory, style: vTitle),
-      for (final vRow in vRows) _categoryRow(pContext, pTexts, vRow, vTotalSpent, vStatuses, money),
+      for (final vRow in vRows)
+        _categoryRow(pContext, pTexts, vRow, vTotalSpent, vStatuses, money, vCarry, vLastMonth),
       if (vByMonth.length < 2)
         Padding(padding: const EdgeInsets.only(top: 8), child: Text(pTexts.statementsOneMonth))
       else ...[
@@ -271,12 +274,15 @@ class StatementsSections {
     BuildContext pContext,
     AppLocalizations pTexts,
     StatementCategory pCategory,
+    int? pSuggestedCents,
   ) async {
     final vSettings = settings;
     if (vSettings == null) {
       return;
     }
-    final vField = TextEditingController();
+    final vField = TextEditingController(
+      text: pSuggestedCents == null ? '' : (pSuggestedCents / 100).toStringAsFixed(0),
+    );
     final vText = await showDialog<String>(
       context: pContext,
       builder: (pDialog) => AlertDialog(
@@ -285,7 +291,17 @@ class StatementsSections {
           key: const Key('budget-field'),
           controller: vField,
           keyboardType: TextInputType.number,
-          decoration: InputDecoration(labelText: pTexts.statementsBudgetAmount),
+          decoration: InputDecoration(
+            labelText: pTexts.statementsBudgetAmount,
+            helperText: pSuggestedCents == null
+                ? null
+                : pTexts.statementsBudgetSuggested(
+                    formatMoney(
+                      pSuggestedCents,
+                      pLanguage: Localizations.localeOf(pContext).languageCode,
+                    ),
+                  ),
+          ),
         ),
         actions: [
           TextButton(
@@ -311,13 +327,27 @@ class StatementsSections {
     int pTotal,
     Map<StatementCategory, BudgetStatus> pStatuses,
     String Function(int) pMoney,
+    Map<StatementCategory, int> pCarry,
+    DateTime pLastMonth,
   ) {
     final vStatus = pStatuses[pRow.key];
     final vColor = vStatus != null && vStatus.over ? Theme.of(pContext).colorScheme.error : null;
 
     return InkWell(
       key: Key('category-row-${pRow.key.name}'),
-      onTap: settings == null ? null : () => _askBudget(pContext, pTexts, pRow.key),
+      onTap: settings == null
+          ? null
+          : () => _askBudget(
+              pContext,
+              pTexts,
+              pRow.key,
+              suggestedLimit(
+                lines,
+                pRow.key,
+                pLastMonth,
+                pOverrides: settings?.statementRules ?? const {},
+              ),
+            ),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Column(
@@ -332,6 +362,12 @@ class StatementsSections {
                   (vStatus.ratio * 100).round(),
                 ),
                 style: TextStyle(color: vColor),
+              ),
+            if (pCarry[pRow.key] case final int vCarried)
+              Text(
+                pTexts.statementsBudgetCarry(pMoney(vCarried)),
+                key: Key('budget-carry-${pRow.key.name}'),
+                style: Theme.of(pContext).textTheme.bodySmall,
               ),
           ],
         ),
