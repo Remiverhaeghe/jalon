@@ -16,7 +16,9 @@ void main() {
       _line(11, 'Salaire fictif', 300000),
     ]);
 
-    final vGroceries = vTrends.firstWhere((pTrend) => pTrend.category == StatementCategory.groceries);
+    final vGroceries = vTrends.firstWhere(
+      (pTrend) => pTrend.category == StatementCategory.groceries,
+    );
     expect(vGroceries.nowCents, 75000);
     expect(vGroceries.averageCents, 50000);
     expect(vGroceries.percent, 50);

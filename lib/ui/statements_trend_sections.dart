@@ -86,33 +86,12 @@ Widget statementsOverdraftSection({
       final vError = Theme.of(pContext).colorScheme.error;
 
       Future<void> ask() async {
-        final vController = TextEditingController(
-          text: vBalance == null ? '' : (vBalance / 100).toStringAsFixed(2),
-        );
         final vText = await showDialog<String>(
           context: pContext,
-          builder: (pDialog) => AlertDialog(
-            title: Text(vTexts.overdraftAsk),
-            content: TextField(
-              key: const Key('overdraft-field'),
-              controller: vController,
-              keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
-              decoration: InputDecoration(labelText: vTexts.overdraftBalance),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(pDialog).pop(),
-                child: Text(vTexts.cancel),
-              ),
-              FilledButton(
-                key: const Key('overdraft-save'),
-                onPressed: () => Navigator.of(pDialog).pop(vController.text),
-                child: Text(vTexts.save),
-              ),
-            ],
+          builder: (pDialog) => _BalanceDialog(
+            initial: vBalance == null ? '' : (vBalance / 100).toStringAsFixed(2),
           ),
         );
-        vController.dispose();
         final vCents = vText == null ? null : parseSignedCents(vText);
         if (vCents != null) {
           await pSettings.setAccountBalance(vCents);
@@ -214,4 +193,47 @@ List<Widget> statementsYearlySection(
     ),
     const SizedBox(height: 8),
   ];
+}
+
+/// Boîte de saisie du solde : son champ vit et se libère avec elle.
+class _BalanceDialog extends StatefulWidget {
+  const _BalanceDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_BalanceDialog> createState() => _BalanceDialogState();
+}
+
+class _BalanceDialogState extends State<_BalanceDialog> {
+  late final _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return AlertDialog(
+      title: Text(vTexts.overdraftAsk),
+      content: TextField(
+        key: const Key('overdraft-field'),
+        controller: _controller,
+        keyboardType: const TextInputType.numberWithOptions(signed: true, decimal: true),
+        decoration: InputDecoration(labelText: vTexts.overdraftBalance),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
+        FilledButton(
+          key: const Key('overdraft-save'),
+          onPressed: () => Navigator.of(pContext).pop(_controller.text),
+          child: Text(vTexts.save),
+        ),
+      ],
+    );
+  }
 }
