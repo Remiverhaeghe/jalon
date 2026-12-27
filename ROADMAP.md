@@ -158,3 +158,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - P (fin). Comparaison des avis d'impôt d'une année à l'autre
 - S (fin). L'effacement d'un dossier existait déjà (écran du dossier)
 - L. Scan de ticket, dictée, widget « reste par jour » et raccourci d'accueil : non faits, ils demandent du natif Android à essayer sur un téléphone ; un widget montrerait aussi des montants sur l'écran d'accueil
+- L (partie). Widget : cap du mois en tête du widget d'accueil, masqué avec les montants ; scan de ticket, dictée et raccourci d'accueil non faits (natif à essayer sur téléphone)
