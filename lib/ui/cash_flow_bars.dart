@@ -32,7 +32,8 @@ class _CashFlowBarsState extends State<CashFlowBars> {
     final vMonth = DateFormat.MMM(vLocale.toString());
     final vTop = widget.months.fold<int>(
       1,
-      (pMax, pRow) => [pMax, pRow.incomeCents, pRow.spentCents].reduce((pA, pB) => pA > pB ? pA : pB),
+      (pMax, pRow) =>
+          [pMax, pRow.incomeCents, pRow.spentCents].reduce((pA, pB) => pA > pB ? pA : pB),
     );
     final vAt = _picked ?? widget.months.length - 1;
     final vRow = widget.months[vAt];
