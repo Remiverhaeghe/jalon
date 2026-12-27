@@ -134,3 +134,6 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, D documents, E foyer, F solidité, G analyse plus fine, H budgets, I crédits, J contrats et maison, K sécurité, L saisie, M accueil, N patrimoine, O retraite, P impôts, Q location, R proches, S données.
 
 - A. Revenus et prévisions : salaire et entrées régulières repérés avec leur jour, paie attendue comptée dans le reste et le découvert prévu, courbe du solde jour par jour (logique faite, courbe d'écran à venir)
+- B. Alertes : montant hors de l'ordinaire, double prélèvement, prix en hausse et découvert proche, montrés à l'accueil (notifications et réglage de l'heure à venir)
+- C. Épargne : objectif rempli par l'épargne détectée, feu par mois face au prévu, projection à douze mois au rythme réel
+- D. Documents : bilan de l'année, pistes pour l'impôt et dossier de prêt en PDF depuis les relevés

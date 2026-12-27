@@ -4,6 +4,7 @@ import '../logic/budget_alert.dart';
 import '../logic/papers.dart';
 import '../logic/statement.dart';
 import '../logic/statement_review.dart';
+import '../logic/statement_watch.dart';
 import '../logic/statement_text.dart';
 import '../storage/pdf_text.dart';
 import 'papers_controller.dart';
@@ -13,18 +14,19 @@ import 'settings_controller.dart';
 /// démarrage.
 const budgetRefreshMax = 6;
 
-/// Recalcule à l'ouverture les alertes de budget de l'accueil à partir des relevés rangés, sans
-/// attendre qu'on ouvre l'écran Relevés. Ne fait rien sans plafond réglé. Les scans ne sont pas
+/// Recalcule à l'ouverture les alertes de budget et de repérage de l'accueil à partir des relevés
+/// rangés, sans attendre qu'on ouvre l'écran Relevés. Les scans ne sont pas
 /// relus par reconnaissance de texte (trop long), les dossiers chiffrés non plus. Rien du contenu
 /// des relevés n'est journalisé.
 Future<void> refreshBudgetAlerts({
   required PapersController pPapers,
   required SettingsController pSettings,
   PdfTextReader pPdfReader = readPdfText,
+  DateTime? pNow,
 }) async {
   final vBudgets = pSettings.statementBudgets;
   final vStore = pPapers.proofs;
-  if (vBudgets.isEmpty || vStore == null) {
+  if (vStore == null) {
     return;
   }
   final vMerged = await storedStatementLines(pPapers: pPapers, pPdfReader: pPdfReader);
@@ -34,10 +36,20 @@ Future<void> refreshBudgetAlerts({
   final vMonth = monthOf(
     vMerged.map((pLine) => pLine.date).reduce((pA, pB) => pA.isAfter(pB) ? pA : pB),
   );
+  final vBase = vBudgets.isEmpty
+      ? BudgetAlerts(month: vMonth, alerts: const [])
+      : budgetAlertsOf(
+          budgetStatuses(vMerged, vBudgets, vMonth, pOverrides: pSettings.statementRules),
+          vMonth,
+        );
   await pSettings.setBudgetAlerts(
-    budgetAlertsOf(
-      budgetStatuses(vMerged, vBudgets, vMonth, pOverrides: pSettings.statementRules),
-      vMonth,
+    vBase.withWatch(
+      watchAlerts(
+        vMerged,
+        pNow ?? DateTime.now(),
+        pOverrides: pSettings.statementRules,
+        pBalanceCents: pSettings.accountBalanceCents,
+      ),
     ),
   );
 }

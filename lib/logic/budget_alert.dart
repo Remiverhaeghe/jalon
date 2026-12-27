@@ -5,6 +5,7 @@ library;
 import 'item.dart';
 import 'statement_categories.dart';
 import 'statement_review.dart';
+import 'statement_watch.dart';
 
 class BudgetAlert {
   const BudgetAlert({required this.category, required this.spentCents, required this.limitCents});
@@ -19,12 +20,20 @@ class BudgetAlert {
 /// Alertes d'un mois : les familles dont la dépense a atteint 80 % du plafond, les plus dépassées
 /// d'abord.
 class BudgetAlerts {
-  const BudgetAlerts({required this.month, required this.alerts});
+  const BudgetAlerts({required this.month, required this.alerts, this.watch = const []});
 
   static const empty = BudgetAlerts(month: null, alerts: []);
 
   final DateTime? month;
   final List<BudgetAlert> alerts;
+
+  /// Repérages : montant hors de l'ordinaire, double prélèvement, prix en hausse, découvert proche.
+  final List<WatchAlert> watch;
+
+  BudgetAlerts withWatch(List<WatchAlert> pWatch) =>
+      BudgetAlerts(month: month, alerts: alerts, watch: pWatch);
+
+  bool get isEmpty => alerts.isEmpty && watch.isEmpty;
 
   Map<String, Object?> toJson() => {
     'month': month == null ? null : dateToJson(month!),
@@ -32,6 +41,7 @@ class BudgetAlerts {
       for (final vAlert in alerts)
         {'c': vAlert.category.name, 's': vAlert.spentCents, 'l': vAlert.limitCents},
     ],
+    if (watch.isNotEmpty) 'w': [for (final vOne in watch) vOne.toJson()],
   };
 
   static BudgetAlerts fromJson(Object? pJson) {
@@ -57,7 +67,16 @@ class BudgetAlerts {
       }
     }
 
-    return BudgetAlerts(month: vMonth, alerts: vAlerts);
+    final vWatchJson = pJson['w'];
+
+    return BudgetAlerts(
+      month: vMonth,
+      alerts: vAlerts,
+      watch: [
+        if (vWatchJson is List<Object?>)
+          for (final vOne in vWatchJson) ?WatchAlert.fromJson(vOne),
+      ],
+    );
   }
 }
 

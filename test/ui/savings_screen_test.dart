@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:jalon/logic/cash_flow.dart';
+import 'package:jalon/logic/savings.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/savings_screen.dart';
@@ -36,5 +38,56 @@ void main() {
     await pTester.tap(find.byKey(Key('goal-delete-${vGoal.id}')));
     await pTester.pumpAndSettle();
     expect(vSettings.goals, isEmpty);
+  });
+
+  testWidgets('avec des relevés : feux par mois, rythme réel et objectif automatique', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    final vFlow = [
+      for (var vMonth = 9; vMonth <= 11; vMonth++)
+        CashFlowMonth(
+          month: DateTime(2026, vMonth),
+          incomeCents: 200000,
+          spentCents: 150000,
+          savedCents: vMonth == 9 ? 2000 : 8000,
+        ),
+    ];
+    await vSettings.setGoal(
+      SavingsGoal(
+        id: 'g1',
+        name: 'Réserve test',
+        targetCents: 100000,
+        savedCents: 10000,
+        monthlyCents: 5000,
+        autoFrom: DateTime(2026, 10),
+      ),
+    );
+    await pTester.pumpWidget(
+      localized(
+        SavingsScreen(settings: vSettings, now: fixedNow, detectedCents: 6000, flow: vFlow),
+      ),
+    );
+
+    expect(find.byKey(const Key('savings-lights')), findsOneWidget);
+    expect(find.byKey(const Key('savings-light-9')), findsOneWidget);
+    expect(find.byKey(const Key('savings-pace')), findsOneWidget);
+    expect(find.byKey(const Key('savings-pace-g1')), findsOneWidget);
+    expect(find.byKey(const Key('goal-auto-g1')), findsOneWidget);
+    expect(find.textContaining('260,00'), findsWidgets);
+
+    await pTester.tap(find.byKey(const Key('goal-g1')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('goal-auto')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('goal-auto')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('goal-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.goals.single.autoFrom, isNull);
   });
 }

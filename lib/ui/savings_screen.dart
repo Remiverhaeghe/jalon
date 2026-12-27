@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/cash_flow.dart';
 import '../logic/due.dart';
 import '../logic/money.dart';
 import '../logic/profiles.dart';
 import '../logic/savings.dart';
+import '../logic/savings_pace.dart';
 import '../logic/statement.dart' show parseSignedCents;
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
 import 'figure_row.dart';
+import 'savings_pace_section.dart';
 
 /// Objectifs d'épargne : combien de côté, combien par mois, et le mois où la somme sera atteinte si
 /// le rythme tient. Tout reste sur le téléphone.
@@ -20,6 +23,7 @@ class SavingsScreen extends StatelessWidget {
     required this.now,
     this.suggestedCents = 0,
     this.detectedCents = 0,
+    this.flow = const [],
   });
 
   final SettingsController settings;
@@ -31,10 +35,18 @@ class SavingsScreen extends StatelessWidget {
   /// Épargne nette moyenne par mois lue dans les relevés ; 0 quand rien n'est détecté.
   final int detectedCents;
 
+  /// Flux mois par mois lu dans les relevés ; vide sans relevé.
+  final List<CashFlowMonth> flow;
+
   Future<void> _edit(BuildContext pContext, [SavingsGoal? pGoal]) async {
     final vResult = await showDialog<List<String>>(
       context: pContext,
-      builder: (pDialog) => _GoalForm(goal: pGoal, suggestedCents: suggestedCents, euros: _euros),
+      builder: (pDialog) => _GoalForm(
+        goal: pGoal,
+        suggestedCents: suggestedCents,
+        euros: _euros,
+        autoAvailable: flow.isNotEmpty,
+      ),
     );
     if (vResult == null) {
       return;
@@ -44,6 +56,15 @@ class SavingsScreen extends StatelessWidget {
     final vSavedCents = parseSignedCents(vResult[2]) ?? 0;
     final vMonthlyCents = parseSignedCents(vResult[3]) ?? 0;
     if (vNameText.isNotEmpty && vTargetCents != null && vTargetCents > 0) {
+      final vAuto = vResult.length > 4 && vResult[4] == '1';
+      if (vAuto) {
+        // Un seul objectif se remplit tout seul : les autres reprennent leur somme saisie
+        for (final vOther in settings.goals) {
+          if (vOther.id != pGoal?.id && vOther.autoFrom != null) {
+            await settings.setGoal(vOther.copyWith(clearAuto: true));
+          }
+        }
+      }
       await settings.setGoal(
         SavingsGoal(
           id: pGoal?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
@@ -52,6 +73,7 @@ class SavingsScreen extends StatelessWidget {
           savedCents: vSavedCents < 0 ? 0 : vSavedCents,
           monthlyCents: vMonthlyCents < 0 ? 0 : vMonthlyCents,
           ownerId: pGoal?.ownerId ?? ownerForNew(settings.profileView),
+          autoFrom: vAuto ? (pGoal?.autoFrom ?? DateTime(now.year, now.month)) : null,
         ),
       );
     }
@@ -99,39 +121,46 @@ class SavingsScreen extends StatelessWidget {
                   icon: Icons.savings_outlined,
                   family: DueFamily.subscription,
                 ),
-              for (final vGoal in vGoals)
-                ListTile(
-                  key: Key('goal-${vGoal.id}'),
-                  title: Text(vGoal.name),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      LinearProgressIndicator(value: vGoal.ratio),
-                      const SizedBox(height: 4),
-                      Text(
-                        vTexts.savingsProgress(money(vGoal.savedCents), money(vGoal.targetCents)),
-                      ),
-                      Text(
-                        vGoal.reached
-                            ? vTexts.savingsReached
-                            : vGoal.reachMonth(now) == null
-                            ? vTexts.savingsNoRhythm
-                            : vTexts.savingsReachOn(
-                                vMonthName.format(vGoal.reachMonth(now)!),
-                                money(vGoal.monthlyCents),
-                              ),
-                        key: Key('goal-date-${vGoal.id}'),
-                      ),
-                    ],
+              ...savingsPaceSection(pContext, pFlow: flow, pGoals: vGoals, pNow: now),
+              for (final vRaw in vGoals)
+                if (withDetected(vRaw, flow) case final SavingsGoal vGoal)
+                  ListTile(
+                    key: Key('goal-${vGoal.id}'),
+                    title: Text(vGoal.name),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        LinearProgressIndicator(value: vGoal.ratio),
+                        const SizedBox(height: 4),
+                        Text(
+                          vTexts.savingsProgress(money(vGoal.savedCents), money(vGoal.targetCents)),
+                        ),
+                        if (vRaw.autoFrom != null)
+                          Text(
+                            vTexts.savingsAutoNote(money(autoSavedCents(vRaw, flow))),
+                            key: Key('goal-auto-${vGoal.id}'),
+                          ),
+                        Text(
+                          vGoal.reached
+                              ? vTexts.savingsReached
+                              : vGoal.reachMonth(now) == null
+                              ? vTexts.savingsNoRhythm
+                              : vTexts.savingsReachOn(
+                                  vMonthName.format(vGoal.reachMonth(now)!),
+                                  money(vGoal.monthlyCents),
+                                ),
+                          key: Key('goal-date-${vGoal.id}'),
+                        ),
+                      ],
+                    ),
+                    onTap: () => _edit(pContext, vRaw),
+                    trailing: IconButton(
+                      key: Key('goal-delete-${vGoal.id}'),
+                      tooltip: vTexts.deleteItem,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => settings.removeGoal(vGoal.id),
+                    ),
                   ),
-                  onTap: () => _edit(pContext, vGoal),
-                  trailing: IconButton(
-                    key: Key('goal-delete-${vGoal.id}'),
-                    tooltip: vTexts.deleteItem,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => settings.removeGoal(vGoal.id),
-                  ),
-                ),
             ],
           );
         },
@@ -142,11 +171,17 @@ class SavingsScreen extends StatelessWidget {
 
 /// Boîte de saisie d'un objectif : ses champs vivent et se libèrent avec elle.
 class _GoalForm extends StatefulWidget {
-  const _GoalForm({required this.goal, required this.suggestedCents, required this.euros});
+  const _GoalForm({
+    required this.goal,
+    required this.suggestedCents,
+    required this.euros,
+    required this.autoAvailable,
+  });
 
   final SavingsGoal? goal;
   final int suggestedCents;
   final String Function(int?) euros;
+  final bool autoAvailable;
 
   @override
   State<_GoalForm> createState() => _GoalFormState();
@@ -161,6 +196,8 @@ class _GoalFormState extends State<_GoalForm> {
       widget.goal?.monthlyCents ?? (widget.suggestedCents > 0 ? widget.suggestedCents : null),
     ),
   );
+
+  late var _auto = widget.goal?.autoFrom != null;
 
   @override
   void dispose() {
@@ -204,6 +241,14 @@ class _GoalFormState extends State<_GoalForm> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(labelText: vTexts.savingsMonthly),
             ),
+            if (widget.autoAvailable)
+              SwitchListTile(
+                key: const Key('goal-auto'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(vTexts.savingsAuto),
+                value: _auto,
+                onChanged: (pValue) => setState(() => _auto = pValue),
+              ),
           ],
         ),
       ),
@@ -211,8 +256,9 @@ class _GoalFormState extends State<_GoalForm> {
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
         FilledButton(
           key: const Key('goal-save'),
-          onPressed: () =>
-              Navigator.of(pContext).pop([_name.text, _target.text, _saved.text, _monthly.text]),
+          onPressed: () => Navigator.of(
+            pContext,
+          ).pop([_name.text, _target.text, _saved.text, _monthly.text, _auto ? '1' : '0']),
           child: Text(vTexts.save),
         ),
       ],
