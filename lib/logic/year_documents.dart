@@ -62,10 +62,12 @@ YearReport? yearReport(
     return null;
   }
   final vFlow = cashFlow(vYear, pMonths: 12, pOverrides: pOverrides);
-  final vSpent = spendingByCategory(vYear, pOverrides: pOverrides).entries
-      .where((pEntry) => !_notSpending.contains(pEntry.key))
-      .toList()
-    ..sort((pA, pB) => pB.value.compareTo(pA.value));
+  final vSpent =
+      spendingByCategory(
+          vYear,
+          pOverrides: pOverrides,
+        ).entries.where((pEntry) => !_notSpending.contains(pEntry.key)).toList()
+        ..sort((pA, pB) => pB.value.compareTo(pA.value));
   final vRecurring = detectSubscriptions(pLines, pOverrides: pOverrides);
 
   return YearReport(
@@ -147,7 +149,13 @@ const _taxWords = <ReceiptKind, List<String>>{
     'secours catholique',
   ],
   ReceiptKind.homeHelp: ['cesu', 'urssaf cesu', 'service a la personne', 'menage'],
-  ReceiptKind.childcare: ['creche', 'nounou', 'assistante maternelle', 'pajemploi', 'halte garderie'],
+  ReceiptKind.childcare: [
+    'creche',
+    'nounou',
+    'assistante maternelle',
+    'pajemploi',
+    'halte garderie',
+  ],
 };
 
 /// Les dépenses de [pYear] dont le libellé évoque un don, un emploi à domicile ou une garde
@@ -173,6 +181,5 @@ List<TaxCandidate> taxCandidates(Iterable<StatementLine> pLines, int pYear) {
 }
 
 /// Total des [pCandidates] d'une [pKind], en centimes positifs.
-int taxTotalCents(Iterable<TaxCandidate> pCandidates, ReceiptKind pKind) => pCandidates
-    .where((pOne) => pOne.kind == pKind)
-    .fold(0, (pSum, pOne) => pSum - pOne.line.cents);
+int taxTotalCents(Iterable<TaxCandidate> pCandidates, ReceiptKind pKind) =>
+    pCandidates.where((pOne) => pOne.kind == pKind).fold(0, (pSum, pOne) => pSum - pOne.line.cents);
