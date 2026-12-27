@@ -15,11 +15,11 @@ void main() {
       final vLines = [
         _groceries(9, 28000),
         _groceries(10, 31500),
-        _groceries(11, 30000),
+        _groceries(11, 32000),
         _groceries(12, 99000),
       ];
 
-      expect(suggestedLimit(vLines, StatementCategory.groceries, vMonth), 31000);
+      expect(suggestedLimit(vLines, StatementCategory.groceries, vMonth), 32000);
     });
 
     test('rien avec un seul mois lu, une médiane sous 10 € ou une autre famille', () {
