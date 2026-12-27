@@ -64,6 +64,7 @@ import 'statements_check_section.dart';
 import 'statements_year_balance_section.dart';
 import 'statements_month_section.dart';
 import 'statements_transfers_section.dart';
+import 'statements_strip_section.dart';
 import 'statements_trend_sections.dart';
 import 'statements_rent_section.dart';
 import 'statements_sections.dart';
@@ -656,6 +657,11 @@ class _StatementsScreenState extends State<StatementsScreen> {
         key: const Key('money-flow'),
         lines: vLines,
         overrides: widget.settings?.statementRules ?? const {},
+      ),
+      ...statementsStripSection(
+        pContext,
+        vTexts,
+        pMonths: cashFlow(vLines, pOverrides: widget.settings?.statementRules ?? const {}),
       ),
       ...statementsFlowSection(
         pContext,
