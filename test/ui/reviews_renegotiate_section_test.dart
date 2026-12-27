@@ -22,7 +22,11 @@ void main() {
       promoNextCents: 3500,
     );
     await pTester.pumpWidget(
-      localized(Scaffold(body: ReviewsRenegotiateSection(items: [vRisen], now: fixedNow))),
+      localized(
+        Scaffold(
+          body: ReviewsRenegotiateSection(items: [vRisen], now: fixedNow),
+        ),
+      ),
     );
 
     expect(find.byKey(const Key('reviews-renegotiate')), findsOneWidget);
@@ -31,7 +35,11 @@ void main() {
     expect(find.textContaining('promotion qui finit'), findsOneWidget);
 
     await pTester.pumpWidget(
-      localized(Scaffold(body: ReviewsRenegotiateSection(items: const [], now: fixedNow))),
+      localized(
+        Scaffold(
+          body: ReviewsRenegotiateSection(items: const [], now: fixedNow),
+        ),
+      ),
     );
     expect(find.byKey(const Key('reviews-renegotiate')), findsNothing);
   });

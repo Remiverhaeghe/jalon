@@ -88,7 +88,11 @@ void main() {
       ),
     );
     await pTester.pumpWidget(
-      localized(Scaffold(body: StatementsLoansSection(settings: vSettings, now: fixedNow))),
+      localized(
+        Scaffold(
+          body: StatementsLoansSection(settings: vSettings, now: fixedNow),
+        ),
+      ),
     );
 
     expect(find.byKey(const Key('loans-summary')), findsOneWidget);
