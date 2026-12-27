@@ -687,7 +687,11 @@ class _StatementsScreenState extends State<StatementsScreen> {
         statementsOverdraftSection(
           pSettings: widget.settings,
           pMonthOpen:
-              monthForecast(vLines, widget.items.now, pOverrides: widget.settings?.statementRules ?? const {}) !=
+              monthForecast(
+                vLines,
+                widget.items.now,
+                pOverrides: widget.settings?.statementRules ?? const {},
+              ) !=
               null,
           pUpcoming: paymentsUntil(
             detectSubscriptions(vLines, pOverrides: widget.settings?.statementRules ?? const {}),
@@ -701,7 +705,10 @@ class _StatementsScreenState extends State<StatementsScreen> {
       ...statementsYearlySection(
         pContext,
         vTexts,
-        pFound: detectSubscriptions(vLines, pOverrides: widget.settings?.statementRules ?? const {}),
+        pFound: detectSubscriptions(
+          vLines,
+          pOverrides: widget.settings?.statementRules ?? const {},
+        ),
       ),
       if (widget.settings != null)
         ListenableBuilder(

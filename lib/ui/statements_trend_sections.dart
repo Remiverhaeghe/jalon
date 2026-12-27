@@ -100,10 +100,7 @@ Widget statementsOverdraftSection({
               decoration: InputDecoration(labelText: vTexts.overdraftBalance),
             ),
             actions: [
-              TextButton(
-                onPressed: () => Navigator.of(pDialog).pop(),
-                child: Text(vTexts.cancel),
-              ),
+              TextButton(onPressed: () => Navigator.of(pDialog).pop(), child: Text(vTexts.cancel)),
               FilledButton(
                 key: const Key('overdraft-save'),
                 onPressed: () => Navigator.of(pDialog).pop(vController.text),
