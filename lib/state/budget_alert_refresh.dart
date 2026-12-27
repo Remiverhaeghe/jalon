@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../logic/budget_alert.dart';
+import '../logic/month_cap.dart';
 import '../logic/papers.dart';
 import '../logic/statement.dart';
 import '../logic/statement_review.dart';
@@ -42,11 +43,16 @@ Future<void> refreshBudgetAlerts({
           budgetStatuses(vMerged, vBudgets, vMonth, pOverrides: pSettings.statementRules),
           vMonth,
         );
+  final vNow = pNow ?? DateTime.now();
+  await pSettings.setRawSetting(
+    monthCapKey,
+    monthCapOf(vMerged, vNow, pOverrides: pSettings.statementRules)?.toJson(),
+  );
   await pSettings.setBudgetAlerts(
     vBase.withWatch(
       watchAlerts(
         vMerged,
-        pNow ?? DateTime.now(),
+        vNow,
         pOverrides: pSettings.statementRules,
         pBalanceCents: pSettings.accountBalanceCents,
       ),
