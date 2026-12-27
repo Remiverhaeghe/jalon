@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/family_trend.dart';
 import '../logic/money.dart';
+import '../logic/income_forecast.dart';
 import '../logic/overdraft.dart';
 import '../logic/statement.dart';
 import '../logic/statement_categories.dart';
@@ -71,6 +72,7 @@ Widget statementsOverdraftSection({
   required SettingsController? pSettings,
   required List<DetectedSubscription> pUpcoming,
   required bool pMonthOpen,
+  List<ExpectedIncome> pIncomes = const [],
 }) {
   if (pSettings == null || !pMonthOpen) {
     return const SizedBox.shrink();
@@ -108,7 +110,7 @@ Widget statementsOverdraftSection({
           ),
         );
       }
-      final vForecast = overdraftForecast(vBalance, pUpcoming);
+      final vForecast = overdraftForecast(vBalance, pUpcoming, pIncomes: pIncomes);
       final vDay = DateFormat.MMMd(Localizations.localeOf(pContext).toString());
 
       return Column(
@@ -121,6 +123,11 @@ Widget statementsOverdraftSection({
                 : vTexts.overdraftOk,
             figures: [
               Figure(label: vTexts.overdraftBalance, value: money(vBalance)),
+              if (pIncomes.isNotEmpty)
+                Figure(
+                  label: vTexts.overdraftIncoming,
+                  value: money(pIncomes.fold(0, (pSum, pOne) => pSum + pOne.income.cents)),
+                ),
               Figure(
                 label: vTexts.overdraftLowest,
                 value: money(vForecast.lowestCents),
