@@ -59,6 +59,7 @@ import 'statements_advances_section.dart';
 import 'statements_documents_section.dart';
 import 'statements_holdings_section.dart';
 import 'statements_loans_section.dart';
+import 'statements_year_section.dart';
 import 'statements_month_section.dart';
 import 'statements_transfers_section.dart';
 import 'statements_trend_sections.dart';
@@ -652,6 +653,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
         pMonths: cashFlow(vLines, pOverrides: widget.settings?.statementRules ?? const {}),
       ),
       ...statementsFamilyTrendSection(
+        pContext,
+        vTexts,
+        pLines: vLines,
+        pRules: widget.settings?.statementRules ?? const {},
+      ),
+      ...statementsYearSection(
         pContext,
         vTexts,
         pLines: vLines,

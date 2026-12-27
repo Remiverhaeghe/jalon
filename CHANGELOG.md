@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Relevés : un bilan de l'année lue donne les entrées, les sorties et l'épargne, avec l'écart des sorties face aux mêmes mois de l'an dernier, dès trois mois lus.
 - Widget : le widget d'écran d'accueil montre en tête le cap du mois (« 42,00 € par jour ») ; la ligne disparaît quand les montants sont masqués ou que le mois a changé. Le fichier `cap.json` n'est lu que par le widget et ne part dans aucune sauvegarde.
 - Captures : le patrimoine, la retraite, l'estimation de l'impôt et le cap du mois rejoignent les captures du README, sur des données fictives.
 - Interne : les réglages de l'avis d'impôt (revenu, parts, taux, part du conjoint) passent dans leur propre fichier ; `settings_controller.dart` repasse sous les mille lignes.
