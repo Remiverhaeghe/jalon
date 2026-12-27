@@ -76,7 +76,10 @@ void main() {
     );
 
     expect(averageSavedCents([month(1, 10000), month(2, 30000)]), 20000);
-    expect(averageSavedCents([month(1, 90000), month(2, 10000), month(3, 30000)], pMonths: 2), 20000);
+    expect(
+      averageSavedCents([month(1, 90000), month(2, 10000), month(3, 30000)], pMonths: 2),
+      20000,
+    );
     expect(averageSavedCents(const []), 0);
   });
 }
