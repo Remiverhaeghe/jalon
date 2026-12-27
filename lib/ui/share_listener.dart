@@ -69,11 +69,12 @@ class _ShareListenerState extends State<ShareListener> with WidgetsBindingObserv
       final vTexts = AppLocalizations.of(context);
       final vNavigator = Navigator.of(context);
       final vMessenger = ScaffoldMessenger.of(context);
-      final vText = await widget.reader(vPayload);
+      final vAdd = vPayload.kind == SharedKind.add;
+      final vText = vAdd ? null : await widget.reader(vPayload);
       if (!mounted) {
         return;
       }
-      if (vText == null || vText.trim().isEmpty) {
+      if (!vAdd && (vText == null || vText.trim().isEmpty)) {
         vMessenger.showSnackBar(SnackBar(content: Text(vTexts.shareNothing)));
 
         return;

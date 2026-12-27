@@ -84,4 +84,17 @@ void main() {
 
     expect(find.text('accueil'), findsOneWidget);
   });
+
+  testWidgets('le raccourci d\'ajout demande la famille puis ouvre un formulaire vide', (
+    pTester,
+  ) async {
+    final vInbox = FakeInbox(const SharedPayload(kind: SharedKind.add));
+    await open(pTester, vInbox, (_) async => fail('rien à lire pour un ajout'));
+
+    await pTester.tap(find.byKey(const Key('share-family-subscription')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Plomberie Exemple'), findsNothing);
+    expect(find.byType(TextField), findsWidgets);
+  });
 }
