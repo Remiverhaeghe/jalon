@@ -450,6 +450,8 @@
   "lockFingerprint": "Fingerprint",
   "lockFingerprintHint": "Opens the app without typing the code; the code still works",
   "lockFingerprintReason": "Open Jalon with your fingerprint",
+  "lockStatements": "Also lock statements",
+  "lockStatementsHint": "The code is asked again each time statements open.",
   "hideAmounts": "Hide amounts",
   "hideAmountsHint": "Replaces amounts with dots, to show the screen without revealing your accounts",
   "lockDelay": "Lock after",

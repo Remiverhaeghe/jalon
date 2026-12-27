@@ -485,6 +485,8 @@
   "lockFingerprint": "Empreinte",
   "lockFingerprintHint": "Ouvre l'appli sans taper le code ; le code reste possible",
   "lockFingerprintReason": "Ouvrir Jalon avec votre empreinte",
+  "lockStatements": "Verrouiller aussi les relevés",
+  "lockStatementsHint": "Le code est redemandé à chaque ouverture des relevés.",
   "hideAmounts": "Masquer les montants",
   "hideAmountsHint": "Remplace les montants par des points, pour montrer l'écran sans dévoiler ses comptes",
   "lockDelay": "Verrouiller après",

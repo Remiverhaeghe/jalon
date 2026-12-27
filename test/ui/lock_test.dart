@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/state/statements_lock_store.dart';
 import 'package:jalon/storage/biometrics.dart';
+import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/lock_gate.dart';
 import 'package:jalon/ui/security_sheet.dart';
+import 'package:jalon/ui/statements_screen.dart';
 
+import '../support/fakes.dart';
 import '../support/localized.dart';
 
 Future<SettingsController> settingsWithPin() async {
@@ -326,5 +331,31 @@ void main() {
 
       expect(vSettings.fingerprintOn, isTrue);
     });
+  });
+
+  testWidgets('les relevés verrouillés demandent le code à chaque ouverture', (pTester) async {
+    final vSettings = await settingsWithPin();
+    await vSettings.setLockStatements(pOn: true);
+    final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
+    await vItems.load();
+    await pTester.pumpWidget(
+      localized(StatementsScreen(items: vItems, settings: vSettings, sealIterations: 1000)),
+    );
+
+    expect(find.byKey(const Key('lock-pin')), findsOneWidget);
+    expect(find.text('Relevés'), findsNothing);
+
+    await pTester.enterText(find.byKey(const Key('lock-pin')), '4821');
+    await pTester.tap(find.byKey(const Key('lock-open')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('lock-pin')), findsNothing);
+  });
+
+  testWidgets('sans code d\'ouverture, le verrou des relevés ne fait rien', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore(), pinIterations: 1000);
+    await vSettings.setLockStatements(pOn: true);
+
+    expect(vSettings.lockStatements, isFalse);
   });
 }
