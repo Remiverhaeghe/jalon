@@ -14,6 +14,10 @@ void main() {
     expect(SharedPayload.parse('{"kind":"image","path":"/a/fichier.jpg"}')?.kind, SharedKind.image);
   });
 
+  test('une demande d\'ajout du raccourci n\'a rien à lire', () {
+    expect(SharedPayload.parse('{"kind":"add"}')?.kind, SharedKind.add);
+  });
+
   test('une note incomplète ou illisible est écartée', () {
     expect(SharedPayload.parse('pas du json'), isNull);
     expect(SharedPayload.parse('[1]'), isNull);

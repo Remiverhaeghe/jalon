@@ -36,6 +36,11 @@ class ShareActivity : Activity() {
         // Même dossier que getApplicationDocumentsDirectory() côté Flutter
         val folder = File(getDir("flutter", MODE_PRIVATE), "partage").apply { mkdirs() }
         val note = JSONObject()
+        // Le raccourci « Ajouter » : rien à copier, l'appli ouvre seulement le formulaire
+        if (received.action == ACTION_ADD) {
+            write(folder, note.put("kind", "add"))
+            return
+        }
         val stream = received.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
         val type = received.type ?: ""
         if (stream != null) {
@@ -53,12 +58,18 @@ class ShareActivity : Activity() {
             val text = received.getStringExtra(Intent.EXTRA_TEXT) ?: return
             note.put("kind", "text").put("text", text)
         }
+        write(folder, note)
+    }
+
+    private fun write(folder: File, note: JSONObject) {
         val tmp = File(folder, "en-attente.json.tmp")
         tmp.writeText(note.toString())
         tmp.renameTo(File(folder, "en-attente.json"))
     }
 
     private companion object {
+        const val ACTION_ADD = "fr.remiverhaeghe.jalon.ADD"
+
         const val MAX_BYTES = 25L * 1024 * 1024
     }
 }

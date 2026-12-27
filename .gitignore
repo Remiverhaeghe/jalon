@@ -37,12 +37,19 @@ lib/l10n/gen/
 !/android/app/src/main/kotlin/fr/remiverhaeghe/jalon/JalonApplication.kt
 !/android/app/src/main/kotlin/fr/remiverhaeghe/jalon/JalonWidget.kt
 !/android/app/src/main/kotlin/fr/remiverhaeghe/jalon/ShareActivity.kt
+!/android/app/src/main/kotlin/fr/remiverhaeghe/jalon/DictationActivity.kt
 !/android/app/src/main/res/
 /android/app/src/main/res/*
 !/android/app/src/main/res/drawable/
 !/android/app/src/main/res/drawable/launch_background.xml
 !/android/app/src/main/res/drawable-v21/
 !/android/app/src/main/res/drawable-v21/launch_background.xml
+!/android/app/src/main/res/values/
+/android/app/src/main/res/values/*
+!/android/app/src/main/res/values/shortcut_strings.xml
+!/android/app/src/main/res/values-en/
+/android/app/src/main/res/values-en/*
+!/android/app/src/main/res/values-en/shortcut_strings.xml
 !/android/app/src/main/res/values-v31/
 !/android/app/src/main/res/values-v31/styles.xml
 !/android/app/src/main/res/layout/
@@ -51,6 +58,7 @@ lib/l10n/gen/
 !/android/app/src/main/res/xml/
 /android/app/src/main/res/xml/*
 !/android/app/src/main/res/xml/jalon_widget_info.xml
+!/android/app/src/main/res/xml/shortcuts.xml
 /ios/
 # Web : la page d'entrée, le manifeste et les icônes sont versionnés ; le reste est recréé par
 # « flutter create --platforms=web --org fr.remiverhaeghe --project-name jalon . »

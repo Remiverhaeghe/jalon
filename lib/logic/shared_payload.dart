@@ -7,7 +7,10 @@ import 'dart:convert';
 enum SharedKind {
   text,
   pdf,
-  image;
+  image,
+
+  /// Demande d'ajout venue du raccourci d'écran d'accueil : rien à lire, seulement le formulaire.
+  add;
 
   static SharedKind? fromName(Object? pName) =>
       values.where((pKind) => pKind.name == pName).firstOrNull;
@@ -40,6 +43,9 @@ class SharedPayload {
     final vPath = vDecoded['path'];
     if (vKind == null) {
       return null;
+    }
+    if (vKind == SharedKind.add) {
+      return const SharedPayload(kind: SharedKind.add);
     }
     if (vKind == SharedKind.text) {
       return vText is String && vText.trim().isNotEmpty
