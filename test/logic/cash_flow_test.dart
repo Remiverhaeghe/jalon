@@ -66,4 +66,17 @@ void main() {
     expect(vOver.perDayCents, -1000);
     expect(vLastDay.perDayCents, 2000);
   });
+
+  test('l\'épargne moyenne se calcule sur les derniers mois', () {
+    CashFlowMonth month(int pMonth, int pSaved) => CashFlowMonth(
+      month: DateTime(2026, pMonth),
+      incomeCents: 100000,
+      spentCents: 50000,
+      savedCents: pSaved,
+    );
+
+    expect(averageSavedCents([month(1, 10000), month(2, 30000)]), 20000);
+    expect(averageSavedCents([month(1, 90000), month(2, 10000), month(3, 30000)], pMonths: 2), 20000);
+    expect(averageSavedCents(const []), 0);
+  });
 }

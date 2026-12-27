@@ -737,6 +737,8 @@
   "savingsTarget": "Amount to reach (€)",
   "savingsSaved": "Already set aside (€)",
   "savingsMonthly": "Set aside per month (€)",
+  "savingsDetected": "Detected per month",
+  "savingsPlanned": "Planned per month",
   "savingsEmpty": "No goal yet.",
   "savingsProgress": "{saved} of {target}",
   "@savingsProgress": {"placeholders": {"saved": {"type": "String"}, "target": {"type": "String"}}},

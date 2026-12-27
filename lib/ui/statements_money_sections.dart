@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/cash_flow.dart';
 import '../logic/money.dart';
 import '../logic/quarterly.dart';
 import '../logic/statement.dart';
@@ -134,6 +135,7 @@ List<Widget> statementsMoneySections(
               settings: vSettings,
               now: pNow,
               suggestedCents: vProposal?.suggestedCents ?? 0,
+              detectedCents: averageSavedCents(cashFlow(pLines, pOverrides: pRules)),
             ),
           ),
         ),

@@ -9,6 +9,7 @@ import '../logic/savings.dart';
 import '../logic/statement.dart' show parseSignedCents;
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
+import 'figure_row.dart';
 
 /// Objectifs d'épargne : combien de côté, combien par mois, et le mois où la somme sera atteinte si
 /// le rythme tient. Tout reste sur le téléphone.
@@ -18,6 +19,7 @@ class SavingsScreen extends StatelessWidget {
     required this.settings,
     required this.now,
     this.suggestedCents = 0,
+    this.detectedCents = 0,
   });
 
   final SettingsController settings;
@@ -25,6 +27,9 @@ class SavingsScreen extends StatelessWidget {
 
   /// Montant mensuel proposé par les relevés, préremplit un nouvel objectif.
   final int suggestedCents;
+
+  /// Épargne nette moyenne par mois lue dans les relevés ; 0 quand rien n'est détecté.
+  final int detectedCents;
 
   Future<void> _edit(BuildContext pContext, [SavingsGoal? pGoal]) async {
     final vResult = await showDialog<List<String>>(
@@ -77,6 +82,17 @@ class SavingsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
             children: [
+              if (detectedCents != 0)
+                FigureRow(
+                  key: const Key('savings-detected'),
+                  figures: [
+                    Figure(label: vTexts.savingsDetected, value: money(detectedCents)),
+                    Figure(
+                      label: vTexts.savingsPlanned,
+                      value: money(vGoals.fold(0, (pSum, pGoal) => pSum + pGoal.monthlyCents)),
+                    ),
+                  ],
+                ),
               if (vGoals.isEmpty)
                 EmptyNote(
                   text: vTexts.savingsEmpty,

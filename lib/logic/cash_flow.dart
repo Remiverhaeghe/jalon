@@ -55,3 +55,13 @@ List<CashFlowMonth> cashFlow(
       ),
   ];
 }
+
+/// Épargne nette moyenne par mois sur les [pMonths] derniers mois de [pFlow] ; 0 sans mois.
+int averageSavedCents(List<CashFlowMonth> pFlow, {int pMonths = 6}) {
+  final vLast = pFlow.length > pMonths ? pFlow.sublist(pFlow.length - pMonths) : pFlow;
+  if (vLast.isEmpty) {
+    return 0;
+  }
+
+  return (vLast.fold(0, (pSum, pRow) => pSum + pRow.savedCents) / vLast.length).round();
+}
