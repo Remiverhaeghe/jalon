@@ -125,3 +125,7 @@ List<AgedEquipment> agedEquipment(
 
   return rFound;
 }
+
+/// Ce que coûte la maison par mètre carré, en centimes arrondis ; null sans surface.
+int? costPerSquareMeterCents(int pTotalCents, int pSquareMeters) =>
+    pSquareMeters <= 0 ? null : (pTotalCents / pSquareMeters).round();

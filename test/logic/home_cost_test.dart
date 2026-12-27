@@ -83,4 +83,10 @@ void main() {
     );
     expect(worksFromJson(null), isEmpty);
   });
+
+  test('coût au mètre carré : arrondi, rien sans surface', () {
+    expect(costPerSquareMeterCents(1000000, 100), 10000);
+    expect(costPerSquareMeterCents(100001, 3), 33334);
+    expect(costPerSquareMeterCents(1000000, 0), isNull);
+  });
 }
