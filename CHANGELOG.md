@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Bilans : « À renégocier » liste les abonnements dont le prix a monté depuis le début ou dont la promotion finit dans les trois mois, avec ce qu'on peut récupérer par an en retrouvant l'ancien prix.
 - Crédits : un écran suit chaque crédit saisi (capital, taux, durée, première mensualité) avec le capital restant, la fin, les intérêts déjà payés et la mensualité libérée à la fin ; deux simulations donnent les mois et les intérêts économisés par un remboursement anticipé, et le gain d'un rachat à un autre taux avec ses frais.
 - Budgets : la boîte du plafond propose la médiane des trois mois d'avant, à valider d'un toucher ; une famille garde ce qui n'a pas été dépensé des trois mois d'avant (« Reporté », au plus deux fois le plafond) ; la prévision de fin de mois donne le reste par semaine ; un objectif peut avoir un mois cible (fêtes, vacances) et dit ce qu'il faut mettre de côté chaque mois.
 - Analyses : le dernier mois face au « mois type » (médiane des mois d'avant) avec, quand il sort de l'ordinaire, les trois dépenses qui le font monter ; un tableau face au même mois de l'an dernier, famille par famille ; et les familles de saison (pic de l'année en multiple de la moyenne, à partir de douze mois lus).

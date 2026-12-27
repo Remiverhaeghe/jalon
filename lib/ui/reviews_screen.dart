@@ -23,6 +23,7 @@ import 'cancel_sim_screen.dart';
 import 'renegotiate_screen.dart';
 import 'rental_screen.dart';
 import 'reviews_money_section.dart';
+import 'reviews_renegotiate_section.dart';
 import 'shopping_screen.dart';
 import 'theme.dart';
 import 'tour_screen.dart';
@@ -158,6 +159,7 @@ class ReviewsScreen extends StatelessWidget {
           ),
           if (papers != null && settings != null)
             ReviewsMoneySection(papers: papers!, settings: settings!),
+          ReviewsRenegotiateSection(items: items.items, now: items.now),
           ListTile(
             key: const Key('review-car'),
             leading: const Icon(Icons.directions_car_outlined),
