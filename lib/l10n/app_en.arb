@@ -650,6 +650,7 @@
   "statementsCatShopping": "Shopping",
   "statementsCatCash": "Cash",
   "statementsCatSavings": "Savings",
+  "statementsCatTransfer": "Internal transfer",
   "statementsCatFees": "Bank fees",
   "statementsCatOther": "Other",
   "statementsCatCustom": "My category",

@@ -12,6 +12,9 @@ enum StatementCategory {
   shopping,
   cash,
   savings,
+
+  /// Argent qui passe d'un de ses comptes à un autre : ni revenu ni dépense, hors des budgets.
+  transfer,
   fees,
   other,
 
@@ -38,6 +41,7 @@ abstract final class CustomCategoryRules {
 const _rules = <(StatementCategory, List<String>)>[
   (StatementCategory.cash, ['retrait', 'dab', 'distributeur']),
   (StatementCategory.fees, ['frais', 'commission', 'cotisation carte', 'agios']),
+  (StatementCategory.transfer, ['virement interne', 'vir interne', 'transfert', 'virt interne']),
   (StatementCategory.savings, ['livret', 'epargne', 'assurance vie', 'pea', 'liquidite']),
   (StatementCategory.income, ['salaire', 'paie', 'caf', 'france travail', 'pole emploi']),
   (

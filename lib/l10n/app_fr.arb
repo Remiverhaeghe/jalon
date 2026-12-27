@@ -686,6 +686,7 @@
   "statementsCatShopping": "Achats",
   "statementsCatCash": "Espèces",
   "statementsCatSavings": "Épargne",
+  "statementsCatTransfer": "Virement interne",
   "statementsCatFees": "Frais bancaires",
   "statementsCatOther": "Autres",
   "statementsCatCustom": "Ma famille",

@@ -60,4 +60,21 @@ void main() {
 
     expect(incomeCents(vLines), 200000);
   });
+
+  test('un virement interne seul, choisi par l\'utilisateur, sort aussi de l\'analyse', () {
+    final vSplit = splitTransfers(
+      [_line(2, 'VIR COMPTE FICTIF', -50000), _line(3, 'Carrefour', -4000)],
+      pOverrides: {merchantKey('VIR COMPTE FICTIF'): StatementCategory.transfer},
+    );
+
+    expect(vSplit.kept.single.label, 'Carrefour');
+    expect(vSplit.movedCents, 50000);
+  });
+
+  test('« virement interne » dans le libellé suffit', () {
+    final vSplit = splitTransfers([_line(2, 'VIREMENT INTERNE VERS COMPTE B', -20000)]);
+
+    expect(vSplit.kept, isEmpty);
+    expect(vSplit.movedCents, 20000);
+  });
 }

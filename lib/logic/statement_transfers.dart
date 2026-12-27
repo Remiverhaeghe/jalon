@@ -94,6 +94,20 @@ TransferSplit splitTransfers(
       vPairs++;
     }
   }
+  // Un virement seul, que l'utilisateur ou ses mots rangent en « virement interne » : l'autre compte
+  // n'est pas lu, mais l'argent n'a pas quitté la maison.
+  for (var vAt = 0; vAt < pLines.length; vAt++) {
+    final vLine = pLines[vAt];
+    if (!vPaired.contains(vAt) &&
+        categorize(vLine.label, vLine.cents, pOverrides: pOverrides) ==
+            StatementCategory.transfer) {
+      vPaired.add(vAt);
+      if (vLine.cents < 0) {
+        vMoved += -vLine.cents;
+        vPairs++;
+      }
+    }
+  }
   final vKept = [
     for (var vAt = 0; vAt < pLines.length; vAt++)
       if (!vPaired.contains(vAt)) pLines[vAt],

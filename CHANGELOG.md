@@ -4,7 +4,7 @@
 
 ### Modifié
 
-- Analyses : les virements entre vos comptes (sortie d'un compte, entrée sur un autre, même montant à quatre jours près) ne comptent plus ni comme revenus ni comme dépenses ; une reprise sur un livret ou une assurance vie n'est plus un revenu ; une rangée « Entre vos comptes » et « Épargné » les chiffre.
+- Analyses : les virements entre vos comptes (sortie d'un compte, entrée sur un autre, même montant à quatre jours près) ne comptent plus ni comme revenus ni comme dépenses ; une reprise sur un livret ou une assurance vie n'est plus un revenu ; une rangée « Entre vos comptes » et « Épargné » les chiffre. Une famille « Virement interne » (mots du libellé ou choix par commerçant) écarte aussi un virement vers un compte non lu : budgets, reste et prévisions ne sont plus faussés par les grosses sommes déplacées.
 - Papiers : la liste des dossiers montre deux pastilles chiffrées (papiers manquants, choses à faire) au lieu d'une phrase ; la phrase reste lue par l'accessibilité.
 - Budget de l'année : le total, ce qu'il reste à payer et la somme à mettre de côté par mois sont des chiffres en rangées au lieu de phrases.
 - Analyses : conseils (un titre, un chiffre, la phrase au toucher), déclaration trimestrielle, entrées et dépenses, mois par mois, loyers et dépenses de logement, paiements en double et hausses passent en chiffres et en petits tableaux au lieu de phrases.
