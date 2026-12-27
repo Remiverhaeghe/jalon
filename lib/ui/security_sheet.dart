@@ -7,13 +7,15 @@ import '../state/settings_controller.dart';
 Future<void> showSecuritySheet(BuildContext pContext, SettingsController pSettings) =>
     showModalBottomSheet<void>(
       context: pContext,
+      isScrollControlled: true,
       builder: (pSheet) => SafeArea(
         child: ListenableBuilder(
           listenable: pSettings,
           builder: (pBuilder, _) {
             final vTexts = AppLocalizations.of(pSheet);
 
-            return Column(
+            return SingleChildScrollView(
+              child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Padding(
@@ -72,6 +74,7 @@ Future<void> showSecuritySheet(BuildContext pContext, SettingsController pSettin
                   onChanged: (pOn) => pSettings.setAmountsHidden(pOn: pOn),
                 ),
               ],
+            ),
             );
           },
         ),
