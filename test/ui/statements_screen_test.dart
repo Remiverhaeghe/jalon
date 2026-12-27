@@ -665,6 +665,11 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
 
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('savings-reserve')),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Reste de chaque mois'), findsOneWidget);
     expect(find.byKey(const Key('savings-reserve')), findsOneWidget);
     await pTester.scrollUntilVisible(
