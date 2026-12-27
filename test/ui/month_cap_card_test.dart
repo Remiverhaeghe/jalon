@@ -18,7 +18,11 @@ void main() {
       MonthCap(month: DateTime(2026, 12), perDayCents: 4200, daysLeft: 9).toJson(),
     );
     await pTester.pumpWidget(
-      localized(Scaffold(body: MonthCapCard(settings: vSettings, now: DateTime(2026, 12, 22)))),
+      localized(
+        Scaffold(
+          body: MonthCapCard(settings: vSettings, now: DateTime(2026, 12, 22)),
+        ),
+      ),
     );
 
     expect(find.byKey(const Key('home-month-cap')), findsOneWidget);
@@ -27,7 +31,11 @@ void main() {
     expect(find.text('Encore 9 jours'), findsOneWidget);
 
     await pTester.pumpWidget(
-      localized(Scaffold(body: MonthCapCard(settings: vSettings, now: DateTime(2027, 1, 3)))),
+      localized(
+        Scaffold(
+          body: MonthCapCard(settings: vSettings, now: DateTime(2027, 1, 3)),
+        ),
+      ),
     );
     expect(find.byKey(const Key('home-month-cap')), findsNothing);
   });

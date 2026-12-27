@@ -64,9 +64,9 @@ class StatementsHoldingsSection extends StatelessWidget {
             ),
             OutlinedButton.icon(
               key: const Key('retirement-open'),
-              onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(builder: (_) => RetirementScreen(settings: settings)),
-              ),
+              onPressed: () => Navigator.of(
+                pContext,
+              ).push(MaterialPageRoute<void>(builder: (_) => RetirementScreen(settings: settings))),
               icon: const Icon(Icons.beach_access_outlined),
               label: Text(vTexts.retirementOpen),
             ),

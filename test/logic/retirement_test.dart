@@ -54,8 +54,9 @@ void main() {
 
   test('un revenu nul ne divise pas par zéro, et le feu suit la couverture', () {
     expect(
-      retirementOutlook(const RetirementPlan(incomeCents: 0, pensionCents: 0, yearsLeft: 5))
-          .replacementPercent,
+      retirementOutlook(
+        const RetirementPlan(incomeCents: 0, pensionCents: 0, yearsLeft: 5),
+      ).replacementPercent,
       0,
     );
     expect(replacementLight(retirementOutlook(vPlan), 75), ReplacementLight.watch);
@@ -77,9 +78,6 @@ void main() {
     expect(vBack.targetPercent, 75);
     expect(RetirementPlan.fromJson(null), isNull);
     expect(RetirementPlan.fromJson({'income': 'x'}), isNull);
-    expect(
-      RetirementPlan.fromJson({'income': 1, 'pension': 1, 'years': 1})!.rateBp,
-      200,
-    );
+    expect(RetirementPlan.fromJson({'income': 1, 'pension': 1, 'years': 1})!.rateBp, 200);
   });
 }

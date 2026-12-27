@@ -108,7 +108,9 @@ ReplacementLight replacementLight(RetirementOutlook pOutlook, int pTargetPercent
 }
 
 RetirementOutlook retirementOutlook(RetirementPlan pPlan) {
-  final vPercent = pPlan.incomeCents <= 0 ? 0 : (pPlan.pensionCents * 100 / pPlan.incomeCents).round();
+  final vPercent = pPlan.incomeCents <= 0
+      ? 0
+      : (pPlan.pensionCents * 100 / pPlan.incomeCents).round();
   final vWanted = (pPlan.incomeCents * pPlan.targetPercent / 100).round();
   final vGap = math.max(0, vWanted - pPlan.pensionCents);
   final vCapital = vGap * 12 * retirementCapitalYears;
