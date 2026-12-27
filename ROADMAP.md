@@ -165,3 +165,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - Contrôle des relevés : doublons possibles et mois manquants
 - Dépenses de tous les jours : paiements à venir, petites fuites, commerçants en tête
 - Prévision du solde sur trente jours
+- Frise des mois lus : une pastille par mois
