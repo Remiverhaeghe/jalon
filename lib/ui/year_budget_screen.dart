@@ -8,6 +8,7 @@ import '../logic/tax_installment.dart';
 import '../logic/year_budget.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/tax_notice_settings.dart';
 import 'borne_mark.dart';
 import 'installment_dialog.dart';
 import 'expandable_text.dart';
