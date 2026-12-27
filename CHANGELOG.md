@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Analyses : « Où part l'argent » : une barre unique répartit les revenus entre les familles de dépenses, l'épargné et ce qui reste, sur 1, 3 ou 12 mois ; un toucher sur une famille donne ses plus gros commerçants.
 - Analyses : « Fin du mois » ajoute le reste à dépenser par jour ; des barres mois par mois (entrées, sorties) donnent au toucher le détail d'un mois avec l'épargné et sa part ; une liste « À classer » propose, pour les gros montants sans famille ou les virements non tranchés, trois boutons (virement interne, épargne, dépense) qui s'appliquent à toutes les lignes du commerçant.
 - Analyses : les virements entre vos comptes (sortie d'un compte, entrée sur un autre, même montant à quatre jours près) ne comptent plus ni comme revenus ni comme dépenses ; une reprise sur un livret ou une assurance vie n'est plus un revenu ; une rangée « Entre vos comptes » et « Épargné » les chiffre. Une famille « Virement interne » (mots du libellé ou choix par commerçant) écarte aussi un virement vers un compte non lu : budgets, reste et prévisions ne sont plus faussés par les grosses sommes déplacées.
 - Papiers : la liste des dossiers montre deux pastilles chiffrées (papiers manquants, choses à faire) au lieu d'une phrase ; la phrase reste lue par l'accessibilité.

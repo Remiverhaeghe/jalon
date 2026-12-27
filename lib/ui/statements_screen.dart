@@ -50,6 +50,7 @@ import 'statements_advice_sections.dart';
 import 'statements_money_sections.dart';
 import 'statements_expense_section.dart';
 import 'statements_insights_section.dart';
+import 'money_flow_section.dart';
 import 'statements_flow_section.dart';
 import 'statements_sort_section.dart';
 import 'statements_transfers_section.dart';
@@ -635,6 +636,11 @@ class _StatementsScreenState extends State<StatementsScreen> {
         pOnChanged: () => setState(() {}),
       ),
       ...statementsTransfersSection(pContext, vTexts, pSplit: vSplit),
+      MoneyFlowSection(
+        key: const Key('money-flow'),
+        lines: vLines,
+        overrides: widget.settings?.statementRules ?? const {},
+      ),
       ...statementsFlowSection(
         pContext,
         vTexts,
