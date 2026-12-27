@@ -21,8 +21,8 @@ List<StatementLine> _journey() => [
     _line(vMonth, 12, 'CARTE Carrefour Test', -35000),
     _line(vMonth, 20, 'VIR Livret A Test', -15000),
   ],
-  _line(6, 14, 'VIR Compte Joint Test', -50000),
-  _line(6, 15, 'VIR Compte Courant Test', 50000),
+  _line(6, 14, 'VIR INTERNE Compte Joint Test', -50000),
+  _line(6, 15, 'VIR INTERNE Compte Courant Test', 50000),
 ];
 
 void main() {
