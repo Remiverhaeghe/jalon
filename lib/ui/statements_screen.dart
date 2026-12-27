@@ -25,6 +25,8 @@ import '../logic/statement_pdf.dart';
 import '../logic/statement_shape.dart';
 import '../logic/statement_recurring.dart';
 import '../logic/statement_review.dart';
+import '../logic/cash_flow.dart';
+import '../logic/statement_sorting.dart';
 import '../logic/statement_transfers.dart';
 import '../net/pc_link.dart';
 import '../state/items_controller.dart';
@@ -48,6 +50,8 @@ import 'statements_advice_sections.dart';
 import 'statements_money_sections.dart';
 import 'statements_expense_section.dart';
 import 'statements_insights_section.dart';
+import 'statements_flow_section.dart';
+import 'statements_sort_section.dart';
 import 'statements_transfers_section.dart';
 import 'statements_rent_section.dart';
 import 'statements_sections.dart';
@@ -620,7 +624,22 @@ class _StatementsScreenState extends State<StatementsScreen> {
     TransferSplit vSplit,
   ) => [
     [
+      ...statementsSortSection(
+        pContext,
+        vTexts,
+        pCandidates: linesToSort(
+          vLines,
+          pOverrides: widget.settings?.statementRules ?? const {},
+        ),
+        pSettings: widget.settings,
+        pOnChanged: () => setState(() {}),
+      ),
       ...statementsTransfersSection(pContext, vTexts, pSplit: vSplit),
+      ...statementsFlowSection(
+        pContext,
+        vTexts,
+        pMonths: cashFlow(vLines, pOverrides: widget.settings?.statementRules ?? const {}),
+      ),
       ...statementsInsightsSection(
         pContext,
         vTexts,

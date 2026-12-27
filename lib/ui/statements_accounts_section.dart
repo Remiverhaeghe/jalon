@@ -73,6 +73,11 @@ List<Widget> statementsForecastSection(
       key: const Key('forecast-body'),
       figures: [
         Figure(label: pTexts.figLeft, value: money(pForecast.projectedLeftCents)),
+        Figure(
+          label: pTexts.figPerDay,
+          value: money(pForecast.perDayCents),
+          color: pForecast.perDayCents < 0 ? Theme.of(pContext).colorScheme.error : null,
+        ),
         Figure(label: pTexts.figDaysLeft, value: '${pForecast.daysLeft}'),
         Figure(
           label: pTexts.figUpcoming,
