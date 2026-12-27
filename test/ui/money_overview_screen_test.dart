@@ -12,19 +12,20 @@ import '../support/fakes.dart';
 import '../support/localized.dart';
 
 void main() {
-  testWidgets('sans rien de saisi, tout est en ordre et seuls le patrimoine et les crédits sont là', (
-    pTester,
-  ) async {
-    final vSettings = SettingsController(MemorySettingsStore());
-    await vSettings.load();
-    await pTester.pumpWidget(localized(MoneyOverviewScreen(settings: vSettings, now: fixedNow)));
+  testWidgets(
+    'sans rien de saisi, tout est en ordre et seuls le patrimoine et les crédits sont là',
+    (pTester) async {
+      final vSettings = SettingsController(MemorySettingsStore());
+      await vSettings.load();
+      await pTester.pumpWidget(localized(MoneyOverviewScreen(settings: vSettings, now: fixedNow)));
 
-    expect(find.text('Tout est en ordre'), findsOneWidget);
-    expect(find.byKey(const Key('money-net')), findsOneWidget);
-    expect(find.byKey(const Key('money-debt')), findsOneWidget);
-    expect(find.byKey(const Key('money-goal')), findsNothing);
-    expect(find.text('Pas encore de prévision'), findsOneWidget);
-  });
+      expect(find.text('Tout est en ordre'), findsOneWidget);
+      expect(find.byKey(const Key('money-net')), findsOneWidget);
+      expect(find.byKey(const Key('money-debt')), findsOneWidget);
+      expect(find.byKey(const Key('money-goal')), findsNothing);
+      expect(find.text('Pas encore de prévision'), findsOneWidget);
+    },
+  );
 
   testWidgets('un cap rouge et un objectif lointain donnent deux points à regarder', (
     pTester,

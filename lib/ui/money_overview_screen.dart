@@ -60,9 +60,8 @@ class MoneyOverviewScreen extends StatelessWidget {
         builder: (pContext, _) {
           final vOne = settings.moneyOverviewAt(now);
           String vMoney(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
-          void open(Widget Function() pBuilder) => Navigator.of(
-            pContext,
-          ).push(MaterialPageRoute<void>(builder: (_) => pBuilder()));
+          void open(Widget Function() pBuilder) =>
+              Navigator.of(pContext).push(MaterialPageRoute<void>(builder: (_) => pBuilder()));
 
           return ListView(
             padding: const EdgeInsets.all(16),

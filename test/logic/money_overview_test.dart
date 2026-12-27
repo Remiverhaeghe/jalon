@@ -2,14 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/money_overview.dart';
 import 'package:jalon/logic/month_cap.dart';
 
-MonthCap _cap(int pPerDay) => MonthCap(month: DateTime(2026, 12), perDayCents: pPerDay, daysLeft: 10);
+MonthCap _cap(int pPerDay) =>
+    MonthCap(month: DateTime(2026, 12), perDayCents: pPerDay, daysLeft: 10);
 
-MoneyOverview _overview({
-  MonthCap? cap,
-  int net = 100000,
-  int debt = 0,
-  int goal = 0,
-}) => MoneyOverview(cap: cap, netCents: net, debtCents: debt, goalCents: goal);
+MoneyOverview _overview({MonthCap? cap, int net = 100000, int debt = 0, int goal = 0}) =>
+    MoneyOverview(cap: cap, netCents: net, debtCents: debt, goalCents: goal);
 
 void main() {
   test('tout au vert : aucun point à regarder', () {
