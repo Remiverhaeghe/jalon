@@ -125,44 +125,42 @@ class SavingsScreen extends StatelessWidget {
               for (final vRaw in vGoals)
                 if (withDetected(vRaw, flow) case final SavingsGoal vGoal)
                   ListTile(
-                  key: Key('goal-${vGoal.id}'),
-                  title: Text(vGoal.name),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      LinearProgressIndicator(value: vGoal.ratio),
-                      const SizedBox(height: 4),
-                      Text(
-                        vTexts.savingsProgress(money(vGoal.savedCents), money(vGoal.targetCents)),
-                      ),
-                      if (vRaw.autoFrom != null)
+                    key: Key('goal-${vGoal.id}'),
+                    title: Text(vGoal.name),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        LinearProgressIndicator(value: vGoal.ratio),
+                        const SizedBox(height: 4),
                         Text(
-                          vTexts.savingsAutoNote(
-                            money(autoSavedCents(vRaw, flow)),
-                          ),
-                          key: Key('goal-auto-${vGoal.id}'),
+                          vTexts.savingsProgress(money(vGoal.savedCents), money(vGoal.targetCents)),
                         ),
-                      Text(
-                        vGoal.reached
-                            ? vTexts.savingsReached
-                            : vGoal.reachMonth(now) == null
-                            ? vTexts.savingsNoRhythm
-                            : vTexts.savingsReachOn(
-                                vMonthName.format(vGoal.reachMonth(now)!),
-                                money(vGoal.monthlyCents),
-                              ),
-                        key: Key('goal-date-${vGoal.id}'),
-                      ),
-                    ],
+                        if (vRaw.autoFrom != null)
+                          Text(
+                            vTexts.savingsAutoNote(money(autoSavedCents(vRaw, flow))),
+                            key: Key('goal-auto-${vGoal.id}'),
+                          ),
+                        Text(
+                          vGoal.reached
+                              ? vTexts.savingsReached
+                              : vGoal.reachMonth(now) == null
+                              ? vTexts.savingsNoRhythm
+                              : vTexts.savingsReachOn(
+                                  vMonthName.format(vGoal.reachMonth(now)!),
+                                  money(vGoal.monthlyCents),
+                                ),
+                          key: Key('goal-date-${vGoal.id}'),
+                        ),
+                      ],
+                    ),
+                    onTap: () => _edit(pContext, vRaw),
+                    trailing: IconButton(
+                      key: Key('goal-delete-${vGoal.id}'),
+                      tooltip: vTexts.deleteItem,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => settings.removeGoal(vGoal.id),
+                    ),
                   ),
-                  onTap: () => _edit(pContext, vRaw),
-                  trailing: IconButton(
-                    key: Key('goal-delete-${vGoal.id}'),
-                    tooltip: vTexts.deleteItem,
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () => settings.removeGoal(vGoal.id),
-                  ),
-                ),
             ],
           );
         },
@@ -258,14 +256,9 @@ class _GoalFormState extends State<_GoalForm> {
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
         FilledButton(
           key: const Key('goal-save'),
-          onPressed: () =>
-              Navigator.of(pContext).pop([
-            _name.text,
-            _target.text,
-            _saved.text,
-            _monthly.text,
-            _auto ? '1' : '0',
-          ]),
+          onPressed: () => Navigator.of(
+            pContext,
+          ).pop([_name.text, _target.text, _saved.text, _monthly.text, _auto ? '1' : '0']),
           child: Text(vTexts.save),
         ),
       ],
