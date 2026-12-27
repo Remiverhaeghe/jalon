@@ -16,66 +16,65 @@ Future<void> showSecuritySheet(BuildContext pContext, SettingsController pSettin
 
             return SingleChildScrollView(
               child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Text(vTexts.lockSetup, style: Theme.of(pSheet).textTheme.titleMedium),
-                  ),
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(vTexts.lockSetup, style: Theme.of(pSheet).textTheme.titleMedium),
+                ),
+                ListTile(
+                  key: const Key('pin-set'),
+                  leading: const Icon(Icons.lock_outline),
+                  title: Text(pSettings.hasPin ? vTexts.lockChange : vTexts.lockSet),
+                  onTap: () => _askNewPin(pSheet, pSettings),
+                ),
+                if (pSettings.hasPin)
                   ListTile(
-                    key: const Key('pin-set'),
-                    leading: const Icon(Icons.lock_outline),
-                    title: Text(pSettings.hasPin ? vTexts.lockChange : vTexts.lockSet),
-                    onTap: () => _askNewPin(pSheet, pSettings),
+                    key: const Key('pin-clear'),
+                    leading: const Icon(Icons.lock_open),
+                    title: Text(vTexts.lockRemove),
+                    onTap: () => _askCurrentPin(pSheet, pSettings),
                   ),
-                  if (pSettings.hasPin)
-                    ListTile(
-                      key: const Key('pin-clear'),
-                      leading: const Icon(Icons.lock_open),
-                      title: Text(vTexts.lockRemove),
-                      onTap: () => _askCurrentPin(pSheet, pSettings),
-                    ),
-                  if (pSettings.hasPin)
-                    ListTile(
-                      key: const Key('lock-delay'),
-                      leading: const Icon(Icons.timer_outlined),
-                      title: Text(vTexts.lockDelay),
-                      trailing: DropdownButton<int>(
-                        value: pSettings.lockMinutes,
-                        onChanged: (pValue) => pSettings.setLockMinutes(pValue ?? 1),
-                        items: [
-                          for (final vMinutes in lockDelays)
-                            DropdownMenuItem(
-                              value: vMinutes,
-                              child: Text(
-                                vMinutes == 0
-                                    ? vTexts.lockDelayNow
-                                    : vTexts.lockDelayMinutes(vMinutes),
-                              ),
+                if (pSettings.hasPin)
+                  ListTile(
+                    key: const Key('lock-delay'),
+                    leading: const Icon(Icons.timer_outlined),
+                    title: Text(vTexts.lockDelay),
+                    trailing: DropdownButton<int>(
+                      value: pSettings.lockMinutes,
+                      onChanged: (pValue) => pSettings.setLockMinutes(pValue ?? 1),
+                      items: [
+                        for (final vMinutes in lockDelays)
+                          DropdownMenuItem(
+                            value: vMinutes,
+                            child: Text(
+                              vMinutes == 0
+                                  ? vTexts.lockDelayNow
+                                  : vTexts.lockDelayMinutes(vMinutes),
                             ),
-                        ],
-                      ),
+                          ),
+                      ],
                     ),
-                  if (pSettings.hasPin && pSettings.fingerprintAvailable)
-                    SwitchListTile(
-                      key: const Key('fingerprint-switch'),
-                      secondary: const Icon(Icons.fingerprint),
-                      title: Text(vTexts.lockFingerprint),
-                      subtitle: Text(vTexts.lockFingerprintHint),
-                      value: pSettings.fingerprintOn,
-                      onChanged: (pOn) =>
-                          pSettings.setFingerprint(pOn, vTexts.lockFingerprintReason),
-                    ),
-                  SwitchListTile(
-                    key: const Key('hide-amounts-switch'),
-                    secondary: const Icon(Icons.visibility_off_outlined),
-                    title: Text(vTexts.hideAmounts),
-                    subtitle: Text(vTexts.hideAmountsHint),
-                    value: pSettings.amountsHidden,
-                    onChanged: (pOn) => pSettings.setAmountsHidden(pOn: pOn),
                   ),
-                ],
-              ),
+                if (pSettings.hasPin && pSettings.fingerprintAvailable)
+                  SwitchListTile(
+                    key: const Key('fingerprint-switch'),
+                    secondary: const Icon(Icons.fingerprint),
+                    title: Text(vTexts.lockFingerprint),
+                    subtitle: Text(vTexts.lockFingerprintHint),
+                    value: pSettings.fingerprintOn,
+                    onChanged: (pOn) => pSettings.setFingerprint(pOn, vTexts.lockFingerprintReason),
+                  ),
+                SwitchListTile(
+                  key: const Key('hide-amounts-switch'),
+                  secondary: const Icon(Icons.visibility_off_outlined),
+                  title: Text(vTexts.hideAmounts),
+                  subtitle: Text(vTexts.hideAmountsHint),
+                  value: pSettings.amountsHidden,
+                  onChanged: (pOn) => pSettings.setAmountsHidden(pOn: pOn),
+                ),
+              ],
+            ),
             );
           },
         ),
