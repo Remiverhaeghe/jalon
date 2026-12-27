@@ -260,11 +260,7 @@ class _BalanceDialogState extends State<_BalanceDialog> {
 /// Solde jour par jour jusqu'à la fin du mois : une barre par jour, de la hauteur du solde, rouge
 /// sous zéro. Aucun chiffre : la lecture est d'un coup d'œil.
 class _BalanceCurve extends StatelessWidget {
-  const _BalanceCurve({
-    required this.points,
-    required this.lineColor,
-    required this.negativeColor,
-  });
+  const _BalanceCurve({required this.points, required this.lineColor, required this.negativeColor});
 
   final List<BalancePoint> points;
   final Color lineColor;
