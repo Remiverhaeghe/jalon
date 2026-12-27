@@ -24,7 +24,7 @@ const _transferWords = [
   'pel',
 ];
 
-bool _looksLikeTransfer(String pLabel) {
+bool looksLikeTransfer(String pLabel) {
   final vText = ' ${normalizeLabel(pLabel)} ';
 
   return _transferWords.any((pWord) => vText.contains(' $pWord '));
@@ -77,7 +77,7 @@ TransferSplit splitTransfers(
       final vIn = pLines[vCandidate];
       if (vPaired.contains(vCandidate) ||
           vIn.date.difference(vOut.date).abs() > transferMaxGap ||
-          !(_looksLikeTransfer(vOut.label) || _looksLikeTransfer(vIn.label))) {
+          !(looksLikeTransfer(vOut.label) || looksLikeTransfer(vIn.label))) {
         continue;
       }
       if (vBest == null ||
