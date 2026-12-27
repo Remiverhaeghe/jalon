@@ -51,7 +51,9 @@ class StatementsLoansSection extends StatelessWidget {
             OutlinedButton.icon(
               key: const Key('loans-open'),
               onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(builder: (_) => LoansScreen(settings: settings, now: now)),
+                MaterialPageRoute<void>(
+                  builder: (_) => LoansScreen(settings: settings, now: now),
+                ),
               ),
               icon: const Icon(Icons.account_balance_outlined),
               label: Text(vTexts.loansOpen),

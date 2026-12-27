@@ -99,7 +99,10 @@ class LoansScreen extends StatelessWidget {
           Text(
             vState.finished
                 ? pTexts.loansFinished
-                : pTexts.loansRemaining(pMoney(vState.remainingCents), pMonth.format(pLoan.endMonth)),
+                : pTexts.loansRemaining(
+                    pMoney(vState.remainingCents),
+                    pMonth.format(pLoan.endMonth),
+                  ),
             key: Key('loan-remaining-${pLoan.id}'),
           ),
           Text(pTexts.loansInterestPaid(pMoney(vState.interestPaidCents))),
