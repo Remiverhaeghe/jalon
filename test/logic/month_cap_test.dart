@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/month_cap.dart';
+import 'package:jalon/logic/savings.dart';
 import 'package:jalon/logic/statement.dart';
 
 StatementLine _line(int pDay, String pLabel, int pCents) =>
@@ -52,5 +53,47 @@ void main() {
     expect(MonthCap.fromJson({'m': '2026-13', 'p': 1, 'd': 1}), isNull);
     expect(MonthCap.fromJson({'m': 'x', 'p': 1, 'd': 1}), isNull);
     expect(MonthCap.fromJson({'m': '2026-12', 'p': 'a', 'd': 1}), isNull);
+  });
+
+  test('la réserve d\'épargne baisse le cap, sans compter ce qui est déjà parti', () {
+    final vLines = [_line(1, 'SALAIRE ENTREPRISE TEST', 300000), _line(5, 'MARCHE TEST', -50000)];
+    final vNow = DateTime(2026, 12, 10);
+    final vBase = monthCapOf(vLines, vNow)!;
+    const vGoal = SavingsGoal(
+      id: 'g',
+      name: 'Vacances test',
+      targetCents: 500000,
+      monthlyCents: 30000,
+    );
+
+    final vReserve = capReserveCents(const [vGoal], vLines, vNow);
+    final vReduced = monthCapOf(vLines, vNow, pReserveCents: vReserve)!;
+
+    expect(vReserve, 30000);
+    expect(vReduced.perDayCents, lessThan(vBase.perDayCents));
+    expect(
+      capReserveCents(
+        const [vGoal],
+        [...vLines, _line(6, 'VIREMENT EPARGNE LIVRET A', -20000)],
+        vNow,
+      ),
+      lessThan(30000),
+    );
+    expect(
+      capReserveCents(
+        const [
+          SavingsGoal(
+            id: 'f',
+            name: 'Fini test',
+            targetCents: 100,
+            savedCents: 100,
+            monthlyCents: 5000,
+          ),
+        ],
+        vLines,
+        vNow,
+      ),
+      0,
+    );
   });
 }

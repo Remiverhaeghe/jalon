@@ -2,6 +2,7 @@
 /// l'ouverture d'après les relevés rangés et gardé dans les réglages pour l'accueil.
 library;
 
+import 'savings.dart';
 import 'statement.dart';
 import 'statement_accounts.dart';
 import 'statement_categories.dart';
@@ -62,17 +63,45 @@ MonthCap? monthCapOf(
   List<StatementLine> pLines,
   DateTime pNow, {
   Map<String, StatementCategory> pOverrides = const {},
+  int pReserveCents = 0,
 }) {
   final vForecast = monthForecast(pLines, pNow, pOverrides: pOverrides);
   if (vForecast == null) {
     return null;
   }
 
+  final vLeft = vForecast.projectedLeftCents - pReserveCents;
+
   return MonthCap(
     month: DateTime(pNow.year, pNow.month),
-    perDayCents: vForecast.perDayCents,
+    perDayCents: vForecast.daysLeft <= 0 ? vLeft : (vLeft / vForecast.daysLeft).round(),
     daysLeft: vForecast.daysLeft,
   );
+}
+
+/// Ce qu'il reste à mettre de côté ce mois-ci pour tenir le rythme des objectifs : la somme de
+/// leurs mises mensuelles, moins l'épargne déjà partie dans les relevés du mois de [pNow] ; jamais
+/// négatif. Les objectifs atteints ne comptent pas.
+int capReserveCents(
+  Iterable<SavingsGoal> pGoals,
+  List<StatementLine> pLines,
+  DateTime pNow, {
+  Map<String, StatementCategory> pOverrides = const {},
+}) {
+  final vPlanned = pGoals
+      .where((pGoal) => !pGoal.reached)
+      .fold(0, (pSum, pGoal) => pSum + pGoal.monthlyCents);
+  var vSaved = 0;
+  for (final vLine in pLines) {
+    if (vLine.date.year == pNow.year &&
+        vLine.date.month == pNow.month &&
+        vLine.cents < 0 &&
+        categorize(vLine.label, vLine.cents, pOverrides: pOverrides) == StatementCategory.savings) {
+      vSaved -= vLine.cents;
+    }
+  }
+
+  return vPlanned > vSaved ? vPlanned - vSaved : 0;
 }
 
 /// Le cap gardé [pSaved] s'il date du mois de [pNow], sinon null (un cap ancien ne s'affiche pas).

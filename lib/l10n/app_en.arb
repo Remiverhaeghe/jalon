@@ -823,6 +823,8 @@
   "savingsSaved": "Already set aside (€)",
   "savingsMonthly": "Set aside per month (€)",
   "savingsDetected": "Detected per month",
+  "capReserveTitle": "Reserve savings in the cap",
+  "capReserveHint": "What is still to set aside this month is taken off the daily cap.",
   "savingsPlanned": "Planned per month",
   "savingsDue": "Ready for",
   "savingsNoDue": "No date",
