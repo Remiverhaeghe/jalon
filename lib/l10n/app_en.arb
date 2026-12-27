@@ -645,6 +645,7 @@
   "overdraftBalance": "Balance",
   "overdraftLowest": "Lowest",
   "overdraftAdvice": "To transfer",
+  "overdraftIncoming": "Expected pay",
   "overdraftOk": "No overdraft expected",
   "overdraftWarn": "Overdraft expected on {date}",
   "@overdraftWarn": {"placeholders": {"date": {"type": "String"}}},

@@ -2,6 +2,7 @@
 library;
 
 import 'statement.dart';
+import 'income_forecast.dart';
 import 'statement_categories.dart';
 import 'statement_money.dart';
 import 'statement_recurring.dart';
@@ -72,9 +73,13 @@ class MonthForecast {
     required this.upcomingCents,
     required this.upcomingCount,
     required this.daysLeft,
+    this.expectedIncomeCents = 0,
   });
 
   final int incomeCents;
+
+  /// Revenus réguliers pas encore arrivés ce mois-ci, à leur jour habituel.
+  final int expectedIncomeCents;
   final int spentCents;
 
   /// Total des paiements qui reviennent d'ici la fin du mois.
@@ -82,7 +87,7 @@ class MonthForecast {
   final int upcomingCount;
   final int daysLeft;
 
-  int get projectedLeftCents => incomeCents - spentCents - upcomingCents;
+  int get projectedLeftCents => incomeCents + expectedIncomeCents - spentCents - upcomingCents;
 
   /// Ce qu'on peut encore dépenser par jour jusqu'à la fin du mois ; négatif quand le mois est déjà
   /// dépassé. Sans jour restant, le reste entier.
@@ -118,6 +123,12 @@ MonthForecast? monthForecast(
     upcomingCents: vUpcoming.fold(0, (pSum, pFound) => pSum + pFound.cents),
     upcomingCount: vUpcoming.length,
     daysLeft: vLastDay.day - pNow.day,
+    expectedIncomeCents: incomesUntil(
+      detectIncomes(pLines, pOverrides: pOverrides),
+      pLines,
+      vToday,
+      vLastDay,
+    ).fold(0, (pSum, pExpected) => pSum + pExpected.income.cents),
   );
 }
 

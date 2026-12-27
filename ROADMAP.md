@@ -128,3 +128,9 @@ Dans l'ordre, une PR par lot ou par paire de lots proches (17 à 36 ajoutés le 
 ## À prévoir
 
 - Captures dans le README : les images de `docs/captures` n'existent qu'après la première fusion sur main ; ajouter alors le tableau d'images.
+
+## Série du 27 décembre 2026
+
+Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, D documents, E foyer, F solidité, G analyse plus fine, H budgets, I crédits, J contrats et maison, K sécurité, L saisie, M accueil, N patrimoine, O retraite, P impôts, Q location, R proches, S données.
+
+- A. Revenus et prévisions : salaire et entrées régulières repérés avec leur jour, paie attendue comptée dans le reste et le découvert prévu, courbe du solde jour par jour (logique faite, courbe d'écran à venir)

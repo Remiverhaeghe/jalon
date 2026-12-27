@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
+import '../logic/income_forecast.dart';
 import '../logic/key_figures.dart';
 import '../logic/money.dart';
 import '../logic/pdf_failure.dart';
@@ -695,6 +696,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
               null,
           pUpcoming: paymentsUntil(
             detectSubscriptions(vLines, pOverrides: widget.settings?.statementRules ?? const {}),
+            DateTime(widget.items.now.year, widget.items.now.month, widget.items.now.day),
+            DateTime(widget.items.now.year, widget.items.now.month + 1, 0),
+          ),
+          pIncomes: incomesUntil(
+            detectIncomes(vLines, pOverrides: widget.settings?.statementRules ?? const {}),
+            vLines,
             DateTime(widget.items.now.year, widget.items.now.month, widget.items.now.day),
             DateTime(widget.items.now.year, widget.items.now.month + 1, 0),
           ),

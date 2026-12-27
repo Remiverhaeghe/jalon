@@ -680,6 +680,7 @@
   "overdraftBalance": "Solde",
   "overdraftLowest": "Plus bas",
   "overdraftAdvice": "À virer",
+  "overdraftIncoming": "Paie attendue",
   "overdraftOk": "Pas de découvert prévu",
   "overdraftWarn": "Découvert prévu le {date}",
   "@overdraftWarn": {"placeholders": {"date": {"type": "String"}}},
