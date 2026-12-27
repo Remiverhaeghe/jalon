@@ -332,6 +332,16 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Valeur brute d'une clé de réglage, pour les fonctions qui rangent leur propre liste.
+  Object? rawSetting(String pKey) => _saved[pKey];
+
+  /// Range [pValue] sous [pKey] et prévient les écrans.
+  Future<void> setRawSetting(String pKey, Object? pValue) async {
+    _saved[pKey] = pValue;
+    notifyListeners();
+    await _write();
+  }
+
   /// Logements loués : logements, loyers et dépenses.
   RentalData get rental => RentalData.fromJson(_saved['rental']);
 

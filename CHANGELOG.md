@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Analyses : « Avances entre proches » note l'argent prêté ou dû, avec le reste à rendre, un remboursement en une ou plusieurs fois, le solde par personne, un rappel rouge après soixante jours et le partage d'une dépense à deux (la moitié est comptée) ; chaque profil voit les siennes.
 - Analyses : une rangée « Documents » écrit en PDF et partage par la feuille du téléphone le bilan de l'année (entrées, sorties, épargné, familles, paiements qui reviennent), des pistes pour l'impôt (dons, emploi à domicile, garde d'enfant repérés dans les libellés, avec la case de la déclaration) et un dossier de prêt de moyennes mensuelles sans aucun libellé d'opération.
 - Épargne : un objectif peut se remplir tout seul avec l'épargne détectée dans les relevés depuis son mois de départ (un seul à la fois) ; l'écran montre un feu par mois face au prévu, ce que le rythme réel donne dans douze mois et, par objectif, le mois où il sera atteint à ce rythme.
 - Accueil : la carte des budgets devient « À regarder » quand il n'y a pas de plafond atteint : un montant au moins triple de l'habituel pour un commerçant, un prélèvement régulier passé deux fois dans le mois, un prix qui monte et un découvert à moins de cinq jours (si le solde est saisi). Le repère budget de l'accueil les compte.
