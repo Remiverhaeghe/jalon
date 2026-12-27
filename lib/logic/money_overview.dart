@@ -38,9 +38,8 @@ class MoneyOverview {
   }
 
   /// Orange quand un objectif existe et que le patrimoine net en est à moins du quart.
-  MoneyLight get goalLight => goalCents > 0 && netCents * 4 < goalCents
-      ? MoneyLight.watch
-      : MoneyLight.good;
+  MoneyLight get goalLight =>
+      goalCents > 0 && netCents * 4 < goalCents ? MoneyLight.watch : MoneyLight.good;
 
   List<MoneyLight> get lights => [?capLight, netLight, goalLight];
 
