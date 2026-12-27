@@ -102,6 +102,20 @@ class SettingsController extends ChangeNotifier {
     await _write();
   }
 
+  /// Solde du compte saisi par l'utilisateur, en centimes ; null tant qu'il n'est pas donné. Sert à
+  /// prévoir un découvert, et reste sur le téléphone.
+  int? get accountBalanceCents {
+    final vValue = _saved['accountBalance'];
+
+    return vValue is int ? vValue : null;
+  }
+
+  Future<void> setAccountBalance(int pCents) async {
+    _saved['accountBalance'] = pCents;
+    notifyListeners();
+    await _write();
+  }
+
   /// Plafond mensuel par famille, en centimes.
   Map<StatementCategory, int> get statementBudgets => budgetsFromJson(_saved['statementBudgets']);
 

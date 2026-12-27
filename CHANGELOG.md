@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Analyses : un tableau « Face à la moyenne » donne pour chaque famille le dernier mois, la moyenne d'avant et l'écart avec une flèche (il remplace « Familles qui montent »). « Fin du mois » propose de saisir le solde du compte pour prévoir le jour de découvert, le plus bas atteint et le virement à faire. Les paiements qui reviennent s'ouvrent sur le total par an, leur nombre, ceux dont le prix monte et les cinq plus coûteux.
 - Épargne : l'écran des objectifs montre l'épargne détectée dans les relevés par mois, à côté du rythme prévu par les objectifs.
 - Analyses : « Où part l'argent » : une barre unique répartit les revenus entre les familles de dépenses, l'épargné et ce qui reste, sur 1, 3 ou 12 mois ; un toucher sur une famille donne ses plus gros commerçants.
 - Analyses : « Fin du mois » ajoute le reste à dépenser par jour ; des barres mois par mois (entrées, sorties) donnent au toucher le détail d'un mois avec l'épargné et sa part ; une liste « À classer » propose, pour les gros montants sans famille ou les virements non tranchés, trois boutons (virement interne, épargne, dépense) qui s'appliquent à toutes les lignes du commerçant.
