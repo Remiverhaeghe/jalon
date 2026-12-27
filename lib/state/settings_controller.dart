@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'package:flutter/material.dart';
 
 import '../logic/declaration_checklist.dart';
+import '../logic/money.dart';
 import '../logic/car.dart';
 import '../logic/declarations.dart';
 import '../logic/home_cards.dart';
@@ -434,6 +435,16 @@ class SettingsController extends ChangeNotifier {
     } else {
       _saved['pausedUntil'] = DateTime(pDay.year, pDay.month, pDay.day).toIso8601String();
     }
+    notifyListeners();
+    await _write();
+  }
+
+  /// Montants masqués à l'écran (désactivé au départ) : voir `hideAmounts`.
+  bool get amountsHidden => _saved['hideAmounts'] == true;
+
+  Future<void> setAmountsHidden({required bool pOn}) async {
+    _saved['hideAmounts'] = pOn;
+    hideAmounts = pOn;
     notifyListeners();
     await _write();
   }
@@ -877,6 +888,7 @@ class SettingsController extends ChangeNotifier {
     applyCustomCategories(customCategories);
     _written = {for (final vEntry in _saved.entries) vEntry.key: jsonEncode(vEntry.value)};
     ActivityLog.detailed = _saved['detailedLog'] == true;
+    hideAmounts = _saved['hideAmounts'] == true;
     _themeMode = ThemeMode.values.firstWhere(
       (pMode) => pMode.name == _saved['theme'],
       orElse: () => ThemeMode.system,

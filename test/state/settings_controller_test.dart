@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/custom_categories.dart';
+import 'package:jalon/logic/money.dart';
 import 'package:jalon/logic/profiles.dart';
 import 'package:jalon/logic/statement_categories.dart';
 import 'package:jalon/logic/declaration_checklist.dart';
@@ -9,6 +10,23 @@ import 'package:jalon/storage/settings_store.dart';
 
 void main() {
   profilesTests();
+  test('masquer les montants se range, se relit et change l\'affichage', () async {
+    addTearDown(() => hideAmounts = false);
+    final vStore = MemorySettingsStore();
+    final vSettings = SettingsController(vStore);
+    await vSettings.load();
+    expect(vSettings.amountsHidden, isFalse);
+
+    await vSettings.setAmountsHidden(pOn: true);
+    expect(vSettings.amountsHidden, isTrue);
+    expect(formatMoney(100), '••• €');
+
+    hideAmounts = false;
+    final vAgain = SettingsController(vStore);
+    await vAgain.load();
+    expect(vAgain.amountsHidden, isTrue);
+    expect(formatMoney(100), '••• €');
+  });
   group('code d\'ouverture', () {
     var vNow = DateTime(2026, 12, 7, 10);
 

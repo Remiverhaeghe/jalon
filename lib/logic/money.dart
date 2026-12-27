@@ -73,8 +73,16 @@ int upkeepYearlyCents(Iterable<JalonItem> pItems) {
   return rTotal.round();
 }
 
-/// Montant lisible : « 1 138,44 € » en français, « €1,138.44 » sinon.
+/// Quand c'est vrai, tous les montants s'affichent masqués (« ••• € »), pour montrer l'écran sans
+/// dévoiler ses comptes.
+bool hideAmounts = false;
+
+/// Montant lisible : « 1 138,44 € » en français, « €1,138.44 » sinon ; « ••• € » quand les montants
+/// sont masqués.
 String formatMoney(int pCents, {String pLanguage = 'fr'}) {
+  if (hideAmounts) {
+    return pLanguage == 'fr' ? '••• €' : '€•••';
+  }
   final vAbs = pCents.abs();
   final vFrench = pLanguage == 'fr';
   final vDigits = (vAbs ~/ 100).toString();

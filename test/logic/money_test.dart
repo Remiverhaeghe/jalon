@@ -63,6 +63,14 @@ void main() {
   });
 
   group('formatMoney', () {
+    test('masqués, les montants deviennent des points', () {
+      addTearDown(() => hideAmounts = false);
+      hideAmounts = true;
+
+      expect(formatMoney(113844), '••• €');
+      expect(formatMoney(-500, pLanguage: 'en'), '€•••');
+    });
+
     test('en français, espace fine entre les milliers et espace insécable avant l\'euro', () {
       expect(formatMoney(113844), '1 138,44 €');
       expect(formatMoney(9487), '94,87 €');
