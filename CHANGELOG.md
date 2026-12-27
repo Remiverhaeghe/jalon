@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Rappels : un abonnement dont le paiement dépasse un seuil choisi (désactivé au départ) prévient aussi trois jours avant.
 - Sécurité : le code d'ouverture peut aussi garder l'écran des relevés seul, redemandé à chaque ouverture.
 - Maison : la surface se saisit, et chaque année du coût de la maison dit aussi ce que ça fait par mètre carré.
 - Accueil : un appui sur la carte du cap du mois ouvre l'écran « Mon argent ».

@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/appearance.dart';
 import '../logic/due.dart';
+import '../logic/money.dart';
+import '../state/big_payment_store.dart';
 import '../state/settings_controller.dart';
 import 'due_text.dart';
 
@@ -188,6 +190,33 @@ Future<void> showThemeSheet(BuildContext pContext, SettingsController pSettings)
                       onChanged: (pHour) => pSettings.setFamilyHour(vFamily, pHour),
                     ),
                   ),
+                ListTile(
+                  key: const Key('big-payment'),
+                  title: Text(vTexts.bigPaymentTitle),
+                  trailing: DropdownButton<int>(
+                    key: const Key('big-payment-pick'),
+                    value: bigPaymentChoices.contains(pSettings.bigPaymentCents)
+                        ? pSettings.bigPaymentCents
+                        : 0,
+                    items: [
+                      for (final vCents in bigPaymentChoices)
+                        DropdownMenuItem<int>(
+                          value: vCents,
+                          child: Text(
+                            vCents == 0
+                                ? vTexts.bigPaymentOff
+                                : vTexts.bigPaymentFrom(
+                                    formatMoney(
+                                      vCents,
+                                      pLanguage: Localizations.localeOf(pSheetContext).languageCode,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                    ],
+                    onChanged: (pCents) => pSettings.setBigPaymentCents(pCents ?? 0),
+                  ),
+                ),
                 const Divider(),
                 Padding(
                   padding: const EdgeInsets.all(16),

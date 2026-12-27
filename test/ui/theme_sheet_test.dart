@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/due.dart';
+import 'package:jalon/state/big_payment_store.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/item_store.dart';
@@ -196,5 +197,28 @@ void main() {
 
     expect(vSecond.textScale, 1.15);
     expect(vSecond.language, 'system');
+  });
+
+  testWidgets('le seuil du gros paiement se choisit et se garde', (pTester) async {
+    final vSettings = await open(pTester);
+    await pTester.ensureVisible(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byTooltip('Apparence'));
+    await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('big-payment-pick')),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+
+    expect(vSettings.bigPaymentCents, 0);
+
+    await vSettings.setBigPaymentCents(20000);
+
+    expect(vSettings.bigPaymentCents, 20000);
+
+    await vSettings.setBigPaymentCents(0);
+
+    expect(vSettings.bigPaymentCents, 0);
   });
 }

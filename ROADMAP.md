@@ -168,3 +168,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - Frise des mois lus : une pastille par mois
 - Coût de la maison au mètre carré
 - Verrouillage de l'écran des relevés seul
+- Rappel avant un gros paiement

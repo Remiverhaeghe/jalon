@@ -14,6 +14,7 @@ import 'logic/pending.dart';
 import 'net/pc_link.dart';
 import 'platform/app_services.dart';
 import 'ui/trace_observer.dart';
+import 'state/big_payment_store.dart';
 import 'state/budget_alert_refresh.dart';
 import 'state/weekly_send_runner.dart';
 
@@ -57,6 +58,7 @@ Future<void> main() async {
     vItems.setPausedUntil(vSettings.pausedUntil);
     vItems.setReminderHour(vSettings.reminderHour);
     vItems.setFamilyHours(vSettings.familyHours);
+    vItems.setBigPaymentCents(vSettings.bigPaymentCents);
   }
 
   applyMuted();
