@@ -167,3 +167,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - Prévision du solde sur trente jours
 - Frise des mois lus : une pastille par mois
 - Coût de la maison au mètre carré
+- Verrouillage de l'écran des relevés seul

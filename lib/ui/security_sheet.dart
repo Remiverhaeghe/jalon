@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../state/settings_controller.dart';
+import '../state/statements_lock_store.dart';
 
 /// Feuille du verrou : définir, changer ou retirer le code d'ouverture.
 Future<void> showSecuritySheet(BuildContext pContext, SettingsController pSettings) =>
@@ -65,6 +66,15 @@ Future<void> showSecuritySheet(BuildContext pContext, SettingsController pSettin
                       value: pSettings.fingerprintOn,
                       onChanged: (pOn) =>
                           pSettings.setFingerprint(pOn, vTexts.lockFingerprintReason),
+                    ),
+                  if (pSettings.hasPin)
+                    SwitchListTile(
+                      key: const Key('lock-statements-switch'),
+                      secondary: const Icon(Icons.lock_person_outlined),
+                      title: Text(vTexts.lockStatements),
+                      subtitle: Text(vTexts.lockStatementsHint),
+                      value: pSettings.lockStatements,
+                      onChanged: (pOn) => pSettings.setLockStatements(pOn: pOn),
                     ),
                   SwitchListTile(
                     key: const Key('hide-amounts-switch'),

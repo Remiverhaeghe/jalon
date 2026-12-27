@@ -34,6 +34,7 @@ import '../net/pc_link.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/statements_lock_store.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/pdf_ocr.dart';
@@ -60,6 +61,7 @@ import 'statements_daily_section.dart';
 import 'statements_documents_section.dart';
 import 'statements_holdings_section.dart';
 import 'statements_loans_section.dart';
+import 'lock_gate.dart';
 import 'statements_check_section.dart';
 import 'statements_year_balance_section.dart';
 import 'statements_month_section.dart';
@@ -143,6 +145,7 @@ class StatementsScreen extends StatefulWidget {
 class _StatementsScreenState extends State<StatementsScreen> {
   final _sources = <List<StatementLine>>[];
   final _sourceAccounts = <String>[];
+  var _unlocked = false;
   var _skipped = 0;
   var _checked = 0;
   var _failed = 0;
@@ -814,6 +817,10 @@ class _StatementsScreenState extends State<StatementsScreen> {
 
   @override
   Widget build(BuildContext pContext) {
+    final vLockSettings = widget.settings;
+    if (vLockSettings != null && vLockSettings.lockStatements && !_unlocked) {
+      return LockScreen(settings: vLockSettings, onUnlocked: () => setState(() => _unlocked = true));
+    }
     final vTexts = AppLocalizations.of(pContext);
     final vSplit = splitTransfers(
       mergeStatements(_sources),
