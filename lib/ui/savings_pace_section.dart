@@ -63,10 +63,7 @@ List<Widget> savingsPaceSection(
         title: vTexts.savingsPaceTitle,
         figures: [
           Figure(label: vTexts.savingsPaceReal, value: money(vPace)),
-          Figure(
-            label: vTexts.savingsPaceIn12,
-            value: money(projectedCents(vSaved, vPace, 12)),
-          ),
+          Figure(label: vTexts.savingsPaceIn12, value: money(projectedCents(vSaved, vPace, 12))),
         ],
       ),
     for (final vGoal in pGoals)

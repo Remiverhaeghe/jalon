@@ -68,7 +68,9 @@ void main() {
       ),
     );
     await pTester.pumpWidget(
-      localized(SavingsScreen(settings: vSettings, now: fixedNow, detectedCents: 6000, flow: vFlow)),
+      localized(
+        SavingsScreen(settings: vSettings, now: fixedNow, detectedCents: 6000, flow: vFlow),
+      ),
     );
 
     expect(find.byKey(const Key('savings-lights')), findsOneWidget);

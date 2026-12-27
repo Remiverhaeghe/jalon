@@ -56,16 +56,15 @@ class SavingsGoal {
     int? monthlyCents,
     DateTime? autoFrom,
     bool clearAuto = false,
-  }) =>
-      SavingsGoal(
-        id: id,
-        name: name ?? this.name,
-        targetCents: targetCents ?? this.targetCents,
-        savedCents: savedCents ?? this.savedCents,
-        monthlyCents: monthlyCents ?? this.monthlyCents,
-        ownerId: ownerId,
-        autoFrom: clearAuto ? null : (autoFrom ?? this.autoFrom),
-      );
+  }) => SavingsGoal(
+    id: id,
+    name: name ?? this.name,
+    targetCents: targetCents ?? this.targetCents,
+    savedCents: savedCents ?? this.savedCents,
+    monthlyCents: monthlyCents ?? this.monthlyCents,
+    ownerId: ownerId,
+    autoFrom: clearAuto ? null : (autoFrom ?? this.autoFrom),
+  );
 
   Map<String, Object?> toJson() => {
     'id': id,
