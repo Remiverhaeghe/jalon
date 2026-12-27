@@ -25,13 +25,7 @@ void main() {
     final vLines = [_line('VIR COMPTE B FICTIF', -80000), _line('VIR LIVRET A', -10000)];
 
     expect(linesToSort(vLines).map((pCandidate) => pCandidate.key), ['compte fictif']);
-    expect(
-      linesToSort(
-        vLines,
-        pOverrides: {'compte fictif': StatementCategory.transfer},
-      ),
-      isEmpty,
-    );
+    expect(linesToSort(vLines, pOverrides: {'compte fictif': StatementCategory.transfer}), isEmpty);
   });
 
   test('le nombre de commerçants est limité', () {

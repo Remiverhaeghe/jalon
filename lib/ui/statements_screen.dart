@@ -628,10 +628,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
       ...statementsSortSection(
         pContext,
         vTexts,
-        pCandidates: linesToSort(
-          vLines,
-          pOverrides: widget.settings?.statementRules ?? const {},
-        ),
+        pCandidates: linesToSort(vLines, pOverrides: widget.settings?.statementRules ?? const {}),
         pSettings: widget.settings,
         pOnChanged: () => setState(() {}),
       ),

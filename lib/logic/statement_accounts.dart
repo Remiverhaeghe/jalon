@@ -86,7 +86,8 @@ class MonthForecast {
 
   /// Ce qu'on peut encore dépenser par jour jusqu'à la fin du mois ; négatif quand le mois est déjà
   /// dépassé. Sans jour restant, le reste entier.
-  int get perDayCents => daysLeft <= 0 ? projectedLeftCents : (projectedLeftCents / daysLeft).round();
+  int get perDayCents =>
+      daysLeft <= 0 ? projectedLeftCents : (projectedLeftCents / daysLeft).round();
 }
 
 /// Prévision pour le mois de [pNow] quand les opérations lues en contiennent ; null sinon, ou au

@@ -40,12 +40,24 @@ void main() {
     );
 
     expect(find.byKey(const Key('cash-flow-title')), findsOneWidget);
-    expect(find.descendant(of: find.byKey(const Key('cash-flow-detail')), matching: find.text('novembre 2026')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('cash-flow-detail')),
+        matching: find.text('novembre 2026'),
+      ),
+      findsOneWidget,
+    );
 
     await pTester.tap(find.byKey(const Key('cash-flow-month-0')));
     await pTester.pump();
 
-    expect(find.descendant(of: find.byKey(const Key('cash-flow-detail')), matching: find.text('septembre 2026')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('cash-flow-detail')),
+        matching: find.text('septembre 2026'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('moins de deux mois : rien', (pTester) async {
@@ -78,7 +90,12 @@ void main() {
                 pContext,
                 AppLocalizations.of(pContext),
                 pCandidates: const [
-                  SortCandidate(key: 'compte fictif', label: 'VIR COMPTE B FICTIF', totalCents: 80000, count: 1),
+                  SortCandidate(
+                    key: 'compte fictif',
+                    label: 'VIR COMPTE B FICTIF',
+                    totalCents: 80000,
+                    count: 1,
+                  ),
                 ],
                 pSettings: vSettings,
                 pOnChanged: () => vChanged++,
