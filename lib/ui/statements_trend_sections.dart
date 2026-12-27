@@ -73,6 +73,7 @@ Widget statementsOverdraftSection({
   required List<DetectedSubscription> pUpcoming,
   required bool pMonthOpen,
   List<ExpectedIncome> pIncomes = const [],
+  DateTime? pNow,
 }) {
   if (pSettings == null || !pMonthOpen) {
     return const SizedBox.shrink();
@@ -141,6 +142,18 @@ Widget statementsOverdraftSection({
                 ),
             ],
           ),
+          if (pNow != null)
+            _BalanceCurve(
+              points: balanceCurve(
+                vBalance,
+                pNow,
+                DateTime(pNow.year, pNow.month + 1, 0),
+                pUpcoming,
+                pIncomes,
+              ),
+              lineColor: Theme.of(pContext).colorScheme.primary,
+              negativeColor: vError,
+            ),
           TextButton(
             key: const Key('overdraft-edit'),
             onPressed: ask,
@@ -240,6 +253,54 @@ class _BalanceDialogState extends State<_BalanceDialog> {
           child: Text(vTexts.save),
         ),
       ],
+    );
+  }
+}
+
+/// Solde jour par jour jusqu'à la fin du mois : une barre par jour, de la hauteur du solde, rouge
+/// sous zéro. Aucun chiffre : la lecture est d'un coup d'œil.
+class _BalanceCurve extends StatelessWidget {
+  const _BalanceCurve({
+    required this.points,
+    required this.lineColor,
+    required this.negativeColor,
+  });
+
+  final List<BalancePoint> points;
+  final Color lineColor;
+  final Color negativeColor;
+
+  @override
+  Widget build(BuildContext pContext) {
+    if (points.length < 2) {
+      return const SizedBox.shrink();
+    }
+    final vHigh = points.map((pOne) => pOne.cents).reduce((pA, pB) => pA > pB ? pA : pB);
+    final vLow = points.map((pOne) => pOne.cents).reduce((pA, pB) => pA < pB ? pA : pB);
+    final vSpan = vHigh - vLow == 0 ? 1 : vHigh - vLow;
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: SizedBox(
+        key: const Key('balance-curve'),
+        height: 64,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            for (final vOne in points)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 0.5),
+                  child: Container(
+                    key: Key('balance-day-${vOne.day.day}'),
+                    height: 6 + 58 * (vOne.cents - vLow) / vSpan,
+                    color: vOne.cents < 0 ? negativeColor : lineColor,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

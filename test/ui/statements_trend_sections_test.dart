@@ -82,6 +82,31 @@ void main() {
     expect(find.textContaining('Découvert prévu'), findsOneWidget);
   });
 
+  testWidgets('découvert : la courbe du solde descend au paiement et vire au rouge', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setAccountBalance(30000);
+    final vToday = DateTime(2026, 12, 20);
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: statementsOverdraftSection(
+            pSettings: vSettings,
+            pMonthOpen: true,
+            pUpcoming: [_payment('loyer', 50000)],
+            pNow: vToday,
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('balance-curve')), findsOneWidget);
+    expect(find.byKey(const Key('balance-day-20')), findsOneWidget);
+    expect(find.byKey(const Key('balance-day-31')), findsOneWidget);
+  });
+
   testWidgets('découvert : rien sans réglages ou hors du mois en cours', (pTester) async {
     await pTester.pumpWidget(
       localized(

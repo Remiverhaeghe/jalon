@@ -716,6 +716,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
             DateTime(widget.items.now.year, widget.items.now.month, widget.items.now.day),
             DateTime(widget.items.now.year, widget.items.now.month + 1, 0),
           ),
+          pNow: widget.items.now,
         ),
       ],
     ],
