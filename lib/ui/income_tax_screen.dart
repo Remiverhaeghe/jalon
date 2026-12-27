@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/income_tax.dart';
 import '../logic/money.dart';
 import '../state/settings_controller.dart';
+import 'tax_history_screen.dart';
 import 'figure_row.dart';
 
 /// Estimation de l'impôt sur le revenu : revenu net imposable, parts et couple saisis, résultat
@@ -76,6 +77,14 @@ class _IncomeTaxScreenState extends State<IncomeTaxScreen> {
             key: const Key('tax-run'),
             onPressed: _compute,
             child: Text(vTexts.incomeTaxRun),
+          ),
+          TextButton.icon(
+            key: const Key('tax-history-open'),
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(builder: (_) => TaxHistoryScreen(settings: widget.settings)),
+            ),
+            icon: const Icon(Icons.history),
+            label: Text(vTexts.taxHistoryOpen),
           ),
           if (vEstimate != null) ...[
             const SizedBox(height: 16),
