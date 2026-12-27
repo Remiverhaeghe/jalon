@@ -8,8 +8,16 @@ import '../support/localized.dart';
 
 List<StatementLine> _year(int pYear, int pSpentCents) => [
   for (final vMonth in [1, 2, 3]) ...[
-    StatementLine(date: DateTime(pYear, vMonth, 2), label: 'SALAIRE ENTREPRISE TEST', cents: 200000),
-    StatementLine(date: DateTime(pYear, vMonth, 10), label: 'CARREFOUR MARKET', cents: -pSpentCents),
+    StatementLine(
+      date: DateTime(pYear, vMonth, 2),
+      label: 'SALAIRE ENTREPRISE TEST',
+      cents: 200000,
+    ),
+    StatementLine(
+      date: DateTime(pYear, vMonth, 10),
+      label: 'CARREFOUR MARKET',
+      cents: -pSpentCents,
+    ),
   ],
 ];
 
