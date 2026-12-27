@@ -29,8 +29,7 @@ extension TaxNoticeSettings on SettingsController {
     return vValue is num && vValue > 0 ? vValue.toDouble() : 0;
   }
 
-  Future<void> setTaxRatePercent(double pRate) =>
-      setRawSetting('taxRate', pRate < 0 ? 0 : pRate);
+  Future<void> setTaxRatePercent(double pRate) => setRawSetting('taxRate', pRate < 0 ? 0 : pRate);
 
   /// Taux de prélèvement du conjoint, en pourcent ; 0 s'il n'est pas noté.
   double get taxRateSpousePercent {
