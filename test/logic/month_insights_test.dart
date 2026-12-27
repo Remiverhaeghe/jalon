@@ -15,7 +15,9 @@ List<StatementLine> _lines({int pLastExtra = 0}) {
     rLines
       ..add(_line(vYear, vMonth, 3, 'PRLV Loyer Test', -60000))
       ..add(_line(vYear, vMonth, 12, 'CARTE Carrefour Test', -30000))
-      ..add(_line(vYear, vMonth, 20, 'PRLV Edf Test', vMonth == 12 || vMonth == 1 ? -30000 : -4000));
+      ..add(
+        _line(vYear, vMonth, 20, 'PRLV Edf Test', vMonth == 12 || vMonth == 1 ? -30000 : -4000),
+      );
   }
   if (pLastExtra > 0) {
     rLines.add(_line(2026, 11, 25, 'CARTE Garage Test', -pLastExtra));

@@ -97,11 +97,7 @@ class AdvancesScreen extends StatelessWidget {
                     Figure(label: vTexts.advancesOwedToMe, value: money(vBalance.owedToMeCents)),
                     Figure(label: vTexts.advancesIOwe, value: money(vBalance.iOweCents)),
                     if (vBalance.late > 0)
-                      Figure(
-                        label: vTexts.advancesLate,
-                        value: '${vBalance.late}',
-                        color: vError,
-                      ),
+                      Figure(label: vTexts.advancesLate, value: '${vBalance.late}', color: vError),
                   ],
                 ),
               for (final (vWho, vNet) in balanceByPerson(vAll))
@@ -118,9 +114,7 @@ class AdvancesScreen extends StatelessWidget {
               for (final vOne in vOpen)
                 ListTile(
                   key: Key('advance-${vOne.id}'),
-                  title: Text(
-                    vOne.label.isEmpty ? vOne.who : '${vOne.who} · ${vOne.label}',
-                  ),
+                  title: Text(vOne.label.isEmpty ? vOne.who : '${vOne.who} · ${vOne.label}'),
                   subtitle: Text(
                     '${vDay.format(vOne.date)} · ${vTexts.advancesLeft(money(vOne.remainingCents))}',
                     style: isLate(vOne, now) ? TextStyle(color: vError) : null,

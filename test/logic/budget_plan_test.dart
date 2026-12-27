@@ -25,7 +25,11 @@ void main() {
     test('rien avec un seul mois lu, une médiane sous 10 € ou une autre famille', () {
       expect(suggestedLimit([_groceries(11, 30000)], StatementCategory.groceries, vMonth), isNull);
       expect(
-        suggestedLimit([_groceries(10, 500), _groceries(11, 500)], StatementCategory.groceries, vMonth),
+        suggestedLimit(
+          [_groceries(10, 500), _groceries(11, 500)],
+          StatementCategory.groceries,
+          vMonth,
+        ),
         isNull,
       );
       expect(

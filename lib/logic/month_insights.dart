@@ -127,7 +127,9 @@ TypicalMonth? typicalMonth(
   final vTaken = vBefore.length > pMonths ? vBefore.sublist(vBefore.length - pMonths) : vBefore;
 
   return TypicalMonth(
-    typicalCents: _median([for (final vMonth in vTaken) _sum(_spent(vByMonth[vMonth]!, pOverrides).values)]),
+    typicalCents: _median([
+      for (final vMonth in vTaken) _sum(_spent(vByMonth[vMonth]!, pOverrides).values),
+    ]),
     lastCents: _sum(_spent(vByMonth[vMonths.last]!, pOverrides).values),
     months: vTaken.length,
   );
@@ -144,7 +146,9 @@ List<StatementLine> monthTippers(
   if (vTypical == null || !vTypical.unusual) {
     return const [];
   }
-  final vLast = pLines.map((pLine) => monthOf(pLine.date)).reduce((pA, pB) => pA.isAfter(pB) ? pA : pB);
+  final vLast = pLines
+      .map((pLine) => monthOf(pLine.date))
+      .reduce((pA, pB) => pA.isAfter(pB) ? pA : pB);
   final vHistory = <String, List<int>>{};
   for (final vLine in pLines) {
     if (vLine.cents < 0 && monthOf(vLine.date).isBefore(vLast)) {

@@ -91,7 +91,9 @@ void main() {
     expect(vSettings.goals.single.autoFrom, isNull);
   });
 
-  testWidgets('un objectif avec échéance dit ce qu\'il faut mettre de côté par mois', (pTester) async {
+  testWidgets('un objectif avec échéance dit ce qu\'il faut mettre de côté par mois', (
+    pTester,
+  ) async {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     pTester.view.physicalSize = const Size(800, 3200);

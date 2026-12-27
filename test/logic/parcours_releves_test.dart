@@ -54,11 +54,7 @@ void main() {
     expect(vWatch.any((pOne) => pOne.kind == WatchKind.overdraft), isFalse);
 
     // Avec un solde bas et plus de paie, le découvert se voit ; la paie attendue le règle
-    final vUpcoming = paymentsUntil(
-      detectSubscriptions(vPast),
-      vNow,
-      DateTime(2026, 12, 31),
-    );
+    final vUpcoming = paymentsUntil(detectSubscriptions(vPast), vNow, DateTime(2026, 12, 31));
     final vNoPay = overdraftForecast(100, vUpcoming);
     final vWithPay = overdraftForecast(100, vUpcoming, pIncomes: vExpected);
     expect(vWithPay.lowestCents, vNoPay.lowestCents);

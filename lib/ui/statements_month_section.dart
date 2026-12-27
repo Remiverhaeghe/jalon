@@ -51,10 +51,7 @@ List<Widget> statementsMonthSection(
       if (vTippers.isNotEmpty) ...[
         Padding(
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-          child: Text(
-            pTexts.monthTippersTitle,
-            style: Theme.of(pContext).textTheme.bodySmall,
-          ),
+          child: Text(pTexts.monthTippersTitle, style: Theme.of(pContext).textTheme.bodySmall),
         ),
         for (final vLine in vTippers)
           LineRow(
@@ -80,7 +77,11 @@ List<Widget> statementsMonthSection(
                 money(vOne.beforeCents),
                 vOne.percent == null
                     ? pTexts.trendNew
-                    : '${vOne.percent! > 0 ? '↑ +' : vOne.percent! < 0 ? '↓ ' : '= '}${vOne.percent} %',
+                    : '${vOne.percent! > 0
+                          ? '↑ +'
+                          : vOne.percent! < 0
+                          ? '↓ '
+                          : '= '}${vOne.percent} %',
               ],
             ),
         ],
