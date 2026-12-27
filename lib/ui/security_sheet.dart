@@ -54,6 +54,14 @@ Future<void> showSecuritySheet(BuildContext pContext, SettingsController pSettin
                       ],
                     ),
                   ),
+                SwitchListTile(
+                  key: const Key('hide-amounts-switch'),
+                  secondary: const Icon(Icons.visibility_off_outlined),
+                  title: Text(vTexts.hideAmounts),
+                  subtitle: Text(vTexts.hideAmountsHint),
+                  value: pSettings.amountsHidden,
+                  onChanged: (pOn) => pSettings.setAmountsHidden(pOn: pOn),
+                ),
                 if (pSettings.hasPin && pSettings.fingerprintAvailable)
                   SwitchListTile(
                     key: const Key('fingerprint-switch'),

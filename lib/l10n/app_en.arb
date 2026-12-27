@@ -434,6 +434,8 @@
   "lockFingerprint": "Fingerprint",
   "lockFingerprintHint": "Opens the app without typing the code; the code still works",
   "lockFingerprintReason": "Open Jalon with your fingerprint",
+  "hideAmounts": "Hide amounts",
+  "hideAmountsHint": "Replaces amounts with dots, to show the screen without revealing your accounts",
   "lockDelay": "Lock after",
   "lockDelayNow": "Immediately",
   "lockDelayMinutes": "{minutes} min",

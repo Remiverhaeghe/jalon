@@ -469,6 +469,8 @@
   "lockFingerprint": "Empreinte",
   "lockFingerprintHint": "Ouvre l'appli sans taper le code ; le code reste possible",
   "lockFingerprintReason": "Ouvrir Jalon avec votre empreinte",
+  "hideAmounts": "Masquer les montants",
+  "hideAmountsHint": "Remplace les montants par des points, pour montrer l'écran sans dévoiler ses comptes",
   "lockDelay": "Verrouiller après",
   "lockDelayNow": "Tout de suite",
   "lockDelayMinutes": "{minutes} min",
