@@ -3,103 +3,64 @@ import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/renegotiate.dart';
 
-final _now = DateTime(2026, 12, 20);
-
-JalonItem _sub(
+JalonItem sub(
   String pId, {
-  int pAmount = 3000,
-  BillingPeriod pPeriod = BillingPeriod.monthly,
-  List<PriceChange> pChanges = const [],
-  DateTime? pPromoUntil,
-  int? pPromoNext,
-  bool pStopped = false,
+  int cents = 1000,
+  BillingPeriod period = BillingPeriod.monthly,
+  DateTime? renewal,
+  List<PriceChange> changes = const [],
+  bool stopped = false,
 }) => JalonItem(
   id: pId,
   family: DueFamily.subscription,
   name: 'Contrat $pId',
-  amountCents: pAmount,
-  period: pPeriod,
-  priceChanges: pChanges,
-  promoUntil: pPromoUntil,
-  promoNextCents: pPromoNext,
-  stopped: pStopped,
+  amountCents: cents,
+  period: period,
+  renewal: renewal,
+  priceChanges: changes,
+  stopped: stopped,
 );
 
 void main() {
-  test('un prix qui a monté depuis le début donne un gain annuel', () {
-    final vLeads = renegotiateLeads([
-      _sub(
-        'a',
-        pAmount: 3000,
-        pChanges: [
-          PriceChange(date: DateTime(2025, 3), fromCents: 2000, toCents: 2500),
-          PriceChange(date: DateTime(2026, 3), fromCents: 2500, toCents: 3000),
-        ],
-      ),
-    ], _now);
+  final vNow = DateTime(2026, 12, 6);
 
-    expect(vLeads.single.riseYearlyCents, 12000);
-    expect(vLeads.single.promoYearlyCents, 0);
-    expect(vLeads.single.yearlyCents, 12000);
+  test('une hausse de moins d\'un an ressort avec son effet sur l\'année', () {
+    final vFound = renegotiationCandidates([
+      sub('a', changes: [PriceChange(date: DateTime(2026, 6, 1), fromCents: 1000, toCents: 1200)]),
+    ], vNow);
+
+    expect(vFound.single.reasons, [RenegotiateReason.recentRise]);
+    expect(vFound.single.riseYearlyCents, 2400);
   });
 
-  test('une promotion qui finit bientôt compte, pas une promotion lointaine ni passée', () {
-    final vSoon = renegotiateLeads([
-      _sub('a', pPromoUntil: DateTime(2027, 2, 1), pPromoNext: 4000),
-    ], _now);
+  test('une hausse ancienne ou une baisse ne comptent pas', () {
+    final vFound = renegotiationCandidates([
+      sub('a', changes: [PriceChange(date: DateTime(2024, 6, 1), fromCents: 1000, toCents: 1200)]),
+      sub('b', changes: [PriceChange(date: DateTime(2026, 6, 1), fromCents: 1200, toCents: 1000)]),
+    ], vNow);
 
-    expect(vSoon.single.promoYearlyCents, 12000);
-    expect(
-      renegotiateLeads([_sub('a', pPromoUntil: DateTime(2027, 9, 1), pPromoNext: 4000)], _now),
-      isEmpty,
-    );
-    expect(
-      renegotiateLeads([_sub('a', pPromoUntil: DateTime(2026, 11, 1), pPromoNext: 4000)], _now),
-      isEmpty,
-    );
+    expect(vFound, isEmpty);
   });
 
-  test('le rythme annuel ou trimestriel ramène le gain à l\'année', () {
-    final vLeads = renegotiateLeads([
-      _sub(
-        'a',
-        pAmount: 12000,
-        pPeriod: BillingPeriod.yearly,
-        pChanges: [PriceChange(date: DateTime(2026, 1), fromCents: 10000, toCents: 12000)],
-      ),
-      _sub(
-        'b',
-        pAmount: 6000,
-        pPeriod: BillingPeriod.quarterly,
-        pChanges: [PriceChange(date: DateTime(2026, 1), fromCents: 5000, toCents: 6000)],
-      ),
-    ], _now);
+  test('un renouvellement proche ou un coût élevé ressortent, les arrêtés jamais', () {
+    final vFound = renegotiationCandidates([
+      sub('soon', renewal: DateTime(2027, 1, 20)),
+      sub('far', renewal: DateTime(2027, 9, 1)),
+      sub('big', cents: 40000, period: BillingPeriod.yearly),
+      sub('off', cents: 40000, period: BillingPeriod.yearly, stopped: true),
+    ], vNow);
 
-    expect(vLeads.map((pOne) => pOne.item.id), ['b', 'a']);
-    expect(vLeads.first.yearlyCents, 4000);
-    expect(vLeads.last.yearlyCents, 2000);
+    expect(vFound.map((pOne) => pOne.item.id), ['big', 'soon']);
+    expect(vFound.first.reasons, [RenegotiateReason.costly]);
+    expect(vFound.last.reasons, [RenegotiateReason.renewalSoon]);
   });
 
-  test('ignore les petits gains, les baisses, les arrêtés et ce qui n\'est pas un abonnement', () {
-    final vSmall = _sub(
-      'a',
-      pAmount: 2050,
-      pChanges: [PriceChange(date: DateTime(2026, 1), fromCents: 2000, toCents: 2050)],
-    );
-    final vDrop = _sub(
-      'b',
-      pAmount: 1500,
-      pChanges: [PriceChange(date: DateTime(2026, 1), fromCents: 2000, toCents: 1500)],
-    );
-    final vStopped = _sub(
-      'c',
-      pAmount: 3000,
-      pChanges: [PriceChange(date: DateTime(2026, 1), fromCents: 2000, toCents: 3000)],
-      pStopped: true,
-    );
-    const vUpkeep = JalonItem(id: 'd', family: DueFamily.upkeep, name: 'Chaudière test');
-    const vNoAmount = JalonItem(id: 'e', family: DueFamily.subscription, name: 'Sans prix');
+  test('les plus de raisons passent d\'abord, puis le plus cher', () {
+    final vFound = renegotiationCandidates([
+      sub('cher', cents: 50000, period: BillingPeriod.yearly),
+      sub('double', cents: 40000, period: BillingPeriod.yearly, renewal: DateTime(2027, 1, 20)),
+    ], vNow);
 
-    expect(renegotiateLeads([vSmall, vDrop, vStopped, vUpkeep, vNoAmount], _now), isEmpty);
+    expect(vFound.map((pOne) => pOne.item.id), ['double', 'cher']);
   });
 }
