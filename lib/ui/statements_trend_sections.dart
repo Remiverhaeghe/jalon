@@ -88,9 +88,8 @@ Widget statementsOverdraftSection({
       Future<void> ask() async {
         final vText = await showDialog<String>(
           context: pContext,
-          builder: (pDialog) => _BalanceDialog(
-            initial: vBalance == null ? '' : (vBalance / 100).toStringAsFixed(2),
-          ),
+          builder: (pDialog) =>
+              _BalanceDialog(initial: vBalance == null ? '' : (vBalance / 100).toStringAsFixed(2)),
         );
         final vCents = vText == null ? null : parseSignedCents(vText);
         if (vCents != null) {
