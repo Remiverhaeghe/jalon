@@ -725,13 +725,13 @@ class _StatementsScreenState extends State<StatementsScreen> {
           pUpcoming: paymentsUntil(
             detectSubscriptions(vLines, pOverrides: widget.settings?.statementRules ?? const {}),
             DateTime(widget.items.now.year, widget.items.now.month, widget.items.now.day),
-            DateTime(widget.items.now.year, widget.items.now.month + 1, 0),
+            overdraftHorizon(widget.items.now),
           ),
           pIncomes: incomesUntil(
             detectIncomes(vLines, pOverrides: widget.settings?.statementRules ?? const {}),
             vLines,
             DateTime(widget.items.now.year, widget.items.now.month, widget.items.now.day),
-            DateTime(widget.items.now.year, widget.items.now.month + 1, 0),
+            overdraftHorizon(widget.items.now),
           ),
           pNow: widget.items.now,
         ),

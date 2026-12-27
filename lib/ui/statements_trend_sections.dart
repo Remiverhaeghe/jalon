@@ -147,7 +147,7 @@ Widget statementsOverdraftSection({
               points: balanceCurve(
                 vBalance,
                 pNow,
-                DateTime(pNow.year, pNow.month + 1, 0),
+                overdraftHorizon(pNow),
                 pUpcoming,
                 pIncomes,
               ),
