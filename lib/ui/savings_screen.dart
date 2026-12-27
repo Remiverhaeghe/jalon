@@ -46,6 +46,7 @@ class SavingsScreen extends StatelessWidget {
         suggestedCents: suggestedCents,
         euros: _euros,
         autoAvailable: flow.isNotEmpty,
+        now: now,
       ),
     );
     if (vResult == null) {
@@ -74,6 +75,9 @@ class SavingsScreen extends StatelessWidget {
           monthlyCents: vMonthlyCents < 0 ? 0 : vMonthlyCents,
           ownerId: pGoal?.ownerId ?? ownerForNew(settings.profileView),
           autoFrom: vAuto ? (pGoal?.autoFrom ?? DateTime(now.year, now.month)) : null,
+          dueMonth: vResult.length > 5 && vResult[5].isNotEmpty
+              ? DateTime.tryParse('${vResult[5]}-01')
+              : null,
         ),
       );
     }
@@ -135,6 +139,15 @@ class SavingsScreen extends StatelessWidget {
                         Text(
                           vTexts.savingsProgress(money(vGoal.savedCents), money(vGoal.targetCents)),
                         ),
+                        if (vGoal.neededMonthlyCents(now) case final int vNeeded
+                            when !vGoal.reached)
+                          Text(
+                            vTexts.savingsNeeded(
+                              vMonthName.format(vGoal.dueMonth!),
+                              money(vNeeded),
+                            ),
+                            key: Key('goal-needed-${vGoal.id}'),
+                          ),
                         if (vRaw.autoFrom != null)
                           Text(
                             vTexts.savingsAutoNote(money(autoSavedCents(vRaw, flow))),
@@ -176,12 +189,14 @@ class _GoalForm extends StatefulWidget {
     required this.suggestedCents,
     required this.euros,
     required this.autoAvailable,
+    required this.now,
   });
 
   final SavingsGoal? goal;
   final int suggestedCents;
   final String Function(int?) euros;
   final bool autoAvailable;
+  final DateTime now;
 
   @override
   State<_GoalForm> createState() => _GoalFormState();
@@ -198,6 +213,9 @@ class _GoalFormState extends State<_GoalForm> {
   );
 
   late var _auto = widget.goal?.autoFrom != null;
+  late DateTime? _due = widget.goal?.dueMonth == null
+      ? null
+      : DateTime(widget.goal!.dueMonth!.year, widget.goal!.dueMonth!.month);
 
   @override
   void dispose() {
@@ -241,6 +259,24 @@ class _GoalFormState extends State<_GoalForm> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(labelText: vTexts.savingsMonthly),
             ),
+            DropdownButtonFormField<DateTime?>(
+              key: const Key('goal-due'),
+              initialValue: _due,
+              decoration: InputDecoration(labelText: vTexts.savingsDue),
+              items: [
+                DropdownMenuItem<DateTime?>(value: null, child: Text(vTexts.savingsNoDue)),
+                for (var vIndex = 1; vIndex <= 24; vIndex++)
+                  DropdownMenuItem<DateTime?>(
+                    value: DateTime(widget.now.year, widget.now.month + vIndex),
+                    child: Text(
+                      DateFormat.yMMMM(
+                        Localizations.localeOf(pContext).toString(),
+                      ).format(DateTime(widget.now.year, widget.now.month + vIndex)),
+                    ),
+                  ),
+              ],
+              onChanged: (pValue) => setState(() => _due = pValue),
+            ),
             if (widget.autoAvailable)
               SwitchListTile(
                 key: const Key('goal-auto'),
@@ -256,9 +292,14 @@ class _GoalFormState extends State<_GoalForm> {
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
         FilledButton(
           key: const Key('goal-save'),
-          onPressed: () => Navigator.of(
-            pContext,
-          ).pop([_name.text, _target.text, _saved.text, _monthly.text, _auto ? '1' : '0']),
+          onPressed: () => Navigator.of(pContext).pop([
+            _name.text,
+            _target.text,
+            _saved.text,
+            _monthly.text,
+            _auto ? '1' : '0',
+            _due == null ? '' : '${_due!.year}-${_due!.month.toString().padLeft(2, '0')}',
+          ]),
           child: Text(vTexts.save),
         ),
       ],

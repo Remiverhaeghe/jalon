@@ -90,4 +90,31 @@ void main() {
 
     expect(vSettings.goals.single.autoFrom, isNull);
   });
+
+  testWidgets('un objectif avec échéance dit ce qu\'il faut mettre de côté par mois', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await vSettings.setGoal(
+      SavingsGoal(
+        id: 'f1',
+        name: 'Fêtes test',
+        targetCents: 60000,
+        savedCents: 0,
+        dueMonth: DateTime(2027, 6),
+      ),
+    );
+    await pTester.pumpWidget(localized(SavingsScreen(settings: vSettings, now: fixedNow)));
+
+    expect(find.byKey(const Key('goal-needed-f1')), findsOneWidget);
+    expect(find.textContaining('100,00'), findsWidgets);
+
+    await pTester.tap(find.byKey(const Key('goal-f1')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('goal-due')), findsOneWidget);
+  });
 }

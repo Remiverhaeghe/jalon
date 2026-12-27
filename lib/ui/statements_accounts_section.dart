@@ -78,7 +78,11 @@ List<Widget> statementsForecastSection(
           value: money(pForecast.perDayCents),
           color: pForecast.perDayCents < 0 ? Theme.of(pContext).colorScheme.error : null,
         ),
-        Figure(label: pTexts.figDaysLeft, value: '${pForecast.daysLeft}'),
+        Figure(
+          label: pTexts.figPerWeek,
+          value: money(pForecast.perDayCents * 7),
+          color: pForecast.perDayCents < 0 ? Theme.of(pContext).colorScheme.error : null,
+        ),
         Figure(
           label: pTexts.figUpcoming,
           value: '${money(pForecast.upcomingCents)} · ${pForecast.upcomingCount}',
