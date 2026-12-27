@@ -100,7 +100,9 @@ class _RetirementScreenState extends State<RetirementScreen> {
                   key: const Key('retirement-light'),
                   leading: Icon(
                     Icons.circle,
-                    key: Key('retirement-light-${replacementLight(vOutlook, vPlan.targetPercent).name}'),
+                    key: Key(
+                      'retirement-light-${replacementLight(vOutlook, vPlan.targetPercent).name}',
+                    ),
                     color: switch (replacementLight(vOutlook, vPlan.targetPercent)) {
                       ReplacementLight.good => Colors.green.shade400,
                       ReplacementLight.watch => Colors.amber.shade600,

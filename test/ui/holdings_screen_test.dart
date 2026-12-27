@@ -9,7 +9,9 @@ import '../support/fakes.dart';
 import '../support/localized.dart';
 
 void main() {
-  testWidgets('on ajoute un compte bloqué, le patrimoine se calcule, on le retire', (pTester) async {
+  testWidgets('on ajoute un compte bloqué, le patrimoine se calcule, on le retire', (
+    pTester,
+  ) async {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     await pTester.pumpWidget(localized(HoldingsScreen(settings: vSettings, now: fixedNow)));

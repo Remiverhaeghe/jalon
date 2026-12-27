@@ -65,17 +65,17 @@ class StatementsHoldingsSection extends StatelessWidget {
             ),
             OutlinedButton.icon(
               key: const Key('tax-open'),
-              onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(builder: (_) => IncomeTaxScreen(settings: settings)),
-              ),
+              onPressed: () => Navigator.of(
+                pContext,
+              ).push(MaterialPageRoute<void>(builder: (_) => IncomeTaxScreen(settings: settings))),
               icon: const Icon(Icons.receipt_long_outlined),
               label: Text(vTexts.incomeTaxOpen),
             ),
             OutlinedButton.icon(
               key: const Key('retirement-open'),
-              onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(builder: (_) => RetirementScreen(settings: settings)),
-              ),
+              onPressed: () => Navigator.of(
+                pContext,
+              ).push(MaterialPageRoute<void>(builder: (_) => RetirementScreen(settings: settings))),
               icon: const Icon(Icons.beach_access_outlined),
               label: Text(vTexts.retirementOpen),
             ),

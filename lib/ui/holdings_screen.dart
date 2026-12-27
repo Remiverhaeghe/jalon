@@ -184,11 +184,7 @@ class _HoldingFormState extends State<_HoldingForm> {
       ),
       actions: [
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
-        FilledButton(
-          key: const Key('holding-save'),
-          onPressed: _submit,
-          child: Text(vTexts.save),
-        ),
+        FilledButton(key: const Key('holding-save'), onPressed: _submit, child: Text(vTexts.save)),
       ],
     );
   }
