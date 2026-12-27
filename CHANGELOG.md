@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Retraite : un écran compare la pension estimée au revenu (taux de couverture avec un feu) et donne l'écart, le capital à réunir et le versement mensuel qui y mène.
 - Patrimoine : un écran range les comptes et placements saisis, séparés en disponible et bloqué, avec le total et le net après les crédits suivis.
 - Accueil : une carte « cap du mois » donne ce qu'on peut encore dépenser par jour jusqu'à la fin du mois, avec un feu vert, orange ou rouge, d'après les relevés rangés.
 - Plus : un écran « Ce que l'appli garde » dit en trois groupes ce qui reste sur le téléphone, ce qui ne part jamais et ce qui ne part que sur un geste.

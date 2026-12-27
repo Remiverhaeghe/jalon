@@ -147,3 +147,5 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - S. Transparence : écran « Ce que l'appli garde » dans Plus ; export complet, effacement d'un dossier à faire
 - M. Accueil : carte « cap du mois » (reste par jour avec feu) ; le résumé du dimanche, la semaine et la roue de l'année existaient déjà ; note de santé financière et frise des dix jours non faites (déjà couvertes par la semaine)
 - N. Patrimoine : comptes et placements saisis, disponible ou bloqué, total et net après crédits ; courbe du patrimoine et objectif à venir
+- O. Retraite : écran de saisie (revenu, pension estimée, années, épargne) avec taux de couverture, écart, capital et versement mensuel ; lecture d'une simulation papier et rappel annuel à faire
+- P et Q : déjà couverts par le calendrier fiscal, l'acompte, le bilan fiscal, les baux, quittances, révisions et rendements ; reste l'estimation de l'impôt et la comparaison des avis
