@@ -21,7 +21,10 @@ void main() {
   });
 
   test('deux montants opposés sans mot de virement restent des opérations', () {
-    final vSplit = splitTransfers([_line(2, 'Boulangerie', -1500), _line(2, 'Remboursement', 1500)]);
+    final vSplit = splitTransfers([
+      _line(2, 'Boulangerie', -1500),
+      _line(2, 'Remboursement', 1500),
+    ]);
 
     expect(vSplit.kept, hasLength(2));
     expect(vSplit.movedCents, 0);

@@ -81,8 +81,7 @@ TransferSplit splitTransfers(
         continue;
       }
       if (vBest == null ||
-          vIn.date.difference(vOut.date).abs() <
-              pLines[vBest].date.difference(vOut.date).abs()) {
+          vIn.date.difference(vOut.date).abs() < pLines[vBest].date.difference(vOut.date).abs()) {
         vBest = vCandidate;
       }
     }
