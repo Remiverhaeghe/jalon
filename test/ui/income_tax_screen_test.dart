@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/money.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/income_tax_screen.dart';
@@ -22,7 +23,7 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('tax-result')), findsOneWidget);
-    expect(find.textContaining('5 103,99'), findsOneWidget);
+    expect(find.textContaining(formatMoney(510399)), findsOneWidget);
     expect(find.text('30 %'), findsOneWidget);
   });
 }
