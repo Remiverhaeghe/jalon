@@ -55,6 +55,7 @@ import 'statements_insights_section.dart';
 import 'money_flow_section.dart';
 import 'statements_flow_section.dart';
 import 'statements_sort_section.dart';
+import 'statements_documents_section.dart';
 import 'statements_transfers_section.dart';
 import 'statements_trend_sections.dart';
 import 'statements_rent_section.dart';
@@ -716,6 +717,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
           vLines,
           pOverrides: widget.settings?.statementRules ?? const {},
         ),
+      ),
+      statementsDocumentsSection(
+        pContext,
+        pLines: vLines,
+        pRules: widget.settings?.statementRules ?? const {},
+        pSharer: widget.sharer,
       ),
       if (widget.settings != null)
         ListenableBuilder(
