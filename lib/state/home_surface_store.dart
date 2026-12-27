@@ -8,6 +8,8 @@ extension HomeSurfaceSettings on SettingsController {
     return vValue is int && vValue > 0 ? vValue : 0;
   }
 
-  Future<void> setHomeSurface(int? pSquareMeters) =>
-      setRawSetting('homeSurfaceM2', pSquareMeters == null || pSquareMeters <= 0 ? null : pSquareMeters);
+  Future<void> setHomeSurface(int? pSquareMeters) => setRawSetting(
+    'homeSurfaceM2',
+    pSquareMeters == null || pSquareMeters <= 0 ? null : pSquareMeters,
+  );
 }

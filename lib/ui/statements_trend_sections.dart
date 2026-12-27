@@ -144,13 +144,7 @@ Widget statementsOverdraftSection({
           ),
           if (pNow != null)
             _BalanceCurve(
-              points: balanceCurve(
-                vBalance,
-                pNow,
-                overdraftHorizon(pNow),
-                pUpcoming,
-                pIncomes,
-              ),
+              points: balanceCurve(vBalance, pNow, overdraftHorizon(pNow), pUpcoming, pIncomes),
               lineColor: Theme.of(pContext).colorScheme.primary,
               negativeColor: vError,
             ),
