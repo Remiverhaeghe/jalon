@@ -111,7 +111,7 @@ class StatementsSections {
       const SizedBox(height: 8),
       FigureRow(
         figures: [
-          Figure(label: pTexts.figIncome, value: money(incomeCents(lines))),
+          Figure(label: pTexts.figIncome, value: money(incomeCents(lines, pOverrides: vRules))),
           Figure(label: pTexts.figSpent, value: money(vTotalSpent)),
         ],
       ),

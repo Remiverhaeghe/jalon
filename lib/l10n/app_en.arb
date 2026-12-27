@@ -593,6 +593,8 @@
   "figIncome": "In",
   "figSpent": "Out",
   "figKept": "Kept",
+  "figTransfers": "Between your accounts",
+  "figSaved": "Saved",
   "figVariation": "Change",
   "figLeft": "Left",
   "figDaysLeft": "Days",

@@ -628,6 +628,8 @@
   "figIncome": "Entrées",
   "figSpent": "Sorties",
   "figKept": "Gardé",
+  "figTransfers": "Entre vos comptes",
+  "figSaved": "Épargné",
   "figVariation": "Variation",
   "figLeft": "Reste",
   "figDaysLeft": "Jours",

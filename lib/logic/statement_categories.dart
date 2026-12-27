@@ -202,11 +202,16 @@ Map<StatementCategory, int> spendingByCategory(
   return rTotals;
 }
 
-/// Total des entrées d'argent, en centimes.
-int incomeCents(Iterable<StatementLine> pLines) {
+/// Total des entrées d'argent, en centimes. Une reprise d'épargne (livret, assurance vie) n'est pas
+/// un revenu : elle reste à soi.
+int incomeCents(
+  Iterable<StatementLine> pLines, {
+  Map<String, StatementCategory> pOverrides = const {},
+}) {
   var rTotal = 0;
   for (final vLine in pLines) {
-    if (vLine.cents > 0) {
+    if (vLine.cents > 0 &&
+        categorize(vLine.label, vLine.cents, pOverrides: pOverrides) != StatementCategory.savings) {
       rTotal += vLine.cents;
     }
   }
