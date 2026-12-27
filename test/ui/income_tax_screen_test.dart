@@ -1,0 +1,28 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/ui/income_tax_screen.dart';
+
+import '../support/localized.dart';
+
+void main() {
+  testWidgets('la saisie donne l\'impôt estimé, une saisie vide ne donne rien', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await pTester.pumpWidget(localized(IncomeTaxScreen(settings: vSettings)));
+
+    await pTester.tap(find.byKey(const Key('tax-run')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('tax-result')), findsNothing);
+
+    await pTester.enterText(find.byKey(const Key('tax-income')), '40000');
+    await pTester.enterText(find.byKey(const Key('tax-parts')), '1');
+    await pTester.tap(find.byKey(const Key('tax-run')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tax-result')), findsOneWidget);
+    expect(find.textContaining('5 103,99'), findsOneWidget);
+    expect(find.text('30 %'), findsOneWidget);
+  });
+}

@@ -10,6 +10,7 @@ import '../state/loans_store.dart';
 import '../state/settings_controller.dart';
 import 'figure_row.dart';
 import 'holdings_screen.dart';
+import 'income_tax_screen.dart';
 import 'retirement_screen.dart';
 
 /// Rangée du patrimoine : le total et le net après crédits, avec le bouton qui ouvre l'écran.
@@ -61,6 +62,14 @@ class StatementsHoldingsSection extends StatelessWidget {
               ),
               icon: const Icon(Icons.savings_outlined),
               label: Text(vTexts.holdingsOpen),
+            ),
+            OutlinedButton.icon(
+              key: const Key('tax-open'),
+              onPressed: () => Navigator.of(pContext).push(
+                MaterialPageRoute<void>(builder: (_) => IncomeTaxScreen(settings: settings)),
+              ),
+              icon: const Icon(Icons.receipt_long_outlined),
+              label: Text(vTexts.incomeTaxOpen),
             ),
             OutlinedButton.icon(
               key: const Key('retirement-open'),
