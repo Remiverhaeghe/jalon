@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Accueil : une carte « cap du mois » donne ce qu'on peut encore dépenser par jour jusqu'à la fin du mois, avec un feu vert, orange ou rouge, d'après les relevés rangés.
 - Plus : un écran « Ce que l'appli garde » dit en trois groupes ce qui reste sur le téléphone, ce qui ne part jamais et ce qui ne part que sur un geste.
 - Sécurité : un réglage « Masquer les montants » remplace tous les montants par des points, pour montrer l'écran sans dévoiler ses comptes.
 - Crédits : un écran suit chaque crédit saisi (capital, taux, durée, première mensualité) avec le capital restant, la fin, les intérêts déjà payés et la mensualité libérée à la fin ; deux simulations donnent les mois et les intérêts économisés par un remboursement anticipé, et le gain d'un rachat à un autre taux avec ses frais.
