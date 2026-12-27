@@ -869,6 +869,8 @@
   "moneyOverviewCap": "Month cap",
   "moneyOverviewNoCap": "No forecast yet",
   "moneyOverviewDebt": "Remaining loans",
+  "moneyOverviewHeld": "To give back to a relative",
+  "holdingsHeld": "To give back",
   "moneyOverviewSaved": "Net worth",
   "holdingsTitle": "Net worth",
   "holdingsAdd": "Add an account",

@@ -86,4 +86,16 @@ void historyTests() {
       expect(netWorthHistoryFromJson(null), isEmpty);
     });
   });
+
+  test('l\'argent à rendre à un proche est retiré du patrimoine net', () {
+    final vWorth = netWorthOf(
+      const [Holding(id: 'a', name: 'Compte test', kind: HoldingKind.available, cents: 100000)],
+      pDebtCents: 20000,
+      pHeldCents: 30000,
+    );
+
+    expect(vWorth.totalCents, 100000);
+    expect(vWorth.heldCents, 30000);
+    expect(vWorth.netCents, 50000);
+  });
 }

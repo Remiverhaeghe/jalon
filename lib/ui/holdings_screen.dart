@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/advances.dart';
 import '../logic/due.dart';
 import '../logic/loans.dart';
 import '../logic/money.dart';
@@ -58,6 +59,12 @@ class HoldingsScreen extends StatelessWidget {
     }
   }
 
+  /// Ce qu'on doit rendre à des proches, d'après les avances « Je dois » pas encore rendues.
+  int _held() => advanceBalance(
+    inView(settings.advances, settings.profileView, (pOne) => pOne.ownerId),
+    now,
+  ).iOweCents;
+
   NetWorth _worth() {
     final vAll = inView(settings.holdings, settings.profileView, (pOne) => pOne.ownerId);
     final vDebt = inView(
@@ -66,7 +73,7 @@ class HoldingsScreen extends StatelessWidget {
       (pOne) => pOne.ownerId,
     ).fold(0, (pSum, pOne) => pSum + loanState(pOne, now).remainingCents);
 
-    return netWorthOf(vAll, pDebtCents: vDebt);
+    return netWorthOf(vAll, pDebtCents: vDebt, pHeldCents: _held());
   }
 
   Future<void> _record() => settings.recordNetWorthNow(now, _worth().netCents);
@@ -138,7 +145,7 @@ class HoldingsScreen extends StatelessWidget {
             settings.profileView,
             (pOne) => pOne.ownerId,
           ).fold(0, (pSum, pOne) => pSum + loanState(pOne, now).remainingCents);
-          final vWorth = netWorthOf(vAll, pDebtCents: vDebt);
+          final vWorth = netWorthOf(vAll, pDebtCents: vDebt, pHeldCents: _held());
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
@@ -155,6 +162,8 @@ class HoldingsScreen extends StatelessWidget {
                   figures: [
                     Figure(label: vTexts.holdingsTotal, value: money(vWorth.totalCents)),
                     Figure(label: vTexts.holdingsNet, value: money(vWorth.netCents)),
+                    if (vWorth.heldCents > 0)
+                      Figure(label: vTexts.holdingsHeld, value: money(vWorth.heldCents)),
                   ],
                 ),
                 Padding(

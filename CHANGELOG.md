@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Argent confié : ce qu'un proche t'a donné et que tu dois lui rendre (une avance « Je dois ») sort du patrimoine net, s'affiche « À rendre » dans le patrimoine et dans « Mon argent », et baisse à chaque remboursement.
 - Rappels : un abonnement dont le paiement dépasse un seuil choisi (désactivé au départ) prévient aussi trois jours avant.
 - Sécurité : le code d'ouverture peut aussi garder l'écran des relevés seul, redemandé à chaque ouverture.
 - Maison : la surface se saisit, et chaque année du coût de la maison dit aussi ce que ça fait par mètre carré.
