@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Analyses : le dernier mois face au « mois type » (médiane des mois d'avant) avec, quand il sort de l'ordinaire, les trois dépenses qui le font monter ; un tableau face au même mois de l'an dernier, famille par famille ; et les familles de saison (pic de l'année en multiple de la moyenne, à partir de douze mois lus).
 - Tests : un parcours complet des relevés (virement entre comptes, salaire, prix en hausse, découvert, dossier de prêt) et les écrans d'avances et d'épargne contrôlés à police agrandie et sur la taille des cibles tactiles.
 - Analyses : « Avances entre proches » note l'argent prêté ou dû, avec le reste à rendre, un remboursement en une ou plusieurs fois, le solde par personne, un rappel rouge après soixante jours et le partage d'une dépense à deux (la moitié est comptée) ; chaque profil voit les siennes.
 - Analyses : une rangée « Documents » écrit en PDF et partage par la feuille du téléphone le bilan de l'année (entrées, sorties, épargné, familles, paiements qui reviennent), des pistes pour l'impôt (dons, emploi à domicile, garde d'enfant repérés dans les libellés, avec la case de la déclaration) et un dossier de prêt de moyennes mensuelles sans aucun libellé d'opération.
