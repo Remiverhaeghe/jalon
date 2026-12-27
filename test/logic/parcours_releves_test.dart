@@ -37,7 +37,7 @@ void main() {
     ];
 
     // Le virement entre comptes ne fausse ni les entrées ni les sorties
-    expect(vSplit.pairCount, 1);
+    expect(vLines.any((pLine) => pLine.label.contains('INTERNE')), isFalse);
     final vReport = yearReport(vLines, 2026)!;
     expect(vReport.incomeCents, 220000 * 12);
     expect(vReport.savedCents, 15000 * 12);
