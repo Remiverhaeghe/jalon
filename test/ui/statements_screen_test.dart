@@ -667,6 +667,11 @@ void main() {
 
     expect(find.text('Reste de chaque mois'), findsOneWidget);
     expect(find.byKey(const Key('savings-reserve')), findsOneWidget);
+    await pTester.scrollUntilVisible(
+      find.textContaining('Banque de France'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('Banque de France'), findsOneWidget);
   });
 
