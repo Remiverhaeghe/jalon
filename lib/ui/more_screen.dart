@@ -7,6 +7,7 @@ import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
+import 'money_overview_screen.dart';
 import 'papers_screen.dart';
 import 'privacy_screen.dart';
 import 'search_screen.dart';
@@ -67,6 +68,14 @@ class MoreScreen extends StatelessWidget {
             pTitle: vTexts.globalSearchTitle,
             pBuilder: (_) => SearchScreen(items: items, papers: papers, settings: vSettings),
           ),
+          if (vSettings != null)
+            _tile(
+              pContext,
+              pKey: const Key('more-money'),
+              pIcon: Icons.account_balance_wallet_outlined,
+              pTitle: vTexts.moneyOverviewTitle,
+              pBuilder: (_) => MoneyOverviewScreen(settings: vSettings, now: items.now),
+            ),
           if (papers case final PapersController vPapers)
             _tile(
               pContext,

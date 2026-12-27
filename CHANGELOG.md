@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mon argent : un écran dans « Plus » qui réunit le cap du mois, le patrimoine net, les crédits restants et l'objectif, chacun avec son feu, et une phrase qui dit combien de points sont à regarder.
 - Budgets : chaque famille de dépenses a son dessin (courses, logement, transport…), le même dans les budgets, les alertes, la répartition et le choix d'une famille.
 - Relevés : un bilan de l'année lue donne les entrées, les sorties et l'épargne, avec l'écart des sorties face aux mêmes mois de l'an dernier, dès trois mois lus.
 - Widget : le widget d'écran d'accueil montre en tête le cap du mois (« 42,00 € par jour ») ; la ligne disparaît quand les montants sont masqués ou que le mois a changé. Le fichier `cap.json` n'est lu que par le widget et ne part dans aucune sauvegarde.
