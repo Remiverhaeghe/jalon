@@ -8,6 +8,7 @@ import '../logic/profiles.dart';
 import '../state/holdings_store.dart';
 import '../state/loans_store.dart';
 import '../state/settings_controller.dart';
+import '../storage/file_sharer.dart';
 import 'figure_row.dart';
 import 'holdings_screen.dart';
 import 'income_tax_screen.dart';
@@ -15,10 +16,16 @@ import 'retirement_screen.dart';
 
 /// Rangée du patrimoine : le total et le net après crédits, avec le bouton qui ouvre l'écran.
 class StatementsHoldingsSection extends StatelessWidget {
-  const StatementsHoldingsSection({super.key, required this.settings, required this.now});
+  const StatementsHoldingsSection({
+    super.key,
+    required this.settings,
+    required this.now,
+    this.sharer,
+  });
 
   final SettingsController settings;
   final DateTime now;
+  final FileSharer? sharer;
 
   @override
   Widget build(BuildContext pContext) => ListenableBuilder(
@@ -57,7 +64,7 @@ class StatementsHoldingsSection extends StatelessWidget {
               key: const Key('holdings-open'),
               onPressed: () => Navigator.of(pContext).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => HoldingsScreen(settings: settings, now: now),
+                  builder: (_) => HoldingsScreen(settings: settings, now: now, sharer: sharer),
                 ),
               ),
               icon: const Icon(Icons.savings_outlined),

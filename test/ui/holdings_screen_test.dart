@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
+import 'package:jalon/storage/file_sharer.dart';
 import 'package:jalon/ui/holdings_screen.dart';
 
 import '../support/fakes.dart';
@@ -35,5 +36,21 @@ void main() {
     await pTester.pumpAndSettle();
     expect(vSettings.holdings, isEmpty);
     expect(find.text('Aucun compte suivi.'), findsOneWidget);
+  });
+
+  testWidgets('le bouton d\'export partage le CSV des saisies', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vSharer = MemoryFileSharer();
+    await pTester.pumpWidget(
+      localized(HoldingsScreen(settings: vSettings, now: fixedNow, sharer: vSharer)),
+    );
+
+    await pTester.tap(find.byKey(const Key('holdings-export')));
+    await pTester.pumpAndSettle();
+
+    expect(vSharer.shared.single.name, 'jalon-saisies.csv');
+    expect(vSharer.shared.single.mime, 'text/csv');
+    expect(vSharer.shared.single.content, startsWith('type;nom;montant;detail'));
   });
 }

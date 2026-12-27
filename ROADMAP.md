@@ -152,3 +152,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - P. Impôts : estimation de l'impôt (barème 2026, revenus 2025) ; comparaison des avis d'une année à l'autre à faire
 - N (suite). Courbe du patrimoine net mois par mois ; objectif de patrimoine à faire
 - K (suite). La sauvegarde automatique avec son rond d'état existait déjà ; « Tout tester » relit maintenant la sauvegarde (test de restauration)
+- S (suite). Export CSV des saisies à la main depuis le patrimoine ; effacement d'un dossier à faire

@@ -5,21 +5,39 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
 import '../logic/loans.dart';
 import '../logic/money.dart';
+import '../logic/money_export.dart';
 import '../logic/net_worth.dart';
 import '../logic/profiles.dart';
+import '../state/advances_store.dart';
 import '../state/holdings_store.dart';
 import '../state/loans_store.dart';
 import '../state/settings_controller.dart';
+import '../storage/file_sharer.dart';
 import 'borne_mark.dart';
 import 'figure_row.dart';
 
 /// Patrimoine saisi à la main : comptes et placements, disponible ou bloqué, et le net après les
 /// crédits suivis. Tout reste sur le téléphone.
 class HoldingsScreen extends StatelessWidget {
-  const HoldingsScreen({super.key, required this.settings, required this.now});
+  const HoldingsScreen({super.key, required this.settings, required this.now, this.sharer});
 
   final SettingsController settings;
   final DateTime now;
+
+  /// Feuille de partage de l'export CSV ; sans elle, le bouton d'export est absent.
+  final FileSharer? sharer;
+
+  Future<void> _export() => sharer!.shareText(
+    'jalon-saisies.csv',
+    moneyExportCsv(
+      pHoldings: settings.holdings,
+      pLoans: settings.loans,
+      pAdvances: settings.advances,
+      pGoals: settings.goals,
+      pNow: now,
+    ),
+    pMime: 'text/csv',
+  );
 
   Future<void> _add(BuildContext pContext) async {
     final vHolding = await showDialog<Holding>(
@@ -60,7 +78,18 @@ class HoldingsScreen extends StatelessWidget {
     String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.holdingsTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.holdingsTitle),
+        actions: [
+          if (sharer != null)
+            IconButton(
+              key: const Key('holdings-export'),
+              tooltip: vTexts.holdingsExport,
+              icon: const Icon(Icons.ios_share),
+              onPressed: _export,
+            ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('holding-add'),
         onPressed: () => _add(pContext),
