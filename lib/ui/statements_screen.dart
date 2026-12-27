@@ -56,6 +56,7 @@ import 'money_flow_section.dart';
 import 'statements_flow_section.dart';
 import 'statements_sort_section.dart';
 import 'statements_advances_section.dart';
+import 'statements_daily_section.dart';
 import 'statements_documents_section.dart';
 import 'statements_holdings_section.dart';
 import 'statements_loans_section.dart';
@@ -636,6 +637,13 @@ class _StatementsScreenState extends State<StatementsScreen> {
   ) => [
     [
       ...statementsCheckSection(pContext, vTexts, pLines: vLines),
+      ...statementsDailySection(
+        pContext,
+        vTexts,
+        pLines: vLines,
+        pRules: widget.settings?.statementRules ?? const {},
+        pNow: widget.items.now,
+      ),
       ...statementsSortSection(
         pContext,
         vTexts,

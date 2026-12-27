@@ -163,3 +163,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - Icônes des familles de budget : un dessin par famille dans les budgets, les alertes, la répartition et le choix d'une famille
 - Mon argent : écran d'ensemble en quatre rubriques avec un feu global
 - Contrôle des relevés : doublons possibles et mois manquants
+- Dépenses de tous les jours : paiements à venir, petites fuites, commerçants en tête
