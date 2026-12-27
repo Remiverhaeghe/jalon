@@ -4,7 +4,6 @@ library;
 
 import 'statement.dart';
 import 'statement_categories.dart';
-import 'statement_review.dart';
 
 /// Une part du flux : une famille de dépenses, l'épargne ou ce qui reste.
 class FlowSlice {
