@@ -26,6 +26,7 @@ import '../logic/statement_shape.dart';
 import '../logic/statement_recurring.dart';
 import '../logic/statement_review.dart';
 import '../logic/cash_flow.dart';
+import '../logic/overdraft.dart';
 import '../logic/statement_sorting.dart';
 import '../logic/statement_transfers.dart';
 import '../net/pc_link.dart';
@@ -54,6 +55,7 @@ import 'money_flow_section.dart';
 import 'statements_flow_section.dart';
 import 'statements_sort_section.dart';
 import 'statements_transfers_section.dart';
+import 'statements_trend_sections.dart';
 import 'statements_rent_section.dart';
 import 'statements_sections.dart';
 import 'theme.dart';
@@ -643,6 +645,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
         vTexts,
         pMonths: cashFlow(vLines, pOverrides: widget.settings?.statementRules ?? const {}),
       ),
+      ...statementsFamilyTrendSection(
+        pContext,
+        vTexts,
+        pLines: vLines,
+        pRules: widget.settings?.statementRules ?? const {},
+      ),
       ...statementsInsightsSection(
         pContext,
         vTexts,
@@ -676,9 +684,32 @@ class _StatementsScreenState extends State<StatementsScreen> {
             pOverrides: widget.settings?.statementRules ?? const {},
           ),
         ),
+        statementsOverdraftSection(
+          pSettings: widget.settings,
+          pMonthOpen:
+              monthForecast(
+                vLines,
+                widget.items.now,
+                pOverrides: widget.settings?.statementRules ?? const {},
+              ) !=
+              null,
+          pUpcoming: paymentsUntil(
+            detectSubscriptions(vLines, pOverrides: widget.settings?.statementRules ?? const {}),
+            DateTime(widget.items.now.year, widget.items.now.month, widget.items.now.day),
+            DateTime(widget.items.now.year, widget.items.now.month + 1, 0),
+          ),
+        ),
       ],
     ],
     [
+      ...statementsYearlySection(
+        pContext,
+        vTexts,
+        pFound: detectSubscriptions(
+          vLines,
+          pOverrides: widget.settings?.statementRules ?? const {},
+        ),
+      ),
       if (widget.settings != null)
         ListenableBuilder(
           listenable: widget.settings!,

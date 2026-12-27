@@ -83,7 +83,6 @@ class StatementsSections {
     final vTotalSpent = vSpent.values.fold(0, (pSum, pValue) => pSum + pValue);
     final vFound = detectSubscriptions(lines, pOverrides: vRules);
     final vByMonth = spendingByMonth(lines, pOverrides: vRules);
-    final vRising = risingCategories(vByMonth);
     final vLeft = leftToLive(lines, vFound, vLastMonth);
     final vStatuses = {
       for (final vStatus in budgetStatuses(lines, vBudgets, vLastMonth, pOverrides: vRules))
@@ -141,21 +140,9 @@ class StatementsSections {
             value: money(vEntry.value.values.fold(0, (pSum, pValue) => pSum + pValue)),
           ),
       ],
-      if (vRising.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        Text(pTexts.statementsRising, style: vTitle),
-        for (final vTrend in vRising)
-          LineRow(
-            label: categoryName(pTexts, vTrend.category),
-            value: money(vTrend.lastCents),
-            hint: pTexts.figAverageBefore(money(vTrend.averageCents)),
-          ),
-      ],
       const SizedBox(height: 16),
       Text(pTexts.statementsRecurring, style: vTitle),
       if (vFound.isEmpty) Text(pTexts.statementsRecurringNone),
-      if (vFound.isNotEmpty)
-        Text(pTexts.statementsRecurringTotal(money(subscriptionsYearlyCents(vFound)))),
       for (final vSub in vFound) _subscription(pTexts, vSub, money, vDay),
       if (vUnseen.isNotEmpty) ...[
         const SizedBox(height: 16),
