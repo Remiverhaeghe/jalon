@@ -149,7 +149,11 @@ class _CategoryDonutState extends State<CategoryDonut> {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
               children: [
-                Icon(categoryIcon(vShare.category), size: 18, color: categoryColor(vShare.category)),
+                Icon(
+                  categoryIcon(vShare.category),
+                  size: 18,
+                  color: categoryColor(vShare.category),
+                ),
                 const SizedBox(width: 8),
                 Expanded(child: Text(StatementsSections.categoryName(vTexts, vShare.category))),
                 Text('${formatMoney(vShare.cents, pLanguage: vLanguage)} · ${vShare.percent} %'),

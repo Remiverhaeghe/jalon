@@ -4,8 +4,16 @@ import 'package:jalon/logic/statement.dart';
 
 List<StatementLine> _year(int pYear, List<int> pMonths, int pSpentCents) => [
   for (final vMonth in pMonths) ...[
-    StatementLine(date: DateTime(pYear, vMonth, 2), label: 'SALAIRE ENTREPRISE TEST', cents: 200000),
-    StatementLine(date: DateTime(pYear, vMonth, 10), label: 'CARREFOUR MARKET', cents: -pSpentCents),
+    StatementLine(
+      date: DateTime(pYear, vMonth, 2),
+      label: 'SALAIRE ENTREPRISE TEST',
+      cents: 200000,
+    ),
+    StatementLine(
+      date: DateTime(pYear, vMonth, 10),
+      label: 'CARREFOUR MARKET',
+      cents: -pSpentCents,
+    ),
   ],
 ];
 

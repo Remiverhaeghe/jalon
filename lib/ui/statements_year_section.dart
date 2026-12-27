@@ -32,10 +32,7 @@ List<Widget> statementsYearSection(
       figures: [
         Figure(label: pTexts.figIncome, value: money(vBalance.incomeCents)),
         Figure(label: pTexts.figSpent, value: money(vBalance.spentCents)),
-        Figure(
-          label: pTexts.yearBalanceSaved,
-          value: money(vBalance.savedCents),
-        ),
+        Figure(label: pTexts.yearBalanceSaved, value: money(vBalance.savedCents)),
       ],
     ),
     if (vChange != null)
