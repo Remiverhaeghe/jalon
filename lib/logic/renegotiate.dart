@@ -37,7 +37,10 @@ List<RenegotiateLead> renegotiateLeads(Iterable<JalonItem> pItems, DateTime pNow
   for (final vItem in pItems) {
     final vAmount = vItem.amountCents;
     final vPeriod = vItem.period;
-    if (vItem.family != DueFamily.subscription || vItem.stopped || vAmount == null || vPeriod == null) {
+    if (vItem.family != DueFamily.subscription ||
+        vItem.stopped ||
+        vAmount == null ||
+        vPeriod == null) {
       continue;
     }
     final vPerYear = 12 ~/ vPeriod.months;
