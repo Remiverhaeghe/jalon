@@ -9,7 +9,7 @@ import 'figure_row.dart';
 
 /// Bilan de l'année lue : entrées, sorties et épargne, avec l'écart des sorties face aux mêmes mois
 /// de l'an dernier. Absent quand l'année compte moins de trois mois lus.
-List<Widget> statementsYearSection(
+List<Widget> statementsYearBalanceSection(
   BuildContext pContext,
   AppLocalizations pTexts, {
   required List<StatementLine> pLines,

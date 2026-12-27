@@ -59,7 +59,7 @@ import 'statements_advances_section.dart';
 import 'statements_documents_section.dart';
 import 'statements_holdings_section.dart';
 import 'statements_loans_section.dart';
-import 'statements_year_section.dart';
+import 'statements_year_balance_section.dart';
 import 'statements_month_section.dart';
 import 'statements_transfers_section.dart';
 import 'statements_trend_sections.dart';
@@ -658,7 +658,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
         pLines: vLines,
         pRules: widget.settings?.statementRules ?? const {},
       ),
-      ...statementsYearSection(
+      ...statementsYearBalanceSection(
         pContext,
         vTexts,
         pLines: vLines,
