@@ -160,3 +160,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - L. Scan de ticket, dictée, widget « reste par jour » et raccourci d'accueil : non faits, ils demandent du natif Android à essayer sur un téléphone ; un widget montrerait aussi des montants sur l'écran d'accueil
 - L (partie). Widget : cap du mois en tête du widget d'accueil, masqué avec les montants ; scan de ticket, dictée et raccourci d'accueil non faits (natif à essayer sur téléphone)
 - Suite du 27 décembre. Bilan de l'année lue (entrées, sorties, épargne, écart avec l'an dernier) ; budgets par famille, avances à deux et préavis de fin de contrat existaient déjà
+- Icônes des familles de budget : un dessin par famille dans les budgets, les alertes, la répartition et le choix d'une famille

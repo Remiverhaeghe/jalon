@@ -7,6 +7,7 @@ import '../logic/category_shares.dart';
 import '../logic/money.dart';
 import '../logic/statement.dart';
 import '../logic/statement_categories.dart';
+import 'category_icon.dart';
 import 'statements_sections.dart';
 
 /// Couleur d'une famille de dépense, la même dans la roue et dans la légende.
@@ -148,14 +149,7 @@ class _CategoryDonutState extends State<CategoryDonut> {
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
               children: [
-                Container(
-                  width: 12,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: categoryColor(vShare.category),
-                    shape: BoxShape.circle,
-                  ),
-                ),
+                Icon(categoryIcon(vShare.category), size: 18, color: categoryColor(vShare.category)),
                 const SizedBox(width: 8),
                 Expanded(child: Text(StatementsSections.categoryName(vTexts, vShare.category))),
                 Text('${formatMoney(vShare.cents, pLanguage: vLanguage)} · ${vShare.percent} %'),
