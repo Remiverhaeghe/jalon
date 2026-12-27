@@ -55,6 +55,7 @@ import 'statements_insights_section.dart';
 import 'money_flow_section.dart';
 import 'statements_flow_section.dart';
 import 'statements_sort_section.dart';
+import 'statements_advances_section.dart';
 import 'statements_documents_section.dart';
 import 'statements_transfers_section.dart';
 import 'statements_trend_sections.dart';
@@ -724,6 +725,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
         pRules: widget.settings?.statementRules ?? const {},
         pSharer: widget.sharer,
       ),
+      if (widget.settings != null)
+        StatementsAdvancesSection(settings: widget.settings!, now: widget.items.now),
       if (widget.settings != null)
         ListenableBuilder(
           listenable: widget.settings!,
