@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import '../logic/activity_log.dart';
+import '../logic/backup.dart';
 import '../logic/self_test.dart';
+import '../state/backup_data.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
@@ -21,7 +25,8 @@ List<String> reportFacts(
   if (pSettings != null) 'réglages écrits : ${pSettings.savedKeys.join(', ')}',
 ];
 
-/// Vérifications de « Tout tester » : données, lecteur de PDF, journal, photos.
+/// Vérifications de « Tout tester » : données, lecteur de PDF, journal, relecture de la sauvegarde,
+/// photos.
 List<SelfCheck> selfChecks(ItemsController pItems, PapersController? pPapers) => [
   SelfCheck('data', () async => '${pItems.allItems.length}'),
   SelfCheck('pdf', () async {
@@ -40,6 +45,18 @@ List<SelfCheck> selfChecks(ItemsController pItems, PapersController? pPapers) =>
     }
 
     return '${ActivityLog.current.entries().length}';
+  }),
+  SelfCheck('restore', () async {
+    final vClear = await buildBackupClear(pItems: pItems, pPapers: pPapers);
+    final vJson = jsonDecode(vClear);
+    final vBack = vJson is Map<String, Object?> && vJson['items'] is String
+        ? importBackup(vJson['items']! as String)
+        : null;
+    if (vBack == null || vBack.length != pItems.allItems.length) {
+      throw StateError('restauration');
+    }
+
+    return '${vBack.length}';
   }),
   SelfCheck('photos', () async {
     if (pPapers?.proofs == null) {

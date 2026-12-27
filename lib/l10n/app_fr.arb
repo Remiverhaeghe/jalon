@@ -528,6 +528,7 @@
   "selfTestData": "Données",
   "selfTestPdf": "Lecteur de PDF",
   "selfTestJournal": "Journal",
+  "selfTestRestore": "Relecture de la sauvegarde",
   "selfTestPhotos": "Stockage des photos",
   "crashNone": "Aucun plantage noté sur ce téléphone.",
   "pcSend": "Tout envoyer au PC",

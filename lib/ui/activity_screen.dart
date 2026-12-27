@@ -57,6 +57,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
       'data': pTexts.selfTestData,
       'pdf': pTexts.selfTestPdf,
       'journal': pTexts.selfTestJournal,
+      'restore': pTexts.selfTestRestore,
       'photos': pTexts.selfTestPhotos,
     };
     setState(() {});

@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Santé : « Tout tester » relit aussi la sauvegarde qu'il vient de fabriquer et vérifie qu'elle redonne le même nombre d'éléments.
 - Patrimoine : le net est relevé chaque mois à chaque changement et une petite courbe des douze derniers mois s'affiche dès deux relevés.
 - Impôts : un écran estime l'impôt sur le revenu (barème 2026, quotient familial plafonné, décote) d'après le revenu net imposable et les parts, avec les taux moyen et marginal ; rien n'est gardé.
 - Retraite : un écran compare la pension estimée au revenu (taux de couverture avec un feu) et donne l'écart, le capital à réunir et le versement mensuel qui y mène.
