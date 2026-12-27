@@ -6,6 +6,7 @@ import 'package:jalon/logic/profiles.dart';
 import 'package:jalon/logic/statement_categories.dart';
 import 'package:jalon/logic/declaration_checklist.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/state/tax_notice_settings.dart';
 import 'package:jalon/storage/settings_store.dart';
 
 void main() {

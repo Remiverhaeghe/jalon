@@ -8,6 +8,7 @@ import 'package:jalon/state/consultation_mode.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/state/tax_notice_settings.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/home_cards.dart';
 import 'package:jalon/logic/rental.dart';

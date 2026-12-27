@@ -10,6 +10,7 @@ import '../logic/rental_reminder.dart';
 import '../logic/tax_installment.dart';
 import '../state/items_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/tax_notice_settings.dart';
 import '../storage/file_sharer.dart';
 import 'tax_hub_screen.dart';
 

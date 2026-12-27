@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/income_tax.dart';
 import '../logic/money.dart';
 import '../state/settings_controller.dart';
+import '../state/tax_notice_settings.dart';
 import 'tax_history_screen.dart';
 import 'figure_row.dart';
 
