@@ -295,6 +295,34 @@ List<MissingPaper> findMissing(List<PaperRule> pRules, List<Paper> pPapers, Date
   return rMissing;
 }
 
+/// Combien de papiers sont attendus au total par les [pRules] jusqu'à [pNow], et combien sont là :
+/// « 10 sur 12 ». Même calendrier que [findMissing].
+({int have, int expected}) paperCoverage(
+  List<PaperRule> pRules,
+  List<Paper> pPapers,
+  DateTime pNow,
+) {
+  var rExpected = 0;
+  for (final vRule in pRules) {
+    final vCadence = vRule.effectiveCadence;
+    if (vCadence == PaperCadence.once) {
+      rExpected++;
+      continue;
+    }
+    final vLast = _lastExpected(vRule, vCadence, pNow);
+    var vPeriod = periodOf(vRule.from, vCadence);
+    while (!vPeriod.isAfter(vLast)) {
+      rExpected++;
+      vPeriod = vCadence == PaperCadence.yearly
+          ? DateTime(vPeriod.year + 1)
+          : DateTime(vPeriod.year, vPeriod.month + 1);
+    }
+  }
+  final vMissing = findMissing(pRules, pPapers, pNow).length;
+
+  return (have: rExpected - vMissing, expected: rExpected);
+}
+
 DateTime _lastExpected(PaperRule pRule, PaperCadence pCadence, DateTime pNow) {
   final vEnd = pRule.to == null ? null : periodOf(pRule.to!, pCadence);
   final vLimit = pCadence == PaperCadence.yearly
