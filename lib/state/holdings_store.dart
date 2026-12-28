@@ -23,7 +23,9 @@ extension HoldingsSettings on SettingsController {
 
   List<Holding> get holdings => holdingsFromJson(rawSetting('holdings'));
 
-  Future<void> setHolding(Holding pHolding) async {
+  /// Enregistre un compte ; sans date de mise à jour, il prend celle d'aujourd'hui.
+  Future<void> setHolding(Holding pSaved) async {
+    final pHolding = pSaved.updatedOn == null ? pSaved.stamped(DateTime.now()) : pSaved;
     final vAll = holdings;
     final vIndex = vAll.indexWhere((pOther) => pOther.id == pHolding.id);
     if (vIndex >= 0) {

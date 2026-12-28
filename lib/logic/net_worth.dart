@@ -17,6 +17,7 @@ class Holding {
     required this.cents,
     this.ownerId = '',
     this.place,
+    this.updatedOn,
   });
 
   final String id;
@@ -28,6 +29,19 @@ class Holding {
   /// Lieu choisi à la saisie ; null pour un ancien compte, le lieu se lit alors à son nom.
   final HoldingPlace? place;
 
+  /// Jour de la dernière mise à jour de la valeur ; null pour un ancien compte jamais daté.
+  final DateTime? updatedOn;
+
+  Holding stamped(DateTime pDay) => Holding(
+    id: id,
+    name: name,
+    kind: kind,
+    cents: cents,
+    ownerId: ownerId,
+    place: place,
+    updatedOn: DateTime(pDay.year, pDay.month, pDay.day),
+  );
+
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,
@@ -35,6 +49,7 @@ class Holding {
     'cents': cents,
     if (ownerId.isNotEmpty) 'owner': ownerId,
     if (place != null) 'place': place!.name,
+    if (updatedOn != null) 'on': updatedOn!.toIso8601String().substring(0, 10),
   };
 
   static Holding? fromJson(Object? pJson) {
@@ -56,6 +71,7 @@ class Holding {
       cents: vCents,
       ownerId: vOwner is String ? vOwner : '',
       place: HoldingPlace.values.where((pOne) => pOne.name == pJson['place']).firstOrNull,
+      updatedOn: pJson['on'] is String ? DateTime.tryParse(pJson['on'] as String) : null,
     );
   }
 }
