@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Prêts et assurance habitation repris sans saisie : un tableau d'amortissement crée le crédit (capital restant dû, taux, durée) ou met à jour celui de même nom et de même fin ; les conditions particulières d'une assurance habitation créent l'abonnement annuel (cotisation, échéance) ou mettent à jour celui qui existe. Annulable après l'import.
 - Patrimoine : un bloc « Où est mon argent » range les comptes par lieu (banque, assurance vie, bourse, PEE ou PERCO) avec le total, la part et le nombre de comptes de chacun ; le lieu se choisit à la saisie, et se lit au nom du compte pour les comptes déjà saisis.
 - Papiers : chaque dossier montre deux fractions au lieu de deux pastilles brutes, les papiers là sur les papiers attendus (« 10/12 ») et les démarches faites sur le total (« 3/8 »), grisées quand tout y est.
 - Accueil : quand un profil est choisi, les démarches sans réponse et le compte des papiers en retard de la barre d'état ne montrent plus que les dossiers de cette personne.

@@ -196,6 +196,7 @@ Future<bool> importPaper(
           pItems: items,
           pUndo: vUndo,
           pHoldingName: vTexts.paperKindLifeInsurance,
+          pHomeInsuranceName: vTexts.homeInsuranceName,
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
           pPaper: vPaper,
@@ -579,6 +580,8 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.invoice)) pTexts.importInvoiceDone,
   if (pFilled.contains(PaperFill.holding)) pTexts.importHoldingDone,
   if (pFilled.contains(PaperFill.bill)) pTexts.importBillDone,
+  if (pFilled.contains(PaperFill.loan)) pTexts.importLoanDone,
+  if (pFilled.contains(PaperFill.homeInsurance)) pTexts.importHomeInsuranceDone,
   if (pFilled.contains(PaperFill.settlement)) pTexts.importSettlementDone,
 ];
 
