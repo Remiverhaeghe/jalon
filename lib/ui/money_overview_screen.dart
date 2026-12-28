@@ -5,10 +5,12 @@ import '../logic/money.dart';
 import '../logic/money_overview.dart';
 import '../logic/net_worth.dart';
 import '../state/money_overview_store.dart';
+import '../state/placement_store.dart';
 import '../state/settings_controller.dart';
 import 'advances_screen.dart';
 import 'holdings_screen.dart';
 import 'loans_screen.dart';
+import 'placement_screen.dart';
 
 Color _lightColor(BuildContext pContext, MoneyLight pLight) => switch (pLight) {
   MoneyLight.good => Colors.green.shade400,
@@ -101,6 +103,16 @@ class MoneyOverviewScreen extends StatelessWidget {
                 pTitle: vTexts.moneyOverviewSaved,
                 pValue: vMoney(vOne.netCents),
                 pOnTap: () => open(() => HoldingsScreen(settings: settings, now: now)),
+              ),
+              _tile(
+                pContext,
+                pKey: const Key('money-placement'),
+                pLight: null,
+                pIcon: Icons.savings_outlined,
+                pTitle: vTexts.placementOpen,
+                pValue:
+                    '${vTexts.placementLivretA} ${(settings.placementRates.first.rateBp / 100).toStringAsFixed(2)} %',
+                pOnTap: () => open(() => PlacementScreen(settings: settings)),
               ),
               _tile(
                 pContext,

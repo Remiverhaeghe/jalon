@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- « Où placer mon argent » (dans Mon argent) : à partir du solde du compte courant et des dépenses du mois, garde une réserve de deux mois, puis place le reste du meilleur taux au moins bon (LEP si on y a droit, Livret A, LDDS, puis PEL et assurance vie sur demande) dans la limite des plafonds, en tenant compte de ce qui y est déjà ; gain estimé par an. Taux de décembre 2026 réglables à la main ; simulation, pas un conseil.
 - Accueil : quand un profil est choisi, les démarches sans réponse et le compte des papiers en retard de la barre d'état ne montrent plus que les dossiers de cette personne.
 - Bilans : le bilan de l'argent se lit compte par compte (banque et compte du relevé), puis pour l'ensemble des comptes ; les virements entre ses comptes sont écartés sur l'ensemble, et un compte d'un autre profil n'apparaît pas quand un profil est choisi.
 - Avis d'impôt sur le revenu : le solde est repris sans saisie, une somme à payer devient un à-faire « payer » avec sa date limite, une somme remboursée un à-faire daté du virement ; l'un et l'autre se cochent seuls quand le prélèvement ou le versement de la même somme apparaît dans les relevés.
