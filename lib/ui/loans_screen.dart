@@ -112,6 +112,26 @@ class LoansScreen extends StatelessWidget {
               pTexts.loansInterestYear(now.year - 1, pMoney(vLastYear)),
               key: Key('loan-interest-year-${pLoan.id}'),
             ),
+          if (settings.rental.units.isNotEmpty)
+            PopupMenuButton<String>(
+              key: Key('loan-unit-${pLoan.id}'),
+              onSelected: (pId) => settings.setLoan(pLoan.withRentalUnit(pId)),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: '', child: Text(pTexts.loansUnitNone)),
+                for (final vUnit in settings.rental.units)
+                  PopupMenuItem(value: vUnit.id, child: Text(vUnit.name)),
+              ],
+              child: Text(
+                settings.rental.units.any((pUnit) => pUnit.id == pLoan.rentalUnitId)
+                    ? pTexts.loansUnitLinked(
+                        settings.rental.units
+                            .firstWhere((pUnit) => pUnit.id == pLoan.rentalUnitId)
+                            .name,
+                      )
+                    : pTexts.loansUnitLink,
+                style: TextStyle(color: Theme.of(pContext).colorScheme.primary),
+              ),
+            ),
           Text(
             pTexts.loansFreed(pMoney(pLoan.paymentCents)),
             key: Key('loan-freed-${pLoan.id}'),

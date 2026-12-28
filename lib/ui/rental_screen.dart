@@ -3,6 +3,8 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/key_figures.dart';
+import '../logic/loan_rental.dart';
+import '../logic/loans.dart';
 import '../logic/money.dart';
 import '../logic/rental.dart';
 import '../logic/rental_reminder.dart';
@@ -12,6 +14,7 @@ import '../logic/rental_yield.dart';
 import '../logic/vacancy.dart';
 import '../logic/text_pdf.dart';
 import '../state/items_controller.dart';
+import '../state/loans_store.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'key_tiles.dart';
@@ -431,6 +434,17 @@ class _RentalScreenState extends State<RentalScreen> {
                 pTexts.rentalWorks(pMoney(vWorks.deductible), pMoney(vWorks.notDeductible)),
                 style: vTheme.textTheme.bodySmall,
               ),
+            for (final vLoan in _settings.loans.where((pLoan) => pLoan.rentalUnitId == pUnit.id))
+              if (loanInterestExpense(vLoan, _year) case final RentalExpense vInterest)
+                TextButton.icon(
+                  key: Key('rental-loan-interest-${vLoan.id}'),
+                  onPressed: () =>
+                      _settings.setRental(_settings.rental.withExpense(vInterest)),
+                  icon: const Icon(Icons.percent),
+                  label: Text(
+                    pTexts.rentalLoanInterest(vLoan.name, pMoney(vInterest.amountCents)),
+                  ),
+                ),
             TextButton.icon(
               key: Key('rental-add-expense-${pUnit.id}'),
               onPressed: () => _addExpense(pUnit),
