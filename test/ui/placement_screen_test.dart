@@ -103,4 +103,34 @@ void main() {
     expect(vSettings.accountBalanceCents, 150000);
     expect(vSettings.placementSpentCents, 30050);
   });
+
+  testWidgets('la projection, la précaution et les plafonds s\'affichent', (pTester) async {
+    final vSettings = await _settings();
+    await vSettings.setAccountBalance(1000000);
+    await vSettings.setPlacementSpent(200000);
+    await vSettings.setPlacementMonthly(10000);
+    await vSettings.setHolding(
+      const Holding(
+        id: 'a',
+        name: 'Livret A fictif',
+        kind: HoldingKind.available,
+        cents: 2295000,
+      ),
+    );
+    await pTester.pumpWidget(localized(PlacementScreen(settings: vSettings)));
+
+    expect(find.byKey(const Key('placement-precaution-good')), findsOneWidget);
+    expect(find.byKey(const Key('placement-ceiling-livretA')), findsOneWidget);
+    expect(vSettings.placementMonthlyCents, 10000);
+  });
+
+  testWidgets('sans placement possible, pas de projection', (pTester) async {
+    final vSettings = await _settings();
+    await vSettings.setAccountBalance(100000);
+    await vSettings.setPlacementSpent(100000);
+    await pTester.pumpWidget(localized(PlacementScreen(settings: vSettings)));
+
+    expect(find.byKey(const Key('placement-projection')), findsNothing);
+    expect(find.byKey(const Key('placement-precaution-bad')), findsOneWidget);
+  });
 }

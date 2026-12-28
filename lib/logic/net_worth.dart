@@ -18,6 +18,7 @@ class Holding {
     this.ownerId = '',
     this.place,
     this.updatedOn,
+    this.openedOn,
   });
 
   final String id;
@@ -32,6 +33,10 @@ class Holding {
   /// Jour de la dernière mise à jour de la valeur ; null pour un ancien compte jamais daté.
   final DateTime? updatedOn;
 
+  /// Jour d'ouverture, quand il est connu : il sert aux dates clés (huit ans d'une assurance vie,
+  /// cinq ans d'un PEA).
+  final DateTime? openedOn;
+
   Holding stamped(DateTime pDay) => Holding(
     id: id,
     name: name,
@@ -40,6 +45,7 @@ class Holding {
     ownerId: ownerId,
     place: place,
     updatedOn: DateTime(pDay.year, pDay.month, pDay.day),
+    openedOn: openedOn,
   );
 
   Map<String, Object?> toJson() => {
@@ -50,6 +56,7 @@ class Holding {
     if (ownerId.isNotEmpty) 'owner': ownerId,
     if (place != null) 'place': place!.name,
     if (updatedOn != null) 'on': updatedOn!.toIso8601String().substring(0, 10),
+    if (openedOn != null) 'open': openedOn!.toIso8601String().substring(0, 10),
   };
 
   static Holding? fromJson(Object? pJson) {
@@ -72,6 +79,7 @@ class Holding {
       ownerId: vOwner is String ? vOwner : '',
       place: HoldingPlace.values.where((pOne) => pOne.name == pJson['place']).firstOrNull,
       updatedOn: pJson['on'] is String ? DateTime.tryParse(pJson['on'] as String) : null,
+      openedOn: pJson['open'] is String ? DateTime.tryParse(pJson['open'] as String) : null,
     );
   }
 }

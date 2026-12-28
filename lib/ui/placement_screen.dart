@@ -4,6 +4,8 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/euro_amount.dart';
 import '../logic/money.dart';
 import '../logic/placement.dart';
+import '../logic/wealth_outlook.dart';
+import '../logic/net_worth.dart';
 import '../state/holdings_store.dart';
 import '../state/placement_store.dart';
 import '../state/settings_controller.dart';
@@ -53,6 +55,20 @@ class PlacementScreen extends StatelessWidget {
     }
   }
 
+  Map<SavingsProduct, int> _held() => settings.placementHeld([
+    for (final vOne in settings.holdings) (name: vOne.name, cents: vOne.cents),
+  ]);
+
+  /// L'argent disponible : les comptes et placements disponibles suivis, sinon le solde saisi.
+  ({int months, PrecautionLevel level})? _precautionOf(int? pBalance) {
+    final vTracked = settings.holdings.where((pOne) => pOne.kind == HoldingKind.available);
+    final vAvailable = vTracked.isEmpty
+        ? (pBalance ?? 0)
+        : vTracked.fold(0, (pSum, pOne) => pSum + pOne.cents);
+
+    return precaution(vAvailable, settings.placementSpentCents);
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -71,9 +87,7 @@ class PlacementScreen extends StatelessWidget {
               : placementPlan(
                   pBalanceCents: vBalance,
                   pMonthlySpentCents: settings.placementSpentCents,
-                  pHeld: settings.placementHeld([
-                    for (final vOne in settings.holdings) (name: vOne.name, cents: vOne.cents),
-                  ]),
+                  pHeld: _held(),
                   pRates: vRates,
                   pLepEligible: settings.placementLep,
                   pLongTerm: settings.placementLongTerm,
@@ -106,6 +120,21 @@ class PlacementScreen extends StatelessWidget {
                   final vCents = parseEuroCents(pText);
                   if (vCents != null) {
                     settings.setPlacementSpent(vCents);
+                  }
+                },
+              ),
+              const SizedBox(height: 12),
+              TextFormField(
+                key: const Key('placement-monthly'),
+                initialValue: settings.placementMonthlyCents == 0
+                    ? ''
+                    : (settings.placementMonthlyCents / 100).toStringAsFixed(2),
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                decoration: InputDecoration(labelText: vTexts.placementMonthly),
+                onFieldSubmitted: (pText) {
+                  final vCents = parseEuroCents(pText);
+                  if (vCents != null) {
+                    settings.setPlacementMonthly(vCents);
                   }
                 },
               ),
@@ -159,6 +188,54 @@ class PlacementScreen extends StatelessWidget {
                     ),
                 ],
               ],
+              if (vPlan != null && vPlan.lines.isNotEmpty) ...[
+                const SizedBox(height: 8),
+                Builder(
+                  builder: (pContext) {
+                    final vOutlook = projection(
+                      pPlan: vPlan,
+                      pMonthlyCents: settings.placementMonthlyCents,
+                      pRates: vRates,
+                    );
+
+                    return Card(
+                      key: const Key('placement-projection'),
+                      child: ListTile(
+                        title: Text(
+                          vTexts.placementProjection(
+                            vOutlook.years,
+                            vMoney(vOutlook.withPlanCents),
+                          ),
+                        ),
+                        subtitle: Text(vTexts.placementProjectionAccount(vMoney(vOutlook.onAccountCents))),
+                      ),
+                    );
+                  },
+                ),
+              ],
+              if (_precautionOf(vBalance) case final vSafe?)
+                ListTile(
+                  key: Key('placement-precaution-${vSafe.level.name}'),
+                  leading: Icon(
+                    Icons.circle,
+                    color: switch (vSafe.level) {
+                      PrecautionLevel.good => Colors.green.shade400,
+                      PrecautionLevel.watch => Colors.amber.shade600,
+                      PrecautionLevel.bad => Theme.of(pContext).colorScheme.error,
+                    },
+                  ),
+                  title: Text(vTexts.placementPrecaution(vSafe.months)),
+                ),
+              for (final vAlert in ceilingAlerts(_held(), vRates))
+                ListTile(
+                  key: Key('placement-ceiling-${vAlert.product.name}'),
+                  leading: Icon(Icons.warning_amber, color: Colors.amber.shade600),
+                  title: Text(
+                    vAlert.state == CeilingState.full
+                        ? vTexts.placementCeilingFull(_productLabel(vTexts, vAlert.product))
+                        : vTexts.placementCeilingAlmost(_productLabel(vTexts, vAlert.product)),
+                  ),
+                ),
               const SizedBox(height: 16),
               Text(vTexts.placementRates, style: Theme.of(pContext).textTheme.labelLarge),
               for (final vRate in vRates)
