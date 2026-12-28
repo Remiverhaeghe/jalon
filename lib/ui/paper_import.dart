@@ -13,7 +13,7 @@ import '../logic/tax_notice.dart';
 import '../net/pc_link.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
-import '../state/tax_sheet_apply.dart';
+import '../state/paper_fill.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/proof_store.dart';
 import 'paper_batch_import.dart';
@@ -177,21 +177,22 @@ Future<bool> importPaper(
     }
   }
   await pPapers.addPapers([vPaper]);
-  final vTax = vReading.tax;
-  final vTaxFilled =
-      settings != null &&
-      vTax != null &&
-      vPaper.kind == PaperKind.taxNotice &&
-      await applyTaxSheet(settings, vTax);
-  vSpan.end('papier rangé : ${vPaper.kind.name}${vTaxFilled ? ', avis repris dans le suivi' : ''}');
+  final vFilled = settings == null
+      ? const <PaperFill>{}
+      : await fillFromPaper(
+          pSettings: settings,
+          pPaper: vPaper,
+          pReading: vReading,
+          pFolders: pPapers.folders,
+        );
+  vSpan.end(
+    'papier rangé : ${vPaper.kind.name}'
+    '${vFilled.isEmpty ? '' : ', repris : ${vFilled.map((pFill) => pFill.name).join(', ')}'}',
+  );
   final vFolder = pPapers.folders.firstWhere((pFolder) => pFolder.id == vPaper.folderId);
   vMessenger.showSnackBar(
     SnackBar(
-      content: Text(
-        vTaxFilled
-            ? '${vTexts.importDone(vFolder.name)}\n${vTexts.importTaxDone}'
-            : vTexts.importDone(vFolder.name),
-      ),
+      content: Text([vTexts.importDone(vFolder.name), ..._filledTexts(vTexts, vFilled)].join('\n')),
       action: SnackBarAction(
         key: const Key('import-another'),
         label: vTexts.importAnother,
@@ -534,3 +535,9 @@ String? _taxLine(AppLocalizations pTexts, String pLanguage, TaxSheet pSheet) {
 
   return null;
 }
+
+/// Une phrase par chose reprise toute seule à l'import.
+List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
+  if (pFilled.contains(PaperFill.tax)) pTexts.importTaxDone,
+  if (pFilled.contains(PaperFill.payslip)) pTexts.importPayslipDone,
+];

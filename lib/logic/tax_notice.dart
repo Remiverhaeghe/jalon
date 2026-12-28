@@ -14,6 +14,10 @@ String _fold(String pText) => pText
     .replaceAll(RegExp('[ùûü]'), 'u')
     .replaceAll('\u00a0', ' ');
 
+/// Le texte sans accents ni majuscules, colonnes conservées : chaque caractère garde sa place, pour
+/// qu'une lecture par position (bulletin de paie) reste juste.
+String foldKeepingLayout(String pText) => _fold(pText);
+
 /// Le taux (en pourcent) écrit après « taux de prélèvement », « taux personnalisé » ou « taux du
 /// foyer » ; null quand rien de sûr n'est lu ou que la valeur sort de 0 à 45 %.
 double? readTaxRate(String pText) {

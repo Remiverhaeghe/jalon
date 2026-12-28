@@ -7,6 +7,8 @@ library;
 import 'paper_contact.dart';
 import 'paper_person.dart';
 import 'papers.dart';
+import 'payslip_reader.dart';
+import 'payslips.dart';
 import 'tax_notice.dart';
 import 'text_quality.dart';
 
@@ -159,6 +161,10 @@ class PaperReading {
   /// seulement quand le papier est rangé comme avis d'impôt.
   final TaxSheet? tax;
 
+  /// Ce que dit un bulletin de paie (salaire de base, taux, primes, congés) ; null si le papier
+  /// n'en est pas un ou si son mois n'est pas lu.
+  final PayslipFacts? payslip;
+
   bool get isEmpty =>
       kind == null && period == null && folderId == null && person == null && contact == null;
 }
@@ -309,5 +315,6 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
       final TaxSheet vSheet when !taxSheetIsEmpty(vSheet) => vSheet,
       _ => null,
     },
+    payslip: vKind == PaperKind.payslip && vPeriod != null ? readPayslip(pText, vPeriod) : null,
   );
 }

@@ -103,6 +103,7 @@
   "importTaxReference": "Reference taxable income taken over: {amount}",
   "@importTaxReference": {"placeholders": {"amount": {"type": "String"}}},
   "importTaxDone": "Tax notice taken over into the follow-up.",
+  "importPayslipDone": "Payslip taken over into the payslip check.",
   "importSave": "File it",
   "importDuplicateTitle": "Already filed",
   "importDuplicateBody": "A \"{kind}\" paper already exists for {period} in this folder.",

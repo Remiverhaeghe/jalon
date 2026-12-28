@@ -9,7 +9,7 @@ import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
-import '../state/tax_sheet_apply.dart';
+import '../state/paper_fill.dart';
 import 'paper_import.dart';
 import 'paper_text.dart';
 
@@ -105,29 +105,32 @@ Future<bool> importPaperBatch(
       if (!vKeep.contains(vRow.proof)) vRow,
   ]);
   await pPapers.addPapers(vChosen);
-  var vTaxFilled = false;
+  final vFilled = <PaperFill>{};
   if (settings != null) {
-    for (final vRow in vRows) {
-      final vTax = vRow.reading.tax;
-      if (vTax != null &&
-          vChosen.any(
-            (pPaper) => pPaper.proof == vRow.proof && pPaper.kind == PaperKind.taxNotice,
-          ) &&
-          await applyTaxSheet(settings, vTax)) {
-        vTaxFilled = true;
-      }
+    for (final vPaper in vChosen) {
+      final vRow = vRows.firstWhere((pRow) => pRow.proof == vPaper.proof);
+      vFilled.addAll(
+        await fillFromPaper(
+          pSettings: settings,
+          pPaper: vPaper,
+          pReading: vRow.reading,
+          pFolders: pPapers.folders,
+        ),
+      );
     }
   }
   vSpan.end(
     '${vChosen.length} papiers rangés sur ${vRows.length}'
-    '${vTaxFilled ? ', avis repris dans le suivi' : ''}',
+    '${vFilled.isEmpty ? '' : ', repris : ${vFilled.map((pFill) => pFill.name).join(', ')}'}',
   );
   vMessenger.showSnackBar(
     SnackBar(
       content: Text(
-        vTaxFilled
-            ? '${vTexts.importManyDone(vChosen.length)}\n${vTexts.importTaxDone}'
-            : vTexts.importManyDone(vChosen.length),
+        [
+          vTexts.importManyDone(vChosen.length),
+          if (vFilled.contains(PaperFill.tax)) vTexts.importTaxDone,
+          if (vFilled.contains(PaperFill.payslip)) vTexts.importPayslipDone,
+        ].join('\n'),
       ),
     ),
   );

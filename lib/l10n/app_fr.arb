@@ -105,6 +105,7 @@
   "importTaxReference": "Revenu fiscal de référence repris : {amount}",
   "@importTaxReference": {"placeholders": {"amount": {"type": "String"}}},
   "importTaxDone": "Avis d'impôt repris dans le suivi.",
+  "importPayslipDone": "Bulletin repris dans le contrôle des bulletins.",
   "importSave": "Ranger",
   "importDuplicateTitle": "Déjà rangé",
   "importDuplicateBody": "Un papier « {kind} » existe déjà pour {period} dans ce dossier.",
