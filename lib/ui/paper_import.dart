@@ -453,7 +453,8 @@ class _ImportDialogState extends State<_ImportDialog> {
                     ],
                   ),
                 ),
-            if (widget.willFillTax && _fillLine(vTexts, vLocale, vReading, _kind) case final String vFill)
+            if (widget.willFillTax)
+              if (_fillLine(vTexts, vLocale, vReading, _kind) case final String vFill)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
@@ -568,10 +569,12 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
 
 /// Ce qui sera repris tout seul d'un bulletin ou d'une pièce d'identité, annoncé avant de ranger.
 String? _fillLine(AppLocalizations pTexts, String pLocale, PaperReading pReading, PaperKind pKind) {
-  if (pKind == PaperKind.payslip && pReading.payslip case final PayslipFacts vSlip) {
+  final vSlip = pReading.payslip;
+  if (pKind == PaperKind.payslip && vSlip != null) {
     return pTexts.importPayslipLine(DateFormat.yMMMM(pLocale).format(vSlip.period));
   }
-  if (pKind == PaperKind.identity && pReading.identity?.expires case final DateTime vDate) {
+  final vDate = pReading.identity?.expires;
+  if (pKind == PaperKind.identity && vDate != null) {
     return pTexts.importIdentityLine(DateFormat.yMMMd(pLocale).format(vDate));
   }
 

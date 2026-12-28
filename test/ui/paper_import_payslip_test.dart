@@ -4,8 +4,6 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
-import 'package:jalon/state/tax_history_store.dart';
-import 'package:jalon/state/tax_notice_settings.dart';
 import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/papers_screen.dart';
