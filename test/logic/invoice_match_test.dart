@@ -28,7 +28,9 @@ void main() {
 
   test('un abonnement arrêté n\'est pas retenu', () {
     expect(
-      matchSubscriptionByVendor([sampleSubscription(pName: 'Gaz Test', pStopped: true)], 'gaz test'),
+      matchSubscriptionByVendor([
+        sampleSubscription(pName: 'Gaz Test', pStopped: true),
+      ], 'gaz test'),
       isNull,
     );
   });
