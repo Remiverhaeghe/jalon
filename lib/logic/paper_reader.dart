@@ -66,6 +66,7 @@ const paperKeywords = <PaperKind, List<String>>{
     "avis d'impot",
     'impot sur le revenu',
     'taxe fonciere',
+    'taxes foncieres',
     'avis de situation declarative',
     'direction generale des finances publiques',
     'revenu fiscal de reference',
