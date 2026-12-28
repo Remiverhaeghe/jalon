@@ -5,6 +5,11 @@
 ### Modifié
 
 - Organisation de l'appli par domaine : cinq onglets (Aujourd'hui, Argent, Papiers, Maison et voiture, Plus). Argent réunit vue d'ensemble, relevés, patrimoine, crédits, retraite, impôts, bilans et budget ; Papiers sort de Plus ; Maison et voiture accueille garanties et déménagement ; l'agenda passe en icône dans Aujourd'hui ; le choix de la personne est en haut de chaque onglet.
+- Prêts et assurance habitation repris sans saisie : un tableau d'amortissement crée le crédit (capital restant dû, taux, durée) ou met à jour celui de même nom et de même fin ; les conditions particulières d'une assurance habitation créent l'abonnement annuel (cotisation, échéance) ou mettent à jour celui qui existe. Annulable après l'import.
+- Patrimoine : un bloc « Où est mon argent » range les comptes par lieu (banque, assurance vie, bourse, PEE ou PERCO) avec le total, la part et le nombre de comptes de chacun ; le lieu se choisit à la saisie, et se lit au nom du compte pour les comptes déjà saisis.
+- Papiers : chaque dossier montre deux fractions au lieu de deux pastilles brutes, les papiers là sur les papiers attendus (« 10/12 ») et les démarches faites sur le total (« 3/8 »), grisées quand tout y est.
+- Accueil : quand un profil est choisi, les démarches sans réponse et le compte des papiers en retard de la barre d'état ne montrent plus que les dossiers de cette personne.
+- Bilans : le bilan de l'argent se lit compte par compte (banque et compte du relevé), puis pour l'ensemble des comptes ; les virements entre ses comptes sont écartés sur l'ensemble, et un compte d'un autre profil n'apparaît pas quand un profil est choisi.
 - Avis d'impôt sur le revenu : le solde est repris sans saisie, une somme à payer devient un à-faire « payer » avec sa date limite, une somme remboursée un à-faire daté du virement ; l'un et l'autre se cochent seuls quand le prélèvement ou le versement de la même somme apparaît dans les relevés.
 - Bulletins : le « net payé » du bulletin est lu à l'import et comparé au virement du relevé : « versé le … » quand les deux concordent, « écart … avec le bulletin » sinon.
 - À-faire « payer » : un à-faire dont le titre porte une somme (taxe foncière reprise d'un avis) se coche tout seul quand un prélèvement de la même somme apparaît dans les relevés rangés, de deux mois avant à un mois après sa date limite.

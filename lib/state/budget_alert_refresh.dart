@@ -5,10 +5,12 @@ import '../logic/month_cap.dart';
 import '../logic/papers.dart';
 import '../logic/profiles.dart';
 import '../logic/statement.dart';
+import '../logic/statement_bank.dart';
 import '../logic/statement_review.dart';
 import '../logic/statement_watch.dart';
 import '../logic/statement_text.dart';
 import '../storage/pdf_text.dart';
+import '../storage/proof_store.dart';
 import 'cap_reserve_store.dart';
 import 'papers_controller.dart';
 import 'todo_settle_apply.dart';
@@ -74,6 +76,93 @@ Future<void> refreshBudgetAlerts({
       ),
     ),
   );
+}
+
+/// Un compte et ses opérations : [label] se lit « Banque · Compte » (ou le nom du dossier quand le
+/// relevé ne dit rien), [ownerId] est le profil du dossier (vide pour « moi »).
+typedef StatementAccount = ({String label, String ownerId, List<StatementLine> lines});
+
+/// Relevés rangés dans les dossiers, lus compte par compte : pour chaque compte, les [pMax] relevés
+/// les plus récents fusionnés. Un compte ne se mélange jamais à un autre, même pour deux lignes
+/// identiques. Les scans et les dossiers chiffrés ne sont pas relus ; rien du contenu n'est
+/// journalisé.
+Future<List<StatementAccount>> storedStatementAccounts({
+  required PapersController pPapers,
+  int pMax = budgetRefreshMax,
+  PdfTextReader pPdfReader = readPdfText,
+}) async {
+  final vStore = pPapers.proofs;
+  if (vStore == null) {
+    return const [];
+  }
+  final vGroups = <String, List<Paper>>{};
+  final vOwners = <String, String>{};
+  for (final vFolder in pPapers.folders) {
+    for (final vPaper in pPapers.papersFor(vFolder.id)) {
+      if (vPaper.kind != PaperKind.bankStatement || vPaper.proof == null) {
+        continue;
+      }
+      final vLabel = statementAccountLabel(vPaper, vFolder.name);
+      final vKey = '${vFolder.ownerId}|$vLabel';
+      vGroups.putIfAbsent(vKey, () => []).add(vPaper);
+      vOwners[vKey] = vFolder.ownerId;
+    }
+  }
+  final rAccounts = <StatementAccount>[];
+  for (final vEntry in vGroups.entries) {
+    final vPapers = vEntry.value..sort((pA, pB) => pB.period.compareTo(pA.period));
+    final vLines = await _readStatements(vStore, vPapers.take(pMax), pPdfReader);
+    if (vLines.isNotEmpty) {
+      rAccounts.add((
+        label: vEntry.key.substring(vEntry.key.indexOf('|') + 1),
+        ownerId: vOwners[vEntry.key] ?? '',
+        lines: vLines,
+      ));
+    }
+  }
+
+  return rAccounts..sort((pA, pB) => pA.label.compareTo(pB.label));
+}
+
+/// « Société Générale · Compte courant 00012345678 » : la banque et le compte d'un relevé rangé ;
+/// [pFolderName] quand le relevé ne donne ni l'un ni l'autre.
+String statementAccountLabel(Paper pPaper, String pFolderName) {
+  final vBank = StatementBank.fromId(pPaper.bank);
+  final vText = [
+    if (vBank != null && vBank != StatementBank.unknown) vBank.label,
+    if (pPaper.account != null) pPaper.account!,
+  ].join(' · ');
+
+  return vText.isEmpty ? pFolderName : vText;
+}
+
+Future<List<StatementLine>> _readStatements(
+  ProofStore pStore,
+  Iterable<Paper> pPapers,
+  PdfTextReader pPdfReader,
+) async {
+  final vFiles = <List<StatementLine>>[];
+  for (final vPaper in pPapers) {
+    // Une pause entre deux relevés laisse l'écran respirer pendant la lecture des PDF
+    await Future<void>.delayed(Duration.zero);
+    final vBinary = await pStore.read(vPaper.proof!);
+    if (vBinary == null) {
+      continue;
+    }
+    final vIsPdf = isPdfBytes(vBinary);
+    final String vText;
+    try {
+      vText = vIsPdf ? pPdfReader(vBinary) : utf8.decode(vBinary, allowMalformed: true);
+    } on Object {
+      continue;
+    }
+    final vLines = statementFromText(vText, pIsPdf: vIsPdf)?.lines;
+    if (vLines != null && vLines.isNotEmpty) {
+      vFiles.add(vLines);
+    }
+  }
+
+  return mergeStatements(vFiles);
 }
 
 /// Opérations des relevés rangés dans les dossiers, les [pMax] plus récents, fusionnées. Les scans

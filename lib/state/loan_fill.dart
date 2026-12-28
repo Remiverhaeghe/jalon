@@ -1,0 +1,107 @@
+import '../logic/due.dart';
+import '../logic/home_insurance_reader.dart';
+import '../logic/item.dart';
+import '../logic/loan_schedule_reader.dart';
+import '../logic/loans.dart';
+import 'items_controller.dart';
+import 'loans_store.dart';
+import 'settings_controller.dart';
+
+/// Met un tableau d'amortissement dans les crédits : le crédit de même nom et de même mois de fin
+/// est mis à jour, sinon un nouveau est créé. Renvoie faux quand rien ne change. L'annulation est
+/// ajoutée à [pUndo].
+Future<bool> fillLoan(
+  SettingsController pSettings,
+  LoanSchedule pSchedule,
+  String pOwnerId,
+  String pNewId,
+  List<Future<void> Function()>? pUndo,
+) async {
+  final vEnd = DateTime(
+    pSchedule.firstPayment.year,
+    pSchedule.firstPayment.month + pSchedule.months - 1,
+  );
+  final vOld = pSettings.loans
+      .where((pLoan) => pLoan.name == pSchedule.name && pLoan.endMonth == vEnd)
+      .firstOrNull;
+  if (vOld != null &&
+      vOld.principalCents == pSchedule.principalCents &&
+      vOld.rateBp == pSchedule.rateBp &&
+      vOld.months == pSchedule.months &&
+      vOld.firstPayment == pSchedule.firstPayment) {
+    return false;
+  }
+  final vLoan = Loan(
+    id: vOld?.id ?? pNewId,
+    name: pSchedule.name,
+    principalCents: pSchedule.principalCents,
+    rateBp: pSchedule.rateBp,
+    months: pSchedule.months,
+    firstPayment: pSchedule.firstPayment,
+    ownerId: vOld?.ownerId ?? pOwnerId,
+  );
+  await pSettings.setLoan(vLoan);
+  pUndo?.add(() => vOld == null ? pSettings.removeLoan(vLoan.id) : pSettings.setLoan(vOld));
+
+  return true;
+}
+
+/// La prochaine échéance annuelle à partir de [pNow] (aujourd'hui compris).
+DateTime nextAnnualDate(int pMonth, int pDay, DateTime pNow) {
+  final vToday = DateTime(pNow.year, pNow.month, pNow.day);
+  final vThisYear = DateTime(pNow.year, pMonth, pDay);
+
+  return vThisYear.isBefore(vToday) ? DateTime(pNow.year + 1, pMonth, pDay) : vThisYear;
+}
+
+/// Met l'assurance habitation lue dans les abonnements : l'abonnement dont le nom parle d'habitation
+/// est mis à jour (cotisation annuelle, échéance), sinon un abonnement [pName] est créé. Renvoie
+/// faux quand rien ne change.
+Future<bool> fillHomeInsurance(
+  ItemsController pItems,
+  HomeInsurance pInsurance,
+  String pName,
+  List<Future<void> Function()>? pUndo,
+) async {
+  final vRenewal = nextAnnualDate(pInsurance.month, pInsurance.day, pItems.now);
+  final vFound = [
+    for (final vItem in pItems.allItems)
+      if (vItem.family == DueFamily.subscription &&
+          !vItem.stopped &&
+          vItem.name.toLowerCase().contains('habitation'))
+        vItem,
+  ];
+  if (vFound.length > 1) {
+    return false;
+  }
+  if (vFound.length == 1) {
+    final vOld = vFound.single;
+    if (vOld.amountCents == pInsurance.annualCents &&
+        vOld.period == BillingPeriod.yearly &&
+        vOld.renewal == vRenewal) {
+      return false;
+    }
+    await pItems.save(
+      vOld.copyWith(
+        amountCents: pInsurance.annualCents,
+        period: BillingPeriod.yearly,
+        renewal: vRenewal,
+      ),
+    );
+    pUndo?.add(() => pItems.save(vOld));
+
+    return true;
+  }
+  final vNew = JalonItem(
+    id: pItems.newId(),
+    family: DueFamily.subscription,
+    name: pName,
+    amountCents: pInsurance.annualCents,
+    period: BillingPeriod.yearly,
+    renewal: vRenewal,
+  );
+  await pItems.save(vNew);
+  pUndo?.add(() => pItems.remove(vNew.id));
+
+  return true;
+}

@@ -98,4 +98,39 @@ void historyTests() {
     expect(vWorth.heldCents, 30000);
     expect(vWorth.netCents, 50000);
   });
+
+  Holding hold(String pName, int pCents, {HoldingPlace? pPlace}) =>
+      Holding(id: pName, name: pName, kind: HoldingKind.available, cents: pCents, place: pPlace);
+
+  test('le lieu d\'un compte se lit à son nom, la banque par défaut', () {
+    expect(placeOf(hold('Assurance vie Fictive', 1)), HoldingPlace.lifeInsurance);
+    expect(placeOf(hold('Assurance-vie', 1)), HoldingPlace.lifeInsurance);
+    expect(placeOf(hold('PEA Fictif', 1)), HoldingPlace.stocks);
+    expect(placeOf(hold('Compte-titres', 1)), HoldingPlace.stocks);
+    expect(placeOf(hold('PERCO entreprise', 1)), HoldingPlace.employeeSavings);
+    expect(placeOf(hold('PEI', 1)), HoldingPlace.employeeSavings);
+    expect(placeOf(hold('Livret A', 1)), HoldingPlace.bank);
+  });
+
+  test('le lieu choisi à la saisie l\'emporte sur le nom et survit à la sauvegarde', () {
+    final vChosen = hold('Livret A', 1, pPlace: HoldingPlace.stocks);
+
+    expect(placeOf(vChosen), HoldingPlace.stocks);
+    final vBack = holdingsFromJson(holdingsToJson([vChosen])).single;
+    expect(vBack.place, HoldingPlace.stocks);
+    expect(holdingsFromJson(holdingsToJson([hold('PEA', 1)])).single.place, isNull);
+  });
+
+  test('les totaux par lieu suivent l\'ordre fixe et taisent les lieux vides', () {
+    final vTotals = placeTotals([
+      hold('PEA', 500),
+      hold('Compte courant', 100),
+      hold('Livret A', 200),
+    ]);
+
+    expect(vTotals.map((pOne) => pOne.place), [HoldingPlace.bank, HoldingPlace.stocks]);
+    expect(vTotals.first.cents, 300);
+    expect(vTotals.first.count, 2);
+    expect(placeTotals(const []), isEmpty);
+  });
 }
