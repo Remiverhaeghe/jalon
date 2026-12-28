@@ -23,7 +23,7 @@ void main() {
   });
 
   test('montants masqués, cap absent ou ancien : aucun montant n\'est écrit', () {
-    expect(capWidgetPayload(vCap, DateTime(2026, 12, 22), pHidden: true), {'v': 1});
+    expect(capWidgetPayload(vCap, DateTime(2026, 12, 22), pHidden: true), {'v': 1, 'hidden': true});
     expect(capWidgetPayload(null, DateTime(2026, 12, 22), pHidden: false), {'v': 1});
     expect(capWidgetPayload(vCap, DateTime(2027, 1, 3), pHidden: false), {'v': 1});
   });

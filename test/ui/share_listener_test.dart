@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/money.dart';
 import 'package:jalon/logic/shared_payload.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/item_store.dart';
+import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/storage/share_inbox.dart';
 import 'package:jalon/ui/share_listener.dart';
 
@@ -23,7 +26,12 @@ class FakeInbox implements ShareInbox {
   }
 }
 
-Future<void> open(WidgetTester pTester, FakeInbox pInbox, SharedTextReader pReader) async {
+Future<void> open(
+  WidgetTester pTester,
+  FakeInbox pInbox,
+  SharedTextReader pReader, {
+  SettingsController? pSettings,
+}) async {
   final vItems = ItemsController(MemoryItemStore([]), clock: () => fixedNow);
   await vItems.load();
   pTester.view.physicalSize = const Size(800, 3200);
@@ -35,6 +43,7 @@ Future<void> open(WidgetTester pTester, FakeInbox pInbox, SharedTextReader pRead
         inbox: pInbox,
         items: vItems,
         reader: pReader,
+        settings: pSettings,
         child: const Scaffold(body: Text('accueil')),
       ),
     ),
@@ -96,5 +105,20 @@ void main() {
 
     expect(find.text('Plomberie Exemple'), findsNothing);
     expect(find.byType(TextField), findsWidgets);
+  });
+
+  testWidgets('la tuile des réglages rapides masque puis montre les montants', (pTester) async {
+    addTearDown(() => hideAmounts = false);
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await open(
+      pTester,
+      FakeInbox(const SharedPayload(kind: SharedKind.hide, hidden: true)),
+      (_) async => fail('rien à lire pour un masquage'),
+      pSettings: vSettings,
+    );
+
+    expect(vSettings.amountsHidden, isTrue);
+    expect(find.byKey(const Key('share-family-subscription')), findsNothing);
   });
 }

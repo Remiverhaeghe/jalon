@@ -27,7 +27,7 @@ void main() {
 
     await vSettings.setAmountsHidden(pOn: true);
     await Future<void>.delayed(Duration.zero);
-    expect(vStore.last, {'v': 1});
+    expect(vStore.last, {'v': 1, 'hidden': true});
 
     final vBefore = vStore.writes;
     await vSettings.setRawSetting('autre', 1);

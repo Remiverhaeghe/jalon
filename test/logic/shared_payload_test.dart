@@ -18,6 +18,12 @@ void main() {
     expect(SharedPayload.parse('{"kind":"add"}')?.kind, SharedKind.add);
   });
 
+  test('une demande de masquage dit si les montants doivent l\'être', () {
+    expect(SharedPayload.parse('{"kind":"hide","hidden":true}')?.hidden, isTrue);
+    expect(SharedPayload.parse('{"kind":"hide","hidden":false}')?.hidden, isFalse);
+    expect(SharedPayload.parse('{"kind":"hide"}')?.kind, SharedKind.hide);
+  });
+
   test('une note incomplète ou illisible est écartée', () {
     expect(SharedPayload.parse('pas du json'), isNull);
     expect(SharedPayload.parse('[1]'), isNull);

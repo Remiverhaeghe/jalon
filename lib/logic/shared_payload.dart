@@ -10,14 +10,17 @@ enum SharedKind {
   image,
 
   /// Demande d'ajout venue du raccourci d'écran d'accueil : rien à lire, seulement le formulaire.
-  add;
+  add,
+
+  /// Demande de la tuile des réglages rapides : masquer ou montrer les montants.
+  hide;
 
   static SharedKind? fromName(Object? pName) =>
       values.where((pKind) => pKind.name == pName).firstOrNull;
 }
 
 class SharedPayload {
-  const SharedPayload({required this.kind, this.text, this.path});
+  const SharedPayload({required this.kind, this.text, this.path, this.hidden = false});
 
   final SharedKind kind;
 
@@ -26,6 +29,9 @@ class SharedPayload {
 
   /// Le fichier copié sur le téléphone, pour un PDF ou une image.
   final String? path;
+
+  /// Pour [SharedKind.hide] : les montants doivent-ils être masqués ?
+  final bool hidden;
 
   /// Lit la note laissée par le téléphone ; null quand elle est illisible ou incomplète.
   static SharedPayload? parse(String pJson) {
@@ -43,6 +49,9 @@ class SharedPayload {
     final vPath = vDecoded['path'];
     if (vKind == null) {
       return null;
+    }
+    if (vKind == SharedKind.hide) {
+      return SharedPayload(kind: vKind, hidden: vDecoded['hidden'] == true);
     }
     if (vKind == SharedKind.add) {
       return const SharedPayload(kind: SharedKind.add);
