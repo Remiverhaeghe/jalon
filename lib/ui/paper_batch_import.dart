@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/fire_and_log.dart';
 import '../logic/activity_log.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
@@ -108,6 +109,7 @@ Future<bool> importPaperBatch(
   ]);
   await pPapers.addPapers(vChosen);
   final vFilled = <PaperFill>{};
+  final vUndo = <Future<void> Function()>[];
   if (settings != null) {
     for (final vPaper in vChosen) {
       final vRow = vRows.firstWhere((pRow) => pRow.proof == vPaper.proof);
@@ -116,6 +118,7 @@ Future<bool> importPaperBatch(
           pSettings: settings,
           pPapers: pPapers,
           pItems: items,
+          pUndo: vUndo,
           pPaper: vPaper,
           pReading: vRow.reading,
           pFolders: pPapers.folders,
@@ -138,6 +141,13 @@ Future<bool> importPaperBatch(
           if (vFilled.contains(PaperFill.invoice)) vTexts.importInvoiceDone,
         ].join('\n'),
       ),
+      action: vUndo.isEmpty
+          ? null
+          : SnackBarAction(
+              key: const Key('import-undo-fill'),
+              label: vTexts.importUndoFill,
+              onPressed: () => fireAndLog('annulation du remplissage', runUndo(vUndo)),
+            ),
     ),
   );
 

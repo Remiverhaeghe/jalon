@@ -185,12 +185,14 @@ Future<bool> importPaper(
     }
   }
   await pPapers.addPapers([vPaper]);
+  final vUndo = <Future<void> Function()>[];
   final vFilled = settings == null
       ? const <PaperFill>{}
       : await fillFromPaper(
           pSettings: settings,
           pPapers: pPapers,
           pItems: items,
+          pUndo: vUndo,
           pPaper: vPaper,
           pReading: vReading,
           pFolders: pPapers.folders,
@@ -203,15 +205,21 @@ Future<bool> importPaper(
   vMessenger.showSnackBar(
     SnackBar(
       content: Text([vTexts.importDone(vFolder.name), ..._filledTexts(vTexts, vFilled)].join('\n')),
-      action: SnackBarAction(
-        key: const Key('import-another'),
-        label: vTexts.importAnother,
-        onPressed: () {
-          if (pContext.mounted) {
-            fireAndLog('import suivant', importPaper(pContext, pPapers, settings: settings));
-          }
-        },
-      ),
+      action: vUndo.isNotEmpty
+          ? SnackBarAction(
+              key: const Key('import-undo-fill'),
+              label: vTexts.importUndoFill,
+              onPressed: () => fireAndLog('annulation du remplissage', runUndo(vUndo)),
+            )
+          : SnackBarAction(
+              key: const Key('import-another'),
+              label: vTexts.importAnother,
+              onPressed: () {
+                if (pContext.mounted) {
+                  fireAndLog('import suivant', importPaper(pContext, pPapers, settings: settings));
+                }
+              },
+            ),
     ),
   );
 

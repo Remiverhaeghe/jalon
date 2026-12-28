@@ -133,4 +133,58 @@ Net à payer 42,50 €
     expect(vDone, {PaperFill.invoice});
     expect(vItems.allItems.single.amountCents, 4250);
   });
+
+  test('annuler retire un bulletin neuf et rend l\'ancien quand il y en avait un', () async {
+    final vSetup = await _setup();
+    final vUndo = <Future<void> Function()>[];
+    await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.payslip),
+      pReading: readPaper(_slipText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+    expect(vSetup.settings.payslips, hasLength(1));
+
+    await runUndo(vUndo);
+
+    expect(vSetup.settings.payslips, isEmpty);
+  });
+
+  test('annuler rend la date de la pièce d\'identité d\'avant', () async {
+    final vSetup = await _setup();
+    await vSetup.fill(PaperKind.identity, _idText);
+    final vUndo = <Future<void> Function()>[];
+    await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.identity),
+      pReading: readPaper(_idText.replaceAll('2033', '2036'), vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+    expect(vSetup.papers.identitiesFor(vSetup.folder.id).single.expires, DateTime(2036, 10, 10));
+
+    await runUndo(vUndo);
+
+    expect(vSetup.papers.identitiesFor(vSetup.folder.id).single.expires, DateTime(2033, 10, 10));
+  });
+
+  test('annuler une pièce neuve la retire', () async {
+    final vSetup = await _setup();
+    final vUndo = <Future<void> Function()>[];
+    await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.identity),
+      pReading: readPaper(_idText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    await runUndo(vUndo);
+
+    expect(vSetup.papers.identitiesFor(vSetup.folder.id), isEmpty);
+  });
 }
