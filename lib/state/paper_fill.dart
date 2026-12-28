@@ -1,4 +1,7 @@
 import '../logic/identity_documents.dart';
+import '../logic/net_worth.dart';
+import '../logic/property_tax_reader.dart';
+import 'holdings_store.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
 import '../logic/invoice_match.dart';
@@ -8,7 +11,7 @@ import 'settings_controller.dart';
 import 'tax_sheet_apply.dart';
 
 /// Ce qu'un papier rangé a rempli tout seul dans l'appli.
-enum PaperFill { tax, payslip, identity, invoice }
+enum PaperFill { tax, payslip, identity, invoice, holding, bill }
 
 /// Reprend ce que dit [pReading] du papier [pPaper] rangé : un avis d'impôt va au suivi des avis,
 /// un bulletin au contrôle des bulletins du profil du dossier [pFolders], une pièce d'identité à la
@@ -22,6 +25,8 @@ Future<Set<PaperFill>> fillFromPaper({
   required List<PaperFolder> pFolders,
   ItemsController? pItems,
   List<Future<void> Function()>? pUndo,
+  String? pHoldingName,
+  String Function(PropertyTaxBill)? pBillTitle,
 }) async {
   final rDone = <PaperFill>{};
   final vTax = pReading.tax;
@@ -47,6 +52,30 @@ Future<Set<PaperFill>> fillFromPaper({
     rDone.add(PaperFill.payslip);
   }
 
+  final vLife = pReading.lifeInsurance;
+  if (pPaper.kind == PaperKind.lifeInsurance && vLife != null) {
+    final vOwnerId = pFolders
+        .where((pFolder) => pFolder.id == pPaper.folderId)
+        .map((pFolder) => pFolder.ownerId)
+        .firstOrNull;
+    if (await _fillHolding(pSettings, pPapers, vLife.cents, vOwnerId ?? '', pHoldingName, pUndo)) {
+      rDone.add(PaperFill.holding);
+    }
+  }
+  final vTaxBill = pReading.propertyTax;
+  if (pPaper.kind == PaperKind.taxNotice && vTaxBill != null && pBillTitle != null) {
+    final vTitle = pBillTitle(vTaxBill);
+    final vOpen = pPapers.todosFor(pPaper.folderId).any((pTodo) => pTodo.title == vTitle);
+    if (!vOpen) {
+      await pPapers.addTodo(pPaper.folderId, TodoKind.pay, vTitle, pDue: vTaxBill.due);
+      pUndo?.add(() async {
+        for (final vTodo in pPapers.todosFor(pPaper.folderId).where((pTodo) => pTodo.title == vTitle)) {
+          await pPapers.removeTodo(vTodo.id);
+        }
+      });
+      rDone.add(PaperFill.bill);
+    }
+  }
   final vBill = pReading.invoice;
   if (pItems != null && vBill != null) {
     final vMatch = matchSubscriptionByVendor(pItems.allItems, vBill.vendor!);
@@ -94,4 +123,55 @@ Future<void> runUndo(List<Future<void> Function()> pUndo) async {
   for (final vStep in pUndo.reversed) {
     await vStep();
   }
+}
+
+bool _isLifeInsurance(String pName) {
+  final vName = pName.toLowerCase();
+
+  return vName.contains('assurance vie') || vName.contains('assurance-vie');
+}
+
+/// Met la valeur lue dans l'assurance vie du patrimoine : l'unique placement de ce nom pour cette
+/// personne est mis à jour, un nouveau est créé (bloqué) s'il n'y en a pas et que [pName] est
+/// donné, rien n'est touché s'il y en a plusieurs.
+Future<bool> _fillHolding(
+  SettingsController pSettings,
+  PapersController pPapers,
+  int pCents,
+  String pOwnerId,
+  String? pName,
+  List<Future<void> Function()>? pUndo,
+) async {
+  final vMine = pSettings.holdings
+      .where((pHolding) => _isLifeInsurance(pHolding.name) && pHolding.ownerId == pOwnerId)
+      .toList();
+  if (vMine.length > 1) {
+    return false;
+  }
+  if (vMine.length == 1) {
+    final vOld = vMine.single;
+    if (vOld.cents == pCents) {
+      return false;
+    }
+    await pSettings.setHolding(
+      Holding(id: vOld.id, name: vOld.name, kind: vOld.kind, cents: pCents, ownerId: vOld.ownerId),
+    );
+    pUndo?.add(() => pSettings.setHolding(vOld));
+
+    return true;
+  }
+  if (pName == null) {
+    return false;
+  }
+  final vNew = Holding(
+    id: pPapers.newId(),
+    name: pName,
+    kind: HoldingKind.blocked,
+    cents: pCents,
+    ownerId: pOwnerId,
+  );
+  await pSettings.setHolding(vNew);
+  pUndo?.add(() => pSettings.removeHolding(vNew.id));
+
+  return true;
 }
