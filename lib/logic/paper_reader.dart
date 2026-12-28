@@ -6,10 +6,12 @@ library;
 
 import 'identity_reader.dart';
 import 'invoice_reader.dart';
+import 'life_insurance_reader.dart';
 import 'paper_contact.dart';
 import 'paper_person.dart';
 import 'papers.dart';
 import 'payslip_reader.dart';
+import 'property_tax_reader.dart';
 import 'payslips.dart';
 import 'tax_notice.dart';
 import 'text_quality.dart';
@@ -64,6 +66,7 @@ const paperKeywords = <PaperKind, List<String>>{
     "avis d'impot",
     'impot sur le revenu',
     'taxe fonciere',
+    'taxes foncieres',
     'avis de situation declarative',
     'direction generale des finances publiques',
     'revenu fiscal de reference',
@@ -152,6 +155,8 @@ class PaperReading {
     this.payslip,
     this.identity,
     this.invoice,
+    this.lifeInsurance,
+    this.propertyTax,
   });
 
   final PaperKind? kind;
@@ -183,6 +188,12 @@ class PaperReading {
 
   /// Fournisseur et montant d'une facture ou d'une attestation d'assurance ; null sans les deux.
   final InvoiceGuess? invoice;
+
+  /// Valeur de l'épargne d'un relevé d'assurance vie ; null sinon.
+  final LifeInsuranceSheet? lifeInsurance;
+
+  /// Somme à payer d'un avis de taxe foncière ; null sinon.
+  final PropertyTaxBill? propertyTax;
 
   bool get isEmpty =>
       kind == null && period == null && folderId == null && person == null && contact == null;
@@ -347,5 +358,7 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
         ? readIdentity(pText)
         : null,
     invoice: _billKinds.contains(vKind) ? _billOf(pText) : null,
+    lifeInsurance: vKind == PaperKind.lifeInsurance ? readLifeInsurance(pText) : null,
+    propertyTax: vKind == PaperKind.taxNotice ? readPropertyTaxBill(pText) : null,
   );
 }
