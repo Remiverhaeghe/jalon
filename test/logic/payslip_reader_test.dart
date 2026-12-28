@@ -122,4 +122,20 @@ void main() {
 
     expect(vSlip.bonusCents, 0);
   });
+
+  test('le net payé se lit à la fin de sa ligne', () {
+    expect(readPayslip(_slip(), vApril)!.netCents, 154321);
+  });
+
+  test('« net à payer avant impôt » n\'est pas le net payé', () {
+    final vSlip = readPayslip(
+      [
+        _row({10: 'Salaire de base', 120: '1 872.34'}),
+        _row({10: 'Net à payer avant impôt sur le revenu', 120: '1 700.00'}),
+      ].join('\n'),
+      vApril,
+    )!;
+
+    expect(vSlip.netCents, isNull);
+  });
 }

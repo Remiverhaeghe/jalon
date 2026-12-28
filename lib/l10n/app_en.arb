@@ -2141,6 +2141,8 @@
   "payslipsHavePaper": "paper filed",
   "payslipsPaidOn": "paid on {date}",
   "@payslipsPaidOn": {"placeholders": {"date": {"type": "String"}}},
+  "payslipsPaidGap": "paid on {date}, {amount} off the payslip",
+  "@payslipsPaidGap": {"placeholders": {"date": {"type": "String"}, "amount": {"type": "String"}}},
   "payslipsNotSeen": "not seen on statement",
   "payslipsLimits": "Check thresholds",
   "payslipsLimitLeave": "Yearly leave entitlement (days)",

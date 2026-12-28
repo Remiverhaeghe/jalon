@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Bulletins : le « net payé » du bulletin est lu à l'import et comparé au virement du relevé : « versé le … » quand les deux concordent, « écart … avec le bulletin » sinon.
 - Déménagement : une liste de douze démarches (courrier, banque, assurances, énergie, impôts, carte grise…) à cocher au fur et à mesure, avec le compte en haut ; dans l'onglet Plus.
 - Import des papiers : le message de fin propose « Annuler » quand un bulletin, une pièce d'identité ou un abonnement a été repris tout seul ; l'ancienne valeur revient (l'avis d'impôt reste à retirer à la main).
 - Import d'un papier : une ligne annonce avant de ranger ce qui sera repris tout seul (bulletin de salaire, fin de validité d'une pièce d'identité).

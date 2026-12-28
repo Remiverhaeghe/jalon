@@ -12,6 +12,7 @@ class PayslipFacts {
     this.leaveCurAcquired,
     this.leaveCurTaken,
     this.leaveCurBalance,
+    this.netCents,
     this.ownerId = '',
   });
 
@@ -35,6 +36,9 @@ class PayslipFacts {
   final int? leaveCurTaken;
   final int? leaveCurBalance;
 
+  /// Net payé (après impôt à la source), celui qui arrive sur le compte ; null quand il n'est pas saisi.
+  final int? netCents;
+
   /// Profil à qui appartient le bulletin ; vide pour « moi » (voir `Profile.meId`).
   final String ownerId;
 
@@ -50,6 +54,7 @@ class PayslipFacts {
     leaveCurAcquired: leaveCurAcquired,
     leaveCurTaken: leaveCurTaken,
     leaveCurBalance: leaveCurBalance,
+    netCents: netCents,
     ownerId: pOwnerId,
   );
 }
