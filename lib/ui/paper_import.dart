@@ -7,7 +7,6 @@ import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/paper_contact.dart';
 import '../logic/paper_reader.dart';
-import '../logic/payslips.dart';
 import '../logic/money.dart';
 import '../logic/papers.dart';
 import '../logic/tax_notice.dart';
