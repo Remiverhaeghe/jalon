@@ -1539,6 +1539,8 @@
   "yearBudgetTitle": "Year budget",
   "figBigExpenses": "Big expenses",
   "figMonthly": "Per month",
+  "loanPaymentSeen": "Latest instalment found on the statement.",
+  "loanPaymentMissing": "Latest instalment not seen on the statement.",
   "figToPay": "Still to pay",
   "figMonthsLeft": "Months",
   "yearWheelPdfTitle": "Budget for {year}",
