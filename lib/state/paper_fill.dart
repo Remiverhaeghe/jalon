@@ -98,7 +98,8 @@ Future<Set<PaperFill>> fillFromPaper({
     if (!vOpen) {
       await pPapers.addTodo(pPaper.folderId, TodoKind.pay, vTitle, pDue: vTaxBill.due);
       pUndo?.add(() async {
-        for (final vTodo in pPapers.todosFor(pPaper.folderId).where((pTodo) => pTodo.title == vTitle)) {
+        for (final vTodo
+            in pPapers.todosFor(pPaper.folderId).where((pTodo) => pTodo.title == vTitle)) {
           await pPapers.removeTodo(vTodo.id);
         }
       });
