@@ -1338,6 +1338,8 @@
   "reviewsTitle": "Bilans",
   "reviewsMoneyTitle": "{count, plural, =1{Dernier mois} other{{count} derniers mois}}",
   "@reviewsMoneyTitle": {"placeholders": {"count": {"type": "int"}}},
+  "reviewsMoneyAll": "Tous les comptes · {count, plural, =1{dernier mois} other{{count} derniers mois}}",
+  "@reviewsMoneyAll": {"placeholders": {"count": {"type": "int"}}},
   "taxTitle": "Impôts du foyer",
   "taxIntro": "Les dates de l'année pour l'impôt sur le revenu et la taxe foncière, à poser dans les échéances d'un toucher.",
   "taxZoneLabel": "Département du foyer",

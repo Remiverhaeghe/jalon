@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Bilans : le bilan de l'argent se lit compte par compte (banque et compte du relevé), puis pour l'ensemble des comptes ; les virements entre ses comptes sont écartés sur l'ensemble, et un compte d'un autre profil n'apparaît pas quand un profil est choisi.
 - À-faire « payer » : un à-faire dont le titre porte une somme (taxe foncière reprise d'un avis) se coche tout seul quand un prélèvement de la même somme apparaît dans les relevés rangés, de deux mois avant à un mois après sa date limite.
 - Bulletins : le « net payé » du bulletin est lu à l'import et comparé au virement du relevé : « versé le … » quand les deux concordent, « écart … avec le bulletin » sinon.
 - Import des papiers : un relevé d'assurance vie met sa valeur dans le patrimoine (placement bloqué, créé ou mis à jour) et un avis de taxe foncière ajoute un à-faire « payer » avec la somme et la date limite ; « Annuler » défait les deux. Montants à la française lus par `lib/logic/euro_amount.dart`.
