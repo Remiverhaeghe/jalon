@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Patrimoine : un bloc « Où est mon argent » range les comptes par lieu (banque, assurance vie, bourse, PEE ou PERCO) avec le total, la part et le nombre de comptes de chacun ; le lieu se choisit à la saisie, et se lit au nom du compte pour les comptes déjà saisis.
 - Papiers : chaque dossier montre deux fractions au lieu de deux pastilles brutes, les papiers là sur les papiers attendus (« 10/12 ») et les démarches faites sur le total (« 3/8 »), grisées quand tout y est.
 - Accueil : quand un profil est choisi, les démarches sans réponse et le compte des papiers en retard de la barre d'état ne montrent plus que les dossiers de cette personne.
 - Bilans : le bilan de l'argent se lit compte par compte (banque et compte du relevé), puis pour l'ensemble des comptes ; les virements entre ses comptes sont écartés sur l'ensemble, et un compte d'un autre profil n'apparaît pas quand un profil est choisi.
