@@ -20,10 +20,7 @@ void main() {
   });
 
   test('plus de la moitié mais pas les trois quarts : à regarder', () {
-    final vResult = diversification([
-      _one('Compte', 60000),
-      _one('Assurance vie', 40000),
-    ])!;
+    final vResult = diversification([_one('Compte', 60000), _one('Assurance vie', 40000)])!;
 
     expect(vResult.light, DiversityLight.watch);
     expect(vResult.shares.map((pOne) => pOne.percent), [60, 40]);
