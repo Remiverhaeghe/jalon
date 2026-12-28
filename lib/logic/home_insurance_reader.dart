@@ -43,9 +43,5 @@ HomeInsurance? readHomeInsurance(String pText) {
     return null;
   }
 
-  return (
-    annualCents: vCents,
-    month: _months[vDue.group(2)!]!,
-    day: int.parse(vDue.group(1)!),
-  );
+  return (annualCents: vCents, month: _months[vDue.group(2)!]!, day: int.parse(vDue.group(1)!));
 }
