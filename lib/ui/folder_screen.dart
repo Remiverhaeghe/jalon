@@ -767,60 +767,70 @@ class FolderScreen extends StatelessWidget {
     String pLocale,
     Paper pPaper, {
     bool pDuplicate = false,
-  }) => ListTile(
-    key: Key('paper-${pPaper.id}'),
-    dense: true,
-    title: Text(
-      '${paperKindLabel(pTexts, pPaper.kind)} ${periodText(pLocale, pPaper.period, pPaper.kind.cadence)}',
-    ),
-    subtitle: _paperSubtitle(pTexts, pPaper, pDuplicate: pDuplicate),
-    trailing: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (pPaper.kind == PaperKind.bankStatement)
-          IconButton(
-            key: Key('paper-bank-${pPaper.id}'),
-            icon: const Icon(Icons.account_balance_outlined),
-            tooltip: pTexts.papersBankChoose,
-            onPressed: () => _chooseBank(pContext, pPaper),
-          ),
-        if (pPaper.kind == PaperKind.bankStatement)
-          IconButton(
-            key: Key('paper-account-${pPaper.id}'),
-            icon: const Icon(Icons.edit_note_outlined),
-            tooltip: pTexts.papersAccountTitle,
-            onPressed: () => _nameAccount(pContext, pPaper),
-          ),
-        if (pPaper.proof != null && papers.proofs != null) ...[
-          IconButton(
-            key: Key('paper-open-${pPaper.id}'),
-            icon: const Icon(Icons.visibility_outlined),
-            tooltip: pTexts.papersOpenPaper,
-            onPressed: () => _open(pContext, pPaper),
-          ),
-          if (pcBridge != null && weeklySend != null)
+  }) {
+    final vNote = _paperSubtitle(pTexts, pPaper, pDuplicate: pDuplicate);
+
+    // Les boutons passent sous le titre : à droite, six boutons ne laissaient que deux lettres au
+    // nom du papier, écrit alors sur autant de lignes.
+    return ListTile(
+      key: Key('paper-${pPaper.id}'),
+      dense: true,
+      title: Text(
+        '${paperKindLabel(pTexts, pPaper.kind)} ${periodText(pLocale, pPaper.period, pPaper.kind.cadence)}',
+      ),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ?vNote,
+          Wrap(
+            children: [
+            if (pPaper.kind == PaperKind.bankStatement)
+              IconButton(
+                key: Key('paper-bank-${pPaper.id}'),
+                icon: const Icon(Icons.account_balance_outlined),
+                tooltip: pTexts.papersBankChoose,
+                onPressed: () => _chooseBank(pContext, pPaper),
+              ),
+            if (pPaper.kind == PaperKind.bankStatement)
+              IconButton(
+                key: Key('paper-account-${pPaper.id}'),
+                icon: const Icon(Icons.edit_note_outlined),
+                tooltip: pTexts.papersAccountTitle,
+                onPressed: () => _nameAccount(pContext, pPaper),
+              ),
+            if (pPaper.proof != null && papers.proofs != null) ...[
+              IconButton(
+                key: Key('paper-open-${pPaper.id}'),
+                icon: const Icon(Icons.visibility_outlined),
+                tooltip: pTexts.papersOpenPaper,
+                onPressed: () => _open(pContext, pPaper),
+              ),
+              if (pcBridge != null && weeklySend != null)
+                IconButton(
+                  key: Key('paper-send-${pPaper.id}'),
+                  icon: const Icon(Icons.computer_outlined),
+                  tooltip: pTexts.papersSendPc,
+                  onPressed: () => _sendToPc(pContext, pPaper),
+                ),
+              IconButton(
+                key: Key('paper-read-${pPaper.id}'),
+                icon: const Icon(Icons.find_in_page_outlined),
+                tooltip: pTexts.papersRead,
+                onPressed: () => _read(pContext, pPaper),
+              ),
+            ],
             IconButton(
-              key: Key('paper-send-${pPaper.id}'),
-              icon: const Icon(Icons.computer_outlined),
-              tooltip: pTexts.papersSendPc,
-              onPressed: () => _sendToPc(pContext, pPaper),
+              key: Key('paper-delete-${pPaper.id}'),
+              icon: const Icon(Icons.delete_outline),
+              tooltip: pTexts.papersDeletePaper,
+              onPressed: () => _deletePaper(pContext, pPaper),
             ),
-          IconButton(
-            key: Key('paper-read-${pPaper.id}'),
-            icon: const Icon(Icons.find_in_page_outlined),
-            tooltip: pTexts.papersRead,
-            onPressed: () => _read(pContext, pPaper),
+            ],
           ),
         ],
-        IconButton(
-          key: Key('paper-delete-${pPaper.id}'),
-          icon: const Icon(Icons.delete_outline),
-          tooltip: pTexts.papersDeletePaper,
-          onPressed: () => _deletePaper(pContext, pPaper),
-        ),
-      ],
-    ),
-  );
+      ),
+    );
+  }
 
   String _bankTitle(AppLocalizations pTexts, PaperGroup pGroup) {
     final vName = pGroup.bank == StatementBank.unknown
