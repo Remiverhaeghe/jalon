@@ -335,6 +335,7 @@ Les progressions de ces taux sont les suivantes pour 2026 :
     expect(vItem.amountCents, 34567);
     expect(vItem.period, BillingPeriod.yearly);
     expect(vItem.renewal, DateTime(2027, 8, 10));
+    expect(vItem.noticeDays, 60);
 
     expect(await fill(homeText), isEmpty);
     expect(await fill(homeText.replaceAll('345,67', '360,00')), {PaperFill.homeInsurance});
