@@ -57,6 +57,10 @@ DateTime nextAnnualDate(int pMonth, int pDay, DateTime pNow) {
 /// Met l'assurance habitation lue dans les abonnements : l'abonnement dont le nom parle d'habitation
 /// est mis à jour (cotisation annuelle, échéance), sinon un abonnement [pName] est créé. Renvoie
 /// faux quand rien ne change.
+/// Préavis proposé pour une assurance habitation lue sur un contrat : deux mois avant l'échéance,
+/// pour penser à la résiliation ou à la mise en concurrence.
+const homeInsuranceNoticeDays = 60;
+
 Future<bool> fillHomeInsurance(
   ItemsController pItems,
   HomeInsurance pInsurance,
@@ -78,7 +82,8 @@ Future<bool> fillHomeInsurance(
     final vOld = vFound.single;
     if (vOld.amountCents == pInsurance.annualCents &&
         vOld.period == BillingPeriod.yearly &&
-        vOld.renewal == vRenewal) {
+        vOld.renewal == vRenewal &&
+        vOld.noticeDays != null) {
       return false;
     }
     await pItems.save(
@@ -86,6 +91,7 @@ Future<bool> fillHomeInsurance(
         amountCents: pInsurance.annualCents,
         period: BillingPeriod.yearly,
         renewal: vRenewal,
+        noticeDays: vOld.noticeDays ?? homeInsuranceNoticeDays,
       ),
     );
     pUndo?.add(() => pItems.save(vOld));
@@ -99,6 +105,7 @@ Future<bool> fillHomeInsurance(
     amountCents: pInsurance.annualCents,
     period: BillingPeriod.yearly,
     renewal: vRenewal,
+    noticeDays: homeInsuranceNoticeDays,
   );
   await pItems.save(vNew);
   pUndo?.add(() => pItems.remove(vNew.id));
