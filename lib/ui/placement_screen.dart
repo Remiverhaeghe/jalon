@@ -38,10 +38,7 @@ class PlacementScreen extends StatelessWidget {
           decoration: InputDecoration(labelText: vTexts.placementRateField),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.of(pDialog).pop(false),
-            child: Text(vTexts.cancel),
-          ),
+          TextButton(onPressed: () => Navigator.of(pDialog).pop(false), child: Text(vTexts.cancel)),
           FilledButton(
             key: const Key('placement-rate-save'),
             onPressed: () => Navigator.of(pDialog).pop(true),
