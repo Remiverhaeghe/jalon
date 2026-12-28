@@ -240,29 +240,32 @@ Avis de taxes foncières
 Les progressions de ces taux sont les suivantes pour 2026 :
 ''';
 
-  test('un avis de taxe foncière ajoute un à-faire « payer » avec sa date limite, une seule fois', () async {
-    final vSetup = await _setup();
-    final vUndo = <Future<void> Function()>[];
-    Future<Set<PaperFill>> fill() => fillFromPaper(
-      pSettings: vSetup.settings,
-      pPapers: vSetup.papers,
-      pPaper: vSetup.paper(PaperKind.taxNotice),
-      pReading: readPaper(taxText, vSetup.papers.folders),
-      pFolders: vSetup.papers.folders,
-      pBillTitle: (pBill) => 'Taxe ${pBill.year} ${pBill.cents}',
-      pUndo: vUndo,
-    );
+  test(
+    'un avis de taxe foncière ajoute un à-faire « payer » avec sa date limite, une seule fois',
+    () async {
+      final vSetup = await _setup();
+      final vUndo = <Future<void> Function()>[];
+      Future<Set<PaperFill>> fill() => fillFromPaper(
+        pSettings: vSetup.settings,
+        pPapers: vSetup.papers,
+        pPaper: vSetup.paper(PaperKind.taxNotice),
+        pReading: readPaper(taxText, vSetup.papers.folders),
+        pFolders: vSetup.papers.folders,
+        pBillTitle: (pBill) => 'Taxe ${pBill.year} ${pBill.cents}',
+        pUndo: vUndo,
+      );
 
-    expect(await fill(), {PaperFill.bill});
-    final vTodo = vSetup.papers.todosFor(vSetup.folder.id).single;
-    expect(vTodo.title, 'Taxe 2026 123456');
-    expect(vTodo.kind, TodoKind.pay);
-    expect(vTodo.due, DateTime(2026, 10, 15));
+      expect(await fill(), {PaperFill.bill});
+      final vTodo = vSetup.papers.todosFor(vSetup.folder.id).single;
+      expect(vTodo.title, 'Taxe 2026 123456');
+      expect(vTodo.kind, TodoKind.pay);
+      expect(vTodo.due, DateTime(2026, 10, 15));
 
-    expect(await fill(), isEmpty);
-    expect(vSetup.papers.todosFor(vSetup.folder.id), hasLength(1));
+      expect(await fill(), isEmpty);
+      expect(vSetup.papers.todosFor(vSetup.folder.id), hasLength(1));
 
-    await runUndo(vUndo);
-    expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
-  });
+      await runUndo(vUndo);
+      expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
+    },
+  );
 }
