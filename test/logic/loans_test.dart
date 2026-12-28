@@ -95,8 +95,9 @@ void main() {
       months: 240,
       firstPayment: DateTime(2024, 3, 5),
     );
-    final vSum = [for (var vYear = 2024; vYear <= 2044; vYear++) loanInterestInYear(vLoan, vYear)]
-        .fold(0, (pSum, pOne) => pSum + pOne);
+    final vSum = [
+      for (var vYear = 2024; vYear <= 2044; vYear++) loanInterestInYear(vLoan, vYear),
+    ].fold(0, (pSum, pOne) => pSum + pOne);
 
     expect(vSum, loanState(vLoan, DateTime(2044, 12, 31)).interestPaidCents);
     expect(loanInterestInYear(vLoan, 2023), 0);
