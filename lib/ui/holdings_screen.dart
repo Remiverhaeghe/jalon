@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/advances.dart';
+import '../logic/diversification.dart';
 import '../logic/due.dart';
 import '../logic/holdings_stale.dart';
 import '../logic/loans.dart';
@@ -435,6 +436,7 @@ class _Places extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
     final vTotals = placeTotals(holdings);
     final vSum = vTotals.fold(0, (pSum, pOne) => pSum + pOne.cents);
+    final vDiversity = diversification(holdings);
 
     return Card(
       key: const Key('holdings-places'),
@@ -444,6 +446,32 @@ class _Places extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(vTexts.holdingsWhere, style: Theme.of(pContext).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            if (vDiversity != null)
+              Row(
+                key: Key('diversity-${vDiversity.light.name}'),
+                children: [
+                  Icon(
+                    Icons.circle,
+                    size: 16,
+                    color: switch (vDiversity.light) {
+                      DiversityLight.good => Colors.green.shade400,
+                      DiversityLight.watch => Colors.amber.shade600,
+                      DiversityLight.bad => Theme.of(pContext).colorScheme.error,
+                    },
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(switch (vDiversity.light) {
+                      DiversityLight.good => vTexts.diversityGood,
+                      DiversityLight.watch || DiversityLight.bad => vTexts.diversityBiggest(
+                        vDiversity.biggest.percent,
+                        placeLabel(vTexts, vDiversity.biggest.place),
+                      ),
+                    }),
+                  ),
+                ],
+              ),
             const SizedBox(height: 8),
             for (final vOne in vTotals)
               Padding(
@@ -457,7 +485,9 @@ class _Places extends StatelessWidget {
                         Icon(_placeIcon(vOne.place), size: 18),
                         const SizedBox(width: 8),
                         Expanded(child: Text('${placeLabel(vTexts, vOne.place)} · ${vOne.count}')),
-                        Text(money(vOne.cents)),
+                        Text(
+                          '${money(vOne.cents)} · ${vSum <= 0 ? 0 : (vOne.cents * 100 / vSum).round()} %',
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
