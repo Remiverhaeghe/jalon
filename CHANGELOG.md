@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Import des papiers : un bulletin de salaire est repris seul dans le contrôle des bulletins (salaire de base, taux horaire, primes, congés N-1 et N rangés par colonne) et la fin de validité d'une pièce d'identité est reprise seule dans les pièces du dossier (mise à jour si la pièce existe déjà), sans toucher un bouton ; données fictives seulement dans les tests.
 - Papiers : sur un écran étroit, les boutons d'un papier passent sous son nom au lieu de le réduire à deux lettres par ligne (relevés rangés par banque).
 - Import d'un papier : le dossier de la personne lue se crée et sa fiche contact se remplit à l'enregistrement, sans toucher de bouton avant.
 - Import d'un avis d'impôt : l'appli lit l'année des revenus, le revenu imposable, l'impôt sur le revenu net et le revenu fiscal de référence, et les reprend dans le suivi des avis sans rien saisir (une ligne dans la boîte d'import dit ce qui sera repris ; le revenu de référence d'un avis plus ancien ne remplace pas celui d'un plus récent, les parts déjà notées restent).
