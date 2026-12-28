@@ -5,6 +5,7 @@
 library;
 
 import 'identity_reader.dart';
+import 'income_tax_settlement.dart';
 import 'invoice_reader.dart';
 import 'life_insurance_reader.dart';
 import 'paper_contact.dart';
@@ -157,6 +158,7 @@ class PaperReading {
     this.invoice,
     this.lifeInsurance,
     this.propertyTax,
+    this.settlement,
   });
 
   final PaperKind? kind;
@@ -194,6 +196,9 @@ class PaperReading {
 
   /// Somme à payer d'un avis de taxe foncière ; null sinon.
   final PropertyTaxBill? propertyTax;
+
+  /// Le solde de l'avis d'impôt sur le revenu : somme remboursée ou à payer.
+  final IncomeTaxSettlement? settlement;
 
   bool get isEmpty =>
       kind == null && period == null && folderId == null && person == null && contact == null;
@@ -360,5 +365,6 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     invoice: _billKinds.contains(vKind) ? _billOf(pText) : null,
     lifeInsurance: vKind == PaperKind.lifeInsurance ? readLifeInsurance(pText) : null,
     propertyTax: vKind == PaperKind.taxNotice ? readPropertyTaxBill(pText) : null,
+    settlement: vKind == PaperKind.taxNotice ? readIncomeTaxSettlement(pText) : null,
   );
 }
