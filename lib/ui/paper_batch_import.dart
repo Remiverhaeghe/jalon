@@ -112,6 +112,7 @@ Future<bool> importPaperBatch(
       vFilled.addAll(
         await fillFromPaper(
           pSettings: settings,
+          pPapers: pPapers,
           pPaper: vPaper,
           pReading: vRow.reading,
           pFolders: pPapers.folders,
@@ -130,6 +131,7 @@ Future<bool> importPaperBatch(
           vTexts.importManyDone(vChosen.length),
           if (vFilled.contains(PaperFill.tax)) vTexts.importTaxDone,
           if (vFilled.contains(PaperFill.payslip)) vTexts.importPayslipDone,
+          if (vFilled.contains(PaperFill.identity)) vTexts.importIdentityDone,
         ].join('\n'),
       ),
     ),

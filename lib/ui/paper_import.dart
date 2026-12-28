@@ -181,6 +181,7 @@ Future<bool> importPaper(
       ? const <PaperFill>{}
       : await fillFromPaper(
           pSettings: settings,
+          pPapers: pPapers,
           pPaper: vPaper,
           pReading: vReading,
           pFolders: pPapers.folders,
@@ -540,4 +541,5 @@ String? _taxLine(AppLocalizations pTexts, String pLanguage, TaxSheet pSheet) {
 List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.tax)) pTexts.importTaxDone,
   if (pFilled.contains(PaperFill.payslip)) pTexts.importPayslipDone,
+  if (pFilled.contains(PaperFill.identity)) pTexts.importIdentityDone,
 ];

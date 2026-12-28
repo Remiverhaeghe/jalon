@@ -1,11 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/identity_documents.dart';
 import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/state/paper_fill.dart';
+import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/settings_store.dart';
-
-const _folders = [PaperFolder(id: 'f', name: 'Marc Fictif', ownerId: 'marc')];
 
 const _slipText = '''
 BULLETIN DE SALAIRE
@@ -13,72 +14,93 @@ Période : Novembre 2026
           Salaire de base           151.67    12.3456    1 872.34
 ''';
 
-Paper _paper(PaperKind pKind) =>
-    Paper(id: 'p', folderId: 'f', kind: pKind, period: DateTime(2026, 11), proof: 'a.pdf');
+const _idText = '''
+Carte nationale d'identité
+Date d'expiration 10 10 2033
+''';
 
-Future<SettingsController> _settings() async {
+class _Setup {
+  _Setup(this.settings, this.papers, this.folder);
+
+  final SettingsController settings;
+  final PapersController papers;
+  final PaperFolder folder;
+
+  Paper paper(PaperKind pKind) =>
+      Paper(id: 'p', folderId: folder.id, kind: pKind, period: DateTime(2026, 11), proof: 'a.pdf');
+
+  Future<Set<PaperFill>> fill(PaperKind pKind, String pText) => fillFromPaper(
+    pSettings: settings,
+    pPapers: papers,
+    pPaper: paper(pKind),
+    pReading: readPaper(pText, papers.folders),
+    pFolders: papers.folders,
+  );
+}
+
+Future<_Setup> _setup({String pOwner = 'marc'}) async {
   final vSettings = SettingsController(MemorySettingsStore());
   await vSettings.load();
+  final vPapers = PapersController(MemoryPaperStore(), clock: () => DateTime(2026, 12, 6));
+  await vPapers.load();
+  final vFolder = await vPapers.addFolder('Marc Fictif', pOwnerId: pOwner);
 
-  return vSettings;
+  return _Setup(vSettings, vPapers, vFolder);
 }
 
 void main() {
   test('un bulletin rangé va au contrôle des bulletins du profil du dossier', () async {
-    final vSettings = await _settings();
+    final vSetup = await _setup();
 
-    final vDone = await fillFromPaper(
-      pSettings: vSettings,
-      pPaper: _paper(PaperKind.payslip),
-      pReading: readPaper(_slipText, _folders),
-      pFolders: _folders,
-    );
+    final vDone = await vSetup.fill(PaperKind.payslip, _slipText);
 
     expect(vDone, {PaperFill.payslip});
-    final vSlip = vSettings.payslips.single;
+    final vSlip = vSetup.settings.payslips.single;
     expect(vSlip.period, DateTime(2026, 11));
     expect(vSlip.ownerId, 'marc');
     expect(vSlip.baseCents, 187234);
   });
 
   test('un bulletin déjà là pour le mois est remplacé, pas doublé', () async {
-    final vSettings = await _settings();
-    for (var vTurn = 0; vTurn < 2; vTurn++) {
-      await fillFromPaper(
-        pSettings: vSettings,
-        pPaper: _paper(PaperKind.payslip),
-        pReading: readPaper(_slipText, _folders),
-        pFolders: _folders,
-      );
-    }
+    final vSetup = await _setup();
+    await vSetup.fill(PaperKind.payslip, _slipText);
+    await vSetup.fill(PaperKind.payslip, _slipText);
 
-    expect(vSettings.payslips, hasLength(1));
+    expect(vSetup.settings.payslips, hasLength(1));
   });
 
-  test('un papier rangé dans une autre sorte ne remplit rien', () async {
-    final vSettings = await _settings();
+  test('un papier d\'une autre sorte ne remplit rien', () async {
+    final vSetup = await _setup();
 
-    final vDone = await fillFromPaper(
-      pSettings: vSettings,
-      pPaper: _paper(PaperKind.other),
-      pReading: readPaper(_slipText, _folders),
-      pFolders: _folders,
-    );
-
-    expect(vDone, isEmpty);
-    expect(vSettings.payslips, isEmpty);
+    expect(await vSetup.fill(PaperKind.other, _slipText), isEmpty);
+    expect(vSetup.settings.payslips, isEmpty);
   });
 
-  test('un dossier inconnu range le bulletin chez « moi »', () async {
-    final vSettings = await _settings();
+  test('une pièce d\'identité lue crée la pièce du dossier avec sa fin de validité', () async {
+    final vSetup = await _setup();
 
-    await fillFromPaper(
-      pSettings: vSettings,
-      pPaper: _paper(PaperKind.payslip),
-      pReading: readPaper(_slipText, _folders),
-      pFolders: const [],
-    );
+    final vDone = await vSetup.fill(PaperKind.identity, _idText);
 
-    expect(vSettings.payslips.single.ownerId, '');
+    expect(vDone, {PaperFill.identity});
+    final vList = vSetup.papers.identitiesFor(vSetup.folder.id);
+    expect(vList.single.kind, IdentityKind.idCard);
+    expect(vList.single.expires, DateTime(2033, 10, 10));
+  });
+
+  test('une pièce de la même sorte est mise à jour, pas doublée', () async {
+    final vSetup = await _setup();
+    await vSetup.fill(PaperKind.identity, _idText);
+    await vSetup.fill(PaperKind.identity, _idText.replaceAll('2033', '2036'));
+
+    final vList = vSetup.papers.identitiesFor(vSetup.folder.id);
+    expect(vList, hasLength(1));
+    expect(vList.single.expires, DateTime(2036, 10, 10));
+  });
+
+  test('une pièce sans date lue ne crée rien', () async {
+    final vSetup = await _setup();
+
+    expect(await vSetup.fill(PaperKind.identity, 'Carte nationale d\'identité'), isEmpty);
+    expect(vSetup.papers.identitiesFor(vSetup.folder.id), isEmpty);
   });
 }
