@@ -24,14 +24,13 @@ Total de l'impôt sur le revenu net........................... 2150
 Revenu fiscal de référence 12.............................. 34800
 ''';
 
-Future<(PapersController, SettingsController)> _open(
-  WidgetTester pTester,
-  String pText,
-) async {
+Future<(PapersController, SettingsController)> _open(WidgetTester pTester, String pText) async {
   final vProofs = MemoryProofStore(next: 'avis.pdf')..text = pText;
   final vPapers = PapersController(
     MemoryPaperStore(
-      const PaperData(folders: [PaperFolder(id: 'm', name: 'Marc Fictif')]),
+      const PaperData(
+        folders: [PaperFolder(id: 'm', name: 'Marc Fictif')],
+      ),
     ),
     proofs: vProofs,
     clock: () => fixedNow,

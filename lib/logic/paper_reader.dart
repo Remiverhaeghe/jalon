@@ -138,14 +138,7 @@ String plainText(String pText) {
 
 /// Ce qui a été compris d'un papier ; un champ nul quand rien de sûr n'a été trouvé.
 class PaperReading {
-  const PaperReading({
-    this.kind,
-    this.period,
-    this.folderId,
-    this.person,
-    this.contact,
-    this.tax,
-  });
+  const PaperReading({this.kind, this.period, this.folderId, this.person, this.contact, this.tax});
 
   final PaperKind? kind;
 

@@ -110,7 +110,9 @@ Future<bool> importPaperBatch(
     for (final vRow in vRows) {
       final vTax = vRow.reading.tax;
       if (vTax != null &&
-          vChosen.any((pPaper) => pPaper.proof == vRow.proof && pPaper.kind == PaperKind.taxNotice) &&
+          vChosen.any(
+            (pPaper) => pPaper.proof == vRow.proof && pPaper.kind == PaperKind.taxNotice,
+          ) &&
           await applyTaxSheet(settings, vTax)) {
         vTaxFilled = true;
       }

@@ -222,7 +222,10 @@ class SettingsScreen extends StatelessWidget {
             builder: (pBuilder, pActive, _) => ListTile(
               key: const Key('settings-erase'),
               enabled: !pActive,
-              leading: Icon(Icons.delete_forever_outlined, color: Theme.of(pContext).colorScheme.error),
+              leading: Icon(
+                Icons.delete_forever_outlined,
+                color: Theme.of(pContext).colorScheme.error,
+              ),
               title: Text(vTexts.eraseTitle),
               subtitle: Text(vTexts.eraseHint),
               onTap: () => _erase(pContext),
