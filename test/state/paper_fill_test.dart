@@ -111,12 +111,12 @@ void main() {
   test('une facture met à jour le montant de l\'abonnement du même fournisseur', () async {
     final vSetup = await _setup();
     final vItems = ItemsController(
-      MemoryItemStore([sampleSubscription(pName: 'Energie Exemple')]),
+      MemoryItemStore([sampleSubscription(pName: 'Engie Exemple')]),
       clock: () => DateTime(2026, 12, 6),
     );
     await vItems.load();
     const vText = '''
-Energie Exemple
+Engie Exemple
 Facture du 05/11/2026
 Net à payer 42,50 €
 ''';
