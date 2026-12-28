@@ -51,6 +51,6 @@ void main() {
       StatementLine(date: DateTime(2026, 3, 28), label: 'VIR SALAIRE TEST', cents: 140000),
     ]);
 
-    expect(find.textContaining('écart'), findsOneWidget);
+    expect(find.textContaining('avec le bulletin'), findsOneWidget);
   });
 }
