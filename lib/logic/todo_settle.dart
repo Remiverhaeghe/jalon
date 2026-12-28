@@ -23,7 +23,8 @@ List<String> paidTodoIds(List<PaperTodo> pTodos, List<StatementLine> pLines) => 
   for (final vTodo in pTodos)
     if (!vTodo.done &&
         (vTodo.kind == TodoKind.pay || vTodo.kind == TodoKind.other) &&
-        _isPaid(vTodo, pLines)) vTodo.id,
+        _isPaid(vTodo, pLines))
+      vTodo.id,
 ];
 
 bool _isPaid(PaperTodo pTodo, List<StatementLine> pLines) {
