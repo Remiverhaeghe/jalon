@@ -117,7 +117,9 @@ class _RetirementScreenState extends State<RetirementScreen> {
                     for (final vScenario in widget.settings.pensionScenarios)
                       ActionChip(
                         key: Key('retirement-scenario-${vScenario.age}'),
-                        label: Text(vTexts.retirementScenario(vScenario.age, money(vScenario.grossCents))),
+                        label: Text(
+                          vTexts.retirementScenario(vScenario.age, money(vScenario.grossCents)),
+                        ),
                         onPressed: () => setState(() {
                           _pension.text = (vScenario.grossCents / 100).toStringAsFixed(0);
                           if (vScenario.yearsLeft case final int vYears) {

@@ -22,7 +22,9 @@ void main() {
   });
 
   test('sans les trimestres, les montants restent lus', () {
-    final vScenarios = readPension('Départ à 62 ans  Départ à 64 ans\n900,50 € bruts par mois  1 000,00 € bruts par mois');
+    final vScenarios = readPension(
+      'Départ à 62 ans  Départ à 64 ans\n900,50 € bruts par mois  1 000,00 € bruts par mois',
+    );
 
     expect(vScenarios, hasLength(2));
     expect(vScenarios.first.quarters, isNull);
