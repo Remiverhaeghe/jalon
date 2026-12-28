@@ -207,7 +207,9 @@ class PlacementScreen extends StatelessWidget {
                             vMoney(vOutlook.withPlanCents),
                           ),
                         ),
-                        subtitle: Text(vTexts.placementProjectionAccount(vMoney(vOutlook.onAccountCents))),
+                        subtitle: Text(
+                          vTexts.placementProjectionAccount(vMoney(vOutlook.onAccountCents)),
+                        ),
                       ),
                     );
                   },

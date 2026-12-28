@@ -208,24 +208,26 @@ class HoldingsScreen extends StatelessWidget {
                     vMark.reached ? Icons.celebration_outlined : Icons.event_outlined,
                     color: vMark.reached ? Colors.green.shade400 : null,
                   ),
-                  title: Text(
-                    switch ((vMark.kind, vMark.reached)) {
-                      (MilestoneKind.lifeInsuranceEightYears, true) => vTexts.milestoneLifeDone(
-                        vMark.holding.name,
-                      ),
-                      (MilestoneKind.lifeInsuranceEightYears, false) => vTexts.milestoneLifeSoon(
-                        vMark.holding.name,
-                        DateFormat.yMd(Localizations.localeOf(pContext).toString()).format(vMark.date),
-                      ),
-                      (MilestoneKind.peaFiveYears, true) => vTexts.milestonePeaDone(
-                        vMark.holding.name,
-                      ),
-                      (MilestoneKind.peaFiveYears, false) => vTexts.milestonePeaSoon(
-                        vMark.holding.name,
-                        DateFormat.yMd(Localizations.localeOf(pContext).toString()).format(vMark.date),
-                      ),
-                    },
-                  ),
+                  title: Text(switch ((vMark.kind, vMark.reached)) {
+                    (MilestoneKind.lifeInsuranceEightYears, true) => vTexts.milestoneLifeDone(
+                      vMark.holding.name,
+                    ),
+                    (MilestoneKind.lifeInsuranceEightYears, false) => vTexts.milestoneLifeSoon(
+                      vMark.holding.name,
+                      DateFormat.yMd(
+                        Localizations.localeOf(pContext).toString(),
+                      ).format(vMark.date),
+                    ),
+                    (MilestoneKind.peaFiveYears, true) => vTexts.milestonePeaDone(
+                      vMark.holding.name,
+                    ),
+                    (MilestoneKind.peaFiveYears, false) => vTexts.milestonePeaSoon(
+                      vMark.holding.name,
+                      DateFormat.yMd(
+                        Localizations.localeOf(pContext).toString(),
+                      ).format(vMark.date),
+                    ),
+                  }),
                 ),
               for (final vOne in vAll)
                 ListTile(
@@ -284,17 +286,8 @@ class _HoldingFormState extends State<_HoldingForm> {
     if (vName.isEmpty || vCents == null) {
       return;
     }
-    Navigator.of(
-      context,
-    ).pop(
-      Holding(
-        id: '',
-        name: vName,
-        kind: _kind,
-        cents: vCents,
-        place: _place,
-        openedOn: _opened,
-      ),
+    Navigator.of(context).pop(
+      Holding(id: '', name: vName, kind: _kind, cents: vCents, place: _place, openedOn: _opened),
     );
   }
 

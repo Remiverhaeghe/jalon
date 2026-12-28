@@ -21,23 +21,30 @@ void main() {
     expect(projectedCents(pStartCents: 100000, pMonthlyCents: 0, pRateBp: 0, pYears: 0), 100000);
   });
 
-  test('avec un taux, la valeur dépasse la somme versée ; un an à 12 % mensuel donne le composé', () {
-    final vValue = projectedCents(
-      pStartCents: 100000,
-      pMonthlyCents: 0,
-      pRateBp: 1200,
-      pYears: 1,
-    );
+  test(
+    'avec un taux, la valeur dépasse la somme versée ; un an à 12 % mensuel donne le composé',
+    () {
+      final vValue = projectedCents(
+        pStartCents: 100000,
+        pMonthlyCents: 0,
+        pRateBp: 1200,
+        pYears: 1,
+      );
 
-    expect(vValue, 112683);
-    expect(
-      projectedCents(pStartCents: 0, pMonthlyCents: 10000, pRateBp: 300, pYears: 10),
-      greaterThan(1200000),
-    );
-  });
+      expect(vValue, 112683);
+      expect(
+        projectedCents(pStartCents: 0, pMonthlyCents: 10000, pRateBp: 300, pYears: 10),
+        greaterThan(1200000),
+      );
+    },
+  );
 
   test('la projection compare le plan au compte laissé tel quel', () {
-    final vPlan = placementPlan(pBalanceCents: 1000000, pMonthlySpentCents: 100000, pHeld: const {});
+    final vPlan = placementPlan(
+      pBalanceCents: 1000000,
+      pMonthlySpentCents: 100000,
+      pHeld: const {},
+    );
     final vResult = projection(pPlan: vPlan, pMonthlyCents: 20000);
 
     expect(vResult.years, 10);
