@@ -1,6 +1,7 @@
-/// À-faire « payer » réglés : un à-faire dont le titre porte la somme (« Taxe foncière 2026 :
+/// À-faire réglés : un à-faire « payer » dont le titre porte la somme (« Taxe foncière 2026 :
 /// 1 234,56 € ») est coché quand un prélèvement de cette somme exacte apparaît dans les relevés
-/// autour de sa date limite. Seule la somme et la date servent ; rien du libellé n'est lu.
+/// autour de sa date limite ; un à-faire « autre » qui porte une somme (remboursement d'impôt
+/// attendu) l'est quand un versement de cette somme arrive. Seule la somme et la date servent ; rien du libellé n'est lu.
 library;
 
 import 'euro_amount.dart';
@@ -15,12 +16,14 @@ const settleDaysAfter = 30;
 
 final _amountInTitle = RegExp(r'(\d[\d ]*,\d{2})\s*€');
 
-/// Les identifiants des à-faire « payer » ouverts, datés et chiffrés, dont un débit de même somme
-/// figure dans [pLines] entre [settleDaysBefore] jours avant et [settleDaysAfter] jours après la date
-/// limite.
+/// Les identifiants des à-faire « payer » (débit) ou « autre » (crédit) ouverts, datés et chiffrés,
+/// dont une ligne de même somme figure dans [pLines] entre [settleDaysBefore] jours avant et
+/// [settleDaysAfter] jours après la date limite.
 List<String> paidTodoIds(List<PaperTodo> pTodos, List<StatementLine> pLines) => [
   for (final vTodo in pTodos)
-    if (!vTodo.done && vTodo.kind == TodoKind.pay && _isPaid(vTodo, pLines)) vTodo.id,
+    if (!vTodo.done &&
+        (vTodo.kind == TodoKind.pay || vTodo.kind == TodoKind.other) &&
+        _isPaid(vTodo, pLines)) vTodo.id,
 ];
 
 bool _isPaid(PaperTodo pTodo, List<StatementLine> pLines) {
@@ -35,8 +38,7 @@ bool _isPaid(PaperTodo pTodo, List<StatementLine> pLines) {
 
   return pLines.any(
     (pLine) =>
-        pLine.cents < 0 &&
-        -pLine.cents == vCents &&
+        (pTodo.kind == TodoKind.pay ? pLine.cents == -vCents : pLine.cents == vCents) &&
         !pLine.date.isBefore(vFrom) &&
         pLine.date.isBefore(vTo),
   );
