@@ -122,6 +122,7 @@ Future<bool> importPaperBatch(
           pHoldingName: vTexts.paperKindLifeInsurance,
           pHomeInsuranceName: vTexts.homeInsuranceName,
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
+          pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
           pPaper: vPaper,
           pReading: vRow.reading,
           pFolders: pPapers.folders,
@@ -146,6 +147,7 @@ Future<bool> importPaperBatch(
           if (vFilled.contains(PaperFill.bill)) vTexts.importBillDone,
           if (vFilled.contains(PaperFill.loan)) vTexts.importLoanDone,
           if (vFilled.contains(PaperFill.homeInsurance)) vTexts.importHomeInsuranceDone,
+          if (vFilled.contains(PaperFill.settlement)) vTexts.importSettlementDone,
         ].join('\n'),
       ),
       action: vUndo.isEmpty

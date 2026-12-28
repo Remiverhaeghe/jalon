@@ -6,6 +6,7 @@ library;
 
 import 'identity_reader.dart';
 import 'home_insurance_reader.dart';
+import 'income_tax_settlement.dart';
 import 'invoice_reader.dart';
 import 'loan_schedule_reader.dart';
 import 'life_insurance_reader.dart';
@@ -161,6 +162,7 @@ class PaperReading {
     this.propertyTax,
     this.loan,
     this.homeInsurance,
+    this.settlement,
   });
 
   final PaperKind? kind;
@@ -204,6 +206,8 @@ class PaperReading {
 
   /// Les conditions particulières d'une assurance habitation.
   final HomeInsurance? homeInsurance;
+  /// Le solde de l'avis d'impôt sur le revenu : somme remboursée ou à payer.
+  final IncomeTaxSettlement? settlement;
 
   bool get isEmpty =>
       kind == null && period == null && folderId == null && person == null && contact == null;
@@ -372,5 +376,6 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     propertyTax: vKind == PaperKind.taxNotice ? readPropertyTaxBill(pText) : null,
     loan: readLoanSchedule(pText),
     homeInsurance: readHomeInsurance(pText),
+    settlement: vKind == PaperKind.taxNotice ? readIncomeTaxSettlement(pText) : null,
   );
 }

@@ -4,6 +4,7 @@ import '../logic/property_tax_reader.dart';
 import 'holdings_store.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
+import '../logic/income_tax_settlement.dart';
 import '../logic/invoice_match.dart';
 import 'items_controller.dart';
 import 'papers_controller.dart';
@@ -12,7 +13,7 @@ import 'loan_fill.dart';
 import 'tax_sheet_apply.dart';
 
 /// Ce qu'un papier rangé a rempli tout seul dans l'appli.
-enum PaperFill { tax, payslip, identity, invoice, holding, bill, loan, homeInsurance }
+enum PaperFill { tax, payslip, identity, invoice, holding, bill, settlement, loan, homeInsurance }
 
 /// Reprend ce que dit [pReading] du papier [pPaper] rangé : un avis d'impôt va au suivi des avis,
 /// un bulletin au contrôle des bulletins du profil du dossier [pFolders], une pièce d'identité à la
@@ -29,6 +30,7 @@ Future<Set<PaperFill>> fillFromPaper({
   String? pHoldingName,
   String Function(PropertyTaxBill)? pBillTitle,
   String? pHomeInsuranceName,
+  String Function(IncomeTaxSettlement)? pSettlementTitle,
 }) async {
   final rDone = <PaperFill>{};
   final vTax = pReading.tax;
@@ -93,6 +95,24 @@ Future<Set<PaperFill>> fillFromPaper({
   if (pItems != null && vHome != null && pHomeInsuranceName != null) {
     if (await fillHomeInsurance(pItems, vHome, pHomeInsuranceName, pUndo)) {
       rDone.add(PaperFill.homeInsurance);
+  final vSettlement = pReading.settlement;
+  if (pPaper.kind == PaperKind.taxNotice && vSettlement != null && pSettlementTitle != null) {
+    final vTitle = pSettlementTitle(vSettlement);
+    final vOpen = pPapers.todosFor(pPaper.folderId).any((pTodo) => pTodo.title == vTitle);
+    if (!vOpen) {
+      await pPapers.addTodo(
+        pPaper.folderId,
+        vSettlement.refund ? TodoKind.other : TodoKind.pay,
+        vTitle,
+        pDue: vSettlement.date,
+      );
+      pUndo?.add(() async {
+        for (final vTodo
+            in pPapers.todosFor(pPaper.folderId).where((pTodo) => pTodo.title == vTitle)) {
+          await pPapers.removeTodo(vTodo.id);
+        }
+      });
+      rDone.add(PaperFill.settlement);
     }
   }
   final vBill = pReading.invoice;

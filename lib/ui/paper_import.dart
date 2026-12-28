@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
+import '../logic/income_tax_settlement.dart';
 import '../logic/paper_contact.dart';
 import '../logic/paper_reader.dart';
 import '../logic/property_tax_reader.dart';
@@ -197,6 +198,7 @@ Future<bool> importPaper(
           pHoldingName: vTexts.paperKindLifeInsurance,
           pHomeInsuranceName: vTexts.homeInsuranceName,
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
+          pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
           pPaper: vPaper,
           pReading: vReading,
           pFolders: pPapers.folders,
@@ -580,6 +582,7 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.bill)) pTexts.importBillDone,
   if (pFilled.contains(PaperFill.loan)) pTexts.importLoanDone,
   if (pFilled.contains(PaperFill.homeInsurance)) pTexts.importHomeInsuranceDone,
+  if (pFilled.contains(PaperFill.settlement)) pTexts.importSettlementDone,
 ];
 
 /// Ce qui sera repris tout seul d'un bulletin ou d'une pièce d'identité, annoncé avant de ranger.
@@ -603,4 +606,17 @@ String billTitle(AppLocalizations pTexts, PropertyTaxBill pBill) {
   return pBill.year == null
       ? pTexts.todoPropertyTax(vAmount)
       : pTexts.todoPropertyTaxYear(pBill.year.toString(), vAmount);
+}
+
+/// Le titre de l'à-faire créé depuis le solde d'un avis d'impôt : somme à payer ou remboursement
+/// attendu, avec l'année quand elle est lue.
+String settlementTitle(AppLocalizations pTexts, IncomeTaxSettlement pSettlement) {
+  final vAmount =
+      '${pSettlement.cents ~/ 100},${(pSettlement.cents % 100).toString().padLeft(2, '0')} €';
+  final vYear = pSettlement.year?.toString() ?? '';
+  if (pSettlement.refund) {
+    return pTexts.todoTaxRefund(vYear, vAmount);
+  }
+
+  return pTexts.todoTaxToPay(vYear, vAmount);
 }

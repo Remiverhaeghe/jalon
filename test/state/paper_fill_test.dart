@@ -343,5 +343,37 @@ Les progressions de ces taux sont les suivantes pour 2026 :
     await runUndo(vUndo);
     await runUndo(vUndo);
     expect(vItems.allItems, isEmpty);
+  const refundText = '''
+Impôt et prélèvements sociaux sur les revenus de 2025
+Impôt sur le revenu
+                 Somme qui vous est remboursée
+                                   1 234,00 €
+Vous n'avez plus rien à payer au titre des revenus de 2025.
+Vous serez remboursé par virement le 20/08/2026
+''';
+
+  test('le solde d\'un avis d\'impôt ajoute un à-faire de remboursement, une seule fois', () async {
+    final vSetup = await _setup();
+    final vUndo = <Future<void> Function()>[];
+    Future<Set<PaperFill>> fill() => fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.taxNotice),
+      pReading: readPaper(refundText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pSettlementTitle: (pSettlement) => 'Impôt ${pSettlement.year} ${pSettlement.cents}',
+      pUndo: vUndo,
+    );
+
+    expect(await fill(), {PaperFill.settlement});
+    final vTodo = vSetup.papers.todosFor(vSetup.folder.id).single;
+    expect(vTodo.title, 'Impôt 2025 123400');
+    expect(vTodo.kind, TodoKind.other);
+    expect(vTodo.due, DateTime(2026, 8, 20));
+
+    expect(await fill(), isEmpty);
+
+    await runUndo(vUndo);
+    expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
   });
 }
