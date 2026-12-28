@@ -4,6 +4,9 @@
 
 ### Modifié
 
+- Import d'un avis d'impôt : l'appli lit l'année des revenus, le revenu imposable, l'impôt sur le revenu net et le revenu fiscal de référence, et les reprend dans le suivi des avis sans rien saisir (une ligne dans la boîte d'import dit ce qui sera repris ; le revenu de référence d'un avis plus ancien ne remplace pas celui d'un plus récent, les parts déjà notées restent).
+- Réglages : « Tout effacer » vide éléments, papiers, pièces jointes et réglages saisis de ce téléphone après avoir écrit le mot demandé ; le code d'ouverture, la langue et l'affichage restent.
+- Correctif : la lecture du revenu fiscal de référence prenait le numéro de renvoi imprimé avant les points de conduite d'un vrai avis pour le montant.
 - Écran d'accueil du téléphone : un appui long sur l'icône propose « Ajouter » (ouvre le choix de la famille puis un formulaire vide) et « Dicter » (la reconnaissance vocale du système écoute, le texte dicté préremplit le formulaire).
 - Cap du mois : un interrupteur de l'écran d'épargne (désactivé au départ) retire du cap ce qu'il reste à mettre de côté ce mois-ci pour les objectifs.
 - Argent confié : ce qu'un proche t'a donné et que tu dois lui rendre (une avance « Je dois ») sort du patrimoine net, s'affiche « À rendre » dans le patrimoine et dans « Mon argent », et baisse à chaque remboursement.

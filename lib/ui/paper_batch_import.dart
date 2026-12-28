@@ -9,6 +9,7 @@ import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/tax_sheet_apply.dart';
 import 'paper_import.dart';
 import 'paper_text.dart';
 
@@ -104,8 +105,30 @@ Future<bool> importPaperBatch(
       if (!vKeep.contains(vRow.proof)) vRow,
   ]);
   await pPapers.addPapers(vChosen);
-  vSpan.end('${vChosen.length} papiers rangés sur ${vRows.length}');
-  vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importManyDone(vChosen.length))));
+  var vTaxFilled = false;
+  if (settings != null) {
+    for (final vRow in vRows) {
+      final vTax = vRow.reading.tax;
+      if (vTax != null &&
+          vChosen.any((pPaper) => pPaper.proof == vRow.proof && pPaper.kind == PaperKind.taxNotice) &&
+          await applyTaxSheet(settings, vTax)) {
+        vTaxFilled = true;
+      }
+    }
+  }
+  vSpan.end(
+    '${vChosen.length} papiers rangés sur ${vRows.length}'
+    '${vTaxFilled ? ', avis repris dans le suivi' : ''}',
+  );
+  vMessenger.showSnackBar(
+    SnackBar(
+      content: Text(
+        vTaxFilled
+            ? '${vTexts.importManyDone(vChosen.length)}\n${vTexts.importTaxDone}'
+            : vTexts.importManyDone(vChosen.length),
+      ),
+    ),
+  );
 
   return vChosen.isNotEmpty;
 }

@@ -105,4 +105,51 @@ void main() {
 
     expect(find.byKey(const Key('settings-demo')), findsNothing);
   });
+
+  testWidgets('Tout effacer demande d\'écrire le mot, puis vide les éléments', (pTester) async {
+    final vItems = ItemsController(MemoryItemStore([sampleSubscription()]), clock: () => fixedNow);
+    await vItems.load();
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setRawSetting('taxRate', 7.5);
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(SettingsScreen(items: vItems, settings: vSettings)));
+
+    await pTester.tap(find.byKey(const Key('settings-erase')));
+    await pTester.pumpAndSettle();
+    expect(pTester.widget<FilledButton>(find.byKey(const Key('erase-confirm'))).onPressed, isNull);
+
+    await pTester.enterText(find.byKey(const Key('erase-word')), 'efface');
+    await pTester.pump();
+    expect(pTester.widget<FilledButton>(find.byKey(const Key('erase-confirm'))).onPressed, isNull);
+
+    await pTester.enterText(find.byKey(const Key('erase-word')), 'effacer');
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('erase-confirm')));
+    await pTester.pumpAndSettle();
+
+    expect(vItems.allItems, isEmpty);
+    expect(vSettings.rawSetting('taxRate'), isNull);
+    expect(find.text('Tout est effacé.'), findsOneWidget);
+  });
+
+  testWidgets('Tout effacer annulé ne touche à rien', (pTester) async {
+    final vItems = ItemsController(MemoryItemStore([sampleSubscription()]), clock: () => fixedNow);
+    await vItems.load();
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(SettingsScreen(items: vItems, settings: vSettings)));
+
+    await pTester.tap(find.byKey(const Key('settings-erase')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('erase-cancel')));
+    await pTester.pumpAndSettle();
+
+    expect(vItems.allItems, hasLength(1));
+  });
 }

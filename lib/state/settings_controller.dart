@@ -35,6 +35,7 @@ import '../logic/health_claims.dart';
 import '../logic/appearance.dart';
 import '../logic/meters.dart';
 import '../logic/activity_log.dart';
+import 'erase_all.dart' show settingsKeptOnErase;
 
 /// Délais de verrouillage proposés, en minutes : 0 verrouille dès qu'on quitte l'appli.
 const lockDelays = [0, 1, 5, 15];
@@ -636,6 +637,18 @@ class SettingsController extends ChangeNotifier {
 
   Future<void> setHelpSeen() async {
     _saved['helpSeen'] = true;
+    notifyListeners();
+    await _write();
+  }
+
+  /// Efface tout ce qui a été saisi (proches, budgets, logements, impôts, objectifs…) et garde
+  /// l'affichage, la langue et le verrou ([settingsKeptOnErase]).
+  Future<void> eraseData() async {
+    if (ConsultationMode.active) {
+      return;
+    }
+    _saved.removeWhere((pKey, _) => !settingsKeptOnErase.contains(pKey));
+    applyCustomCategories(const []);
     notifyListeners();
     await _write();
   }

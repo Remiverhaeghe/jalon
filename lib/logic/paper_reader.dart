@@ -7,6 +7,7 @@ library;
 import 'paper_contact.dart';
 import 'paper_person.dart';
 import 'papers.dart';
+import 'tax_notice.dart';
 import 'text_quality.dart';
 
 /// Mots-clés de chaque sorte, écrits sans accent ni majuscule.
@@ -137,7 +138,14 @@ String plainText(String pText) {
 
 /// Ce qui a été compris d'un papier ; un champ nul quand rien de sûr n'a été trouvé.
 class PaperReading {
-  const PaperReading({this.kind, this.period, this.folderId, this.person, this.contact});
+  const PaperReading({
+    this.kind,
+    this.period,
+    this.folderId,
+    this.person,
+    this.contact,
+    this.tax,
+  });
 
   final PaperKind? kind;
 
@@ -153,6 +161,10 @@ class PaperReading {
 
   /// Adresse et naissance lues sur le papier, pour remplir la fiche contact ; null si rien lu.
   final PaperContact? contact;
+
+  /// Ce que dit un avis d'impôt (année des revenus, revenu, impôt) ; null si rien n'est lu. Compte
+  /// seulement quand le papier est rangé comme avis d'impôt.
+  final TaxSheet? tax;
 
   bool get isEmpty =>
       kind == null && period == null && folderId == null && person == null && contact == null;
@@ -298,6 +310,10 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     person: vFolderId == null ? readPaperPerson(pText) : null,
     contact: switch (readPaperContact(pText)) {
       final PaperContact vContact when !vContact.isEmpty => vContact,
+      _ => null,
+    },
+    tax: switch (readTaxSheet(pText)) {
+      final TaxSheet vSheet when !taxSheetIsEmpty(vSheet) => vSheet,
       _ => null,
     },
   );

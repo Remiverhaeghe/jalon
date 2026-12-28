@@ -172,3 +172,5 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - Argent confié par un proche : à rendre, sorti du patrimoine net
 - Réserve d'épargne dans le cap du mois
 - Raccourcis d'appui long : Ajouter et Dicter
+- Avis d'impôt importé : année, revenu, impôt et revenu de référence repris sans saisie
+- Réglages : « Tout effacer » pour repartir à zéro après des essais

@@ -11,6 +11,7 @@ import '../logic/diagnostic_files.dart';
 import '../logic/pc_bridge.dart';
 import '../net/pc_link.dart';
 import '../state/consultation_mode.dart';
+import '../state/erase_all.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
@@ -20,6 +21,7 @@ import 'activity_screen.dart';
 import 'app_health_screen.dart';
 import 'backup_screen.dart';
 import 'diagnostics.dart';
+import 'erase_all_dialog.dart';
 import 'legal_screen.dart';
 import 'pc_bridge_dialog.dart';
 import 'people_screen.dart';
@@ -46,6 +48,18 @@ class SettingsScreen extends StatelessWidget {
   final PcBridgeStore? pcBridge;
   final WeeklySendStore? weeklySend;
   final PcLink pcLink;
+
+  /// Efface tout ce qui a été saisi, après une confirmation écrite.
+  Future<void> _erase(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    if (!await confirmEraseAll(pContext)) {
+      return;
+    }
+    await eraseAllData(items: items, papers: papers, settings: settings);
+    noteActivity('donnees', 'Tout effacé depuis les réglages');
+    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.eraseDone)));
+  }
 
   /// Dépose le journal de l'appli et celui des plantages sur le PC, sans le reste des données.
   Future<void> _sendLog(BuildContext pContext, PcBridgeStore pStore) async {
@@ -202,6 +216,17 @@ class SettingsScreen extends StatelessWidget {
             pTitle: vTexts.appHealthTitle,
             pBuilder: (_) =>
                 AppHealthScreen(now: items.now, papers: papers, weeklySend: weeklySend),
+          ),
+          ValueListenableBuilder<bool>(
+            valueListenable: ConsultationMode.listenable,
+            builder: (pBuilder, pActive, _) => ListTile(
+              key: const Key('settings-erase'),
+              enabled: !pActive,
+              leading: Icon(Icons.delete_forever_outlined, color: Theme.of(pContext).colorScheme.error),
+              title: Text(vTexts.eraseTitle),
+              subtitle: Text(vTexts.eraseHint),
+              onTap: () => _erase(pContext),
+            ),
           ),
           if (pcBridge case final PcBridgeStore vStore when !kIsWeb)
             ListTile(

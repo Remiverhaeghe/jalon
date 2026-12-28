@@ -7,10 +7,13 @@ import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/paper_contact.dart';
 import '../logic/paper_reader.dart';
+import '../logic/money.dart';
 import '../logic/papers.dart';
+import '../logic/tax_notice.dart';
 import '../net/pc_link.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/tax_sheet_apply.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/proof_store.dart';
 import 'paper_batch_import.dart';
@@ -134,6 +137,7 @@ Future<bool> importPaper(
       onFillContact: settings == null
           ? null
           : (pName, pContact) => fillContact(settings, pPapers.newId, pName, pContact),
+      willFillTax: settings != null,
     ),
   );
   if (vPaper == null) {
@@ -173,11 +177,21 @@ Future<bool> importPaper(
     }
   }
   await pPapers.addPapers([vPaper]);
-  vSpan.end('papier rangé : ${vPaper.kind.name}');
+  final vTax = vReading.tax;
+  final vTaxFilled =
+      settings != null &&
+      vTax != null &&
+      vPaper.kind == PaperKind.taxNotice &&
+      await applyTaxSheet(settings, vTax);
+  vSpan.end('papier rangé : ${vPaper.kind.name}${vTaxFilled ? ', avis repris dans le suivi' : ''}');
   final vFolder = pPapers.folders.firstWhere((pFolder) => pFolder.id == vPaper.folderId);
   vMessenger.showSnackBar(
     SnackBar(
-      content: Text(vTexts.importDone(vFolder.name)),
+      content: Text(
+        vTaxFilled
+            ? '${vTexts.importDone(vFolder.name)}\n${vTexts.importTaxDone}'
+            : vTexts.importDone(vFolder.name),
+      ),
       action: SnackBarAction(
         key: const Key('import-another'),
         label: vTexts.importAnother,
@@ -241,7 +255,11 @@ class _ImportDialog extends StatefulWidget {
     required this.now,
     this.onCreateFolder,
     this.onFillContact,
+    this.willFillTax = false,
   });
+
+  /// L'avis d'impôt lu sera repris dans le suivi des avis : le dialogue le montre.
+  final bool willFillTax;
 
   /// Crée le dossier d'une personne lue sur le papier ; sans lui, pas de proposition.
   final Future<PaperFolder> Function(String pName)? onCreateFolder;
@@ -374,6 +392,19 @@ class _ImportDialogState extends State<_ImportDialog> {
                         },
                 ),
               ),
+            if (widget.willFillTax && _kind == PaperKind.taxNotice && vReading.tax != null)
+              if (_taxLine(vTexts, Localizations.localeOf(pContext).languageCode, vReading.tax!)
+                  case final String vLine)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.auto_fix_high_outlined, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(vLine, key: const Key('import-tax-line'))),
+                    ],
+                  ),
+                ),
             DropdownButtonFormField<PaperKind>(
               key: const Key('import-kind'),
               initialValue: _kind,
@@ -432,6 +463,7 @@ Future<Paper?> askPaperImport(
   required DateTime now,
   Future<PaperFolder> Function(String pName)? onCreateFolder,
   Future<void> Function(String pName, PaperContact pContact)? onFillContact,
+  bool willFillTax = false,
 }) => showDialog<Paper>(
   context: pContext,
   builder: (_) => _ImportDialog(
@@ -443,6 +475,7 @@ Future<Paper?> askPaperImport(
     now: now,
     onCreateFolder: onCreateFolder,
     onFillContact: onFillContact,
+    willFillTax: willFillTax,
   ),
 );
 
@@ -457,4 +490,22 @@ Future<void> fillContact(
   await pSettings.setPerson(
     vPerson == null ? newPerson(pNewId(), pName, pContact) : completePerson(vPerson, pContact),
   );
+}
+
+/// Ce que l'avis d'impôt lu ajoutera au suivi, en une phrase ; null quand rien ne sera repris.
+String? _taxLine(AppLocalizations pTexts, String pLanguage, TaxSheet pSheet) {
+  final vIncome = taxSheetIncome(pSheet);
+  if (pSheet.year != null && vIncome != null && pSheet.netTaxCents != null) {
+    return pTexts.importTaxHistory(
+      '${pSheet.year}',
+      formatMoney(pSheet.netTaxCents!, pLanguage: pLanguage),
+    );
+  }
+  if (pSheet.referenceIncomeCents != null) {
+    return pTexts.importTaxReference(
+      formatMoney(pSheet.referenceIncomeCents!, pLanguage: pLanguage),
+    );
+  }
+
+  return null;
 }
