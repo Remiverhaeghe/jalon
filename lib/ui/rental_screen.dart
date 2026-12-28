@@ -438,12 +438,9 @@ class _RentalScreenState extends State<RentalScreen> {
               if (loanInterestExpense(vLoan, _year) case final RentalExpense vInterest)
                 TextButton.icon(
                   key: Key('rental-loan-interest-${vLoan.id}'),
-                  onPressed: () =>
-                      _settings.setRental(_settings.rental.withExpense(vInterest)),
+                  onPressed: () => _settings.setRental(_settings.rental.withExpense(vInterest)),
                   icon: const Icon(Icons.percent),
-                  label: Text(
-                    pTexts.rentalLoanInterest(vLoan.name, pMoney(vInterest.amountCents)),
-                  ),
+                  label: Text(pTexts.rentalLoanInterest(vLoan.name, pMoney(vInterest.amountCents))),
                 ),
             TextButton.icon(
               key: Key('rental-add-expense-${pUnit.id}'),
