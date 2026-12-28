@@ -19,7 +19,6 @@ Marc Fictif
           Salaire de base           151.67    12.3456    1 872.34
 ''';
 
-
 Future<(PapersController, SettingsController)> _open(WidgetTester pTester, String pText) async {
   final vProofs = MemoryProofStore(next: 'avis.pdf')..text = pText;
   final vPapers = PapersController(
