@@ -206,6 +206,7 @@ class PaperReading {
 
   /// Les conditions particulières d'une assurance habitation.
   final HomeInsurance? homeInsurance;
+
   /// Le solde de l'avis d'impôt sur le revenu : somme remboursée ou à payer.
   final IncomeTaxSettlement? settlement;
 
