@@ -323,7 +323,12 @@ Les progressions de ces taux sont les suivantes pour 2026 :
   test('avec la date de naissance, les années avant chaque départ sont gardées', () async {
     final vSetup = await _setup();
     await vSetup.settings.setPerson(
-      Person(id: 'marc', role: PersonRole.concerned, firstName: 'Marc', birthDate: DateTime(1985, 6, 15)),
+      Person(
+        id: 'marc',
+        role: PersonRole.concerned,
+        firstName: 'Marc',
+        birthDate: DateTime(1985, 6, 15),
+      ),
     );
 
     await fillFromPaper(

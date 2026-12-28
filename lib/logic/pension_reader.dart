@@ -25,7 +25,9 @@ List<PensionScenario> readPension(String pText) {
   var vGross = <int?>[];
   for (var vIndex = vAt + 1; vIndex < vLines.length && vIndex <= vAt + 6; vIndex++) {
     if (vQuarters.isEmpty) {
-      vQuarters = [for (final vMatch in _quarters.allMatches(vLines[vIndex])) int.parse(vMatch.group(1)!)];
+      vQuarters = [
+        for (final vMatch in _quarters.allMatches(vLines[vIndex])) int.parse(vMatch.group(1)!),
+      ];
     }
     if (vGross.isEmpty) {
       vGross = [

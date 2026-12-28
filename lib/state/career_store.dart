@@ -11,7 +11,11 @@ extension CareerSettings on SettingsController {
     }
     int? number(String pKey) => vRaw[pKey] is int ? vRaw[pKey]! as int : null;
 
-    return (required: number('required'), recorded: number('recorded'), pointsCenti: number('points'));
+    return (
+      required: number('required'),
+      recorded: number('recorded'),
+      pointsCenti: number('points'),
+    );
   }
 
   Future<void> setCareerStatement(CareerStatement? pStatement) => setRawSetting(
