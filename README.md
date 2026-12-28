@@ -24,7 +24,7 @@ Données fictives, générées par la CI à chaque fusion sur `main`.
 | ![Analyses](docs/captures/10-analyses-roue.png) | ![Sauvegarde](docs/captures/11-sauvegarde-pc.png) | ![Patrimoine](docs/captures/12-patrimoine.png) |
 | ![Retraite](docs/captures/13-retraite.png) | ![Impôt](docs/captures/14-impot.png) | ![Cap du mois](docs/captures/15-cap-du-mois.png) |
 
-Import d'un papier : l'appli lit le texte sur le téléphone et propose la sorte, le mois et le dossier ; pour un avis d'impôt, elle reprend aussi l'année des revenus, le revenu, l'impôt et le revenu fiscal de référence dans le suivi des avis, sans rien saisir. Réglages, « Tout effacer » vide les saisies de ce téléphone (après confirmation écrite) pour repartir à zéro après des essais.
+Import d'un papier : l'appli lit le texte sur le téléphone et propose la sorte, le mois et le dossier ; pour un avis d'impôt, elle reprend aussi l'année des revenus, le revenu, l'impôt et le revenu fiscal de référence dans le suivi des avis, sans rien saisir. Un bulletin de salaire est repris dans le contrôle des bulletins (salaire de base, taux, primes, congés), une pièce d'identité donne sa fin de validité, et une facture ou une attestation met à jour l'abonnement du même fournisseur ; une ligne annonce ce qui sera repris et « Annuler » le défait. Le contrôle des bulletins indique si le salaire est retrouvé dans les relevés rangés. Réglages, « Tout effacer » vide les saisies de ce téléphone (après confirmation écrite) pour repartir à zéro après des essais.
 
 ## Relevés de compte
 

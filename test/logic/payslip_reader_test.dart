@@ -103,4 +103,23 @@ void main() {
     expect(vSlip.baseCents, isNull);
     expect(vSlip.rateTenThousandths, isNull);
   });
+
+  test('un montant sans centimes à la fin de la ligne n\'est pas pris pour le salaire', () {
+    final vSlip = readPayslip('Salaire de base   151.67   12.3456   1872', vApril)!;
+
+    expect(vSlip.baseCents, isNull);
+    expect(vSlip.rateTenThousandths, 123456);
+  });
+
+  test('une ligne « Prime » au milieu d\'une phrase n\'est pas une prime', () {
+    final vSlip = readPayslip(
+      [
+        _row({10: 'Salaire de base', 120: '1 872.34'}),
+        _row({10: 'Cumul de la prime annuelle', 120: '999.00'}),
+      ].join('\n'),
+      vApril,
+    )!;
+
+    expect(vSlip.bonusCents, 0);
+  });
 }
