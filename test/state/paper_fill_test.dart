@@ -1,9 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/identity_documents.dart';
 import 'package:jalon/logic/net_worth.dart';
+import 'package:jalon/state/career_store.dart';
 import 'package:jalon/state/holdings_store.dart';
+import 'package:jalon/state/pension_store.dart';
 import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/people.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/paper_fill.dart';
 import 'package:jalon/state/papers_controller.dart';
@@ -268,4 +271,77 @@ Les progressions de ces taux sont les suivantes pour 2026 :
       expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
     },
   );
+
+  test('un relevé de carrière met les trimestres dans la retraite, annulable', () async {
+    final vSetup = await _setup();
+    final vUndo = <Future<void> Function()>[];
+
+    final vDone = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.pensionStatement),
+      pReading: readPaper(
+        'Info Retraite\n172 trimestres sont requis pour partir\n120 trimestres enregistrés',
+        vSetup.papers.folders,
+      ),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    expect(vDone, {PaperFill.career});
+    expect(vSetup.settings.careerStatement!.recorded, 120);
+    expect(vSetup.settings.careerStatement!.required, 172);
+
+    await runUndo(vUndo);
+    expect(vSetup.settings.careerStatement, isNull);
+  });
+
+  test('une estimation retraite garde les départs, annulable', () async {
+    final vSetup = await _setup();
+    final vUndo = <Future<void> Function()>[];
+
+    final vDone = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.pensionStatement),
+      pReading: readPaper(
+        'Info Retraite\nDépart à 62 ans  Départ à 64 ans\navec 160 trimestres  avec 168 trimestres\n'
+        '900,50 € bruts par mois  1 100,00 € bruts par mois',
+        vSetup.papers.folders,
+      ),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    expect(vDone, contains(PaperFill.pension));
+    expect(vSetup.settings.pensionScenarios.map((pOne) => pOne.age), [62, 64]);
+
+    await runUndo(vUndo);
+    expect(vSetup.settings.pensionScenarios, isEmpty);
+  });
+
+  test('avec la date de naissance, les années avant chaque départ sont gardées', () async {
+    final vSetup = await _setup();
+    await vSetup.settings.setPerson(
+      Person(
+        id: 'marc',
+        role: PersonRole.concerned,
+        firstName: 'Marc',
+        birthDate: DateTime(1985, 6, 15),
+      ),
+    );
+
+    await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.pensionStatement),
+      pReading: readPaper(
+        'Info Retraite\nDépart à 64 ans\navec 168 trimestres\n1 100,00 € bruts par mois',
+        vSetup.papers.folders,
+      ),
+      pFolders: vSetup.papers.folders,
+    );
+
+    expect(vSetup.settings.pensionScenarios.single.yearsLeft, 23);
+  });
 }

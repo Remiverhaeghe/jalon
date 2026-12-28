@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
 import '../logic/retirement.dart';
+import '../logic/career_reader.dart';
+import '../state/career_store.dart';
+import '../state/pension_store.dart';
 import '../state/retirement_store.dart';
 import '../state/settings_controller.dart';
 import 'figure_row.dart';
@@ -32,6 +35,8 @@ class _RetirementScreenState extends State<RetirementScreen> {
 
     return vPlan == null ? '' : (pPick(vPlan) / 100).toStringAsFixed(0);
   }
+
+  String _points(int pCenti) => (pCenti / 100).toStringAsFixed(2).replaceAll('.', ',');
 
   @override
   void dispose() {
@@ -84,6 +89,48 @@ class _RetirementScreenState extends State<RetirementScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (widget.settings.careerStatement case final CareerStatement vCareer)
+                if (vCareer.required != null && vCareer.recorded != null) ...[
+                  ListTile(
+                    key: const Key('retirement-career'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.timeline),
+                    title: Text(vTexts.retirementCareer(vCareer.recorded!, vCareer.required!)),
+                    trailing: vCareer.pointsCenti == null
+                        ? null
+                        : Text(vTexts.retirementPoints(_points(vCareer.pointsCenti!))),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: LinearProgressIndicator(
+                        value: (vCareer.recorded! / vCareer.required!).clamp(0.0, 1.0).toDouble(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
+              if (widget.settings.pensionScenarios.isNotEmpty) ...[
+                Text(vTexts.retirementScenarios, style: Theme.of(pContext).textTheme.labelLarge),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final vScenario in widget.settings.pensionScenarios)
+                      ActionChip(
+                        key: Key('retirement-scenario-${vScenario.age}'),
+                        label: Text(
+                          vTexts.retirementScenario(vScenario.age, money(vScenario.grossCents)),
+                        ),
+                        onPressed: () => setState(() {
+                          _pension.text = (vScenario.grossCents / 100).toStringAsFixed(0);
+                          if (vScenario.yearsLeft case final int vYears) {
+                            _years.text = vYears.toString();
+                          }
+                        }),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
               field(const Key('retirement-income'), _income, vTexts.retirementIncome),
               field(const Key('retirement-pension'), _pension, vTexts.retirementPension),
               field(const Key('retirement-years'), _years, vTexts.retirementYears),

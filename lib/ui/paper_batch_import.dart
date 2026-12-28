@@ -143,6 +143,8 @@ Future<bool> importPaperBatch(
           if (vFilled.contains(PaperFill.invoice)) vTexts.importInvoiceDone,
           if (vFilled.contains(PaperFill.holding)) vTexts.importHoldingDone,
           if (vFilled.contains(PaperFill.bill)) vTexts.importBillDone,
+          if (vFilled.contains(PaperFill.career)) vTexts.importCareerDone,
+          if (vFilled.contains(PaperFill.pension)) vTexts.importPensionDone,
         ].join('\n'),
       ),
       action: vUndo.isEmpty

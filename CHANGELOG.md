@@ -4,6 +4,9 @@
 
 ### Modifié
 
+- Retraite : les pastilles de l'estimation remplissent aussi les années avant le départ quand la date de naissance de la personne est connue ; les points de retraite complémentaire du relevé de carrière s'affichent à côté des trimestres.
+- Retraite : une estimation retraite (Info Retraite) importée donne les âges de départ avec leurs trimestres et leur brut mensuel ; l'écran Retraite les propose en pastilles qui remplissent la pension d'un geste.
+- Retraite : un relevé de carrière (Info Retraite) importé donne les trimestres requis et enregistrés, affichés en barre de progression sur l'écran Retraite ; seuls ces nombres sont gardés, ni nom ni numéro ni détail par année.
 - Import des papiers : un relevé d'assurance vie met sa valeur dans le patrimoine (placement bloqué, créé ou mis à jour) et un avis de taxe foncière ajoute un à-faire « payer » avec la somme et la date limite ; « Annuler » défait les deux. Montants à la française lus par `lib/logic/euro_amount.dart`.
 - Déménagement : une liste de douze démarches (courrier, banque, assurances, énergie, impôts, carte grise…) à cocher au fur et à mesure, avec le compte en haut ; dans l'onglet Plus.
 - Import des papiers : le message de fin propose « Annuler » quand un bulletin, une pièce d'identité ou un abonnement a été repris tout seul ; l'ancienne valeur revient (l'avis d'impôt reste à retirer à la main).

@@ -4,6 +4,7 @@
 /// en lettres, le nom du dossier cherché dans le texte.
 library;
 
+import 'career_reader.dart';
 import 'identity_reader.dart';
 import 'invoice_reader.dart';
 import 'life_insurance_reader.dart';
@@ -11,6 +12,7 @@ import 'paper_contact.dart';
 import 'paper_person.dart';
 import 'papers.dart';
 import 'payslip_reader.dart';
+import 'pension_reader.dart';
 import 'property_tax_reader.dart';
 import 'payslips.dart';
 import 'tax_notice.dart';
@@ -157,6 +159,8 @@ class PaperReading {
     this.invoice,
     this.lifeInsurance,
     this.propertyTax,
+    this.career,
+    this.pension = const [],
   });
 
   final PaperKind? kind;
@@ -194,6 +198,12 @@ class PaperReading {
 
   /// Somme à payer d'un avis de taxe foncière ; null sinon.
   final PropertyTaxBill? propertyTax;
+
+  /// Trimestres et points d'un relevé de carrière ; null sinon.
+  final CareerStatement? career;
+
+  /// Départs et montants d'une estimation retraite ; vide sinon.
+  final List<PensionScenario> pension;
 
   bool get isEmpty =>
       kind == null && period == null && folderId == null && person == null && contact == null;
@@ -360,5 +370,7 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     invoice: _billKinds.contains(vKind) ? _billOf(pText) : null,
     lifeInsurance: vKind == PaperKind.lifeInsurance ? readLifeInsurance(pText) : null,
     propertyTax: vKind == PaperKind.taxNotice ? readPropertyTaxBill(pText) : null,
+    career: vKind == PaperKind.pensionStatement ? readCareer(pText) : null,
+    pension: vKind == PaperKind.pensionStatement ? readPension(pText) : const [],
   );
 }
