@@ -107,6 +107,7 @@
   "importTaxDone": "Avis d'impôt repris dans le suivi.",
   "importPayslipDone": "Bulletin repris dans le contrôle des bulletins.",
   "importIdentityDone": "Fin de validité de la pièce d'identité reprise.",
+  "importUndoFill": "Annuler",
   "importInvoiceDone": "Montant de l'abonnement mis à jour.",
   "importPayslipLine": "Sera repris : bulletin de {month}",
   "@importPayslipLine": {"placeholders": {"month": {"type": "String"}}},
