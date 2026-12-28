@@ -28,28 +28,26 @@ void main() {
     final vNow = DateTime(2026, 12, 20);
 
     await pTester.pumpWidget(
-      localized(StatementsLoansSection(settings: vSettings, now: vNow)),
+      localized(Scaffold(body: StatementsLoansSection(settings: vSettings, now: vNow))),
     );
     expect(find.byKey(const Key('loan-payment-a')), findsNothing);
 
     await pTester.pumpWidget(
-      localized(
-        StatementsLoansSection(
+      localized(Scaffold(body: StatementsLoansSection(
           settings: vSettings,
           now: vNow,
           lines: [StatementLine(date: DateTime(2026, 12, 5), label: 'x', cents: -100000)],
-        ),
+        )),
       ),
     );
     expect(find.text('Dernière mensualité retrouvée dans le relevé.'), findsOneWidget);
 
     await pTester.pumpWidget(
-      localized(
-        StatementsLoansSection(
+      localized(Scaffold(body: StatementsLoansSection(
           settings: vSettings,
           now: vNow,
           lines: [StatementLine(date: DateTime(2026, 12, 9), label: 'x', cents: -2000)],
-        ),
+        )),
       ),
     );
     expect(find.text('Dernière mensualité pas vue dans le relevé.'), findsOneWidget);
