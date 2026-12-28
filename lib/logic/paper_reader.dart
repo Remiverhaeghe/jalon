@@ -12,6 +12,7 @@ import 'paper_contact.dart';
 import 'paper_person.dart';
 import 'papers.dart';
 import 'payslip_reader.dart';
+import 'pension_reader.dart';
 import 'property_tax_reader.dart';
 import 'payslips.dart';
 import 'tax_notice.dart';
@@ -158,6 +159,7 @@ class PaperReading {
     this.lifeInsurance,
     this.propertyTax,
     this.career,
+    this.pension = const [],
   });
 
   final PaperKind? kind;
@@ -198,6 +200,9 @@ class PaperReading {
 
   /// Trimestres et points d'un relevé de carrière ; null sinon.
   final CareerStatement? career;
+
+  /// Départs et montants d'une estimation retraite ; vide sinon.
+  final List<PensionScenario> pension;
 
   bool get isEmpty =>
       kind == null && period == null && folderId == null && person == null && contact == null;
@@ -365,5 +370,6 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     lifeInsurance: vKind == PaperKind.lifeInsurance ? readLifeInsurance(pText) : null,
     propertyTax: vKind == PaperKind.taxNotice ? readPropertyTaxBill(pText) : null,
     career: vKind == PaperKind.pensionStatement ? readCareer(pText) : null,
+    pension: vKind == PaperKind.pensionStatement ? readPension(pText) : const [],
   );
 }

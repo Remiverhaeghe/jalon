@@ -5,6 +5,7 @@ import '../logic/money.dart';
 import '../logic/retirement.dart';
 import '../logic/career_reader.dart';
 import '../state/career_store.dart';
+import '../state/pension_store.dart';
 import '../state/retirement_store.dart';
 import '../state/settings_controller.dart';
 import 'figure_row.dart';
@@ -102,6 +103,24 @@ class _RetirementScreenState extends State<RetirementScreen> {
                   ),
                   const SizedBox(height: 8),
                 ],
+              if (widget.settings.pensionScenarios.isNotEmpty) ...[
+                Text(vTexts.retirementScenarios, style: Theme.of(pContext).textTheme.labelLarge),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final vScenario in widget.settings.pensionScenarios)
+                      ActionChip(
+                        key: Key('retirement-scenario-${vScenario.age}'),
+                        label: Text(vTexts.retirementScenario(vScenario.age, money(vScenario.grossCents))),
+                        onPressed: () => setState(
+                          () => _pension.text = (vScenario.grossCents / 100).toStringAsFixed(0),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+              ],
               field(const Key('retirement-income'), _income, vTexts.retirementIncome),
               field(const Key('retirement-pension'), _pension, vTexts.retirementPension),
               field(const Key('retirement-years'), _years, vTexts.retirementYears),

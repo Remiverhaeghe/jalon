@@ -3,6 +3,7 @@ import '../logic/net_worth.dart';
 import '../logic/property_tax_reader.dart';
 import 'career_store.dart';
 import 'holdings_store.dart';
+import 'pension_store.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
 import '../logic/invoice_match.dart';
@@ -12,7 +13,7 @@ import 'settings_controller.dart';
 import 'tax_sheet_apply.dart';
 
 /// Ce qu'un papier rangé a rempli tout seul dans l'appli.
-enum PaperFill { tax, payslip, identity, invoice, holding, bill, career }
+enum PaperFill { tax, payslip, identity, invoice, holding, bill, career, pension }
 
 /// Reprend ce que dit [pReading] du papier [pPaper] rangé : un avis d'impôt va au suivi des avis,
 /// un bulletin au contrôle des bulletins du profil du dossier [pFolders], une pièce d'identité à la
@@ -69,6 +70,12 @@ Future<Set<PaperFill>> fillFromPaper({
     await pSettings.setCareerStatement(vCareer);
     pUndo?.add(() => pSettings.setCareerStatement(vOld));
     rDone.add(PaperFill.career);
+  }
+  if (pPaper.kind == PaperKind.pensionStatement && pReading.pension.isNotEmpty) {
+    final vOldScenarios = pSettings.pensionScenarios;
+    await pSettings.setPensionScenarios(pReading.pension);
+    pUndo?.add(() => pSettings.setPensionScenarios(vOldScenarios));
+    rDone.add(PaperFill.pension);
   }
   final vTaxBill = pReading.propertyTax;
   if (pPaper.kind == PaperKind.taxNotice && vTaxBill != null && pBillTitle != null) {
