@@ -182,7 +182,8 @@ HoldingPlace placeOf(Holding pHolding) {
   if (vChosen != null) {
     return vChosen;
   }
-  final vName = ' ${pHolding.name.toLowerCase().replaceAll(RegExp(r'[^a-zàâçéèêëîïôûùü0-9]+'), ' ')} ';
+  final vName =
+      ' ${pHolding.name.toLowerCase().replaceAll(RegExp(r'[^a-zàâçéèêëîïôûùü0-9]+'), ' ')} ';
   bool has(List<String> pWords) => pWords.any((pWord) => vName.contains(' $pWord '));
   if (vName.contains(' assurance vie ') || has(['av'])) {
     return HoldingPlace.lifeInsurance;

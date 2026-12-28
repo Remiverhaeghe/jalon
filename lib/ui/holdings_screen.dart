@@ -244,7 +244,9 @@ class _HoldingFormState extends State<_HoldingForm> {
     if (vName.isEmpty || vCents == null) {
       return;
     }
-    Navigator.of(context).pop(Holding(id: '', name: vName, kind: _kind, cents: vCents, place: _place));
+    Navigator.of(
+      context,
+    ).pop(Holding(id: '', name: vName, kind: _kind, cents: vCents, place: _place));
   }
 
   @override
