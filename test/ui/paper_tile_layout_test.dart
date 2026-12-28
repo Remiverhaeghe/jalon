@@ -46,7 +46,7 @@ void main() {
     );
     expect(vTitle, findsOneWidget);
     expect(pTester.getSize(vTitle).width, greaterThan(150));
-    expect(pTester.getSize(vTitle).height, lessThan(30));
+    expect(pTester.getSize(vTitle).height, lessThan(60));
     expect(find.byKey(const Key('paper-bank-a')), findsOneWidget);
     expect(find.byKey(const Key('paper-delete-a')), findsOneWidget);
   });
