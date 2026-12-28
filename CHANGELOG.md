@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Impôts et prêt : l'estimation de l'impôt chiffre l'économie d'un versement sur un PER ; l'historique des avis compare le revenu déclaré au net payé des bulletins de l'année (cohérent ou écart) ; le dossier d'un proche montre la liste d'un dossier de prêt immobilier (identité, bulletins, avis, relevés, justificatif de domicile) cochée d'après les papiers rangés ; les crédits ont une capacité d'emprunt (règle des 35 %, crédits en cours déduits).
 - « Où est mon argent » : chaque compte garde le jour de sa dernière mise à jour ; une ligne (et une icône ambre sur le compte) signale les valeurs de plus d'un trimestre ou jamais datées, pour les revoir sur les relevés. Un compte déjà suivi apparaît une première fois à mettre à jour, puis se date à sa prochaine modification.
 - Assurance habitation lue sur un contrat : un préavis de deux mois avant l'échéance est proposé (sans écraser un préavis déjà réglé), pour que l'agenda et les rappels préviennent à temps de la résiliation ou de la mise en concurrence.
 - « Où est mon argent » : la part de chaque lieu en pour cent et un feu de diversification (plus de la moitié au même endroit : à regarder ; plus des trois quarts : trop concentré), pour ne pas tout mettre dans le même panier.

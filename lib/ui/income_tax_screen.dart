@@ -21,6 +21,7 @@ class IncomeTaxScreen extends StatefulWidget {
 
 class _IncomeTaxScreenState extends State<IncomeTaxScreen> {
   final _income = TextEditingController();
+  final _per = TextEditingController();
   late final _parts = TextEditingController(
     text: widget.settings.taxParts > 0
         ? widget.settings.taxParts.toString().replaceAll('.', ',')
@@ -28,10 +29,12 @@ class _IncomeTaxScreenState extends State<IncomeTaxScreen> {
   );
   late var _couple = widget.settings.taxParts >= 2;
   TaxEstimate? _estimate;
+  int _perSaved = 0;
 
   @override
   void dispose() {
     _income.dispose();
+    _per.dispose();
     _parts.dispose();
     super.dispose();
   }
@@ -42,7 +45,11 @@ class _IncomeTaxScreenState extends State<IncomeTaxScreen> {
     if (vIncome == null || vParts == null || vParts <= 0) {
       return;
     }
-    setState(() => _estimate = estimateIncomeTax(vIncome, vParts, pCouple: _couple));
+    final vPer = parseCents(_per.text) ?? 0;
+    setState(() {
+      _estimate = estimateIncomeTax(vIncome, vParts, pCouple: _couple);
+      _perSaved = perSavingCents(vIncome, vParts, vPer, pCouple: _couple);
+    });
   }
 
   @override
@@ -67,6 +74,12 @@ class _IncomeTaxScreenState extends State<IncomeTaxScreen> {
             controller: _parts,
             keyboardType: TextInputType.number,
             decoration: InputDecoration(labelText: vTexts.incomeTaxParts),
+          ),
+          TextField(
+            key: const Key('tax-per'),
+            controller: _per,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(labelText: vTexts.incomeTaxPer),
           ),
           SwitchListTile(
             key: const Key('tax-couple'),
@@ -107,6 +120,14 @@ class _IncomeTaxScreenState extends State<IncomeTaxScreen> {
                 ),
               ],
             ),
+            if (_perSaved > 0)
+              ListTile(
+                key: const Key('tax-per-saved'),
+                leading: const Icon(Icons.savings_outlined),
+                title: Text(
+                  vTexts.incomeTaxPerSaved(formatMoney(_perSaved, pLanguage: vLanguage)),
+                ),
+              ),
             Padding(
               padding: const EdgeInsets.only(top: 12),
               child: Text(vTexts.incomeTaxNote, style: Theme.of(pContext).textTheme.bodySmall),
