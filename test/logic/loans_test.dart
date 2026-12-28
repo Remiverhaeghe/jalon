@@ -85,4 +85,22 @@ void main() {
     expect(Loan.fromJson({'id': 'a', 'name': 'x', 'principal': 0}), isNull);
     expect(Loan.fromJson(1), isNull);
   });
+
+  test('les intérêts d\'une année se somment jusqu\'au total des intérêts payés', () {
+    final vLoan = Loan(
+      id: 'a',
+      name: 'Prêt fictif',
+      principalCents: 20000000,
+      rateBp: 350,
+      months: 240,
+      firstPayment: DateTime(2024, 3, 5),
+    );
+    final vSum = [for (var vYear = 2024; vYear <= 2044; vYear++) loanInterestInYear(vLoan, vYear)]
+        .fold(0, (pSum, pOne) => pSum + pOne);
+
+    expect(vSum, loanState(vLoan, DateTime(2044, 12, 31)).interestPaidCents);
+    expect(loanInterestInYear(vLoan, 2023), 0);
+    expect(loanInterestInYear(vLoan, 2025), greaterThan(loanInterestInYear(vLoan, 2026)));
+    expect(loanInterestInYear(vLoan, 2024), lessThan(loanInterestInYear(vLoan, 2025)));
+  });
 }
