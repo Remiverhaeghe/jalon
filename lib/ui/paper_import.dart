@@ -7,6 +7,7 @@ import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/paper_contact.dart';
 import '../logic/paper_reader.dart';
+import '../logic/property_tax_reader.dart';
 import '../logic/money.dart';
 import '../logic/papers.dart';
 import '../logic/tax_notice.dart';
@@ -193,6 +194,8 @@ Future<bool> importPaper(
           pPapers: pPapers,
           pItems: items,
           pUndo: vUndo,
+          pHoldingName: vTexts.paperKindLifeInsurance,
+          pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pPaper: vPaper,
           pReading: vReading,
           pFolders: pPapers.folders,
@@ -572,6 +575,8 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.payslip)) pTexts.importPayslipDone,
   if (pFilled.contains(PaperFill.identity)) pTexts.importIdentityDone,
   if (pFilled.contains(PaperFill.invoice)) pTexts.importInvoiceDone,
+  if (pFilled.contains(PaperFill.holding)) pTexts.importHoldingDone,
+  if (pFilled.contains(PaperFill.bill)) pTexts.importBillDone,
 ];
 
 /// Ce qui sera repris tout seul d'un bulletin ou d'une pièce d'identité, annoncé avant de ranger.
@@ -586,4 +591,13 @@ String? _fillLine(AppLocalizations pTexts, String pLocale, PaperReading pReading
   }
 
   return null;
+}
+
+/// Le titre de l'à-faire « payer » créé depuis un avis de taxe foncière : année et somme.
+String billTitle(AppLocalizations pTexts, PropertyTaxBill pBill) {
+  final vAmount = '${pBill.cents ~/ 100},${(pBill.cents % 100).toString().padLeft(2, '0')} €';
+
+  return pBill.year == null
+      ? pTexts.todoPropertyTax(vAmount)
+      : pTexts.todoPropertyTaxYear(pBill.year.toString(), vAmount);
 }

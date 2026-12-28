@@ -5,6 +5,7 @@
 ### Modifié
 
 - À-faire « payer » : un à-faire dont le titre porte une somme (taxe foncière reprise d'un avis) se coche tout seul quand un prélèvement de la même somme apparaît dans les relevés rangés, de deux mois avant à un mois après sa date limite.
+- Import des papiers : un relevé d'assurance vie met sa valeur dans le patrimoine (placement bloqué, créé ou mis à jour) et un avis de taxe foncière ajoute un à-faire « payer » avec la somme et la date limite ; « Annuler » défait les deux. Montants à la française lus par `lib/logic/euro_amount.dart`.
 - Déménagement : une liste de douze démarches (courrier, banque, assurances, énergie, impôts, carte grise…) à cocher au fur et à mesure, avec le compte en haut ; dans l'onglet Plus.
 - Import des papiers : le message de fin propose « Annuler » quand un bulletin, une pièce d'identité ou un abonnement a été repris tout seul ; l'ancienne valeur revient (l'avis d'impôt reste à retirer à la main).
 - Import d'un papier : une ligne annonce avant de ranger ce qui sera repris tout seul (bulletin de salaire, fin de validité d'une pièce d'identité).
