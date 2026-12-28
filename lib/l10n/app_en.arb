@@ -48,6 +48,8 @@
   "papersFolderName": "Folder name",
   "papersFolderSummary": "{missing} missing, {todos} to do",
   "@papersFolderSummary": {"placeholders": {"missing": {"type": "int"}, "todos": {"type": "int"}}},
+  "papersFolderRatio": "{have} papers out of {expected}, {done} steps done out of {total}",
+  "@papersFolderRatio": {"placeholders": {"have": {"type": "int"}, "expected": {"type": "int"}, "done": {"type": "int"}, "total": {"type": "int"}}},
   "papersAllGood": "Nothing missing",
   "identityTitle": "Identity documents",
   "identityAdd": "Add a document",

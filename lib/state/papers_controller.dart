@@ -76,6 +76,23 @@ class PapersController extends ChangeNotifier {
     now,
   );
 
+  /// Papiers là et papiers attendus d'un dossier : « 10 sur 12 ».
+  ({int have, int expected}) coverageFor(String pFolderId) => paperCoverage(
+    [
+      for (final vRule in _data.rules)
+        if (vRule.folderId == pFolderId) vRule,
+    ],
+    _data.papers,
+    now,
+  );
+
+  /// Démarches faites et démarches au total d'un dossier : « 3 sur 8 ».
+  ({int done, int total}) todoProgressFor(String pFolderId) {
+    final vAll = _data.todos.where((pTodo) => pTodo.folderId == pFolderId).toList();
+
+    return (done: vAll.where((pTodo) => pTodo.done).length, total: vAll.length);
+  }
+
   List<PaperTodo> todosFor(String pFolderId) => openTodos(_data.todos, pFolderId: pFolderId);
 
   List<Paper> papersFor(String pFolderId) => [

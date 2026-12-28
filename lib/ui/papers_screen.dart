@@ -25,6 +25,7 @@ import 'payslips_screen.dart';
 import 'people_screen.dart';
 import 'borne_mark.dart';
 import 'figure_row.dart';
+import 'ratio_chip.dart';
 
 /// Les dossiers de papiers : un par personne, avec ce qui manque et ce qu'il reste à faire.
 class PapersScreen extends StatelessWidget {
@@ -280,21 +281,38 @@ class PapersScreen extends StatelessWidget {
     }
   }
 
-  /// Deux pastilles : papiers manquants (ambre) et choses à faire (bleu), la phrase pour la lecture
-  /// d'écran.
+  /// Deux compteurs en fraction : papiers là sur papiers attendus, démarches faites sur démarches
+  /// au total ; la phrase pour la lecture d'écran dit aussi ce qui manque.
   Widget _folderCounts(AppLocalizations pTexts, String pFolderId) {
-    final vMissing = papers.missingFor(pFolderId).length;
-    final vTodos = papers.todosFor(pFolderId).length;
+    final vCoverage = papers.coverageFor(pFolderId);
+    final vProgress = papers.todoProgressFor(pFolderId);
 
     return Semantics(
-      label: pTexts.papersFolderSummary(vMissing, vTodos),
+      label: pTexts.papersFolderRatio(
+        vCoverage.have,
+        vCoverage.expected,
+        vProgress.done,
+        vProgress.total,
+      ),
       excludeSemantics: true,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CountDot(key: Key('folder-missing-$pFolderId'), count: vMissing, color: Colors.amber),
+          RatioChip(
+            key: Key('folder-missing-$pFolderId'),
+            icon: Icons.description_outlined,
+            value: vCoverage.have,
+            total: vCoverage.expected,
+            color: Colors.amber,
+          ),
           const SizedBox(width: 6),
-          CountDot(key: Key('folder-todos-$pFolderId'), count: vTodos, color: Colors.lightBlue),
+          RatioChip(
+            key: Key('folder-todos-$pFolderId'),
+            icon: Icons.task_alt,
+            value: vProgress.done,
+            total: vProgress.total,
+            color: Colors.lightBlue,
+          ),
           const SizedBox(width: 4),
           const Icon(Icons.chevron_right),
         ],
