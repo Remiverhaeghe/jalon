@@ -604,7 +604,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
     TransferSplit vSplit,
   ) => [for (final vGroup in _detailGroups(pContext, vTexts, vLines, vSplit)) ...vGroup];
 
-  /// Le détail rangé en trois paquets, chacun replié derrière un titre court (l'onglet Analyses).
+  /// Le détail rangé en trois paquets, chacun replié derrière un titre court (l'onglet Argent).
   Widget _groupedDetail(
     BuildContext pContext,
     AppLocalizations vTexts,

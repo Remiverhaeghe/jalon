@@ -10,8 +10,10 @@ import 'home_cost_screen.dart';
 import 'incidents_screen.dart';
 import 'meters_screen.dart';
 import 'rental_screen.dart';
-import 'tax_hub_screen.dart';
+import 'move_screen.dart';
+import 'profile_picker.dart';
 import 'trips_screen.dart';
+import 'warranty_year_screen.dart';
 import '../storage/proof_store.dart';
 
 /// Onglet Maison : tout ce qui touche aux lieux et aux biens (logements loués, voiture, coût de la
@@ -46,6 +48,7 @@ class HouseScreen extends StatelessWidget {
       appBar: AppBar(title: Text(vTexts.navHouse)),
       body: ListView(
         children: [
+          if (vSettings != null) ProfilePicker(settings: vSettings, items: items, papers: papers),
           _tile(
             pContext,
             pKey: const Key('house-car'),
@@ -90,20 +93,6 @@ class HouseScreen extends StatelessWidget {
             ),
             _tile(
               pContext,
-              pKey: const Key('house-tax'),
-              pIcon: Icons.account_balance_outlined,
-              pTitle: vTexts.taxHubTitle,
-              pBuilder: (_) => TaxHubScreen(
-                items: items,
-                settings: vSettings,
-                readPhoto: switch (items.proofs) {
-                  final ProofStore vProofs => () => vProofs.readPhoto(ProofSource.camera),
-                  null => null,
-                },
-              ),
-            ),
-            _tile(
-              pContext,
               pKey: const Key('house-claims'),
               pIcon: Icons.health_and_safety_outlined,
               pTitle: vTexts.claimsOpen,
@@ -121,7 +110,21 @@ class HouseScreen extends StatelessWidget {
                 now: () => items.now,
               ),
             ),
+            _tile(
+              pContext,
+              pKey: const Key('house-move'),
+              pIcon: Icons.local_shipping_outlined,
+              pTitle: vTexts.moveTitle,
+              pBuilder: (_) => MoveScreen(settings: vSettings),
+            ),
           ],
+          _tile(
+            pContext,
+            pKey: const Key('house-warranties'),
+            pIcon: Icons.shield_outlined,
+            pTitle: vTexts.warrantyYearTitle,
+            pBuilder: (_) => WarrantyYearScreen(items: items),
+          ),
         ],
       ),
     );

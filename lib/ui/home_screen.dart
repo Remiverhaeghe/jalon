@@ -153,6 +153,12 @@ class HomeScreen extends StatelessWidget {
             ),
           ),
           IconButton(
+            key: const Key('open-calendar'),
+            icon: const Icon(Icons.calendar_month_outlined),
+            tooltip: vTexts.calendarTitle,
+            onPressed: () => _push(pContext, CalendarScreen(items: items)),
+          ),
+          IconButton(
             key: const Key('open-search'),
             icon: const Icon(Icons.search),
             tooltip: vTexts.globalSearchTitle,
