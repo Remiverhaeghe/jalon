@@ -13,6 +13,7 @@ import '../logic/tax_notice.dart';
 import '../net/pc_link.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/items_controller.dart';
 import '../state/paper_fill.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/proof_store.dart';
@@ -33,6 +34,7 @@ Future<bool> importPaper(
   BuildContext pContext,
   PapersController pPapers, {
   SettingsController? settings,
+  ItemsController? items,
   PcBridgeStore? pcBridge,
   PcLink pcLink = const HttpPcLink(),
 }) async {
@@ -77,7 +79,7 @@ Future<bool> importPaper(
       return false;
     }
 
-    return importPaperBatch(pContext, pPapers, settings: settings);
+    return importPaperBatch(pContext, pPapers, settings: settings, items: items);
   }
   if (vSource == _fromPc && pcBridge != null) {
     if (!pContext.mounted) {
@@ -96,7 +98,13 @@ Future<bool> importPaper(
       return false;
     }
 
-    return importPaperBatch(pContext, pPapers, settings: settings, pickedBytes: vResult.files);
+    return importPaperBatch(
+      pContext,
+      pPapers,
+      settings: settings,
+      items: items,
+      pickedBytes: vResult.files,
+    );
   }
   if (vSource is! ProofSource) {
     return false;
@@ -182,6 +190,7 @@ Future<bool> importPaper(
       : await fillFromPaper(
           pSettings: settings,
           pPapers: pPapers,
+          pItems: items,
           pPaper: vPaper,
           pReading: vReading,
           pFolders: pPapers.folders,
@@ -443,6 +452,18 @@ class _ImportDialogState extends State<_ImportDialog> {
                     ],
                   ),
                 ),
+            if (widget.willFillTax)
+              if (_fillLine(vTexts, vLocale, vReading, _kind) case final String vFill)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.auto_fix_high_outlined, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(vFill, key: const Key('import-fill-line'))),
+                    ],
+                  ),
+                ),
             DropdownButtonFormField<PaperKind>(
               key: const Key('import-kind'),
               initialValue: _kind,
@@ -542,4 +563,19 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.tax)) pTexts.importTaxDone,
   if (pFilled.contains(PaperFill.payslip)) pTexts.importPayslipDone,
   if (pFilled.contains(PaperFill.identity)) pTexts.importIdentityDone,
+  if (pFilled.contains(PaperFill.invoice)) pTexts.importInvoiceDone,
 ];
+
+/// Ce qui sera repris tout seul d'un bulletin ou d'une pièce d'identité, annoncé avant de ranger.
+String? _fillLine(AppLocalizations pTexts, String pLocale, PaperReading pReading, PaperKind pKind) {
+  final vSlip = pReading.payslip;
+  if (pKind == PaperKind.payslip && vSlip != null) {
+    return pTexts.importPayslipLine(DateFormat.yMMMM(pLocale).format(vSlip.period));
+  }
+  final vDate = pReading.identity?.expires;
+  if (pKind == PaperKind.identity && vDate != null) {
+    return pTexts.importIdentityLine(DateFormat.yMMMd(pLocale).format(vDate));
+  }
+
+  return null;
+}

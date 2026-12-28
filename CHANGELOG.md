@@ -4,6 +4,8 @@
 
 ### Modifié
 
+- Import d'un papier : une ligne annonce avant de ranger ce qui sera repris tout seul (bulletin de salaire, fin de validité d'une pièce d'identité).
+- Import des papiers : une facture d'énergie, de téléphone ou une attestation d'assurance dont le fournisseur et le montant sont lus met à jour le montant de l'abonnement du même nom (aucun élément n'est créé, aucun doublon).
 - Papiers reliés au compte : le contrôle des bulletins indique « versé le … » quand le salaire est retrouvé dans les relevés rangés, ou « pas vu au relevé » quand les relevés couvrent le mois sans le montrer ; recherche prête pour les loyers et les impôts (`lib/logic/linked_flows.dart`).
 - Import des papiers : un bulletin de salaire est repris seul dans le contrôle des bulletins (salaire de base, taux horaire, primes, congés N-1 et N rangés par colonne) et la fin de validité d'une pièce d'identité est reprise seule dans les pièces du dossier (mise à jour si la pièce existe déjà), sans toucher un bouton ; données fictives seulement dans les tests.
 - Papiers : sur un écran étroit, les boutons d'un papier passent sous son nom au lieu de le réduire à deux lettres par ligne (relevés rangés par banque).

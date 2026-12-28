@@ -1,12 +1,14 @@
 import '../logic/identity_documents.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
+import '../logic/invoice_match.dart';
+import 'items_controller.dart';
 import 'papers_controller.dart';
 import 'settings_controller.dart';
 import 'tax_sheet_apply.dart';
 
 /// Ce qu'un papier rangé a rempli tout seul dans l'appli.
-enum PaperFill { tax, payslip, identity }
+enum PaperFill { tax, payslip, identity, invoice }
 
 /// Reprend ce que dit [pReading] du papier [pPaper] rangé : un avis d'impôt va au suivi des avis,
 /// un bulletin au contrôle des bulletins du profil du dossier [pFolders], une pièce d'identité à la
@@ -18,6 +20,7 @@ Future<Set<PaperFill>> fillFromPaper({
   required Paper pPaper,
   required PaperReading pReading,
   required List<PaperFolder> pFolders,
+  ItemsController? pItems,
 }) async {
   final rDone = <PaperFill>{};
   final vTax = pReading.tax;
@@ -34,6 +37,14 @@ Future<Set<PaperFill>> fillFromPaper({
     rDone.add(PaperFill.payslip);
   }
 
+  final vBill = pReading.invoice;
+  if (pItems != null && vBill != null) {
+    final vMatch = matchSubscriptionByVendor(pItems.allItems, vBill.vendor!);
+    if (vMatch != null && vMatch.amountCents != vBill.amountCents) {
+      await pItems.save(vMatch.copyWith(amountCents: vBill.amountCents));
+      rDone.add(PaperFill.invoice);
+    }
+  }
   final vId = pReading.identity;
   if (pPaper.kind == PaperKind.identity && vId != null && vId.expires != null) {
     final vKind = vId.kind ?? IdentityKind.idCard;
