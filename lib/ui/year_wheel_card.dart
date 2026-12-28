@@ -7,7 +7,7 @@ import '../logic/money.dart';
 import '../logic/year_wheel.dart';
 import 'theme.dart';
 
-/// Roue de l'année en tête de l'écran Analyses : la part déjà payée en couleur, le reste à venir
+/// Roue de l'année en tête de l'onglet Argent : la part déjà payée en couleur, le reste à venir
 /// en gris, et au centre ce qu'il reste à payer. Un toucher ouvre le budget de l'année.
 class YearWheelCard extends StatelessWidget {
   const YearWheelCard({super.key, required this.wheel, required this.onTap, this.onShare});
