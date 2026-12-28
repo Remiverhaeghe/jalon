@@ -41,13 +41,16 @@ void main() {
     );
   });
 
-  test('sans relevé du mois, on ne sait pas ; avant la période de grâce on regarde le mois d\'avant', () {
-    expect(loanPaymentState(vLoan, const [], vNow), LoanPaymentState.unknown);
-    expect(
-      loanPaymentState(vLoan, [vLine(DateTime(2026, 11, 5), -100000)], DateTime(2026, 12, 6)),
-      LoanPaymentState.seen,
-    );
-  });
+  test(
+    'sans relevé du mois, on ne sait pas ; avant la période de grâce on regarde le mois d\'avant',
+    () {
+      expect(loanPaymentState(vLoan, const [], vNow), LoanPaymentState.unknown);
+      expect(
+        loanPaymentState(vLoan, [vLine(DateTime(2026, 11, 5), -100000)], DateTime(2026, 12, 6)),
+        LoanPaymentState.seen,
+      );
+    },
+  );
 
   test('avant la première mensualité ou après la dernière : inconnue', () {
     expect(
