@@ -4,6 +4,10 @@ library;
 
 enum HoldingKind { available, blocked }
 
+/// Où se trouve l'argent : à la banque, en assurance vie, en bourse (PEA, compte-titres) ou en
+/// épargne salariale (PEE, PEI, PERCO).
+enum HoldingPlace { bank, lifeInsurance, stocks, employeeSavings }
+
 /// Un compte ou un placement.
 class Holding {
   const Holding({
@@ -12,6 +16,7 @@ class Holding {
     required this.kind,
     required this.cents,
     this.ownerId = '',
+    this.place,
   });
 
   final String id;
@@ -20,12 +25,16 @@ class Holding {
   final int cents;
   final String ownerId;
 
+  /// Lieu choisi à la saisie ; null pour un ancien compte, le lieu se lit alors à son nom.
+  final HoldingPlace? place;
+
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,
     'kind': kind.name,
     'cents': cents,
     if (ownerId.isNotEmpty) 'owner': ownerId,
+    if (place != null) 'place': place!.name,
   };
 
   static Holding? fromJson(Object? pJson) {
@@ -46,6 +55,7 @@ class Holding {
       kind: pJson['kind'] == HoldingKind.blocked.name ? HoldingKind.blocked : HoldingKind.available,
       cents: vCents,
       ownerId: vOwner is String ? vOwner : '',
+      place: HoldingPlace.values.where((pOne) => pOne.name == pJson['place']).firstOrNull,
     );
   }
 }
@@ -164,3 +174,39 @@ List<NetWorthPoint> recordNetWorth(List<NetWorthPoint> pHistory, DateTime pNow, 
 /// Part de l'objectif atteinte par [pNetCents], de 0 à 1 ; 0 sans objectif ou en dessous de zéro.
 double goalProgress(int pNetCents, int pGoalCents) =>
     pGoalCents <= 0 ? 0 : (pNetCents / pGoalCents).clamp(0, 1).toDouble();
+
+/// Le lieu d'un compte : celui qui a été choisi, sinon celui que son nom annonce (assurance vie,
+/// PEA ou bourse, PEE ou PERCO), sinon la banque.
+HoldingPlace placeOf(Holding pHolding) {
+  final vChosen = pHolding.place;
+  if (vChosen != null) {
+    return vChosen;
+  }
+  final vName = ' ${pHolding.name.toLowerCase().replaceAll(RegExp(r'[^a-zàâçéèêëîïôûùü0-9]+'), ' ')} ';
+  bool has(List<String> pWords) => pWords.any((pWord) => vName.contains(' $pWord '));
+  if (vName.contains(' assurance vie ') || has(['av'])) {
+    return HoldingPlace.lifeInsurance;
+  }
+  if (has(['pea', 'pea pme', 'cto', 'bourse', 'titres', 'actions', 'etf'])) {
+    return HoldingPlace.stocks;
+  }
+  if (has(['pee', 'pei', 'perco', 'percol', 'per', 'participation', 'interessement'])) {
+    return HoldingPlace.employeeSavings;
+  }
+
+  return HoldingPlace.bank;
+}
+
+/// Ce que chaque lieu garde : total et nombre de comptes, dans l'ordre banque, assurance vie,
+/// bourse, épargne salariale ; un lieu vide n'est pas listé.
+List<({HoldingPlace place, int cents, int count})> placeTotals(List<Holding> pHoldings) => [
+  for (final vPlace in HoldingPlace.values)
+    if (pHoldings.any((pOne) => placeOf(pOne) == vPlace))
+      (
+        place: vPlace,
+        cents: pHoldings
+            .where((pOne) => placeOf(pOne) == vPlace)
+            .fold(0, (pSum, pOne) => pSum + pOne.cents),
+        count: pHoldings.where((pOne) => placeOf(pOne) == vPlace).length,
+      ),
+];

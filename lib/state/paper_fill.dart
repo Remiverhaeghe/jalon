@@ -155,7 +155,14 @@ Future<bool> _fillHolding(
       return false;
     }
     await pSettings.setHolding(
-      Holding(id: vOld.id, name: vOld.name, kind: vOld.kind, cents: pCents, ownerId: vOld.ownerId),
+      Holding(
+        id: vOld.id,
+        name: vOld.name,
+        kind: vOld.kind,
+        cents: pCents,
+        ownerId: vOld.ownerId,
+        place: vOld.place,
+      ),
     );
     pUndo?.add(() => pSettings.setHolding(vOld));
 
@@ -170,6 +177,7 @@ Future<bool> _fillHolding(
     kind: HoldingKind.blocked,
     cents: pCents,
     ownerId: pOwnerId,
+    place: HoldingPlace.lifeInsurance,
   );
   await pSettings.setHolding(vNew);
   pUndo?.add(() => pSettings.removeHolding(vNew.id));
