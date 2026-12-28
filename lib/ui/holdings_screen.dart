@@ -454,15 +454,13 @@ class _Places extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      switch (vDiversity.light) {
-                        DiversityLight.good => vTexts.diversityGood,
-                        DiversityLight.watch || DiversityLight.bad => vTexts.diversityBiggest(
-                          vDiversity.biggest.percent,
-                          placeLabel(vTexts, vDiversity.biggest.place),
-                        ),
-                      },
-                    ),
+                    child: Text(switch (vDiversity.light) {
+                      DiversityLight.good => vTexts.diversityGood,
+                      DiversityLight.watch || DiversityLight.bad => vTexts.diversityBiggest(
+                        vDiversity.biggest.percent,
+                        placeLabel(vTexts, vDiversity.biggest.place),
+                      ),
+                    }),
                   ),
                 ],
               ),
@@ -479,7 +477,9 @@ class _Places extends StatelessWidget {
                         Icon(_placeIcon(vOne.place), size: 18),
                         const SizedBox(width: 8),
                         Expanded(child: Text('${placeLabel(vTexts, vOne.place)} · ${vOne.count}')),
-                        Text('${money(vOne.cents)} · ${vSum <= 0 ? 0 : (vOne.cents * 100 / vSum).round()} %'),
+                        Text(
+                          '${money(vOne.cents)} · ${vSum <= 0 ? 0 : (vOne.cents * 100 / vSum).round()} %',
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
