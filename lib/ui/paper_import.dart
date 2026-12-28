@@ -195,6 +195,7 @@ Future<bool> importPaper(
           pItems: items,
           pUndo: vUndo,
           pHoldingName: vTexts.paperKindLifeInsurance,
+          pHomeInsuranceName: vTexts.homeInsuranceName,
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pPaper: vPaper,
           pReading: vReading,
@@ -577,6 +578,8 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.invoice)) pTexts.importInvoiceDone,
   if (pFilled.contains(PaperFill.holding)) pTexts.importHoldingDone,
   if (pFilled.contains(PaperFill.bill)) pTexts.importBillDone,
+  if (pFilled.contains(PaperFill.loan)) pTexts.importLoanDone,
+  if (pFilled.contains(PaperFill.homeInsurance)) pTexts.importHomeInsuranceDone,
 ];
 
 /// Ce qui sera repris tout seul d'un bulletin ou d'une pièce d'identité, annoncé avant de ranger.

@@ -8,10 +8,11 @@ import '../logic/invoice_match.dart';
 import 'items_controller.dart';
 import 'papers_controller.dart';
 import 'settings_controller.dart';
+import 'loan_fill.dart';
 import 'tax_sheet_apply.dart';
 
 /// Ce qu'un papier rangé a rempli tout seul dans l'appli.
-enum PaperFill { tax, payslip, identity, invoice, holding, bill }
+enum PaperFill { tax, payslip, identity, invoice, holding, bill, loan, homeInsurance }
 
 /// Reprend ce que dit [pReading] du papier [pPaper] rangé : un avis d'impôt va au suivi des avis,
 /// un bulletin au contrôle des bulletins du profil du dossier [pFolders], une pièce d'identité à la
@@ -27,6 +28,7 @@ Future<Set<PaperFill>> fillFromPaper({
   List<Future<void> Function()>? pUndo,
   String? pHoldingName,
   String Function(PropertyTaxBill)? pBillTitle,
+  String? pHomeInsuranceName,
 }) async {
   final rDone = <PaperFill>{};
   final vTax = pReading.tax;
@@ -77,8 +79,24 @@ Future<Set<PaperFill>> fillFromPaper({
       rDone.add(PaperFill.bill);
     }
   }
+  final vSchedule = pReading.loan;
+  if (vSchedule != null) {
+    final vOwner = pFolders
+        .where((pFolder) => pFolder.id == pPaper.folderId)
+        .map((pFolder) => pFolder.ownerId)
+        .firstOrNull;
+    if (await fillLoan(pSettings, vSchedule, vOwner ?? '', pPapers.newId(), pUndo)) {
+      rDone.add(PaperFill.loan);
+    }
+  }
+  final vHome = pReading.homeInsurance;
+  if (pItems != null && vHome != null && pHomeInsuranceName != null) {
+    if (await fillHomeInsurance(pItems, vHome, pHomeInsuranceName, pUndo)) {
+      rDone.add(PaperFill.homeInsurance);
+    }
+  }
   final vBill = pReading.invoice;
-  if (pItems != null && vBill != null) {
+  if (pItems != null && vBill != null && pReading.homeInsurance == null) {
     final vMatch = matchSubscriptionByVendor(pItems.allItems, vBill.vendor!);
     if (vMatch != null && vMatch.amountCents != vBill.amountCents) {
       await pItems.save(vMatch.copyWith(amountCents: vBill.amountCents));
