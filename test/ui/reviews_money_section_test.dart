@@ -42,8 +42,9 @@ void main() {
     await pTester.pump();
   }
 
-  Future<void> open(WidgetTester pTester, List<StatementLine> pLines) =>
-      openAccounts(pTester, [if (pLines.isNotEmpty) (label: 'Compte test', ownerId: '', lines: pLines)]);
+  Future<void> open(WidgetTester pTester, List<StatementLine> pLines) => openAccounts(pTester, [
+    if (pLines.isNotEmpty) (label: 'Compte test', ownerId: '', lines: pLines),
+  ]);
 
   testWidgets('les relevés rangés chiffrent l\'année et montrent où part l\'argent', (
     pTester,
