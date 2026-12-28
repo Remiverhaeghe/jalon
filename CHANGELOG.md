@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- « Où est mon argent » : chaque compte garde le jour de sa dernière mise à jour ; une ligne (et une icône ambre sur le compte) signale les valeurs de plus d'un trimestre ou jamais datées, pour les revoir sur les relevés. Un compte déjà suivi apparaît une première fois à mettre à jour, puis se date à sa prochaine modification.
 - « Où placer mon argent » (dans Mon argent) : à partir du solde du compte courant et des dépenses du mois, garde une réserve de deux mois, puis place le reste du meilleur taux au moins bon (LEP si on y a droit, Livret A, LDDS, puis PEL et assurance vie sur demande) dans la limite des plafonds, en tenant compte de ce qui y est déjà ; gain estimé par an. Taux de décembre 2026 réglables à la main ; simulation, pas un conseil.
 - Organisation de l'appli par domaine : cinq onglets (Aujourd'hui, Argent, Papiers, Maison et voiture, Plus). Argent réunit vue d'ensemble, relevés, patrimoine, crédits, retraite, impôts, bilans et budget ; Papiers sort de Plus ; Maison et voiture accueille garanties et déménagement ; l'agenda passe en icône dans Aujourd'hui ; le choix de la personne est en haut de chaque onglet.
 - Prêts et assurance habitation repris sans saisie : un tableau d'amortissement crée le crédit (capital restant dû, taux, durée) ou met à jour celui de même nom et de même fin ; les conditions particulières d'une assurance habitation créent l'abonnement annuel (cotisation, échéance) ou mettent à jour celui qui existe. Annulable après l'import.

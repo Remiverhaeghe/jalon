@@ -75,4 +75,30 @@ void main() {
     );
     expect(vBar.value, 0.25);
   });
+
+  testWidgets('les valeurs anciennes ou jamais datées sont signalées, une valeur revue ne l\'est plus', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setHolding(
+      Holding(
+        id: 'a',
+        name: 'Compte test',
+        kind: HoldingKind.available,
+        cents: 1000,
+        updatedOn: DateTime(2026, 1, 1),
+      ),
+    );
+    await pTester.pumpWidget(localized(HoldingsScreen(settings: vSettings, now: fixedNow)));
+
+    expect(find.text('1 valeur à mettre à jour'), findsOneWidget);
+
+    await vSettings.setHolding(
+      const Holding(id: 'a', name: 'Compte test', kind: HoldingKind.available, cents: 1000),
+    );
+    await pTester.pump();
+
+    expect(find.byKey(const Key('holdings-stale')), findsNothing);
+  });
 }

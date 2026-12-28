@@ -184,6 +184,12 @@ class HoldingsScreen extends StatelessWidget {
                 ),
               ],
               if (vAll.isNotEmpty) _Places(holdings: vAll, money: money),
+              if (staleHoldings(vAll, now).isNotEmpty)
+                ListTile(
+                  key: const Key('holdings-stale'),
+                  leading: Icon(Icons.update, color: Colors.amber.shade600),
+                  title: Text(vTexts.holdingsStale(staleHoldings(vAll, now).length)),
+                ),
               if (vAll.isNotEmpty) _goal(pContext, vTexts, vWorth.netCents, money),
               if (settings.netWorthHistory.length > 1)
                 _Curve(
@@ -196,6 +202,7 @@ class HoldingsScreen extends StatelessWidget {
                   key: Key('holding-${vOne.id}'),
                   leading: Icon(
                     vOne.kind == HoldingKind.blocked ? Icons.lock_outline : Icons.lock_open,
+                    color: staleHoldings([vOne], now).isEmpty ? null : Colors.amber.shade600,
                   ),
                   title: Text(vOne.name),
                   subtitle: Text('${placeLabel(vTexts, placeOf(vOne))} · ${money(vOne.cents)}'),

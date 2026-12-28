@@ -971,6 +971,8 @@
   "holdingsAvailable": "Disponible",
   "holdingsBlocked": "Bloqué",
   "holdingsWhere": "Où est mon argent",
+  "holdingsStale": "{count, plural, =1{1 valeur à mettre à jour} other{{count} valeurs à mettre à jour}}",
+  "@holdingsStale": {"placeholders": {"count": {"type": "int"}}},
   "holdingsPlaceBank": "Banque",
   "holdingsPlaceLife": "Assurance vie",
   "holdingsPlaceStocks": "Bourse",

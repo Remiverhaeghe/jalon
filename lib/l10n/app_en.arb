@@ -935,6 +935,8 @@
   "holdingsAvailable": "Available",
   "holdingsBlocked": "Locked",
   "holdingsWhere": "Where my money is",
+  "holdingsStale": "{count, plural, =1{1 value to update} other{{count} values to update}}",
+  "@holdingsStale": {"placeholders": {"count": {"type": "int"}}},
   "holdingsPlaceBank": "Bank",
   "holdingsPlaceLife": "Life insurance",
   "holdingsPlaceStocks": "Stocks",
