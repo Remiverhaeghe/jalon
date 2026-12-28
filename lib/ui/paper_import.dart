@@ -453,7 +453,8 @@ class _ImportDialogState extends State<_ImportDialog> {
                     ],
                   ),
                 ),
-            if (widget.willFillTax && _fillLine(vTexts, vLocale, vReading, _kind) case final String vFill)
+            if (widget.willFillTax && _fillLine(vTexts, vLocale, vReading, _kind)
+                case final String vFill)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(
