@@ -9,11 +9,7 @@ import '../logic/statement_categories.dart';
 /// Frais bancaires des relevés lus : total, nombre de lignes et la plus grosse, avec un rappel de
 /// les négocier ou de comparer. Rien quand les relevés ne contiennent aucun frais.
 class StatementsFeesSection extends StatelessWidget {
-  const StatementsFeesSection({
-    super.key,
-    required this.lines,
-    this.rules = const {},
-  });
+  const StatementsFeesSection({super.key, required this.lines, this.rules = const {}});
 
   final List<StatementLine> lines;
   final Map<String, StatementCategory> rules;
@@ -31,10 +27,7 @@ class StatementsFeesSection extends StatelessWidget {
       key: const Key('statements-fees'),
       leading: Icon(Icons.account_balance_wallet_outlined, color: Colors.amber.shade600),
       title: Text(
-        vTexts.statementsFees(
-          formatMoney(vFees.totalCents, pLanguage: vLanguage),
-          vFees.count,
-        ),
+        vTexts.statementsFees(formatMoney(vFees.totalCents, pLanguage: vLanguage), vFees.count),
       ),
       subtitle: Text(vTexts.statementsFeesHint),
     );

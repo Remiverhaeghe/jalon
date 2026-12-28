@@ -5,20 +5,16 @@ import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/statement.dart';
 import 'package:jalon/logic/subscription_overlap.dart';
 
-JalonItem _sub(
-  String pName,
-  int pCents,
-  BillingPeriod pPeriod, {
-  bool pStopped = false,
-}) => JalonItem(
-  id: pName,
-  name: pName,
-  family: DueFamily.subscription,
-  amountCents: pCents,
-  period: pPeriod,
-  renewal: DateTime(2027, 3, 1),
-  stopped: pStopped,
-);
+JalonItem _sub(String pName, int pCents, BillingPeriod pPeriod, {bool pStopped = false}) =>
+    JalonItem(
+      id: pName,
+      name: pName,
+      family: DueFamily.subscription,
+      amountCents: pCents,
+      period: pPeriod,
+      renewal: DateTime(2027, 3, 1),
+      stopped: pStopped,
+    );
 
 void main() {
   final vNow = DateTime(2026, 12, 28);
@@ -40,10 +36,7 @@ void main() {
   });
 
   test('un seul service par genre ne donne rien', () {
-    expect(
-      overlappingSubscriptions([_sub('Spotify', 1100, BillingPeriod.monthly)], vNow),
-      isEmpty,
-    );
+    expect(overlappingSubscriptions([_sub('Spotify', 1100, BillingPeriod.monthly)], vNow), isEmpty);
   });
 
   test('les paiements trimestriels et annuels se lissent sur douze mois', () {

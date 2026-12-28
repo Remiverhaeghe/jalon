@@ -12,7 +12,11 @@ void main() {
         Scaffold(
           body: StatementsFeesSection(
             lines: [
-              StatementLine(date: DateTime(2026, 5, 3), label: 'COTISATION CARTE VISA', cents: -1800),
+              StatementLine(
+                date: DateTime(2026, 5, 3),
+                label: 'COTISATION CARTE VISA',
+                cents: -1800,
+              ),
               StatementLine(date: DateTime(2026, 6, 3), label: 'AGIOS TRIMESTRE', cents: -450),
             ],
           ),

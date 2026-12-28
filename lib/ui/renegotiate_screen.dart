@@ -56,14 +56,11 @@ class RenegotiateScreen extends StatelessWidget {
                   key: Key('overlap-${vGroup.kind.name}'),
                   leading: Icon(Icons.layers_outlined, color: Colors.amber.shade600),
                   title: Text(
-                    vTexts.overlapTitle(
-                      switch (vGroup.kind) {
-                        OverlapKind.streaming => vTexts.overlapStreaming,
-                        OverlapKind.music => vTexts.overlapMusic,
-                        OverlapKind.storage => vTexts.overlapStorage,
-                      },
-                      vGroup.items.map((pOne) => pOne.name).join(', '),
-                    ),
+                    vTexts.overlapTitle(switch (vGroup.kind) {
+                      OverlapKind.streaming => vTexts.overlapStreaming,
+                      OverlapKind.music => vTexts.overlapMusic,
+                      OverlapKind.storage => vTexts.overlapStorage,
+                    }, vGroup.items.map((pOne) => pOne.name).join(', ')),
                   ),
                   subtitle: Text(
                     vTexts.overlapSaving(
@@ -75,9 +72,7 @@ class RenegotiateScreen extends StatelessWidget {
                 ListTile(
                   key: const Key('annual-reserve'),
                   leading: const Icon(Icons.savings_outlined),
-                  title: Text(
-                    vTexts.annualReserve(formatMoney(vReserve, pLanguage: vLanguage)),
-                  ),
+                  title: Text(vTexts.annualReserve(formatMoney(vReserve, pLanguage: vLanguage))),
                 ),
               for (final vCandidate in vFound)
                 ListTile(
