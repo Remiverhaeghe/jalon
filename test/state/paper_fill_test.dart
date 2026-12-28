@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/identity_documents.dart';
+import 'package:jalon/logic/net_worth.dart';
+import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/state/items_controller.dart';
@@ -187,4 +189,83 @@ Net à payer 42,50 €
 
     expect(vSetup.papers.identitiesFor(vSetup.folder.id), isEmpty);
   });
+
+  const lifeText = '''
+Relevé annuel de situation de votre contrat fictif
+= Valeur de votre épargne au 31/12/2025 12 345,67 €
+''';
+
+  test('un relevé d\'assurance vie crée le placement bloqué, puis le met à jour', () async {
+    final vSetup = await _setup();
+    final vUndo = <Future<void> Function()>[];
+    Future<Set<PaperFill>> fill(String pText) => fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.lifeInsurance),
+      pReading: readPaper(pText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pHoldingName: 'Assurance vie',
+      pUndo: vUndo,
+    );
+
+    expect(await fill(lifeText), {PaperFill.holding});
+    final vHolding = vSetup.settings.holdings.single;
+    expect(vHolding.cents, 1234567);
+    expect(vHolding.kind, HoldingKind.blocked);
+    expect(vHolding.ownerId, 'marc');
+
+    expect(await fill(lifeText.replaceAll('12 345,67', '13 000,00')), {PaperFill.holding});
+    expect(vSetup.settings.holdings.single.cents, 1300000);
+
+    expect(await fill(lifeText.replaceAll('12 345,67', '13 000,00')), isEmpty);
+
+    await runUndo(vUndo);
+    expect(vSetup.settings.holdings, isEmpty);
+  });
+
+  test('sans nom de placement donné, aucun placement n\'est créé', () async {
+    final vSetup = await _setup();
+
+    final vDone = await vSetup.fill(PaperKind.lifeInsurance, lifeText);
+
+    expect(vDone, isEmpty);
+    expect(vSetup.settings.holdings, isEmpty);
+  });
+
+  const taxText = '''
+Avis de taxes foncières
+  NORD  Somme à payer
+  VILLE  1 234,56 €
+  Date limite de paiement : 15/10/2026
+Les progressions de ces taux sont les suivantes pour 2026 :
+''';
+
+  test(
+    'un avis de taxe foncière ajoute un à-faire « payer » avec sa date limite, une seule fois',
+    () async {
+      final vSetup = await _setup();
+      final vUndo = <Future<void> Function()>[];
+      Future<Set<PaperFill>> fill() => fillFromPaper(
+        pSettings: vSetup.settings,
+        pPapers: vSetup.papers,
+        pPaper: vSetup.paper(PaperKind.taxNotice),
+        pReading: readPaper(taxText, vSetup.papers.folders),
+        pFolders: vSetup.papers.folders,
+        pBillTitle: (pBill) => 'Taxe ${pBill.year} ${pBill.cents}',
+        pUndo: vUndo,
+      );
+
+      expect(await fill(), {PaperFill.bill});
+      final vTodo = vSetup.papers.todosFor(vSetup.folder.id).single;
+      expect(vTodo.title, 'Taxe 2026 123456');
+      expect(vTodo.kind, TodoKind.pay);
+      expect(vTodo.due, DateTime(2026, 10, 15));
+
+      expect(await fill(), isEmpty);
+      expect(vSetup.papers.todosFor(vSetup.folder.id), hasLength(1));
+
+      await runUndo(vUndo);
+      expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
+    },
+  );
 }
