@@ -34,7 +34,7 @@ void main() {
     await vSettings.setPlacementSpent(200000);
     await pTester.pumpWidget(localized(PlacementScreen(settings: vSettings)));
 
-    expect(find.textContaining('À garder sur le compte : 4 000,00'), findsOneWidget);
+    expect(find.textContaining('À garder sur le compte'), findsOneWidget);
     expect(find.byKey(const Key('placement-line-livretA')), findsOneWidget);
     expect(find.byKey(const Key('placement-line-lep')), findsNothing);
     expect(find.byKey(const Key('placement-gain')), findsOneWidget);

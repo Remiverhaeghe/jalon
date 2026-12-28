@@ -51,7 +51,6 @@ class PlacementScreen extends StatelessWidget {
       ),
     );
     final vCents = parseEuroCents(vController.text);
-    vController.dispose();
     if (vOk == true && vCents != null) {
       await settings.setPlacementRate(pRate.product, vCents);
     }
