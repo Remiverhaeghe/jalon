@@ -19,6 +19,7 @@ class Holding {
     this.place,
     this.updatedOn,
     this.openedOn,
+    this.beneficiaryOn,
   });
 
   final String id;
@@ -37,6 +38,22 @@ class Holding {
   /// cinq ans d'un PEA).
   final DateTime? openedOn;
 
+  /// Jour où la clause bénéficiaire d'une assurance vie a été relue ; null tant qu'elle ne l'a pas été.
+  final DateTime? beneficiaryOn;
+
+  /// Le même compte avec la clause bénéficiaire relue le jour [pDay].
+  Holding beneficiaryChecked(DateTime pDay) => Holding(
+    id: id,
+    name: name,
+    kind: kind,
+    cents: cents,
+    ownerId: ownerId,
+    place: place,
+    updatedOn: updatedOn,
+    openedOn: openedOn,
+    beneficiaryOn: DateTime(pDay.year, pDay.month, pDay.day),
+  );
+
   Holding stamped(DateTime pDay) => Holding(
     id: id,
     name: name,
@@ -46,6 +63,7 @@ class Holding {
     place: place,
     updatedOn: DateTime(pDay.year, pDay.month, pDay.day),
     openedOn: openedOn,
+    beneficiaryOn: beneficiaryOn,
   );
 
   Map<String, Object?> toJson() => {
@@ -57,6 +75,7 @@ class Holding {
     if (place != null) 'place': place!.name,
     if (updatedOn != null) 'on': updatedOn!.toIso8601String().substring(0, 10),
     if (openedOn != null) 'open': openedOn!.toIso8601String().substring(0, 10),
+    if (beneficiaryOn != null) 'ben': beneficiaryOn!.toIso8601String().substring(0, 10),
   };
 
   static Holding? fromJson(Object? pJson) {
@@ -80,6 +99,7 @@ class Holding {
       place: HoldingPlace.values.where((pOne) => pOne.name == pJson['place']).firstOrNull,
       updatedOn: pJson['on'] is String ? DateTime.tryParse(pJson['on'] as String) : null,
       openedOn: pJson['open'] is String ? DateTime.tryParse(pJson['open'] as String) : null,
+      beneficiaryOn: pJson['ben'] is String ? DateTime.tryParse(pJson['ben'] as String) : null,
     );
   }
 }
