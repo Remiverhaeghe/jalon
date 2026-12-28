@@ -3,11 +3,13 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
+import '../logic/linked_flows.dart';
 import '../logic/money.dart';
 import '../logic/papers.dart';
 import '../logic/payslip_codec.dart';
 import '../logic/payslips.dart';
 import '../logic/profiles.dart';
+import '../logic/statement.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
@@ -16,12 +18,15 @@ import 'expandable_text.dart';
 /// Contrôle des bulletins de paie : on saisit ce qu'on lit sur chacun, l'écran signale ce qui bouge
 /// d'un mois sur l'autre (taux, primes, congés). Les bulletins restent sur le téléphone.
 class PayslipsScreen extends StatelessWidget {
-  const PayslipsScreen({super.key, required this.settings, this.papers});
+  const PayslipsScreen({super.key, required this.settings, this.papers, this.statementLines});
 
   final SettingsController settings;
 
   /// Papiers : un bulletin saisi dont la fiche de paie est rangée dans un dossier est marqué.
   final PapersController? papers;
+
+  /// Lignes des relevés rangés, lues en arrière-plan : le salaire de chaque bulletin y est cherché.
+  final Future<List<StatementLine>>? statementLines;
 
   bool _hasPaper(DateTime pPeriod) =>
       papers?.data.papers.any(
@@ -31,6 +36,23 @@ class PayslipsScreen extends StatelessWidget {
             pPaper.period.month == pPeriod.month,
       ) ??
       false;
+
+  /// « versé le … » quand le salaire est dans les relevés, « pas vu » quand les relevés couvrent le
+  /// mois sans le montrer ; rien quand aucun relevé ne couvre le mois.
+  String? _salaryText(AppLocalizations pTexts, List<StatementLine>? pLines, DateTime pPeriod, String pLang) {
+    if (pLines == null || pLines.isEmpty) {
+      return null;
+    }
+    final vFlow = findSalary(pLines, pPeriod);
+    if (vFlow != null) {
+      return pTexts.payslipsPaidOn(DateFormat.MMMd(pLang).format(vFlow.date));
+    }
+    final vStart = DateTime(pPeriod.year, pPeriod.month);
+    final vEnd = DateTime(pPeriod.year, pPeriod.month + 2);
+    final vCovered = pLines.any((pLine) => !pLine.date.isBefore(vStart) && pLine.date.isBefore(vEnd));
+
+    return vCovered ? pTexts.payslipsNotSeen : null;
+  }
 
   String _nameOf(String pOwnerId) {
     for (final vProfile in settings.profiles) {
@@ -148,7 +170,9 @@ class PayslipsScreen extends StatelessWidget {
         icon: const Icon(Icons.add),
         label: Text(vTexts.payslipsAdd),
       ),
-      body: ListenableBuilder(
+      body: FutureBuilder<List<StatementLine>>(
+        future: statementLines,
+        builder: (pBuilder, pLines) => ListenableBuilder(
         listenable: settings,
         builder: (pBuilder, _) {
           final vSlips = inView(settings.payslips, settings.profileView, (pSlip) => pSlip.ownerId);
@@ -196,6 +220,7 @@ class PayslipsScreen extends StatelessWidget {
                         if (settings.profileView.isAll && vSlip.ownerId.isNotEmpty)
                           _nameOf(vSlip.ownerId),
                         if (_hasPaper(vSlip.period)) vTexts.payslipsHavePaper,
+                        ?_salaryText(vTexts, pLines.data, vSlip.period, vLang),
                       ].join(' · '),
                     ),
                     trailing: IconButton(
@@ -210,6 +235,7 @@ class PayslipsScreen extends StatelessWidget {
             ],
           );
         },
+        ),
       ),
     );
   }
