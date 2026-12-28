@@ -1,0 +1,126 @@
+/// Lecture d'un bulletin de paie sur son texte (mise en page conservée) : salaire de base, taux
+/// horaire, primes et congés, pour remplir le contrôle des bulletins sans rien saisir.
+library;
+
+import 'payslip_codec.dart';
+import 'payslips.dart';
+import 'tax_notice.dart';
+
+/// Un nombre de la ligne : sa position dans la ligne et sa valeur écrite.
+typedef _Spot = ({int at, String text});
+
+final _number = RegExp(r'\d+[.,]\d+');
+
+List<_Spot> _numbers(String pLine) => [
+  for (final vMatch in _number.allMatches(pLine)) (at: vMatch.start, text: vMatch.group(0)!),
+];
+
+/// Le montant écrit en fin de ligne, avec ses milliers en espace (« 1 872.34 »).
+int? _lastAmount(String pLine) {
+  final vMatch = RegExp(r'((?:\d{1,3}(?: \d{3})+|\d+)[.,]\d{2})\s*$').firstMatch(pLine);
+
+  return vMatch == null ? null : parseCenti(vMatch.group(1)!.replaceAll(' ', ''));
+}
+
+/// Ce qu'un bulletin de [pPeriod] dit : null quand le texte n'a pas de ligne « salaire de base ».
+/// Chaque valeur absente reste nulle ; les congés se rangent par colonne (N-1 puis N).
+PayslipFacts? readPayslip(String pText, DateTime pPeriod, {String pOwnerId = ''}) {
+  final vLines = foldKeepingLayout(pText).split('\n');
+  final vBaseLine = vLines.indexWhere((pLine) => RegExp(r'salaire de base').hasMatch(pLine));
+  if (vBaseLine < 0) {
+    return null;
+  }
+  final vBase = vLines[vBaseLine];
+  final vRate = RegExp(r'\d+[.,]\d{4}\b').firstMatch(vBase)?.group(0);
+  var vBonus = 0;
+  for (final vLine in vLines) {
+    if (RegExp(r'^\s*prime\b').hasMatch(vLine)) {
+      vBonus += _lastAmount(vLine) ?? 0;
+    }
+  }
+  final vLeave = _readLeave(vLines);
+
+  return PayslipFacts(
+    period: DateTime(pPeriod.year, pPeriod.month),
+    baseCents: _lastAmount(vBase),
+    rateTenThousandths: vRate == null ? null : parseTenThousandths(vRate),
+    bonusCents: vBonus,
+    leavePrevAcquired: vLeave.prevAcquired,
+    leavePrevTaken: vLeave.prevTaken,
+    leavePrevBalance: vLeave.prevBalance,
+    leaveCurAcquired: vLeave.curAcquired,
+    leaveCurTaken: vLeave.curTaken,
+    leaveCurBalance: vLeave.curBalance,
+    ownerId: pOwnerId,
+  );
+}
+
+typedef _Leave = ({
+  int? prevAcquired,
+  int? prevTaken,
+  int? prevBalance,
+  int? curAcquired,
+  int? curTaken,
+  int? curBalance,
+});
+
+const _noLeave = (
+  prevAcquired: null,
+  prevTaken: null,
+  prevBalance: null,
+  curAcquired: null,
+  curTaken: null,
+  curBalance: null,
+);
+
+/// Les trois lignes « acquis », « pris » et « solde » sous l'en-tête « congés N-1 … congés N ». Un
+/// nombre se range dans la colonne de l'en-tête la plus proche : une colonne vide ne décale rien.
+_Leave _readLeave(List<String> pLines) {
+  final vHeader = pLines.indexWhere((pLine) => RegExp(r'conges n-\d.*conges n\b').hasMatch(pLine));
+  if (vHeader < 0) {
+    return _noLeave;
+  }
+  final vHead = pLines[vHeader];
+  final vPrevStart = vHead.indexOf(RegExp(r'conges n-'));
+  final vCurStart = vHead.indexOf(RegExp(r'conges n\b'), vPrevStart + 1);
+  // Centre de chaque colonne : l'en-tête lui-même fait une dizaine de caractères
+  final vPrevCentre = vPrevStart + 8;
+  final vCurCentre = vCurStart + 6;
+
+  ({int? prev, int? cur}) column(String pLabel) {
+    for (var vIndex = vHeader + 1; vIndex < pLines.length && vIndex <= vHeader + 8; vIndex++) {
+      final vLine = pLines[vIndex];
+      if (!RegExp('^\\s*$pLabel\\b').hasMatch(vLine)) {
+        continue;
+      }
+      int? prev;
+      int? cur;
+      for (final vSpot in _numbers(vLine)) {
+        final vValue = parseCenti(vSpot.text);
+        final vCentre = vSpot.at + vSpot.text.length / 2;
+        if ((vCentre - vPrevCentre).abs() <= (vCentre - vCurCentre).abs()) {
+          prev ??= vValue;
+        } else {
+          cur ??= vValue;
+        }
+      }
+
+      return (prev: prev, cur: cur);
+    }
+
+    return (prev: null, cur: null);
+  }
+
+  final vAcquired = column('acquis');
+  final vTaken = column('pris');
+  final vBalance = column('solde');
+
+  return (
+    prevAcquired: vAcquired.prev,
+    prevTaken: vTaken.prev,
+    prevBalance: vBalance.prev,
+    curAcquired: vAcquired.cur,
+    curTaken: vTaken.cur,
+    curBalance: vBalance.cur,
+  );
+}

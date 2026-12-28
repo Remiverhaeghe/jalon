@@ -7,10 +7,13 @@ import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/paper_contact.dart';
 import '../logic/paper_reader.dart';
+import '../logic/money.dart';
 import '../logic/papers.dart';
+import '../logic/tax_notice.dart';
 import '../net/pc_link.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/paper_fill.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/proof_store.dart';
 import 'paper_batch_import.dart';
@@ -134,6 +137,7 @@ Future<bool> importPaper(
       onFillContact: settings == null
           ? null
           : (pName, pContact) => fillContact(settings, pPapers.newId, pName, pContact),
+      willFillTax: settings != null,
     ),
   );
   if (vPaper == null) {
@@ -173,11 +177,23 @@ Future<bool> importPaper(
     }
   }
   await pPapers.addPapers([vPaper]);
-  vSpan.end('papier rangé : ${vPaper.kind.name}');
+  final vFilled = settings == null
+      ? const <PaperFill>{}
+      : await fillFromPaper(
+          pSettings: settings,
+          pPapers: pPapers,
+          pPaper: vPaper,
+          pReading: vReading,
+          pFolders: pPapers.folders,
+        );
+  vSpan.end(
+    'papier rangé : ${vPaper.kind.name}'
+    '${vFilled.isEmpty ? '' : ', repris : ${vFilled.map((pFill) => pFill.name).join(', ')}'}',
+  );
   final vFolder = pPapers.folders.firstWhere((pFolder) => pFolder.id == vPaper.folderId);
   vMessenger.showSnackBar(
     SnackBar(
-      content: Text(vTexts.importDone(vFolder.name)),
+      content: Text([vTexts.importDone(vFolder.name), ..._filledTexts(vTexts, vFilled)].join('\n')),
       action: SnackBarAction(
         key: const Key('import-another'),
         label: vTexts.importAnother,
@@ -241,7 +257,11 @@ class _ImportDialog extends StatefulWidget {
     required this.now,
     this.onCreateFolder,
     this.onFillContact,
+    this.willFillTax = false,
   });
+
+  /// L'avis d'impôt lu sera repris dans le suivi des avis : le dialogue le montre.
+  final bool willFillTax;
 
   /// Crée le dossier d'une personne lue sur le papier ; sans lui, pas de proposition.
   final Future<PaperFolder> Function(String pName)? onCreateFolder;
@@ -277,6 +297,42 @@ class _ImportDialogState extends State<_ImportDialog> {
     }
 
     return widget.reading.person;
+  }
+
+  var _saving = false;
+
+  /// Le dossier est choisi, ou il se crée au nom lu sur le papier : rien à toucher avant de ranger.
+  bool get _canSave =>
+      _folder != null || (widget.reading.person != null && widget.onCreateFolder != null);
+
+  /// Range le papier : crée le dossier de la personne lue et remplit sa fiche contact si ce n'est
+  /// pas déjà fait, pour que l'import ne demande aucune saisie de plus.
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    if (_folder == null) {
+      final vCreated = await widget.onCreateFolder!(widget.reading.person!);
+      _folders.add(vCreated);
+      _folder = vCreated.id;
+    }
+    final vName = _contactName;
+    final vContact = widget.reading.contact;
+    if (!_contactDone && widget.onFillContact != null && vContact != null && vName != null) {
+      await widget.onFillContact!(vName, vContact);
+      _contactDone = true;
+    }
+    if (!mounted) {
+      return;
+    }
+    Navigator.pop(
+      context,
+      Paper(
+        id: widget.id,
+        folderId: _folder!,
+        kind: _kind,
+        period: periodOf(_period, _kind.cadence),
+        proof: widget.proof,
+      ),
+    );
   }
 
   late var _kind = widget.reading.kind ?? PaperKind.other;
@@ -374,6 +430,19 @@ class _ImportDialogState extends State<_ImportDialog> {
                         },
                 ),
               ),
+            if (widget.willFillTax && _kind == PaperKind.taxNotice && vReading.tax != null)
+              if (_taxLine(vTexts, Localizations.localeOf(pContext).languageCode, vReading.tax!)
+                  case final String vLine)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.auto_fix_high_outlined, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(vLine, key: const Key('import-tax-line'))),
+                    ],
+                  ),
+                ),
             DropdownButtonFormField<PaperKind>(
               key: const Key('import-kind'),
               initialValue: _kind,
@@ -402,18 +471,7 @@ class _ImportDialogState extends State<_ImportDialog> {
         TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel)),
         FilledButton(
           key: const Key('import-save'),
-          onPressed: _folder == null
-              ? null
-              : () => Navigator.pop(
-                  pContext,
-                  Paper(
-                    id: widget.id,
-                    folderId: _folder!,
-                    kind: _kind,
-                    period: periodOf(_period, _kind.cadence),
-                    proof: widget.proof,
-                  ),
-                ),
+          onPressed: _canSave && !_saving ? _save : null,
           child: Text(vTexts.importSave),
         ),
       ],
@@ -432,6 +490,7 @@ Future<Paper?> askPaperImport(
   required DateTime now,
   Future<PaperFolder> Function(String pName)? onCreateFolder,
   Future<void> Function(String pName, PaperContact pContact)? onFillContact,
+  bool willFillTax = false,
 }) => showDialog<Paper>(
   context: pContext,
   builder: (_) => _ImportDialog(
@@ -443,6 +502,7 @@ Future<Paper?> askPaperImport(
     now: now,
     onCreateFolder: onCreateFolder,
     onFillContact: onFillContact,
+    willFillTax: willFillTax,
   ),
 );
 
@@ -458,3 +518,28 @@ Future<void> fillContact(
     vPerson == null ? newPerson(pNewId(), pName, pContact) : completePerson(vPerson, pContact),
   );
 }
+
+/// Ce que l'avis d'impôt lu ajoutera au suivi, en une phrase ; null quand rien ne sera repris.
+String? _taxLine(AppLocalizations pTexts, String pLanguage, TaxSheet pSheet) {
+  final vIncome = taxSheetIncome(pSheet);
+  if (pSheet.year != null && vIncome != null && pSheet.netTaxCents != null) {
+    return pTexts.importTaxHistory(
+      '${pSheet.year}',
+      formatMoney(pSheet.netTaxCents!, pLanguage: pLanguage),
+    );
+  }
+  if (pSheet.referenceIncomeCents != null) {
+    return pTexts.importTaxReference(
+      formatMoney(pSheet.referenceIncomeCents!, pLanguage: pLanguage),
+    );
+  }
+
+  return null;
+}
+
+/// Une phrase par chose reprise toute seule à l'import.
+List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
+  if (pFilled.contains(PaperFill.tax)) pTexts.importTaxDone,
+  if (pFilled.contains(PaperFill.payslip)) pTexts.importPayslipDone,
+  if (pFilled.contains(PaperFill.identity)) pTexts.importIdentityDone,
+];

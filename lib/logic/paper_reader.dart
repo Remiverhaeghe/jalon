@@ -4,9 +4,13 @@
 /// en lettres, le nom du dossier cherché dans le texte.
 library;
 
+import 'identity_reader.dart';
 import 'paper_contact.dart';
 import 'paper_person.dart';
 import 'papers.dart';
+import 'payslip_reader.dart';
+import 'payslips.dart';
+import 'tax_notice.dart';
 import 'text_quality.dart';
 
 /// Mots-clés de chaque sorte, écrits sans accent ni majuscule.
@@ -137,7 +141,16 @@ String plainText(String pText) {
 
 /// Ce qui a été compris d'un papier ; un champ nul quand rien de sûr n'a été trouvé.
 class PaperReading {
-  const PaperReading({this.kind, this.period, this.folderId, this.person, this.contact});
+  const PaperReading({
+    this.kind,
+    this.period,
+    this.folderId,
+    this.person,
+    this.contact,
+    this.tax,
+    this.payslip,
+    this.identity,
+  });
 
   final PaperKind? kind;
 
@@ -153,6 +166,18 @@ class PaperReading {
 
   /// Adresse et naissance lues sur le papier, pour remplir la fiche contact ; null si rien lu.
   final PaperContact? contact;
+
+  /// Ce que dit un avis d'impôt (année des revenus, revenu, impôt) ; null si rien n'est lu. Compte
+  /// seulement quand le papier est rangé comme avis d'impôt.
+  final TaxSheet? tax;
+
+  /// Ce que dit un bulletin de paie (salaire de base, taux, primes, congés) ; null si le papier
+  /// n'en est pas un ou si son mois n'est pas lu.
+  final PayslipFacts? payslip;
+
+  /// Sorte et fin de validité d'une pièce d'identité ; null si le papier n'en est pas une ou si la
+  /// date n'est pas lue.
+  final IdentityReading? identity;
 
   bool get isEmpty =>
       kind == null && period == null && folderId == null && person == null && contact == null;
@@ -300,5 +325,13 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
       final PaperContact vContact when !vContact.isEmpty => vContact,
       _ => null,
     },
+    tax: switch (readTaxSheet(pText)) {
+      final TaxSheet vSheet when !taxSheetIsEmpty(vSheet) => vSheet,
+      _ => null,
+    },
+    payslip: vKind == PaperKind.payslip && vPeriod != null ? readPayslip(pText, vPeriod) : null,
+    identity: vKind == PaperKind.identity && readIdentityExpiry(pText) != null
+        ? readIdentity(pText)
+        : null,
   );
 }

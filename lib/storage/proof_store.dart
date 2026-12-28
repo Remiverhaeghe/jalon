@@ -454,6 +454,29 @@ class FileProofStore implements ProofStore {
     await vFile.writeAsBytes(await sealBytes(pBytes, await vault.key()), flush: true);
   }
 
+  /// Efface toutes les pièces du dossier, y compris celles qu'aucune donnée ne cite plus (« Tout
+  /// effacer »). Une pièce qui résiste est notée au journal sans arrêter les autres.
+  Future<void> removeAll() async {
+    try {
+      if (!await folder.exists()) {
+        return;
+      }
+      await for (final vEntry in folder.list()) {
+        try {
+          await vEntry.delete(recursive: true);
+        } on FileSystemException catch (pError) {
+          noteActivity(
+            'photos',
+            'Pièce non effacée : ${pError.runtimeType}',
+            pLevel: LogLevel.warning,
+          );
+        }
+      }
+    } on FileSystemException catch (pError) {
+      noteActivity('photos', 'Dossier illisible : ${pError.runtimeType}', pLevel: LogLevel.warning);
+    }
+  }
+
   @override
   Future<void> remove(String pName) async {
     for (final vFile in [_file(pName), _file('$pName$textSuffix')]) {

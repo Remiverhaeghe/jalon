@@ -9,6 +9,7 @@ import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/paper_fill.dart';
 import 'paper_import.dart';
 import 'paper_text.dart';
 
@@ -104,8 +105,37 @@ Future<bool> importPaperBatch(
       if (!vKeep.contains(vRow.proof)) vRow,
   ]);
   await pPapers.addPapers(vChosen);
-  vSpan.end('${vChosen.length} papiers rangés sur ${vRows.length}');
-  vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importManyDone(vChosen.length))));
+  final vFilled = <PaperFill>{};
+  if (settings != null) {
+    for (final vPaper in vChosen) {
+      final vRow = vRows.firstWhere((pRow) => pRow.proof == vPaper.proof);
+      vFilled.addAll(
+        await fillFromPaper(
+          pSettings: settings,
+          pPapers: pPapers,
+          pPaper: vPaper,
+          pReading: vRow.reading,
+          pFolders: pPapers.folders,
+        ),
+      );
+    }
+  }
+  vSpan.end(
+    '${vChosen.length} papiers rangés sur ${vRows.length}'
+    '${vFilled.isEmpty ? '' : ', repris : ${vFilled.map((pFill) => pFill.name).join(', ')}'}',
+  );
+  vMessenger.showSnackBar(
+    SnackBar(
+      content: Text(
+        [
+          vTexts.importManyDone(vChosen.length),
+          if (vFilled.contains(PaperFill.tax)) vTexts.importTaxDone,
+          if (vFilled.contains(PaperFill.payslip)) vTexts.importPayslipDone,
+          if (vFilled.contains(PaperFill.identity)) vTexts.importIdentityDone,
+        ].join('\n'),
+      ),
+    ),
+  );
 
   return vChosen.isNotEmpty;
 }

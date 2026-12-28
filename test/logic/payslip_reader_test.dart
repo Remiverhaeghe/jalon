@@ -1,0 +1,106 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/payslip_reader.dart';
+
+/// Une ligne où chaque texte commence à sa colonne, comme sur la mise en page d'un bulletin.
+String _row(Map<int, String> pCells) {
+  final vBuffer = StringBuffer();
+  for (final vEntry in (pCells.entries.toList()..sort((pA, pB) => pA.key - pB.key))) {
+    vBuffer
+      ..write(' ' * (vEntry.key - vBuffer.length))
+      ..write(vEntry.value);
+  }
+
+  return vBuffer.toString();
+}
+
+String _slip({List<String> pExtra = const [], Map<int, String>? pPris, Map<int, String>? pSolde}) =>
+    [
+      'Entreprise fictive      BULLETIN DE SALAIRE',
+      'Période : Avril 2026',
+      _row({10: 'Salaire de base', 80: '151.67', 93: '12.3456', 120: '1 872.34'}),
+      ...pExtra,
+      _row({10: 'Salaire brut', 120: '1 872.34'}),
+      _row({12: 'Congés N-1', 32: 'Congés N'}),
+      _row({0: 'Acquis', 21: '25.00', 39: '12.50'}),
+      _row({
+        0: 'Pris',
+        ...(pPris ?? {21: '25.00', 40: '2.50'}),
+      }),
+      _row({
+        0: 'Solde',
+        ...(pSolde ?? {40: '10.00'}),
+      }),
+    ].join('\n');
+
+void main() {
+  final vApril = DateTime(2026, 4, 17);
+
+  test('le salaire de base, le taux et le mois se lisent', () {
+    final vSlip = readPayslip(_slip(), vApril)!;
+
+    expect(vSlip.period, DateTime(2026, 4));
+    expect(vSlip.baseCents, 187234);
+    expect(vSlip.rateTenThousandths, 123456);
+    expect(vSlip.bonusCents, 0);
+  });
+
+  test('une prime s\'ajoute, plusieurs primes se cumulent', () {
+    final vSlip = readPayslip(
+      _slip(
+        pExtra: [
+          _row({10: 'Prime de Noël', 120: '300.00'}),
+          _row({10: 'Prime exceptionnelle', 120: '1 050.50'}),
+        ],
+      ),
+      vApril,
+    )!;
+
+    expect(vSlip.bonusCents, 135050);
+  });
+
+  test('les congés se rangent par colonne, une colonne vide ne décale rien', () {
+    final vSlip = readPayslip(_slip(), vApril)!;
+
+    expect(vSlip.leavePrevAcquired, 2500);
+    expect(vSlip.leaveCurAcquired, 1250);
+    expect(vSlip.leavePrevTaken, 2500);
+    expect(vSlip.leaveCurTaken, 250);
+    expect(vSlip.leavePrevBalance, isNull);
+    expect(vSlip.leaveCurBalance, 1000);
+  });
+
+  test('un solde dans la seule colonne N-1 reste en N-1', () {
+    final vSlip = readPayslip(_slip(pPris: {22: '9.00'}, pSolde: {22: '4.00'}), vApril)!;
+
+    expect(vSlip.leavePrevTaken, 900);
+    expect(vSlip.leaveCurTaken, isNull);
+    expect(vSlip.leavePrevBalance, 400);
+    expect(vSlip.leaveCurBalance, isNull);
+  });
+
+  test('sans tableau des congés, le reste du bulletin se lit quand même', () {
+    final vSlip = readPayslip(
+      _row({10: 'Salaire de base', 80: '151.67', 93: '12.3456', 120: '1 872.34'}),
+      vApril,
+    )!;
+
+    expect(vSlip.baseCents, 187234);
+    expect(vSlip.leaveCurAcquired, isNull);
+  });
+
+  test('le bulletin garde le profil donné', () {
+    expect(readPayslip(_slip(), vApril, pOwnerId: 'conjointe')!.ownerId, 'conjointe');
+  });
+
+  test('un texte sans ligne « salaire de base » n\'est pas un bulletin', () {
+    expect(readPayslip('Facture d\'électricité', vApril), isNull);
+    expect(readPayslip('', vApril), isNull);
+  });
+
+  test('sans taux à quatre décimales ni montant, ces valeurs restent vides', () {
+    final vSlip = readPayslip('Salaire de base', vApril)!;
+
+    expect(vSlip.baseCents, isNull);
+    expect(vSlip.rateTenThousandths, isNull);
+  });
+}
