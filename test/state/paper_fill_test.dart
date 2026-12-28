@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/identity_documents.dart';
 import 'package:jalon/logic/net_worth.dart';
+import 'package:jalon/state/career_store.dart';
 import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
@@ -264,5 +265,29 @@ Les progressions de ces taux sont les suivantes pour 2026 :
 
     await runUndo(vUndo);
     expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
+  });
+
+  test('un relevé de carrière met les trimestres dans la retraite, annulable', () async {
+    final vSetup = await _setup();
+    final vUndo = <Future<void> Function()>[];
+
+    final vDone = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.pensionStatement),
+      pReading: readPaper(
+        'Info Retraite\n172 trimestres sont requis pour partir\n120 trimestres enregistrés',
+        vSetup.papers.folders,
+      ),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    expect(vDone, {PaperFill.career});
+    expect(vSetup.settings.careerStatement!.recorded, 120);
+    expect(vSetup.settings.careerStatement!.required, 172);
+
+    await runUndo(vUndo);
+    expect(vSetup.settings.careerStatement, isNull);
   });
 }

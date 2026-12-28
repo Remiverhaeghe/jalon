@@ -4,6 +4,7 @@
 /// en lettres, le nom du dossier cherché dans le texte.
 library;
 
+import 'career_reader.dart';
 import 'identity_reader.dart';
 import 'invoice_reader.dart';
 import 'life_insurance_reader.dart';
@@ -156,6 +157,7 @@ class PaperReading {
     this.invoice,
     this.lifeInsurance,
     this.propertyTax,
+    this.career,
   });
 
   final PaperKind? kind;
@@ -193,6 +195,9 @@ class PaperReading {
 
   /// Somme à payer d'un avis de taxe foncière ; null sinon.
   final PropertyTaxBill? propertyTax;
+
+  /// Trimestres et points d'un relevé de carrière ; null sinon.
+  final CareerStatement? career;
 
   bool get isEmpty =>
       kind == null && period == null && folderId == null && person == null && contact == null;
@@ -359,5 +364,6 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     invoice: _billKinds.contains(vKind) ? _billOf(pText) : null,
     lifeInsurance: vKind == PaperKind.lifeInsurance ? readLifeInsurance(pText) : null,
     propertyTax: vKind == PaperKind.taxNotice ? readPropertyTaxBill(pText) : null,
+    career: vKind == PaperKind.pensionStatement ? readCareer(pText) : null,
   );
 }

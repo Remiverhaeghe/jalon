@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
 import '../logic/retirement.dart';
+import '../logic/career_reader.dart';
+import '../state/career_store.dart';
 import '../state/retirement_store.dart';
 import '../state/settings_controller.dart';
 import 'figure_row.dart';
@@ -84,6 +86,22 @@ class _RetirementScreenState extends State<RetirementScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (widget.settings.careerStatement case final CareerStatement vCareer)
+                if (vCareer.required != null && vCareer.recorded != null) ...[
+                  ListTile(
+                    key: const Key('retirement-career'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.timeline),
+                    title: Text(vTexts.retirementCareer(vCareer.recorded!, vCareer.required!)),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: LinearProgressIndicator(
+                        value: (vCareer.recorded! / vCareer.required!).clamp(0.0, 1.0).toDouble(),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                ],
               field(const Key('retirement-income'), _income, vTexts.retirementIncome),
               field(const Key('retirement-pension'), _pension, vTexts.retirementPension),
               field(const Key('retirement-years'), _years, vTexts.retirementYears),
