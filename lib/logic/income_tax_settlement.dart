@@ -11,7 +11,9 @@ typedef IncomeTaxSettlement = ({int cents, bool refund, DateTime? date, int? yea
 
 final _amount = RegExp(r'(\d[\d .,\u00a0]*,\d{2})\s*€');
 final _refundDate = RegExp(r'rembourse par virement le\s*(\d{2})/(\d{2})/(\d{4})');
-final _dueDate = RegExp(r'(?:date limite de paiement|avant le|au plus tard le)\s*:?\s*(\d{2})/(\d{2})/(\d{4})');
+final _dueDate = RegExp(
+  r'(?:date limite de paiement|avant le|au plus tard le)\s*:?\s*(\d{2})/(\d{2})/(\d{4})',
+);
 final _year = RegExp(r'sur les revenus de\s*(20\d{2})');
 
 /// Le solde d'un avis d'impôt sur le revenu ; null quand le texte n'en est pas un, qu'il s'agit
@@ -49,7 +51,11 @@ IncomeTaxSettlement? readIncomeTaxSettlement(String pText) {
     refund: vRefund,
     date: vDate == null
         ? null
-        : DateTime(int.parse(vDate.group(3)!), int.parse(vDate.group(2)!), int.parse(vDate.group(1)!)),
+        : DateTime(
+            int.parse(vDate.group(3)!),
+            int.parse(vDate.group(2)!),
+            int.parse(vDate.group(1)!),
+          ),
     year: vYear == null ? null : int.parse(vYear),
   );
 }

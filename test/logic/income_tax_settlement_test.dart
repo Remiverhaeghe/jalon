@@ -45,7 +45,10 @@ void main() {
   });
 
   test('une taxe foncière, un texte sans somme ou sans revenus ne sont pas un solde', () {
-    expect(readIncomeTaxSettlement('Taxe foncière sur les revenus de 2025\nSomme à payer\n1,00 €'), isNull);
+    expect(
+      readIncomeTaxSettlement('Taxe foncière sur les revenus de 2025\nSomme à payer\n1,00 €'),
+      isNull,
+    );
     expect(readIncomeTaxSettlement('Impôt sur les revenus de 2025\nSomme à payer\nrien'), isNull);
     expect(readIncomeTaxSettlement('Somme à payer\n10,00 €'), isNull);
     expect(readIncomeTaxSettlement('Impôt sur les revenus de 2025\nAucun solde'), isNull);
