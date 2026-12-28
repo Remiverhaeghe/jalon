@@ -40,7 +40,7 @@ void main() {
   test('les années avant le départ se comptent depuis la date de naissance', () {
     final vBirth = DateTime(1985, 6, 15);
 
-    expect(yearsUntilAge(vBirth, 64, DateTime(2026, 12, 28)), 23);
+    expect(yearsUntilAge(vBirth, 64, DateTime(2026, 12, 28)), 22);
     expect(yearsUntilAge(vBirth, 40, DateTime(2026, 12, 28)), 0);
   });
 }
