@@ -12,7 +12,7 @@ Future<void> _open(WidgetTester pTester, List<StatementLine> pLines) async {
   final vSettings = SettingsController(
     MemorySettingsStore({
       'payslips': [
-        {'period': '2026-03-01', 'rate': 138500},
+        {'period': '2026-03-01', 'rate': 138500, 'net': 150000},
         {'period': '2026-04-01', 'rate': 138500},
       ],
     }),
@@ -44,5 +44,13 @@ void main() {
 
     expect(find.textContaining('versé le'), findsNothing);
     expect(find.textContaining('pas vu'), findsNothing);
+  });
+
+  testWidgets('un salaire différent du net payé annonce l\'écart', (pTester) async {
+    await _open(pTester, [
+      StatementLine(date: DateTime(2026, 3, 28), label: 'VIR SALAIRE TEST', cents: 140000),
+    ]);
+
+    expect(find.textContaining('avec le bulletin'), findsOneWidget);
   });
 }

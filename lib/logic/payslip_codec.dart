@@ -14,6 +14,7 @@ Map<String, Object?> payslipToJson(PayslipFacts pSlip) => {
   if (pSlip.leaveCurAcquired != null) 'curAcquired': pSlip.leaveCurAcquired,
   if (pSlip.leaveCurTaken != null) 'curTaken': pSlip.leaveCurTaken,
   if (pSlip.leaveCurBalance != null) 'curBalance': pSlip.leaveCurBalance,
+  if (pSlip.netCents != null) 'net': pSlip.netCents,
 };
 
 /// Relit un bulletin ; null quand le mois est illisible.
@@ -38,6 +39,7 @@ PayslipFacts? payslipFromJson(Object? pJson) {
     leaveCurAcquired: number('curAcquired'),
     leaveCurTaken: number('curTaken'),
     leaveCurBalance: number('curBalance'),
+    netCents: number('net'),
     ownerId: pJson['owner'] is String ? pJson['owner']! as String : '',
   );
 }

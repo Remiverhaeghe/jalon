@@ -43,14 +43,23 @@ class PayslipsScreen extends StatelessWidget {
     AppLocalizations pTexts,
     List<StatementLine>? pLines,
     DateTime pPeriod,
-    String pLang,
-  ) {
+    String pLang, {
+    int? pNetCents,
+  }) {
     if (pLines == null || pLines.isEmpty) {
       return null;
     }
     final vFlow = findSalary(pLines, pPeriod);
     if (vFlow != null) {
-      return pTexts.payslipsPaidOn(DateFormat.MMMd(pLang).format(vFlow.date));
+      final vDate = DateFormat.MMMd(pLang).format(vFlow.date);
+      if (pNetCents != null && (vFlow.cents - pNetCents).abs() > 100) {
+        return pTexts.payslipsPaidGap(
+          vDate,
+          formatMoney((vFlow.cents - pNetCents).abs(), pLanguage: pLang),
+        );
+      }
+
+      return pTexts.payslipsPaidOn(vDate);
     }
     final vStart = DateTime(pPeriod.year, pPeriod.month);
     final vEnd = DateTime(pPeriod.year, pPeriod.month + 2);
@@ -231,7 +240,13 @@ class PayslipsScreen extends StatelessWidget {
                           if (settings.profileView.isAll && vSlip.ownerId.isNotEmpty)
                             _nameOf(vSlip.ownerId),
                           if (_hasPaper(vSlip.period)) vTexts.payslipsHavePaper,
-                          ?_salaryText(vTexts, pLines.data, vSlip.period, vLang),
+                          ?_salaryText(
+                            vTexts,
+                            pLines.data,
+                            vSlip.period,
+                            vLang,
+                            pNetCents: vSlip.netCents,
+                          ),
                         ].join(' · '),
                       ),
                       trailing: IconButton(

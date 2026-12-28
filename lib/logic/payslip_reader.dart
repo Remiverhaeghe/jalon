@@ -51,8 +51,20 @@ PayslipFacts? readPayslip(String pText, DateTime pPeriod, {String pOwnerId = ''}
     leaveCurAcquired: vLeave.curAcquired,
     leaveCurTaken: vLeave.curTaken,
     leaveCurBalance: vLeave.curBalance,
+    netCents: _netPaid(vLines),
     ownerId: pOwnerId,
   );
+}
+
+/// Le « net payé » : la somme qui arrive sur le compte, après l'impôt prélevé à la source.
+int? _netPaid(List<String> pLines) {
+  for (final vLine in pLines) {
+    if (RegExp(r'^\s*net paye\b').hasMatch(vLine)) {
+      return _lastAmount(vLine);
+    }
+  }
+
+  return null;
 }
 
 typedef _Leave = ({

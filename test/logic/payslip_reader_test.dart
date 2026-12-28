@@ -20,6 +20,7 @@ String _slip({List<String> pExtra = const [], Map<int, String>? pPris, Map<int, 
       _row({10: 'Salaire de base', 80: '151.67', 93: '12.3456', 120: '1 872.34'}),
       ...pExtra,
       _row({10: 'Salaire brut', 120: '1 872.34'}),
+      _row({10: 'Net payé', 120: '1 543.21'}),
       _row({12: 'Congés N-1', 32: 'Congés N'}),
       _row({0: 'Acquis', 21: '25.00', 39: '12.50'}),
       _row({
@@ -121,5 +122,21 @@ void main() {
     )!;
 
     expect(vSlip.bonusCents, 0);
+  });
+
+  test('le net payé se lit à la fin de sa ligne', () {
+    expect(readPayslip(_slip(), vApril)!.netCents, 154321);
+  });
+
+  test('« net à payer avant impôt » n\'est pas le net payé', () {
+    final vSlip = readPayslip(
+      [
+        _row({10: 'Salaire de base', 120: '1 872.34'}),
+        _row({10: 'Net à payer avant impôt sur le revenu', 120: '1 700.00'}),
+      ].join('\n'),
+      vApril,
+    )!;
+
+    expect(vSlip.netCents, isNull);
   });
 }

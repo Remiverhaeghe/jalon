@@ -2215,6 +2215,8 @@
   "payslipsHavePaper": "papier rangé",
   "payslipsPaidOn": "versé le {date}",
   "@payslipsPaidOn": {"placeholders": {"date": {"type": "String"}}},
+  "payslipsPaidGap": "versé le {date}, écart {amount} avec le bulletin",
+  "@payslipsPaidGap": {"placeholders": {"date": {"type": "String"}, "amount": {"type": "String"}}},
   "payslipsNotSeen": "pas vu au relevé",
   "payslipsLimits": "Seuils du contrôle",
   "payslipsLimitLeave": "Droit annuel aux congés (jours)",
