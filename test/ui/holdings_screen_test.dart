@@ -75,4 +75,32 @@ void main() {
     );
     expect(vBar.value, 0.25);
   });
+
+  testWidgets(
+    'la répartition donne la part de chaque lieu et alerte quand tout est au même endroit',
+    (pTester) async {
+      final vSettings = SettingsController(MemorySettingsStore());
+      await vSettings.load();
+      await vSettings.setHolding(
+        const Holding(id: 'a', name: 'Compte test', kind: HoldingKind.available, cents: 100000),
+      );
+      await pTester.pumpWidget(localized(HoldingsScreen(settings: vSettings, now: fixedNow)));
+
+      expect(find.byKey(const Key('diversity-bad')), findsOneWidget);
+      expect(find.textContaining('100 % au même endroit'), findsOneWidget);
+
+      await vSettings.setHolding(
+        const Holding(
+          id: 'b',
+          name: 'Assurance vie test',
+          kind: HoldingKind.blocked,
+          cents: 100000,
+        ),
+      );
+      await pTester.pump();
+
+      expect(find.byKey(const Key('diversity-good')), findsOneWidget);
+      expect(find.textContaining('50 %'), findsWidgets);
+    },
+  );
 }
