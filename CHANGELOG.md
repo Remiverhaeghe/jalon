@@ -5,6 +5,8 @@
 ### Modifié
 
 - Patrimoine : un bloc « Où est mon argent » range les comptes par lieu (banque, assurance vie, bourse, PEE ou PERCO) avec le total, la part et le nombre de comptes de chacun ; le lieu se choisit à la saisie, et se lit au nom du compte pour les comptes déjà saisis.
+- Avis d'impôt sur le revenu : le solde est repris sans saisie, une somme à payer devient un à-faire « payer » avec sa date limite, une somme remboursée un à-faire daté du virement ; l'un et l'autre se cochent seuls quand le prélèvement ou le versement de la même somme apparaît dans les relevés.
+- Bulletins : le « net payé » du bulletin est lu à l'import et comparé au virement du relevé : « versé le … » quand les deux concordent, « écart … avec le bulletin » sinon.
 - À-faire « payer » : un à-faire dont le titre porte une somme (taxe foncière reprise d'un avis) se coche tout seul quand un prélèvement de la même somme apparaît dans les relevés rangés, de deux mois avant à un mois après sa date limite.
 - Bulletins : le « net payé » du bulletin est lu à l'import et comparé au virement du relevé : « versé le … » quand les deux concordent, « écart … avec le bulletin » sinon.
 - Import des papiers : un relevé d'assurance vie met sa valeur dans le patrimoine (placement bloqué, créé ou mis à jour) et un avis de taxe foncière ajoute un à-faire « payer » avec la somme et la date limite ; « Annuler » défait les deux. Montants à la française lus par `lib/logic/euro_amount.dart`.
