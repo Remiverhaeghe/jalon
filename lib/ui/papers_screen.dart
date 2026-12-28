@@ -281,6 +281,16 @@ class PapersScreen extends StatelessWidget {
     }
   }
 
+  /// Le choix de la personne, en haut de l'écran, quand les réglages et les éléments sont là.
+  Widget? _picker() {
+    final vSettings = settings;
+    final vItems = items;
+
+    return vSettings == null || vItems == null
+        ? null
+        : ProfilePicker(settings: vSettings, items: vItems, papers: papers);
+  }
+
   /// Deux pastilles : papiers manquants (ambre) et choses à faire (bleu), la phrase pour la lecture
   /// d'écran.
   Widget _folderCounts(AppLocalizations pTexts, String pFolderId) {
