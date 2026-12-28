@@ -24,7 +24,6 @@ import 'paper_text.dart';
 import 'payslips_screen.dart';
 import 'people_screen.dart';
 import 'borne_mark.dart';
-import 'figure_row.dart';
 import 'ratio_chip.dart';
 
 /// Les dossiers de papiers : un par personne, avec ce qui manque et ce qu'il reste à faire.
