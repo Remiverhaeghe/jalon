@@ -9,14 +9,19 @@ import '../storage/file_sharer.dart';
 import '../storage/pc_bridge_store.dart';
 import '../state/settings_controller.dart';
 import '../storage/proof_store.dart';
+import 'holdings_screen.dart';
+import 'loans_screen.dart';
+import 'money_overview_screen.dart';
+import 'profile_picker.dart';
+import 'retirement_screen.dart';
 import 'reviews_screen.dart';
 import 'statements_screen.dart';
-import 'warranty_year_screen.dart';
+import 'tax_hub_screen.dart';
 import 'year_wheel_card.dart';
 import 'year_wheel_share.dart';
 import 'year_budget_screen.dart';
 
-/// Onglet Analyses : bilans, relevés de compte (lus dans les dossiers de papiers) et budget.
+/// Onglet Argent : vue d'ensemble, relevés, patrimoine, crédits, retraite, impôts, bilans et budget.
 class AnalysisScreen extends StatelessWidget {
   const AnalysisScreen({
     super.key,
@@ -98,9 +103,18 @@ class AnalysisScreen extends StatelessWidget {
     final vSettings = settings;
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.navAnalysis)),
+      appBar: AppBar(title: Text(vTexts.navMoney)),
       body: ListView(
         children: [
+          if (vSettings != null) ProfilePicker(settings: vSettings, items: items, papers: papers),
+          if (vSettings != null)
+            _tile(
+              pContext,
+              pKey: const Key('money-overview'),
+              pIcon: Icons.account_balance_wallet_outlined,
+              pTitle: vTexts.moneyOverviewTitle,
+              pBuilder: (_) => MoneyOverviewScreen(settings: vSettings, now: items.now),
+            ),
           if (vSettings != null) _yearWheel(pContext, vSettings),
           _tile(
             pContext,
@@ -130,13 +144,43 @@ class AnalysisScreen extends StatelessWidget {
               pTitle: vTexts.yearBudgetTitle,
               pBuilder: (_) => _budgetScreen(vSettings),
             ),
-          _tile(
-            pContext,
-            pKey: const Key('analysis-warranties'),
-            pIcon: Icons.shield_outlined,
-            pTitle: vTexts.warrantyYearTitle,
-            pBuilder: (_) => WarrantyYearScreen(items: items),
-          ),
+          if (vSettings != null) ...[
+            _tile(
+              pContext,
+              pKey: const Key('money-holdings'),
+              pIcon: Icons.savings_outlined,
+              pTitle: vTexts.holdingsTitle,
+              pBuilder: (_) => HoldingsScreen(settings: vSettings, now: items.now),
+            ),
+            _tile(
+              pContext,
+              pKey: const Key('money-loans'),
+              pIcon: Icons.request_quote_outlined,
+              pTitle: vTexts.loansTitle,
+              pBuilder: (_) => LoansScreen(settings: vSettings, now: items.now),
+            ),
+            _tile(
+              pContext,
+              pKey: const Key('money-retirement'),
+              pIcon: Icons.elderly_outlined,
+              pTitle: vTexts.retirementTitle,
+              pBuilder: (_) => RetirementScreen(settings: vSettings),
+            ),
+            _tile(
+              pContext,
+              pKey: const Key('money-tax'),
+              pIcon: Icons.account_balance_outlined,
+              pTitle: vTexts.taxHubTitle,
+              pBuilder: (_) => TaxHubScreen(
+                items: items,
+                settings: vSettings,
+                readPhoto: switch (items.proofs) {
+                  final ProofStore vProofs => () => vProofs.readPhoto(ProofSource.camera),
+                  null => null,
+                },
+              ),
+            ),
+          ],
         ],
       ),
     );

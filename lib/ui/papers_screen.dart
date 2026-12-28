@@ -21,6 +21,7 @@ import 'classeur_import_dialog.dart';
 import 'folder_screen.dart';
 import 'paper_import.dart';
 import 'paper_text.dart';
+import 'profile_picker.dart';
 import 'payslips_screen.dart';
 import 'people_screen.dart';
 import 'borne_mark.dart';
@@ -361,19 +362,28 @@ class PapersScreen extends StatelessWidget {
         builder: (pBuilder, _) {
           final vFolders = papers.foldersOfView(items?.view ?? const ProfileView.all());
           final vChild = _viewedChild();
+          final vPicker = _picker();
           if (vFolders.isEmpty && vChild == null) {
-            return Center(
-              child: EmptyNote(
-                text: vTexts.papersEmpty,
-                icon: Icons.folder_copy_outlined,
-                family: DueFamily.warranty,
-              ),
+            return Column(
+              children: [
+                ?vPicker,
+                Expanded(
+                  child: Center(
+                    child: EmptyNote(
+                      text: vTexts.papersEmpty,
+                      icon: Icons.folder_copy_outlined,
+                      family: DueFamily.warranty,
+                    ),
+                  ),
+                ),
+              ],
             );
           }
 
           return ListView(
             padding: const EdgeInsets.only(bottom: 96),
             children: [
+              ?vPicker,
               if (vChild != null) _vaccineButton(pContext, vTexts, vChild),
               if (vChild == null)
                 if (_viewedAdult(vTexts) case final Profile vAdult)
