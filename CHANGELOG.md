@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Voiture : une valeur estimée peut être donnée ; un feu compare alors ce que coûte sa garde par an (assurance, entretiens) à ce qu'elle vaut, « à regarder » dès la moitié, rouge quand l'année coûte plus que la voiture.
 - « Où est mon argent » : chaque compte garde le jour de sa dernière mise à jour ; une ligne (et une icône ambre sur le compte) signale les valeurs de plus d'un trimestre ou jamais datées, pour les revoir sur les relevés. Un compte déjà suivi apparaît une première fois à mettre à jour, puis se date à sa prochaine modification.
 - Assurance habitation lue sur un contrat : un préavis de deux mois avant l'échéance est proposé (sans écraser un préavis déjà réglé), pour que l'agenda et les rappels préviennent à temps de la résiliation ou de la mise en concurrence.
 - « Où est mon argent » : la part de chaque lieu en pour cent et un feu de diversification (plus de la moitié au même endroit : à regarder ; plus des trois quarts : trop concentré), pour ne pas tout mettre dans le même panier.
