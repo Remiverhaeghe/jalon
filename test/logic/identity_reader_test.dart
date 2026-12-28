@@ -4,7 +4,10 @@ import 'package:jalon/logic/identity_reader.dart';
 
 void main() {
   test('la fin de validité se lit après son libellé, avec points, espaces ou barres', () {
-    expect(readIdentityExpiry('Date d\'expiration / Expiry date 14 03 2032'), DateTime(2032, 3, 14));
+    expect(
+      readIdentityExpiry('Date d\'expiration / Expiry date 14 03 2032'),
+      DateTime(2032, 3, 14),
+    );
     expect(readIdentityExpiry('Valable jusqu\'au 01.09.2031'), DateTime(2031, 9));
     expect(readIdentityExpiry('FIN DE VALIDITÉ : 5/6/2034'), DateTime(2034, 6, 5));
     expect(readIdentityExpiry('Date of expiry\n02-02-2030'), DateTime(2030, 2, 2));
@@ -15,7 +18,10 @@ void main() {
   });
 
   test('une date impossible est passée, la suivante est lue', () {
-    expect(readIdentityExpiry('Expiry date 31 02 2031\nValable jusqu\'au 28 02 2031'), DateTime(2031, 2, 28));
+    expect(
+      readIdentityExpiry('Expiry date 31 02 2031\nValable jusqu\'au 28 02 2031'),
+      DateTime(2031, 2, 28),
+    );
     expect(readIdentityExpiry('Expiry date 31 13 2031'), isNull);
     expect(readIdentityExpiry('Expiry date 01 01 1999'), isNull);
   });
