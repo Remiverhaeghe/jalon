@@ -18,49 +18,70 @@ class ReviewsMoneySection extends StatefulWidget {
     super.key,
     required this.papers,
     required this.settings,
-    this.loader = _defaultLoader,
+    this.accountsLoader = _defaultLoader,
   });
 
   final PapersController papers;
   final SettingsController settings;
 
-  /// Lecture des relevés rangés ; remplacée dans les tests.
-  final Future<List<StatementLine>> Function(PapersController) loader;
+  /// Lecture des relevés rangés, compte par compte ; remplacée dans les tests.
+  final Future<List<StatementAccount>> Function(PapersController) accountsLoader;
 
-  static Future<List<StatementLine>> _defaultLoader(PapersController pPapers) =>
-      storedStatementLines(pPapers: pPapers, pMax: 12);
+  static Future<List<StatementAccount>> _defaultLoader(PapersController pPapers) =>
+      storedStatementAccounts(pPapers: pPapers, pMax: 12);
 
   @override
   State<ReviewsMoneySection> createState() => _ReviewsMoneySectionState();
 }
 
 class _ReviewsMoneySectionState extends State<ReviewsMoneySection> {
-  List<StatementLine>? _lines;
+  List<StatementAccount>? _accounts;
 
   @override
   void initState() {
     super.initState();
-    widget.loader(widget.papers).then((pLines) {
+    widget.accountsLoader(widget.papers).then((pAccounts) {
       if (mounted) {
-        setState(() => _lines = pLines);
+        setState(() => _accounts = pAccounts);
       }
     });
   }
 
   @override
   Widget build(BuildContext pContext) {
-    final vLines = _lines;
-    if (vLines == null || vLines.isEmpty) {
+    final vView = widget.settings.profileView;
+    final vAccounts = [
+      for (final vAccount in _accounts ?? const <StatementAccount>[])
+        if (vView.shows(vAccount.ownerId)) vAccount,
+    ];
+    if (vAccounts.isEmpty) {
       return const SizedBox.shrink();
     }
     final vTexts = AppLocalizations.of(pContext);
     final vLanguage = Localizations.localeOf(pContext).languageCode;
     String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
     final vRules = widget.settings.statementRules;
-    final vKept = splitTransfers(vLines, pOverrides: vRules).kept;
-    final vMonths = cashFlow(vKept, pOverrides: vRules);
-    int sum(int Function(CashFlowMonth) pValue) =>
-        vMonths.fold(0, (pTotal, pRow) => pTotal + pValue(pRow));
+    // Les virements entre ses comptes se repèrent sur l'ensemble, puis chaque compte garde les siens.
+    final vKept = splitTransfers([
+      for (final vAccount in vAccounts) ...vAccount.lines,
+    ], pOverrides: vRules).kept;
+    final vKeptSet = Set<StatementLine>.identity()..addAll(vKept);
+    FigureRow row(String pTitle, List<StatementLine> pLines) {
+      final vMonths = cashFlow(pLines, pOverrides: vRules);
+      int sum(int Function(CashFlowMonth) pValue) =>
+          vMonths.fold(0, (pTotal, pRow) => pTotal + pValue(pRow));
+
+      return FigureRow(
+        title: pTitle,
+        figures: [
+          Figure(label: vTexts.figIncome, value: money(sum((pRow) => pRow.incomeCents))),
+          Figure(label: vTexts.figSpent, value: money(sum((pRow) => pRow.spentCents))),
+          Figure(label: vTexts.figSaved, value: money(sum((pRow) => pRow.savedCents))),
+        ],
+      );
+    }
+
+    final vAllMonths = cashFlow(vKept, pOverrides: vRules).length;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
@@ -68,13 +89,21 @@ class _ReviewsMoneySectionState extends State<ReviewsMoneySection> {
         key: const Key('reviews-money'),
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          FigureRow(
-            title: vTexts.reviewsMoneyTitle(vMonths.length),
-            figures: [
-              Figure(label: vTexts.figIncome, value: money(sum((pRow) => pRow.incomeCents))),
-              Figure(label: vTexts.figSpent, value: money(sum((pRow) => pRow.spentCents))),
-              Figure(label: vTexts.figSaved, value: money(sum((pRow) => pRow.savedCents))),
-            ],
+          if (vAccounts.length > 1)
+            for (final vAccount in vAccounts)
+              Padding(
+                key: Key('reviews-account-${vAccount.label}'),
+                padding: const EdgeInsets.only(bottom: 8),
+                child: row(vAccount.label, [
+                  for (final vLine in vAccount.lines)
+                    if (vKeptSet.contains(vLine)) vLine,
+                ]),
+              ),
+          row(
+            vAccounts.length > 1
+                ? vTexts.reviewsMoneyAll(vAllMonths)
+                : vTexts.reviewsMoneyTitle(vAllMonths),
+            vKept,
           ),
           MoneyFlowSection(lines: vKept, overrides: vRules, initialSpan: 12),
         ],
