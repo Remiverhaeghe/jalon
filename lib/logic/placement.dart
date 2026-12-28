@@ -104,7 +104,10 @@ PlacementPlan placementPlan({
   bool pLongTerm = false,
   int pBufferMonths = 2,
 }) {
-  final vKeep = (pMonthlySpentCents * pBufferMonths).clamp(0, pBalanceCents < 0 ? 0 : pBalanceCents);
+  final vKeep = (pMonthlySpentCents * pBufferMonths).clamp(
+    0,
+    pBalanceCents < 0 ? 0 : pBalanceCents,
+  );
   final vIdle = pBalanceCents - vKeep > 0 ? pBalanceCents - vKeep : 0;
   final vOrdered = [
     for (final vRate in pRates)

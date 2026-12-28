@@ -57,12 +57,7 @@ void main() {
     final vSettings = await _settings();
     await vSettings.setAccountBalance(9000000);
     await vSettings.setHolding(
-      const Holding(
-        id: 'a',
-        name: 'Livret A fictif',
-        kind: HoldingKind.available,
-        cents: 2295000,
-      ),
+      const Holding(id: 'a', name: 'Livret A fictif', kind: HoldingKind.available, cents: 2295000),
     );
     await pTester.pumpWidget(localized(PlacementScreen(settings: vSettings)));
 
@@ -87,7 +82,9 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(
-      vSettings.placementRates.firstWhere((pRate) => pRate.product == SavingsProduct.livretA).rateBp,
+      vSettings.placementRates
+          .firstWhere((pRate) => pRate.product == SavingsProduct.livretA)
+          .rateBp,
       250,
     );
     expect(find.text('2.50 %'), findsOneWidget);
