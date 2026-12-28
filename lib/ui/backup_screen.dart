@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/profile_sheet.dart';
+import '../logic/profiles.dart';
 import '../state/holdings_store.dart';
 import '../state/loans_store.dart';
 import '../logic/agenda.dart';
