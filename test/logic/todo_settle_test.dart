@@ -48,4 +48,15 @@ void main() {
       isEmpty,
     );
   });
+
+  test('un remboursement attendu se règle par un versement de la même somme', () {
+    final vTodo = _todo(
+      pTitle: 'Impôt 2025 : remboursement de 1 234,56 €',
+      pKind: TodoKind.other,
+      pDue: DateTime(2026, 8, 20),
+    );
+
+    expect(paidTodoIds([vTodo], [_line(DateTime(2026, 8, 21), 123456)]), ['t']);
+    expect(paidTodoIds([vTodo], [_line(DateTime(2026, 8, 21), -123456)]), isEmpty);
+  });
 }
