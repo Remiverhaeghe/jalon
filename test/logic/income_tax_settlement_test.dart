@@ -36,7 +36,7 @@ void main() {
 
   test('sans date ni année, la somme se lit quand même', () {
     final vResult = readIncomeTaxSettlement(
-      'Avis sur les revenus\n Somme à payer\n 10,00 €',
+      'Avis sur les revenus de la famille\n Somme à payer\n 10,00 €',
     )!;
 
     expect(vResult.cents, 1000);
