@@ -13,7 +13,7 @@ enum PaperFill { tax, payslip, identity, invoice }
 /// Reprend ce que dit [pReading] du papier [pPaper] rangé : un avis d'impôt va au suivi des avis,
 /// un bulletin au contrôle des bulletins du profil du dossier [pFolders], une pièce d'identité à la
 /// liste des pièces du dossier (même sorte : la fin de validité est mise à jour). Renvoie ce qui a été
-/// repris ; rien n'est effacé ni écrasé hors du même mois ou de la même année.
+/// repris ; chaque reprise annulable ajoute son geste d'annulation à [pUndo] ; rien n'est effacé ni écrasé hors du même mois ou de la même année.
 Future<Set<PaperFill>> fillFromPaper({
   required SettingsController pSettings,
   required PapersController pPapers,
@@ -21,6 +21,7 @@ Future<Set<PaperFill>> fillFromPaper({
   required PaperReading pReading,
   required List<PaperFolder> pFolders,
   ItemsController? pItems,
+  List<Future<void> Function()>? pUndo,
 }) async {
   final rDone = <PaperFill>{};
   final vTax = pReading.tax;
@@ -33,7 +34,16 @@ Future<Set<PaperFill>> fillFromPaper({
         .where((pFolder) => pFolder.id == pPaper.folderId)
         .map((pFolder) => pFolder.ownerId)
         .firstOrNull;
-    await pSettings.setPayslip(vSlip.withOwner(vOwner ?? ''));
+    final vOwnerId = vOwner ?? '';
+    final vBefore = pSettings.payslips
+        .where((pOld) => pOld.period == vSlip.period && pOld.ownerId == vOwnerId)
+        .firstOrNull;
+    await pSettings.setPayslip(vSlip.withOwner(vOwnerId));
+    pUndo?.add(
+      () => vBefore == null
+          ? pSettings.removePayslip(vSlip.period, pOwnerId: vOwnerId)
+          : pSettings.setPayslip(vBefore),
+    );
     rDone.add(PaperFill.payslip);
   }
 
@@ -42,6 +52,7 @@ Future<Set<PaperFill>> fillFromPaper({
     final vMatch = matchSubscriptionByVendor(pItems.allItems, vBill.vendor!);
     if (vMatch != null && vMatch.amountCents != vBill.amountCents) {
       await pItems.save(vMatch.copyWith(amountCents: vBill.amountCents));
+      pUndo?.add(() => pItems.save(vMatch));
       rDone.add(PaperFill.invoice);
     }
   }
@@ -52,14 +63,18 @@ Future<Set<PaperFill>> fillFromPaper({
         .identitiesFor(pPaper.folderId)
         .where((pDocument) => pDocument.kind == vKind)
         .firstOrNull;
+    final vNew = IdentityDocument(
+      id: pPapers.newId(),
+      folderId: pPaper.folderId,
+      kind: vKind,
+      expires: vId.expires,
+    );
+    pUndo?.add(
+      () => vKnown == null ? pPapers.removeIdentity(vNew.id) : pPapers.saveIdentity(vKnown),
+    );
     await pPapers.saveIdentity(
       vKnown == null
-          ? IdentityDocument(
-              id: pPapers.newId(),
-              folderId: pPaper.folderId,
-              kind: vKind,
-              expires: vId.expires,
-            )
+          ? vNew
           : IdentityDocument(
               id: vKnown.id,
               folderId: vKnown.folderId,
@@ -72,4 +87,11 @@ Future<Set<PaperFill>> fillFromPaper({
   }
 
   return rDone;
+}
+
+/// Défait les reprises dans l'ordre inverse où elles ont été faites.
+Future<void> runUndo(List<Future<void> Function()> pUndo) async {
+  for (final vStep in pUndo.reversed) {
+    await vStep();
+  }
 }

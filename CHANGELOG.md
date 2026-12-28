@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Import des papiers : le message de fin propose « Annuler » quand un bulletin, une pièce d'identité ou un abonnement a été repris tout seul ; l'ancienne valeur revient (l'avis d'impôt reste à retirer à la main).
 - Import d'un papier : une ligne annonce avant de ranger ce qui sera repris tout seul (bulletin de salaire, fin de validité d'une pièce d'identité).
 - Import des papiers : une facture d'énergie, de téléphone ou une attestation d'assurance dont le fournisseur et le montant sont lus met à jour le montant de l'abonnement du même nom (aucun élément n'est créé, aucun doublon).
 - Papiers reliés au compte : le contrôle des bulletins indique « versé le … » quand le salaire est retrouvé dans les relevés rangés, ou « pas vu au relevé » quand les relevés couvrent le mois sans le montrer ; recherche prête pour les loyers et les impôts (`lib/logic/linked_flows.dart`).

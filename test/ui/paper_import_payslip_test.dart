@@ -67,4 +67,16 @@ void main() {
 
     expect(find.byKey(const Key('import-fill-line')), findsNothing);
   });
+
+  testWidgets('le bouton Annuler retire le bulletin repris', (pTester) async {
+    final (_, vSettings) = await _open(pTester, _slip);
+    await pTester.tap(find.byKey(const Key('import-save')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.payslips, hasLength(1));
+
+    await pTester.tap(find.byKey(const Key('import-undo-fill')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.payslips, isEmpty);
+  });
 }
