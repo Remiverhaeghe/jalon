@@ -69,7 +69,9 @@ Future<Set<PaperFill>> fillFromPaper({
       kind: vKind,
       expires: vId.expires,
     );
-    pUndo?.add(() => vKnown == null ? pPapers.removeIdentity(vNew.id) : pPapers.saveIdentity(vKnown));
+    pUndo?.add(
+      () => vKnown == null ? pPapers.removeIdentity(vNew.id) : pPapers.saveIdentity(vKnown),
+    );
     await pPapers.saveIdentity(
       vKnown == null
           ? vNew
