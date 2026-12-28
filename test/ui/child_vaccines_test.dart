@@ -23,6 +23,7 @@ Future<(PapersController, ItemsController, SettingsController)> open(
   final vSettings = SettingsController(MemorySettingsStore());
   await vSettings.load();
   await vSettings.setProfile(pProfile);
+  await vSettings.setProfileView(ProfileView.only(pProfile.id));
   pTester.view.physicalSize = const Size(800, 3200);
   pTester.view.devicePixelRatio = 1;
   addTearDown(pTester.view.reset);
