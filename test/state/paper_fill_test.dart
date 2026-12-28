@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/identity_documents.dart';
+import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/net_worth.dart';
 import 'package:jalon/state/holdings_store.dart';
+import 'package:jalon/state/loans_store.dart';
 import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/state/items_controller.dart';
@@ -268,6 +270,80 @@ Les progressions de ces taux sont les suivantes pour 2026 :
       expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
     },
   );
+
+  const loanText = '''
+ CIC IMMO Prêt modulable 11111 22222 33333333333
+ Crédit accordé :            100000,00 EUR
+ Taux fixe actuel (hors assurance) :        2,50 %
+     05/01/2027        90000,00        300,00        195,00        5,00        500,00
+     05/02/2027        89700,00        301,00        194,00        5,00        500,00
+''';
+
+  test('un tableau d\'amortissement crée le crédit, puis le met à jour sans doublon', () async {
+    final vSetup = await _setup();
+    final vUndo = <Future<void> Function()>[];
+    Future<Set<PaperFill>> fill(String pText) => fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.other),
+      pReading: readPaper(pText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    expect(await fill(loanText), {PaperFill.loan});
+    final vLoan = vSetup.settings.loans.single;
+    expect(vLoan.name, 'CIC IMMO Prêt modulable');
+    expect(vLoan.principalCents, 9000000);
+    expect(vLoan.months, 2);
+
+    expect(await fill(loanText), isEmpty);
+    expect(await fill(loanText.replaceAll('2,50 %', '2,40 %')), {PaperFill.loan});
+    expect(vSetup.settings.loans.single.rateBp, 240);
+    expect(vSetup.settings.loans, hasLength(1));
+
+    await runUndo(vUndo);
+    expect(vSetup.settings.loans, isEmpty);
+  });
+
+  const homeText = '''
+ CONTRAT HABITATION
+ CONDITIONS PARTICULIERES
+ Date d'échéance annuelle :    10 août
+ Total annuel                  345,67 €
+''';
+
+  test('une assurance habitation crée l\'abonnement annuel, puis le met à jour', () async {
+    final vSetup = await _setup();
+    final vItems = ItemsController(MemoryItemStore(), clock: () => DateTime(2026, 12, 6));
+    await vItems.load();
+    final vUndo = <Future<void> Function()>[];
+    Future<Set<PaperFill>> fill(String pText) => fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.insuranceCertificate),
+      pReading: readPaper(pText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pItems: vItems,
+      pHomeInsuranceName: 'Assurance habitation',
+      pUndo: vUndo,
+    );
+
+    expect(await fill(homeText), {PaperFill.homeInsurance});
+    final vItem = vItems.allItems.single;
+    expect(vItem.name, 'Assurance habitation');
+    expect(vItem.amountCents, 34567);
+    expect(vItem.period, BillingPeriod.yearly);
+    expect(vItem.renewal, DateTime(2027, 8, 10));
+
+    expect(await fill(homeText), isEmpty);
+    expect(await fill(homeText.replaceAll('345,67', '360,00')), {PaperFill.homeInsurance});
+    expect(vItems.allItems.single.amountCents, 36000);
+
+    await runUndo(vUndo);
+    await runUndo(vUndo);
+    expect(vItems.allItems, isEmpty);
+  });
 
   const refundText = '''
 Impôt et prélèvements sociaux sur les revenus de 2025

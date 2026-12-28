@@ -53,6 +53,7 @@ class HoldingsScreen extends StatelessWidget {
           kind: vHolding.kind,
           cents: vHolding.cents,
           ownerId: ownerForNew(settings.profileView),
+          place: vHolding.place,
         ),
       );
       await _record();
@@ -182,6 +183,7 @@ class HoldingsScreen extends StatelessWidget {
                   ],
                 ),
               ],
+              if (vAll.isNotEmpty) _Places(holdings: vAll, money: money),
               if (vAll.isNotEmpty) _goal(pContext, vTexts, vWorth.netCents, money),
               if (settings.netWorthHistory.length > 1)
                 _Curve(
@@ -196,7 +198,7 @@ class HoldingsScreen extends StatelessWidget {
                     vOne.kind == HoldingKind.blocked ? Icons.lock_outline : Icons.lock_open,
                   ),
                   title: Text(vOne.name),
-                  subtitle: Text(money(vOne.cents)),
+                  subtitle: Text('${placeLabel(vTexts, placeOf(vOne))} · ${money(vOne.cents)}'),
                   trailing: IconButton(
                     key: Key('holding-delete-${vOne.id}'),
                     tooltip: vTexts.deleteItem,
@@ -227,6 +229,7 @@ class _HoldingFormState extends State<_HoldingForm> {
   final _name = TextEditingController();
   final _amount = TextEditingController();
   var _kind = HoldingKind.available;
+  var _place = HoldingPlace.bank;
 
   @override
   void dispose() {
@@ -241,7 +244,9 @@ class _HoldingFormState extends State<_HoldingForm> {
     if (vName.isEmpty || vCents == null) {
       return;
     }
-    Navigator.of(context).pop(Holding(id: '', name: vName, kind: _kind, cents: vCents));
+    Navigator.of(
+      context,
+    ).pop(Holding(id: '', name: vName, kind: _kind, cents: vCents, place: _place));
   }
 
   @override
@@ -274,6 +279,20 @@ class _HoldingFormState extends State<_HoldingForm> {
               ],
               selected: {_kind},
               onSelectionChanged: (pSet) => setState(() => _kind = pSet.first),
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              key: const Key('holding-place'),
+              spacing: 8,
+              children: [
+                for (final vPlace in HoldingPlace.values)
+                  ChoiceChip(
+                    key: Key('holding-place-${vPlace.name}'),
+                    label: Text(placeLabel(vTexts, vPlace)),
+                    selected: _place == vPlace,
+                    onSelected: (_) => setState(() => _place = vPlace),
+                  ),
+              ],
             ),
           ],
         ),
@@ -376,6 +395,74 @@ class _GoalFormState extends State<_GoalForm> {
           child: Text(vTexts.save),
         ),
       ],
+    );
+  }
+}
+
+/// Le nom d'un lieu : banque, assurance vie, bourse, épargne salariale.
+String placeLabel(AppLocalizations pTexts, HoldingPlace pPlace) => switch (pPlace) {
+  HoldingPlace.bank => pTexts.holdingsPlaceBank,
+  HoldingPlace.lifeInsurance => pTexts.holdingsPlaceLife,
+  HoldingPlace.stocks => pTexts.holdingsPlaceStocks,
+  HoldingPlace.employeeSavings => pTexts.holdingsPlaceSalary,
+};
+
+IconData _placeIcon(HoldingPlace pPlace) => switch (pPlace) {
+  HoldingPlace.bank => Icons.account_balance_outlined,
+  HoldingPlace.lifeInsurance => Icons.shield_outlined,
+  HoldingPlace.stocks => Icons.show_chart,
+  HoldingPlace.employeeSavings => Icons.work_outline,
+};
+
+/// « Où est mon argent » : une ligne par lieu avec son total, sa part sur une barre et le nombre
+/// de comptes.
+class _Places extends StatelessWidget {
+  const _Places({required this.holdings, required this.money});
+
+  final List<Holding> holdings;
+  final String Function(int) money;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vTotals = placeTotals(holdings);
+    final vSum = vTotals.fold(0, (pSum, pOne) => pSum + pOne.cents);
+
+    return Card(
+      key: const Key('holdings-places'),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(vTexts.holdingsWhere, style: Theme.of(pContext).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            for (final vOne in vTotals)
+              Padding(
+                key: Key('place-${vOne.place.name}'),
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(_placeIcon(vOne.place), size: 18),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text('${placeLabel(vTexts, vOne.place)} · ${vOne.count}')),
+                        Text(money(vOne.cents)),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    LinearProgressIndicator(
+                      value: vSum <= 0 ? 0 : (vOne.cents / vSum).clamp(0, 1).toDouble(),
+                      minHeight: 6,
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
