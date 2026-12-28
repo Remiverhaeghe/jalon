@@ -27,9 +27,7 @@ void main() {
     );
     final vNow = DateTime(2026, 12, 20);
 
-    await pTester.pumpWidget(
-      localized(StatementsLoansSection(settings: vSettings, now: vNow)),
-    );
+    await pTester.pumpWidget(localized(StatementsLoansSection(settings: vSettings, now: vNow)));
     expect(find.byKey(const Key('loan-payment-a')), findsNothing);
 
     await pTester.pumpWidget(

@@ -66,7 +66,9 @@ class StatementsLoansSection extends StatelessWidget {
                   dense: true,
                   leading: Icon(
                     vState == LoanPaymentState.seen ? Icons.check_circle : Icons.error_outline,
-                    color: vState == LoanPaymentState.seen ? Colors.green.shade400 : Colors.amber.shade600,
+                    color: vState == LoanPaymentState.seen
+                        ? Colors.green.shade400
+                        : Colors.amber.shade600,
                   ),
                   title: Text(vOne.name),
                   subtitle: Text(
