@@ -11,6 +11,7 @@ import '../logic/statement_text.dart';
 import '../storage/pdf_text.dart';
 import 'cap_reserve_store.dart';
 import 'papers_controller.dart';
+import 'todo_settle_apply.dart';
 import 'settings_controller.dart';
 
 /// Relevés rangés relus à l'ouverture : les plus récents seulement, pour ne pas ralentir le
@@ -36,6 +37,7 @@ Future<void> refreshBudgetAlerts({
   if (vMerged.isEmpty) {
     return;
   }
+  await settlePaidTodos(pPapers, vMerged);
   final vMonth = monthOf(
     vMerged.map((pLine) => pLine.date).reduce((pA, pB) => pA.isAfter(pB) ? pA : pB),
   );
