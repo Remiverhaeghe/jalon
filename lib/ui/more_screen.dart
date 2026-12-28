@@ -8,6 +8,7 @@ import '../state/settings_controller.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
 import 'money_overview_screen.dart';
+import 'move_screen.dart';
 import 'papers_screen.dart';
 import 'privacy_screen.dart';
 import 'search_screen.dart';
@@ -89,6 +90,14 @@ class MoreScreen extends StatelessWidget {
                 pcBridge: pcBridge,
                 weeklySend: weeklySend,
               ),
+            ),
+          if (vSettings != null)
+            _tile(
+              pContext,
+              pKey: const Key('more-move'),
+              pIcon: Icons.local_shipping_outlined,
+              pTitle: vTexts.moveTitle,
+              pBuilder: (_) => MoveScreen(settings: vSettings),
             ),
           _tile(
             pContext,
