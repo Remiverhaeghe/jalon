@@ -65,6 +65,7 @@ class PapersScreen extends StatelessWidget {
       pContext,
       papers,
       settings: settings,
+      items: items,
       pcBridge: pcBridge,
       pcLink: pcLink,
     );

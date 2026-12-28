@@ -107,6 +107,7 @@
   "importTaxDone": "Avis d'impôt repris dans le suivi.",
   "importPayslipDone": "Bulletin repris dans le contrôle des bulletins.",
   "importIdentityDone": "Fin de validité de la pièce d'identité reprise.",
+  "importInvoiceDone": "Montant de l'abonnement mis à jour.",
   "importSave": "Ranger",
   "importDuplicateTitle": "Déjà rangé",
   "importDuplicateBody": "Un papier « {kind} » existe déjà pour {period} dans ce dossier.",

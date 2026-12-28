@@ -9,6 +9,7 @@ import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/items_controller.dart';
 import '../state/paper_fill.dart';
 import 'paper_import.dart';
 import 'paper_text.dart';
@@ -49,6 +50,7 @@ Future<bool> importPaperBatch(
   BuildContext pContext,
   PapersController pPapers, {
   SettingsController? settings,
+  ItemsController? items,
   List<Uint8List>? pickedBytes,
 }) async {
   final vTexts = AppLocalizations.of(pContext);
@@ -113,6 +115,7 @@ Future<bool> importPaperBatch(
         await fillFromPaper(
           pSettings: settings,
           pPapers: pPapers,
+          pItems: items,
           pPaper: vPaper,
           pReading: vRow.reading,
           pFolders: pPapers.folders,
@@ -132,6 +135,7 @@ Future<bool> importPaperBatch(
           if (vFilled.contains(PaperFill.tax)) vTexts.importTaxDone,
           if (vFilled.contains(PaperFill.payslip)) vTexts.importPayslipDone,
           if (vFilled.contains(PaperFill.identity)) vTexts.importIdentityDone,
+          if (vFilled.contains(PaperFill.invoice)) vTexts.importInvoiceDone,
         ].join('\n'),
       ),
     ),

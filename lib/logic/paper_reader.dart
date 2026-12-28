@@ -5,6 +5,7 @@
 library;
 
 import 'identity_reader.dart';
+import 'invoice_reader.dart';
 import 'paper_contact.dart';
 import 'paper_person.dart';
 import 'papers.dart';
@@ -150,6 +151,7 @@ class PaperReading {
     this.tax,
     this.payslip,
     this.identity,
+    this.invoice,
   });
 
   final PaperKind? kind;
@@ -178,6 +180,9 @@ class PaperReading {
   /// Sorte et fin de validité d'une pièce d'identité ; null si le papier n'en est pas une ou si la
   /// date n'est pas lue.
   final IdentityReading? identity;
+
+  /// Fournisseur et montant d'une facture ou d'une attestation d'assurance ; null sans les deux.
+  final InvoiceGuess? invoice;
 
   bool get isEmpty =>
       kind == null && period == null && folderId == null && person == null && contact == null;
@@ -309,6 +314,14 @@ String? readPaperFolder(String pPlain, List<PaperFolder> pFolders) {
   return vTie ? null : rId;
 }
 
+const _billKinds = {PaperKind.energyBill, PaperKind.phoneBill, PaperKind.insuranceCertificate};
+
+InvoiceGuess? _billOf(String pText) {
+  final vGuess = readInvoice(pText, DateTime(2100));
+
+  return vGuess.vendor != null && vGuess.amountCents != null ? vGuess : null;
+}
+
 /// Ce que dit le texte [pText] d'un papier, avec les dossiers [pFolders] où le ranger.
 PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
   final vPlain = plainText(pText);
@@ -333,5 +346,6 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     identity: vKind == PaperKind.identity && readIdentityExpiry(pText) != null
         ? readIdentity(pText)
         : null,
+    invoice: _billKinds.contains(vKind) ? _billOf(pText) : null,
   );
 }
