@@ -73,3 +73,4 @@ Chaque fusion sur `main` publie l'APK dans une préversion `build-N`, que Obtain
 ## Licence
 
 Publié sous licence [PolyForm Strict 1.0.0](LICENSE) : le code peut être consulté et utilisé tel quel à des fins non commerciales, mais ni modifié, ni redistribué.
+- Où placer mon argent : réserve de deux mois, placements classés par taux avec plafonds et gain par an (Livret A, LDDS, LEP, PEL, assurance vie), taux réglables à la main ; à venir : taux relevés automatiquement, courbe par placement.

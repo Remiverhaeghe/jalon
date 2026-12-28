@@ -9,10 +9,10 @@ import '../state/settings_controller.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
 import 'analysis_screen.dart';
-import 'calendar_screen.dart';
 import 'home_screen.dart';
 import 'house_screen.dart';
 import 'more_screen.dart';
+import 'papers_screen.dart';
 
 /// Cadre de l'appli : cinq onglets en bas (Aujourd'hui, Agenda, Papiers, Maison, Plus). Un onglet
 /// n'est construit qu'à sa première visite, puis garde son état.
@@ -38,13 +38,17 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
-enum _Tab { today, agenda, house, analysis, more }
+enum _Tab { today, money, papers, house, more }
 
 class _MainShellState extends State<MainShell> {
   var _index = 0;
   final _visited = <_Tab>{_Tab.today};
 
-  List<_Tab> get _tabs => _Tab.values;
+  /// Les onglets : Papiers n'existe que lorsque les dossiers de papiers sont là.
+  List<_Tab> get _tabs => [
+    for (final vTab in _Tab.values)
+      if (vTab != _Tab.papers || widget.papers != null) vTab,
+  ];
 
   Widget _build(_Tab pTab) => switch (pTab) {
     _Tab.today => HomeScreen(
@@ -56,17 +60,23 @@ class _MainShellState extends State<MainShell> {
       weeklySend: widget.weeklySend,
       showMenu: false,
     ),
-    _Tab.agenda => CalendarScreen(items: widget.items),
-    _Tab.house => HouseScreen(
-      items: widget.items,
-      settings: widget.settings,
-      papers: widget.papers,
-    ),
-    _Tab.analysis => AnalysisScreen(
+    _Tab.money => AnalysisScreen(
       items: widget.items,
       settings: widget.settings,
       papers: widget.papers,
       pcBridge: widget.pcBridge,
+    ),
+    _Tab.papers => PapersScreen(
+      papers: widget.papers!,
+      settings: widget.settings,
+      items: widget.items,
+      pcBridge: widget.pcBridge,
+      weeklySend: widget.weeklySend,
+    ),
+    _Tab.house => HouseScreen(
+      items: widget.items,
+      settings: widget.settings,
+      papers: widget.papers,
     ),
     _Tab.more => MoreScreen(
       items: widget.items,
@@ -84,9 +94,13 @@ class _MainShellState extends State<MainShell> {
     final vTabs = _tabs;
     final vLabels = {
       _Tab.today: (Icons.today_outlined, Icons.today, vTexts.navToday),
-      _Tab.agenda: (Icons.calendar_month_outlined, Icons.calendar_month, vTexts.calendarTitle),
+      _Tab.money: (
+        Icons.account_balance_wallet_outlined,
+        Icons.account_balance_wallet,
+        vTexts.navMoney,
+      ),
+      _Tab.papers: (Icons.folder_copy_outlined, Icons.folder_copy, vTexts.papersTitle),
       _Tab.house: (Icons.house_outlined, Icons.house, vTexts.navHouse),
-      _Tab.analysis: (Icons.insights_outlined, Icons.insights, vTexts.navAnalysis),
       _Tab.more: (Icons.more_horiz, Icons.more_horiz, vTexts.navMore),
     };
 
