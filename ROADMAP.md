@@ -176,3 +176,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - Réglages : « Tout effacer » pour repartir à zéro après des essais
 - Raccourci Scanner et tuile « Masquer les montants »
 - Remplissage automatique : bulletins de salaire et pièces d'identité repris à l'import (fait) ; à venir : factures et contrats, assurance vie, retraite, taxe foncière, et liens entre papiers et comptes (salaire sur le compte courant, loyers, impôts).
+- Lot B : salaire relié au relevé (fait) ; à brancher sur les écrans de loyers et d'impôts.

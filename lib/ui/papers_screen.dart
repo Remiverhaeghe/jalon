@@ -7,6 +7,7 @@ import '../logic/papers.dart';
 import '../logic/profiles.dart';
 import '../net/pc_link.dart';
 import '../state/items_controller.dart';
+import '../state/budget_alert_refresh.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../state/weekly_send_runner.dart';
@@ -338,7 +339,11 @@ class PapersScreen extends StatelessWidget {
               tooltip: vTexts.payslipsTitle,
               onPressed: () => Navigator.of(pContext).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => PayslipsScreen(settings: vSettings, papers: papers),
+                  builder: (_) => PayslipsScreen(
+                    settings: vSettings,
+                    papers: papers,
+                    statementLines: storedStatementLines(pPapers: papers),
+                  ),
                 ),
               ),
             ),

@@ -3,11 +3,13 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
+import '../logic/linked_flows.dart';
 import '../logic/money.dart';
 import '../logic/papers.dart';
 import '../logic/payslip_codec.dart';
 import '../logic/payslips.dart';
 import '../logic/profiles.dart';
+import '../logic/statement.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
@@ -16,12 +18,15 @@ import 'expandable_text.dart';
 /// Contrôle des bulletins de paie : on saisit ce qu'on lit sur chacun, l'écran signale ce qui bouge
 /// d'un mois sur l'autre (taux, primes, congés). Les bulletins restent sur le téléphone.
 class PayslipsScreen extends StatelessWidget {
-  const PayslipsScreen({super.key, required this.settings, this.papers});
+  const PayslipsScreen({super.key, required this.settings, this.papers, this.statementLines});
 
   final SettingsController settings;
 
   /// Papiers : un bulletin saisi dont la fiche de paie est rangée dans un dossier est marqué.
   final PapersController? papers;
+
+  /// Lignes des relevés rangés, lues en arrière-plan : le salaire de chaque bulletin y est cherché.
+  final Future<List<StatementLine>>? statementLines;
 
   bool _hasPaper(DateTime pPeriod) =>
       papers?.data.papers.any(
@@ -31,6 +36,30 @@ class PayslipsScreen extends StatelessWidget {
             pPaper.period.month == pPeriod.month,
       ) ??
       false;
+
+  /// « versé le … » quand le salaire est dans les relevés, « pas vu » quand les relevés couvrent le
+  /// mois sans le montrer ; rien quand aucun relevé ne couvre le mois.
+  String? _salaryText(
+    AppLocalizations pTexts,
+    List<StatementLine>? pLines,
+    DateTime pPeriod,
+    String pLang,
+  ) {
+    if (pLines == null || pLines.isEmpty) {
+      return null;
+    }
+    final vFlow = findSalary(pLines, pPeriod);
+    if (vFlow != null) {
+      return pTexts.payslipsPaidOn(DateFormat.MMMd(pLang).format(vFlow.date));
+    }
+    final vStart = DateTime(pPeriod.year, pPeriod.month);
+    final vEnd = DateTime(pPeriod.year, pPeriod.month + 2);
+    final vCovered = pLines.any(
+      (pLine) => !pLine.date.isBefore(vStart) && pLine.date.isBefore(vEnd),
+    );
+
+    return vCovered ? pTexts.payslipsNotSeen : null;
+  }
 
   String _nameOf(String pOwnerId) {
     for (final vProfile in settings.profiles) {
@@ -148,68 +177,76 @@ class PayslipsScreen extends StatelessWidget {
         icon: const Icon(Icons.add),
         label: Text(vTexts.payslipsAdd),
       ),
-      body: ListenableBuilder(
-        listenable: settings,
-        builder: (pBuilder, _) {
-          final vSlips = inView(settings.payslips, settings.profileView, (pSlip) => pSlip.ownerId);
-          final vFindings = analyzePayslipsByOwner(
-            vSlips,
-            pAnnualLeaveCenti: settings.payslipLeaveCenti,
-            pMinimumBaseCents: settings.payslipMinimumBase,
-          );
+      body: FutureBuilder<List<StatementLine>>(
+        future: statementLines,
+        builder: (pBuilder, pLines) => ListenableBuilder(
+          listenable: settings,
+          builder: (pBuilder, _) {
+            final vSlips = inView(
+              settings.payslips,
+              settings.profileView,
+              (pSlip) => pSlip.ownerId,
+            );
+            final vFindings = analyzePayslipsByOwner(
+              vSlips,
+              pAnnualLeaveCenti: settings.payslipLeaveCenti,
+              pMinimumBaseCents: settings.payslipMinimumBase,
+            );
 
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
-            children: [
-              ExpandableText(vTexts.payslipsIntro),
-              const SizedBox(height: 16),
-              if (vSlips.isEmpty)
-                EmptyNote(
-                  text: vTexts.payslipsEmpty,
-                  icon: Icons.receipt_long_outlined,
-                  family: DueFamily.subscription,
-                )
-              else ...[
-                Text(vTexts.payslipsFindings, style: Theme.of(pContext).textTheme.titleMedium),
-                const SizedBox(height: 8),
-                if (vFindings.isEmpty)
-                  Text(vTexts.payslipsAllGood, key: const Key('payslips-ok'))
-                else
-                  for (final vFinding in vFindings)
-                    ListTile(
-                      key: Key(
-                        'finding-${vFinding.kind.name}-${vFinding.period.toIso8601String()}',
-                      ),
-                      leading: const Icon(Icons.warning_amber_outlined),
-                      title: Text(_finding(pContext, vFinding)),
-                    ),
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              children: [
+                ExpandableText(vTexts.payslipsIntro),
                 const SizedBox(height: 16),
-                Text(vTexts.payslipsList, style: Theme.of(pContext).textTheme.titleMedium),
-                for (final vSlip in vSlips.reversed)
-                  ListTile(
-                    key: Key('slip-${vSlip.period.toIso8601String()}${vSlip.ownerId}'),
-                    title: Text(_month(pContext, vSlip.period)),
-                    subtitle: Text(
-                      [
-                        if (vSlip.baseCents != null)
-                          formatMoney(vSlip.baseCents!, pLanguage: vLang),
-                        if (settings.profileView.isAll && vSlip.ownerId.isNotEmpty)
-                          _nameOf(vSlip.ownerId),
-                        if (_hasPaper(vSlip.period)) vTexts.payslipsHavePaper,
-                      ].join(' · '),
+                if (vSlips.isEmpty)
+                  EmptyNote(
+                    text: vTexts.payslipsEmpty,
+                    icon: Icons.receipt_long_outlined,
+                    family: DueFamily.subscription,
+                  )
+                else ...[
+                  Text(vTexts.payslipsFindings, style: Theme.of(pContext).textTheme.titleMedium),
+                  const SizedBox(height: 8),
+                  if (vFindings.isEmpty)
+                    Text(vTexts.payslipsAllGood, key: const Key('payslips-ok'))
+                  else
+                    for (final vFinding in vFindings)
+                      ListTile(
+                        key: Key(
+                          'finding-${vFinding.kind.name}-${vFinding.period.toIso8601String()}',
+                        ),
+                        leading: const Icon(Icons.warning_amber_outlined),
+                        title: Text(_finding(pContext, vFinding)),
+                      ),
+                  const SizedBox(height: 16),
+                  Text(vTexts.payslipsList, style: Theme.of(pContext).textTheme.titleMedium),
+                  for (final vSlip in vSlips.reversed)
+                    ListTile(
+                      key: Key('slip-${vSlip.period.toIso8601String()}${vSlip.ownerId}'),
+                      title: Text(_month(pContext, vSlip.period)),
+                      subtitle: Text(
+                        [
+                          if (vSlip.baseCents != null)
+                            formatMoney(vSlip.baseCents!, pLanguage: vLang),
+                          if (settings.profileView.isAll && vSlip.ownerId.isNotEmpty)
+                            _nameOf(vSlip.ownerId),
+                          if (_hasPaper(vSlip.period)) vTexts.payslipsHavePaper,
+                          ?_salaryText(vTexts, pLines.data, vSlip.period, vLang),
+                        ].join(' · '),
+                      ),
+                      trailing: IconButton(
+                        key: Key('slip-delete-${vSlip.period.toIso8601String()}${vSlip.ownerId}'),
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: vTexts.payslipsDelete,
+                        onPressed: () =>
+                            settings.removePayslip(vSlip.period, pOwnerId: vSlip.ownerId),
+                      ),
                     ),
-                    trailing: IconButton(
-                      key: Key('slip-delete-${vSlip.period.toIso8601String()}${vSlip.ownerId}'),
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: vTexts.payslipsDelete,
-                      onPressed: () =>
-                          settings.removePayslip(vSlip.period, pOwnerId: vSlip.ownerId),
-                    ),
-                  ),
+                ],
               ],
-            ],
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
