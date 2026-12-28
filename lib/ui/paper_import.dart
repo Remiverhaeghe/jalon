@@ -455,16 +455,16 @@ class _ImportDialogState extends State<_ImportDialog> {
                 ),
             if (widget.willFillTax)
               if (_fillLine(vTexts, vLocale, vReading, _kind) case final String vFill)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(
-                  children: [
-                    const Icon(Icons.auto_fix_high_outlined, size: 18),
-                    const SizedBox(width: 8),
-                    Expanded(child: Text(vFill, key: const Key('import-fill-line'))),
-                  ],
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.auto_fix_high_outlined, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(vFill, key: const Key('import-fill-line'))),
+                    ],
+                  ),
                 ),
-              ),
             DropdownButtonFormField<PaperKind>(
               key: const Key('import-kind'),
               initialValue: _kind,
