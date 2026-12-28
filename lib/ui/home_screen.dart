@@ -490,6 +490,7 @@ class _BodyState extends State<_Body> {
           PendingSection(
             papers: vPapers,
             followUpDays: widget.settings?.followUpDays ?? followUpAfterDays,
+            view: items.view,
           ),
           LatePapersSection(papers: vPapers, view: items.view),
           ListenableBuilder(
