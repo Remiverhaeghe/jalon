@@ -64,7 +64,12 @@ class _HomeStatusBarState extends State<HomeStatusBar> {
       items.events,
       items.now,
       pBudget: settings?.budgetAlerts,
-      pLatePapers: papers == null ? null : latePapers(papers.data, items.now).length,
+      pLatePapers: papers == null
+          ? null
+          : latePapers(
+              papers.data,
+              items.now,
+            ).where((pLate) => items.view.shows(pLate.folder.ownerId)).length,
       pSend: _send == null ? null : sendStatusOf(_send!, items.now),
     );
     final vLevel = overallLevel(vTiles);

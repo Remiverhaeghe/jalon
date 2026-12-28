@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/pending.dart';
+import '../logic/profiles.dart';
 import '../state/papers_controller.dart';
 import 'folder_screen.dart';
 import 'letter_text.dart';
@@ -11,12 +12,20 @@ import 'paper_text.dart';
 /// Les démarches parties et sans réponse, sur l'accueil, avec le nombre de jours. Passé
 /// [followUpDays] jours, la ligne propose la relance.
 class PendingSection extends StatelessWidget {
-  const PendingSection({super.key, required this.papers, this.followUpDays = followUpAfterDays});
+  const PendingSection({
+    super.key,
+    required this.papers,
+    this.followUpDays = followUpAfterDays,
+    this.view = const ProfileView.all(),
+  });
 
   final PapersController papers;
 
   /// Jours sans réponse avant de proposer la relance.
   final int followUpDays;
+
+  /// Profil montré : seules les démarches de ses dossiers apparaissent.
+  final ProfileView view;
 
   @override
   Widget build(BuildContext pContext) {
@@ -25,7 +34,10 @@ class PendingSection extends StatelessWidget {
     return ListenableBuilder(
       listenable: papers,
       builder: (pBuilder, _) {
-        final vPending = pendingTodos(papers.data, papers.now);
+        final vPending = [
+          for (final vOne in pendingTodos(papers.data, papers.now))
+            if (view.shows(vOne.folder.ownerId)) vOne,
+        ];
         if (vPending.isEmpty) {
           return const SizedBox.shrink();
         }
