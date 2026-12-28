@@ -7,9 +7,6 @@ import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
-import 'money_overview_screen.dart';
-import 'move_screen.dart';
-import 'papers_screen.dart';
 import 'privacy_screen.dart';
 import 'search_screen.dart';
 import 'settings_screen.dart';
@@ -69,36 +66,6 @@ class MoreScreen extends StatelessWidget {
             pTitle: vTexts.globalSearchTitle,
             pBuilder: (_) => SearchScreen(items: items, papers: papers, settings: vSettings),
           ),
-          if (vSettings != null)
-            _tile(
-              pContext,
-              pKey: const Key('more-money'),
-              pIcon: Icons.account_balance_wallet_outlined,
-              pTitle: vTexts.moneyOverviewTitle,
-              pBuilder: (_) => MoneyOverviewScreen(settings: vSettings, now: items.now),
-            ),
-          if (papers case final PapersController vPapers)
-            _tile(
-              pContext,
-              pKey: const Key('more-papers'),
-              pIcon: Icons.folder_copy_outlined,
-              pTitle: vTexts.papersTitle,
-              pBuilder: (_) => PapersScreen(
-                papers: vPapers,
-                settings: vSettings,
-                items: items,
-                pcBridge: pcBridge,
-                weeklySend: weeklySend,
-              ),
-            ),
-          if (vSettings != null)
-            _tile(
-              pContext,
-              pKey: const Key('more-move'),
-              pIcon: Icons.local_shipping_outlined,
-              pTitle: vTexts.moveTitle,
-              pBuilder: (_) => MoveScreen(settings: vSettings),
-            ),
           _tile(
             pContext,
             pKey: const Key('more-privacy'),

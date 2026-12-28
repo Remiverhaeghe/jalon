@@ -178,3 +178,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - Remplissage automatique : bulletins de salaire et pièces d'identité repris à l'import (fait) ; à venir : factures et contrats, assurance vie, retraite, taxe foncière, et liens entre papiers et comptes (salaire sur le compte courant, loyers, impôts).
 - Lot B : salaire relié au relevé (fait) ; à brancher sur les écrans de loyers et d'impôts.
 - Lot V : liste « Déménagement » (fait) ; à venir : voyage et validité des papiers d'identité.
+- Lot « Où placer mon argent » : simulation de placement du compte courant (fait) ; à venir : relevé de PEE ou de titres pour mettre les valeurs à jour.

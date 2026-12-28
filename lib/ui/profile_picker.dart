@@ -26,8 +26,13 @@ class _ProfilePickerState extends State<ProfilePicker> {
   @override
   void initState() {
     super.initState();
-    // Reprend le profil gardé aux réglages
-    widget.items.view = widget.settings.profileView;
+    // Reprend le profil gardé aux réglages, après la construction : le changer pendant qu'un écran se
+    // construit réveillerait ses écouteurs en pleine construction.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        widget.items.view = widget.settings.profileView;
+      }
+    });
   }
 
   Future<void> _choose(ProfileView pView) async {
