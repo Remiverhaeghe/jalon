@@ -784,47 +784,47 @@ class FolderScreen extends StatelessWidget {
           ?vNote,
           Wrap(
             children: [
-            if (pPaper.kind == PaperKind.bankStatement)
-              IconButton(
-                key: Key('paper-bank-${pPaper.id}'),
-                icon: const Icon(Icons.account_balance_outlined),
-                tooltip: pTexts.papersBankChoose,
-                onPressed: () => _chooseBank(pContext, pPaper),
-              ),
-            if (pPaper.kind == PaperKind.bankStatement)
-              IconButton(
-                key: Key('paper-account-${pPaper.id}'),
-                icon: const Icon(Icons.edit_note_outlined),
-                tooltip: pTexts.papersAccountTitle,
-                onPressed: () => _nameAccount(pContext, pPaper),
-              ),
-            if (pPaper.proof != null && papers.proofs != null) ...[
-              IconButton(
-                key: Key('paper-open-${pPaper.id}'),
-                icon: const Icon(Icons.visibility_outlined),
-                tooltip: pTexts.papersOpenPaper,
-                onPressed: () => _open(pContext, pPaper),
-              ),
-              if (pcBridge != null && weeklySend != null)
+              if (pPaper.kind == PaperKind.bankStatement)
                 IconButton(
-                  key: Key('paper-send-${pPaper.id}'),
-                  icon: const Icon(Icons.computer_outlined),
-                  tooltip: pTexts.papersSendPc,
-                  onPressed: () => _sendToPc(pContext, pPaper),
+                  key: Key('paper-bank-${pPaper.id}'),
+                  icon: const Icon(Icons.account_balance_outlined),
+                  tooltip: pTexts.papersBankChoose,
+                  onPressed: () => _chooseBank(pContext, pPaper),
                 ),
+              if (pPaper.kind == PaperKind.bankStatement)
+                IconButton(
+                  key: Key('paper-account-${pPaper.id}'),
+                  icon: const Icon(Icons.edit_note_outlined),
+                  tooltip: pTexts.papersAccountTitle,
+                  onPressed: () => _nameAccount(pContext, pPaper),
+                ),
+              if (pPaper.proof != null && papers.proofs != null) ...[
+                IconButton(
+                  key: Key('paper-open-${pPaper.id}'),
+                  icon: const Icon(Icons.visibility_outlined),
+                  tooltip: pTexts.papersOpenPaper,
+                  onPressed: () => _open(pContext, pPaper),
+                ),
+                if (pcBridge != null && weeklySend != null)
+                  IconButton(
+                    key: Key('paper-send-${pPaper.id}'),
+                    icon: const Icon(Icons.computer_outlined),
+                    tooltip: pTexts.papersSendPc,
+                    onPressed: () => _sendToPc(pContext, pPaper),
+                  ),
+                IconButton(
+                  key: Key('paper-read-${pPaper.id}'),
+                  icon: const Icon(Icons.find_in_page_outlined),
+                  tooltip: pTexts.papersRead,
+                  onPressed: () => _read(pContext, pPaper),
+                ),
+              ],
               IconButton(
-                key: Key('paper-read-${pPaper.id}'),
-                icon: const Icon(Icons.find_in_page_outlined),
-                tooltip: pTexts.papersRead,
-                onPressed: () => _read(pContext, pPaper),
+                key: Key('paper-delete-${pPaper.id}'),
+                icon: const Icon(Icons.delete_outline),
+                tooltip: pTexts.papersDeletePaper,
+                onPressed: () => _deletePaper(pContext, pPaper),
               ),
-            ],
-            IconButton(
-              key: Key('paper-delete-${pPaper.id}'),
-              icon: const Icon(Icons.delete_outline),
-              tooltip: pTexts.papersDeletePaper,
-              onPressed: () => _deletePaper(pContext, pPaper),
-            ),
             ],
           ),
         ],

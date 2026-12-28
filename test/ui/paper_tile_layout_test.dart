@@ -10,7 +10,9 @@ import '../support/fakes.dart';
 import '../support/localized.dart';
 
 void main() {
-  testWidgets('sur un écran étroit, le nom du relevé garde la largeur de la ligne', (pTester) async {
+  testWidgets('sur un écran étroit, le nom du relevé garde la largeur de la ligne', (
+    pTester,
+  ) async {
     final vProofs = MemoryProofStore();
     final vPapers = PapersController(
       MemoryPaperStore(
