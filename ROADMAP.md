@@ -174,3 +174,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - Raccourcis d'appui long : Ajouter et Dicter
 - Avis d'impôt importé : année, revenu, impôt et revenu de référence repris sans saisie
 - Réglages : « Tout effacer » pour repartir à zéro après des essais
+- Raccourci Scanner et tuile « Masquer les montants »

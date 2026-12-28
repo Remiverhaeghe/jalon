@@ -22,4 +22,15 @@
             android:targetPackage="fr.remiverhaeghe.jalon"
             android:targetClass="fr.remiverhaeghe.jalon.DictationActivity" />
     </shortcut>
+    <shortcut
+        android:shortcutId="scan"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_scan_short"
+        android:shortcutLongLabel="@string/shortcut_scan_long">
+        <intent
+            android:action="fr.remiverhaeghe.jalon.SCAN"
+            android:targetPackage="fr.remiverhaeghe.jalon"
+            android:targetClass="fr.remiverhaeghe.jalon.ScanActivity" />
+    </shortcut>
 </shortcuts>
