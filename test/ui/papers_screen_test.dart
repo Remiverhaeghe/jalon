@@ -127,27 +127,30 @@ void main() {
     expect(find.text('Dossier test'), findsOneWidget);
     final vId = vPapers.folders.single.id;
     expect(
-      find.descendant(of: find.byKey(Key('folder-missing-$vId')), matching: find.text('0')),
+      find.descendant(of: find.byKey(Key('folder-missing-$vId')), matching: find.text('0/0')),
       findsOneWidget,
     );
     expect(
-      find.descendant(of: find.byKey(Key('folder-todos-$vId')), matching: find.text('0')),
+      find.descendant(of: find.byKey(Key('folder-todos-$vId')), matching: find.text('0/0')),
       findsOneWidget,
     );
   });
 
-  testWidgets('un dossier annonce ce qui manque et ce qu\'il reste à faire', (pTester) async {
-    await open(pTester, sample());
+  testWidgets(
+    'un dossier annonce les papiers là sur les papiers attendus et les démarches faites sur le total',
+    (pTester) async {
+      await open(pTester, sample());
 
-    expect(
-      find.descendant(of: find.byKey(const Key('folder-missing-f')), matching: find.text('2')),
-      findsOneWidget,
-    );
-    expect(
-      find.descendant(of: find.byKey(const Key('folder-todos-f')), matching: find.text('1')),
-      findsOneWidget,
-    );
-  });
+      expect(
+        find.descendant(of: find.byKey(const Key('folder-missing-f')), matching: find.text('1/3')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: find.byKey(const Key('folder-todos-f')), matching: find.text('0/1')),
+        findsOneWidget,
+      );
+    },
+  );
 
   testWidgets('la fiche liste les manques par type et « Je l\'ai » en retire un', (pTester) async {
     final vPapers = await open(pTester, sample());

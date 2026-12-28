@@ -48,6 +48,8 @@
   "papersFolderName": "Nom du dossier",
   "papersFolderSummary": "{missing, plural, one{{missing} manquant} other{{missing} manquants}}, {todos} à faire",
   "@papersFolderSummary": {"placeholders": {"missing": {"type": "int"}, "todos": {"type": "int"}}},
+  "papersFolderRatio": "{have} papiers sur {expected}, {done} démarches faites sur {total}",
+  "@papersFolderRatio": {"placeholders": {"have": {"type": "int"}, "expected": {"type": "int"}, "done": {"type": "int"}, "total": {"type": "int"}}},
   "papersAllGood": "Rien ne manque",
   "identityTitle": "Pièces d'identité",
   "identityAdd": "Ajouter une pièce",
