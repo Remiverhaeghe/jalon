@@ -44,10 +44,7 @@ class _BorrowingCardState extends State<BorrowingCard> {
         .fold(0, (pSum, pOne) => pSum + pOne.paymentCents);
     final vPayment = borrowingPayment(vIncome, vRunning);
     setState(
-      () => _result = (
-        payment: vPayment,
-        capital: borrowingCapital(vPayment, vRate, vYears * 12),
-      ),
+      () => _result = (payment: vPayment, capital: borrowingCapital(vPayment, vRate, vYears * 12)),
     );
   }
 

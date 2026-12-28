@@ -50,7 +50,8 @@ List<LoanPieceStatus> loanFile(Iterable<Paper> pPapers, DateTime pNow) {
       piece: LoanPiece.taxNotices,
       have: {
         for (final vPaper in vPapers)
-          if (vPaper.kind == PaperKind.taxNotice && vPaper.period.year >= pNow.year - loanFileTaxYears)
+          if (vPaper.kind == PaperKind.taxNotice &&
+              vPaper.period.year >= pNow.year - loanFileTaxYears)
             vPaper.period.year,
       }.length,
       need: loanFileTaxYears,

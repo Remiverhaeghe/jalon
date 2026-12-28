@@ -16,7 +16,11 @@ void main() {
       firstPayment: DateTime(2026, 6, 5),
     );
     await pTester.pumpWidget(
-      localized(Scaffold(body: BorrowingCard(loans: [vLoan], now: DateTime(2026, 12, 28)))),
+      localized(
+        Scaffold(
+          body: BorrowingCard(loans: [vLoan], now: DateTime(2026, 12, 28)),
+        ),
+      ),
     );
     await pTester.tap(find.text('Capacité d\'emprunt'));
     await pTester.pumpAndSettle();

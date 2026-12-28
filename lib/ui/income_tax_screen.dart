@@ -124,9 +124,7 @@ class _IncomeTaxScreenState extends State<IncomeTaxScreen> {
               ListTile(
                 key: const Key('tax-per-saved'),
                 leading: const Icon(Icons.savings_outlined),
-                title: Text(
-                  vTexts.incomeTaxPerSaved(formatMoney(_perSaved, pLanguage: vLanguage)),
-                ),
+                title: Text(vTexts.incomeTaxPerSaved(formatMoney(_perSaved, pLanguage: vLanguage))),
               ),
             Padding(
               padding: const EdgeInsets.only(top: 12),
