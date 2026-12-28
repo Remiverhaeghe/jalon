@@ -129,7 +129,11 @@ void main() {
     pTester.view.devicePixelRatio = 1;
     addTearDown(pTester.view.reset);
     await pTester.pumpWidget(
-      localized(Scaffold(body: PendingSection(papers: vPapers, view: const ProfileView.only('lea')))),
+      localized(
+        Scaffold(
+          body: PendingSection(papers: vPapers, view: const ProfileView.only('lea')),
+        ),
+      ),
     );
 
     expect(find.byKey(const Key('pending-tb')), findsOneWidget);
