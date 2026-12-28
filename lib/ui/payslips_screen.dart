@@ -240,7 +240,13 @@ class PayslipsScreen extends StatelessWidget {
                           if (settings.profileView.isAll && vSlip.ownerId.isNotEmpty)
                             _nameOf(vSlip.ownerId),
                           if (_hasPaper(vSlip.period)) vTexts.payslipsHavePaper,
-                          ?_salaryText(vTexts, pLines.data, vSlip.period, vLang, pNetCents: vSlip.netCents),
+                          ?_salaryText(
+                            vTexts,
+                            pLines.data,
+                            vSlip.period,
+                            vLang,
+                            pNetCents: vSlip.netCents,
+                          ),
                         ].join(' · '),
                       ),
                       trailing: IconButton(
