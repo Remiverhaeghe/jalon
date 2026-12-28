@@ -1563,6 +1563,8 @@
   "yearBudgetTitle": "Budget de l'année",
   "figBigExpenses": "Grosses dépenses",
   "figMonthly": "Par mois",
+  "loanPaymentSeen": "Dernière mensualité retrouvée dans le relevé.",
+  "loanPaymentMissing": "Dernière mensualité pas vue dans le relevé.",
   "figToPay": "Encore à payer",
   "figMonthsLeft": "Mois",
   "yearWheelPdfTitle": "Budget de l'année {year}",

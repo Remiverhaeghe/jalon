@@ -764,7 +764,11 @@ class _StatementsScreenState extends State<StatementsScreen> {
       if (widget.settings != null)
         StatementsAdvancesSection(settings: widget.settings!, now: widget.items.now),
       if (widget.settings != null)
-        StatementsLoansSection(settings: widget.settings!, now: widget.items.now),
+        StatementsLoansSection(
+          settings: widget.settings!,
+          now: widget.items.now,
+          lines: vLines,
+        ),
       if (widget.settings != null)
         StatementsHoldingsSection(
           settings: widget.settings!,
