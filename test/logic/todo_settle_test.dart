@@ -42,7 +42,9 @@ void main() {
     expect(paidTodoIds([_todo(pKind: TodoKind.ask)], vLines), isEmpty);
     expect(paidTodoIds([_todo(pTitle: 'Payer la taxe')], vLines), isEmpty);
     expect(
-      paidTodoIds([PaperTodo(id: 'x', folderId: 'f', kind: TodoKind.pay, title: 'A 1234,56 €')], vLines),
+      paidTodoIds([
+        PaperTodo(id: 'x', folderId: 'f', kind: TodoKind.pay, title: 'A 1234,56 €'),
+      ], vLines),
       isEmpty,
     );
   });
