@@ -5,8 +5,9 @@ library;
 import 'euro_amount.dart';
 import 'tax_notice.dart';
 
-/// Un départ possible : l'âge, les trimestres validés à cette date et le brut mensuel en centimes.
-typedef PensionScenario = ({int age, int? quarters, int grossCents});
+/// Un départ possible : l'âge, les trimestres validés à cette date, le brut mensuel en centimes et
+/// les années qui restent avant ce départ (connues seulement avec la date de naissance).
+typedef PensionScenario = ({int age, int? quarters, int grossCents, int? yearsLeft});
 
 final _age = RegExp(r'depart a (\d{2}) ans');
 final _quarters = RegExp(r'avec (\d{2,3}) trimestres');
@@ -43,6 +44,16 @@ List<PensionScenario> readPension(String pText) {
           age: vAges[vIndex],
           quarters: vQuarters.length == vAges.length ? vQuarters[vIndex] : null,
           grossCents: vCents,
+          yearsLeft: null,
         ),
   ];
+}
+
+/// Les années qui restent avant le départ à [pAge] pour quelqu'un né le [pBirth], arrondies, à partir
+/// de [pNow] ; jamais négatives.
+int yearsUntilAge(DateTime pBirth, int pAge, DateTime pNow) {
+  final vDeparture = DateTime(pBirth.year + pAge, pBirth.month, pBirth.day);
+  final vYears = (vDeparture.difference(pNow).inDays / 365.25).round();
+
+  return vYears < 0 ? 0 : vYears;
 }

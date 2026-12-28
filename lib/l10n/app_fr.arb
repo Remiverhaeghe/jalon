@@ -970,6 +970,8 @@
   "retirementTitle": "Retraite",
   "retirementCareer": "{done} trimestres sur {total}",
   "@retirementCareer": {"placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "retirementPoints": "{points} points",
+  "@retirementPoints": {"placeholders": {"points": {"type": "String"}}},
   "retirementScenarios": "Estimation retraite (brut par mois) : touche un âge pour remplir la pension",
   "retirementScenario": "{age} ans : {amount}",
   "@retirementScenario": {"placeholders": {"age": {"type": "int"}, "amount": {"type": "String"}}},

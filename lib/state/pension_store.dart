@@ -16,6 +16,7 @@ extension PensionSettings on SettingsController {
             age: vOne['age']! as int,
             quarters: vOne['quarters'] is int ? vOne['quarters']! as int : null,
             grossCents: vOne['gross']! as int,
+            yearsLeft: vOne['years'] is int ? vOne['years']! as int : null,
           ),
     ];
   }
@@ -30,6 +31,7 @@ extension PensionSettings on SettingsController {
                 'age': vOne.age,
                 if (vOne.quarters != null) 'quarters': vOne.quarters,
                 'gross': vOne.grossCents,
+                if (vOne.yearsLeft != null) 'years': vOne.yearsLeft,
               },
           ],
   );

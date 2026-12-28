@@ -36,6 +36,8 @@ class _RetirementScreenState extends State<RetirementScreen> {
     return vPlan == null ? '' : (pPick(vPlan) / 100).toStringAsFixed(0);
   }
 
+  String _points(int pCenti) => (pCenti / 100).toStringAsFixed(2).replaceAll('.', ',');
+
   @override
   void dispose() {
     _income.dispose();
@@ -94,6 +96,9 @@ class _RetirementScreenState extends State<RetirementScreen> {
                     contentPadding: EdgeInsets.zero,
                     leading: const Icon(Icons.timeline),
                     title: Text(vTexts.retirementCareer(vCareer.recorded!, vCareer.required!)),
+                    trailing: vCareer.pointsCenti == null
+                        ? null
+                        : Text(vTexts.retirementPoints(_points(vCareer.pointsCenti!))),
                     subtitle: Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: LinearProgressIndicator(
@@ -113,9 +118,12 @@ class _RetirementScreenState extends State<RetirementScreen> {
                       ActionChip(
                         key: Key('retirement-scenario-${vScenario.age}'),
                         label: Text(vTexts.retirementScenario(vScenario.age, money(vScenario.grossCents))),
-                        onPressed: () => setState(
-                          () => _pension.text = (vScenario.grossCents / 100).toStringAsFixed(0),
-                        ),
+                        onPressed: () => setState(() {
+                          _pension.text = (vScenario.grossCents / 100).toStringAsFixed(0);
+                          if (vScenario.yearsLeft case final int vYears) {
+                            _years.text = vYears.toString();
+                          }
+                        }),
                       ),
                   ],
                 ),

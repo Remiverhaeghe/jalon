@@ -6,6 +6,7 @@ import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/pension_store.dart';
 import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/people.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/paper_fill.dart';
 import 'package:jalon/state/papers_controller.dart';
@@ -314,5 +315,25 @@ Les progressions de ces taux sont les suivantes pour 2026 :
 
     await runUndo(vUndo);
     expect(vSetup.settings.pensionScenarios, isEmpty);
+  });
+
+  test('avec la date de naissance, les années avant chaque départ sont gardées', () async {
+    final vSetup = await _setup();
+    await vSetup.settings.setPerson(
+      Person(id: 'marc', role: PersonRole.concerned, firstName: 'Marc', birthDate: DateTime(1985, 6, 15)),
+    );
+
+    await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.pensionStatement),
+      pReading: readPaper(
+        'Info Retraite\nDépart à 64 ans\navec 168 trimestres\n1 100,00 € bruts par mois',
+        vSetup.papers.folders,
+      ),
+      pFolders: vSetup.papers.folders,
+    );
+
+    expect(vSetup.settings.pensionScenarios.single.yearsLeft, 23);
   });
 }

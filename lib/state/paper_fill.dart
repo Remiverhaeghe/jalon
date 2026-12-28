@@ -1,6 +1,7 @@
 import '../logic/identity_documents.dart';
 import '../logic/net_worth.dart';
 import '../logic/property_tax_reader.dart';
+import '../logic/pension_reader.dart';
 import 'career_store.dart';
 import 'holdings_store.dart';
 import 'pension_store.dart';
@@ -73,7 +74,20 @@ Future<Set<PaperFill>> fillFromPaper({
   }
   if (pPaper.kind == PaperKind.pensionStatement && pReading.pension.isNotEmpty) {
     final vOldScenarios = pSettings.pensionScenarios;
-    await pSettings.setPensionScenarios(pReading.pension);
+    final vOwner = pFolders
+        .where((pFolder) => pFolder.id == pPaper.folderId)
+        .map((pFolder) => pFolder.ownerId)
+        .firstOrNull;
+    final vBirth = pSettings.people.where((pPerson) => pPerson.id == vOwner).firstOrNull?.birthDate;
+    await pSettings.setPensionScenarios([
+      for (final vOne in pReading.pension)
+        (
+          age: vOne.age,
+          quarters: vOne.quarters,
+          grossCents: vOne.grossCents,
+          yearsLeft: vBirth == null ? null : yearsUntilAge(vBirth, vOne.age, pPapers.now),
+        ),
+    ]);
     pUndo?.add(() => pSettings.setPensionScenarios(vOldScenarios));
     rDone.add(PaperFill.pension);
   }
