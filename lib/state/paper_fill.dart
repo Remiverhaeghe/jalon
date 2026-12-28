@@ -95,6 +95,8 @@ Future<Set<PaperFill>> fillFromPaper({
   if (pItems != null && vHome != null && pHomeInsuranceName != null) {
     if (await fillHomeInsurance(pItems, vHome, pHomeInsuranceName, pUndo)) {
       rDone.add(PaperFill.homeInsurance);
+    }
+  }
   final vSettlement = pReading.settlement;
   if (pPaper.kind == PaperKind.taxNotice && vSettlement != null && pSettlementTitle != null) {
     final vTitle = pSettlementTitle(vSettlement);

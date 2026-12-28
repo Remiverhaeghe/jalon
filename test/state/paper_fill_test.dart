@@ -343,6 +343,8 @@ Les progressions de ces taux sont les suivantes pour 2026 :
     await runUndo(vUndo);
     await runUndo(vUndo);
     expect(vItems.allItems, isEmpty);
+  });
+
   const refundText = '''
 Impôt et prélèvements sociaux sur les revenus de 2025
 Impôt sur le revenu
