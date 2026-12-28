@@ -2,11 +2,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/identity_documents.dart';
 import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/paper_fill.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/settings_store.dart';
+
+import '../support/fakes.dart';
 
 const _slipText = '''
 BULLETIN DE SALAIRE
@@ -102,5 +106,31 @@ void main() {
 
     expect(await vSetup.fill(PaperKind.identity, 'Carte nationale d\'identité'), isEmpty);
     expect(vSetup.papers.identitiesFor(vSetup.folder.id), isEmpty);
+  });
+
+  test('une facture met à jour le montant de l\'abonnement du même fournisseur', () async {
+    final vSetup = await _setup();
+    final vItems = ItemsController(
+      MemoryItemStore([sampleSubscription(pName: 'Energie Exemple')]),
+      clock: () => DateTime(2026, 12, 6),
+    );
+    await vItems.load();
+    const vText = '''
+Energie Exemple
+Facture du 05/11/2026
+Net à payer 42,50 €
+''';
+
+    final vDone = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pItems: vItems,
+      pPaper: vSetup.paper(PaperKind.energyBill),
+      pReading: readPaper(vText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+    );
+
+    expect(vDone, {PaperFill.invoice});
+    expect(vItems.allItems.single.amountCents, 4250);
   });
 }

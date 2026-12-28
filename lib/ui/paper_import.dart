@@ -13,6 +13,7 @@ import '../logic/tax_notice.dart';
 import '../net/pc_link.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/items_controller.dart';
 import '../state/paper_fill.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/proof_store.dart';
@@ -33,6 +34,7 @@ Future<bool> importPaper(
   BuildContext pContext,
   PapersController pPapers, {
   SettingsController? settings,
+  ItemsController? items,
   PcBridgeStore? pcBridge,
   PcLink pcLink = const HttpPcLink(),
 }) async {
@@ -77,7 +79,7 @@ Future<bool> importPaper(
       return false;
     }
 
-    return importPaperBatch(pContext, pPapers, settings: settings);
+    return importPaperBatch(pContext, pPapers, settings: settings, items: items);
   }
   if (vSource == _fromPc && pcBridge != null) {
     if (!pContext.mounted) {
@@ -96,7 +98,13 @@ Future<bool> importPaper(
       return false;
     }
 
-    return importPaperBatch(pContext, pPapers, settings: settings, pickedBytes: vResult.files);
+    return importPaperBatch(
+      pContext,
+      pPapers,
+      settings: settings,
+      items: items,
+      pickedBytes: vResult.files,
+    );
   }
   if (vSource is! ProofSource) {
     return false;
@@ -182,6 +190,7 @@ Future<bool> importPaper(
       : await fillFromPaper(
           pSettings: settings,
           pPapers: pPapers,
+          pItems: items,
           pPaper: vPaper,
           pReading: vReading,
           pFolders: pPapers.folders,
@@ -542,4 +551,5 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.tax)) pTexts.importTaxDone,
   if (pFilled.contains(PaperFill.payslip)) pTexts.importPayslipDone,
   if (pFilled.contains(PaperFill.identity)) pTexts.importIdentityDone,
+  if (pFilled.contains(PaperFill.invoice)) pTexts.importInvoiceDone,
 ];
