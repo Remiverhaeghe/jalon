@@ -10,6 +10,12 @@ import 'package:jalon/ui/placement_screen.dart';
 
 import '../support/localized.dart';
 
+void _tall(WidgetTester pTester) {
+  pTester.view.physicalSize = const Size(800, 4000);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
+}
+
 Future<SettingsController> _settings() async {
   final vSettings = SettingsController(MemorySettingsStore());
   await vSettings.load();
@@ -72,6 +78,7 @@ void main() {
   });
 
   testWidgets('un taux se règle à la main et se garde', (pTester) async {
+    _tall(pTester);
     final vSettings = await _settings();
     await vSettings.setAccountBalance(100000);
     await pTester.pumpWidget(localized(PlacementScreen(settings: vSettings)));
@@ -105,6 +112,7 @@ void main() {
   });
 
   testWidgets('la projection, la précaution et les plafonds s\'affichent', (pTester) async {
+    _tall(pTester);
     final vSettings = await _settings();
     await vSettings.setAccountBalance(1000000);
     await vSettings.setPlacementSpent(200000);
