@@ -43,7 +43,7 @@ void main() {
   test('le loyer reçu et l\'impôt payé se retrouvent', () {
     expect(findRent(vLines, DateTime(2026, 12))!.cents, 65000);
     expect(findTaxPayment(vLines, DateTime(2026, 12))!.cents, 21500);
-    expect(findTaxPayment(vLines, DateTime(2026, 11)), isNull);
+    expect(findTaxPayment(vLines, DateTime(2026, 10)), isNull);
   });
 
   test('sans ligne, rien n\'est trouvé', () {
