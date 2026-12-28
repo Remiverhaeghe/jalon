@@ -22,8 +22,14 @@ String _slip({List<String> pExtra = const [], Map<int, String>? pPris, Map<int, 
       _row({10: 'Salaire brut', 120: '1 872.34'}),
       _row({12: 'Congés N-1', 32: 'Congés N'}),
       _row({0: 'Acquis', 21: '25.00', 39: '12.50'}),
-      _row({0: 'Pris', ...(pPris ?? {21: '25.00', 40: '2.50'})}),
-      _row({0: 'Solde', ...(pSolde ?? {40: '10.00'})}),
+      _row({
+        0: 'Pris',
+        ...(pPris ?? {21: '25.00', 40: '2.50'}),
+      }),
+      _row({
+        0: 'Solde',
+        ...(pSolde ?? {40: '10.00'}),
+      }),
     ].join('\n');
 
 void main() {
