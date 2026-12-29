@@ -31,3 +31,51 @@ List<LatePaper> latePapers(PaperData pData, DateTime pNow, {int pMinMonths = 2})
 
   return rLate;
 }
+
+/// Un papier annuel dont le dernier exemplaire date d'au moins un an de trop.
+class StalePaper {
+  const StalePaper({required this.folder, required this.kind, required this.year});
+
+  final PaperFolder folder;
+  final PaperKind kind;
+
+  /// Année du dernier exemplaire rangé.
+  final int year;
+}
+
+/// Années d'écart à partir desquelles un papier annuel est vieilli : l'avis d'impôt arrive l'été de
+/// l'année suivante, l'attestation et le relevé d'assurance vie dès le printemps.
+const _staleAfterYears = {
+  PaperKind.taxNotice: 2,
+  PaperKind.insuranceCertificate: 1,
+  PaperKind.lifeInsurance: 1,
+};
+
+/// Papiers annuels rangés dont le dernier exemplaire est trop ancien, pour rappeler d'en ajouter un
+/// plus récent. Un papier qu'une règle réclame déjà n'est pas répété ici, et rien n'est dit avant
+/// avril pour ce qui s'attend au début de l'année.
+List<StalePaper> stalePapers(PaperData pData, DateTime pNow) {
+  final rStale = <StalePaper>[];
+  for (final vFolder in pData.folders) {
+    for (final vEntry in _staleAfterYears.entries) {
+      final vOwn = [
+        for (final vPaper in pData.papers)
+          if (vPaper.folderId == vFolder.id && vPaper.kind == vEntry.key && !vPaper.archived)
+            vPaper,
+      ];
+      if (vOwn.isEmpty) {
+        continue;
+      }
+      final vYear = vOwn.map((pOne) => pOne.period.year).reduce((pA, pB) => pA > pB ? pA : pB);
+      final vGap = pNow.year - vYear;
+      final vRuled = pData.rules.any(
+        (pRule) => pRule.folderId == vFolder.id && pRule.kind == vEntry.key,
+      );
+      if (!vRuled && (vGap > vEntry.value || (vGap == vEntry.value && pNow.month >= 4))) {
+        rStale.add(StalePaper(folder: vFolder, kind: vEntry.key, year: vYear));
+      }
+    }
+  }
+
+  return rStale;
+}
