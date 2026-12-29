@@ -131,6 +131,7 @@
   "importContractDone": "Job taken from the contract",
   "importStatementDebitsDone": "Regular direct debits added as subscriptions.",
   "importStatementEmployerDone": "Employer taken from the salary transfer.",
+  "importInvoiceItemDone": "Subscription added from the bill.",
   "todoTaxRefund": "Tax {year}: refund of {amount}",
   "@todoTaxRefund": {"placeholders": {"year": {"type": "String"}, "amount": {"type": "String"}}},
   "todoTaxToPay": "Tax {year}: {amount} to pay",

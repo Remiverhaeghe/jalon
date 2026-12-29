@@ -1,3 +1,5 @@
+import '../logic/item.dart';
+import '../logic/due.dart';
 import '../logic/payslip_job.dart';
 import '../logic/identity_documents.dart';
 import '../logic/life_insurance_costs_reader.dart';
@@ -25,6 +27,7 @@ enum PaperFill {
   payslip,
   identity,
   invoice,
+  invoiceItem,
   holding,
   holdingCosts,
   bill,
@@ -219,6 +222,24 @@ Future<Set<PaperFill>> fillFromPaper({
       await pItems.save(vMatch.copyWith(amountCents: vBill.amountCents));
       pUndo?.add(() => pItems.save(vMatch));
       rDone.add(PaperFill.invoice);
+    }
+    if (vMatch == null && vBill.date != null) {
+      final vYearly = pPaper.kind == PaperKind.insuranceCertificate;
+      final vDate = vBill.date!;
+      final vNext = vYearly
+          ? DateTime(vDate.year + 1, vDate.month, vDate.day)
+          : DateTime(vDate.year, vDate.month + 1, vDate.day);
+      final vNew = JalonItem(
+        id: pItems.newId(),
+        family: DueFamily.subscription,
+        name: vBill.vendor!,
+        amountCents: vBill.amountCents!,
+        period: vYearly ? BillingPeriod.yearly : BillingPeriod.monthly,
+        renewal: vNext,
+      );
+      await pItems.save(vNew);
+      pUndo?.add(() => pItems.remove(vNew.id));
+      rDone.add(PaperFill.invoiceItem);
     }
   }
   final vId = pReading.identity;
