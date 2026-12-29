@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
+import '../logic/loan_alert.dart';
 import '../logic/loans.dart';
 import '../logic/money.dart';
 import '../logic/profiles.dart';
@@ -113,6 +114,15 @@ class LoansScreen extends StatelessWidget {
             Text(
               pTexts.loansInterestYear(now.year - 1, pMoney(vLastYear)),
               key: Key('loan-interest-year-${pLoan.id}'),
+            ),
+          if (refinanceAlert(pLoan, now) case final vAlert?)
+            Text(
+              pTexts.loansRefinanceAlert(
+                (marketLoanRateBp / 100).toStringAsFixed(2),
+                pMoney(vAlert.gainCents),
+              ),
+              key: Key('loan-rachat-${pLoan.id}'),
+              style: TextStyle(color: Colors.amber.shade600),
             ),
           if (pLoan.insuranceCents > 0)
             Text(

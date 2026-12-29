@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Crédits : une ligne signale un taux nettement au-dessus du marché (écart d'un point et plus) avec le gain d'un rachat, frais d'indemnité et de dossier déduits ; coût de l'année des crédits (intérêts et assurance) prêt pour le récapitulatif annuel.
 - Relevés : les frais bancaires lus sont ramenés à un an, avec un rappel de comparer avec les banques en ligne.
 - Fiche « Où est mon argent » : chaque placement ajoute, quand ils sont connus, son organisme, ses frais de gestion par an et ce qu'il reste après l'impôt d'un retrait.
 - Crédits : le tableau d'amortissement importé donne aussi le total de l'assurance et des frais, et l'écran des crédits affiche le coût total du crédit (intérêts, assurance et frais).
