@@ -16,6 +16,13 @@ class _FakeQuotes implements QuoteLink {
 
   final Map<String, Quote?> answers;
   final asked = <String>[];
+  String? savedKey;
+
+  @override
+  Future<bool> hasKey() async => savedKey != null;
+
+  @override
+  Future<void> saveKey(String pKey) async => savedKey = pKey;
 
   @override
   Future<Quote?> fetch(String pTicker) async {

@@ -5,6 +5,7 @@ import '../logic/money.dart';
 import '../logic/net_worth.dart';
 import '../logic/real_worth.dart';
 import '../logic/profiles.dart';
+import '../logic/quotes.dart';
 import '../state/holding_costs_store.dart';
 import '../net/quote_link.dart';
 import '../state/holdings_store.dart';
@@ -23,6 +24,33 @@ class RealWorthScreen extends StatelessWidget {
 
   /// Lien de cours ; null quand la plate-forme n'en a pas.
   final QuoteLink? quotes;
+
+  Future<void> _askKey(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vController = TextEditingController();
+    final vKey = await showDialog<String>(
+      context: pContext,
+      builder: (pDialog) => AlertDialog(
+        title: Text(vTexts.quotesKey),
+        content: TextField(
+          key: const Key('quotes-key-field'),
+          controller: vController,
+          decoration: InputDecoration(helperText: vTexts.quotesKeyHint),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(pDialog), child: Text(vTexts.cancel)),
+          FilledButton(
+            key: const Key('quotes-key-save'),
+            onPressed: () => Navigator.pop(pDialog, vController.text.trim()),
+            child: Text(vTexts.save),
+          ),
+        ],
+      ),
+    );
+    if (vKey != null && isQuoteKey(vKey)) {
+      await quotes!.saveKey(vKey);
+    }
+  }
 
   Future<void> _refresh(BuildContext pContext) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -83,6 +111,13 @@ class RealWorthScreen extends StatelessWidget {
                 value: settings.quotesEnabled,
                 onChanged: quotes == null ? null : settings.setQuotesEnabled,
               ),
+              if (settings.quotesEnabled && quotes != null)
+                ListTile(
+                  key: const Key('quotes-key'),
+                  leading: const Icon(Icons.vpn_key_outlined),
+                  title: Text(vTexts.quotesKey),
+                  onTap: () => _askKey(pBuilderContext),
+                ),
               if (settings.quotesEnabled && quotes != null)
                 TextButton.icon(
                   key: const Key('quotes-refresh'),
