@@ -106,6 +106,11 @@ Future<bool> importPaper(
       settings: settings,
       items: items,
       pickedBytes: vResult.files,
+      onFiled: (pFiled) async {
+        final vMoved = await archiveOnPc(pcBridge, pcLink, vResult, pFiled);
+
+        return vMoved > 0 ? vTexts.pcBoxArchived(vMoved) : null;
+      },
     );
   }
   if (vSource is! ProofSource) {
