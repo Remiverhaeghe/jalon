@@ -137,9 +137,8 @@ class MoneyOverviewScreen extends StatelessWidget {
                 pIcon: Icons.receipt_long_outlined,
                 pTitle: vTexts.yearCostsTile,
                 pValue: vTexts.yearCostsTileValue,
-                pOnTap: () => open(
-                  () => YearCostsScreen(settings: settings, now: now, papers: papers),
-                ),
+                pOnTap: () =>
+                    open(() => YearCostsScreen(settings: settings, now: now, papers: papers)),
               ),
               _tile(
                 pContext,

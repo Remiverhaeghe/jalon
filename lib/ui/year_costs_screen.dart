@@ -36,7 +36,10 @@ class YearCostsScreen extends StatelessWidget {
             pLoans: settings.loans,
             pHoldings: settings.holdings,
             pCosts: settings.holdingCosts,
-            pBankCents: bankFeesPerYear(pLines.data ?? const [], pOverrides: settings.statementRules),
+            pBankCents: bankFeesPerYear(
+              pLines.data ?? const [],
+              pOverrides: settings.statementRules,
+            ),
             pYear: now.year,
           );
           final vTotal = vCosts.totalCents;
