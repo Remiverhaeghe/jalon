@@ -128,4 +128,24 @@ void main() {
       expect(applyInvoice(vUpkeep, const InvoiceGuess(amountCents: 5)).history, isEmpty);
     });
   });
+
+  test('lit le fournisseur sur la ligne d\'adresse d\'une société étrangère', () {
+    const vText = '''
+Facture : 100001
+Exemple GmbH, Musterstrasse 1, D-10000 Berlin
+Client Fictif                       Date :           01/12/2026
+1 Rue Exemple                       Numéro de facture :  100001
+Pos.  Produit  Quantité  Prix net  Valeur nette
+10    A1       1 Pièce   40,00 EUR  40,00 EUR
+      Valeur nette totale du poste        40,00 EUR
+      Frais de transport                   5,00 EUR
+      TVA (20 %)                           9,00 EUR
+      Total                               54,00 EUR
+''';
+    final vGuess = readInvoice(vText, vNow);
+
+    expect(vGuess.vendor, 'Exemple GmbH');
+    expect(vGuess.amountCents, 5400);
+    expect(vGuess.date, DateTime(2026, 12, 1));
+  });
 }
