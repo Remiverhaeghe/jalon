@@ -202,6 +202,8 @@ Future<bool> _fillHolding(
         cents: pCents,
         ownerId: vOld.ownerId,
         place: vOld.place,
+        openedOn: vOld.openedOn,
+        beneficiaryOn: vOld.beneficiaryOn,
       ),
     );
     pUndo?.add(() => pSettings.setHolding(vOld));

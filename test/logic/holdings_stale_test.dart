@@ -26,4 +26,28 @@ void main() {
     expect(holdingsFromJson(holdingsToJson([_one('b', null)])).single.updatedOn, isNull);
     expect(_one('c', null).stamped(DateTime(2026, 1, 2, 9)).updatedOn, DateTime(2026, 1, 2));
   });
+
+  test('la clause bénéficiaire d\'une assurance vie se relit chaque année', () {
+    Holding life(String pId, DateTime? pChecked) => Holding(
+      id: pId,
+      name: 'Assurance vie $pId',
+      kind: HoldingKind.blocked,
+      cents: 100,
+      beneficiaryOn: pChecked,
+    );
+    final vNow = DateTime(2026, 12, 28);
+    final vResult = beneficiaryDue([
+      life('récent', DateTime(2026, 6, 1)),
+      life('limite', DateTime(2025, 12, 28)),
+      life('ancien', DateTime(2025, 12, 27)),
+      life('jamais', null),
+      _one('Compte', null),
+    ], vNow);
+
+    expect(vResult.map((pOne) => pOne.id), ['ancien', 'jamais']);
+    final vDone = vResult.first.beneficiaryChecked(DateTime(2026, 12, 28, 10));
+    expect(vDone.beneficiaryOn, DateTime(2026, 12, 28));
+    expect(holdingsFromJson(holdingsToJson([vDone])).single.beneficiaryOn, DateTime(2026, 12, 28));
+    expect(beneficiaryDue([vDone], vNow), isEmpty);
+  });
 }
