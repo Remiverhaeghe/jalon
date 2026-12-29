@@ -23,7 +23,7 @@ Future<void> open(
   return pTester.pumpWidget(
     localized(
       RightsScreen(
-        profile: pProfile,
+        rights: syntecRights(pProfile),
         launcher: (pUri) async {
           pOpened?.add(pUri);
 

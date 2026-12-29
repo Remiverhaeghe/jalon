@@ -84,7 +84,7 @@ class ConventionRight {
   const ConventionRight({
     required this.key,
     required this.group,
-    required this.convention,
+    this.convention,
     required this.verdict,
     required this.conventionUrl,
     this.law,
@@ -93,7 +93,8 @@ class ConventionRight {
 
   final RightKey key;
   final RightGroup group;
-  final RightValue convention;
+  /// Null quand la valeur de la convention n'est pas relevée ici : les boutons mènent à son texte.
+  final RightValue? convention;
   final RightValue? law;
   final RightVerdict verdict;
   final Uri conventionUrl;

@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mes droits, Métallurgie : la fiche du poste ouvre aussi « Mes droits » pour la convention de la Métallurgie (groupe A à I lu sur le bulletin) : congés payés, événements de famille, maladie, maternité, essai, préavis et indemnité de licenciement quand leur valeur est relevée, avec un lien vers la convention ; le reste n'a que le lien.
 - README et ROADMAP à jour pour les lots de fin décembre : papiers rangés, dépôt sur le PC, minimum Syntec, mode démonstration, droits.
 - Mes droits Syntec : depuis la fiche du poste, une page par sujet (primes, congés, famille, santé, contrat et départ, temps de travail) dit ce que prévoit la convention pour ton coefficient et ton ancienneté, ce que prévoit le Code du travail, et si c'est mieux, pareil ou absent de la loi ; chaque droit a deux boutons pour aller lire la convention (Légifrance) ou la loi, dans le navigateur, à la demande.
 - Accueil : une carte « N fichiers attendent sur le PC » avec un bouton « Ranger » qui lance directement la récupération et le rangement ; rien ne s'affiche sans PC réglé, boîte vide ou PC éteint, et la vérification se fait en arrière-plan.

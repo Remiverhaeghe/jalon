@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/convention_minimum.dart';
 import '../logic/convention_rights.dart';
+import '../logic/convention_rights_job.dart';
 import '../logic/money.dart';
 import '../logic/payslip_job.dart';
 import '../logic/payslips.dart';
@@ -68,6 +69,7 @@ class JobCard extends StatelessWidget {
             ),
           );
     final vMinimum = syntecMinimum(job, last?.grossCents, now);
+    final vRightsList = rightsForJob(job, now);
     final vRights = syntecProfile(job.convention, job.coefficient, vMonths);
     final vGrade = [
       if (job.status != null) job.status!,
@@ -119,7 +121,7 @@ class JobCard extends StatelessWidget {
               vMonths == null ? null : vTexts.jobSeniority(vMonths ~/ 12, vMonths % 12),
               'job-seniority',
             ),
-            if (vRights != null)
+            if (vRightsList != null)
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
@@ -128,7 +130,7 @@ class JobCard extends StatelessWidget {
                   label: Text(vTexts.rightsOpen),
                   onPressed: () => Navigator.of(
                     pContext,
-                  ).push(MaterialPageRoute<void>(builder: (_) => RightsScreen(profile: vRights))),
+                  ).push(MaterialPageRoute<void>(builder: (_) => RightsScreen(rights: vRightsList!))),
                 ),
               ),
             if (last case final PayslipFacts vLast
