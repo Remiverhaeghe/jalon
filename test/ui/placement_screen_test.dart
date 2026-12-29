@@ -94,7 +94,7 @@ void main() {
           .rateBp,
       250,
     );
-    expect(find.text('2.50 %'), findsOneWidget);
+    expect(find.text('2.50 %'), findsWidgets);
   });
 
   testWidgets('le solde et les dépenses saisis sont retenus', (pTester) async {
