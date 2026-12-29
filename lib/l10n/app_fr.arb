@@ -125,6 +125,7 @@
   "todoPropertyTaxYear": "Taxe foncière {year} : {amount}",
   "@todoPropertyTaxYear": {"placeholders": {"year": {"type": "String"}, "amount": {"type": "String"}}},
   "importSettlementDone": "Solde de l'avis ajouté aux à-faire du dossier.",
+  "importProductSheetDone": "Fiche du placement ajoutée (durée conseillée, enveloppes).",
   "todoTaxRefund": "Impôt {year} : remboursement de {amount}",
   "@todoTaxRefund": {"placeholders": {"year": {"type": "String"}, "amount": {"type": "String"}}},
   "todoTaxToPay": "Impôt {year} : {amount} à payer",
@@ -968,6 +969,29 @@
   "holdingsTitle": "Patrimoine",
   "holdingsAdd": "Ajouter un compte",
   "holdingsEmpty": "Aucun compte suivi.",
+  "productSheetsTitle": "Fiches de placement",
+  "productSheetYears": "{years} ans",
+  "@productSheetYears": {
+    "placeholders": {
+      "years": {"type": "int"}
+    }
+  },
+  "productSheetCapital": "Perte en capital possible",
+  "productSheetStructured": "Produit à formule",
+  "productSheetLink": "Rattacher à un placement",
+  "productSheetUnlink": "Détacher",
+  "productSheetRemove": "Retirer la fiche",
+  "productSheetReached": "Durée conseillée atteinte",
+  "productSheetSoon": "Encore {months} mois",
+  "@productSheetSoon": {
+    "placeholders": {
+      "months": {"type": "int"}
+    }
+  },
+  "productSheetWrapperLife": "Assurance vie",
+  "productSheetWrapperSecurities": "Compte-titres",
+  "productSheetWrapperPea": "PEA",
+  "productSheetWrapperRetirement": "Retraite",
   "holdingsName": "Nom du compte",
   "holdingsAmount": "Montant en euros",
   "holdingsTotal": "Total",

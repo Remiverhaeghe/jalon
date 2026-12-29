@@ -21,6 +21,7 @@ import '../storage/file_sharer.dart';
 import 'borne_mark.dart';
 import 'figure_row.dart';
 import 'places_curve_screen.dart';
+import 'product_sheets_section.dart';
 
 /// Patrimoine saisi à la main : comptes et placements, disponible ou bloqué, et le net après les
 /// crédits suivis. Tout reste sur le téléphone.
@@ -158,6 +159,7 @@ class HoldingsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
             children: [
+              ProductSheetsSection(settings: settings, now: now),
               if (vAll.isEmpty)
                 EmptyNote(
                   text: vTexts.holdingsEmpty,

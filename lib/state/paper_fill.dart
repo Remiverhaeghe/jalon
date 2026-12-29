@@ -14,6 +14,7 @@ import 'papers_controller.dart';
 import 'settings_controller.dart';
 import 'loan_fill.dart';
 import 'tax_sheet_apply.dart';
+import 'product_sheets_store.dart';
 
 /// Ce qu'un papier rangé a rempli tout seul dans l'appli.
 enum PaperFill {
@@ -28,6 +29,7 @@ enum PaperFill {
   loan,
   loanContract,
   homeInsurance,
+  productSheet,
 }
 
 /// Reprend ce que dit [pReading] du papier [pPaper] rangé : un avis d'impôt va au suivi des avis,
@@ -133,6 +135,17 @@ Future<Set<PaperFill>> fillFromPaper({
     if (await fillHomeInsurance(pItems, vHome, pHomeInsuranceName, pUndo)) {
       rDone.add(PaperFill.homeInsurance);
     }
+  }
+  final vProduct = pReading.productSheet;
+  if (vProduct != null && vProduct.name.isNotEmpty) {
+    final vBefore = pSettings.productSheets.where((pOne) => pOne.id == vProduct.id).firstOrNull;
+    await pSettings.setProductSheet(vProduct);
+    pUndo?.add(
+      () => vBefore == null
+          ? pSettings.removeProductSheet(vProduct.id)
+          : pSettings.setProductSheet(vBefore),
+    );
+    rDone.add(PaperFill.productSheet);
   }
   final vSettlement = pReading.settlement;
   if (pPaper.kind == PaperKind.taxNotice && vSettlement != null && pSettlementTitle != null) {

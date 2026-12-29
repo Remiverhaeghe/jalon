@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Fiches de placement : une brochure de fonds ou de produit à formule, importée comme un papier, donne sa durée conseillée, les enveloppes où le loger et le risque de perte en capital ; sur l'écran des comptes, une fiche rattachée à un placement daté dit si la durée conseillée est atteinte ou proche.
 - Bien démarrer : un guide (carte de bienvenue et onglet Plus) liste, pour chaque personne, ce qu'il faut pour que l'appli fasse son bilan : relevés, paie, avis d'impôt, crédits, placements, retraite, assurance habitation, identité. Chaque étape s'ajoute d'un geste ou se laisse de côté ; rien ne bloque. Onglet Plus : plus de chevrons.
 - Relevés : les trois actions du haut (ajouter, récupérer du PC, courriers types) sont trois tuiles de même taille avec leur icône ; l'export a ses icônes.
 - Relevés : chaque section a sa pastille d'icône et les blocs repliables n'ont plus de chevron (un « + » qui devient « − »).

@@ -20,6 +20,7 @@ import 'property_tax_reader.dart';
 import 'payslips.dart';
 import 'tax_notice.dart';
 import 'text_quality.dart';
+import 'product_sheet.dart';
 
 /// Mots-clés de chaque sorte, écrits sans accent ni majuscule.
 const paperKeywords = <PaperKind, List<String>>{
@@ -167,9 +168,13 @@ class PaperReading {
     this.loanContract,
     this.homeInsurance,
     this.settlement,
+    this.productSheet,
   });
 
   final PaperKind? kind;
+
+  /// Fiche de placement lue sur une brochure (durée conseillée, enveloppes) ; null si le papier n'en est pas une.
+  final ProductSheet? productSheet;
 
   /// Mois du papier (1er du mois), janvier pour un papier annuel.
   final DateTime? period;
@@ -388,5 +393,6 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     loanContract: readLoanContract(pText),
     homeInsurance: readHomeInsurance(pText),
     settlement: vKind == PaperKind.taxNotice ? readIncomeTaxSettlement(pText) : null,
+    productSheet: readProductSheet(pText),
   );
 }
