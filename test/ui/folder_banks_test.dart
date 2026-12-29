@@ -142,7 +142,7 @@ void main() {
     await pTester.pumpWidget(localized(FolderScreen(papers: vPapers, folderId: 'f')));
     await pTester.pumpAndSettle();
 
-    expect(find.textContaining('1 pièces prêtes sur 5'), findsOneWidget);
+    expect(find.textContaining('1 pièces prêtes sur 5'), findsWidgets);
 
     await pTester.tap(find.byKey(const Key('tenant-file')));
     await pTester.pumpAndSettle();

@@ -150,4 +150,16 @@ void main() {
       isFalse,
     );
   });
+
+  testWidgets('les raccourcis de travaux règlent la durée de la garantie', (pTester) async {
+    await open(pTester, DueFamily.warranty);
+
+    await pTester.tap(find.byKey(const Key('warranty-decennial')));
+    await pTester.pump();
+    expect(find.text('120'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('warranty-biennial')));
+    await pTester.pump();
+    expect(find.text('24'), findsOneWidget);
+  });
 }

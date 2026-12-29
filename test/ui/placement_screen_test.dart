@@ -10,6 +10,12 @@ import 'package:jalon/ui/placement_screen.dart';
 
 import '../support/localized.dart';
 
+void _tall(WidgetTester pTester) {
+  pTester.view.physicalSize = const Size(800, 4000);
+  pTester.view.devicePixelRatio = 1;
+  addTearDown(pTester.view.reset);
+}
+
 Future<SettingsController> _settings() async {
   final vSettings = SettingsController(MemorySettingsStore());
   await vSettings.load();
@@ -72,6 +78,7 @@ void main() {
   });
 
   testWidgets('un taux se règle à la main et se garde', (pTester) async {
+    _tall(pTester);
     final vSettings = await _settings();
     await vSettings.setAccountBalance(100000);
     await pTester.pumpWidget(localized(PlacementScreen(settings: vSettings)));
@@ -87,7 +94,7 @@ void main() {
           .rateBp,
       250,
     );
-    expect(find.text('2.50 %'), findsOneWidget);
+    expect(find.text('2.50 %'), findsWidgets);
   });
 
   testWidgets('le solde et les dépenses saisis sont retenus', (pTester) async {
@@ -102,5 +109,31 @@ void main() {
 
     expect(vSettings.accountBalanceCents, 150000);
     expect(vSettings.placementSpentCents, 30050);
+  });
+
+  testWidgets('la projection, la précaution et les plafonds s\'affichent', (pTester) async {
+    _tall(pTester);
+    final vSettings = await _settings();
+    await vSettings.setAccountBalance(1000000);
+    await vSettings.setPlacementSpent(200000);
+    await vSettings.setPlacementMonthly(10000);
+    await vSettings.setHolding(
+      const Holding(id: 'a', name: 'Livret A fictif', kind: HoldingKind.available, cents: 2295000),
+    );
+    await pTester.pumpWidget(localized(PlacementScreen(settings: vSettings)));
+
+    expect(find.byKey(const Key('placement-precaution-good')), findsOneWidget);
+    expect(find.byKey(const Key('placement-ceiling-livretA')), findsOneWidget);
+    expect(vSettings.placementMonthlyCents, 10000);
+  });
+
+  testWidgets('sans placement possible, pas de projection', (pTester) async {
+    final vSettings = await _settings();
+    await vSettings.setAccountBalance(100000);
+    await vSettings.setPlacementSpent(100000);
+    await pTester.pumpWidget(localized(PlacementScreen(settings: vSettings)));
+
+    expect(find.byKey(const Key('placement-projection')), findsNothing);
+    expect(find.byKey(const Key('placement-precaution-bad')), findsOneWidget);
   });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
+import '../logic/payslip_tax_check.dart';
 import '../logic/tax_history.dart';
 import '../state/settings_controller.dart';
 import '../state/tax_history_store.dart';
@@ -67,6 +68,19 @@ class TaxHistoryScreen extends StatelessWidget {
                         '${vChange.taxDeltaCents == null ? '' : ' (${signed(vChange.taxDeltaCents!)})'}',
                         key: Key('notice-tax-${vChange.notice.year}'),
                       ),
+                      if (payslipTaxCheck(vChange.notice, settings.payslips) case final vCheck
+                          when vCheck.state != PayslipTaxState.unknown)
+                        Text(
+                          vCheck.state == PayslipTaxState.ok
+                              ? vTexts.taxCheckOk(vCheck.percent)
+                              : vTexts.taxCheckGap(vCheck.percent, money(vCheck.paidCents)),
+                          key: Key('notice-check-${vChange.notice.year}'),
+                          style: TextStyle(
+                            color: vCheck.state == PayslipTaxState.ok
+                                ? null
+                                : Colors.amber.shade600,
+                          ),
+                        ),
                     ],
                   ),
                   trailing: IconButton(

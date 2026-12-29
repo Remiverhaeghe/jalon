@@ -14,6 +14,16 @@ extension PlacementSettings on SettingsController {
   Future<void> setPlacementSpent(int pCents) =>
       setRawSetting('placementSpent', pCents > 0 ? pCents : null);
 
+  /// Versement mensuel prévu pour la projection, en centimes ; 0 sans saisie.
+  int get placementMonthlyCents {
+    final vValue = rawSetting('placementMonthly');
+
+    return vValue is int && vValue > 0 ? vValue : 0;
+  }
+
+  Future<void> setPlacementMonthly(int pCents) =>
+      setRawSetting('placementMonthly', pCents > 0 ? pCents : null);
+
   bool get placementLep => rawSetting('placementLep') == true;
 
   Future<void> setPlacementLep(bool pValue) => setRawSetting('placementLep', pValue ? true : null);
