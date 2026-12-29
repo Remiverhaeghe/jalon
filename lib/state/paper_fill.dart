@@ -89,6 +89,7 @@ Future<Set<PaperFill>> fillFromPaper({
         });
       }
     }
+  }
 
   final vLife = pReading.lifeInsurance;
   if (pPaper.kind == PaperKind.lifeInsurance && vLife != null) {
