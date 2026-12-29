@@ -183,7 +183,6 @@ class TaxHubScreen extends StatelessWidget {
                 key: const Key('tax-declaration'),
                 leading: const Icon(Icons.fact_check_outlined),
                 title: Text(vTexts.declTitle),
-                trailing: const Icon(Icons.chevron_right),
                 onTap: () => _push(
                   pContext,
                   DeclarationScreen(settings: settings, clock: () => items.now, sharer: sharer),
@@ -193,7 +192,6 @@ class TaxHubScreen extends StatelessWidget {
                 key: const Key('tax-receipts'),
                 leading: const Icon(Icons.receipt_long_outlined),
                 title: Text(vTexts.receiptsTitle),
-                trailing: const Icon(Icons.chevron_right),
                 onTap: () => _push(
                   pContext,
                   TaxReceiptsScreen(
@@ -208,7 +206,6 @@ class TaxHubScreen extends StatelessWidget {
                 key: const Key('tax-budget'),
                 leading: const Icon(Icons.event_note_outlined),
                 title: Text(vTexts.yearBudgetTitle),
-                trailing: const Icon(Icons.chevron_right),
                 onTap: () => _push(
                   pContext,
                   YearBudgetScreen(items: items, settings: settings, readPhoto: readPhoto),
@@ -218,7 +215,6 @@ class TaxHubScreen extends StatelessWidget {
                 key: const Key('tax-units'),
                 leading: const Icon(Icons.real_estate_agent_outlined),
                 title: Text(vTexts.taxHubUnits),
-                trailing: const Icon(Icons.chevron_right),
                 onTap: () =>
                     _push(pContext, UnitYearScreen(settings: settings, clock: () => items.now)),
               ),

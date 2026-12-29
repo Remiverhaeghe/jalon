@@ -52,7 +52,6 @@ class AnalysisScreen extends StatelessWidget {
     key: pKey,
     leading: Icon(pIcon),
     title: Text(pTitle),
-    trailing: const Icon(Icons.chevron_right),
     onTap: () => Navigator.of(pContext).push(MaterialPageRoute<void>(builder: pBuilder)),
   );
 

@@ -323,8 +323,6 @@ class PapersScreen extends StatelessWidget {
             total: vProgress.total,
             color: Colors.lightBlue,
           ),
-          const SizedBox(width: 4),
-          const Icon(Icons.chevron_right),
         ],
       ),
     );
