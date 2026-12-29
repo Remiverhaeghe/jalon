@@ -27,7 +27,15 @@ void main() {
   test('essai, maladie et préavis suivent le groupe et l\'ancienneté', () {
     expect(['A', 'B', 'C', 'D', 'E', 'F', 'I'].map(metallurgyTrialMonths), [2, 2, 2, 3, 3, 4, 4]);
     expect([0, 11, 12, 59, 60, 119, 120, 179, 180].map(metallurgySickDays), [
-      0, 0, 90, 90, 120, 120, 150, 150, 180,
+      0,
+      0,
+      90,
+      90,
+      120,
+      120,
+      150,
+      150,
+      180,
     ]);
     expect(metallurgyNotice('B', 23), (1, false));
     expect(metallurgyNotice('B', 24), (2, false));
