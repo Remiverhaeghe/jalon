@@ -87,7 +87,9 @@ class DemoFrame extends StatelessWidget {
             ),
           ),
           // Le bandeau porte déjà la zone de la barre d'état : l'appli en dessous n'en remet pas
-          Expanded(child: MediaQuery.removePadding(context: pContext, removeTop: true, child: child)),
+          Expanded(
+            child: MediaQuery.removePadding(context: pContext, removeTop: true, child: child),
+          ),
         ],
       ),
     );

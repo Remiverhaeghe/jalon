@@ -13,7 +13,10 @@ void main() {
     var vClosed = 0;
     await pTester.pumpWidget(
       localized(
-        DemoFrame(onClose: () => vClosed++, child: const Center(child: Text('contenu'))),
+        DemoFrame(
+          onClose: () => vClosed++,
+          child: const Center(child: Text('contenu')),
+        ),
       ),
     );
 
