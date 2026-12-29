@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Plus de chevrons ni de flèches de dépliage dans les dossiers, l'historique, les compteurs, le dossier de prêt et de locataire, l'emprunt et les pièces d'identité : une icône à gauche et un « + / − » ; les lignes qui ouvrent un écran perdent leur flèche.
 - Bien démarrer : on choisit un objectif (impôts, location, voiture, retraite, bilan) et le guide ne garde que ses étapes ; « Demander les papiers » partage la liste de ce qui manque ; une carte d'accueil montre l'avancée ; une étape faite ouvre la suivante.
 - Bien démarrer : un guide (carte de bienvenue et onglet Plus) liste, pour chaque personne, ce qu'il faut pour que l'appli fasse son bilan : relevés, paie, avis d'impôt, crédits, placements, retraite, assurance habitation, identité. Chaque étape s'ajoute d'un geste ou se laisse de côté ; rien ne bloque. Onglet Plus : plus de chevrons.
 - Relevés : les trois actions du haut (ajouter, récupérer du PC, courriers types) sont trois tuiles de même taille avec leur icône ; l'export a ses icônes.

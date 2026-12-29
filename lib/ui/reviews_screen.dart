@@ -162,7 +162,6 @@ class ReviewsScreen extends StatelessWidget {
             key: const Key('review-car'),
             leading: const Icon(Icons.directions_car_outlined),
             title: Text(vTexts.carLogTitle),
-            trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(
                 builder: (_) => CarLogScreen(items: items, settings: settings),
@@ -173,7 +172,6 @@ class ReviewsScreen extends StatelessWidget {
             key: const Key('review-home'),
             leading: const Icon(Icons.house_outlined),
             title: Text(vTexts.homeCostTitle),
-            trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(
                 builder: (_) => HomeCostScreen(items: items, settings: settings),
@@ -185,7 +183,6 @@ class ReviewsScreen extends StatelessWidget {
               key: const Key('review-tax'),
               leading: const Icon(Icons.account_balance_outlined),
               title: Text(vTexts.taxTitle),
-              trailing: const Icon(Icons.chevron_right),
               onTap: () => vNavigator.push(
                 MaterialPageRoute<void>(
                   builder: (_) =>
@@ -198,7 +195,6 @@ class ReviewsScreen extends StatelessWidget {
               key: const Key('review-rental'),
               leading: const Icon(Icons.real_estate_agent_outlined),
               title: Text(vTexts.rentalTitle),
-              trailing: const Icon(Icons.chevron_right),
               onTap: () => vNavigator.push(
                 MaterialPageRoute<void>(
                   builder: (_) => RentalScreen(
@@ -214,7 +210,6 @@ class ReviewsScreen extends StatelessWidget {
             key: const Key('review-renegotiate'),
             leading: const Icon(Icons.price_change_outlined),
             title: Text(vTexts.renegotiateTitle),
-            trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(builder: (_) => RenegotiateScreen(items: items)),
             ),
@@ -223,7 +218,6 @@ class ReviewsScreen extends StatelessWidget {
             key: const Key('review-cancel-sim'),
             leading: const Icon(Icons.content_cut_outlined),
             title: Text(vTexts.cancelSimTitle),
-            trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(builder: (_) => CancelSimScreen(items: items)),
             ),
@@ -232,7 +226,6 @@ class ReviewsScreen extends StatelessWidget {
             key: const Key('review-shopping'),
             leading: const Icon(Icons.shopping_basket_outlined),
             title: Text(vTexts.shoppingTitle),
-            trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(builder: (_) => ShoppingScreen(items: items)),
             ),
@@ -241,7 +234,6 @@ class ReviewsScreen extends StatelessWidget {
             key: const Key('review-costs'),
             leading: const Icon(Icons.payments_outlined),
             title: Text(vTexts.costsTitle),
-            trailing: const Icon(Icons.chevron_right),
             onTap: () =>
                 vNavigator.push(MaterialPageRoute<void>(builder: (_) => CostsScreen(items: items))),
           ),
@@ -249,7 +241,6 @@ class ReviewsScreen extends StatelessWidget {
             key: const Key('review-inventory'),
             leading: const Icon(Icons.kitchen_outlined),
             title: Text(vTexts.inventoryTitle),
-            trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(
                 builder: (_) => InventoryScreen(items: items, settings: settings),
@@ -267,7 +258,6 @@ class ReviewsScreen extends StatelessWidget {
             key: const Key('review-tour'),
             leading: const Icon(Icons.explore_outlined),
             title: Text(vTexts.tourOpen),
-            trailing: const Icon(Icons.chevron_right),
             onTap: () =>
                 vNavigator.push(MaterialPageRoute<void>(builder: (_) => const TourScreen())),
           ),
@@ -275,7 +265,6 @@ class ReviewsScreen extends StatelessWidget {
             key: const Key('review-incomplete'),
             leading: const Icon(Icons.rule_outlined),
             title: Text(vTexts.incompleteTitle),
-            trailing: const Icon(Icons.chevron_right),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(builder: (_) => IncompleteScreen(items: items)),
             ),

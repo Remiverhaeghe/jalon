@@ -48,7 +48,6 @@ class RentalHomeCard extends StatelessWidget {
         leading: const Icon(Icons.apartment_outlined),
         title: Text(vTexts.homeRentalTitle),
         subtitle: Text(vLines.join(' · ')),
-        trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(pContext).push(
           MaterialPageRoute<void>(
             builder: (_) => RentalScreen(settings: settings, now: items.now, items: items),

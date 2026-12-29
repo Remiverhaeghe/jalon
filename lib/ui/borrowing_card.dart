@@ -5,6 +5,7 @@ import '../logic/borrowing.dart';
 import '../logic/euro_amount.dart';
 import '../logic/loans.dart';
 import '../logic/money.dart';
+import 'plain_expansion.dart';
 
 /// Capacité d'emprunt : les revenus du mois, le taux et la durée donnent la mensualité encore
 /// possible (35 % des revenus moins les crédits en cours) et le capital correspondant.
@@ -56,9 +57,10 @@ class _BorrowingCardState extends State<BorrowingCard> {
 
     return Card(
       key: const Key('borrowing-card'),
-      child: ExpansionTile(
-        leading: const Icon(Icons.calculate_outlined),
-        title: Text(vTexts.borrowingTitle),
+      child: PlainExpansion(
+        icon: Icons.calculate_outlined,
+        tilePadding: null,
+        title: vTexts.borrowingTitle,
         childrenPadding: const EdgeInsets.all(16),
         children: [
           TextField(

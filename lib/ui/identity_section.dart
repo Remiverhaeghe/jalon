@@ -6,6 +6,7 @@ import '../logic/identity_documents.dart';
 import 'paper_text.dart' show identityKindText;
 import '../state/papers_controller.dart';
 import 'identity_dialog.dart';
+import 'plain_expansion.dart';
 
 /// Pièces d'identité d'un dossier : fin de validité, état (à renouveler trois mois avant), et les
 /// pièces à réunir pour le renouvellement.
@@ -65,10 +66,12 @@ class IdentitySection extends StatelessWidget {
                 IdentityState.expired => (Icons.error_outline, vScheme.error),
               };
 
-              return ExpansionTile(
-                key: Key('identity-${vDocument.id}'),
-                leading: Icon(vIcon, color: vColor),
-                title: Text(vName),
+              return PlainExpansion(
+                tileKey: Key('identity-${vDocument.id}'),
+                icon: vIcon,
+                iconColor: vColor,
+                tilePadding: null,
+                title: vName,
                 subtitle: Text(
                   vState == IdentityState.renewSoon ? '$vLine · ${vTexts.identityRenewNow}' : vLine,
                 ),

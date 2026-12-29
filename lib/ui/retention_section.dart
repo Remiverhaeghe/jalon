@@ -82,7 +82,6 @@ class RetentionSection extends StatelessWidget {
       leading: const Icon(Icons.auto_delete_outlined),
       title: Text(vTexts.retentionTitle(vExpired.length)),
       subtitle: Text(vTexts.retentionSubtitle),
-      trailing: const Icon(Icons.chevron_right),
       onTap: () => _open(pContext, vExpired),
     );
   }
