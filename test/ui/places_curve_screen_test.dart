@@ -10,7 +10,12 @@ import '../support/localized.dart';
 
 void main() {
   test('un point de la courbe garde ce que chaque lieu contenait, et relit les anciens points', () {
-    final vHistory = recordNetWorth(const [], DateTime(2026, 11), 100, pPlaces: {'bank': 60, 'stocks': 40});
+    final vHistory = recordNetWorth(
+      const [],
+      DateTime(2026, 11),
+      100,
+      pPlaces: {'bank': 60, 'stocks': 40},
+    );
     final vBack = netWorthHistoryFromJson(netWorthHistoryToJson(vHistory));
 
     expect(vBack.single.places, {'bank': 60, 'stocks': 40});

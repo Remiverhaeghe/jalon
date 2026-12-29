@@ -83,11 +83,8 @@ class HoldingsScreen extends StatelessWidget {
     return netWorthOf(vAll, pDebtCents: vDebt, pHeldCents: _held());
   }
 
-  Future<void> _record() => settings.recordNetWorthNow(
-    now,
-    _worth().netCents,
-    pPlaces: placeCentsNow(settings),
-  );
+  Future<void> _record() =>
+      settings.recordNetWorthNow(now, _worth().netCents, pPlaces: placeCentsNow(settings));
 
   Future<void> _askGoal(BuildContext pContext) async {
     final vCents = await showDialog<int>(
