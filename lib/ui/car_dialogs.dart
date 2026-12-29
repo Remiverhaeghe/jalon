@@ -134,6 +134,9 @@ class _CarDialogState extends State<_CarDialog> {
                 tyresKm: widget.car?.tyresKm,
                 ownerId: widget.car?.ownerId ?? '',
                 valueCents: parseCents(_value.text),
+                valueOn: parseCents(_value.text) == widget.car?.valueCents
+                    ? widget.car?.valueOn
+                    : DateTime(widget.now.year, widget.now.month, widget.now.day),
               ),
             );
           },

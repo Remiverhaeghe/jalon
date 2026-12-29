@@ -10,6 +10,7 @@ import '../state/settings_controller.dart';
 import 'advances_screen.dart';
 import 'holdings_screen.dart';
 import 'loans_screen.dart';
+import '../net/quote_link_default.dart';
 import 'placement_screen.dart';
 import 'real_worth_screen.dart';
 
@@ -122,7 +123,9 @@ class MoneyOverviewScreen extends StatelessWidget {
                 pIcon: Icons.balance_outlined,
                 pTitle: vTexts.realWorthTitle,
                 pValue: vTexts.realWorthTile,
-                pOnTap: () => open(() => RealWorthScreen(settings: settings, now: now)),
+                pOnTap: () => open(
+                  () => RealWorthScreen(settings: settings, now: now, quotes: openQuoteLink()),
+                ),
               ),
               _tile(
                 pContext,

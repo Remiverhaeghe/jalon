@@ -17,6 +17,8 @@ class HoldingCosts {
     this.annualFeeBp = 0,
     this.entryFeesCents = 0,
     this.brokerageCents = 0,
+    this.ticker = '',
+    this.sharesMilli = 0,
   });
 
   final String holdingId;
@@ -36,6 +38,10 @@ class HoldingCosts {
   /// Frais de courtage et droits de garde déjà payés.
   final int brokerageCents;
 
+  /// Code du titre pour lire son cours, et nombre de parts en millièmes ; vides sans suivi.
+  final String ticker;
+  final int sharesMilli;
+
   Map<String, Object?> toJson() => {
     'id': holdingId,
     if (organization.isNotEmpty) 'org': organization,
@@ -43,6 +49,8 @@ class HoldingCosts {
     if (annualFeeBp != 0) 'fee': annualFeeBp,
     if (entryFeesCents != 0) 'entry': entryFeesCents,
     if (brokerageCents != 0) 'broker': brokerageCents,
+    if (ticker.isNotEmpty) 'ticker': ticker,
+    if (sharesMilli != 0) 'shares': sharesMilli,
   };
 
   static HoldingCosts? fromJson(Object? pJson) {
@@ -58,6 +66,8 @@ class HoldingCosts {
       annualFeeBp: number('fee'),
       entryFeesCents: number('entry'),
       brokerageCents: number('broker'),
+      ticker: pJson['ticker'] is String ? pJson['ticker']! as String : '',
+      sharesMilli: number('shares'),
     );
   }
 }
@@ -261,4 +271,19 @@ int? annualReturnBp(Holding pHolding, HoldingCosts? pCosts, DateTime? pOpenedOn,
   final vTax = withdrawalTaxCents(pHolding, vGain, pOpenedOn, pNow);
 
   return (gainCents: vGain, taxCents: vTax, netCents: pAmountCents - vTax);
+}
+
+/// Frais de gestion annuels d'un ETF ordinaire, en points de base (0,2 %), pour comparer.
+const etfFeeBp = 20;
+
+/// Ce qu'on économiserait par an en passant à un ETF à [etfFeeBp] ; 0 quand les frais sont déjà
+/// aussi bas, inconnus, ou que le placement n'est ni une assurance vie ni de la bourse.
+int etfSavingCents(Holding pHolding, HoldingCosts? pCosts) {
+  final vFee = pCosts?.annualFeeBp ?? 0;
+  final vPlace = placeOf(pHolding);
+  if (vFee <= etfFeeBp || (vPlace != HoldingPlace.lifeInsurance && vPlace != HoldingPlace.stocks)) {
+    return 0;
+  }
+
+  return _bp(pHolding.cents, vFee - etfFeeBp);
 }
