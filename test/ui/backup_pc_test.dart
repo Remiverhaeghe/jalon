@@ -48,6 +48,18 @@ class MemoryPcLink implements PcLink {
   @override
   Future<Uint8List> fetch(PcBridge pBridge, String pFileName) async =>
       Uint8List.fromList(utf8.encode(box[pFileName]!));
+
+  /// Ce qui est passé dans l'historique du PC ; [historyError] fait refuser le rangement.
+  final history = <String, String>{};
+  String? historyError;
+
+  @override
+  Future<void> markDone(PcBridge pBridge, String pFileName) async {
+    if (historyError != null) {
+      throw PcLinkException(historyError!);
+    }
+    history[pFileName] = box.remove(pFileName) ?? '';
+  }
 }
 
 const _ready = PcBridge(host: '192.168.1.20', token: 'jeton-fictif');

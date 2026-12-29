@@ -34,6 +34,10 @@ abstract interface class PcLink {
 
   /// Un fichier de cette liste.
   Future<Uint8List> fetch(PcBridge pBridge, String pFileName);
+
+  /// Dit au PC que ce fichier de la boîte est rangé : il passe dans le dossier `historique`, daté,
+  /// sans rien effacer.
+  Future<void> markDone(PcBridge pBridge, String pFileName);
 }
 
 /// HTTP sur le réseau de la maison, jamais ailleurs : l'adresse est vérifiée avant chaque envoi.
@@ -115,6 +119,40 @@ class HttpPcLink implements PcLink {
     noteActivity('pont', 'fichier récupéré (${vBody.length} octets)');
 
     return vBody;
+  }
+
+  @override
+  Future<void> markDone(PcBridge pBridge, String pFileName) async {
+    if (!pBridge.isValid) {
+      throw const PcLinkException('adresse, port ou jeton non valide');
+    }
+    final vClient = HttpClient()..connectionTimeout = _timeout;
+    try {
+      final vUri = Uri(
+        scheme: 'http',
+        host: pBridge.host.trim(),
+        port: pBridge.port,
+        path: '/boite/traite',
+        queryParameters: {'appli': bridgeApp, 'nom': pFileName},
+      );
+      final vRequest = await vClient.postUrl(vUri).timeout(_timeout);
+      vRequest.headers
+        ..set(HttpHeaders.authorizationHeader, 'Bearer ${pBridge.token.trim()}')
+        ..contentLength = 0;
+      final vResponse = await vRequest.close().timeout(_timeout);
+      await vResponse.drain<void>();
+      if (vResponse.statusCode != 200) {
+        noteActivity('pont', 'le récepteur a répondu ${vResponse.statusCode} au rangement');
+        throw PcLinkException('le récepteur a répondu ${vResponse.statusCode}');
+      }
+      noteActivity('pont', 'fichier passé dans l\'historique du PC');
+    } on SocketException catch (pError) {
+      throw PcLinkException('injoignable (${pError.osError?.message ?? pError.message})');
+    } on TimeoutException {
+      throw const PcLinkException('pas de réponse (le récepteur tourne-t-il ?)');
+    } finally {
+      vClient.close(force: true);
+    }
   }
 
   /// Lecture sur le réseau de la maison seulement ; le jeton part dans l'en-tête, jamais noté.

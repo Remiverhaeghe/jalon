@@ -189,6 +189,56 @@ void main() {
 
     expect(vPapers.data.papers, hasLength(1));
     expect(vPapers.data.papers.single.kind, PaperKind.payslip);
+    // Rangé : le fichier quitte la boîte du PC pour son historique
+    expect(vLink.box, isEmpty);
+    expect(vLink.history.keys, ['bulletin.pdf']);
+  });
+
+  testWidgets('un PC qui refuse l\'historique laisse le papier rangé et le fichier dans la boîte', (
+    pTester,
+  ) async {
+    final vProofs = MemoryProofStore()
+      ..text = 'Bulletin de salaire, période du 01/11/2026, Paul Fictif';
+    final vLink = MemoryPcLink()
+      ..box['bulletin.pdf'] = '%PDF-1.4 fictif'
+      ..historyError = 'jeton refusé par le récepteur';
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        const PaperData(
+          folders: [PaperFolder(id: 'p', name: 'Paul Fictif')],
+        ),
+      ),
+      proofs: vProofs,
+      clock: () => _now,
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await initializeDateFormatting('fr');
+    await pTester.pumpWidget(
+      localized(
+        PapersScreen(
+          papers: vPapers,
+          pcBridge: MemoryPcBridgeStore(
+            const PcBridge(host: '192.168.1.20', token: 'jeton-fictif'),
+          ),
+          pcLink: vLink,
+        ),
+      ),
+    );
+    await pTester.tap(find.byKey(const Key('import-paper')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('import-pc')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('pcbox-get')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('batch-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.data.papers, hasLength(1));
+    expect(vLink.box.keys, ['bulletin.pdf']);
+    expect(vLink.history, isEmpty);
   });
 
   testWidgets('une boîte vide du PC le dit et ne range rien', (pTester) async {
