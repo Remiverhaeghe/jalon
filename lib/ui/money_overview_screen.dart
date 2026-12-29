@@ -5,6 +5,7 @@ import '../logic/money.dart';
 import '../logic/money_overview.dart';
 import '../logic/net_worth.dart';
 import '../state/money_overview_store.dart';
+import '../state/papers_controller.dart';
 import '../state/placement_store.dart';
 import '../state/settings_controller.dart';
 import 'advances_screen.dart';
@@ -13,6 +14,7 @@ import 'loans_screen.dart';
 import '../net/quote_link_default.dart';
 import 'placement_screen.dart';
 import 'real_worth_screen.dart';
+import 'year_costs_screen.dart';
 
 Color _lightColor(BuildContext pContext, MoneyLight pLight) => switch (pLight) {
   MoneyLight.good => Colors.green.shade400,
@@ -23,10 +25,11 @@ Color _lightColor(BuildContext pContext, MoneyLight pLight) => switch (pLight) {
 /// « Mon argent » : le cap du mois, le patrimoine net, les crédits restants et l'objectif, chacun
 /// avec son feu ; la phrase du haut dit combien de rubriques sont à regarder.
 class MoneyOverviewScreen extends StatelessWidget {
-  const MoneyOverviewScreen({super.key, required this.settings, required this.now});
+  const MoneyOverviewScreen({super.key, required this.settings, required this.now, this.papers});
 
   final SettingsController settings;
   final DateTime now;
+  final PapersController? papers;
 
   Widget _tile(
     BuildContext pContext, {
@@ -125,6 +128,17 @@ class MoneyOverviewScreen extends StatelessWidget {
                 pValue: vTexts.realWorthTile,
                 pOnTap: () => open(
                   () => RealWorthScreen(settings: settings, now: now, quotes: openQuoteLink()),
+                ),
+              ),
+              _tile(
+                pContext,
+                pKey: const Key('money-costs'),
+                pLight: null,
+                pIcon: Icons.receipt_long_outlined,
+                pTitle: vTexts.yearCostsTile,
+                pValue: vTexts.yearCostsTileValue,
+                pOnTap: () => open(
+                  () => YearCostsScreen(settings: settings, now: now, papers: papers),
                 ),
               ),
               _tile(

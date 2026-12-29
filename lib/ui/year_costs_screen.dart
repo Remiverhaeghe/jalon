@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/bank_fees.dart';
+import '../logic/money.dart';
+import '../logic/statement.dart';
+import '../logic/year_costs.dart';
+import '../state/budget_alert_refresh.dart';
+import '../state/holding_costs_store.dart';
+import '../state/holdings_store.dart';
+import '../state/loans_store.dart';
+import '../state/papers_controller.dart';
+import '../state/settings_controller.dart';
+
+/// « Ce que ça me coûte » : le total de l'année et trois parts (crédits, placements, banque), chacune
+/// avec sa barre. Les frais bancaires viennent des relevés rangés ; sans relevé, la ligne dit 0.
+class YearCostsScreen extends StatelessWidget {
+  const YearCostsScreen({super.key, required this.settings, required this.now, this.papers});
+
+  final SettingsController settings;
+  final DateTime now;
+  final PapersController? papers;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLanguage = Localizations.localeOf(pContext).languageCode;
+    String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(vTexts.yearCostsTitle(now.year))),
+      body: FutureBuilder<List<StatementLine>>(
+        future: papers == null ? Future.value(const []) : storedStatementLines(pPapers: papers!),
+        builder: (pBuilder, pLines) {
+          final vCosts = yearCosts(
+            pLoans: settings.loans,
+            pHoldings: settings.holdings,
+            pCosts: settings.holdingCosts,
+            pBankCents: bankFeesPerYear(pLines.data ?? const [], pOverrides: settings.statementRules),
+            pYear: now.year,
+          );
+          final vTotal = vCosts.totalCents;
+          Widget part(String pKey, IconData pIcon, Color pColor, String pLabel, int pCents) {
+            return ListTile(
+              key: Key(pKey),
+              leading: Icon(pIcon, color: pColor),
+              title: Text(pLabel),
+              subtitle: LinearProgressIndicator(
+                value: vTotal <= 0 ? 0 : pCents / vTotal,
+                color: pColor,
+              ),
+              trailing: Text(money(pCents), style: Theme.of(pContext).textTheme.titleMedium),
+            );
+          }
+
+          return ListView(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  money(vTotal),
+                  key: const Key('year-costs-total'),
+                  textAlign: TextAlign.center,
+                  style: Theme.of(pContext).textTheme.displaySmall,
+                ),
+              ),
+              part(
+                'year-costs-loans',
+                Icons.home_work_outlined,
+                Colors.red.shade300,
+                vTexts.yearCostsLoans,
+                vCosts.loansCents,
+              ),
+              part(
+                'year-costs-invest',
+                Icons.trending_up,
+                Colors.blue.shade300,
+                vTexts.yearCostsInvest,
+                vCosts.investmentCents,
+              ),
+              part(
+                'year-costs-bank',
+                Icons.account_balance_outlined,
+                Colors.amber.shade600,
+                vTexts.yearCostsBank,
+                vCosts.bankCents,
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}

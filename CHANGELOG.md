@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mon argent : « Ce que ça me coûte » donne le total de l'année et trois parts avec leur barre : crédits (intérêts et assurance), frais de gestion des placements, frais bancaires lus des relevés.
 - Papiers : une offre ou un contrat de prêt complète tout seul le crédit de même capital : frais de dossier (ajoutés au coût total) et date de fin de l'assurance emprunteur, affichée sur la ligne du crédit.
 - Crédits : une ligne signale un taux nettement au-dessus du marché (écart d'un point et plus) avec le gain d'un rachat, frais d'indemnité et de dossier déduits ; coût de l'année des crédits (intérêts et assurance) prêt pour le récapitulatif annuel.
 - Relevés : les frais bancaires lus sont ramenés à un an, avec un rappel de comparer avec les banques en ligne.

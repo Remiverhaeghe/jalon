@@ -113,7 +113,7 @@ class AnalysisScreen extends StatelessWidget {
               pKey: const Key('money-overview'),
               pIcon: Icons.account_balance_wallet_outlined,
               pTitle: vTexts.moneyOverviewTitle,
-              pBuilder: (_) => MoneyOverviewScreen(settings: vSettings, now: items.now),
+              pBuilder: (_) => MoneyOverviewScreen(settings: vSettings, now: items.now, papers: papers),
             ),
           if (vSettings != null) _yearWheel(pContext, vSettings),
           _tile(
