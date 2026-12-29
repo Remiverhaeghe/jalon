@@ -225,7 +225,7 @@ Unités de compte : 8 000,00 €
       expect(vCosts.investedCents, 1500000);
       expect(vCosts.annualFeeBp, 85);
       expect(vCosts.entryFeesCents, 30000);
-    expect(vCosts.euroPercent, 60);
+      expect(vCosts.euroPercent, 60);
       expect(vSetup.settings.holdings.single.openedOn, DateTime(2015, 3, 12));
       expect(await fill(), isEmpty);
     },
