@@ -1106,6 +1106,19 @@
   "@taxCheckOk": {"placeholders": {"percent": {"type": "int"}}},
   "taxCheckGap": "Gap with the payslips: {percent} % of net pay ({amount}).",
   "@taxCheckGap": {"placeholders": {"percent": {"type": "int"}, "amount": {"type": "String"}}},
+  "taxCheckExactOk": "December taxable net: {percent}% found in the notice, consistent.",
+  "@taxCheckExactOk": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "taxCheckExactGap": "December taxable net {amount}: the notice keeps {percent}%, to check.",
+  "@taxCheckExactGap": {
+    "placeholders": {
+      "percent": {"type": "int"},
+      "amount": {"type": "String"}
+    }
+  },
   "loanFileTitle": "Mortgage application file",
   "loanPieceTax": "Last two tax notices",
   "loanPieceStatements": "Last three account statements",

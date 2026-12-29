@@ -1142,6 +1142,19 @@
   "@taxCheckOk": {"placeholders": {"percent": {"type": "int"}}},
   "taxCheckGap": "Écart avec les bulletins : {percent} % du net payé ({amount}).",
   "@taxCheckGap": {"placeholders": {"percent": {"type": "int"}, "amount": {"type": "String"}}},
+  "taxCheckExactOk": "Net imposable de décembre : {percent} % retrouvé dans l'avis, c'est cohérent.",
+  "@taxCheckExactOk": {
+    "placeholders": {
+      "percent": {"type": "int"}
+    }
+  },
+  "taxCheckExactGap": "Net imposable de décembre {amount} : l'avis en retient {percent} %, à vérifier.",
+  "@taxCheckExactGap": {
+    "placeholders": {
+      "percent": {"type": "int"},
+      "amount": {"type": "String"}
+    }
+  },
   "loanFileTitle": "Dossier de prêt immobilier",
   "loanPieceTax": "Deux derniers avis d'imposition",
   "loanPieceStatements": "Trois derniers relevés de compte",

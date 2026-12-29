@@ -38,3 +38,36 @@ PayslipTaxCheck payslipTaxCheck(TaxNotice pNotice, List<PayslipFacts> pPayslips)
     percent: vPercent,
   );
 }
+
+/// Rapport attendu, en pour cent, du revenu de l'avis au net imposable cumulé de décembre : le
+/// revenu déclaré vaut le net imposable moins l'abattement de 10 %, à cinq points près.
+const payslipTaxableLow = 85;
+const payslipTaxableHigh = 95;
+
+typedef PayslipTaxableCheck = ({PayslipTaxState state, int taxableCents, int percent});
+
+/// Compare le revenu de [pNotice] au net imposable cumulé lu sur le bulletin de décembre de l'année
+/// du revenu ; inconnu sans ce bulletin. Plus juste que le net payé, qui ne compte pas les mêmes
+/// éléments.
+PayslipTaxableCheck payslipTaxableCheck(TaxNotice pNotice, List<PayslipFacts> pPayslips) {
+  final vDecember = [
+    for (final vOne in pPayslips)
+      if (vOne.period.year == pNotice.year &&
+          vOne.period.month == 12 &&
+          (vOne.yearTaxableCents ?? 0) > 0)
+        vOne,
+  ].firstOrNull;
+  final vTaxable = vDecember?.yearTaxableCents ?? 0;
+  if (vTaxable <= 0 || pNotice.incomeCents <= 0) {
+    return (state: PayslipTaxState.unknown, taxableCents: vTaxable, percent: 0);
+  }
+  final vPercent = (pNotice.incomeCents * 100 / vTaxable).round();
+
+  return (
+    state: vPercent >= payslipTaxableLow && vPercent <= payslipTaxableHigh
+        ? PayslipTaxState.ok
+        : PayslipTaxState.gap,
+    taxableCents: vTaxable,
+    percent: vPercent,
+  );
+}
