@@ -22,6 +22,17 @@ class RealWorthScreen extends StatelessWidget {
   final SettingsController settings;
   final DateTime now;
 
+  Future<void> _askWithdrawal(
+    BuildContext pContext,
+    Holding pHolding,
+    HoldingCosts? pCosts,
+    String Function(int) pMoney,
+  ) => showDialog<void>(
+    context: pContext,
+    builder: (pDialog) =>
+        _WithdrawalDialog(holding: pHolding, costs: pCosts, now: now, money: pMoney),
+  );
+
   /// Lien de cours ; null quand la plate-forme n'en a pas.
   final QuoteLink? quotes;
 
@@ -161,9 +172,13 @@ class RealWorthScreen extends StatelessWidget {
                                 key: Key('real-holding-$vId'),
                                 contentPadding: EdgeInsets.zero,
                                 leading: Icon(
-                                  Icons.circle,
+                                  (vOwn?.annualFeeBp ?? 0) >= highFeeBp
+                                      ? Icons.warning_amber_rounded
+                                      : Icons.circle,
                                   size: 14,
-                                  color: colorOf(vWorth.profitability),
+                                  color: (vOwn?.annualFeeBp ?? 0) >= highFeeBp
+                                      ? Theme.of(pBuilderContext).colorScheme.error
+                                      : colorOf(vWorth.profitability),
                                 ),
                                 title: Text(vHolding.name),
                                 subtitle: Text(
@@ -174,11 +189,25 @@ class RealWorthScreen extends StatelessWidget {
                                             money(vWorth.gainCents),
                                           )
                                         : vTexts.realWorthUnknown,
+                                    if (yearlyFeeCents(vHolding, vOwn) > 0)
+                                      vTexts.realWorthFees(money(yearlyFeeCents(vHolding, vOwn))),
+                                    if (annualReturnBp(vHolding, vOwn, vHolding.openedOn, now)
+                                        case final int vReturn)
+                                      vTexts.realWorthReturn((vReturn / 100).toStringAsFixed(1)),
+
                                     if (etfSavingCents(vHolding, vOwn) > 0)
                                       vTexts.realWorthEtf(money(etfSavingCents(vHolding, vOwn))),
                                   ].join('\n'),
                                 ),
-                                trailing: const Icon(Icons.edit_outlined),
+                                trailing: vWorth.known
+                                    ? IconButton(
+                                        key: Key('real-withdraw-$vId'),
+                                        tooltip: vTexts.withdrawTitle,
+                                        icon: const Icon(Icons.output_outlined),
+                                        onPressed: () =>
+                                            _askWithdrawal(pBuilderContext, vHolding, vOwn, money),
+                                      )
+                                    : const Icon(Icons.edit_outlined),
                                 onTap: () async {
                                   final vNew = await askHoldingCosts(
                                     pBuilderContext,
@@ -199,6 +228,68 @@ class RealWorthScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+/// Simulation d'un retrait partiel : on tape un montant, on voit ce qu'on touche après impôt.
+class _WithdrawalDialog extends StatefulWidget {
+  const _WithdrawalDialog({
+    required this.holding,
+    required this.costs,
+    required this.now,
+    required this.money,
+  });
+
+  final Holding holding;
+  final HoldingCosts? costs;
+  final DateTime now;
+  final String Function(int) money;
+
+  @override
+  State<_WithdrawalDialog> createState() => _WithdrawalDialogState();
+}
+
+class _WithdrawalDialogState extends State<_WithdrawalDialog> {
+  final _amount = TextEditingController();
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vResult = partialWithdrawal(
+      widget.holding,
+      widget.costs,
+      widget.holding.openedOn,
+      widget.now,
+      parseCents(_amount.text) ?? 0,
+    );
+
+    return AlertDialog(
+      title: Text(vTexts.withdrawTitle),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TextField(
+            key: const Key('withdraw-amount'),
+            controller: _amount,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(labelText: vTexts.withdrawAmount),
+            onChanged: (_) => setState(() {}),
+          ),
+          if (vResult != null)
+            Text(
+              vTexts.withdrawResult(widget.money(vResult.netCents), widget.money(vResult.taxCents)),
+              key: const Key('withdraw-result'),
+            ),
+        ],
+      ),
+      actions: [TextButton(onPressed: () => Navigator.pop(pContext), child: Text(vTexts.cancel))],
     );
   }
 }

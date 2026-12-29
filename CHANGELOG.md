@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Ce que j'ai vraiment : simulation d'un retrait partiel (ce qu'on touche après impôt, au prorata du gain), frais de gestion en euros par an avec un signal au-dessus de 1 %, et rendement moyen par an de chaque placement pour les comparer.
 - Papiers : un relevé ou un contrat d'assurance vie importé remplit aussi, tout seul, le total versé, les frais de gestion, les frais sur versements et la date d'effet de « Ce que j'ai vraiment », sans écraser ce qui a été saisi à la main.
 - Voiture : la valeur relevée sur la cote est datée et Jalon la signale après un an avec l'adresse de la cote à copier ; la tuile du contrôle technique donne un repère de prix.
 - Cours en ligne (éteints au départ) : avec le code d'un titre et son nombre de parts, « Ce que j'ai vraiment » met à jour la valeur d'un placement d'après son dernier cours en euros ; seuls les codes des titres sortent du téléphone, vers un seul serveur de cours (Financial Modeling Prep, avec ta clé gratuite gardée sur le téléphone) ; chaque mise à jour ajoute un point à la courbe du patrimoine net, et « Ce que j'ai vraiment » dit ce qu'un ETF à 0,2 % ferait économiser par an sur les frais de gestion.

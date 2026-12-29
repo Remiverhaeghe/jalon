@@ -4,6 +4,8 @@
 /// après 4 600 € d'abattement, PEA après 5 ans) : pas un calcul d'impôt.
 library;
 
+import 'dart:math' as math;
+
 import 'net_worth.dart';
 
 /// Ce que Rémi sait de ce que coûte un placement : l'organisme, ce qui a été versé et les frais.
@@ -227,6 +229,48 @@ List<OrganizationWorth> byOrganization(
   ]..sort((pA, pB) => pB.valueCents.compareTo(pA.valueCents));
 
   return vOut;
+}
+
+/// Frais de gestion d'une année sur la valeur d'aujourd'hui ; 0 sans frais connus.
+int yearlyFeeCents(Holding pHolding, HoldingCosts? pCosts) =>
+    pCosts == null ? 0 : _bp(pHolding.cents, pCosts.annualFeeBp);
+
+/// Frais de gestion à partir desquels le placement est signalé : 1 % par an.
+const highFeeBp = 100;
+
+/// Rendement moyen par an en points de base depuis l'ouverture, d'après le total versé et la valeur
+/// d'aujourd'hui ; null sans versements, sans date d'ouverture ou avec moins d'un an.
+int? annualReturnBp(Holding pHolding, HoldingCosts? pCosts, DateTime? pOpenedOn, DateTime pNow) {
+  final vInvested = pCosts?.investedCents ?? 0;
+  if (vInvested <= 0 || pOpenedOn == null) {
+    return null;
+  }
+  final vYears = pNow.difference(pOpenedOn).inDays / 365.25;
+  if (vYears < 1 || pHolding.cents <= 0) {
+    return null;
+  }
+
+  return ((math.pow(pHolding.cents / vInvested, 1 / vYears) - 1) * 10000).round();
+}
+
+/// Un retrait partiel de [pAmountCents] : la part de gain qu'il contient, l'impôt qui s'y applique et
+/// ce qui reste en main. Le gain d'un retrait est au prorata du gain du placement.
+({int gainCents, int taxCents, int netCents})? partialWithdrawal(
+  Holding pHolding,
+  HoldingCosts? pCosts,
+  DateTime? pOpenedOn,
+  DateTime pNow,
+  int pAmountCents,
+) {
+  final vInvested = pCosts?.investedCents ?? 0;
+  if (vInvested <= 0 || pAmountCents <= 0 || pAmountCents > pHolding.cents) {
+    return null;
+  }
+  final vTotalGain = pHolding.cents - vInvested;
+  final vGain = vTotalGain <= 0 ? 0 : (pAmountCents * vTotalGain / pHolding.cents).round();
+  final vTax = withdrawalTaxCents(pHolding, vGain, pOpenedOn, pNow);
+
+  return (gainCents: vGain, taxCents: vTax, netCents: pAmountCents - vTax);
 }
 
 /// Frais de gestion annuels d'un ETF ordinaire, en points de base (0,2 %), pour comparer.
