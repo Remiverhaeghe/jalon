@@ -9,6 +9,7 @@ import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
 import 'privacy_screen.dart';
 import 'search_screen.dart';
+import 'setup_guide_screen.dart';
 import 'settings_screen.dart';
 
 /// Onglet Plus : papiers et recherche, puis Paramètres (sauvegarde, journal et santé y sont).
@@ -40,7 +41,6 @@ class MoreScreen extends StatelessWidget {
     key: pKey,
     leading: Icon(pIcon),
     title: Text(pTitle),
-    trailing: const Icon(Icons.chevron_right),
     onTap: () => Navigator.of(pContext).push(MaterialPageRoute<void>(builder: pBuilder)),
   );
 
@@ -58,6 +58,15 @@ class MoreScreen extends StatelessWidget {
       appBar: AppBar(title: Text(vTexts.navMore)),
       body: ListView(
         children: [
+          if (vSettings != null && papers != null)
+            _tile(
+              pContext,
+              pKey: const Key('more-guide'),
+              pIcon: Icons.checklist,
+              pTitle: vTexts.guideTitle,
+              pBuilder: (_) =>
+                  SetupGuideScreen(settings: vSettings, papers: papers!, items: items),
+            ),
           _header(pContext, vTexts.moreTools),
           _tile(
             pContext,
