@@ -7,6 +7,7 @@ import '../logic/property_tax_reader.dart';
 import 'holding_costs_store.dart';
 import 'holdings_store.dart';
 import '../logic/paper_reader.dart';
+import '../logic/statement_findings.dart';
 import '../logic/papers.dart';
 import '../logic/income_tax_settlement.dart';
 import '../logic/invoice_match.dart';
@@ -33,6 +34,8 @@ enum PaperFill {
   homeInsurance,
   productSheet,
   contract,
+  statementDebits,
+  statementEmployer,
 }
 
 /// Reprend ce que dit [pReading] du papier [pPaper] rangé : un avis d'impôt va au suivi des avis,
@@ -76,6 +79,35 @@ Future<Set<PaperFill>> fillFromPaper({
     );
     rDone.add(PaperFill.payslip);
     await _fillJob(pSettings, vOwnerId, pReading.payslipJob, pUndo);
+  }
+  final vStatement = pReading.statement;
+  if (pPaper.kind == PaperKind.bankStatement && vStatement != null) {
+    final vOwner = pFolders
+        .where((pFolder) => pFolder.id == pPaper.folderId)
+        .map((pFolder) => pFolder.ownerId)
+        .firstOrNull;
+    if (pItems != null) {
+      final vNew = untrackedDebits(vStatement, pItems.items);
+      for (final vDebit in vNew) {
+        final vItem = itemFromDebit(vDebit, pItems.newId());
+        await pItems.save(vItem);
+        pUndo?.add(() => pItems.remove(vItem.id));
+      }
+      if (vNew.isNotEmpty) {
+        rDone.add(PaperFill.statementDebits);
+      }
+    }
+    final vEmployer = vStatement.employer;
+    if (vEmployer != null &&
+        pSettings.jobOf(vOwner ?? '') == null &&
+        await _fillJob(
+          pSettings,
+          vOwner ?? '',
+          JobFacts(asOf: vStatement.salaryDate ?? DateTime(2000), employer: vEmployer),
+          pUndo,
+        )) {
+      rDone.add(PaperFill.statementEmployer);
+    }
   }
   if (pPaper.kind == PaperKind.employmentContract && pReading.payslipJob != null) {
     final vOwner = pFolders

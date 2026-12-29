@@ -131,6 +131,8 @@
   "importSettlementDone": "Solde de l'avis ajouté aux à-faire du dossier.",
   "importProductSheetDone": "Fiche du placement ajoutée (durée conseillée, enveloppes).",
   "importContractDone": "Poste repris du contrat",
+  "importStatementDebitsDone": "Prélèvements réguliers ajoutés comme abonnements.",
+  "importStatementEmployerDone": "Employeur repris du virement de salaire.",
   "todoTaxRefund": "Impôt {year} : remboursement de {amount}",
   "@todoTaxRefund": {"placeholders": {"year": {"type": "String"}, "amount": {"type": "String"}}},
   "todoTaxToPay": "Impôt {year} : {amount} à payer",
