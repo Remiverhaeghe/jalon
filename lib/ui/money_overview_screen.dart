@@ -351,9 +351,7 @@ class MoneyOverviewScreen extends StatelessWidget {
                   return Wrap(
                     spacing: 12,
                     runSpacing: 12,
-                    children: [
-                      for (final vTile in vTiles) SizedBox(width: vWidth, child: vTile),
-                    ],
+                    children: [for (final vTile in vTiles) SizedBox(width: vWidth, child: vTile)],
                   );
                 },
               ),
