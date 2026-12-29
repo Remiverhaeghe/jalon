@@ -7,6 +7,7 @@ import '../state/paper_send.dart';
 import '../state/papers_controller.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
+import 'paper_category_text.dart';
 
 /// Envoie au PC, chiffrés, tous les papiers d'un dossier qui ont un fichier. Chaque papier part
 /// dans son fichier `jalon-papier-N-…json` ; l'envoi s'arrête au premier refus et le dit.
@@ -21,10 +22,11 @@ Future<void> sendFolderToPc(
   final vTexts = AppLocalizations.of(pContext);
   final vMessenger = ScaffoldMessenger.of(pContext);
   final vProofs = pPapers.proofs;
-  final vNames = [
+  final vSent0 = [
     for (final Paper vPaper in pPapers.data.papers)
-      if (vPaper.folderId == pFolderId && vPaper.proof != null) vPaper.proof!,
+      if (vPaper.folderId == pFolderId && vPaper.proof != null) vPaper,
   ];
+  final vNames = [for (final vPaper in vSent0) vPaper.proof!];
   if (vProofs == null || vNames.isEmpty) {
     vMessenger.showSnackBar(SnackBar(content: Text(vTexts.papersSendFolderNone)));
 
@@ -35,6 +37,7 @@ Future<void> sendFolderToPc(
   for (var vAt = 0; vAt < vNames.length; vAt++) {
     final vResult = await sendPaperToPc(
       pProofName: vNames[vAt],
+      pFileName: paperFileName(vTexts, vSent0[vAt]),
       pProofs: vProofs,
       pWeekly: pWeekly,
       pBridgeStore: pBridge,

@@ -9,6 +9,7 @@ import '../logic/invoice_reader.dart';
 import '../logic/money.dart';
 import '../logic/paper_reader.dart';
 import '../logic/paper_banks.dart';
+import '../logic/paper_tree.dart';
 import '../logic/papers.dart';
 import '../logic/retention.dart';
 import '../logic/statement_bank.dart';
@@ -28,7 +29,8 @@ import '../storage/pdf_pages.dart';
 import 'pdf_viewer_screen.dart';
 import 'bank_badge.dart';
 import 'folder_heading.dart';
-import 'paper_tree_section.dart';
+import 'paper_category_text.dart';
+import 'paper_hub.dart';
 import 'proof_viewer.dart';
 import 'folder_send_all.dart';
 import 'identity_section.dart';
@@ -332,6 +334,7 @@ class FolderScreen extends StatelessWidget {
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vResult = await sendPaperToPc(
       pProofName: pPaper.proof!,
+      pFileName: paperFileName(vTexts, pPaper),
       pProofs: papers.proofs!,
       pWeekly: weeklySend!,
       pBridgeStore: pcBridge!,
@@ -714,8 +717,9 @@ class FolderScreen extends StatelessWidget {
               ),
               for (final vGroup in groupPapersByBank(papers.papersFor(folderId))) ...[
                 if (vGroup.bank == null)
-                  PaperTreeSection(
+                  PaperHub(
                     papers: vGroup.papers,
+                    missing: {for (final vKind in vByKind.keys) paperCategory(vKind)},
                     tile: (pPaper) => _paperTile(
                       pContext,
                       vTexts,

@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Papiers : une grille de tuiles par sujet (travail, argent, maison, impôts, identité, autres) avec le nombre de papiers et un point ambre quand il en manque, une recherche, et des noms de fichiers parlants à l'envoi au PC (« Maison - Quittance de loyer 2026-04.pdf »).
 - Import des courriels enregistrés (.eml) : leurs pièces jointes (PDF, photos) sont rangées comme papiers ; sans pièce jointe, le texte du message devient un PDF lisible et cherchable ; fonctionne aussi pour les fichiers repris du PC.
 - Papiers rangés en arbre par personne : catégorie (revenus, impôts, logement et factures, placements, retraite, identité), puis sorte et année ; les brochures de placement ont leur sorte « Fiche de placement » ; chaque papier importé garde son fichier chiffré sur le téléphone.
 - Avis d'impôt : le revenu est comparé au net imposable cumulé du bulletin de décembre (autour de 90 %, abattement de 10 % compris), plus juste que la comparaison au net payé.
