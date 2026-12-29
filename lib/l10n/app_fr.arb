@@ -2579,6 +2579,8 @@
   "rightOpenConvention": "Ouvrir la convention",
   "rightOpenLaw": "Ouvrir la loi",
   "rightSourceFailed": "Impossible d'ouvrir le lien",
+  "rightNoticeAtLeast": "{count} mois au moins, plus selon l'âge",
+  "@rightNoticeAtLeast": {"placeholders": {"count": {"type": "int"}}},
   "rightStepSoon": "Le {date}, {years} ans d'ancienneté : tes droits changent",
   "@rightStepSoon": {"placeholders": {"date": {"type": "String"}, "years": {"type": "int"}}},
   "rightLeaveLow": "Congés acquis sous les 25 jours de la convention",

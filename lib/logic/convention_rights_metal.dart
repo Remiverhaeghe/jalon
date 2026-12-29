@@ -45,11 +45,12 @@ String? metallurgyGroup(String? pCoefficient, String? pPosition) {
 final _metalText = Uri.parse('https://code.travail.gouv.fr/convention-collective/3248-metallurgie');
 Uri _law(String pArticle) => Uri.parse('https://code.travail.gouv.fr/code-du-travail/$pArticle');
 
-/// Les mois d'essai d'un groupe A à D (2, 2, 2, 3) ; null au-delà, où la durée n'est pas relevée.
-int? metallurgyTrialMonths(String pGroup) => switch (pGroup) {
+/// Les mois d'essai en CDI, renouvellement exclu (article 70.3) : 2 pour les groupes A à C, 3 pour
+/// D et E, 4 pour les cadres F à I.
+int metallurgyTrialMonths(String pGroup) => switch (pGroup) {
   'A' || 'B' || 'C' => 2,
-  'D' => 3,
-  _ => null,
+  'D' || 'E' => 3,
+  _ => 4,
 };
 
 /// Les jours d'indemnisation à 100 % en maladie d'un groupe A à E : 90 de 1 à 5 ans, 120 de 5 à
@@ -68,17 +69,22 @@ int metallurgySickDays(int pSeniorityMonths) {
   return pSeniorityMonths < 180 ? 150 : 180;
 }
 
-/// Le préavis de licenciement d'un groupe A à E : 1 mois avant 2 ans, 2 mois ensuite, et 3 mois dès
-/// 3 ans pour le groupe E ; null pour les cadres, dont le préavis dépend de l'âge.
-int? metallurgyNoticeMonths(String pGroup, int pSeniorityMonths) {
+/// Le préavis de licenciement (article 75.2.1) : 1 mois avant 2 ans, 2 mois ensuite, et 3 mois dès
+/// 3 ans pour le groupe E. Pour un cadre (F à I), dès 3 ans il vaut 3 mois au moins : 4 ou 6 mois
+/// selon l'âge, ce que l'appli ne connaît pas (le second terme est alors vrai).
+(int, bool) metallurgyNotice(String pGroup, int pSeniorityMonths) {
   if (pGroup.compareTo('E') > 0) {
-    return null;
+    if (pSeniorityMonths >= 36) {
+      return (3, true);
+    }
+
+    return (pSeniorityMonths >= 24 ? 2 : 1, false);
   }
   if (pGroup == 'E' && pSeniorityMonths >= 36) {
-    return 3;
+    return (3, false);
   }
 
-  return pSeniorityMonths >= 24 ? 2 : 1;
+  return (pSeniorityMonths >= 24 ? 2 : 1, false);
 }
 
 /// Les droits du groupe [pGroup] (A à I) après [pSeniorityMonths] mois d'ancienneté.
@@ -86,7 +92,7 @@ List<ConventionRight> metallurgyRights(String pGroup, int? pSeniorityMonths) {
   final vMonths = pSeniorityMonths ?? 0;
   final vManager = pGroup.compareTo('E') > 0;
   final vTrial = metallurgyTrialMonths(pGroup);
-  final vNotice = pSeniorityMonths == null ? null : metallurgyNoticeMonths(pGroup, vMonths);
+  final vNotice = pSeniorityMonths == null ? null : metallurgyNotice(pGroup, vMonths);
 
   ConventionRight family(RightKey pKey, [RightValue? pValue]) => ConventionRight(
     key: pKey,
@@ -138,7 +144,7 @@ List<ConventionRight> metallurgyRights(String pGroup, int? pSeniorityMonths) {
     ConventionRight(
       key: RightKey.trialPeriod,
       group: RightGroup.leaving,
-      convention: vTrial == null ? null : RightValue(RightUnit.months, vTrial),
+      convention: RightValue(RightUnit.months, vTrial),
       verdict: RightVerdict.lawLink,
       conventionUrl: _metalText,
       lawUrl: _law('l1221-19'),
@@ -146,7 +152,9 @@ List<ConventionRight> metallurgyRights(String pGroup, int? pSeniorityMonths) {
     ConventionRight(
       key: RightKey.notice,
       group: RightGroup.leaving,
-      convention: vNotice == null ? null : RightValue(RightUnit.months, vNotice),
+      convention: vNotice == null
+          ? null
+          : RightValue(RightUnit.months, vNotice.$1, vNotice.$2 ? 1 : 0),
       verdict: RightVerdict.lawLink,
       conventionUrl: _metalText,
       lawUrl: _law('l1234-1'),

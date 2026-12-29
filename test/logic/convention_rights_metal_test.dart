@@ -25,28 +25,20 @@ void main() {
   });
 
   test('essai, maladie et préavis suivent le groupe et l\'ancienneté', () {
-    expect(metallurgyTrialMonths('A'), 2);
-    expect(metallurgyTrialMonths('D'), 3);
-    expect(metallurgyTrialMonths('F'), isNull);
+    expect(['A', 'B', 'C', 'D', 'E', 'F', 'I'].map(metallurgyTrialMonths), [2, 2, 2, 3, 3, 4, 4]);
     expect([0, 11, 12, 59, 60, 119, 120, 179, 180].map(metallurgySickDays), [
-      0,
-      0,
-      90,
-      90,
-      120,
-      120,
-      150,
-      150,
-      180,
+      0, 0, 90, 90, 120, 120, 150, 150, 180,
     ]);
-    expect(metallurgyNoticeMonths('B', 23), 1);
-    expect(metallurgyNoticeMonths('B', 24), 2);
-    expect(metallurgyNoticeMonths('E', 36), 3);
-    expect(metallurgyNoticeMonths('E', 30), 2);
-    expect(metallurgyNoticeMonths('G', 60), isNull);
+    expect(metallurgyNotice('B', 23), (1, false));
+    expect(metallurgyNotice('B', 24), (2, false));
+    expect(metallurgyNotice('E', 36), (3, false));
+    expect(metallurgyNotice('E', 30), (2, false));
+    expect(metallurgyNotice('G', 23), (1, false));
+    expect(metallurgyNotice('G', 30), (2, false));
+    expect(metallurgyNotice('G', 60), (3, true));
   });
 
-  test('un groupe D a des valeurs, un cadre n\'a que des liens', () {
+  test('un groupe D a des valeurs, un cadre a des minimums', () {
     final vTechnician = metallurgyRights('D', 70);
     expect(find(vTechnician, RightKey.sickPay).convention?.amount, 120);
     expect(find(vTechnician, RightKey.trialPeriod).convention?.amount, 3);
@@ -55,10 +47,9 @@ void main() {
 
     final vManager = metallurgyRights('G', 70);
     expect(find(vManager, RightKey.sickPay).convention, isNull);
-    expect(find(vManager, RightKey.trialPeriod).convention, isNull);
-    expect(find(vManager, RightKey.notice).convention, isNull);
+    expect(find(vManager, RightKey.trialPeriod).convention?.amount, 4);
+    expect(find(vManager, RightKey.notice).convention?.extra, 1);
     expect(find(vManager, RightKey.dismissalPay).verdict, RightVerdict.lawLink);
-    expect(metallurgyRights('A', null).length, vManager.length);
     expect(find(metallurgyRights('A', null), RightKey.notice).convention, isNull);
   });
 
