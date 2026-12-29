@@ -84,7 +84,9 @@ class YearCostsScreen extends StatelessWidget {
                         : vTexts.yearCostsLess(money(-vDelta)),
                     key: const Key('year-costs-delta'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: vDelta > 0 ? Colors.amber.shade600 : Colors.green.shade400),
+                    style: TextStyle(
+                      color: vDelta > 0 ? Colors.amber.shade600 : Colors.green.shade400,
+                    ),
                   ),
                 ),
               part(

@@ -24,9 +24,7 @@ const refinanceFileFeesCents = 100000;
   int pMarketBp = marketLoanRateBp,
 }) {
   final vState = loanState(pLoan, pNow);
-  if (vState.finished ||
-      vState.paymentsLeft < 36 ||
-      pLoan.rateBp < pMarketBp + refinanceGapBp) {
+  if (vState.finished || vState.paymentsLeft < 36 || pLoan.rateBp < pMarketBp + refinanceGapBp) {
     return null;
   }
   final vSixMonths = (vState.remainingCents * pLoan.rateBp / 20000).round();

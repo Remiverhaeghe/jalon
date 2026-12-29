@@ -150,9 +150,8 @@ class MoneyOverviewScreen extends StatelessWidget {
                   ).totalCents,
                   pLanguage: vLanguage,
                 ),
-                pOnTap: () => open(
-                  () => YearCostsScreen(settings: settings, now: now, papers: papers),
-                ),
+                pOnTap: () =>
+                    open(() => YearCostsScreen(settings: settings, now: now, papers: papers)),
               ),
               _tile(
                 pContext,
