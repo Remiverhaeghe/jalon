@@ -169,7 +169,9 @@ DateTime? _issued(List<String> pLines, DateTime pNow) {
 }
 
 /// Forme juridique qui suit le nom d'une société sur la ligne d'adresse de l'expéditeur.
-final _legalForm = RegExp(r'^[^,;]{2,40}?\b(gmbh|sarl|sasu|sas|s\.a\.|ltd|inc|ag|bv|nv|srl|spa|sl)\b');
+final _legalForm = RegExp(
+  r'^[^,;]{2,40}?\b(gmbh|sarl|sasu|sas|s\.a\.|ltd|inc|ag|bv|nv|srl|spa|sl)\b',
+);
 
 /// Fournisseur probable : le nom suivi d'une forme juridique en tête de facture (« Exemple GmbH,
 /// adresse… »), sinon la première ligne d'en-tête qui ressemble à un nom.
