@@ -11,6 +11,7 @@ int? retentionYears(PaperKind pKind) => switch (pKind) {
   PaperKind.identity => null,
   PaperKind.lifeInsurance => null,
   PaperKind.pensionStatement => null,
+  PaperKind.investmentSheet => null,
   PaperKind.other => null,
   PaperKind.rentReceipt => 3,
   PaperKind.taxNotice => 3,

@@ -10,9 +10,11 @@ import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:image_picker/image_picker.dart';
 
+import '../logic/eml_reader.dart';
 import '../logic/proof_crypto.dart';
 import '../logic/proof_kind.dart';
 import 'document_scanner.dart';
+import 'eml_import.dart';
 import 'key_vault.dart';
 import 'pdf_text.dart';
 import 'pdf_pages.dart';
@@ -101,6 +103,10 @@ Future<List<PickedProof>> pickSystemPdfs() async {
     final vBytes = await vFile.readAsBytes();
     if (looksLikePdf(vBytes)) {
       rPicked.add(PickedProof('pdf', () async => vBytes));
+    } else if (looksLikeEml(vBytes)) {
+      for (final vPart in await filesOfEml(vBytes)) {
+        rPicked.add(PickedProof(proofExtensionOf(vPart) ?? 'pdf', () async => vPart));
+      }
     }
   }
 
@@ -191,13 +197,15 @@ class FileProofStore implements ProofStore {
     List<Uint8List> pFiles,
   ) async {
     final rKept = <(String, String)>[];
-    for (final vBytes in pFiles) {
-      final vExtension = proofExtensionOf(vBytes);
-      if (vExtension == null) {
-        continue;
+    for (final vFile in pFiles) {
+      for (final vBytes in looksLikeEml(vFile) ? await filesOfEml(vFile) : [vFile]) {
+        final vExtension = proofExtensionOf(vBytes);
+        if (vExtension == null) {
+          continue;
+        }
+        final vId = pNewId();
+        rKept.add((vId, await _keep(vId, PickedProof(vExtension, () async => vBytes))));
       }
-      final vId = pNewId();
-      rKept.add((vId, await _keep(vId, PickedProof(vExtension, () async => vBytes))));
     }
 
     return rKept;
