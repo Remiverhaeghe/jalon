@@ -29,6 +29,8 @@ void main() {
     expect(vResult.months, 3);
     expect(vResult.firstPayment, DateTime(2027, 1, 5));
     expect(vResult.monthlyCents, 50000);
+    expect(vResult.insuranceCents, 1500);
+    expect(vResult.interestCents, 58200);
   });
 
   test('un texte sans taux, sans crédit accordé ou sans ligne n\'est pas un tableau', () {

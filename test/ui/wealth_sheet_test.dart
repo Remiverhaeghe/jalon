@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/l10n/gen/app_localizations_fr.dart';
 import 'package:jalon/logic/loans.dart';
 import 'package:jalon/logic/net_worth.dart';
+import 'package:jalon/logic/real_worth.dart';
 import 'package:jalon/ui/profile_sheet_share.dart';
 
 void main() {
@@ -44,4 +45,39 @@ void main() {
     expect(vLines.where((pLine) => pLine.startsWith('Prêt fini')), isEmpty);
     expect(wealthSheetLines(vTexts, const [], const [], DateTime(2026, 12, 28), money), isEmpty);
   });
+
+  test(
+    'la fiche ajoute l\'organisme, les frais par an et le net après impôt quand ils sont connus',
+    () {
+      final vLines = wealthSheetLines(
+        vTexts,
+        [
+          Holding(
+            id: 'b',
+            name: 'Assurance vie fictive',
+            kind: HoldingKind.blocked,
+            cents: 2000000,
+            place: HoldingPlace.lifeInsurance,
+            openedOn: DateTime(2022),
+          ),
+        ],
+        const [],
+        DateTime(2026, 12, 28),
+        money,
+        pCosts: const [
+          HoldingCosts(
+            holdingId: 'b',
+            organization: 'Banque fictive',
+            investedCents: 1500000,
+            annualFeeBp: 85,
+          ),
+        ],
+      );
+
+      final vLine = vLines.where((pLine) => pLine.startsWith('Assurance vie fictive')).single;
+      expect(vLine, contains('Banque fictive'));
+      expect(vLine, contains('Frais de gestion'));
+      expect(vLine, contains('net après impôt'));
+    },
+  );
 }

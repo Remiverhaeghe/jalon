@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/profile_sheet.dart';
 import '../logic/profiles.dart';
+import '../state/holding_costs_store.dart';
 import '../state/holdings_store.dart';
 import '../state/loans_store.dart';
 import '../logic/agenda.dart';
@@ -218,6 +219,7 @@ class _BackupScreenState extends State<BackupScreen> {
       pIdentities: _sheetIdentities(),
       pHoldings: inView(pSettings.holdings, pSettings.profileView, (pOne) => pOne.ownerId),
       pLoans: inView(pSettings.loans, pSettings.profileView, (pOne) => pOne.ownerId),
+      pCosts: pSettings.holdingCosts,
     );
     if (!vDone && mounted) {
       setState(() => _message = pTexts.profileSheetEmpty);

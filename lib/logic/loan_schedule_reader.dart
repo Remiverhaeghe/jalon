@@ -7,6 +7,8 @@ import 'euro_amount.dart';
 import 'tax_notice.dart';
 
 /// Ce que dit un tableau d'amortissement. [monthlyCents] est l'échéance assurance comprise.
+/// [insuranceCents] et [interestCents] sont les totaux de la colonne assurance (groupe et frais) et de
+/// la colonne intérêts sur toutes les échéances.
 typedef LoanSchedule = ({
   String name,
   int principalCents,
@@ -14,6 +16,8 @@ typedef LoanSchedule = ({
   int months,
   DateTime firstPayment,
   int monthlyCents,
+  int insuranceCents,
+  int interestCents,
 });
 
 final _rate = RegExp(r'taux fixe actuel[^:]*:\s*(\d+),(\d{1,2})\s*%');
@@ -28,7 +32,7 @@ LoanSchedule? readLoanSchedule(String pText) {
     return null;
   }
   final vSeen = <DateTime>{};
-  final vRows = <({DateTime date, int capitalDue, int payment})>[];
+  final vRows = <({DateTime date, int capitalDue, int payment, int interest, int insurance})>[];
   for (final vLine in vFolded.split('\n')) {
     final vMatch = _row.firstMatch(vLine);
     if (vMatch == null) {
@@ -45,7 +49,13 @@ LoanSchedule? readLoanSchedule(String pText) {
     if (vAmounts.contains(null) || !vSeen.add(vDate)) {
       continue;
     }
-    vRows.add((date: vDate, capitalDue: vAmounts[0]!, payment: vAmounts[4]!));
+    vRows.add((
+      date: vDate,
+      capitalDue: vAmounts[0]!,
+      payment: vAmounts[4]!,
+      interest: vAmounts[2]!,
+      insurance: vAmounts[3]!,
+    ));
   }
   if (vRows.isEmpty) {
     return null;
@@ -61,6 +71,8 @@ LoanSchedule? readLoanSchedule(String pText) {
     months: vRows.length,
     firstPayment: vFirst.date,
     monthlyCents: vFirst.payment,
+    insuranceCents: vRows.fold(0, (pSum, pRow) => pSum + pRow.insurance),
+    interestCents: vRows.fold(0, (pSum, pRow) => pSum + pRow.interest),
   );
 }
 

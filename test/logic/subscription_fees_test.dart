@@ -65,4 +65,14 @@ void main() {
     expect(vResult.biggestCents, 1800);
     expect(bankFees(const []).totalCents, 0);
   });
+
+  test('les frais lus sur six mois de relevés sont ramenés à un an', () {
+    final vLines = [
+      StatementLine(date: DateTime(2026, 1, 3), label: 'COTISATION CARTE VISA', cents: -1800),
+      StatementLine(date: DateTime(2026, 6, 20), label: 'SUPERMARCHE', cents: -900),
+    ];
+
+    expect(bankFeesPerYear(vLines), 3600);
+    expect(bankFeesPerYear([vLines.last]), 0);
+  });
 }

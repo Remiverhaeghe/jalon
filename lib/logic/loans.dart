@@ -17,6 +17,7 @@ class Loan {
     required this.firstPayment,
     this.ownerId = '',
     this.rentalUnitId = '',
+    this.insuranceCents = 0,
   });
 
   final String id;
@@ -41,6 +42,10 @@ class Loan {
   /// dépenses.
   final String rentalUnitId;
 
+  /// Total de l'assurance et des frais du prêt sur toute sa durée, lu du tableau d'amortissement ;
+  /// 0 quand il n'est pas connu.
+  final int insuranceCents;
+
   Loan withRentalUnit(String pUnitId) => Loan(
     id: id,
     name: name,
@@ -50,6 +55,7 @@ class Loan {
     firstPayment: firstPayment,
     ownerId: ownerId,
     rentalUnitId: pUnitId,
+    insuranceCents: insuranceCents,
   );
 
   /// Mensualité, arrondie au centime ; le dernier mois absorbe l'écart d'arrondi.
@@ -75,6 +81,7 @@ class Loan {
     'first': dateToJson(firstPayment),
     if (ownerId.isNotEmpty) 'owner': ownerId,
     if (rentalUnitId.isNotEmpty) 'unit': rentalUnitId,
+    if (insuranceCents > 0) 'ins': insuranceCents,
   };
 
   static Loan? fromJson(Object? pJson) {
@@ -108,6 +115,7 @@ class Loan {
       firstPayment: vFirst,
       ownerId: pJson['owner'] is String ? (pJson['owner']! as String) : '',
       rentalUnitId: pJson['unit'] is String ? (pJson['unit']! as String) : '',
+      insuranceCents: pJson['ins'] is int ? pJson['ins']! as int : 0,
     );
   }
 }

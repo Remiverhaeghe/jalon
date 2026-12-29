@@ -7,6 +7,7 @@ import '../logic/loans.dart';
 import '../logic/net_worth.dart';
 import '../logic/money.dart';
 import '../logic/profile_sheet.dart';
+import '../logic/real_worth.dart';
 import '../logic/text_pdf.dart';
 import '../storage/file_sharer.dart';
 import 'holdings_screen.dart' show placeLabel;
@@ -47,8 +48,9 @@ List<String> wealthSheetLines(
   List<Holding> pHoldings,
   List<Loan> pLoans,
   DateTime pNow,
-  String Function(int) pMoney,
-) {
+  String Function(int) pMoney, {
+  List<HoldingCosts> pCosts = const [],
+}) {
   final vOpenLoans = [
     for (final vLoan in pLoans)
       if (loanState(vLoan, pNow).paymentsLeft > 0) vLoan,
@@ -59,7 +61,12 @@ List<String> wealthSheetLines(
       '',
       '# ${pTexts.holdingsWhere}',
       for (final vOne in pHoldings)
-        '${vOne.name} · ${placeLabel(pTexts, placeOf(vOne))} · ${pMoney(vOne.cents)}',
+        [
+          vOne.name,
+          placeLabel(pTexts, placeOf(vOne)),
+          pMoney(vOne.cents),
+          ..._costParts(pTexts, vOne, pCosts, pNow, pMoney),
+        ].join(' · '),
     ],
     if (vOpenLoans.isNotEmpty) ...[
       '',
@@ -67,6 +74,29 @@ List<String> wealthSheetLines(
       for (final vLoan in vOpenLoans)
         '${vLoan.name} · ${pTexts.loansFreed(pMoney(vLoan.paymentCents))}',
     ],
+  ];
+}
+
+/// Ce que la fiche ajoute à un placement quand ses coûts sont connus : l'organisme, les frais de
+/// gestion par an et ce qu'il reste après l'impôt d'un retrait.
+List<String> _costParts(
+  AppLocalizations pTexts,
+  Holding pHolding,
+  List<HoldingCosts> pCosts,
+  DateTime pNow,
+  String Function(int) pMoney,
+) {
+  final vOwn = pCosts.where((pOne) => pOne.holdingId == pHolding.id).firstOrNull;
+  if (vOwn == null) {
+    return const [];
+  }
+  final vWorth = realWorth(pHolding, vOwn, pHolding.openedOn, pNow);
+  final vFees = yearlyFeeCents(pHolding, vOwn);
+
+  return [
+    if (vOwn.organization.isNotEmpty) vOwn.organization,
+    if (vFees > 0) pTexts.realWorthFees(pMoney(vFees)),
+    if (vWorth.known) pTexts.sheetNetAfterTax(pMoney(vWorth.netCents)),
   ];
 }
 
@@ -80,6 +110,7 @@ Future<bool> shareProfileSheet(
   Iterable<SheetIdentity> pIdentities = const [],
   List<Holding> pHoldings = const [],
   List<Loan> pLoans = const [],
+  List<HoldingCosts> pCosts = const [],
 }) async {
   final vTexts = AppLocalizations.of(pContext);
   final vLocale = Localizations.localeOf(pContext);
@@ -96,7 +127,7 @@ Future<bool> shareProfileSheet(
       DateFormat.yMd(vLocale.toString()),
       money,
     ),
-    ...wealthSheetLines(vTexts, pHoldings, pLoans, pNow, money),
+    ...wealthSheetLines(vTexts, pHoldings, pLoans, pNow, money, pCosts: pCosts),
   ];
   final vBytes = await buildTextPdf(vTexts.profileSheetTitle(pName), vLines);
   await pSharer.shareBytes('jalon-fiche.pdf', vBytes, pMime: 'application/pdf');

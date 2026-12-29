@@ -114,6 +114,16 @@ class LoansScreen extends StatelessWidget {
               pTexts.loansInterestYear(now.year - 1, pMoney(vLastYear)),
               key: Key('loan-interest-year-${pLoan.id}'),
             ),
+          if (pLoan.insuranceCents > 0)
+            Text(
+              pTexts.loansInsurance(
+                pMoney(pLoan.insuranceCents),
+                pMoney(
+                  pLoan.paymentCents * pLoan.months - pLoan.principalCents + pLoan.insuranceCents,
+                ),
+              ),
+              key: Key('loan-cost-${pLoan.id}'),
+            ),
           if (settings.rental.units.isNotEmpty)
             PopupMenuButton<String>(
               key: Key('loan-unit-${pLoan.id}'),

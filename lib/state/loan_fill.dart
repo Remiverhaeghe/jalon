@@ -28,7 +28,8 @@ Future<bool> fillLoan(
       vOld.principalCents == pSchedule.principalCents &&
       vOld.rateBp == pSchedule.rateBp &&
       vOld.months == pSchedule.months &&
-      vOld.firstPayment == pSchedule.firstPayment) {
+      vOld.firstPayment == pSchedule.firstPayment &&
+      vOld.insuranceCents == pSchedule.insuranceCents) {
     return false;
   }
   final vLoan = Loan(
@@ -39,6 +40,8 @@ Future<bool> fillLoan(
     months: pSchedule.months,
     firstPayment: pSchedule.firstPayment,
     ownerId: vOld?.ownerId ?? pOwnerId,
+    rentalUnitId: vOld?.rentalUnitId ?? '',
+    insuranceCents: pSchedule.insuranceCents,
   );
   await pSettings.setLoan(vLoan);
   pUndo?.add(() => vOld == null ? pSettings.removeLoan(vLoan.id) : pSettings.setLoan(vOld));
