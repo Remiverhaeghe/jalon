@@ -1096,6 +1096,8 @@
   "@loansInterestYear": {"placeholders": {"year": {"type": "int"}, "amount": {"type": "String"}}},
   "loansInsurance": "Insurance and fees: {insurance} · total cost of the loan: {total}",
   "@loansInsurance": {"placeholders": {"insurance": {"type": "String"}, "total": {"type": "String"}}},
+  "loansRefinanceAlert": "A buy-back at {rate}% would save about {amount}, fees included",
+  "@loansRefinanceAlert": {"placeholders": {"rate": {"type": "String"}, "amount": {"type": "String"}}},
   "loansUnitLink": "Link to a rental",
   "loansUnitLinked": "Rental: {name}",
   "@loansUnitLinked": {"placeholders": {"name": {"type": "String"}}},
