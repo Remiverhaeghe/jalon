@@ -23,4 +23,18 @@ Frais sur versements : 2,00 %
     expect(readLifeInsuranceCosts('Frais de gestion : 85 %')?.annualFeeBp, isNull);
     expect(readLifeInsuranceCosts('Rappel total des versements : 1 000 €'), isNull);
   });
+
+  test('la répartition entre fonds en euros et unités de compte se lit aussi', () {
+    const vText = '''
+Fonds en euros : 12 000,00 €
+Unités de compte : 8 000,00 €
+Frais de gestion sur les unités de compte : 0,85 %
+''';
+
+    final vCosts = readLifeInsuranceCosts(vText)!;
+
+    expect(vCosts.euroCents, 1200000);
+    expect(vCosts.unitsCents, 800000);
+    expect(vCosts.annualFeeBp, 85);
+  });
 }

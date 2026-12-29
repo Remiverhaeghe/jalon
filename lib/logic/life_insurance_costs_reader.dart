@@ -7,7 +7,14 @@ import 'euro_amount.dart';
 import 'tax_notice.dart';
 
 class LifeInsuranceCosts {
-  const LifeInsuranceCosts({this.investedCents, this.annualFeeBp, this.entryFeeBp, this.openedOn});
+  const LifeInsuranceCosts({
+    this.investedCents,
+    this.annualFeeBp,
+    this.entryFeeBp,
+    this.openedOn,
+    this.euroCents,
+    this.unitsCents,
+  });
 
   /// Total des versements depuis l'ouverture.
   final int? investedCents;
@@ -21,8 +28,17 @@ class LifeInsuranceCosts {
   /// Date d'effet du contrat.
   final DateTime? openedOn;
 
+  /// Part du contrat sur le fonds en euros et sur les unités de compte.
+  final int? euroCents;
+  final int? unitsCents;
+
   bool get isEmpty =>
-      investedCents == null && annualFeeBp == null && entryFeeBp == null && openedOn == null;
+      investedCents == null &&
+      annualFeeBp == null &&
+      entryFeeBp == null &&
+      openedOn == null &&
+      euroCents == null &&
+      unitsCents == null;
 }
 
 final _percent = RegExp(r'(\d{1,2}(?:[.,]\d{1,3})?)\s*%');
@@ -42,6 +58,8 @@ LifeInsuranceCosts? readLifeInsuranceCosts(String pText) {
   int? vFee;
   int? vEntry;
   DateTime? vOpened;
+  int? vEuro;
+  int? vUnits;
   for (final vLine in foldKeepingLayout(pText).split('\n')) {
     final vInvestedAt = RegExp(
       r'(?:total|cumul)\s+(?:des\s+)?versements?|versements?\s+cumules?',
@@ -51,6 +69,20 @@ LifeInsuranceCosts? readLifeInsuranceCosts(String pText) {
       final vCents = vAmount == null ? null : parseEuroCents(vAmount);
       if (vCents != null && vCents > 0) {
         vInvested = vCents;
+      }
+    }
+    if (!vLine.contains('frais') && !vLine.contains('rappel')) {
+      final vEuroAt = RegExp(r'(?:fonds|support)s?\s+(?:en\s+)?euros?').firstMatch(vLine);
+      if (vEuroAt != null) {
+        final vAmount = _euros.firstMatch(vLine.substring(vEuroAt.end))?.group(1);
+        final vCents = vAmount == null ? null : parseEuroCents(vAmount);
+        vEuro = vCents != null && vCents > 0 ? vCents : vEuro;
+      }
+      final vUnitsAt = RegExp(r'unites?\s+de\s+compte|supports?\s+uc').firstMatch(vLine);
+      if (vUnitsAt != null) {
+        final vAmount = _euros.firstMatch(vLine.substring(vUnitsAt.end))?.group(1);
+        final vCents = vAmount == null ? null : parseEuroCents(vAmount);
+        vUnits = vCents != null && vCents > 0 ? vCents : vUnits;
       }
     }
     final vFeeAt = RegExp(r'frais\s+de\s+gestion').firstMatch(vLine);
@@ -78,6 +110,8 @@ LifeInsuranceCosts? readLifeInsuranceCosts(String pText) {
     annualFeeBp: vFee,
     entryFeeBp: vEntry,
     openedOn: vOpened,
+    euroCents: vEuro,
+    unitsCents: vUnits,
   );
 
   return vCosts.isEmpty ? null : vCosts;

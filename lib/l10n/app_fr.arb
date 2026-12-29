@@ -1020,6 +1020,8 @@
   "@realWorthFees": {"placeholders": {"amount": {"type": "String"}}},
   "realWorthReturn": "Rendement : {rate} % par an",
   "@realWorthReturn": {"placeholders": {"rate": {"type": "String"}}},
+  "realWorthSplit": "Fonds euros {euro} % · unités de compte {units} %",
+  "@realWorthSplit": {"placeholders": {"euro": {"type": "int"}, "units": {"type": "int"}}},
   "realWorthLine": "Net {net} · gain {gain}",
   "@realWorthLine": {"placeholders": {"net": {"type": "String"}, "gain": {"type": "String"}}},
   "placementTitle": "Où placer mon argent",

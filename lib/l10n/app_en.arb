@@ -984,6 +984,8 @@
   "@realWorthFees": {"placeholders": {"amount": {"type": "String"}}},
   "realWorthReturn": "Return: {rate} % a year",
   "@realWorthReturn": {"placeholders": {"rate": {"type": "String"}}},
+  "realWorthSplit": "Euro fund {euro}% · unit-linked {units}%",
+  "@realWorthSplit": {"placeholders": {"euro": {"type": "int"}, "units": {"type": "int"}}},
   "realWorthLine": "Net {net} · gain {gain}",
   "@realWorthLine": {"placeholders": {"net": {"type": "String"}, "gain": {"type": "String"}}},
   "placementTitle": "Where to put my money",

@@ -207,6 +207,8 @@ Date d'effet : 12/03/2015
 Total des versements : 15 000,00 €
 Frais de gestion : 0,85 %
 Frais sur versements : 2,00 %
+Fonds en euros : 12 000,00 €
+Unités de compte : 8 000,00 €
 = Valeur de votre épargne au 31/12/2025 20 000,00 €
 ''';
       Future<Set<PaperFill>> fill() => fillFromPaper(
@@ -223,6 +225,7 @@ Frais sur versements : 2,00 %
       expect(vCosts.investedCents, 1500000);
       expect(vCosts.annualFeeBp, 85);
       expect(vCosts.entryFeesCents, 30000);
+    expect(vCosts.euroPercent, 60);
       expect(vSetup.settings.holdings.single.openedOn, DateTime(2015, 3, 12));
       expect(await fill(), isEmpty);
     },

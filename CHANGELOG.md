@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Papiers : le contrat ou le relevé d'assurance vie importé donne aussi la part du fonds en euros et des unités de compte, affichée dans « Ce que j'ai vraiment ».
 - Ce que j'ai vraiment : simulation d'un retrait partiel (ce qu'on touche après impôt, au prorata du gain), frais de gestion en euros par an avec un signal au-dessus de 1 %, et rendement moyen par an de chaque placement pour les comparer.
 - Papiers : un relevé ou un contrat d'assurance vie importé remplit aussi, tout seul, le total versé, les frais de gestion, les frais sur versements et la date d'effet de « Ce que j'ai vraiment », sans écraser ce qui a été saisi à la main.
 - Mon argent : « Ce que j'ai vraiment » donne la valeur de chaque placement après l'impôt d'un retrait (assurance vie, PEA, compte-titres, épargne salariale), par banque et organisme, avec les frais de gestion, d'entrée et de courtage et un feu qui dit si le placement rapporte plus qu'il ne coûte.
