@@ -282,8 +282,6 @@ Future<bool> _fillCosts(
     annualFeeBp: vBase.annualFeeBp > 0 ? vBase.annualFeeBp : (pRead.annualFeeBp ?? 0),
     entryFeesCents: vEntry,
     brokerageCents: vBase.brokerageCents,
-    ticker: vBase.ticker,
-    sharesMilli: vBase.sharesMilli,
   );
   var vChanged = vOld == null || vNew.toJson().toString() != vOld.toJson().toString();
   if (vChanged) {
