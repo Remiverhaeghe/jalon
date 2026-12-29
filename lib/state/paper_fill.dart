@@ -26,6 +26,7 @@ enum PaperFill {
   bill,
   settlement,
   loan,
+  loanContract,
   homeInsurance,
 }
 
@@ -114,6 +115,10 @@ Future<Set<PaperFill>> fillFromPaper({
     if (await fillLoan(pSettings, vSchedule, vOwner ?? '', pPapers.newId(), pUndo)) {
       rDone.add(PaperFill.loan);
     }
+  }
+  final vContract = pReading.loanContract;
+  if (vContract != null && await fillLoanContract(pSettings, vContract, pUndo)) {
+    rDone.add(PaperFill.loanContract);
   }
   final vHome = pReading.homeInsurance;
   if (pItems != null && vHome != null && pHomeInsuranceName != null) {
@@ -282,6 +287,8 @@ Future<bool> _fillCosts(
     brokerageCents: vBase.brokerageCents,
     euroCents: pRead.euroCents ?? vBase.euroCents,
     unitsCents: pRead.unitsCents ?? vBase.unitsCents,
+    ticker: vBase.ticker,
+    sharesMilli: vBase.sharesMilli,
   );
   var vChanged = vOld == null || vNew.toJson().toString() != vOld.toJson().toString();
   if (vChanged) {

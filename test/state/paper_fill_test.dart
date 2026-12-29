@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/identity_documents.dart';
 import 'package:jalon/logic/item.dart';
+import 'package:jalon/logic/loans.dart';
 import 'package:jalon/logic/net_worth.dart';
 import 'package:jalon/state/holding_costs_store.dart';
 import 'package:jalon/state/holdings_store.dart';
@@ -335,6 +336,42 @@ Les progressions de ces taux sont les suivantes pour 2026 :
     expect(await fill(loanText.replaceAll('2,50 %', '2,40 %')), {PaperFill.loan});
     expect(vSetup.settings.loans.single.rateBp, 240);
     expect(vSetup.settings.loans, hasLength(1));
+
+    await runUndo(vUndo);
+    expect(vSetup.settings.loans, isEmpty);
+  });
+
+  const offerText = '''
+ OFFRE DE PRÊT (fictive)
+ Montant du prêt : 90 000,00 €
+ Frais de dossier : 900,00 €
+ Assurance emprunteur : garantie jusqu'au 05/02/2027
+''';
+
+  test('une offre de prêt complète le crédit de même capital, sans en créer', () async {
+    final vSetup = await _setup();
+    final vUndo = <Future<void> Function()>[];
+    Future<Set<PaperFill>> fill(String pText) => fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.other),
+      pReading: readPaper(pText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    expect(await fill(offerText), isEmpty);
+    expect(vSetup.settings.loans, isEmpty);
+
+    await fill(loanText);
+    expect(await fill(offerText), {PaperFill.loanContract});
+    final vLoan = vSetup.settings.loans.single;
+    expect(vLoan.fileFeesCents, 90000);
+    expect(vLoan.insuranceEnd, DateTime(2027, 2, 5));
+    expect(Loan.fromJson(vLoan.toJson())!.insuranceEnd, DateTime(2027, 2, 5));
+    expect(Loan.fromJson(vLoan.toJson())!.fileFeesCents, 90000);
+
+    expect(await fill(offerText), isEmpty);
 
     await runUndo(vUndo);
     expect(vSetup.settings.loans, isEmpty);
