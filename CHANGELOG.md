@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mode démonstration : Réglages → « Voir la démonstration » ouvre un foyer fictif complet (échéances, papiers, six bulletins, poste Syntec, crédit), entièrement en mémoire : aucune vraie donnée n'est lue ni touchée, rien ne part, rien n'est gardé à la fermeture.
 - Minimum de la convention : pour un poste Syntec, la fiche du poste lit le niveau sur le coefficient du bulletin, donne le minimum de la grille (accord du 26 juin 2024, applicable depuis le 1er janvier 2025, relevé au SMIC quand il passe dessus) et dit si le brut du dernier bulletin l'atteint ; sans Internet, la grille est dans l'appli, datée.
 - Dossier de dépôt sur le PC : « Récupérer du PC » range tout ce qui est dans `a-envoyer` d'un coup, et chaque fichier dont un papier est rangé passe dans le dossier `historique` du PC, daté, sans jamais écraser (le récepteur sait maintenant `POST /boite/traite`) ; ce qui n'est pas rangé reste dans la boîte.
 - Papiers envoyés au PC : le script de déchiffrement les range dans de vrais sous-dossiers (sujet, sorte, année), sous un nom qui dit le papier, sans jamais écraser un papier déjà rangé ; plusieurs fichiers d'un coup avec une seule saisie de la clé, et `--sortie` pour choisir le dossier.
