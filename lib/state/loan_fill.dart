@@ -1,6 +1,7 @@
 import '../logic/due.dart';
 import '../logic/home_insurance_reader.dart';
 import '../logic/item.dart';
+import '../logic/loan_contract_reader.dart';
 import '../logic/loan_schedule_reader.dart';
 import '../logic/loans.dart';
 import 'items_controller.dart';
@@ -42,9 +43,40 @@ Future<bool> fillLoan(
     ownerId: vOld?.ownerId ?? pOwnerId,
     rentalUnitId: vOld?.rentalUnitId ?? '',
     insuranceCents: pSchedule.insuranceCents,
+    fileFeesCents: vOld?.fileFeesCents ?? 0,
+    insuranceEnd: vOld?.insuranceEnd,
   );
   await pSettings.setLoan(vLoan);
   pUndo?.add(() => vOld == null ? pSettings.removeLoan(vLoan.id) : pSettings.setLoan(vOld));
+
+  return true;
+}
+
+/// Reprend les frais de dossier et la fin d'assurance lus d'une offre de prêt dans le crédit de même
+/// capital (ou le seul crédit quand le capital n'est pas lu). Rien n'est créé : sans crédit sûr, rien
+/// ne change. Renvoie faux quand rien ne change.
+Future<bool> fillLoanContract(
+  SettingsController pSettings,
+  LoanContract pContract,
+  List<Future<void> Function()>? pUndo,
+) async {
+  final vPrincipal = pContract.principalCents;
+  final vCandidates = vPrincipal == null
+      ? pSettings.loans.toList()
+      : pSettings.loans.where((pLoan) => pLoan.principalCents == vPrincipal).toList();
+  if (vCandidates.length != 1) {
+    return false;
+  }
+  final vOld = vCandidates.single;
+  final vNew = vOld.withContract(
+    pFileFeesCents: pContract.fileFeesCents,
+    pInsuranceEnd: pContract.insuranceEnd,
+  );
+  if (vNew.fileFeesCents == vOld.fileFeesCents && vNew.insuranceEnd == vOld.insuranceEnd) {
+    return false;
+  }
+  await pSettings.setLoan(vNew);
+  pUndo?.add(() => pSettings.setLoan(vOld));
 
   return true;
 }

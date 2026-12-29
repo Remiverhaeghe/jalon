@@ -18,6 +18,8 @@ class Loan {
     this.ownerId = '',
     this.rentalUnitId = '',
     this.insuranceCents = 0,
+    this.fileFeesCents = 0,
+    this.insuranceEnd,
   });
 
   final String id;
@@ -46,6 +48,12 @@ class Loan {
   /// 0 quand il n'est pas connu.
   final int insuranceCents;
 
+  /// Frais de dossier payés à la mise en place du prêt, lus de l'offre ; 0 quand ils ne sont pas connus.
+  final int fileFeesCents;
+
+  /// Date où l'assurance emprunteur s'arrête, lue de l'offre ; null quand elle n'est pas connue.
+  final DateTime? insuranceEnd;
+
   Loan withRentalUnit(String pUnitId) => Loan(
     id: id,
     name: name,
@@ -56,6 +64,23 @@ class Loan {
     ownerId: ownerId,
     rentalUnitId: pUnitId,
     insuranceCents: insuranceCents,
+    fileFeesCents: fileFeesCents,
+    insuranceEnd: insuranceEnd,
+  );
+
+  /// Ce crédit avec les frais de dossier et la fin d'assurance lus de son offre de prêt.
+  Loan withContract({int? pFileFeesCents, DateTime? pInsuranceEnd}) => Loan(
+    id: id,
+    name: name,
+    principalCents: principalCents,
+    rateBp: rateBp,
+    months: months,
+    firstPayment: firstPayment,
+    ownerId: ownerId,
+    rentalUnitId: rentalUnitId,
+    insuranceCents: insuranceCents,
+    fileFeesCents: pFileFeesCents ?? fileFeesCents,
+    insuranceEnd: pInsuranceEnd ?? insuranceEnd,
   );
 
   /// Mensualité, arrondie au centime ; le dernier mois absorbe l'écart d'arrondi.
@@ -82,6 +107,8 @@ class Loan {
     if (ownerId.isNotEmpty) 'owner': ownerId,
     if (rentalUnitId.isNotEmpty) 'unit': rentalUnitId,
     if (insuranceCents > 0) 'ins': insuranceCents,
+    if (fileFeesCents > 0) 'file': fileFeesCents,
+    if (insuranceEnd != null) 'insend': dateToJson(insuranceEnd!),
   };
 
   static Loan? fromJson(Object? pJson) {
@@ -116,6 +143,8 @@ class Loan {
       ownerId: pJson['owner'] is String ? (pJson['owner']! as String) : '',
       rentalUnitId: pJson['unit'] is String ? (pJson['unit']! as String) : '',
       insuranceCents: pJson['ins'] is int ? pJson['ins']! as int : 0,
+      fileFeesCents: pJson['file'] is int ? pJson['file']! as int : 0,
+      insuranceEnd: dateFromJson(pJson['insend']),
     );
   }
 }

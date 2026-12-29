@@ -26,6 +26,7 @@ enum PaperFill {
   bill,
   settlement,
   loan,
+  loanContract,
   homeInsurance,
 }
 
@@ -114,6 +115,10 @@ Future<Set<PaperFill>> fillFromPaper({
     if (await fillLoan(pSettings, vSchedule, vOwner ?? '', pPapers.newId(), pUndo)) {
       rDone.add(PaperFill.loan);
     }
+  }
+  final vContract = pReading.loanContract;
+  if (vContract != null && await fillLoanContract(pSettings, vContract, pUndo)) {
+    rDone.add(PaperFill.loanContract);
   }
   final vHome = pReading.homeInsurance;
   if (pItems != null && vHome != null && pHomeInsuranceName != null) {
