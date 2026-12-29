@@ -137,6 +137,12 @@ class TestDechiffrer(unittest.TestCase):
         self.assertFalse(chemin.is_absolute())
         self.assertNotIn("..", chemin.parts)
 
+    def test_les_noms_reserves_de_windows_sont_ecartes(self):
+        chemin, _ = outil.papier_de(self._enveloppe("NUL.pdf", ["con", "COM1", "Travail "]))
+        self.assertEqual(chemin, Path("_con", "_COM1", "Travail", "_NUL.pdf"))
+        self.assertEqual(outil.nom_sur("a.pdf. "), "a.pdf")
+        self.assertEqual(outil.nom_sur("Console"), "Console")
+
     def test_un_dossier_qui_n_est_pas_une_liste_est_refuse(self):
         self.assertIsNone(outil.papier_de(self._enveloppe("a.pdf", "Travail")))
 

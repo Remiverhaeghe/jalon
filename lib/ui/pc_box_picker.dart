@@ -37,8 +37,9 @@ Future<int> archiveOnPc(
     try {
       await pLink.markDone(vBridge, pResult.names[vAt]);
       rDone++;
-    } on PcLinkException catch (pError) {
-      noteActivity('pont', 'historique du PC impossible : ${pError.reason}');
+    } on PcLinkException {
+      // Le motif peut citer l'adresse du PC : il ne va pas au journal
+      noteActivity('pont', 'historique du PC impossible', pLevel: LogLevel.warning);
     }
   }
 

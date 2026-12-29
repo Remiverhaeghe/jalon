@@ -108,6 +108,9 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('statements-more')), findsOneWidget);
+    // Lu : le relevé quitte la boîte du PC pour son historique
+    expect(vLink.box, isEmpty);
+    expect(vLink.history.keys, ['releve.csv']);
   });
 
   testWidgets('un fichier décoché reste sur le PC, et annuler ne lit rien', (pTester) async {
