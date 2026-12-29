@@ -118,7 +118,9 @@ class LoansScreen extends StatelessWidget {
             Text(
               pTexts.loansInsurance(
                 pMoney(pLoan.insuranceCents),
-                pMoney(pLoan.paymentCents * pLoan.months - pLoan.principalCents + pLoan.insuranceCents),
+                pMoney(
+                  pLoan.paymentCents * pLoan.months - pLoan.principalCents + pLoan.insuranceCents,
+                ),
               ),
               key: Key('loan-cost-${pLoan.id}'),
             ),

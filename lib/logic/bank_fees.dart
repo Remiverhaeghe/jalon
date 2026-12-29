@@ -45,7 +45,8 @@ int bankFeesPerYear(
     return 0;
   }
   final vDates = pLines.map((pLine) => pLine.date).toList()..sort();
-  final vMonths = (vDates.last.year * 12 + vDates.last.month) -
+  final vMonths =
+      (vDates.last.year * 12 + vDates.last.month) -
       (vDates.first.year * 12 + vDates.first.month) +
       1;
 
