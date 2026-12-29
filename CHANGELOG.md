@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mode démonstration : Réglages → « Voir la démonstration » ouvre un foyer fictif complet (échéances, papiers, six bulletins, poste Syntec, crédit), entièrement en mémoire : aucune vraie donnée n'est lue ni touchée, rien ne part, rien n'est gardé à la fermeture.
 - Papiers envoyés au PC : le script de déchiffrement les range dans de vrais sous-dossiers (sujet, sorte, année), sous un nom qui dit le papier, sans jamais écraser un papier déjà rangé ; plusieurs fichiers d'un coup avec une seule saisie de la clé, et `--sortie` pour choisir le dossier.
 - Bulletins : un changement de coefficient, de position, de statut, d'emploi ou d'employeur se lit en tête de la carte du poste (« Coefficient : de 120 à 150 »).
 - Accueil : un rappel doux quand le dernier avis d'impôt, la dernière attestation d'assurance ou le dernier relevé d'assurance vie rangés est trop ancien.
