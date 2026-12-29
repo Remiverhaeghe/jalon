@@ -72,4 +72,29 @@ void main() {
     expect(guideTarget(GuideStep.holdings), GuideTarget.holdings);
     expect(guideTarget(GuideStep.payslip), GuideTarget.papers);
   });
+
+  test('les objectifs ne gardent que leurs étapes, et le suivant saute ce qui est réglé', () {
+    expect(guideSteps(GuideGoal.all), GuideStep.values);
+    expect(guideSteps(GuideGoal.car), [GuideStep.car, GuideStep.homeInsurance]);
+    const vFacts = GuideFacts(loans: 1, rentalUnits: 1, cars: 1);
+
+    expect(guideState(GuideStep.rentalUnit, vFacts, const {}), GuideState.done);
+    expect(guideState(GuideStep.car, vFacts, const {}), GuideState.done);
+    expect(guideTarget(GuideStep.rentalUnit), GuideTarget.rental);
+    expect(guideTarget(GuideStep.car), GuideTarget.car);
+    expect(
+      guideNext(GuideStep.taxNotice, vFacts, {GuideStep.payslip}, GuideGoal.tax),
+      GuideStep.rentReceipt,
+    );
+    expect(
+      guideNext(GuideStep.rentReceipt, vFacts, {GuideStep.homeInsurance}, GuideGoal.car),
+      isNull,
+    );
+    expect(guideNext(GuideStep.pension, vFacts, const {}, GuideGoal.car), GuideStep.homeInsurance);
+    expect(guideMissing(vFacts, {GuideStep.payslip}, GuideGoal.tax), [
+      GuideStep.taxNotice,
+      GuideStep.rentReceipt,
+    ]);
+    expect(guideProgress(vFacts, {GuideStep.payslip}, GuideGoal.tax), (settled: 3, total: 5));
+  });
 }
