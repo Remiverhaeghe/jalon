@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Cours en ligne (éteints au départ) : avec le code d'un titre et son nombre de parts, « Ce que j'ai vraiment » met à jour la valeur d'un placement d'après son dernier cours en euros ; seuls les codes des titres sortent du téléphone, vers un seul serveur de cours (Financial Modeling Prep, avec ta clé gratuite gardée sur le téléphone) ; chaque mise à jour ajoute un point à la courbe du patrimoine net, et « Ce que j'ai vraiment » dit ce qu'un ETF à 0,2 % ferait économiser par an sur les frais de gestion.
 - Mon argent : « Ce que j'ai vraiment » donne la valeur de chaque placement après l'impôt d'un retrait (assurance vie, PEA, compte-titres, épargne salariale), par banque et organisme, avec les frais de gestion, d'entrée et de courtage et un feu qui dit si le placement rapporte plus qu'il ne coûte.
 - Voiture : une valeur estimée peut être donnée ; un feu compare alors ce que coûte sa garde par an (assurance, entretiens) à ce qu'elle vaut, « à regarder » dès la moitié, rouge quand l'année coûte plus que la voiture.
 - Crédits : un crédit se lie à un logement loué ; la fiche du logement propose alors de reprendre en une touche les intérêts de l'année dans ses dépenses (déclaration des revenus fonciers).
