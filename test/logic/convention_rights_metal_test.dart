@@ -29,7 +29,15 @@ void main() {
     expect(metallurgyTrialMonths('D'), 3);
     expect(metallurgyTrialMonths('F'), isNull);
     expect([0, 11, 12, 59, 60, 119, 120, 179, 180].map(metallurgySickDays), [
-      0, 0, 90, 90, 120, 120, 150, 150, 180,
+      0,
+      0,
+      90,
+      90,
+      120,
+      120,
+      150,
+      150,
+      180,
     ]);
     expect(metallurgyNoticeMonths('B', 23), 1);
     expect(metallurgyNoticeMonths('B', 24), 2);

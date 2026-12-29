@@ -93,6 +93,7 @@ class ConventionRight {
 
   final RightKey key;
   final RightGroup group;
+
   /// Null quand la valeur de la convention n'est pas relevée ici : les boutons mènent à son texte.
   final RightValue? convention;
   final RightValue? law;
