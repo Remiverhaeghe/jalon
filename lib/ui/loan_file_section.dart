@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/loan_file.dart';
 import '../logic/papers.dart';
+import 'plain_expansion.dart';
 
 /// Dossier de prêt immobilier d'une personne : les pièces qu'une banque demande d'ordinaire, avec
 /// celles que le dossier contient déjà. Replié par défaut.
@@ -18,10 +19,11 @@ class LoanFileSection extends StatelessWidget {
     final vStatus = loanFile(papers, now);
     final vReady = vStatus.where((pOne) => pOne.complete).length;
 
-    return ExpansionTile(
-      key: const Key('loan-file'),
-      leading: const Icon(Icons.account_balance_outlined),
-      title: Text(vTexts.loanFileTitle),
+    return PlainExpansion(
+      tileKey: const Key('loan-file'),
+      icon: Icons.account_balance_outlined,
+      tilePadding: null,
+      title: vTexts.loanFileTitle,
       subtitle: Text(vTexts.tenantFileReady(vReady, vStatus.length)),
       children: [
         for (final vOne in vStatus)

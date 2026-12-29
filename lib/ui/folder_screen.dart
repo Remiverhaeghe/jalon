@@ -36,6 +36,7 @@ import 'loan_file_section.dart';
 import 'tenant_file_section.dart';
 import '../state/settings_controller.dart';
 import '../state/items_controller.dart';
+import 'plain_expansion.dart';
 
 /// Un dossier : ce qui manque en tête, puis les choses à faire et les papiers attendus.
 class FolderScreen extends StatelessWidget {
@@ -599,14 +600,13 @@ class FolderScreen extends StatelessWidget {
                   title: Text(vTexts.papersAllGood),
                 ),
               for (final vEntry in vByKind.entries)
-                ExpansionTile(
-                  key: Key('missing-${vEntry.key.name}'),
+                PlainExpansion(
+                  tileKey: Key('missing-${vEntry.key.name}'),
+                  icon: Icons.report_gmailerrorred_outlined,
                   initiallyExpanded: vEntry.value.length <= 6,
-                  title: Text(
-                    vTexts.papersMissingKind(
-                      paperKindLabel(vTexts, vEntry.key),
-                      vEntry.value.length,
-                    ),
+                  title: vTexts.papersMissingKind(
+                    paperKindLabel(vTexts, vEntry.key),
+                    vEntry.value.length,
                   ),
                   children: [
                     for (final vItem in vEntry.value)
@@ -731,9 +731,10 @@ class FolderScreen extends StatelessWidget {
               TenantFileSection(papers: papers.papersFor(folderId), now: papers.now),
               LoanFileSection(papers: papers.papersFor(folderId), now: papers.now),
               if (papers.archivedFor(folderId).isNotEmpty)
-                ExpansionTile(
-                  key: const Key('papers-archived'),
-                  title: Text(vTexts.papersArchived(papers.archivedFor(folderId).length)),
+                PlainExpansion(
+                  tileKey: const Key('papers-archived'),
+                  icon: Icons.inventory_2_outlined,
+                  title: vTexts.papersArchived(papers.archivedFor(folderId).length),
                   children: [
                     for (final vPaper in papers.archivedFor(folderId))
                       ListTile(

@@ -42,7 +42,6 @@ class MonthCapCard extends StatelessWidget {
           style: Theme.of(pContext).textTheme.titleMedium,
         ),
         subtitle: Text(vTexts.monthCapDays(vCap.daysLeft)),
-        trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(pContext).push(
           MaterialPageRoute<void>(
             builder: (_) => MoneyOverviewScreen(settings: settings, now: now),

@@ -9,6 +9,7 @@ import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'borne_mark.dart';
 import 'meter_dialogs.dart';
+import 'plain_expansion.dart';
 
 /// Compteurs de la maison : un relevé de temps en temps suffit à voir la consommation par jour et
 /// par mois, et une hausse anormale (fuite d'eau probable) ressort d'elle-même.
@@ -257,10 +258,10 @@ class _MeterCard extends StatelessWidget {
                 ),
               ),
             ],
-            ExpansionTile(
-              key: Key('meter-history-${meter.id}'),
-              tilePadding: EdgeInsets.zero,
-              title: Text(vTexts.meterHistory(meter.readings.length)),
+            PlainExpansion(
+              tileKey: Key('meter-history-${meter.id}'),
+              icon: Icons.history,
+              title: vTexts.meterHistory(meter.readings.length),
               children: [
                 for (final vReading in meter.readings.reversed)
                   ListTile(

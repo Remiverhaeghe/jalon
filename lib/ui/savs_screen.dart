@@ -71,7 +71,7 @@ class SavsScreen extends StatelessWidget {
                       vSection.fields.length,
                     ),
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  leading: const Icon(Icons.edit_note_outlined),
                   onTap: () => Navigator.of(pContext).push(
                     MaterialPageRoute<void>(
                       builder: (_) => SavsSectionScreen(
