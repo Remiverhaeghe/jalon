@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
@@ -138,7 +139,9 @@ class CarScreen extends StatelessWidget {
                   icon: Icons.fact_check_outlined,
                   label: pTexts.carInspection,
                   value: vDate.format(vInspection),
-                  detail: vLate ? pTexts.carInspectionLate : null,
+                  detail: vLate
+                      ? pTexts.carInspectionLate
+                      : pTexts.carInspectionPrice(money(inspectionPriceCents)),
                   color: vLate ? Theme.of(pContext).colorScheme.error : vColors.subscription,
                   valueKey: Key('car-inspection-${pCar.id}'),
                 ),
@@ -188,6 +191,20 @@ class CarScreen extends StatelessWidget {
                     money(pCar.valueCents ?? 0),
                     vWorth.level.name,
                   ),
+                ),
+              ),
+            if (carValueStale(pCar, items.now))
+              ListTile(
+                key: Key('car-value-stale-${pCar.id}'),
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.update, color: vColors.warranty),
+                title: Text(pTexts.carValueStale),
+                subtitle: const Text(carQuoteAddress),
+                trailing: IconButton(
+                  key: Key('car-value-copy-${pCar.id}'),
+                  tooltip: pTexts.carValueCopy,
+                  icon: const Icon(Icons.copy_outlined),
+                  onPressed: () => Clipboard.setData(const ClipboardData(text: carQuoteAddress)),
                 ),
               ),
             if (tyresDue(pCar, items.now))
