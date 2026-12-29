@@ -32,20 +32,19 @@ void main() {
       _paper('f', PaperKind.investmentSheet, DateTime(2026)),
     ]);
 
-    expect([for (final vOne in vTree) vOne.category], [
-      PaperCategory.income,
-      PaperCategory.tax,
-      PaperCategory.savings,
-    ]);
+    expect(
+      [for (final vOne in vTree) vOne.category],
+      [PaperCategory.income, PaperCategory.tax, PaperCategory.savings],
+    );
     final vIncome = vTree.first;
     expect(vIncome.count, 3);
     expect([for (final vYear in vIncome.kinds.single.years) vYear.year], [2026, 2025]);
     expect([for (final vOne in vIncome.kinds.single.years.first.papers) vOne.id], ['c', 'b']);
     expect(vIncome.kinds.single.count, 3);
-    expect([for (final vKind in vTree.last.kinds) vKind.kind], [
-      PaperKind.lifeInsurance,
-      PaperKind.investmentSheet,
-    ]);
+    expect(
+      [for (final vKind in vTree.last.kinds) vKind.kind],
+      [PaperKind.lifeInsurance, PaperKind.investmentSheet],
+    );
   });
 
   test('sans papier, pas d\'arbre', () {
