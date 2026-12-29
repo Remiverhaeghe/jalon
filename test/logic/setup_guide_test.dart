@@ -86,12 +86,15 @@ void main() {
       guideNext(GuideStep.taxNotice, vFacts, {GuideStep.payslip}, GuideGoal.tax),
       GuideStep.rentReceipt,
     );
-    expect(guideNext(GuideStep.rentReceipt, vFacts, {GuideStep.homeInsurance}, GuideGoal.car), isNull);
-    expect(guideNext(GuideStep.pension, vFacts, const {}, GuideGoal.car), GuideStep.homeInsurance);
     expect(
-      guideMissing(vFacts, {GuideStep.payslip}, GuideGoal.tax),
-      [GuideStep.taxNotice, GuideStep.rentReceipt],
+      guideNext(GuideStep.rentReceipt, vFacts, {GuideStep.homeInsurance}, GuideGoal.car),
+      isNull,
     );
+    expect(guideNext(GuideStep.pension, vFacts, const {}, GuideGoal.car), GuideStep.homeInsurance);
+    expect(guideMissing(vFacts, {GuideStep.payslip}, GuideGoal.tax), [
+      GuideStep.taxNotice,
+      GuideStep.rentReceipt,
+    ]);
     expect(guideProgress(vFacts, {GuideStep.payslip}, GuideGoal.tax), (settled: 3, total: 5));
   });
 }

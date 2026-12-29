@@ -64,7 +64,11 @@ void main() {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     final vPapers = PapersController(
-      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'f', name: 'Moi')])),
+      MemoryPaperStore(
+        const PaperData(
+          folders: [PaperFolder(id: 'f', name: 'Moi')],
+        ),
+      ),
       clock: () => fixedNow,
     );
     await vPapers.load();
