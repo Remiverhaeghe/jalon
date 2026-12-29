@@ -26,4 +26,23 @@ void main() {
     expect(find.textContaining(formatMoney(510399)), findsOneWidget);
     expect(find.text('30 %'), findsOneWidget);
   });
+
+  testWidgets('un versement sur un PER donne l\'impôt économisé', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await pTester.pumpWidget(localized(IncomeTaxScreen(settings: vSettings)));
+    await pTester.enterText(find.byKey(const Key('tax-income')), '40000');
+    await pTester.enterText(find.byKey(const Key('tax-parts')), '1');
+    await pTester.tap(find.byKey(const Key('tax-run')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tax-per-saved')), findsNothing);
+
+    await pTester.enterText(find.byKey(const Key('tax-per')), '1000');
+    await pTester.tap(find.byKey(const Key('tax-run')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tax-per-saved')), findsOneWidget);
+    expect(find.textContaining('Impôt économisé par le PER'), findsOneWidget);
+  });
 }

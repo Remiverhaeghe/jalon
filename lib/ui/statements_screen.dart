@@ -60,6 +60,7 @@ import 'statements_advances_section.dart';
 import 'statements_daily_section.dart';
 import 'statements_documents_section.dart';
 import 'statements_holdings_section.dart';
+import 'statements_fees_section.dart';
 import 'statements_loans_section.dart';
 import 'lock_gate.dart';
 import 'statements_check_section.dart';
@@ -763,6 +764,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
       ),
       if (widget.settings != null)
         StatementsAdvancesSection(settings: widget.settings!, now: widget.items.now),
+      StatementsFeesSection(lines: vLines, rules: widget.settings?.statementRules ?? const {}),
       if (widget.settings != null)
         StatementsLoansSection(settings: widget.settings!, now: widget.items.now, lines: vLines),
       if (widget.settings != null)
