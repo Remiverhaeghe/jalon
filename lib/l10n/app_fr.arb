@@ -1212,6 +1212,8 @@
   "fieldLastKm": "Kilométrage actuel (facultatif)",
   "fieldPurchased": "Date d'achat",
   "fieldWarrantyMonths": "Durée de la garantie (mois)",
+  "warrantyBiennial": "Travaux : biennale (2 ans)",
+  "warrantyDecennial": "Travaux : décennale (10 ans)",
   "fieldLifeYears": "Durée de vie attendue (années, facultatif)",
   "save": "Enregistrer",
   "errorName": "Donne un nom",

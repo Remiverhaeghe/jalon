@@ -1176,6 +1176,8 @@
   "fieldLastKm": "Current mileage (optional)",
   "fieldPurchased": "Purchase date",
   "fieldWarrantyMonths": "Warranty length (months)",
+  "warrantyBiennial": "Works: 2-year warranty",
+  "warrantyDecennial": "Works: 10-year warranty",
   "fieldLifeYears": "Expected lifespan (years, optional)",
   "save": "Save",
   "errorName": "Enter a name",

@@ -467,6 +467,21 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           keyboardType: TextInputType.number,
           validator: _required(pTexts.errorMonths, 240),
         ),
+        Wrap(
+          spacing: 8,
+          children: [
+            ActionChip(
+              key: const Key('warranty-biennial'),
+              label: Text(pTexts.warrantyBiennial),
+              onPressed: () => setState(() => _warrantyMonths.text = '24'),
+            ),
+            ActionChip(
+              key: const Key('warranty-decennial'),
+              label: Text(pTexts.warrantyDecennial),
+              onPressed: () => setState(() => _warrantyMonths.text = '120'),
+            ),
+          ],
+        ),
         gap(),
         TextFormField(
           key: const Key('field-life-years'),
