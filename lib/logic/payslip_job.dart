@@ -66,7 +66,10 @@ class JobFacts {
       return null;
     }
 
-    return (pNow.year - vEnter.year) * 12 + pNow.month - vEnter.month - (pNow.day < vEnter.day ? 1 : 0);
+    return (pNow.year - vEnter.year) * 12 +
+        pNow.month -
+        vEnter.month -
+        (pNow.day < vEnter.day ? 1 : 0);
   }
 
   /// Ce qui a changé entre [pOld] (un bulletin plus ancien) et ce poste : statut, position,
@@ -85,7 +88,10 @@ class JobFacts {
 
 enum JobChange { employer, title, status, position, coefficient, convention }
 
-final _legalForm = RegExp(r'^(sasu|sas|sarl|eurl|sa|sci|snc|association)\s+\S', caseSensitive: false);
+final _legalForm = RegExp(
+  r'^(sasu|sas|sarl|eurl|sa|sci|snc|association)\s+\S',
+  caseSensitive: false,
+);
 final _gap = RegExp(r'\s{2,}');
 
 /// La valeur écrite après « [pLabel] : » sur la ligne, coupée au premier grand blanc (la colonne

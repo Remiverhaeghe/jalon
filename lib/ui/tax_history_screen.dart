@@ -68,15 +68,17 @@ class TaxHistoryScreen extends StatelessWidget {
                         '${vChange.taxDeltaCents == null ? '' : ' (${signed(vChange.taxDeltaCents!)})'}',
                         key: Key('notice-tax-${vChange.notice.year}'),
                       ),
-                      if (payslipTaxableCheck(vChange.notice, settings.payslips)
-                          case final vExact when vExact.state != PayslipTaxState.unknown)
+                      if (payslipTaxableCheck(vChange.notice, settings.payslips) case final vExact
+                          when vExact.state != PayslipTaxState.unknown)
                         Text(
                           vExact.state == PayslipTaxState.ok
                               ? vTexts.taxCheckExactOk(vExact.percent)
                               : vTexts.taxCheckExactGap(vExact.percent, money(vExact.taxableCents)),
                           key: Key('notice-exact-${vChange.notice.year}'),
                           style: TextStyle(
-                            color: vExact.state == PayslipTaxState.ok ? null : Colors.amber.shade600,
+                            color: vExact.state == PayslipTaxState.ok
+                                ? null
+                                : Colors.amber.shade600,
                           ),
                         )
                       else if (payslipTaxCheck(vChange.notice, settings.payslips) case final vCheck

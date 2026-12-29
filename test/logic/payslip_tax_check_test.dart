@@ -36,10 +36,9 @@ void main() {
       );
       expect(payslipTaxableCheck(vNotice, [_december()]).state, PayslipTaxState.unknown);
       expect(
-        payslipTaxableCheck(
-          const TaxNotice(year: 2026, incomeCents: 0, taxCents: 0),
-          [_december(yearTaxable: 3000000)],
-        ).state,
+        payslipTaxableCheck(const TaxNotice(year: 2026, incomeCents: 0, taxCents: 0), [
+          _december(yearTaxable: 3000000),
+        ]).state,
         PayslipTaxState.unknown,
       );
     });

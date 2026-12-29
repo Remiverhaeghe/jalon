@@ -19,11 +19,17 @@ extension ProductSheetsSettings on SettingsController {
     final vSame = vOld.where((pOne) => pOne.id == pSheet.id).firstOrNull;
     final vNew = pSheet.holdingId == null ? pSheet.withHolding(vSame?.holdingId) : pSheet;
 
-    return _save([for (final vOne in vOld) if (vOne.id != pSheet.id) vOne, vNew]);
+    return _save([
+      for (final vOne in vOld)
+        if (vOne.id != pSheet.id) vOne,
+      vNew,
+    ]);
   }
 
-  Future<void> removeProductSheet(String pId) =>
-      _save([for (final vOne in productSheets) if (vOne.id != pId) vOne]);
+  Future<void> removeProductSheet(String pId) => _save([
+    for (final vOne in productSheets)
+      if (vOne.id != pId) vOne,
+  ]);
 
   Future<void> linkProductSheet(String pId, String? pHoldingId) => _save([
     for (final vOne in productSheets) vOne.id == pId ? vOne.withHolding(pHoldingId) : vOne,

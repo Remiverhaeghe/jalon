@@ -76,7 +76,9 @@ final _horizon = [
 final _shortCaps = RegExp(r'^[A-Z]{2,4}$');
 
 String _name(List<String> pLines) {
-  final vAt = pLines.indexWhere((pLine) => foldKeepingLayout(pLine).contains('documentation commerciale'));
+  final vAt = pLines.indexWhere(
+    (pLine) => foldKeepingLayout(pLine).contains('documentation commerciale'),
+  );
   if (vAt < 0) {
     return '';
   }

@@ -399,6 +399,8 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     homeInsurance: readHomeInsurance(pText),
     settlement: vKind == PaperKind.taxNotice ? readIncomeTaxSettlement(pText) : null,
     productSheet: readProductSheet(pText),
-    payslipJob: vKind == PaperKind.payslip && vPeriod != null ? readPayslipJob(pText, vPeriod) : null,
+    payslipJob: vKind == PaperKind.payslip && vPeriod != null
+        ? readPayslipJob(pText, vPeriod)
+        : null,
   );
 }

@@ -157,18 +157,15 @@ _Totals? _totalsRow(List<String> pLines, String pLabel) {
       continue;
     }
     final vValues = [
-      for (final vMatch in _money.allMatches(vLine)) parseCenti(vMatch.group(0)!.replaceAll(' ', '')),
+      for (final vMatch in _money.allMatches(vLine))
+        parseCenti(vMatch.group(0)!.replaceAll(' ', '')),
     ];
     if (vValues.length < 5 || vValues.contains(null)) {
       continue;
     }
     final vCount = vValues.length;
 
-    return (
-      gross: vValues[vCount - 5]!,
-      taxable: vValues[vCount - 3]!,
-      cost: vValues[vCount - 1]!,
-    );
+    return (gross: vValues[vCount - 5]!, taxable: vValues[vCount - 3]!, cost: vValues[vCount - 1]!);
   }
 
   return null;
