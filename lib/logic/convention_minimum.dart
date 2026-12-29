@@ -54,10 +54,7 @@ const _syntec = <ConventionLevel>[
 
 /// Le SMIC mensuel brut (151,67 h) à partir de chaque date : en dessous, la grille ne s'applique
 /// plus. Avant la première date, aucun plancher n'est appliqué.
-final _smic = <(DateTime, int)>[
-  (DateTime(2026, 6), 186702),
-  (DateTime(2026, 12), 189735),
-];
+final _smic = <(DateTime, int)>[(DateTime(2026, 6), 186702), (DateTime(2026, 12), 189735)];
 
 /// Vrai quand [pConvention] (telle qu'écrite sur le bulletin) est la convention Syntec : son nom
 /// courant, « bureaux d'études techniques », « Syntec-Cinov » ou son numéro 1486.
