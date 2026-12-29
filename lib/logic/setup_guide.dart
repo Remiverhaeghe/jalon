@@ -13,7 +13,10 @@ enum GuideStep {
   holdings(GuideGroup.money),
   pension(GuideGroup.money),
   homeInsurance(GuideGroup.home),
-  identity(GuideGroup.home);
+  identity(GuideGroup.home),
+  rentalUnit(GuideGroup.home),
+  rentReceipt(GuideGroup.home),
+  car(GuideGroup.home);
 
   const GuideStep(this.group);
 
@@ -22,13 +25,46 @@ enum GuideStep {
 
 enum GuideGroup { money, home }
 
+/// Ce que la personne veut préparer : le guide ne montre alors que les étapes qui y servent.
+enum GuideGoal { all, overview, tax, rental, car, retirement }
+
+/// Les étapes utiles à [pGoal], dans l'ordre où on les fait.
+List<GuideStep> guideSteps(GuideGoal pGoal) => switch (pGoal) {
+  GuideGoal.all => GuideStep.values,
+  GuideGoal.overview => [
+    GuideStep.statements,
+    GuideStep.payslip,
+    GuideStep.taxNotice,
+    GuideStep.loans,
+    GuideStep.holdings,
+    GuideStep.pension,
+  ],
+  GuideGoal.tax => [
+    GuideStep.taxNotice,
+    GuideStep.payslip,
+    GuideStep.rentalUnit,
+    GuideStep.rentReceipt,
+    GuideStep.loans,
+  ],
+  GuideGoal.rental => [
+    GuideStep.rentalUnit,
+    GuideStep.rentReceipt,
+    GuideStep.homeInsurance,
+    GuideStep.loans,
+  ],
+  GuideGoal.car => [GuideStep.car, GuideStep.homeInsurance],
+  GuideGoal.retirement => [GuideStep.pension, GuideStep.holdings, GuideStep.payslip],
+};
+
 /// Où l'étape se fait : l'écran des papiers, des crédits ou des placements.
-enum GuideTarget { papers, loans, holdings }
+enum GuideTarget { papers, loans, holdings, rental, car }
 
 /// L'écran qui ajoute ce que demande [pStep].
 GuideTarget guideTarget(GuideStep pStep) => switch (pStep) {
   GuideStep.loans => GuideTarget.loans,
   GuideStep.holdings => GuideTarget.holdings,
+  GuideStep.rentalUnit => GuideTarget.rental,
+  GuideStep.car => GuideTarget.car,
   _ => GuideTarget.papers,
 };
 
@@ -42,6 +78,8 @@ class GuideFacts {
     this.statementMonths = 0,
     this.loans = 0,
     this.holdings = 0,
+    this.rentalUnits = 0,
+    this.cars = 0,
   });
 
   /// Les types de papiers déjà rangés pour cette personne.
@@ -52,6 +90,8 @@ class GuideFacts {
 
   final int loans;
   final int holdings;
+  final int rentalUnits;
+  final int cars;
 }
 
 /// État d'une étape : faite, à moitié faite (relevés en route), à faire, ou laissée de côté.
@@ -69,6 +109,9 @@ GuideState guideState(GuideStep pStep, GuideFacts pFacts, Set<GuideStep> pSkippe
     GuideStep.pension => pFacts.paperKinds.contains(PaperKind.pensionStatement),
     GuideStep.homeInsurance => pFacts.paperKinds.contains(PaperKind.insuranceCertificate),
     GuideStep.identity => pFacts.paperKinds.contains(PaperKind.identity),
+    GuideStep.rentalUnit => pFacts.rentalUnits > 0,
+    GuideStep.rentReceipt => pFacts.paperKinds.contains(PaperKind.rentReceipt),
+    GuideStep.car => pFacts.cars > 0,
   };
   if (vDone) {
     return GuideState.done;
@@ -83,8 +126,13 @@ GuideState guideState(GuideStep pStep, GuideFacts pFacts, Set<GuideStep> pSkippe
 }
 
 /// Combien d'étapes sont réglées (faites ou laissées de côté) sur le total.
-({int settled, int total}) guideProgress(GuideFacts pFacts, Set<GuideStep> pSkipped) {
-  final vSettled = GuideStep.values
+({int settled, int total}) guideProgress(
+  GuideFacts pFacts,
+  Set<GuideStep> pSkipped, [
+  GuideGoal pGoal = GuideGoal.all,
+]) {
+  final vSteps = guideSteps(pGoal);
+  final vSettled = vSteps
       .where(
         (pStep) =>
             guideState(pStep, pFacts, pSkipped) == GuideState.done ||
@@ -92,7 +140,7 @@ GuideState guideState(GuideStep pStep, GuideFacts pFacts, Set<GuideStep> pSkippe
       )
       .length;
 
-  return (settled: vSettled, total: GuideStep.values.length);
+  return (settled: vSettled, total: vSteps.length);
 }
 
 /// Ce que l'appli sait des papiers de [pFolderId] : types rangés et mois de relevés des douze derniers
@@ -114,3 +162,28 @@ GuideState guideState(GuideStep pStep, GuideFacts pFacts, Set<GuideStep> pSkippe
     }.length,
   );
 }
+
+/// La prochaine étape à faire après [pAfter] parmi les étapes de [pGoal] ; null quand il n'y en a plus.
+GuideStep? guideNext(
+  GuideStep pAfter,
+  GuideFacts pFacts,
+  Set<GuideStep> pSkipped,
+  GuideGoal pGoal,
+) {
+  final vSteps = guideSteps(pGoal);
+  final vAt = vSteps.indexOf(pAfter);
+  for (final vStep in [...vSteps.skip(vAt + 1), ...vSteps.take(vAt < 0 ? 0 : vAt)]) {
+    final vState = guideState(vStep, pFacts, pSkipped);
+    if (vState == GuideState.todo || vState == GuideState.partial) {
+      return vStep;
+    }
+  }
+
+  return null;
+}
+
+/// Les étapes de [pGoal] qui restent à faire, pour la demande faite à la personne.
+List<GuideStep> guideMissing(GuideFacts pFacts, Set<GuideStep> pSkipped, GuideGoal pGoal) => [
+  for (final vStep in guideSteps(pGoal))
+    if (guideState(vStep, pFacts, pSkipped) case GuideState.todo || GuideState.partial) vStep,
+];

@@ -1,4 +1,7 @@
 import '../logic/setup_guide.dart';
+import 'holdings_store.dart';
+import 'loans_store.dart';
+import 'papers_controller.dart';
 import 'settings_controller.dart';
 
 /// Les étapes du guide de démarrage laissées de côté, par personne, sous la clé `guideSkipped`.
@@ -31,4 +34,33 @@ extension SetupGuideSettings on SettingsController {
 
     return setRawSetting('guideSkipped', vList.toList()..sort());
   }
+}
+
+/// Ce que le guide sait de la personne du dossier [pFolderId] (le premier dossier à défaut) au jour
+/// [pNow] : son dossier, ses faits et les étapes laissées de côté.
+({String folderId, String name, GuideFacts facts, Set<GuideStep> skipped}) guideSnapshot(
+  SettingsController pSettings,
+  PapersController pPapers,
+  DateTime pNow,
+  String? pFolderId,
+) {
+  final vFolders = pPapers.folders;
+  final vFolder = vFolders.where((pOne) => pOne.id == pFolderId).firstOrNull ?? vFolders.firstOrNull;
+  final vId = vFolder?.id ?? '';
+  final vOwner = vFolder?.ownerId ?? '';
+  final vPaper = guidePaperFacts(pPapers.data.papers, vId, pNow);
+
+  return (
+    folderId: vId,
+    name: vFolder?.name ?? '',
+    facts: GuideFacts(
+      paperKinds: vPaper.kinds,
+      statementMonths: vPaper.statementMonths,
+      loans: pSettings.loans.where((pOne) => pOne.ownerId == vOwner).length,
+      holdings: pSettings.holdings.where((pOne) => pOne.ownerId == vOwner).length,
+      rentalUnits: pSettings.rental.units.length,
+      cars: pSettings.cars.length,
+    ),
+    skipped: pSettings.guideSkipped(vId),
+  );
 }

@@ -21,6 +21,7 @@ import 'calendar_screen.dart';
 import 'due_row.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
+import 'guide_home_card.dart';
 import 'help_card.dart';
 import 'home_status_bar.dart';
 import 'item_form_screen.dart';
@@ -474,6 +475,19 @@ class _BodyState extends State<_Body> {
                     ),
                   ),
           ),
+        if (widget.settings case final SettingsController vSettings)
+          if (widget.papers case final PapersController vPapers)
+            GuideHomeCard(
+              settings: vSettings,
+              papers: vPapers,
+              now: items.now,
+              onOpen: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) =>
+                      SetupGuideScreen(settings: vSettings, papers: vPapers, items: items),
+                ),
+              ),
+            ),
         if (widget.settings case final SettingsController vSettings)
           ListenableBuilder(
             listenable: vSettings,
