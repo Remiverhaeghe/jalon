@@ -60,7 +60,8 @@ List<StalePaper> stalePapers(PaperData pData, DateTime pNow) {
     for (final vEntry in _staleAfterYears.entries) {
       final vOwn = [
         for (final vPaper in pData.papers)
-          if (vPaper.folderId == vFolder.id && vPaper.kind == vEntry.key && !vPaper.archived) vPaper,
+          if (vPaper.folderId == vFolder.id && vPaper.kind == vEntry.key && !vPaper.archived)
+            vPaper,
       ];
       if (vOwn.isEmpty) {
         continue;

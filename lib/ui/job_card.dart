@@ -77,7 +77,8 @@ class JobCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            for (final vChange in previous == null ? const <JobChange>[] : job.changesFrom(previous!))
+            for (final vChange
+                in previous == null ? const <JobChange>[] : job.changesFrom(previous!))
               row(
                 Icons.trending_up,
                 vTexts.jobChanged(

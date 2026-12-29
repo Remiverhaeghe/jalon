@@ -35,15 +35,24 @@ void main() {
       papers: [Paper(id: 'p', folderId: 'f', kind: pKind, period: DateTime(pYear))],
     );
 
-    test('un avis d\'impôt de deux ans et plus est vieilli, pas avant avril de la deuxième année', () {
-      expect(stalePapers(data(PaperKind.taxNotice, 2024), DateTime(2026, 12, 6)).single.year, 2024);
-      expect(stalePapers(data(PaperKind.taxNotice, 2024), DateTime(2026, 2, 6)), isEmpty);
-      expect(stalePapers(data(PaperKind.taxNotice, 2025), DateTime(2026, 12, 6)), isEmpty);
-      expect(stalePapers(data(PaperKind.taxNotice, 2023), DateTime(2026, 2, 6)), hasLength(1));
-    });
+    test(
+      'un avis d\'impôt de deux ans et plus est vieilli, pas avant avril de la deuxième année',
+      () {
+        expect(
+          stalePapers(data(PaperKind.taxNotice, 2024), DateTime(2026, 12, 6)).single.year,
+          2024,
+        );
+        expect(stalePapers(data(PaperKind.taxNotice, 2024), DateTime(2026, 2, 6)), isEmpty);
+        expect(stalePapers(data(PaperKind.taxNotice, 2025), DateTime(2026, 12, 6)), isEmpty);
+        expect(stalePapers(data(PaperKind.taxNotice, 2023), DateTime(2026, 2, 6)), hasLength(1));
+      },
+    );
 
     test('une attestation d\'assurance de l\'an dernier se rappelle dès avril', () {
-      expect(stalePapers(data(PaperKind.insuranceCertificate, 2025), DateTime(2026, 5)), hasLength(1));
+      expect(
+        stalePapers(data(PaperKind.insuranceCertificate, 2025), DateTime(2026, 5)),
+        hasLength(1),
+      );
       expect(stalePapers(data(PaperKind.insuranceCertificate, 2025), DateTime(2026, 3)), isEmpty);
       expect(stalePapers(data(PaperKind.insuranceCertificate, 2026), DateTime(2026, 12)), isEmpty);
     });
@@ -56,7 +65,10 @@ void main() {
         from: DateTime(2020),
       );
 
-      expect(stalePapers(data(PaperKind.lifeInsurance, 2020, pRules: [vRule]), DateTime(2026, 12)), isEmpty);
+      expect(
+        stalePapers(data(PaperKind.lifeInsurance, 2020, pRules: [vRule]), DateTime(2026, 12)),
+        isEmpty,
+      );
       expect(stalePapers(data(PaperKind.payslip, 2020), DateTime(2026, 12)), isEmpty);
       expect(stalePapers(const PaperData(), DateTime(2026, 12)), isEmpty);
     });
