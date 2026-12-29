@@ -118,7 +118,8 @@ Future<Set<PaperFill>> fillFromPaper({
     }
   }
   final vContract = pReading.loanContract;
-  if (vContract != null && await fillLoanContract(
+  if (vContract != null &&
+      await fillLoanContract(
         pSettings,
         vContract,
         pUndo,
