@@ -53,6 +53,9 @@ Future<bool> importPaperBatch(
   SettingsController? settings,
   ItemsController? items,
   List<Uint8List>? pickedBytes,
+  /// Appelé avec le rang des fichiers récupérés dont un papier est rangé ; rend une ligne de plus
+  /// pour le message final, ou null.
+  Future<String?> Function(Set<int> pFiled)? onFiled,
 }) async {
   final vTexts = AppLocalizations.of(pContext);
   final vMessenger = ScaffoldMessenger.of(pContext);
@@ -63,9 +66,20 @@ Future<bool> importPaperBatch(
     return false;
   }
   final vSpan = startSpan('import', 'import par lot');
-  final vKept = pickedBytes == null
-      ? await vProofs.addPdfs(pPapers.newId)
-      : await vProofs.addFileBytes(pPapers.newId, pickedBytes);
+  // Chaque fichier récupéré est rangé seul : on sait ainsi de quel fichier vient chaque papier
+  final vOrigin = <String, int>{};
+  final vKept = <(String, String)>[];
+  if (pickedBytes == null) {
+    vKept.addAll(await vProofs.addPdfs(pPapers.newId));
+  } else {
+    for (var vAt = 0; vAt < pickedBytes.length; vAt++) {
+      final vOne = await vProofs.addFileBytes(pPapers.newId, [pickedBytes[vAt]]);
+      for (final (_, vProof) in vOne) {
+        vOrigin[vProof] = vAt;
+      }
+      vKept.addAll(vOne);
+    }
+  }
   if (vKept.isEmpty) {
     vSpan.end('aucun fichier');
 
@@ -108,6 +122,13 @@ Future<bool> importPaperBatch(
       if (!vKeep.contains(vRow.proof)) vRow,
   ]);
   await pPapers.addPapers(vChosen);
+  String? vExtraLine;
+  if (onFiled != null) {
+    vExtraLine = await onFiled({
+      for (final vPaper in vChosen)
+        if (vOrigin[vPaper.proof] != null) vOrigin[vPaper.proof]!,
+    });
+  }
   final vFilled = <PaperFill>{};
   final vUndo = <Future<void> Function()>[];
   if (settings != null) {
@@ -140,6 +161,7 @@ Future<bool> importPaperBatch(
       content: Text(
         [
           vTexts.importManyDone(vChosen.length),
+          ?vExtraLine,
           if (vFilled.contains(PaperFill.tax)) vTexts.importTaxDone,
           if (vFilled.contains(PaperFill.payslip)) vTexts.importPayslipDone,
           if (vFilled.contains(PaperFill.identity)) vTexts.importIdentityDone,

@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Dossier de dépôt sur le PC : « Récupérer du PC » range tout ce qui est dans `a-envoyer` d'un coup, et chaque fichier dont un papier est rangé passe dans le dossier `historique` du PC, daté, sans jamais écraser (le récepteur sait maintenant `POST /boite/traite`) ; ce qui n'est pas rangé reste dans la boîte.
 - Import des courriels enregistrés (.eml) : leurs pièces jointes (PDF, photos) sont rangées comme papiers ; sans pièce jointe, le texte du message devient un PDF lisible et cherchable ; fonctionne aussi pour les fichiers repris du PC.
 - Papiers rangés en arbre par personne : catégorie (revenus, impôts, logement et factures, placements, retraite, identité), puis sorte et année ; les brochures de placement ont leur sorte « Fiche de placement » ; chaque papier importé garde son fichier chiffré sur le téléphone.
 - Avis d'impôt : le revenu est comparé au net imposable cumulé du bulletin de décembre (autour de 90 %, abattement de 10 % compris), plus juste que la comparaison au net payé.

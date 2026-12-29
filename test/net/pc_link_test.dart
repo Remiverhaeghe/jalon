@@ -28,6 +28,7 @@ void main() {
 
     expect(vLink.listBox(vBridge), throwsA(isA<PcLinkException>()));
     expect(vLink.fetch(vBridge, 'a.csv'), throwsA(isA<PcLinkException>()));
+    expect(vLink.markDone(vBridge, 'a.csv'), throwsA(isA<PcLinkException>()));
   });
 
   test('le motif se lit tel quel', () {
