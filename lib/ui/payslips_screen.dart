@@ -17,6 +17,7 @@ import '../state/settings_controller.dart';
 import 'borne_mark.dart';
 import 'expandable_text.dart';
 import 'job_card.dart';
+import 'job_edit_dialog.dart';
 
 /// Contrôle des bulletins de paie : on saisit ce qu'on lit sur chacun, l'écran signale ce qui bouge
 /// d'un mois sur l'autre (taux, primes, congés). Les bulletins restent sur le téléphone.
@@ -214,6 +215,13 @@ class PayslipsScreen extends StatelessWidget {
                     last: vSlips.isEmpty ? null : vSlips.last,
                     previous: settings.previousJobOf(ownerForNew(settings.profileView)),
                     now: DateTime.now(),
+                    onEdit: () => showJobEdit(
+                      pContext,
+                      settings,
+                      ownerForNew(settings.profileView),
+                      vJob,
+                      pNow: DateTime.now(),
+                    ),
                   ),
                   const SizedBox(height: 16),
                 ],
