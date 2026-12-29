@@ -16,6 +16,7 @@ class Loan {
     required this.months,
     required this.firstPayment,
     this.ownerId = '',
+    this.rentalUnitId = '',
   });
 
   final String id;
@@ -35,6 +36,21 @@ class Loan {
 
   /// Profil à qui appartient le crédit ; vide pour « moi ».
   final String ownerId;
+
+  /// Logement loué que ce crédit a financé ; vide sans lien. Ses intérêts se reprennent dans ses
+  /// dépenses.
+  final String rentalUnitId;
+
+  Loan withRentalUnit(String pUnitId) => Loan(
+    id: id,
+    name: name,
+    principalCents: principalCents,
+    rateBp: rateBp,
+    months: months,
+    firstPayment: firstPayment,
+    ownerId: ownerId,
+    rentalUnitId: pUnitId,
+  );
 
   /// Mensualité, arrondie au centime ; le dernier mois absorbe l'écart d'arrondi.
   int get paymentCents => paymentFor(principalCents, rateBp, months);
@@ -58,6 +74,7 @@ class Loan {
     'months': months,
     'first': dateToJson(firstPayment),
     if (ownerId.isNotEmpty) 'owner': ownerId,
+    if (rentalUnitId.isNotEmpty) 'unit': rentalUnitId,
   };
 
   static Loan? fromJson(Object? pJson) {
@@ -90,6 +107,7 @@ class Loan {
       months: vMonths,
       firstPayment: vFirst,
       ownerId: pJson['owner'] is String ? (pJson['owner']! as String) : '',
+      rentalUnitId: pJson['unit'] is String ? (pJson['unit']! as String) : '',
     );
   }
 }

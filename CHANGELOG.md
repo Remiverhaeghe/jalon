@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Crédits : un crédit se lie à un logement loué ; la fiche du logement propose alors de reprendre en une touche les intérêts de l'année dans ses dépenses (déclaration des revenus fonciers).
 - Garanties : deux raccourcis dans le formulaire pour une facture de travaux, garantie de bon fonctionnement (2 ans) et garantie décennale (10 ans), avec le rappel habituel avant la fin.
 - Abonnements et frais : « Contrats à regarder » signale les abonnements qui font double emploi (streaming, musique, stockage en ligne) avec l'économie minimale par an, et ce qu'il faut mettre de côté chaque mois pour les paiements annuels et trimestriels ; les relevés lus totalisent les frais bancaires (agios, cotisation de carte, commissions).
 - La fiche du profil (Sauvegarde) ajoute où est l'argent (comptes et placements par lieu, avec le montant) et les crédits en cours, pour qu'un proche sache où chercher. Une assurance vie demande de relire sa clause bénéficiaire une fois par an, avec un bouton « C'est fait » qui date la relecture.
