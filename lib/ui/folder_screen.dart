@@ -32,6 +32,7 @@ import 'folder_send_all.dart';
 import 'identity_section.dart';
 import 'journal_sheet.dart';
 import 'statements_screen.dart';
+import 'loan_file_section.dart';
 import 'tenant_file_section.dart';
 import '../state/settings_controller.dart';
 import '../state/items_controller.dart';
@@ -728,6 +729,7 @@ class FolderScreen extends StatelessWidget {
                   ),
               ],
               TenantFileSection(papers: papers.papersFor(folderId), now: papers.now),
+              LoanFileSection(papers: papers.papersFor(folderId), now: papers.now),
               if (papers.archivedFor(folderId).isNotEmpty)
                 ExpansionTile(
                   key: const Key('papers-archived'),

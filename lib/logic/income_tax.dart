@@ -87,3 +87,20 @@ TaxEstimate estimateIncomeTax(int pIncomeCents, double pParts, {required bool pC
     marginalRatePercent: vMarginal,
   );
 }
+
+/// Part du revenu net imposable que peut déduire un versement sur un PER : une approximation du
+/// plafond (10 % des revenus professionnels), dont le vrai calcul figure sur l'avis d'impôt.
+const perCeilingPercent = 10;
+
+/// Impôt économisé en versant [pPayCents] sur un PER, pour [pIncomeCents] de revenu net imposable :
+/// la différence d'impôt avec et sans la déduction, plafonnée à [perCeilingPercent] % du revenu.
+int perSavingCents(int pIncomeCents, double pParts, int pPayCents, {required bool pCouple}) {
+  if (pPayCents <= 0 || pIncomeCents <= 0) {
+    return 0;
+  }
+  final vDeduction = math.min(pPayCents, pIncomeCents * perCeilingPercent ~/ 100);
+  final vBefore = estimateIncomeTax(pIncomeCents, pParts, pCouple: pCouple).taxCents;
+  final vAfter = estimateIncomeTax(pIncomeCents - vDeduction, pParts, pCouple: pCouple).taxCents;
+
+  return vBefore - vAfter;
+}
