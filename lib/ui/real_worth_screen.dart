@@ -189,6 +189,8 @@ class RealWorthScreen extends StatelessWidget {
                                             money(vWorth.gainCents),
                                           )
                                         : vTexts.realWorthUnknown,
+                                    if (vOwn?.euroPercent case final int vEuro)
+                                      vTexts.realWorthSplit(vEuro, 100 - vEuro),
                                     if (yearlyFeeCents(vHolding, vOwn) > 0)
                                       vTexts.realWorthFees(money(yearlyFeeCents(vHolding, vOwn))),
                                     if (annualReturnBp(vHolding, vOwn, vHolding.openedOn, now)

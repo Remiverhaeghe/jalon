@@ -17,6 +17,8 @@ class HoldingCosts {
     this.annualFeeBp = 0,
     this.entryFeesCents = 0,
     this.brokerageCents = 0,
+    this.euroCents = 0,
+    this.unitsCents = 0,
     this.ticker = '',
     this.sharesMilli = 0,
   });
@@ -38,6 +40,14 @@ class HoldingCosts {
   /// Frais de courtage et droits de garde déjà payés.
   final int brokerageCents;
 
+  /// Répartition du contrat entre fonds en euros et unités de compte ; 0 quand elle n'est pas connue.
+  final int euroCents;
+  final int unitsCents;
+
+  /// Part du fonds en euros en pour cent ; null sans répartition connue.
+  int? get euroPercent =>
+      euroCents + unitsCents <= 0 ? null : (euroCents * 100 / (euroCents + unitsCents)).round();
+
   /// Code du titre pour lire son cours, et nombre de parts en millièmes ; vides sans suivi.
   final String ticker;
   final int sharesMilli;
@@ -49,6 +59,8 @@ class HoldingCosts {
     if (annualFeeBp != 0) 'fee': annualFeeBp,
     if (entryFeesCents != 0) 'entry': entryFeesCents,
     if (brokerageCents != 0) 'broker': brokerageCents,
+    if (euroCents != 0) 'euro': euroCents,
+    if (unitsCents != 0) 'units': unitsCents,
     if (ticker.isNotEmpty) 'ticker': ticker,
     if (sharesMilli != 0) 'shares': sharesMilli,
   };
@@ -66,6 +78,8 @@ class HoldingCosts {
       annualFeeBp: number('fee'),
       entryFeesCents: number('entry'),
       brokerageCents: number('broker'),
+      euroCents: number('euro'),
+      unitsCents: number('units'),
       ticker: pJson['ticker'] is String ? pJson['ticker']! as String : '',
       sharesMilli: number('shares'),
     );

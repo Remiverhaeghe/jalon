@@ -1031,6 +1031,8 @@
   "@realWorthFees": {"placeholders": {"amount": {"type": "String"}}},
   "realWorthReturn": "Rendement : {rate} % par an",
   "@realWorthReturn": {"placeholders": {"rate": {"type": "String"}}},
+  "realWorthSplit": "Fonds euros {euro} % · unités de compte {units} %",
+  "@realWorthSplit": {"placeholders": {"euro": {"type": "int"}, "units": {"type": "int"}}},
   "realWorthEtf": "Un ETF à 0,2 % ferait économiser {amount} par an",
   "@realWorthEtf": {"placeholders": {"amount": {"type": "String"}}},
   "realWorthLine": "Net {net} · gain {gain}",

@@ -280,6 +280,8 @@ Future<bool> _fillCosts(
     annualFeeBp: vBase.annualFeeBp > 0 ? vBase.annualFeeBp : (pRead.annualFeeBp ?? 0),
     entryFeesCents: vEntry,
     brokerageCents: vBase.brokerageCents,
+    euroCents: pRead.euroCents ?? vBase.euroCents,
+    unitsCents: pRead.unitsCents ?? vBase.unitsCents,
   );
   var vChanged = vOld == null || vNew.toJson().toString() != vOld.toJson().toString();
   if (vChanged) {
