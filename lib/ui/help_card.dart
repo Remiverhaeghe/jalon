@@ -6,9 +6,12 @@ import 'tour_screen.dart';
 
 /// Mot de bienvenue du premier lancement : trois lignes, à fermer une fois lues.
 class HelpCard extends StatelessWidget {
-  const HelpCard({super.key, required this.settings});
+  const HelpCard({super.key, required this.settings, this.guide});
 
   final SettingsController settings;
+
+  /// Ouvre le guide de démarrage ; sans lui, le bouton n'est pas montré.
+  final VoidCallback? guide;
 
   @override
   Widget build(BuildContext pContext) {
@@ -36,6 +39,13 @@ class HelpCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
                   children: [
+                    if (guide != null)
+                      TextButton.icon(
+                        key: const Key('help-guide'),
+                        onPressed: guide,
+                        icon: const Icon(Icons.checklist),
+                        label: Text(vTexts.guideTitle),
+                      ),
                     TextButton(
                       key: const Key('help-tour'),
                       onPressed: () => Navigator.of(

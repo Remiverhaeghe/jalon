@@ -27,6 +27,7 @@ import 'item_form_screen.dart';
 import 'late_papers_section.dart';
 import 'retention_section.dart';
 import 'papers_screen.dart';
+import 'setup_guide_screen.dart';
 import 'pending_section.dart';
 import 'profile_picker.dart';
 import 'reviews_screen.dart';
@@ -458,7 +459,21 @@ class _BodyState extends State<_Body> {
             weeklySend: widget.weeklySend,
           ),
         ),
-        if (widget.settings case final SettingsController vSettings) HelpCard(settings: vSettings),
+        if (widget.settings case final SettingsController vSettings)
+          HelpCard(
+            settings: vSettings,
+            guide: widget.papers == null
+                ? null
+                : () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => SetupGuideScreen(
+                        settings: vSettings,
+                        papers: widget.papers!,
+                        items: items,
+                      ),
+                    ),
+                  ),
+          ),
         if (widget.settings case final SettingsController vSettings)
           ListenableBuilder(
             listenable: vSettings,
