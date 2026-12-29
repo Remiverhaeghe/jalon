@@ -44,12 +44,25 @@ void main() {
       cents: 1000000,
       place: HoldingPlace.stocks,
     );
-    const vBank = Holding(id: 'b', name: 'Livret fictif', kind: HoldingKind.available, cents: 100000);
+    const vBank = Holding(
+      id: 'b',
+      name: 'Livret fictif',
+      kind: HoldingKind.available,
+      cents: 100000,
+    );
     const vCosts = HoldingCosts(holdingId: 'p', investedCents: 800000);
 
     expect(realWorth(vPea, vCosts, DateTime(2018), vNow).taxCents, 34400);
     expect(realWorth(vPea, vCosts, DateTime(2024), vNow).taxCents, 60000);
-    expect(realWorth(vBank, const HoldingCosts(holdingId: 'b', investedCents: 50000), null, vNow).taxCents, 0);
+    expect(
+      realWorth(
+        vBank,
+        const HoldingCosts(holdingId: 'b', investedCents: 50000),
+        null,
+        vNow,
+      ).taxCents,
+      0,
+    );
   });
 
   test('sans versements donnés, l\'impôt n\'est pas estimé', () {

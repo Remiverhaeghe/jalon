@@ -114,12 +114,7 @@ int _years(DateTime? pFrom, DateTime pNow) {
 }
 
 /// Impôt d'un retrait total du placement [pHolding] de gain [pGainCents], ouvert le [pOpenedOn].
-int withdrawalTaxCents(
-  Holding pHolding,
-  int pGainCents,
-  DateTime? pOpenedOn,
-  DateTime pNow,
-) {
+int withdrawalTaxCents(Holding pHolding, int pGainCents, DateTime? pOpenedOn, DateTime pNow) {
   if (pGainCents <= 0) {
     return 0;
   }

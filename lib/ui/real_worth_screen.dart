@@ -51,7 +51,10 @@ class RealWorthScreen extends StatelessWidget {
               Card(
                 key: const Key('real-total'),
                 child: ListTile(
-                  title: Text(money(vValue - vTax), style: Theme.of(pBuilderContext).textTheme.headlineSmall),
+                  title: Text(
+                    money(vValue - vTax),
+                    style: Theme.of(pBuilderContext).textTheme.headlineSmall,
+                  ),
                   subtitle: Text(vTexts.realWorthSummary(money(vValue), money(vTax))),
                 ),
               ),
@@ -68,22 +71,37 @@ class RealWorthScreen extends StatelessWidget {
                           vGroup.name.isEmpty ? vTexts.realWorthNoOrganization : vGroup.name,
                           style: Theme.of(pBuilderContext).textTheme.titleMedium,
                         ),
-                        Text(vTexts.realWorthOrganization(money(vGroup.netCents), money(vGroup.taxCents), money(vGroup.costsCents))),
+                        Text(
+                          vTexts.realWorthOrganization(
+                            money(vGroup.netCents),
+                            money(vGroup.taxCents),
+                            money(vGroup.costsCents),
+                          ),
+                        ),
                         for (final vId in vGroup.holdingIds)
                           Builder(
                             builder: (_) {
                               final vHolding = vAll.firstWhere((pOne) => pOne.id == vId);
-                              final vOwn = vCosts.where((pOne) => pOne.holdingId == vId).firstOrNull;
+                              final vOwn = vCosts
+                                  .where((pOne) => pOne.holdingId == vId)
+                                  .firstOrNull;
                               final vWorth = realWorth(vHolding, vOwn, vHolding.openedOn, now);
 
                               return ListTile(
                                 key: Key('real-holding-$vId'),
                                 contentPadding: EdgeInsets.zero,
-                                leading: Icon(Icons.circle, size: 14, color: colorOf(vWorth.profitability)),
+                                leading: Icon(
+                                  Icons.circle,
+                                  size: 14,
+                                  color: colorOf(vWorth.profitability),
+                                ),
                                 title: Text(vHolding.name),
                                 subtitle: Text(
                                   vWorth.known
-                                      ? vTexts.realWorthLine(money(vWorth.netCents), money(vWorth.gainCents))
+                                      ? vTexts.realWorthLine(
+                                          money(vWorth.netCents),
+                                          money(vWorth.gainCents),
+                                        )
                                       : vTexts.realWorthUnknown,
                                 ),
                                 trailing: const Icon(Icons.edit_outlined),

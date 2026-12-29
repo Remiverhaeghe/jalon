@@ -21,7 +21,8 @@ class _CostsDialog extends StatefulWidget {
   State<_CostsDialog> createState() => _CostsDialogState();
 }
 
-String _euros(int pCents) => pCents == 0 ? '' : (pCents / 100).toStringAsFixed(2).replaceAll('.', ',');
+String _euros(int pCents) =>
+    pCents == 0 ? '' : (pCents / 100).toStringAsFixed(2).replaceAll('.', ',');
 
 class _CostsDialogState extends State<_CostsDialog> {
   late final _org = TextEditingController(text: widget.costs.organization);
@@ -44,7 +45,9 @@ class _CostsDialogState extends State<_CostsDialog> {
       TextField(
         key: pKey,
         controller: pController,
-        keyboardType: pText ? TextInputType.text : const TextInputType.numberWithOptions(decimal: true),
+        keyboardType: pText
+            ? TextInputType.text
+            : const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(labelText: pLabel),
       );
 
