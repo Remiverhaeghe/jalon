@@ -20,7 +20,9 @@ const refinanceFileFeesCents = 100000;
 /// du capital) plus les frais de dossier.
 ({int gainCents, int newPaymentCents})? refinanceAlert(Loan pLoan, DateTime pNow) {
   final vState = loanState(pLoan, pNow);
-  if (vState.finished || vState.paymentsLeft < 36 || pLoan.rateBp < marketLoanRateBp + refinanceGapBp) {
+  if (vState.finished ||
+      vState.paymentsLeft < 36 ||
+      pLoan.rateBp < marketLoanRateBp + refinanceGapBp) {
     return null;
   }
   final vSixMonths = (vState.remainingCents * pLoan.rateBp / 20000).round();
