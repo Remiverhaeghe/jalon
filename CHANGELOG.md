@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mon argent : « Ce que j'ai vraiment » donne la valeur de chaque placement après l'impôt d'un retrait (assurance vie, PEA, compte-titres, épargne salariale), par banque et organisme, avec les frais de gestion, d'entrée et de courtage et un feu qui dit si le placement rapporte plus qu'il ne coûte.
 - Voiture : une valeur estimée peut être donnée ; un feu compare alors ce que coûte sa garde par an (assurance, entretiens) à ce qu'elle vaut, « à regarder » dès la moitié, rouge quand l'année coûte plus que la voiture.
 - Crédits : un crédit se lie à un logement loué ; la fiche du logement propose alors de reprendre en une touche les intérêts de l'année dans ses dépenses (déclaration des revenus fonciers).
 - Garanties : deux raccourcis dans le formulaire pour une facture de travaux, garantie de bon fonctionnement (2 ans) et garantie décennale (10 ans), avec le rappel habituel avant la fin.
