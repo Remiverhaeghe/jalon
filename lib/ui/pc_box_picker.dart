@@ -10,10 +10,39 @@ import 'pc_bridge_dialog.dart';
 
 /// Ce que le téléphone a récupéré sur le PC : les fichiers, ou la phrase qui dit pourquoi non.
 class PcBoxResult {
-  const PcBoxResult({this.files = const [], this.message});
+  const PcBoxResult({this.files = const [], this.names = const [], this.message});
 
   final List<Uint8List> files;
+
+  /// Le nom sur le PC de chaque fichier de [files], dans le même ordre.
+  final List<String> names;
   final String? message;
+}
+
+/// Passe dans l'historique du PC les fichiers de [pResult] dont le rang est dans [pFiled] : ceux
+/// qui sont rangés dans l'appli. Un échec n'arrête rien : le fichier reste dans la boîte et sera
+/// proposé à la prochaine récupération. Rend le nombre de fichiers passés dans l'historique.
+Future<int> archiveOnPc(
+  PcBridgeStore pStore,
+  PcLink pLink,
+  PcBoxResult pResult,
+  Set<int> pFiled,
+) async {
+  final vBridge = await pStore.load();
+  var rDone = 0;
+  for (final vAt in pFiled) {
+    if (vAt < 0 || vAt >= pResult.names.length) {
+      continue;
+    }
+    try {
+      await pLink.markDone(vBridge, pResult.names[vAt]);
+      rDone++;
+    } on PcLinkException catch (pError) {
+      noteActivity('pont', 'historique du PC impossible : ${pError.reason}');
+    }
+  }
+
+  return rDone;
 }
 
 /// Propose les fichiers que le PC garde pour Jalon (dossier `a-envoyer` du récepteur), tous
@@ -50,10 +79,11 @@ Future<PcBoxResult> pickFromPc(
     for (final vFile in vChosen) {
       vFiles.add(await pLink.fetch(vBridge, vFile.name));
     }
+    final vNames = [for (final vFile in vChosen) vFile.name];
     noteActivity('pont', '${vFiles.length} fichier(s) récupéré(s)');
     await pStore.save(vBridge.withLastFetch(now()));
 
-    return PcBoxResult(files: vFiles);
+    return PcBoxResult(files: vFiles, names: vNames);
   } on PcLinkException catch (pError) {
     return PcBoxResult(message: vTexts.pcBoxFailed(pError.reason));
   }

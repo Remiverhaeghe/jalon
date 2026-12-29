@@ -81,6 +81,14 @@ posés dans `<dossier>\jalon\a-envoyer` sur l'ordinateur (récepteur à jour : `
 téléphone. Même réseau privé, même jeton, 25 Mo par fichier ; rien n'est supprimé sur le PC et rien
 d'autre que le jeton ne part du téléphone.
 
+**Un dossier où tout déposer.** Papiers → Importer → « Récupérer du PC » prend tout ce qui est dans
+`<dossier>\jalon\a-envoyer` (PDF, photos, courriels `.eml`), le lit et le range d'un coup, puis dit
+pour chaque fichier ce qui a été compris. Quand un papier est rangé, le téléphone le dit au PC
+(`POST /boite/traite`, même jeton) : le fichier passe dans `<dossier>\jalon\historique\AAAA-MM-JJ\`
+sans jamais écraser un fichier du même nom. Ce qui n'a pas été rangé (écarté, annulé, type inconnu)
+reste dans `a-envoyer`. Si le PC refuse ou ne répond pas, le papier reste rangé dans l'appli et le
+fichier reste dans `a-envoyer` : la récupération suivante le proposera de nouveau.
+
 Même chose pour une sauvegarde : Sauvegarde → « Restaurer depuis le PC » prend le premier fichier coché
 et le restaure comme un fichier choisi sur le téléphone (la sauvegarde chiffrée demande toujours son
 mot de passe ou sa clé de récupération). Les papiers ne repartent jamais vers le PC en clair : l'import

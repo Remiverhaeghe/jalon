@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Dossier de dépôt sur le PC : « Récupérer du PC » range tout ce qui est dans `a-envoyer` d'un coup, et chaque fichier dont un papier est rangé passe dans le dossier `historique` du PC, daté, sans jamais écraser (le récepteur sait maintenant `POST /boite/traite`) ; ce qui n'est pas rangé reste dans la boîte.
 - Papiers envoyés au PC : le script de déchiffrement les range dans de vrais sous-dossiers (sujet, sorte, année), sous un nom qui dit le papier, sans jamais écraser un papier déjà rangé ; plusieurs fichiers d'un coup avec une seule saisie de la clé, et `--sortie` pour choisir le dossier.
 - Bulletins : un changement de coefficient, de position, de statut, d'emploi ou d'employeur se lit en tête de la carte du poste (« Coefficient : de 120 à 150 »).
 - Accueil : un rappel doux quand le dernier avis d'impôt, la dernière attestation d'assurance ou le dernier relevé d'assurance vie rangés est trop ancien.
