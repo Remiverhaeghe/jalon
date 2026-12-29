@@ -164,6 +164,12 @@ LoanState loanState(Loan pLoan, DateTime pNow) {
   );
 }
 
+/// Les intérêts payés par [pLoan] pendant l'année [pYear] : ce qu'il y a à reporter sur la déclaration
+/// des revenus fonciers pour un logement loué (ligne 250 de la 2044).
+int loanInterestInYear(Loan pLoan, int pYear) =>
+    loanState(pLoan, DateTime(pYear, 12, 31)).interestPaidCents -
+    loanState(pLoan, DateTime(pYear - 1, 12, 31)).interestPaidCents;
+
 /// Résultat d'un remboursement anticipé en gardant la même mensualité.
 class EarlyRepayment {
   const EarlyRepayment({
