@@ -282,6 +282,8 @@ Future<bool> _fillCosts(
     brokerageCents: vBase.brokerageCents,
     euroCents: pRead.euroCents ?? vBase.euroCents,
     unitsCents: pRead.unitsCents ?? vBase.unitsCents,
+    ticker: vBase.ticker,
+    sharesMilli: vBase.sharesMilli,
   );
   var vChanged = vOld == null || vNew.toJson().toString() != vOld.toJson().toString();
   if (vChanged) {
