@@ -7,13 +7,16 @@ import '../logic/linked_flows.dart';
 import '../logic/money.dart';
 import '../logic/papers.dart';
 import '../logic/payslip_codec.dart';
+import '../logic/payslip_job.dart';
 import '../logic/payslips.dart';
 import '../logic/profiles.dart';
 import '../logic/statement.dart';
+import '../state/job_store.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
 import 'expandable_text.dart';
+import 'job_card.dart';
 
 /// Contrôle des bulletins de paie : on saisit ce qu'on lit sur chacun, l'écran signale ce qui bouge
 /// d'un mois sur l'autre (taux, primes, congés). Les bulletins restent sur le téléphone.
@@ -205,6 +208,14 @@ class PayslipsScreen extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
               children: [
+                if (settings.jobOf(ownerForNew(settings.profileView)) case final JobFacts vJob) ...[
+                  JobCard(
+                    job: vJob,
+                    last: vSlips.isEmpty ? null : vSlips.last,
+                    now: DateTime.now(),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 ExpandableText(vTexts.payslipsIntro),
                 const SizedBox(height: 16),
                 if (vSlips.isEmpty)

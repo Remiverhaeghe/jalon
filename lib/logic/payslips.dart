@@ -14,6 +14,11 @@ class PayslipFacts {
     this.leaveCurBalance,
     this.netCents,
     this.ownerId = '',
+    this.grossCents,
+    this.taxableCents,
+    this.employerCostCents,
+    this.yearGrossCents,
+    this.yearTaxableCents,
   });
 
   /// Mois du bulletin, ramené au 1er du mois.
@@ -42,6 +47,16 @@ class PayslipFacts {
   /// Profil à qui appartient le bulletin ; vide pour « moi » (voir `Profile.meId`).
   final String ownerId;
 
+  /// Salaire brut du mois, net imposable du mois et coût global pour l'employeur (ligne « mensuel »).
+  final int? grossCents;
+  final int? taxableCents;
+  final int? employerCostCents;
+
+  /// Cumul de l'année jusqu'à ce bulletin : brut et net imposable (ligne « annuel »), qui rejoignent
+  /// l'avis d'impôt quand le bulletin est celui de décembre.
+  final int? yearGrossCents;
+  final int? yearTaxableCents;
+
   /// Le même bulletin, rangé chez [pOwnerId].
   PayslipFacts withOwner(String pOwnerId) => PayslipFacts(
     period: period,
@@ -56,6 +71,11 @@ class PayslipFacts {
     leaveCurBalance: leaveCurBalance,
     netCents: netCents,
     ownerId: pOwnerId,
+    grossCents: grossCents,
+    taxableCents: taxableCents,
+    employerCostCents: employerCostCents,
+    yearGrossCents: yearGrossCents,
+    yearTaxableCents: yearTaxableCents,
   );
 }
 

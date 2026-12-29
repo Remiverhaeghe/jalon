@@ -15,6 +15,7 @@ import 'settings_controller.dart';
 import 'loan_fill.dart';
 import 'tax_sheet_apply.dart';
 import 'product_sheets_store.dart';
+import 'job_store.dart';
 
 /// Ce qu'un papier rangé a rempli tout seul dans l'appli.
 enum PaperFill {
@@ -72,6 +73,22 @@ Future<Set<PaperFill>> fillFromPaper({
           : pSettings.setPayslip(vBefore),
     );
     rDone.add(PaperFill.payslip);
+    final vJob = pReading.payslipJob;
+    if (vJob != null) {
+      final vJobBefore = pSettings.jobOf(vOwnerId);
+      if (await pSettings.setJob(vOwnerId, vJob)) {
+        pUndo?.add(() async {
+          final vRaw = pSettings.rawSetting('jobs');
+          final vAll = <String, Object?>{if (vRaw is Map<String, Object?>) ...vRaw};
+          if (vJobBefore == null) {
+            vAll.remove(vOwnerId);
+          } else {
+            vAll[vOwnerId] = vJobBefore.toJson();
+          }
+          await pSettings.setRawSetting('jobs', vAll);
+        });
+      }
+    }
   }
 
   final vLife = pReading.lifeInsurance;

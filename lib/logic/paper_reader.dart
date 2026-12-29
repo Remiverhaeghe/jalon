@@ -21,6 +21,7 @@ import 'payslips.dart';
 import 'tax_notice.dart';
 import 'text_quality.dart';
 import 'product_sheet.dart';
+import 'payslip_job.dart';
 
 /// Mots-clés de chaque sorte, écrits sans accent ni majuscule.
 const paperKeywords = <PaperKind, List<String>>{
@@ -169,9 +170,13 @@ class PaperReading {
     this.homeInsurance,
     this.settlement,
     this.productSheet,
+    this.payslipJob,
   });
 
   final PaperKind? kind;
+
+  /// Poste lu sur un bulletin (employeur, emploi, statut, coefficient, convention, entrée) ; null sinon.
+  final JobFacts? payslipJob;
 
   /// Fiche de placement lue sur une brochure (durée conseillée, enveloppes) ; null si le papier n'en est pas une.
   final ProductSheet? productSheet;
@@ -394,5 +399,8 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     homeInsurance: readHomeInsurance(pText),
     settlement: vKind == PaperKind.taxNotice ? readIncomeTaxSettlement(pText) : null,
     productSheet: readProductSheet(pText),
+    payslipJob: vKind == PaperKind.payslip && vPeriod != null
+        ? readPayslipJob(pText, vPeriod)
+        : null,
   );
 }
