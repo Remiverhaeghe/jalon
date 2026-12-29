@@ -121,6 +121,7 @@ Future<bool> importPaperBatch(
           pUndo: vUndo,
           pHoldingName: vTexts.paperKindLifeInsurance,
           pHomeInsuranceName: vTexts.homeInsuranceName,
+          pLoanInsuranceEndName: vTexts.loanInsuranceEndName,
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
           pPaper: vPaper,
