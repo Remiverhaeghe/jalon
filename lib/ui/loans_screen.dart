@@ -84,6 +84,7 @@ class LoansScreen extends StatelessWidget {
     DateFormat pMonth,
   ) {
     final vState = loanState(pLoan, now);
+    final vLastYear = loanInterestInYear(pLoan, now.year - 1);
     final vDone = pLoan.principalCents == 0
         ? 1.0
         : 1 - vState.remainingCents / pLoan.principalCents;
@@ -106,6 +107,11 @@ class LoansScreen extends StatelessWidget {
             key: Key('loan-remaining-${pLoan.id}'),
           ),
           Text(pTexts.loansInterestPaid(pMoney(vState.interestPaidCents))),
+          if (vLastYear > 0)
+            Text(
+              pTexts.loansInterestYear(now.year - 1, pMoney(vLastYear)),
+              key: Key('loan-interest-year-${pLoan.id}'),
+            ),
           Text(
             pTexts.loansFreed(pMoney(pLoan.paymentCents)),
             key: Key('loan-freed-${pLoan.id}'),
