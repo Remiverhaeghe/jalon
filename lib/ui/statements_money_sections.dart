@@ -13,6 +13,7 @@ import '../storage/text_clipboard.dart';
 import 'savings_screen.dart';
 import 'expandable_text.dart';
 import 'figure_row.dart';
+import 'section_title.dart';
 
 /// Le récapitulatif du trimestre en lignes à recopier sur le site de la Caf.
 String quarterRecapText(AppLocalizations pTexts, String pLanguage, QuarterSummary pQuarter) {
@@ -47,7 +48,6 @@ List<Widget> statementsMoneySections(
   final vMonthName = DateFormat.yMMMM(vLanguage);
   final vDay = DateFormat.yMd(vLanguage);
   String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
-  final vTitle = Theme.of(pContext).textTheme.titleMedium;
   final vSmall = Theme.of(pContext).textTheme.bodySmall;
   final vTable = monthlyTable(pLines, pOverrides: pRules);
   final vChanges = amountChanges(pLines, pOverrides: pRules);
@@ -57,7 +57,7 @@ List<Widget> statementsMoneySections(
 
   return [
     const SizedBox(height: 16),
-    Text(pTexts.monthTableTitle, style: vTitle),
+    sectionTitle(pContext, Icons.calendar_view_month_outlined, pTexts.monthTableTitle),
     FigureTable(
       headers: [pTexts.figIncome, pTexts.figSpent, pTexts.figLeft],
       entries: [
@@ -71,7 +71,7 @@ List<Widget> statementsMoneySections(
     ),
     if (vChanges.isNotEmpty) ...[
       const SizedBox(height: 16),
-      Text(pTexts.amountChangeTitle, style: vTitle),
+      sectionTitle(pContext, Icons.price_change_outlined, pTexts.amountChangeTitle),
       for (final vChange in vChanges)
         LineRow(
           key: Key('amount-change-${vChange.label}'),
@@ -82,7 +82,7 @@ List<Widget> statementsMoneySections(
     ],
     if (vYear != null) ...[
       const SizedBox(height: 16),
-      Text(pTexts.yearBillsTitle, style: vTitle),
+      sectionTitle(pContext, Icons.receipt_long_outlined, pTexts.yearBillsTitle),
       FigureRow(
         key: const Key('year-bills'),
         title: '${vMonthName.format(vYear.months.first)} – ${vMonthName.format(vYear.months.last)}',
@@ -94,7 +94,7 @@ List<Widget> statementsMoneySections(
     ],
     if (vProposal != null) ...[
       const SizedBox(height: 16),
-      Text(pTexts.savingsProposalTitle, style: vTitle),
+      sectionTitle(pContext, Icons.savings_outlined, pTexts.savingsProposalTitle),
       Text(
         vProposal.suggestedCents > 0
             ? pTexts.savingsProposalMonthly(

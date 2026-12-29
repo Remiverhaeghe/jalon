@@ -16,6 +16,7 @@ import '../state/settings_controller.dart';
 import 'custom_category_dialog.dart';
 import 'category_icon.dart';
 import 'figure_row.dart';
+import 'section_title.dart';
 
 /// Les blocs de résultat de l'écran Relevés, calculés d'après les lignes déjà lues.
 class StatementsSections {
@@ -75,7 +76,6 @@ class StatementsSections {
     final vDay = DateFormat.yMd(vLanguage);
     final vMonthName = DateFormat.yMMMM(vLanguage);
     String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
-    final vTitle = Theme.of(pContext).textTheme.titleMedium;
     final vRules = settings?.statementRules ?? const <String, StatementCategory>{};
     final vBudgets = settings?.statementBudgets ?? const <StatementCategory, int>{};
     final vDates = lines.map((pLine) => pLine.date).toList()..sort();
@@ -130,14 +130,14 @@ class StatementsSections {
         ],
       ),
       const SizedBox(height: 16),
-      Text(pTexts.statementsByCategory, style: vTitle),
+      sectionTitle(pContext, Icons.donut_small_outlined, pTexts.statementsByCategory),
       for (final vRow in vRows)
         _categoryRow(pContext, pTexts, vRow, vTotalSpent, vStatuses, money, vCarry, vLastMonth),
       if (vByMonth.length < 2)
         Padding(padding: const EdgeInsets.only(top: 8), child: Text(pTexts.statementsOneMonth))
       else ...[
         const SizedBox(height: 16),
-        Text(pTexts.statementsMonths, style: vTitle),
+        sectionTitle(pContext, Icons.calendar_month_outlined, pTexts.statementsMonths),
         for (final vEntry in vByMonth.entries)
           LineRow(
             label: vMonthName.format(vEntry.key),
@@ -145,18 +145,18 @@ class StatementsSections {
           ),
       ],
       const SizedBox(height: 16),
-      Text(pTexts.statementsRecurring, style: vTitle),
+      sectionTitle(pContext, Icons.event_repeat_outlined, pTexts.statementsRecurring),
       if (vFound.isEmpty) Text(pTexts.statementsRecurringNone),
       for (final vSub in vFound) _subscription(pTexts, vSub, money, vDay),
       if (vUnseen.isNotEmpty) ...[
         const SizedBox(height: 16),
-        Text(pTexts.statementsUnseen, style: vTitle),
+        sectionTitle(pContext, Icons.visibility_off_outlined, pTexts.statementsUnseen),
         Text(pTexts.statementsUnseenBody),
         for (final vItem in vUnseen) Text('• ${vItem.name}'),
       ],
       if (vLoans.isNotEmpty) ...[
         const SizedBox(height: 16),
-        Text(pTexts.statementsLoans, style: vTitle),
+        sectionTitle(pContext, Icons.account_balance_outlined, pTexts.statementsLoans),
         for (final vLoan in vLoans)
           LineRow(
             label: nameFromKey(vLoan.key),
@@ -167,7 +167,7 @@ class StatementsSections {
       ],
       if (vDuplicates.isNotEmpty) ...[
         const SizedBox(height: 16),
-        Text(pTexts.statementsDuplicates, style: vTitle),
+        sectionTitle(pContext, Icons.content_copy_outlined, pTexts.statementsDuplicates),
         for (final vDuplicate in vDuplicates)
           LineRow(
             label: nameFromKey(merchantKey(vDuplicate.first.label)),
@@ -180,7 +180,7 @@ class StatementsSections {
       ],
       if (settings != null && vToSort.isNotEmpty) ...[
         const SizedBox(height: 16),
-        Text(pTexts.statementsToSort, style: vTitle),
+        sectionTitle(pContext, Icons.sort_outlined, pTexts.statementsToSort),
         Text(pTexts.statementsToSortHint),
         for (final vKey in vToSort)
           ListTile(

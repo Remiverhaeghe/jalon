@@ -8,6 +8,7 @@ import '../logic/statement.dart';
 import '../logic/statement_categories.dart';
 import 'figure_row.dart';
 import 'statements_sections.dart';
+import 'section_title.dart';
 
 /// Regards sur le dernier mois : face au mois type (et ce qui le fait monter), face au même mois de
 /// l'an dernier, et les familles qui ont leur saison. Chaque bloc se tait quand les relevés ne
@@ -63,7 +64,7 @@ List<Widget> statementsMonthSection(
     ],
     if (vYearAgo.isNotEmpty) ...[
       const SizedBox(height: 16),
-      Text(pTexts.yearAgoTitle, style: Theme.of(pContext).textTheme.titleMedium),
+      sectionTitle(pContext, Icons.history_toggle_off, pTexts.yearAgoTitle),
       const SizedBox(height: 8),
       FigureTable(
         headers: [pTexts.monthTypicalNow, pTexts.yearAgoBefore, pTexts.trendGap],
@@ -89,7 +90,7 @@ List<Widget> statementsMonthSection(
     ],
     if (vSeasons.isNotEmpty) ...[
       const SizedBox(height: 16),
-      Text(pTexts.seasonTitle, style: Theme.of(pContext).textTheme.titleMedium),
+      sectionTitle(pContext, Icons.wb_sunny_outlined, pTexts.seasonTitle),
       for (final vPeak in vSeasons)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),

@@ -6,6 +6,7 @@
 
 - Bien démarrer : on choisit un objectif (impôts, location, voiture, retraite, bilan) et le guide ne garde que ses étapes ; « Demander les papiers » partage la liste de ce qui manque ; une carte d'accueil montre l'avancée ; une étape faite ouvre la suivante.
 - Bien démarrer : un guide (carte de bienvenue et onglet Plus) liste, pour chaque personne, ce qu'il faut pour que l'appli fasse son bilan : relevés, paie, avis d'impôt, crédits, placements, retraite, assurance habitation, identité. Chaque étape s'ajoute d'un geste ou se laisse de côté ; rien ne bloque. Onglet Plus : plus de chevrons.
+- Relevés : chaque section a sa pastille d'icône et les blocs repliables n'ont plus de chevron (un « + » qui devient « − »).
 - Patrimoine : chaque point mensuel garde aussi ce que chaque lieu contenait ; « Courbe par lieu » montre banque, assurance vie, bourse et épargne salariale sur douze mois.
 - Papiers : une offre de prêt crée aussi le rappel de fin d'assurance emprunteur (trois mois et un mois avant). Mon argent : « Ce que ça me coûte » ajoute les barres année après année.
 - Crédits : le taux du marché qui sert à l'alerte de rachat se règle (icône %) ; la fin de l'assurance emprunteur passe en ambre à moins d'un an avec le rappel de demander l'arrêt des prélèvements. Mon argent : la tuile « Ce que ça me coûte » affiche le montant de l'année, l'écran la différence avec l'an dernier.
