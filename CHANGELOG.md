@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Relevés : chaque section a sa pastille d'icône et les blocs repliables n'ont plus de chevron (un « + » qui devient « − »).
 - Patrimoine : chaque point mensuel garde aussi ce que chaque lieu contenait ; « Courbe par lieu » montre banque, assurance vie, bourse et épargne salariale sur douze mois.
 - Papiers : une offre de prêt crée aussi le rappel de fin d'assurance emprunteur (trois mois et un mois avant). Mon argent : « Ce que ça me coûte » ajoute les barres année après année.
 - Mon argent : « Ce que ça me coûte » donne le total de l'année et trois parts avec leur barre : crédits (intérêts et assurance), frais de gestion des placements, frais bancaires lus des relevés.

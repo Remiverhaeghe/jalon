@@ -13,6 +13,7 @@ import '../state/settings_controller.dart';
 import 'statements_sections.dart';
 import 'expandable_text.dart';
 import 'figure_row.dart';
+import 'section_title.dart';
 
 /// Les pistes d'après les relevés et l'aide à la déclaration trimestrielle de ressources, en bas
 /// de l'écran Relevés.
@@ -28,7 +29,6 @@ List<Widget> statementsAdviceSections(
   final vLanguage = Localizations.localeOf(pContext).languageCode;
   final vMonthName = DateFormat.yMMMM(vLanguage);
   String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
-  final vTitle = Theme.of(pContext).textTheme.titleMedium;
   final vAdvice = buildAdvice(pLines, pOverrides: pRules);
   final vQuarter = quarterSummary(pLines, pNow, pOverrides: pRules);
   final vDeclarations = pSettings?.declarations ?? const <DeclarationRecord>[];
@@ -71,7 +71,7 @@ List<Widget> statementsAdviceSections(
 
   return [
     const SizedBox(height: 16),
-    Text(pTexts.statementsAdviceTitle, style: vTitle),
+    sectionTitle(pContext, Icons.lightbulb_outline, pTexts.statementsAdviceTitle),
     if (vAdvice.isEmpty)
       Text(pTexts.adviceNone, key: const Key('advice-none'))
     else
@@ -104,7 +104,7 @@ List<Widget> statementsAdviceSections(
         ),
       ),
     const SizedBox(height: 16),
-    Text(pTexts.quarterlyTitle, style: vTitle),
+    sectionTitle(pContext, Icons.event_note_outlined, pTexts.quarterlyTitle),
     ExpandableText(pTexts.quarterlyIntro),
     const SizedBox(height: 4),
     for (final vMonth in vQuarter.months)
@@ -141,7 +141,7 @@ List<Widget> statementsAdviceSections(
         ),
       if (vDeclarations.isNotEmpty) ...[
         const SizedBox(height: 8),
-        Text(pTexts.declarationsHistory, style: vTitle),
+        sectionTitle(pContext, Icons.history, pTexts.declarationsHistory),
         for (final vRecord in vDeclarations)
           ListTile(
             key: Key('declaration-${vRecord.firstMonth.toIso8601String()}'),
