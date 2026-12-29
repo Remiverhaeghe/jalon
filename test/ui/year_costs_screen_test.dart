@@ -33,4 +33,26 @@ void main() {
     expect(find.byKey(const Key('year-costs-bank')), findsOneWidget);
     expect(find.textContaining('Ce que ça me coûte'), findsOneWidget);
   });
+
+  testWidgets('la différence avec l\'an dernier s\'affiche quand les intérêts baissent', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setLoan(
+      Loan(
+        id: 'c',
+        name: 'Crédit fictif',
+        principalCents: 20000000,
+        rateBp: 300,
+        months: 240,
+        firstPayment: DateTime(2024, 1, 5),
+      ),
+    );
+    await pTester.pumpWidget(localized(YearCostsScreen(settings: vSettings, now: fixedNow)));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('year-costs-delta')), findsOneWidget);
+    expect(find.textContaining("l'an dernier"), findsOneWidget);
+  });
 }
