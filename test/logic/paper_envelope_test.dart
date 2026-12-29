@@ -12,5 +12,24 @@ void main() {
 
     expect(vPaper['nom'], 'a-1.pdf');
     expect(base64Decode(vPaper['donnees']! as String), vBytes);
+    expect(vPaper.containsKey('dossier'), isFalse);
+  });
+
+  test('les sous-dossiers du papier se rangent dans l\'enveloppe, dans l\'ordre', () {
+    final vJson =
+        jsonDecode(
+              paperEnvelopeJson(
+                'a.pdf',
+                Uint8List.fromList([1]),
+                pFolders: const ['Travail', 'Bulletin de paie', '2026'],
+              ),
+            )
+            as Map<String, Object?>;
+
+    expect((vJson['papier']! as Map<String, Object?>)['dossier'], [
+      'Travail',
+      'Bulletin de paie',
+      '2026',
+    ]);
   });
 }

@@ -23,8 +23,8 @@ String paperCategoryName(AppLocalizations pTexts, PaperCategory pCategory) => sw
   PaperCategory.other => pTexts.paperCategoryOther,
 };
 
-/// Le nom du fichier d'un papier quand il part au PC : « Maison - Quittance de loyer 2026-04.pdf ».
-/// Le nom rangé sur le téléphone ne dit rien du papier ; celui-ci le dit, sans rien d'autre.
+/// Le nom du fichier d'un papier quand il part au PC : « Quittance de loyer 2026-04.pdf ». Le nom
+/// rangé sur le téléphone ne dit rien du papier ; celui-ci le dit, et les sous-dossiers disent le reste.
 String paperFileName(AppLocalizations pTexts, Paper pPaper) {
   final vMonth = pPaper.period.month.toString().padLeft(2, '0');
   final vWhen = pPaper.kind.cadence == PaperCadence.monthly
@@ -34,10 +34,13 @@ String paperFileName(AppLocalizations pTexts, Paper pPaper) {
   final vDot = vProof.lastIndexOf('.');
   final vExtension = vDot < 0 ? 'pdf' : vProof.substring(vDot + 1).toLowerCase();
 
-  final vStem = safeFileName(
-    '${paperCategoryName(pTexts, paperCategory(pPaper.kind))} - '
-    '${paperKindLabel(pTexts, pPaper.kind)} $vWhen',
-  );
-
-  return '$vStem.$vExtension';
+  return '${safeFileName('${paperKindLabel(pTexts, pPaper.kind)} $vWhen')}.$vExtension';
 }
+
+/// Les sous-dossiers d'un papier sur le PC : le sujet, la sorte, puis l'année pour ce qui revient
+/// chaque mois. « Travail / Bulletin de paie / 2026 ».
+List<String> paperFolders(AppLocalizations pTexts, Paper pPaper) => [
+  safeFileName(paperCategoryName(pTexts, paperCategory(pPaper.kind))),
+  safeFileName(paperKindLabel(pTexts, pPaper.kind)),
+  if (pPaper.kind.cadence == PaperCadence.monthly) '${pPaper.period.year}',
+];
