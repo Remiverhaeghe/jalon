@@ -185,7 +185,8 @@ JobFacts? readContractJob(String pText) {
     if (vMatch == null || vMatch.end > pOriginalText.length) {
       return null;
     }
-    final vValue = pOriginalText.substring(vMatch.start(1), vMatch.end(1)).trim();
+    // Le groupe lu est toujours la fin de la correspondance
+    final vValue = pOriginalText.substring(vMatch.end - vMatch.group(1)!.length, vMatch.end).trim();
 
     return vValue.isEmpty ? null : vValue;
   }
