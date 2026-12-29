@@ -198,32 +198,35 @@ Relevé annuel de situation de votre contrat fictif
 = Valeur de votre épargne au 31/12/2025 12 345,67 €
 ''';
 
-  test('un relevé d\'assurance vie reprend aussi le total versé, les frais et la date d\'effet', () async {
-    final vSetup = await _setup();
-    const vText = '''
+  test(
+    'un relevé d\'assurance vie reprend aussi le total versé, les frais et la date d\'effet',
+    () async {
+      final vSetup = await _setup();
+      const vText = '''
 Date d'effet : 12/03/2015
 Total des versements : 15 000,00 €
 Frais de gestion : 0,85 %
 Frais sur versements : 2,00 %
 = Valeur de votre épargne au 31/12/2025 20 000,00 €
 ''';
-    Future<Set<PaperFill>> fill() => fillFromPaper(
-      pSettings: vSetup.settings,
-      pPapers: vSetup.papers,
-      pPaper: vSetup.paper(PaperKind.lifeInsurance),
-      pReading: readPaper(vText, vSetup.papers.folders),
-      pFolders: vSetup.papers.folders,
-      pHoldingName: 'Assurance vie',
-    );
+      Future<Set<PaperFill>> fill() => fillFromPaper(
+        pSettings: vSetup.settings,
+        pPapers: vSetup.papers,
+        pPaper: vSetup.paper(PaperKind.lifeInsurance),
+        pReading: readPaper(vText, vSetup.papers.folders),
+        pFolders: vSetup.papers.folders,
+        pHoldingName: 'Assurance vie',
+      );
 
-    expect(await fill(), {PaperFill.holding, PaperFill.holdingCosts});
-    final vCosts = vSetup.settings.holdingCosts.single;
-    expect(vCosts.investedCents, 1500000);
-    expect(vCosts.annualFeeBp, 85);
-    expect(vCosts.entryFeesCents, 30000);
-    expect(vSetup.settings.holdings.single.openedOn, DateTime(2015, 3, 12));
-    expect(await fill(), isEmpty);
-  });
+      expect(await fill(), {PaperFill.holding, PaperFill.holdingCosts});
+      final vCosts = vSetup.settings.holdingCosts.single;
+      expect(vCosts.investedCents, 1500000);
+      expect(vCosts.annualFeeBp, 85);
+      expect(vCosts.entryFeesCents, 30000);
+      expect(vSetup.settings.holdings.single.openedOn, DateTime(2015, 3, 12));
+      expect(await fill(), isEmpty);
+    },
+  );
 
   test('un relevé d\'assurance vie crée le placement bloqué, puis le met à jour', () async {
     final vSetup = await _setup();

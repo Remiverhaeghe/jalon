@@ -26,12 +26,8 @@ class RealWorthScreen extends StatelessWidget {
     String Function(int) pMoney,
   ) => showDialog<void>(
     context: pContext,
-    builder: (pDialog) => _WithdrawalDialog(
-      holding: pHolding,
-      costs: pCosts,
-      now: now,
-      money: pMoney,
-    ),
+    builder: (pDialog) =>
+        _WithdrawalDialog(holding: pHolding, costs: pCosts, now: now, money: pMoney),
   );
 
   @override
@@ -215,10 +211,7 @@ class _WithdrawalDialogState extends State<_WithdrawalDialog> {
           ),
           if (vResult != null)
             Text(
-              vTexts.withdrawResult(
-                widget.money(vResult.netCents),
-                widget.money(vResult.taxCents),
-              ),
+              vTexts.withdrawResult(widget.money(vResult.netCents), widget.money(vResult.taxCents)),
               key: const Key('withdraw-result'),
             ),
         ],
