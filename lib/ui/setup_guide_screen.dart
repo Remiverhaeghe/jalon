@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
-import '../logic/papers.dart';
 import '../logic/setup_guide.dart';
 import '../state/holdings_store.dart';
 import '../state/items_controller.dart';
