@@ -19,6 +19,7 @@ class JobCard extends StatelessWidget {
     required this.last,
     required this.now,
     this.previous,
+    this.onEdit,
   });
 
   final JobFacts job;
@@ -29,6 +30,9 @@ class JobCard extends StatelessWidget {
 
   /// Le poste d'avant le dernier changement ; ses écarts avec [job] s'affichent en tête.
   final JobFacts? previous;
+
+  /// Ouvre la correction à la main du poste ; sans elle, pas de bouton.
+  final VoidCallback? onEdit;
 
   static String _name(AppLocalizations pTexts, JobChange pChange) => switch (pChange) {
     JobChange.employer => pTexts.jobWhatEmployer,
@@ -84,6 +88,16 @@ class JobCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (onEdit != null)
+              Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  key: const Key('job-edit'),
+                  icon: const Icon(Icons.edit_outlined),
+                  tooltip: vTexts.jobEditTitle,
+                  onPressed: onEdit,
+                ),
+              ),
             for (final vChange
                 in previous == null ? const <JobChange>[] : job.changesFrom(previous!))
               row(

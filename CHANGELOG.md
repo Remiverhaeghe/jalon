@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Poste : un crayon sur la carte du poste (page des bulletins) corrige à la main employeur, emploi, convention, coefficient ou groupe et date d'entrée, pour compléter ce qu'un bulletin ou un contrat n'a pas donné.
 - Pont PC : aucune redirection n'est suivie, pour que le jeton ne parte jamais vers une autre adresse que celle du PC réglé.
 - Papiers anciens : le relevé de retraite rangé il y a plus d'un an est rappelé dès avril, comme l'attestation d'assurance et l'assurance vie.
 - Droits et ancienneté : la fiche du poste annonce le prochain palier (un an, deux ans pour un ETAM, 5, 10, 15 et 20 ans) dans les trois mois, et signale des congés acquis sous les 25 jours de la convention d'après le dernier bulletin.
