@@ -82,7 +82,7 @@ void main() {
     ).profitability;
 
     expect(level(20, 1000000), Profitability.good);
-    expect(level(150, 1700000), Profitability.watch);
+    expect(level(150, 1800000), Profitability.watch);
     expect(level(150, 1950000), Profitability.bad);
     expect(level(50, 2500000), Profitability.bad);
   });
