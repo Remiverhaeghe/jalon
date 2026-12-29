@@ -29,7 +29,11 @@ class LatePapersSection extends StatelessWidget {
           for (final vPaper in latePapers(papers.data, papers.now))
             if (view.shows(vPaper.folder.ownerId)) vPaper,
         ];
-        if (vLate.isEmpty) {
+        final vStale = [
+          for (final vPaper in stalePapers(papers.data, papers.now))
+            if (view.shows(vPaper.folder.ownerId)) vPaper,
+        ];
+        if (vLate.isEmpty && vStale.isEmpty) {
           return const SizedBox.shrink();
         }
 
@@ -40,13 +44,14 @@ class LatePapersSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                  child: Text(
-                    vTexts.latePapersTitle,
-                    style: Theme.of(pContext).textTheme.titleMedium,
+                if (vLate.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    child: Text(
+                      vTexts.latePapersTitle,
+                      style: Theme.of(pContext).textTheme.titleMedium,
+                    ),
                   ),
-                ),
                 for (final vOne in vLate.take(5))
                   ListTile(
                     key: Key(
@@ -63,6 +68,18 @@ class LatePapersSection extends StatelessWidget {
                       ),
                     ),
                     subtitle: Text(vTexts.latePapersMonths(vOne.folder.name, vOne.months)),
+                    onTap: () => Navigator.of(pContext).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => FolderScreen(papers: papers, folderId: vOne.folder.id),
+                      ),
+                    ),
+                  ),
+                for (final vOne in vStale.take(3))
+                  ListTile(
+                    key: Key('stale-${vOne.folder.id}-${vOne.kind.name}'),
+                    leading: const Icon(Icons.update),
+                    title: Text(vTexts.stalePaperRow(paperKindLabel(vTexts, vOne.kind), vOne.year)),
+                    subtitle: Text(vOne.folder.name),
                     onTap: () => Navigator.of(pContext).push(
                       MaterialPageRoute<void>(
                         builder: (_) => FolderScreen(papers: papers, folderId: vOne.folder.id),

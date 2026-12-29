@@ -714,6 +714,9 @@ void main() {
     });
 
     testWidgets('un PDF qui ne se dessine pas se propose à l\'envoi', (pTester) async {
+      pTester.view.physicalSize = const Size(800, 3200);
+      pTester.view.devicePixelRatio = 1;
+      addTearDown(pTester.view.reset);
       final vProofs = MemoryProofStore()..names.add('doc.pdf');
       final vPapers = PapersController(
         MemoryPaperStore(
@@ -743,7 +746,6 @@ void main() {
           ),
         ),
       );
-      await pTester.ensureVisible(find.byKey(const Key('paper-open-d')));
       await pTester.tap(find.byKey(const Key('paper-open-d')));
       await pTester.pumpAndSettle();
 

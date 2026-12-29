@@ -2260,6 +2260,13 @@
   "@followUpReminderBody": {"placeholders": {"days": {"type": "int"}}},
   "followUpNotifyTitle": "Notify me when a follow-up is due",
   "latePapersTitle": "Papers expected for a while",
+  "stalePaperRow": "{kind}: last one {year}",
+  "@stalePaperRow": {
+    "placeholders": {
+      "kind": {"type": "String"},
+      "year": {"type": "int"}
+    }
+  },
   "latePapersRow": "{kind}, {period}",
   "@latePapersRow": {"placeholders": {"kind": {"type": "String"}, "period": {"type": "String"}}},
   "latePapersMonths": "{folder}: expected for {months, plural, =1{1 month} other{{months} months}}",
@@ -2419,6 +2426,20 @@
       "months": {"type": "int"}
     }
   },
+  "jobChanged": "{what}: from {from} to {to}",
+  "@jobChanged": {
+    "placeholders": {
+      "what": {"type": "String"},
+      "from": {"type": "String"},
+      "to": {"type": "String"}
+    }
+  },
+  "jobWhatEmployer": "Employer",
+  "jobWhatTitle": "Job",
+  "jobWhatStatus": "Status",
+  "jobWhatPosition": "Position",
+  "jobWhatCoefficient": "Coefficient",
+  "jobWhatConvention": "Agreement",
   "jobGross": "Gross",
   "jobTaxable": "Taxable net",
   "jobEmployerCost": "Employer cost",

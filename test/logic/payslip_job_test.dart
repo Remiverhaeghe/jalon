@@ -92,5 +92,18 @@ void main() {
     expect(await vSettings.setJob('', vFeb), isFalse);
     expect(vSettings.jobOf('')!.title, 'Consultant fictif');
     expect(vSettings.jobOf('autre'), isNull);
+    expect(vSettings.previousJobOf(''), isNull);
+    final vJune = JobFacts(
+      asOf: DateTime(2026, 6),
+      employer: vApr.employer,
+      title: vApr.title,
+      status: vApr.status,
+      position: '3.1',
+      coefficient: '150',
+      convention: vApr.convention,
+    );
+    expect(await vSettings.setJob('', vJune), isTrue);
+    expect(vSettings.previousJobOf('')!.coefficient, '120');
+    expect(vSettings.jobOf('')!.coefficient, '150');
   });
 }
