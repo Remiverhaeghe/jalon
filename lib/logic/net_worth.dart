@@ -66,6 +66,18 @@ class Holding {
     beneficiaryOn: beneficiaryOn,
   );
 
+  /// Le même placement avec une nouvelle valeur, datée du jour [pDay].
+  Holding withCents(int pCents, DateTime pDay) => Holding(
+    id: id,
+    name: name,
+    kind: kind,
+    cents: pCents,
+    ownerId: ownerId,
+    place: place,
+    updatedOn: DateTime(pDay.year, pDay.month, pDay.day),
+    openedOn: openedOn,
+  );
+
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,
