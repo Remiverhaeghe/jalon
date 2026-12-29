@@ -35,10 +35,14 @@ class _CarDialogState extends State<_CarDialog> {
   late var _fuel = widget.car?.fuel ?? CarFuel.petrol;
   late var _first = widget.car?.firstRegistration ?? DateTime(widget.now.year - 4);
   late DateTime? _inspection = widget.car?.lastInspection;
+  late final _value = TextEditingController(
+    text: widget.car?.valueCents == null ? '' : (widget.car!.valueCents! / 100).toStringAsFixed(0),
+  );
 
   @override
   void dispose() {
     _name.dispose();
+    _value.dispose();
     super.dispose();
   }
 
@@ -76,6 +80,12 @@ class _CarDialogState extends State<_CarDialog> {
                   DropdownMenuItem(value: vFuel, child: Text(vTexts.carFuelName(vFuel.name))),
               ],
               onChanged: (pFuel) => setState(() => _fuel = pFuel ?? _fuel),
+            ),
+            TextField(
+              key: const Key('car-value'),
+              controller: _value,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: InputDecoration(labelText: vTexts.carValue),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
@@ -123,6 +133,7 @@ class _CarDialogState extends State<_CarDialog> {
                 tyresOn: widget.car?.tyresOn,
                 tyresKm: widget.car?.tyresKm,
                 ownerId: widget.car?.ownerId ?? '',
+                valueCents: parseCents(_value.text),
               ),
             );
           },

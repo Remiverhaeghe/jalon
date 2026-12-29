@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Voiture : une valeur estimée peut être donnée ; un feu compare alors ce que coûte sa garde par an (assurance, entretiens) à ce qu'elle vaut, « à regarder » dès la moitié, rouge quand l'année coûte plus que la voiture.
 - Crédits : un crédit se lie à un logement loué ; la fiche du logement propose alors de reprendre en une touche les intérêts de l'année dans ses dépenses (déclaration des revenus fonciers).
 - Garanties : deux raccourcis dans le formulaire pour une facture de travaux, garantie de bon fonctionnement (2 ans) et garantie décennale (10 ans), avec le rappel habituel avant la fin.
 - Abonnements et frais : « Contrats à regarder » signale les abonnements qui font double emploi (streaming, musique, stockage en ligne) avec l'économie minimale par an, et ce qu'il faut mettre de côté chaque mois pour les paiements annuels et trimestriels ; les relevés lus totalisent les frais bancaires (agios, cotisation de carte, commissions).

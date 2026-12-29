@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/profiles.dart';
 import '../logic/car.dart';
+import '../logic/car_value.dart';
 import '../logic/due.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
@@ -111,6 +112,7 @@ class CarScreen extends StatelessWidget {
     final vStats = fuelStats(pCar);
     final vTotal = totalCostPerKm(pCar, items.items);
     final vNumber = NumberFormat('0.0', vLocale.toString());
+    final vWorth = carWorth(pCar, items.items, items.now);
 
     return Card(
       key: Key('car-${pCar.id}'),
@@ -168,6 +170,26 @@ class CarScreen extends StatelessWidget {
                 ],
               ],
             ),
+            if (vWorth != null)
+              ListTile(
+                key: Key('car-worth-${pCar.id}'),
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  Icons.traffic,
+                  color: switch (vWorth.level) {
+                    CarWorth.fine => vColors.subscription,
+                    CarWorth.watch => vColors.warranty,
+                    CarWorth.over => Theme.of(pContext).colorScheme.error,
+                  },
+                ),
+                title: Text(
+                  pTexts.carWorth(
+                    money(vWorth.yearlyCents),
+                    money(pCar.valueCents ?? 0),
+                    vWorth.level.name,
+                  ),
+                ),
+              ),
             if (tyresDue(pCar, items.now))
               ListTile(
                 key: Key('car-tyres-${pCar.id}'),
