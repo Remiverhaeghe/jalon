@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Voiture : la valeur relevée sur la cote est datée et Jalon la signale après un an avec l'adresse de la cote à copier ; la tuile du contrôle technique donne un repère de prix.
 - Voiture : une valeur estimée peut être donnée ; un feu compare alors ce que coûte sa garde par an (assurance, entretiens) à ce qu'elle vaut, « à regarder » dès la moitié, rouge quand l'année coûte plus que la voiture.
 - Crédits : chaque crédit dit les intérêts payés l'année dernière, le chiffre à reporter pour un logement loué (ligne 250 de la déclaration 2044).
 - « Où est mon argent » : chaque compte garde le jour de sa dernière mise à jour ; une ligne (et une icône ambre sur le compte) signale les valeurs de plus d'un trimestre ou jamais datées, pour les revoir sur les relevés. Un compte déjà suivi apparaît une première fois à mettre à jour, puis se date à sa prochaine modification.

@@ -30,3 +30,19 @@ enum CarWorth { fine, watch, over }
 
   return (yearlyCents: vYearly, level: vLevel);
 }
+
+/// Adresse de la cote gratuite, à ouvrir dans le navigateur pour relever la valeur.
+const carQuoteAddress = 'www.largus.fr/cote';
+
+/// Repère courant du prix d'un contrôle technique, en centimes ; chaque centre fixe le sien.
+const inspectionPriceCents = 8000;
+
+/// Vrai quand la valeur de [pCar] est donnée mais n'a pas été relevée depuis plus d'un an.
+bool carValueStale(Car pCar, DateTime pNow) {
+  if (pCar.valueCents == null) {
+    return false;
+  }
+  final vOn = pCar.valueOn;
+
+  return vOn == null || pNow.difference(vOn).inDays >= 365;
+}
