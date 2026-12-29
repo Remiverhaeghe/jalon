@@ -24,8 +24,10 @@ PaperCategory paperCategory(PaperKind pKind) => switch (pKind) {
 };
 
 /// Un nom de fichier sûr : lettres, chiffres, espaces et « . _ - » seulement, sans espaces doubles.
-String safeFileName(String pName) =>
-    pName.replaceAll(RegExp(r'[^\p{L}\p{N} ._-]', unicode: true), '').replaceAll(RegExp(r' {2,}'), ' ').trim();
+String safeFileName(String pName) => pName
+    .replaceAll(RegExp(r'[^\p{L}\p{N} ._-]', unicode: true), '')
+    .replaceAll(RegExp(r' {2,}'), ' ')
+    .trim();
 
 class PaperYear {
   const PaperYear({required this.year, required this.papers});

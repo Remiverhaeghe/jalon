@@ -10,12 +10,7 @@ import 'paper_text.dart';
 /// point ambre quand il en manque), une recherche, puis la liste du sujet touché. Sans choix, tout
 /// s'affiche tant qu'il y a peu de papiers.
 class PaperHub extends StatefulWidget {
-  const PaperHub({
-    super.key,
-    required this.papers,
-    required this.missing,
-    required this.tile,
-  });
+  const PaperHub({super.key, required this.papers, required this.missing, required this.tile});
 
   final List<Paper> papers;
 
@@ -185,10 +180,7 @@ class _CategoryTile extends StatelessWidget {
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(14),
-          side: BorderSide(
-            color: selected ? vScheme.primary : Colors.transparent,
-            width: 2,
-          ),
+          side: BorderSide(color: selected ? vScheme.primary : Colors.transparent, width: 2),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
