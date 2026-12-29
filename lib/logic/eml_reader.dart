@@ -44,9 +44,10 @@ bool looksLikeEml(Uint8List pBytes) {
   final vHead = latin1.decode(pBytes.take(2048).toList(), allowInvalid: true).toLowerCase();
 
   return !vHead.contains('%pdf') &&
-      RegExp(r'^(mime-version|from|received|return-path|date|subject|message-id|to):', multiLine: true)
-              .allMatches(vHead)
-              .length >=
+      RegExp(
+            r'^(mime-version|from|received|return-path|date|subject|message-id|to):',
+            multiLine: true,
+          ).allMatches(vHead).length >=
           2;
 }
 
@@ -127,24 +128,29 @@ Uint8List _body(String pBody, String? pEncoding) {
 }
 
 /// Les mots encodés d'un en-tête (« =?utf-8?B?…?= », « =?iso-8859-1?Q?…?= »).
-String decodeMimeWords(String pText) => pText.replaceAllMapped(
-  RegExp(r'=\?([^?]+)\?([bBqQ])\?([^?]*)\?='),
-  (pMatch) {
-    final vData = pMatch.group(3)!;
-    final vBytes = pMatch.group(2)!.toLowerCase() == 'b'
-        ? base64.decode(base64.normalize(vData))
-        : _quotedPrintable(vData.replaceAll('_', ' '));
+String decodeMimeWords(String pText) =>
+    pText.replaceAllMapped(RegExp(r'=\?([^?]+)\?([bBqQ])\?([^?]*)\?='), (pMatch) {
+      final vData = pMatch.group(3)!;
+      final vBytes = pMatch.group(2)!.toLowerCase() == 'b'
+          ? base64.decode(base64.normalize(vData))
+          : _quotedPrintable(vData.replaceAll('_', ' '));
 
-    return _decodeText(vBytes, pMatch.group(1));
-  },
-);
+      return _decodeText(vBytes, pMatch.group(1));
+    });
 
 String _htmlToText(String pHtml) {
   var vText = pHtml
       .replaceAll(RegExp(r'<(style|script)[^>]*>.*?</\1>', caseSensitive: false, dotAll: true), '')
       .replaceAll(RegExp(r'<(br|/p|/div|/tr|/li|/h\d)[^>]*>', caseSensitive: false), '\n')
       .replaceAll(RegExp(r'<[^>]+>'), '');
-  const vEntities = {'&nbsp;': ' ', '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#39;': "'"};
+  const vEntities = {
+    '&nbsp;': ' ',
+    '&amp;': '&',
+    '&lt;': '<',
+    '&gt;': '>',
+    '&quot;': '"',
+    '&#39;': "'",
+  };
   vEntities.forEach((pKey, pValue) => vText = vText.replaceAll(pKey, pValue));
 
   return vText
@@ -199,7 +205,9 @@ EmlMessage parseEml(Uint8List pBytes) {
   final vHtml = StringBuffer();
   final vFiles = <EmlAttachment>[];
   _walk(vRaw, vPlain, vHtml, vFiles);
-  final vText = vPlain.toString().trim().isNotEmpty ? vPlain.toString().trim() : _htmlToText(vHtml.toString());
+  final vText = vPlain.toString().trim().isNotEmpty
+      ? vPlain.toString().trim()
+      : _htmlToText(vHtml.toString());
 
   return EmlMessage(
     subject: decodeMimeWords(vTop.headers['subject'] ?? ''),
