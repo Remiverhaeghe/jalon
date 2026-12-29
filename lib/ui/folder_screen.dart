@@ -26,6 +26,7 @@ import 'letters_screen.dart';
 import 'paper_text.dart';
 import '../storage/pdf_pages.dart';
 import 'pdf_viewer_screen.dart';
+import 'bank_badge.dart';
 import 'folder_heading.dart';
 import 'paper_tree_section.dart';
 import 'proof_viewer.dart';
