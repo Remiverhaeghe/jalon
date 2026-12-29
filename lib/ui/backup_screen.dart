@@ -581,6 +581,7 @@ class _BackupScreenState extends State<BackupScreen> {
     bool pFromPc = false,
   }) async {
     String? vText;
+    PcBoxResult? vFetched;
     if (pFromPc) {
       final vStore = widget.pcBridge;
       if (vStore == null) {
@@ -598,6 +599,7 @@ class _BackupScreenState extends State<BackupScreen> {
       if (vResult.files.isEmpty) {
         return;
       }
+      vFetched = vResult;
       vText = utf8.decode(vResult.files.first, allowMalformed: true);
     } else {
       vText = pFromFile ? await widget.pickFile() : await widget.clipboard.read();
@@ -680,6 +682,14 @@ class _BackupScreenState extends State<BackupScreen> {
         await widget.papers?.proofs?.put(vEntry.key, vEntry.value);
       }
       noteActivity('sauvegarde', 'restauration : ${vRestored.length} élément(s)');
+      final vBridge = widget.pcBridge;
+      if (vFetched != null && vBridge != null) {
+        // La sauvegarde restaurée passe dans l'historique du PC
+        await archiveOnPc(vBridge, widget.pcLink, vFetched, {0});
+      }
+      if (!mounted) {
+        return;
+      }
       setState(() => _message = pTexts.backupRestored(pTexts.itemsCount(vRestored.length)));
     }
   }

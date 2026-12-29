@@ -222,6 +222,12 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.byKey(const Key('restore-preview')), findsOneWidget);
+
+    // Annulée : la sauvegarde reste dans la boîte du PC, rien ne passe dans l'historique
+    await pTester.tap(find.text('Annuler'));
+    await pTester.pumpAndSettle();
+    expect(vLink.box.keys, ['sauvegarde.json']);
+    expect(vLink.history, isEmpty);
   });
 
   testWidgets('sans pont PC, pas de restauration depuis le PC', (pTester) async {
