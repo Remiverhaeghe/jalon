@@ -10,11 +10,13 @@ Paper _paper(String pId, PaperKind pKind, DateTime pPeriod) =>
     Paper(id: pId, folderId: 'f', kind: pKind, period: pPeriod);
 
 Widget _hub(List<Paper> pPapers, {Set<PaperCategory> pMissing = const {}}) => localized(
-  SingleChildScrollView(
-    child: PaperHub(
-      papers: pPapers,
-      missing: pMissing,
-      tile: (pPaper) => Text('ligne-${pPaper.id}', key: Key('t-${pPaper.id}')),
+  Scaffold(
+    body: SingleChildScrollView(
+      child: PaperHub(
+        papers: pPapers,
+        missing: pMissing,
+        tile: (pPaper) => Text('ligne-${pPaper.id}', key: Key('t-${pPaper.id}')),
+      ),
     ),
   ),
 );

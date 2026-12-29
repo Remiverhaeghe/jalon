@@ -743,6 +743,7 @@ void main() {
           ),
         ),
       );
+      await pTester.ensureVisible(find.byKey(const Key('paper-open-d')));
       await pTester.tap(find.byKey(const Key('paper-open-d')));
       await pTester.pumpAndSettle();
 
