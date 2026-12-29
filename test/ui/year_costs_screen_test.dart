@@ -24,6 +24,9 @@ void main() {
         insuranceCents: 2400000,
       ),
     );
+    pTester.view.physicalSize = const Size(800, 3000);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
     await pTester.pumpWidget(localized(YearCostsScreen(settings: vSettings, now: fixedNow)));
     await pTester.pumpAndSettle();
 
@@ -32,5 +35,7 @@ void main() {
     expect(find.byKey(const Key('year-costs-invest')), findsOneWidget);
     expect(find.byKey(const Key('year-costs-bank')), findsOneWidget);
     expect(find.textContaining('Ce que ça me coûte'), findsOneWidget);
+    expect(find.byKey(const Key('year-costs-y-2026')), findsOneWidget);
+    expect(find.byKey(const Key('year-costs-y-2023')), findsOneWidget);
   });
 }

@@ -45,6 +45,7 @@ Future<Set<PaperFill>> fillFromPaper({
   String? pHoldingName,
   String Function(PropertyTaxBill)? pBillTitle,
   String? pHomeInsuranceName,
+  String Function(String)? pLoanInsuranceEndName,
   String Function(IncomeTaxSettlement)? pSettlementTitle,
 }) async {
   final rDone = <PaperFill>{};
@@ -117,7 +118,14 @@ Future<Set<PaperFill>> fillFromPaper({
     }
   }
   final vContract = pReading.loanContract;
-  if (vContract != null && await fillLoanContract(pSettings, vContract, pUndo)) {
+  if (vContract != null &&
+      await fillLoanContract(
+        pSettings,
+        vContract,
+        pUndo,
+        pItems: pItems,
+        pEndName: pLoanInsuranceEndName,
+      )) {
     rDone.add(PaperFill.loanContract);
   }
   final vHome = pReading.homeInsurance;

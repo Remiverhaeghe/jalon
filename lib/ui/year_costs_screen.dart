@@ -56,6 +56,21 @@ class YearCostsScreen extends StatelessWidget {
             );
           }
 
+          final vYears = [
+            for (var vYear = now.year - 3; vYear <= now.year; vYear++)
+              (
+                year: vYear,
+                cents: yearCosts(
+                  pLoans: settings.loans,
+                  pHoldings: settings.holdings,
+                  pCosts: settings.holdingCosts,
+                  pBankCents: vCosts.bankCents,
+                  pYear: vYear,
+                ).totalCents,
+              ),
+          ];
+          final vMax = vYears.fold(0, (pMax, pOne) => pOne.cents > pMax ? pOne.cents : pMax);
+
           return ListView(
             children: [
               Padding(
@@ -88,6 +103,23 @@ class YearCostsScreen extends StatelessWidget {
                 vTexts.yearCostsBank,
                 vCosts.bankCents,
               ),
+              if (vMax > 0) ...[
+                const Divider(),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                  child: Text(
+                    vTexts.yearCostsHistory,
+                    style: Theme.of(pContext).textTheme.titleSmall,
+                  ),
+                ),
+                for (final vOne in vYears)
+                  ListTile(
+                    key: Key('year-costs-y-${vOne.year}'),
+                    title: Text('${vOne.year}'),
+                    subtitle: LinearProgressIndicator(value: vOne.cents / vMax),
+                    trailing: Text(money(vOne.cents)),
+                  ),
+              ],
             ],
           );
         },
