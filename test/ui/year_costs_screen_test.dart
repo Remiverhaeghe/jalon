@@ -24,6 +24,9 @@ void main() {
         insuranceCents: 2400000,
       ),
     );
+    pTester.view.physicalSize = const Size(800, 3000);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
     await pTester.pumpWidget(localized(YearCostsScreen(settings: vSettings, now: fixedNow)));
     await pTester.pumpAndSettle();
 
