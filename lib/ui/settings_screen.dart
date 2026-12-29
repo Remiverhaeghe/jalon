@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
+import 'demo_mode.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
 import '../logic/app_version.dart';
@@ -161,6 +162,13 @@ class SettingsScreen extends StatelessWidget {
                     onTap: () => items.loadDemo(),
                   )
                 : const SizedBox.shrink(),
+          ),
+          ListTile(
+            key: const Key('settings-demo-full'),
+            leading: const Icon(Icons.slideshow_outlined),
+            title: Text(vTexts.demoFullTitle),
+            subtitle: Text(vTexts.demoFullHint),
+            onTap: () => openDemo(pContext),
           ),
           ListTile(
             key: const Key('settings-lock'),
