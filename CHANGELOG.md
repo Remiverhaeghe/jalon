@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- « Où placer mon argent » : projection à dix ans avec un versement mensuel (le plan face au compte laissé tel quel), feu d'épargne de précaution (mois de dépenses de côté : moins de 3, moins de 6, au moins 6), alerte quand le Livret A, le LDDS ou le LEP approche de son plafond. « Où est mon argent » : date d'ouverture facultative d'un compte, et rappel des 8 ans d'une assurance vie et des 5 ans d'un PEA.
 - Crédits : chaque crédit dit les intérêts payés l'année dernière, le chiffre à reporter pour un logement loué (ligne 250 de la déclaration 2044).
 - « Où est mon argent » : chaque compte garde le jour de sa dernière mise à jour ; une ligne (et une icône ambre sur le compte) signale les valeurs de plus d'un trimestre ou jamais datées, pour les revoir sur les relevés. Un compte déjà suivi apparaît une première fois à mettre à jour, puis se date à sa prochaine modification.
 - Assurance habitation lue sur un contrat : un préavis de deux mois avant l'échéance est proposé (sans écraser un préavis déjà réglé), pour que l'agenda et les rappels préviennent à temps de la résiliation ou de la mise en concurrence.
