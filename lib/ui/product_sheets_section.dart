@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
-import '../logic/net_worth.dart';
+import '../state/holdings_store.dart';
 import '../logic/product_sheet.dart';
 import '../state/product_sheets_store.dart';
 import '../state/settings_controller.dart';
