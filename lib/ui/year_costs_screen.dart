@@ -42,6 +42,14 @@ class YearCostsScreen extends StatelessWidget {
             ),
             pYear: now.year,
           );
+          final vBefore = yearCosts(
+            pLoans: settings.loans,
+            pHoldings: settings.holdings,
+            pCosts: settings.holdingCosts,
+            pBankCents: vCosts.bankCents,
+            pYear: now.year - 1,
+          );
+          final vDelta = vCosts.totalCents - vBefore.totalCents;
           final vTotal = vCosts.totalCents;
           Widget part(String pKey, IconData pIcon, Color pColor, String pLabel, int pCents) {
             return ListTile(
@@ -82,6 +90,20 @@ class YearCostsScreen extends StatelessWidget {
                   style: Theme.of(pContext).textTheme.displaySmall,
                 ),
               ),
+              if (vDelta != 0)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text(
+                    vDelta > 0
+                        ? vTexts.yearCostsMore(money(vDelta))
+                        : vTexts.yearCostsLess(money(-vDelta)),
+                    key: const Key('year-costs-delta'),
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: vDelta > 0 ? Colors.amber.shade600 : Colors.green.shade400,
+                    ),
+                  ),
+                ),
               part(
                 'year-costs-loans',
                 Icons.home_work_outlined,
