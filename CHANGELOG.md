@@ -4,6 +4,8 @@
 
 ### Modifié
 
+- Accueil : une carte « N fichiers attendent sur le PC » avec un bouton « Ranger » qui lance directement la récupération et le rangement ; rien ne s'affiche sans PC réglé, boîte vide ou PC éteint, et la vérification se fait en arrière-plan.
+- Dossier de dépôt sur le PC : les relevés lus et la sauvegarde restaurée depuis le PC passent eux aussi dans le dossier `historique` ; un relevé illisible ou une restauration annulée restent dans `a-envoyer`.
 - Mode démonstration : Réglages → « Voir la démonstration » ouvre un foyer fictif complet (échéances, papiers, six bulletins, poste Syntec, crédit), entièrement en mémoire : aucune vraie donnée n'est lue ni touchée, rien ne part, rien n'est gardé à la fermeture.
 - Minimum de la convention : pour un poste Syntec, la fiche du poste lit le niveau sur le coefficient du bulletin, donne le minimum de la grille (accord du 26 juin 2024, applicable depuis le 1er janvier 2025, relevé au SMIC quand il passe dessus) et dit si le brut du dernier bulletin l'atteint ; sans Internet, la grille est dans l'appli, datée.
 - Dossier de dépôt sur le PC : « Récupérer du PC » range tout ce qui est dans `a-envoyer` d'un coup, et chaque fichier dont un papier est rangé passe dans le dossier `historique` du PC, daté, sans jamais écraser (le récepteur sait maintenant `POST /boite/traite`) ; ce qui n'est pas rangé reste dans la boîte.
