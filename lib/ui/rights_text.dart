@@ -71,6 +71,7 @@ String? rightValueText(AppLocalizations pTexts, ConventionRight pRight, {require
           : (vValue.extra == 1 ? pTexts.rightDismissalManager : pTexts.rightDismissalEtam),
     RightKey.daysPackage => pTexts.rightDaysPackageConv(vValue.amount, vValue.extra),
     RightKey.sundayWork => pTexts.rightSundayConv(vValue.amount, vValue.extra),
+    RightKey.notice when vValue.extra == 1 => pTexts.rightNoticeAtLeast(vValue.amount),
     RightKey.jobSearch => pTexts.rightJobSearchConv(vValue.amount),
     _ => switch (vValue.unit) {
       RightUnit.months => pTexts.rightMonths(vValue.amount),

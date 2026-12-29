@@ -22,9 +22,9 @@ Future<bool> launchSource(Uri pUri) async {
 /// Les droits du poste Syntec, par sujet : ce que dit la convention, ce que dit la loi, ce qui est
 /// mieux, et deux boutons pour aller lire la source.
 class RightsScreen extends StatelessWidget {
-  const RightsScreen({super.key, required this.profile, this.launcher = launchSource});
+  const RightsScreen({super.key, required this.rights, this.launcher = launchSource});
 
-  final RightsProfile profile;
+  final List<ConventionRight> rights;
   final Future<bool> Function(Uri pUri) launcher;
 
   Future<void> _open(BuildContext pContext, Uri pUri) async {
@@ -56,7 +56,7 @@ class RightsScreen extends StatelessWidget {
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vScheme = Theme.of(pContext).colorScheme;
-    final vRights = syntecRights(profile);
+    final vRights = rights;
 
     return Scaffold(
       appBar: AppBar(title: Text(vTexts.rightsTitle)),
