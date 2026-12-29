@@ -5,23 +5,27 @@ library;
 
 import 'papers.dart';
 
-enum PaperCategory { income, tax, bank, home, savings, retirement, identity, other }
+enum PaperCategory { work, money, home, tax, identity, other }
 
-/// La catégorie où se range une sorte de papier.
+/// La catégorie où se range une sorte de papier : le sujet de vie plutôt que la nature du papier.
 PaperCategory paperCategory(PaperKind pKind) => switch (pKind) {
-  PaperKind.payslip => PaperCategory.income,
-  PaperKind.taxNotice => PaperCategory.tax,
-  PaperKind.bankStatement => PaperCategory.bank,
+  PaperKind.payslip || PaperKind.pensionStatement => PaperCategory.work,
+  PaperKind.bankStatement ||
+  PaperKind.lifeInsurance ||
+  PaperKind.investmentSheet => PaperCategory.money,
   PaperKind.rentReceipt ||
   PaperKind.energyBill ||
   PaperKind.phoneBill ||
   PaperKind.energyCheque ||
   PaperKind.insuranceCertificate => PaperCategory.home,
-  PaperKind.lifeInsurance || PaperKind.investmentSheet => PaperCategory.savings,
-  PaperKind.pensionStatement => PaperCategory.retirement,
+  PaperKind.taxNotice => PaperCategory.tax,
   PaperKind.identity => PaperCategory.identity,
   PaperKind.other => PaperCategory.other,
 };
+
+/// Un nom de fichier sûr : lettres, chiffres, espaces et « . _ - » seulement, sans espaces doubles.
+String safeFileName(String pName) =>
+    pName.replaceAll(RegExp(r'[^\p{L}\p{N} ._-]', unicode: true), '').replaceAll(RegExp(r' {2,}'), ' ').trim();
 
 class PaperYear {
   const PaperYear({required this.year, required this.papers});
