@@ -2576,6 +2576,9 @@
   "rightOpenConvention": "Ouvrir la convention",
   "rightOpenLaw": "Ouvrir la loi",
   "rightSourceFailed": "Impossible d'ouvrir le lien",
+  "rightStepSoon": "Le {date}, {years} ans d'ancienneté : tes droits changent",
+  "@rightStepSoon": {"placeholders": {"date": {"type": "String"}, "years": {"type": "int"}}},
+  "rightLeaveLow": "Congés acquis sous les 25 jours de la convention",
   "jobChanged": "{what} : de {from} à {to}",
   "@jobChanged": {
     "placeholders": {

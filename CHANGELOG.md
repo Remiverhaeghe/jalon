@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Droits et ancienneté : la fiche du poste annonce le prochain palier (un an, deux ans pour un ETAM, 5, 10, 15 et 20 ans) dans les trois mois, et signale des congés acquis sous les 25 jours de la convention d'après le dernier bulletin.
 - Mes droits Syntec : depuis la fiche du poste, une page par sujet (primes, congés, famille, santé, contrat et départ, temps de travail) dit ce que prévoit la convention pour ton coefficient et ton ancienneté, ce que prévoit le Code du travail, et si c'est mieux, pareil ou absent de la loi ; chaque droit a deux boutons pour aller lire la convention (Légifrance) ou la loi, dans le navigateur, à la demande.
 - Mode démonstration : Réglages → « Voir la démonstration » ouvre un foyer fictif complet (échéances, papiers, six bulletins, poste Syntec, crédit), entièrement en mémoire : aucune vraie donnée n'est lue ni touchée, rien ne part, rien n'est gardé à la fermeture.
 - Minimum de la convention : pour un poste Syntec, la fiche du poste lit le niveau sur le coefficient du bulletin, donne le minimum de la grille (accord du 26 juin 2024, applicable depuis le 1er janvier 2025, relevé au SMIC quand il passe dessus) et dit si le brut du dernier bulletin l'atteint ; sans Internet, la grille est dans l'appli, datée.
