@@ -78,7 +78,7 @@ void main() {
     expect(vNew.changesFrom(vOld), [JobChange.position, JobChange.coefficient]);
     expect(vOld.toJson()['coefficient'], '120');
     expect(JobFacts.fromJson(vOld.toJson()).enteredOn, DateTime(2023, 3, 15));
-    expect(const JobFacts(asOf: DateTime(2026)).isEmpty, isTrue);
+    expect(JobFacts(asOf: DateTime(2026)).isEmpty, isTrue);
   });
 
   test('le poste le plus récent est gardé, un ancien bulletin ne le remplace pas', () async {
