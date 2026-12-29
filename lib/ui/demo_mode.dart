@@ -28,7 +28,7 @@ Future<void> openDemo(BuildContext pContext, {DateTime Function()? clock}) async
   }
   await vSettings.setJob('', vHome.job);
   await vSettings.setLoan(vHome.loan);
-  final vPapers = PapersController(MemoryPaperStore(vHome.paperData), clock: clock);
+  final vPapers = PapersController(MemoryPaperStore(PaperData(folders: vHome.folders, papers: vHome.papers)), clock: clock);
   await vPapers.load();
 
   await vNavigator.push(

@@ -15,14 +15,16 @@ const demoPersonName = 'Alex Exemple';
 class DemoHousehold {
   const DemoHousehold({
     required this.items,
-    required this.paperData,
+    required this.folders,
+    required this.papers,
     required this.job,
     required this.payslips,
     required this.loan,
   });
 
   final List<JalonItem> items;
-  final PaperData paperData;
+  final List<PaperFolder> folders;
+  final List<Paper> papers;
   final JobFacts job;
   final List<PayslipFacts> payslips;
   final Loan loan;
@@ -37,9 +39,8 @@ DemoHousehold demoHousehold(DateTime pNow) {
 
   return DemoHousehold(
     items: demoItems(pNow),
-    paperData: PaperData(
-      folders: const [PaperFolder(id: vFolder, name: demoPersonName)],
-      papers: [
+    folders: const [PaperFolder(id: vFolder, name: demoPersonName)],
+    papers: [
         for (var vAgo = 1; vAgo <= 6; vAgo++)
           Paper(
             id: '${demoIdPrefix}bulletin-$vAgo',
@@ -66,8 +67,7 @@ DemoHousehold demoHousehold(DateTime pNow) {
           kind: PaperKind.identity,
           period: DateTime(pNow.year - 2),
         ),
-      ],
-    ),
+    ],
     job: JobFacts(
       asOf: monthsAgo(1),
       employer: 'Société Exemple',
