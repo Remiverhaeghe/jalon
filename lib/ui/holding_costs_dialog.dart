@@ -22,7 +22,8 @@ class _CostsDialog extends StatefulWidget {
   State<_CostsDialog> createState() => _CostsDialogState();
 }
 
-String _euros(int pCents) => pCents == 0 ? '' : (pCents / 100).toStringAsFixed(2).replaceAll('.', ',');
+String _euros(int pCents) =>
+    pCents == 0 ? '' : (pCents / 100).toStringAsFixed(2).replaceAll('.', ',');
 
 int _sharesMilli(String pText) {
   final vValue = double.tryParse(pText.trim().replaceAll(',', '.'));
@@ -38,7 +39,9 @@ class _CostsDialogState extends State<_CostsDialog> {
   late final _broker = TextEditingController(text: _euros(widget.costs.brokerageCents));
   late final _ticker = TextEditingController(text: widget.costs.ticker);
   late final _shares = TextEditingController(
-    text: widget.costs.sharesMilli == 0 ? '' : (widget.costs.sharesMilli / 1000).toString().replaceAll('.', ','),
+    text: widget.costs.sharesMilli == 0
+        ? ''
+        : (widget.costs.sharesMilli / 1000).toString().replaceAll('.', ','),
   );
 
   @override
@@ -57,7 +60,9 @@ class _CostsDialogState extends State<_CostsDialog> {
       TextField(
         key: pKey,
         controller: pController,
-        keyboardType: pText ? TextInputType.text : const TextInputType.numberWithOptions(decimal: true),
+        keyboardType: pText
+            ? TextInputType.text
+            : const TextInputType.numberWithOptions(decimal: true),
         decoration: InputDecoration(labelText: pLabel),
       );
 

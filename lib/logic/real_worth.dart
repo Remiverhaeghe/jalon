@@ -124,12 +124,7 @@ int _years(DateTime? pFrom, DateTime pNow) {
 }
 
 /// Impôt d'un retrait total du placement [pHolding] de gain [pGainCents], ouvert le [pOpenedOn].
-int withdrawalTaxCents(
-  Holding pHolding,
-  int pGainCents,
-  DateTime? pOpenedOn,
-  DateTime pNow,
-) {
+int withdrawalTaxCents(Holding pHolding, int pGainCents, DateTime? pOpenedOn, DateTime pNow) {
   if (pGainCents <= 0) {
     return 0;
   }
@@ -242,8 +237,7 @@ const etfFeeBp = 20;
 int etfSavingCents(Holding pHolding, HoldingCosts? pCosts) {
   final vFee = pCosts?.annualFeeBp ?? 0;
   final vPlace = placeOf(pHolding);
-  if (vFee <= etfFeeBp ||
-      (vPlace != HoldingPlace.lifeInsurance && vPlace != HoldingPlace.stocks)) {
+  if (vFee <= etfFeeBp || (vPlace != HoldingPlace.lifeInsurance && vPlace != HoldingPlace.stocks)) {
     return 0;
   }
 

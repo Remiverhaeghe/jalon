@@ -123,7 +123,9 @@ class MoneyOverviewScreen extends StatelessWidget {
                 pIcon: Icons.balance_outlined,
                 pTitle: vTexts.realWorthTitle,
                 pValue: vTexts.realWorthTile,
-                pOnTap: () => open(() => RealWorthScreen(settings: settings, now: now, quotes: openQuoteLink())),
+                pOnTap: () => open(
+                  () => RealWorthScreen(settings: settings, now: now, quotes: openQuoteLink()),
+                ),
               ),
               _tile(
                 pContext,

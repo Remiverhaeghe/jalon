@@ -27,10 +27,7 @@ Uri? quoteUri(String pTicker, String pKey) {
     return null;
   }
 
-  return Uri.https(quoteHost, '/stable/quote', {
-    'symbol': pTicker.trim(),
-    'apikey': pKey.trim(),
-  });
+  return Uri.https(quoteHost, '/stable/quote', {'symbol': pTicker.trim(), 'apikey': pKey.trim()});
 }
 
 const _euroSuffixes = ['.PA', '.AS', '.BR', '.LS', '.MI', '.MC', '.DE', '.HE', '.VI', '.IR', '.AT'];
@@ -68,4 +65,5 @@ Quote? parseQuote(String pBody, String pTicker) {
 }
 
 /// Valeur de [pSharesMilli] millièmes de part au cours [pPriceCents] (centimes la part).
-int quotedValueCents(int pSharesMilli, int pPriceCents) => (pSharesMilli * pPriceCents / 1000).round();
+int quotedValueCents(int pSharesMilli, int pPriceCents) =>
+    (pSharesMilli * pPriceCents / 1000).round();
