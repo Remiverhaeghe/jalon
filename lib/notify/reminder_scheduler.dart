@@ -43,9 +43,13 @@ String digestBody(AppLocalizations pTexts, ReminderGroup pGroup) => [
 
 /// Titre d'un rappel de papier, marqué du nom de la personne : « Marie · Passeport ».
 String paperReminderTitle(AppLocalizations pTexts, PaperReminder pReminder) {
+  if (pReminder.kind == PaperReminderKind.rightStep) {
+    return pTexts.rightStepTitle(pReminder.years);
+  }
   final vWhat = switch (pReminder.kind) {
     PaperReminderKind.identityExpiry => identityKindText(pTexts, pReminder.identity!),
     PaperReminderKind.todoDue => pReminder.title,
+    PaperReminderKind.rightStep => '',
   };
 
   return pTexts.paperReminderTitle(pReminder.person, vWhat);
@@ -56,6 +60,7 @@ String paperReminderBody(AppLocalizations pTexts, PaperReminder pReminder) =>
     switch (pReminder.kind) {
       PaperReminderKind.identityExpiry => pTexts.identityReminderBody(pReminder.days),
       PaperReminderKind.todoDue => pTexts.todoReminderBody(pReminder.days),
+      PaperReminderKind.rightStep => pTexts.rightStepBody(pReminder.days),
     };
 
 /// Programme les rappels sur le téléphone ; remplacé par un faux dans les tests.
