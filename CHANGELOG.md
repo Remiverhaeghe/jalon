@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Relevés : les trois actions du haut (ajouter, récupérer du PC, courriers types) sont trois tuiles de même taille avec leur icône ; l'export a ses icônes.
 - Relevés : chaque section a sa pastille d'icône et les blocs repliables n'ont plus de chevron (un « + » qui devient « − »).
 - Patrimoine : chaque point mensuel garde aussi ce que chaque lieu contenait ; « Courbe par lieu » montre banque, assurance vie, bourse et épargne salariale sur douze mois.
 - Papiers : une offre de prêt crée aussi le rappel de fin d'assurance emprunteur (trois mois et un mois avant). Mon argent : « Ce que ça me coûte » ajoute les barres année après année.

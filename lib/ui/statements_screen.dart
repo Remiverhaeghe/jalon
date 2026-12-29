@@ -847,12 +847,20 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 PopupMenuItem(
                   key: const Key('statements-export'),
                   value: 'sealed',
-                  child: Text(vTexts.statementsExport),
+                  child: ListTile(
+                    leading: const Icon(Icons.lock_outline),
+                    title: Text(vTexts.statementsExport),
+                    contentPadding: EdgeInsets.zero,
+                  ),
                 ),
                 PopupMenuItem(
                   key: const Key('statements-export-csv'),
                   value: 'csv',
-                  child: Text(vTexts.statementsExportCsv),
+                  child: ListTile(
+                    leading: const Icon(Icons.table_chart_outlined),
+                    title: Text(vTexts.statementsExportCsv),
+                    contentPadding: EdgeInsets.zero,
+                  ),
                 ),
               ],
             ),
@@ -878,55 +886,47 @@ class _StatementsScreenState extends State<StatementsScreen> {
               ExpandableText(vTexts.statementsIntro),
               const SizedBox(height: 12),
             ],
-            FilledButton(
-              key: const Key('statements-pick'),
-              onPressed: () => _chooseAny(vTexts),
-              child: Text(vTexts.statementsChoose),
-            ),
-            if (widget.pcBridge != null)
-              Row(
-                children: [
-                  Flexible(
-                    child: TextButton(
-                      key: const Key('statements-from-pc'),
-                      onPressed: () => _fromPc(vTexts),
-                      child: Badge(
-                        key: const Key('statements-pc-waiting'),
-                        isLabelVisible: _pcWaiting != null && _pcWaiting! > 0,
-                        label: Text('${_pcWaiting ?? 0}'),
-                        offset: const Offset(16, -6),
-                        child: Text(vTexts.statementsFromPc),
-                      ),
-                    ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: _ActionTile(
+                    tileKey: const Key('statements-pick'),
+                    icon: Icons.upload_file_outlined,
+                    label: vTexts.statementsChoose,
+                    filled: true,
+                    onTap: () => _chooseAny(vTexts),
                   ),
-                  if (fetchLevelOf(_lastFetch, widget.items.now) case final SendLevel vLevel)
-                    Container(
-                      key: Key('pc-fetch-light-${vLevel.name}'),
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: switch (vLevel) {
-                          SendLevel.fresh => Colors.green,
-                          SendLevel.late => Colors.orange,
-                          SendLevel.silent => Colors.red,
-                        },
-                        shape: BoxShape.circle,
-                      ),
+                ),
+                if (widget.pcBridge != null) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _ActionTile(
+                      tileKey: const Key('statements-from-pc'),
+                      icon: Icons.computer_outlined,
+                      label: vTexts.statementsFromPc,
+                      badge: _pcWaiting != null && _pcWaiting! > 0 ? '${_pcWaiting!}' : null,
+                      light: fetchLevelOf(_lastFetch, widget.items.now),
+                      onTap: () => _fromPc(vTexts),
+                      onCheck: () => _checkPc(vTexts),
+                      checkTooltip: vTexts.pcBoxCheck,
                     ),
-                  IconButton(
-                    key: const Key('statements-pc-check'),
-                    tooltip: vTexts.pcBoxCheck,
-                    icon: const Icon(Icons.sync),
-                    onPressed: () => _checkPc(vTexts),
                   ),
                 ],
-              ),
-            TextButton(
-              key: const Key('letters-open'),
-              onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(builder: (_) => LettersScreen(today: widget.items.now)),
-              ),
-              child: Text(vTexts.lettersOpen),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: _ActionTile(
+                    tileKey: const Key('letters-open'),
+                    icon: Icons.mail_outline,
+                    label: vTexts.lettersOpen,
+                    onTap: () => Navigator.of(pContext).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => LettersScreen(today: widget.items.now),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
             if (_message != null)
               Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
@@ -978,6 +978,108 @@ class _StatementsScreenState extends State<StatementsScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Une des actions du haut de l'écran Relevés : une tuile avec son icône au-dessus du mot, toutes de
+/// la même taille. Celle du PC porte en plus la pastille des fichiers en attente, le feu de la
+/// dernière récupération et le bouton de vérification.
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.tileKey,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.filled = false,
+    this.badge,
+    this.light,
+    this.onCheck,
+    this.checkTooltip,
+  });
+
+  final Key tileKey;
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool filled;
+  final String? badge;
+  final SendLevel? light;
+  final VoidCallback? onCheck;
+  final String? checkTooltip;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vScheme = Theme.of(pContext).colorScheme;
+    final vForeground = filled ? vScheme.onPrimary : vScheme.onSurface;
+
+    return Stack(
+      children: [
+        Material(
+          color: filled ? vScheme.primary : vScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(16),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            key: tileKey,
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 88),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Badge(
+                      key: badge == null ? null : const Key('statements-pc-waiting'),
+                      isLabelVisible: badge != null,
+                      label: Text(badge ?? ''),
+                      child: Icon(icon, size: 28, color: vForeground),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      label,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(pContext).textTheme.labelLarge?.copyWith(color: vForeground),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (light case final SendLevel vLevel)
+          Positioned(
+            left: 8,
+            top: 8,
+            child: Container(
+              key: Key('pc-fetch-light-${vLevel.name}'),
+              width: 12,
+              height: 12,
+              decoration: BoxDecoration(
+                color: switch (vLevel) {
+                  SendLevel.fresh => Colors.green,
+                  SendLevel.late => Colors.orange,
+                  SendLevel.silent => Colors.red,
+                },
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+        if (onCheck != null)
+          Positioned(
+            right: 0,
+            top: 0,
+            child: IconButton(
+              key: const Key('statements-pc-check'),
+              tooltip: checkTooltip,
+              visualDensity: VisualDensity.compact,
+              icon: const Icon(Icons.sync, size: 20),
+              onPressed: onCheck,
+            ),
+          ),
+      ],
     );
   }
 }
