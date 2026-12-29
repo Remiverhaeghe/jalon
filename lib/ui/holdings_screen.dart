@@ -201,6 +201,17 @@ class HoldingsScreen extends StatelessWidget {
                   points: settings.netWorthHistory,
                   month: DateFormat.MMM(Localizations.localeOf(pContext).toString()),
                 ),
+              for (final vOne in beneficiaryDue(vAll, now))
+                ListTile(
+                  key: Key('beneficiary-${vOne.id}'),
+                  leading: Icon(Icons.family_restroom, color: Colors.amber.shade600),
+                  title: Text(vTexts.beneficiaryCheck(vOne.name)),
+                  trailing: TextButton(
+                    key: Key('beneficiary-done-${vOne.id}'),
+                    onPressed: () => settings.setHolding(vOne.beneficiaryChecked(now)),
+                    child: Text(vTexts.beneficiaryDone),
+                  ),
+                ),
               for (final vMark in holdingMilestones(vAll, now))
                 ListTile(
                   key: Key('milestone-${vMark.holding.id}'),
