@@ -147,6 +147,7 @@ Future<bool> importPaperBatch(
           if (vFilled.contains(PaperFill.holdingCosts)) vTexts.importHoldingCostsDone,
           if (vFilled.contains(PaperFill.bill)) vTexts.importBillDone,
           if (vFilled.contains(PaperFill.loan)) vTexts.importLoanDone,
+          if (vFilled.contains(PaperFill.loanContract)) vTexts.importLoanContractDone,
           if (vFilled.contains(PaperFill.homeInsurance)) vTexts.importHomeInsuranceDone,
           if (vFilled.contains(PaperFill.settlement)) vTexts.importSettlementDone,
         ].join('\n'),
