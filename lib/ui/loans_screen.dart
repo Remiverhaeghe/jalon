@@ -10,6 +10,7 @@ import '../logic/statement.dart' show parseSignedCents;
 import '../state/loans_store.dart';
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
+import 'borrowing_card.dart';
 
 /// Crédits suivis à la main : capital restant, fin, intérêts payés, et deux simulations (rembourser
 /// une somme d'avance, racheter à un autre taux). Tout reste sur le téléphone.
@@ -69,6 +70,7 @@ class LoansScreen extends StatelessWidget {
                   family: DueFamily.subscription,
                 ),
               for (final vLoan in vAll) _tile(pContext, vTexts, vLoan, money, vMonth),
+              BorrowingCard(loans: vAll, now: now),
             ],
           );
         },
