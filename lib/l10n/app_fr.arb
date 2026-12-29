@@ -993,6 +993,7 @@
   "holdingsPlaceLife": "Assurance vie",
   "holdingsPlaceStocks": "Bourse",
   "holdingsPlaceSalary": "PEE, PERCO",
+  "placesCurveTitle": "Courbe par lieu",
   "diversityGood": "Argent bien réparti entre plusieurs lieux.",
   "diversityBiggest": "{percent} % au même endroit : {place}",
   "@diversityBiggest": {"placeholders": {"percent": {"type": "int"}, "place": {"type": "String"}}},

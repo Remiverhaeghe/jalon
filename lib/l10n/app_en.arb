@@ -957,6 +957,7 @@
   "holdingsPlaceLife": "Life insurance",
   "holdingsPlaceStocks": "Stocks",
   "holdingsPlaceSalary": "Employee savings",
+  "placesCurveTitle": "Curve by place",
   "diversityGood": "Money well spread across several places.",
   "diversityBiggest": "{percent} % in one place: {place}",
   "@diversityBiggest": {"placeholders": {"percent": {"type": "int"}, "place": {"type": "String"}}},

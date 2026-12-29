@@ -15,10 +15,12 @@ import '../logic/profiles.dart';
 import '../state/advances_store.dart';
 import '../state/holdings_store.dart';
 import '../state/loans_store.dart';
+import '../state/net_worth_now.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'borne_mark.dart';
 import 'figure_row.dart';
+import 'places_curve_screen.dart';
 
 /// Patrimoine saisi à la main : comptes et placements, disponible ou bloqué, et le net après les
 /// crédits suivis. Tout reste sur le téléphone.
@@ -81,7 +83,8 @@ class HoldingsScreen extends StatelessWidget {
     return netWorthOf(vAll, pDebtCents: vDebt, pHeldCents: _held());
   }
 
-  Future<void> _record() => settings.recordNetWorthNow(now, _worth().netCents);
+  Future<void> _record() =>
+      settings.recordNetWorthNow(now, _worth().netCents, pPlaces: placeCentsNow(settings));
 
   Future<void> _askGoal(BuildContext pContext) async {
     final vCents = await showDialog<int>(
@@ -200,6 +203,16 @@ class HoldingsScreen extends StatelessWidget {
                   key: const Key('holdings-curve'),
                   points: settings.netWorthHistory,
                   month: DateFormat.MMM(Localizations.localeOf(pContext).toString()),
+                ),
+              if (settings.netWorthHistory.any((pOne) => pOne.places.isNotEmpty))
+                ListTile(
+                  key: const Key('holdings-places-curve'),
+                  leading: const Icon(Icons.stacked_line_chart),
+                  title: Text(vTexts.placesCurveTitle),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () => Navigator.of(pContext).push(
+                    MaterialPageRoute<void>(builder: (_) => PlacesCurveScreen(settings: settings)),
+                  ),
                 ),
               for (final vOne in beneficiaryDue(vAll, now))
                 ListTile(

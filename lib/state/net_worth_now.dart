@@ -27,3 +27,7 @@ NetWorth netWorthNow(SettingsController pSettings, DateTime pNow) {
     pHeldCents: vHeld,
   );
 }
+
+/// Ce que chaque lieu garde pour le profil affiché, prêt à ranger dans la courbe.
+Map<String, int> placeCentsNow(SettingsController pSettings) =>
+    placeCents(inView(pSettings.holdings, pSettings.profileView, (pOne) => pOne.ownerId));
