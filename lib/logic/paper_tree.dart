@@ -9,7 +9,8 @@ enum PaperCategory { work, money, home, tax, identity, other }
 
 /// La catégorie où se range une sorte de papier : le sujet de vie plutôt que la nature du papier.
 PaperCategory paperCategory(PaperKind pKind) => switch (pKind) {
-  PaperKind.payslip || PaperKind.pensionStatement => PaperCategory.work,
+  PaperKind.payslip || PaperKind.pensionStatement || PaperKind.employmentContract =>
+    PaperCategory.work,
   PaperKind.bankStatement ||
   PaperKind.lifeInsurance ||
   PaperKind.investmentSheet => PaperCategory.money,

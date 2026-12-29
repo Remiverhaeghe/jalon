@@ -100,6 +100,13 @@ const paperKeywords = <PaperKind, List<String>>{
     'droit a l\'information',
   ],
   PaperKind.energyCheque: ['cheque energie', 'chequeenergie'],
+  PaperKind.employmentContract: [
+    'contrat de travail',
+    'contrat a duree indeterminee',
+    'contrat a duree determinee',
+    "periode d'essai",
+    "lettre d'engagement",
+  ],
   PaperKind.identity: ["carte nationale d'identite", 'passeport', 'permis de conduire'],
   PaperKind.other: ['facture', 'devis', 'contrat', 'attestation'],
 };
@@ -400,8 +407,10 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     homeInsurance: readHomeInsurance(pText),
     settlement: vKind == PaperKind.taxNotice ? readIncomeTaxSettlement(pText) : null,
     productSheet: vSheet,
-    payslipJob: vKind == PaperKind.payslip && vPeriod != null
-        ? readPayslipJob(pText, vPeriod)
-        : null,
+    payslipJob: switch (vKind) {
+      PaperKind.payslip when vPeriod != null => readPayslipJob(pText, vPeriod),
+      PaperKind.employmentContract => readContractJob(pText),
+      _ => null,
+    },
   );
 }
