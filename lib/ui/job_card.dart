@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/convention_minimum.dart';
 import '../logic/money.dart';
 import '../logic/payslip_job.dart';
 import '../logic/payslips.dart';
@@ -64,6 +65,7 @@ class JobCard extends StatelessWidget {
               ],
             ),
           );
+    final vMinimum = syntecMinimum(job, last?.grossCents, now);
     final vGrade = [
       if (job.status != null) job.status!,
       if (job.position != null) vTexts.jobPosition(job.position!),
@@ -92,6 +94,23 @@ class JobCard extends StatelessWidget {
             row(Icons.work_outline, job.title, 'job-title'),
             row(Icons.badge_outlined, vGrade.isEmpty ? null : vGrade, 'job-grade'),
             row(Icons.menu_book_outlined, job.convention, 'job-convention'),
+            if (vMinimum != null)
+              row(
+                switch (vMinimum.verdict) {
+                  MinimumVerdict.below => Icons.warning_amber_rounded,
+                  MinimumVerdict.above => Icons.check_circle_outline,
+                  null => Icons.balance_outlined,
+                },
+                switch (vMinimum.verdict) {
+                  MinimumVerdict.below => vTexts.jobMinimumLow(
+                    money(vMinimum.dueCents),
+                    money(vMinimum.gapCents),
+                  ),
+                  MinimumVerdict.above => vTexts.jobMinimumOk(money(vMinimum.dueCents)),
+                  null => vTexts.jobMinimum(money(vMinimum.dueCents)),
+                },
+                'job-minimum',
+              ),
             row(
               Icons.hourglass_bottom,
               vMonths == null ? null : vTexts.jobSeniority(vMonths ~/ 12, vMonths % 12),

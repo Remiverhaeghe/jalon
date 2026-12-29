@@ -2431,6 +2431,12 @@
       "months": {"type": "int"}
     }
   },
+  "jobMinimum": "Collective agreement minimum: {minimum} gross per month",
+  "@jobMinimum": {"placeholders": {"minimum": {"type": "String"}}},
+  "jobMinimumOk": "Above the collective agreement minimum ({minimum})",
+  "@jobMinimumOk": {"placeholders": {"minimum": {"type": "String"}}},
+  "jobMinimumLow": "Gross below the collective agreement minimum ({minimum}): {gap} short, worth checking (full time, bonuses included)",
+  "@jobMinimumLow": {"placeholders": {"minimum": {"type": "String"}, "gap": {"type": "String"}}},
   "jobChanged": "{what}: from {from} to {to}",
   "@jobChanged": {
     "placeholders": {

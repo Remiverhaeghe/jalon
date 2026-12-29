@@ -2499,6 +2499,12 @@
       "months": {"type": "int"}
     }
   },
+  "jobMinimum": "Minimum de la convention : {minimum} brut par mois",
+  "@jobMinimum": {"placeholders": {"minimum": {"type": "String"}}},
+  "jobMinimumOk": "Au-dessus du minimum de la convention ({minimum})",
+  "@jobMinimumOk": {"placeholders": {"minimum": {"type": "String"}}},
+  "jobMinimumLow": "Brut sous le minimum de la convention ({minimum}) : il manque {gap}, à vérifier (temps plein, primes comprises)",
+  "@jobMinimumLow": {"placeholders": {"minimum": {"type": "String"}, "gap": {"type": "String"}}},
   "jobChanged": "{what} : de {from} à {to}",
   "@jobChanged": {
     "placeholders": {
