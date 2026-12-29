@@ -176,6 +176,8 @@ Future<bool> importPaperBatch(
           if (vFilled.contains(PaperFill.settlement)) vTexts.importSettlementDone,
           if (vFilled.contains(PaperFill.productSheet)) vTexts.importProductSheetDone,
           if (vFilled.contains(PaperFill.contract)) vTexts.importContractDone,
+          if (vFilled.contains(PaperFill.statementDebits)) vTexts.importStatementDebitsDone,
+          if (vFilled.contains(PaperFill.statementEmployer)) vTexts.importStatementEmployerDone,
         ].join('\n'),
       ),
       action: vUndo.isEmpty

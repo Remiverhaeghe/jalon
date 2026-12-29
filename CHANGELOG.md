@@ -5,6 +5,7 @@
 ### Modifié
 
 - Poste : un crayon sur la carte du poste (page des bulletins) corrige à la main employeur, emploi, convention, coefficient ou groupe et date d'entrée, pour compléter ce qu'un bulletin ou un contrat n'a pas donné.
+- Relevé de compte : dès le premier relevé importé, les prélèvements sûrs (assurance, téléphone, énergie, mutuelle) deviennent des abonnements mensuels et l'employeur se reprend du virement de salaire quand aucun poste n'est connu ; « Annuler » défait chaque ajout. Ni impôt, ni prêt, ni paiement par carte.
 - Contrat de travail : un contrat importé est reconnu (rangé dans « Travail ») et donne le poste sans saisie : employeur, emploi, convention, coefficient ou groupe, date d'entrée ; un bulletin plus récent le remplace toujours, et « Annuler » défait la reprise.
 - Droits et ancienneté : une notification sept jours avant, puis le jour même, de chaque palier d'ancienneté du poste (Syntec).
 - Mes droits, Métallurgie : la fiche du poste ouvre aussi « Mes droits » pour la convention de la Métallurgie (groupe A à I lu sur le bulletin) : congés payés, événements de famille, maladie, maternité, essai, préavis et indemnité de licenciement quand leur valeur est relevée, avec un lien vers la convention ; les cadres (groupes F à I) ont leur essai (4 mois), leur préavis minimal (« 3 mois au moins, plus selon l'âge » dès 3 ans d'ancienneté) ; le reste n'a que le lien.
