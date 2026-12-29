@@ -53,7 +53,11 @@ Future<QuoteRun> refreshQuotes(SettingsController pSettings, QuoteLink pLink, Da
   }
 
   if (vUpdated > 0) {
-    await pSettings.recordNetWorthNow(pNow, netWorthNow(pSettings, pNow).netCents);
+    await pSettings.recordNetWorthNow(
+      pNow,
+      netWorthNow(pSettings, pNow).netCents,
+      pPlaces: placeCentsNow(pSettings),
+    );
   }
 
   return QuoteRun(updated: vUpdated, skipped: vSkipped, failed: vFailed);

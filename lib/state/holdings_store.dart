@@ -6,9 +6,13 @@ extension HoldingsSettings on SettingsController {
   /// Le patrimoine net relevé mois par mois, sous la clé `holdingsHistory`.
   List<NetWorthPoint> get netWorthHistory => netWorthHistoryFromJson(rawSetting('holdingsHistory'));
 
-  Future<void> recordNetWorthNow(DateTime pNow, int pNetCents) => setRawSetting(
+  Future<void> recordNetWorthNow(
+    DateTime pNow,
+    int pNetCents, {
+    Map<String, int> pPlaces = const {},
+  }) => setRawSetting(
     'holdingsHistory',
-    netWorthHistoryToJson(recordNetWorth(netWorthHistory, pNow, pNetCents)),
+    netWorthHistoryToJson(recordNetWorth(netWorthHistory, pNow, pNetCents, pPlaces: pPlaces)),
   );
 
   /// Objectif de patrimoine net en centimes ; 0 quand il n'y en a pas.

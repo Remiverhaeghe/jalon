@@ -172,12 +172,20 @@ NetWorth netWorthOf(Iterable<Holding> pHoldings, {int pDebtCents = 0, int pHeldC
 
 /// Le patrimoine net relevé pour un mois : [month] est le premier jour du mois.
 class NetWorthPoint {
-  const NetWorthPoint({required this.month, required this.netCents});
+  const NetWorthPoint({required this.month, required this.netCents, this.places = const {}});
 
   final DateTime month;
   final int netCents;
 
-  Map<String, Object?> toJson() => {'m': '${month.year}-${month.month}', 'n': netCents};
+  /// Ce que chaque lieu gardait ce mois-là, par nom de [HoldingPlace] ; vide pour les points d'avant
+  /// ce suivi.
+  final Map<String, int> places;
+
+  Map<String, Object?> toJson() => {
+    'm': '${month.year}-${month.month}',
+    'n': netCents,
+    if (places.isNotEmpty) 'p': places,
+  };
 
   static NetWorthPoint? fromJson(Object? pJson) {
     if (pJson is! Map<String, Object?>) {
@@ -195,7 +203,17 @@ class NetWorthPoint {
       return null;
     }
 
-    return NetWorthPoint(month: DateTime(vYear, vMonth), netCents: vNet);
+    final vPlaces = pJson['p'];
+
+    return NetWorthPoint(
+      month: DateTime(vYear, vMonth),
+      netCents: vNet,
+      places: {
+        if (vPlaces is Map<String, Object?>)
+          for (final vEntry in vPlaces.entries)
+            if (vEntry.value is int) vEntry.key: vEntry.value! as int,
+      },
+    );
   }
 }
 
@@ -214,18 +232,29 @@ List<Object?> netWorthHistoryToJson(List<NetWorthPoint> pHistory) => [
 
 /// [pHistory] avec le relevé de [pNow] mis à jour (un seul point par mois), trié par mois et limité
 /// aux [netWorthHistoryMonths] derniers.
-List<NetWorthPoint> recordNetWorth(List<NetWorthPoint> pHistory, DateTime pNow, int pNetCents) {
+List<NetWorthPoint> recordNetWorth(
+  List<NetWorthPoint> pHistory,
+  DateTime pNow,
+  int pNetCents, {
+  Map<String, int> pPlaces = const {},
+}) {
   final vMonth = DateTime(pNow.year, pNow.month);
   final vAll = [
     for (final vOne in pHistory)
       if (vOne.month != vMonth) vOne,
-    NetWorthPoint(month: vMonth, netCents: pNetCents),
+    NetWorthPoint(month: vMonth, netCents: pNetCents, places: pPlaces),
   ]..sort((pA, pB) => pA.month.compareTo(pB.month));
 
   return vAll.length > netWorthHistoryMonths
       ? vAll.sublist(vAll.length - netWorthHistoryMonths)
       : vAll;
 }
+
+/// Ce que garde chaque lieu de [pHoldings], par nom de lieu, prêt à ranger dans un point de la
+/// courbe.
+Map<String, int> placeCents(List<Holding> pHoldings) => {
+  for (final vOne in placeTotals(pHoldings)) vOne.place.name: vOne.cents,
+};
 
 /// Part de l'objectif atteinte par [pNetCents], de 0 à 1 ; 0 sans objectif ou en dessous de zéro.
 double goalProgress(int pNetCents, int pGoalCents) =>
