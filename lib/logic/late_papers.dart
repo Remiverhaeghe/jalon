@@ -44,11 +44,12 @@ class StalePaper {
 }
 
 /// Années d'écart à partir desquelles un papier annuel est vieilli : l'avis d'impôt arrive l'été de
-/// l'année suivante, l'attestation et le relevé d'assurance vie dès le printemps.
+/// l'année suivante, l'attestation, le relevé d'assurance vie et le relevé de retraite dès le printemps.
 const _staleAfterYears = {
   PaperKind.taxNotice: 2,
   PaperKind.insuranceCertificate: 1,
   PaperKind.lifeInsurance: 1,
+  PaperKind.pensionStatement: 1,
 };
 
 /// Papiers annuels rangés dont le dernier exemplaire est trop ancien, pour rappeler d'en ajouter un
