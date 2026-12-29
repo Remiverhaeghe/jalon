@@ -100,4 +100,19 @@ void main() {
     expect(vBack.single.investedCents, 1500000);
     expect(HoldingCosts.fromJson('x'), isNull);
   });
+
+  test('l\'économie d\'un ETF à 0,2 % ne vaut que pour l\'assurance vie et la bourse', () {
+    const vFees = HoldingCosts(holdingId: 'a', annualFeeBp: 80);
+    const vBank = Holding(
+      id: 'b',
+      name: 'Livret fictif',
+      kind: HoldingKind.available,
+      cents: 2000000,
+    );
+
+    expect(etfSavingCents(vAv, vFees), 12000);
+    expect(etfSavingCents(vAv, const HoldingCosts(holdingId: 'a', annualFeeBp: 20)), 0);
+    expect(etfSavingCents(vAv, null), 0);
+    expect(etfSavingCents(vBank, vFees), 0);
+  });
 }
