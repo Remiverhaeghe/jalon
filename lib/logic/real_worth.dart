@@ -47,6 +47,7 @@ class HoldingCosts {
   /// Part du fonds en euros en pour cent ; null sans répartition connue.
   int? get euroPercent =>
       euroCents + unitsCents <= 0 ? null : (euroCents * 100 / (euroCents + unitsCents)).round();
+
   /// Code du titre pour lire son cours, et nombre de parts en millièmes ; vides sans suivi.
   final String ticker;
   final int sharesMilli;
