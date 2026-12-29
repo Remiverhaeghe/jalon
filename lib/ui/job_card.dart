@@ -126,9 +126,9 @@ class JobCard extends StatelessWidget {
                   key: const Key('job-rights'),
                   icon: const Icon(Icons.fact_check_outlined),
                   label: Text(vTexts.rightsOpen),
-                  onPressed: () => Navigator.of(pContext).push(
-                    MaterialPageRoute<void>(builder: (_) => RightsScreen(profile: vRights)),
-                  ),
+                  onPressed: () => Navigator.of(
+                    pContext,
+                  ).push(MaterialPageRoute<void>(builder: (_) => RightsScreen(profile: vRights))),
                 ),
               ),
             if (last case final PayslipFacts vLast

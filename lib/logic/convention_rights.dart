@@ -100,7 +100,9 @@ class ConventionRight {
   final Uri? lawUrl;
 }
 
-final _conventionText = Uri.parse('https://www.legifrance.gouv.fr/conv_coll/id/KALICONT000005635173');
+final _conventionText = Uri.parse(
+  'https://www.legifrance.gouv.fr/conv_coll/id/KALICONT000005635173',
+);
 final _familyArticle = Uri.parse(
   'https://legifrance.gouv.fr/conv_coll/id/KALIARTI000047513860/?idConteneur=KALICONT000005635173',
 );
@@ -165,7 +167,9 @@ List<ConventionRight> syntecRights(RightsProfile pProfile) {
   final vTrial = syntecTrialMonths(pProfile);
   final vNotice = syntecNoticeMonths(pProfile);
   final vSeniority = pProfile.seniorityMonths;
-  final vLawNotice = vSeniority == null ? null : (vSeniority >= 24 ? 2 : (vSeniority >= 6 ? 1 : null));
+  final vLawNotice = vSeniority == null
+      ? null
+      : (vSeniority >= 24 ? 2 : (vSeniority >= 6 ? 1 : null));
   final (vFull, vPartial) = syntecSickDays(pProfile);
 
   ConventionRight family(RightKey pKey, RightValue pValue) => ConventionRight(

@@ -10,7 +10,12 @@ import '../support/localized.dart';
 const _manager = RightsProfile(isManager: true, coefficient: 170, seniorityMonths: 48);
 const _etam = RightsProfile(isManager: false, coefficient: 300, seniorityMonths: 90);
 
-Future<void> open(WidgetTester pTester, RightsProfile pProfile, [List<Uri>? pOpened, bool pOk = true]) {
+Future<void> open(
+  WidgetTester pTester,
+  RightsProfile pProfile, [
+  List<Uri>? pOpened,
+  bool pOk = true,
+]) {
   pTester.view.physicalSize = const Size(800, 6000);
   pTester.view.devicePixelRatio = 1;
   addTearDown(pTester.view.reset);
@@ -74,7 +79,9 @@ void main() {
     expect(find.text('Impossible d\'ouvrir le lien'), findsOneWidget);
   });
 
-  testWidgets('la fiche du poste ouvre les droits, seulement pour un poste Syntec', (pTester) async {
+  testWidgets('la fiche du poste ouvre les droits, seulement pour un poste Syntec', (
+    pTester,
+  ) async {
     Widget card(String convention) => localized(
       Scaffold(
         body: SingleChildScrollView(

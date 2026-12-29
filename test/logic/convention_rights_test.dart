@@ -10,21 +10,27 @@ ConventionRight right(RightsProfile pProfile, RightKey pKey) =>
     syntecRights(pProfile).firstWhere((pRight) => pRight.key == pKey);
 
 void main() {
-  test('période d\'essai : 2 mois pour les deux premiers coefficients ETAM, 3 pour les autres, 4 pour un cadre', () {
-    expect(syntecTrialMonths(etam(coefficient: 240)), 2);
-    expect(syntecTrialMonths(etam(coefficient: 250)), 2);
-    expect(syntecTrialMonths(etam(coefficient: 275)), 3);
-    expect(syntecTrialMonths(const RightsProfile(isManager: false)), 3);
-    expect(syntecTrialMonths(cadre()), 4);
-  });
+  test(
+    'période d\'essai : 2 mois pour les deux premiers coefficients ETAM, 3 pour les autres, 4 pour un cadre',
+    () {
+      expect(syntecTrialMonths(etam(coefficient: 240)), 2);
+      expect(syntecTrialMonths(etam(coefficient: 250)), 2);
+      expect(syntecTrialMonths(etam(coefficient: 275)), 3);
+      expect(syntecTrialMonths(const RightsProfile(isManager: false)), 3);
+      expect(syntecTrialMonths(cadre()), 4);
+    },
+  );
 
-  test('préavis : 3 mois pour un cadre, 2 ou 1 pour un ETAM selon l\'ancienneté et le coefficient', () {
-    expect(syntecNoticeMonths(cadre(months: 3)), 3);
-    expect(syntecNoticeMonths(etam(months: 23)), 1);
-    expect(syntecNoticeMonths(etam(months: 24)), 2);
-    expect(syntecNoticeMonths(etam(months: 1, coefficient: 400)), 2);
-    expect(syntecNoticeMonths(const RightsProfile(isManager: false)), 1);
-  });
+  test(
+    'préavis : 3 mois pour un cadre, 2 ou 1 pour un ETAM selon l\'ancienneté et le coefficient',
+    () {
+      expect(syntecNoticeMonths(cadre(months: 3)), 3);
+      expect(syntecNoticeMonths(etam(months: 23)), 1);
+      expect(syntecNoticeMonths(etam(months: 24)), 2);
+      expect(syntecNoticeMonths(etam(months: 1, coefficient: 400)), 2);
+      expect(syntecNoticeMonths(const RightsProfile(isManager: false)), 1);
+    },
+  );
 
   test('un cadre au-delà de la loi sur le préavis, un ETAM de moins de 2 ans comme elle', () {
     expect(right(cadre(), RightKey.notice).verdict, RightVerdict.better);
@@ -34,9 +40,12 @@ void main() {
   });
 
   test('congés d\'ancienneté : 1, 2, 3 puis 4 jours à 5, 10, 15 et 20 ans', () {
-    expect([for (final y in [0, 4, 5, 9, 10, 14, 15, 19, 20, 30]) syntecSeniorityDays(y)], [
-      0, 0, 1, 1, 2, 2, 3, 3, 4, 4,
-    ]);
+    expect(
+      [
+        for (final y in [0, 4, 5, 9, 10, 14, 15, 19, 20, 30]) syntecSeniorityDays(y),
+      ],
+      [0, 0, 1, 1, 2, 2, 3, 3, 4, 4],
+    );
     expect(syntecSeniorityDays(null), 0);
     expect(right(cadre(months: 130), RightKey.seniorityLeave).convention.amount, 2);
   });
@@ -69,7 +78,10 @@ void main() {
 
   test('le forfait en jours ne concerne qu\'un cadre à partir du coefficient 150', () {
     expect(syntecRights(cadre(coefficient: 150)).any((r) => r.key == RightKey.daysPackage), isTrue);
-    expect(syntecRights(cadre(coefficient: 130)).any((r) => r.key == RightKey.daysPackage), isFalse);
+    expect(
+      syntecRights(cadre(coefficient: 130)).any((r) => r.key == RightKey.daysPackage),
+      isFalse,
+    );
     expect(syntecRights(etam()).any((r) => r.key == RightKey.daysPackage), isFalse);
   });
 
