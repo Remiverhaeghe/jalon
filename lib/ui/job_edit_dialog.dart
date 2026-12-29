@@ -131,7 +131,5 @@ Future<void> showJobEdit(
       ),
     );
   }
-  for (final vController in [vEmployer, vTitle, vConvention, vCoefficient, vEntered]) {
-    vController.dispose();
-  }
+  // Les champs ne sont pas libérés ici : le dialogue se ferme encore à l'écran quand on arrive.
 }
