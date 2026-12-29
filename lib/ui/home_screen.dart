@@ -300,7 +300,13 @@ class HomeScreen extends StatelessWidget {
               child: ListenableBuilder(
                 listenable: items,
                 builder: (pBuilderContext, _) =>
-                    _Body(items: items, papers: papers, settings: settings, weeklySend: weeklySend),
+                    _Body(
+                      items: items,
+                      papers: papers,
+                      settings: settings,
+                      weeklySend: weeklySend,
+                      pcBridge: pcBridge,
+                    ),
               ),
             ),
           ],
@@ -314,12 +320,19 @@ class HomeScreen extends StatelessWidget {
 const _filterThreshold = 3;
 
 class _Body extends StatefulWidget {
-  const _Body({required this.items, this.papers, this.settings, this.weeklySend});
+  const _Body({
+    required this.items,
+    this.papers,
+    this.settings,
+    this.weeklySend,
+    this.pcBridge,
+  });
 
   final ItemsController items;
   final PapersController? papers;
   final SettingsController? settings;
   final WeeklySendStore? weeklySend;
+  final PcBridgeStore? pcBridge;
 
   @override
   State<_Body> createState() => _BodyState();
