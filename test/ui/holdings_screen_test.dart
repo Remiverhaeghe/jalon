@@ -148,4 +148,23 @@ void main() {
     expect(find.byKey(const Key('milestone-a')), findsOneWidget);
     expect(find.textContaining('8 ans'), findsOneWidget);
   });
+
+  testWidgets('la clause bénéficiaire d\'une assurance vie est à relire, puis marquée faite', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setHolding(
+      const Holding(id: 'a', name: 'Assurance vie test', kind: HoldingKind.blocked, cents: 1000),
+    );
+    await pTester.pumpWidget(localized(HoldingsScreen(settings: vSettings, now: fixedNow)));
+
+    expect(find.byKey(const Key('beneficiary-a')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('beneficiary-done-a')));
+    await pTester.pump();
+
+    expect(find.byKey(const Key('beneficiary-a')), findsNothing);
+    expect(vSettings.holdings.single.beneficiaryOn, DateTime(2026, 12, 6));
+  });
 }

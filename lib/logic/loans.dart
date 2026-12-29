@@ -16,6 +16,7 @@ class Loan {
     required this.months,
     required this.firstPayment,
     this.ownerId = '',
+    this.rentalUnitId = '',
   });
 
   final String id;
@@ -35,6 +36,21 @@ class Loan {
 
   /// Profil à qui appartient le crédit ; vide pour « moi ».
   final String ownerId;
+
+  /// Logement loué que ce crédit a financé ; vide sans lien. Ses intérêts se reprennent dans ses
+  /// dépenses.
+  final String rentalUnitId;
+
+  Loan withRentalUnit(String pUnitId) => Loan(
+    id: id,
+    name: name,
+    principalCents: principalCents,
+    rateBp: rateBp,
+    months: months,
+    firstPayment: firstPayment,
+    ownerId: ownerId,
+    rentalUnitId: pUnitId,
+  );
 
   /// Mensualité, arrondie au centime ; le dernier mois absorbe l'écart d'arrondi.
   int get paymentCents => paymentFor(principalCents, rateBp, months);
@@ -58,6 +74,7 @@ class Loan {
     'months': months,
     'first': dateToJson(firstPayment),
     if (ownerId.isNotEmpty) 'owner': ownerId,
+    if (rentalUnitId.isNotEmpty) 'unit': rentalUnitId,
   };
 
   static Loan? fromJson(Object? pJson) {
@@ -90,6 +107,7 @@ class Loan {
       months: vMonths,
       firstPayment: vFirst,
       ownerId: pJson['owner'] is String ? (pJson['owner']! as String) : '',
+      rentalUnitId: pJson['unit'] is String ? (pJson['unit']! as String) : '',
     );
   }
 }
@@ -163,6 +181,12 @@ LoanState loanState(Loan pLoan, DateTime pNow) {
     paymentsLeft: vLeft,
   );
 }
+
+/// Les intérêts payés par [pLoan] pendant l'année [pYear] : ce qu'il y a à reporter sur la déclaration
+/// des revenus fonciers pour un logement loué (ligne 250 de la 2044).
+int loanInterestInYear(Loan pLoan, int pYear) =>
+    loanState(pLoan, DateTime(pYear, 12, 31)).interestPaidCents -
+    loanState(pLoan, DateTime(pYear - 1, 12, 31)).interestPaidCents;
 
 /// Résultat d'un remboursement anticipé en gardant la même mensualité.
 class EarlyRepayment {

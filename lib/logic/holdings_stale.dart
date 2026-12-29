@@ -17,3 +17,19 @@ List<Holding> staleHoldings(List<Holding> pHoldings, DateTime pNow) {
       if (vOne.updatedOn == null || vOne.updatedOn!.isBefore(vLimit)) vOne,
   ];
 }
+
+/// Jours après lesquels la clause bénéficiaire d'une assurance vie est à relire : un an.
+const beneficiaryDays = 365;
+
+/// Les assurances vie de [pHoldings] dont la clause bénéficiaire n'a pas été relue depuis un an, ou
+/// jamais : un décès, un mariage ou une naissance la rendent vite fausse.
+List<Holding> beneficiaryDue(List<Holding> pHoldings, DateTime pNow) {
+  final vLimit = DateTime(pNow.year, pNow.month, pNow.day - beneficiaryDays);
+
+  return [
+    for (final vOne in pHoldings)
+      if (placeOf(vOne) == HoldingPlace.lifeInsurance &&
+          (vOne.beneficiaryOn == null || vOne.beneficiaryOn!.isBefore(vLimit)))
+        vOne,
+  ];
+}
