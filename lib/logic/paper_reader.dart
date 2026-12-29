@@ -369,7 +369,8 @@ InvoiceGuess? _billOf(String pText) {
 /// Ce que dit le texte [pText] d'un papier, avec les dossiers [pFolders] où le ranger.
 PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
   final vPlain = plainText(pText);
-  final vKind = readPaperKind(vPlain);
+  final vSheet = readProductSheet(pText);
+  final vKind = vSheet == null ? readPaperKind(vPlain) : PaperKind.investmentSheet;
   final vPeriod = readPaperPeriod(vPlain);
   final vFolderId = readPaperFolder(vPlain, pFolders);
 
@@ -398,7 +399,7 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     loanContract: readLoanContract(pText),
     homeInsurance: readHomeInsurance(pText),
     settlement: vKind == PaperKind.taxNotice ? readIncomeTaxSettlement(pText) : null,
-    productSheet: readProductSheet(pText),
+    productSheet: vSheet,
     payslipJob: vKind == PaperKind.payslip && vPeriod != null
         ? readPayslipJob(pText, vPeriod)
         : null,

@@ -21,12 +21,13 @@ import '../storage/file_sharer.dart';
 import '../storage/pc_bridge_store.dart';
 import '../storage/weekly_send_store.dart';
 import '../storage/proof_store.dart';
-import 'bank_badge.dart';
 import 'letter_text.dart';
 import 'letters_screen.dart';
 import 'paper_text.dart';
 import '../storage/pdf_pages.dart';
 import 'pdf_viewer_screen.dart';
+import 'folder_heading.dart';
+import 'paper_tree_section.dart';
 import 'proof_viewer.dart';
 import 'folder_send_all.dart';
 import 'identity_section.dart';
@@ -593,7 +594,7 @@ class FolderScreen extends StatelessWidget {
           body: ListView(
             padding: const EdgeInsets.only(bottom: 32),
             children: [
-              _Heading(vTexts.papersMissingTitle),
+              FolderHeading(vTexts.papersMissingTitle),
               if (vByKind.isEmpty)
                 ListTile(
                   leading: const Icon(Icons.check_circle_outline),
@@ -623,7 +624,7 @@ class FolderScreen extends StatelessWidget {
                       ),
                   ],
                 ),
-              _Heading(vTexts.papersTodoTitle),
+              FolderHeading(vTexts.papersTodoTitle),
               if (vTodos.isEmpty) ListTile(dense: true, title: Text(vTexts.papersTodoEmpty)),
               for (final vTodo in vTodos)
                 CheckboxListTile(
@@ -693,7 +694,7 @@ class FolderScreen extends StatelessWidget {
                 icon: const Icon(Icons.add),
                 label: Text(vTexts.papersAddTodo),
               ),
-              _Heading(vTexts.papersRulesTitle),
+              FolderHeading(vTexts.papersRulesTitle),
               if (vRules.isEmpty) ListTile(dense: true, title: Text(vTexts.papersRulesEmpty)),
               for (final vRule in vRules)
                 ListTile(
@@ -711,22 +712,33 @@ class FolderScreen extends StatelessWidget {
                 label: Text(vTexts.papersAddRule),
               ),
               for (final vGroup in groupPapersByBank(papers.papersFor(folderId))) ...[
-                _Heading(
-                  vGroup.bank == null
-                      ? vTexts.papersHaveTitle(vGroup.papers.length)
-                      : vTexts.papersBankGroup(_bankTitle(vTexts, vGroup), vGroup.papers.length),
-                  key: Key('bank-group-${vGroup.bank?.id ?? 'other'}-${vGroup.account}'),
-                  bank: vGroup.bank,
-                ),
-                if (vGroup.bank != null) ..._statementAlerts(vTexts, vLocale, vGroup),
-                for (final vPaper in vGroup.papers)
-                  _paperTile(
-                    pContext,
-                    vTexts,
-                    vLocale,
-                    vPaper,
-                    pDuplicate: _duplicates(vGroup).contains(vPaper.id),
+                if (vGroup.bank == null)
+                  PaperTreeSection(
+                    papers: vGroup.papers,
+                    tile: (pPaper) => _paperTile(
+                      pContext,
+                      vTexts,
+                      vLocale,
+                      pPaper,
+                      pDuplicate: _duplicates(vGroup).contains(pPaper.id),
+                    ),
+                  )
+                else ...[
+                  FolderHeading(
+                    vTexts.papersBankGroup(_bankTitle(vTexts, vGroup), vGroup.papers.length),
+                    key: Key('bank-group-${vGroup.bank?.id ?? 'other'}-${vGroup.account}'),
+                    bank: vGroup.bank,
                   ),
+                  ..._statementAlerts(vTexts, vLocale, vGroup),
+                  for (final vPaper in vGroup.papers)
+                    _paperTile(
+                      pContext,
+                      vTexts,
+                      vLocale,
+                      vPaper,
+                      pDuplicate: _duplicates(vGroup).contains(vPaper.id),
+                    ),
+                ],
               ],
               TenantFileSection(papers: papers.papersFor(folderId), now: papers.now),
               LoanFileSection(papers: papers.papersFor(folderId), now: papers.now),
@@ -753,7 +765,7 @@ class FolderScreen extends StatelessWidget {
                       ),
                   ],
                 ),
-              _Heading(vTexts.identityTitle),
+              FolderHeading(vTexts.identityTitle),
               IdentitySection(papers: papers, folderId: folderId),
             ],
           ),
@@ -970,27 +982,4 @@ class FolderScreen extends StatelessWidget {
             periodText(pLocale, pRule.to!, pRule.effectiveCadence),
           );
   }
-}
-
-class _Heading extends StatelessWidget {
-  const _Heading(this.text, {super.key, this.bank});
-
-  final String text;
-
-  /// Banque dont la pastille précède le titre d'un groupe de relevés.
-  final StatementBank? bank;
-
-  @override
-  Widget build(BuildContext pContext) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 20, 16, 4),
-    child: Row(
-      children: [
-        if (bank case final StatementBank vBank) ...[
-          BankBadge(bank: vBank),
-          const SizedBox(width: 10),
-        ],
-        Expanded(child: Text(text, style: Theme.of(pContext).textTheme.titleMedium)),
-      ],
-    ),
-  );
 }
