@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/convention_minimum.dart';
 import 'package:jalon/logic/demo_household.dart';
 import 'package:jalon/logic/papers.dart';
 
@@ -32,5 +33,11 @@ void main() {
     expect(vHome.job.convention, contains('Syntec'));
     expect(vHome.job.coefficient, '170');
     expect(vHome.job.seniorityMonths(vNow), greaterThan(24));
+  });
+
+  test('son brut est au-dessus du minimum de sa grille', () {
+    final vMinimum = syntecMinimum(vHome.job, vHome.payslips.last.grossCents, vNow);
+
+    expect(vMinimum?.verdict, MinimumVerdict.above);
   });
 }
