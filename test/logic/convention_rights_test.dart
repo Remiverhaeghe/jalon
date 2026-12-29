@@ -47,7 +47,7 @@ void main() {
       [0, 0, 1, 1, 2, 2, 3, 3, 4, 4],
     );
     expect(syntecSeniorityDays(null), 0);
-    expect(right(cadre(months: 130), RightKey.seniorityLeave).convention.amount, 2);
+    expect(right(cadre(months: 130), RightKey.seniorityLeave).convention?.amount, 2);
   });
 
   test('maladie : rien sans un an, 90 jours pleins pour un cadre, deux paliers pour un ETAM', () {
@@ -63,17 +63,17 @@ void main() {
   test('les primes : dix pour cent des congés payés, et rien de plus', () {
     final vBonus = right(cadre(), RightKey.vacationBonus);
 
-    expect(vBonus.convention.amount, 10);
+    expect(vBonus.convention?.amount, 10);
     expect(vBonus.verdict, RightVerdict.lawNothing);
-    expect(right(cadre(), RightKey.extraBonus).convention.unit, RightUnit.none);
+    expect(right(cadre(), RightKey.extraBonus).convention?.unit, RightUnit.none);
     expect(right(cadre(), RightKey.extraBonus).verdict, RightVerdict.same);
   });
 
   test('l\'indemnité de licenciement est meilleure que la loi pour un cadre seulement', () {
     expect(right(cadre(), RightKey.dismissalPay).verdict, RightVerdict.better);
-    expect(right(cadre(), RightKey.dismissalPay).convention.extra, 1);
+    expect(right(cadre(), RightKey.dismissalPay).convention?.extra, 1);
     expect(right(etam(), RightKey.dismissalPay).verdict, RightVerdict.same);
-    expect(right(etam(), RightKey.dismissalPay).convention.extra, 0);
+    expect(right(etam(), RightKey.dismissalPay).convention?.extra, 0);
   });
 
   test('le forfait en jours ne concerne qu\'un cadre à partir du coefficient 150', () {
