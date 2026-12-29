@@ -110,6 +110,7 @@
   "importUndoFill": "Undo",
   "importInvoiceDone": "Subscription amount updated.",
   "importHoldingDone": "Life insurance value taken over into net worth.",
+  "importHoldingCostsDone": "Life insurance fees and payments filled in.",
   "importBillDone": "Property tax added to the folder's to-dos.",
   "importLoanDone": "Loan added to the credits.",
   "importHomeInsuranceDone": "Home insurance added to the subscriptions.",

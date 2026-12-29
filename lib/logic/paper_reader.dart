@@ -9,6 +9,7 @@ import 'home_insurance_reader.dart';
 import 'income_tax_settlement.dart';
 import 'invoice_reader.dart';
 import 'loan_schedule_reader.dart';
+import 'life_insurance_costs_reader.dart';
 import 'life_insurance_reader.dart';
 import 'paper_contact.dart';
 import 'paper_person.dart';
@@ -159,6 +160,7 @@ class PaperReading {
     this.identity,
     this.invoice,
     this.lifeInsurance,
+    this.lifeCosts,
     this.propertyTax,
     this.loan,
     this.homeInsurance,
@@ -197,6 +199,9 @@ class PaperReading {
 
   /// Valeur de l'épargne d'un relevé d'assurance vie ; null sinon.
   final LifeInsuranceSheet? lifeInsurance;
+
+  /// Total versé, frais et date d'effet d'un relevé ou contrat d'assurance vie ; null sinon.
+  final LifeInsuranceCosts? lifeCosts;
 
   /// Somme à payer d'un avis de taxe foncière ; null sinon.
   final PropertyTaxBill? propertyTax;
@@ -374,6 +379,7 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
         : null,
     invoice: _billKinds.contains(vKind) ? _billOf(pText) : null,
     lifeInsurance: vKind == PaperKind.lifeInsurance ? readLifeInsurance(pText) : null,
+    lifeCosts: vKind == PaperKind.lifeInsurance ? readLifeInsuranceCosts(pText) : null,
     propertyTax: vKind == PaperKind.taxNotice ? readPropertyTaxBill(pText) : null,
     loan: readLoanSchedule(pText),
     homeInsurance: readHomeInsurance(pText),

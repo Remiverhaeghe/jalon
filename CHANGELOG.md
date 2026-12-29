@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Papiers : un relevé ou un contrat d'assurance vie importé remplit aussi, tout seul, le total versé, les frais de gestion, les frais sur versements et la date d'effet de « Ce que j'ai vraiment », sans écraser ce qui a été saisi à la main.
 - Mon argent : « Ce que j'ai vraiment » donne la valeur de chaque placement après l'impôt d'un retrait (assurance vie, PEA, compte-titres, épargne salariale), par banque et organisme, avec les frais de gestion, d'entrée et de courtage et un feu qui dit si le placement rapporte plus qu'il ne coûte.
 - Voiture : une valeur estimée peut être donnée ; un feu compare alors ce que coûte sa garde par an (assurance, entretiens) à ce qu'elle vaut, « à regarder » dès la moitié, rouge quand l'année coûte plus que la voiture.
 - Crédits : un crédit se lie à un logement loué ; la fiche du logement propose alors de reprendre en une touche les intérêts de l'année dans ses dépenses (déclaration des revenus fonciers).
