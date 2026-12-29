@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Plus de chevrons ni de flèches de dépliage dans les dossiers, l'historique, les compteurs, le dossier de prêt et de locataire, l'emprunt et les pièces d'identité : une icône à gauche et un « + / − » ; les lignes qui ouvrent un écran perdent leur flèche.
 - Bien démarrer : un guide (carte de bienvenue et onglet Plus) liste, pour chaque personne, ce qu'il faut pour que l'appli fasse son bilan : relevés, paie, avis d'impôt, crédits, placements, retraite, assurance habitation, identité. Chaque étape s'ajoute d'un geste ou se laisse de côté ; rien ne bloque. Onglet Plus : plus de chevrons.
 - Relevés : les trois actions du haut (ajouter, récupérer du PC, courriers types) sont trois tuiles de même taille avec leur icône ; l'export a ses icônes.
 - Relevés : chaque section a sa pastille d'icône et les blocs repliables n'ont plus de chevron (un « + » qui devient « − »).

@@ -43,7 +43,6 @@ class BudgetHomeCard extends StatelessWidget {
             formatMoney(vProvision.remainingCents, pLanguage: vLanguage),
           ),
         ),
-        trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(pContext).push(
           MaterialPageRoute<void>(
             builder: (_) => YearBudgetScreen(items: items, settings: settings),

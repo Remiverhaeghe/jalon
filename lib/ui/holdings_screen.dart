@@ -209,7 +209,6 @@ class HoldingsScreen extends StatelessWidget {
                   key: const Key('holdings-places-curve'),
                   leading: const Icon(Icons.stacked_line_chart),
                   title: Text(vTexts.placesCurveTitle),
-                  trailing: const Icon(Icons.chevron_right),
                   onTap: () => Navigator.of(pContext).push(
                     MaterialPageRoute<void>(builder: (_) => PlacesCurveScreen(settings: settings)),
                   ),

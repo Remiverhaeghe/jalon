@@ -121,7 +121,6 @@ class SettingsScreen extends StatelessWidget {
     leading: Icon(pIcon),
     title: Text(pTitle),
     subtitle: pSubtitle == null ? null : Text(pSubtitle),
-    trailing: const Icon(Icons.chevron_right),
     onTap: () => Navigator.of(pContext).push(MaterialPageRoute<void>(builder: pBuilder)),
   );
 
@@ -138,7 +137,6 @@ class SettingsScreen extends StatelessWidget {
             key: const Key('settings-theme'),
             leading: const Icon(Icons.brightness_6_outlined),
             title: Text(vTexts.themeTitle),
-            trailing: const Icon(Icons.chevron_right),
             onTap: () => showThemeSheet(pContext, settings),
           ),
           ValueListenableBuilder<bool>(
@@ -168,7 +166,6 @@ class SettingsScreen extends StatelessWidget {
             key: const Key('settings-lock'),
             leading: const Icon(Icons.lock_outline),
             title: Text(vTexts.menuLock),
-            trailing: const Icon(Icons.chevron_right),
             onTap: () => showSecuritySheet(pContext, settings),
           ),
           _push(
@@ -237,7 +234,6 @@ class SettingsScreen extends StatelessWidget {
               leading: const Icon(Icons.computer),
               title: Text(vTexts.logSendTitle),
               subtitle: Text(vTexts.logSendHint),
-              trailing: const Icon(Icons.chevron_right),
               onTap: () => _sendLog(pContext, vStore),
             ),
           _header(pContext, vTexts.settingsInfo),
@@ -252,7 +248,6 @@ class SettingsScreen extends StatelessWidget {
             key: const Key('settings-licenses'),
             leading: const Icon(Icons.description_outlined),
             title: Text(vTexts.settingsLicenses),
-            trailing: const Icon(Icons.chevron_right),
             onTap: () => showLicensePage(
               context: pContext,
               applicationName: vTexts.appTitle,

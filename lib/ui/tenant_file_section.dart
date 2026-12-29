@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/papers.dart';
 import '../logic/tenant_file.dart';
+import 'plain_expansion.dart';
 
 /// Dossier de location d'une personne : les pièces qu'un propriétaire demande d'ordinaire, avec
 /// celles que le dossier contient déjà. Replié par défaut.
@@ -18,10 +19,11 @@ class TenantFileSection extends StatelessWidget {
     final vStatus = tenantFile(papers, now);
     final vReady = vStatus.where((pOne) => pOne.complete).length;
 
-    return ExpansionTile(
-      key: const Key('tenant-file'),
-      leading: const Icon(Icons.home_work_outlined),
-      title: Text(vTexts.tenantFileTitle),
+    return PlainExpansion(
+      tileKey: const Key('tenant-file'),
+      icon: Icons.home_work_outlined,
+      tilePadding: null,
+      title: vTexts.tenantFileTitle,
       subtitle: Text(vTexts.tenantFileReady(vReady, vStatus.length)),
       children: [
         for (final vOne in vStatus)

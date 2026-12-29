@@ -70,7 +70,6 @@ class TaxHomeCard extends StatelessWidget {
               vTexts.homeTaxInstallmentHigh(money(settings.taxInstallmentCents), money(vEstimate)),
           ].join('\n'),
         ),
-        trailing: const Icon(Icons.chevron_right),
         onTap: () => Navigator.of(pContext).push(
           MaterialPageRoute<void>(
             builder: (_) => TaxHubScreen(

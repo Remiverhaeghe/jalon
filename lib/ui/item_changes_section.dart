@@ -5,6 +5,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/item.dart';
 import '../logic/money.dart';
 import 'due_text.dart';
+import 'plain_expansion.dart';
 
 /// Journal des modifications d'un élément, le plus récent en haut : une icône par sujet, l'ancienne
 /// valeur, la nouvelle, le jour. Replié par défaut ; absent tant que rien n'a changé.
@@ -89,11 +90,10 @@ class ItemChangesSection extends StatelessWidget {
     final vLocale = Localizations.localeOf(pContext).toString();
     final vDay = DateFormat.yMMMd(vLocale);
 
-    return ExpansionTile(
-      key: const Key('detail-changes'),
-      tilePadding: EdgeInsets.zero,
-      leading: const Icon(Icons.history),
-      title: Text('${vTexts.changesTitle} (${item.changes.length})'),
+    return PlainExpansion(
+      tileKey: const Key('detail-changes'),
+      icon: Icons.history,
+      title: '${vTexts.changesTitle} (${item.changes.length})',
       children: [
         for (final vChange in item.changes.reversed)
           ListTile(
