@@ -1,3 +1,4 @@
+import '../logic/payslip_job.dart';
 import '../logic/identity_documents.dart';
 import '../logic/life_insurance_costs_reader.dart';
 import '../logic/net_worth.dart';
@@ -31,6 +32,7 @@ enum PaperFill {
   loanContract,
   homeInsurance,
   productSheet,
+  contract,
 }
 
 /// Reprend ce que dit [pReading] du papier [pPaper] rangé : un avis d'impôt va au suivi des avis,
@@ -73,21 +75,15 @@ Future<Set<PaperFill>> fillFromPaper({
           : pSettings.setPayslip(vBefore),
     );
     rDone.add(PaperFill.payslip);
-    final vJob = pReading.payslipJob;
-    if (vJob != null) {
-      final vJobBefore = pSettings.jobOf(vOwnerId);
-      if (await pSettings.setJob(vOwnerId, vJob)) {
-        pUndo?.add(() async {
-          final vRaw = pSettings.rawSetting('jobs');
-          final vAll = <String, Object?>{if (vRaw is Map<String, Object?>) ...vRaw};
-          if (vJobBefore == null) {
-            vAll.remove(vOwnerId);
-          } else {
-            vAll[vOwnerId] = vJobBefore.toJson();
-          }
-          await pSettings.setRawSetting('jobs', vAll);
-        });
-      }
+    await _fillJob(pSettings, vOwnerId, pReading.payslipJob, pUndo);
+  }
+  if (pPaper.kind == PaperKind.employmentContract && pReading.payslipJob != null) {
+    final vOwner = pFolders
+        .where((pFolder) => pFolder.id == pPaper.folderId)
+        .map((pFolder) => pFolder.ownerId)
+        .firstOrNull;
+    if (await _fillJob(pSettings, vOwner ?? '', pReading.payslipJob, pUndo)) {
+      rDone.add(PaperFill.contract);
     }
   }
 
@@ -357,4 +353,33 @@ Future<bool> _fillCosts(
   }
 
   return vChanged;
+}
+
+/// Range le poste lu sur un papier [pJob] pour la personne [pOwnerId], avec son geste d'annulation.
+/// Renvoie vrai quand le poste a changé.
+Future<bool> _fillJob(
+  SettingsController pSettings,
+  String pOwnerId,
+  JobFacts? pJob,
+  List<Future<void> Function()>? pUndo,
+) async {
+  if (pJob == null) {
+    return false;
+  }
+  final vJobBefore = pSettings.jobOf(pOwnerId);
+  if (!await pSettings.setJob(pOwnerId, pJob)) {
+    return false;
+  }
+  pUndo?.add(() async {
+    final vRaw = pSettings.rawSetting('jobs');
+    final vAll = <String, Object?>{if (vRaw is Map<String, Object?>) ...vRaw};
+    if (vJobBefore == null) {
+      vAll.remove(pOwnerId);
+    } else {
+      vAll[pOwnerId] = vJobBefore.toJson();
+    }
+    await pSettings.setRawSetting('jobs', vAll);
+  });
+
+  return true;
 }
