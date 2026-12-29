@@ -1,3 +1,4 @@
+import '../logic/loan_alert.dart';
 import '../logic/loans.dart';
 import 'settings_controller.dart';
 
@@ -15,6 +16,16 @@ extension LoansSettings on SettingsController {
     }
     await setRawSetting('loans', loansToJson(vAll));
   }
+
+  /// Taux moyen du marché pour juger un crédit, en points de base ; celui du code tant qu'il n'est
+  /// pas changé.
+  int get marketRateBp {
+    final vRaw = rawSetting('marketRate');
+
+    return vRaw is int && vRaw > 0 ? vRaw : marketLoanRateBp;
+  }
+
+  Future<void> setMarketRateBp(int pBp) => setRawSetting('marketRate', pBp);
 
   Future<void> removeLoan(String pId) => setRawSetting(
     'loans',
