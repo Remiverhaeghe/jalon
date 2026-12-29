@@ -6,6 +6,7 @@ import '../logic/advances.dart';
 import '../logic/diversification.dart';
 import '../logic/due.dart';
 import '../logic/holdings_stale.dart';
+import '../logic/wealth_outlook.dart';
 import '../logic/loans.dart';
 import '../logic/money.dart';
 import '../logic/money_export.dart';
@@ -45,7 +46,7 @@ class HoldingsScreen extends StatelessWidget {
   Future<void> _add(BuildContext pContext) async {
     final vHolding = await showDialog<Holding>(
       context: pContext,
-      builder: (pDialog) => const _HoldingForm(),
+      builder: (pDialog) => _HoldingForm(now: now),
     );
     if (vHolding != null) {
       await settings.setHolding(
@@ -56,6 +57,7 @@ class HoldingsScreen extends StatelessWidget {
           cents: vHolding.cents,
           ownerId: ownerForNew(settings.profileView),
           place: vHolding.place,
+          openedOn: vHolding.openedOn,
         ),
       );
       await _record();
@@ -199,6 +201,45 @@ class HoldingsScreen extends StatelessWidget {
                   points: settings.netWorthHistory,
                   month: DateFormat.MMM(Localizations.localeOf(pContext).toString()),
                 ),
+              for (final vOne in beneficiaryDue(vAll, now))
+                ListTile(
+                  key: Key('beneficiary-${vOne.id}'),
+                  leading: Icon(Icons.family_restroom, color: Colors.amber.shade600),
+                  title: Text(vTexts.beneficiaryCheck(vOne.name)),
+                  trailing: TextButton(
+                    key: Key('beneficiary-done-${vOne.id}'),
+                    onPressed: () => settings.setHolding(vOne.beneficiaryChecked(now)),
+                    child: Text(vTexts.beneficiaryDone),
+                  ),
+                ),
+              for (final vMark in holdingMilestones(vAll, now))
+                ListTile(
+                  key: Key('milestone-${vMark.holding.id}'),
+                  leading: Icon(
+                    vMark.reached ? Icons.celebration_outlined : Icons.event_outlined,
+                    color: vMark.reached ? Colors.green.shade400 : null,
+                  ),
+                  title: Text(switch ((vMark.kind, vMark.reached)) {
+                    (MilestoneKind.lifeInsuranceEightYears, true) => vTexts.milestoneLifeDone(
+                      vMark.holding.name,
+                    ),
+                    (MilestoneKind.lifeInsuranceEightYears, false) => vTexts.milestoneLifeSoon(
+                      vMark.holding.name,
+                      DateFormat.yMd(
+                        Localizations.localeOf(pContext).toString(),
+                      ).format(vMark.date),
+                    ),
+                    (MilestoneKind.peaFiveYears, true) => vTexts.milestonePeaDone(
+                      vMark.holding.name,
+                    ),
+                    (MilestoneKind.peaFiveYears, false) => vTexts.milestonePeaSoon(
+                      vMark.holding.name,
+                      DateFormat.yMd(
+                        Localizations.localeOf(pContext).toString(),
+                      ).format(vMark.date),
+                    ),
+                  }),
+                ),
               for (final vOne in vAll)
                 ListTile(
                   key: Key('holding-${vOne.id}'),
@@ -228,7 +269,9 @@ class HoldingsScreen extends StatelessWidget {
 
 /// Saisie d'un compte : ses champs vivent et se libèrent avec la boîte.
 class _HoldingForm extends StatefulWidget {
-  const _HoldingForm();
+  const _HoldingForm({required this.now});
+
+  final DateTime now;
 
   @override
   State<_HoldingForm> createState() => _HoldingFormState();
@@ -239,6 +282,7 @@ class _HoldingFormState extends State<_HoldingForm> {
   final _amount = TextEditingController();
   var _kind = HoldingKind.available;
   var _place = HoldingPlace.bank;
+  DateTime? _opened;
 
   @override
   void dispose() {
@@ -253,9 +297,9 @@ class _HoldingFormState extends State<_HoldingForm> {
     if (vName.isEmpty || vCents == null) {
       return;
     }
-    Navigator.of(
-      context,
-    ).pop(Holding(id: '', name: vName, kind: _kind, cents: vCents, place: _place));
+    Navigator.of(context).pop(
+      Holding(id: '', name: vName, kind: _kind, cents: vCents, place: _place, openedOn: _opened),
+    );
   }
 
   @override
@@ -288,6 +332,27 @@ class _HoldingFormState extends State<_HoldingForm> {
               ],
               selected: {_kind},
               onSelectionChanged: (pSet) => setState(() => _kind = pSet.first),
+            ),
+            const SizedBox(height: 8),
+            TextButton.icon(
+              key: const Key('holding-opened'),
+              icon: const Icon(Icons.event_outlined),
+              label: Text(
+                _opened == null
+                    ? vTexts.holdingsOpenedOn
+                    : DateFormat.yMd(Localizations.localeOf(pContext).toString()).format(_opened!),
+              ),
+              onPressed: () async {
+                final vPicked = await showDatePicker(
+                  context: pContext,
+                  initialDate: _opened ?? widget.now,
+                  firstDate: DateTime(1980),
+                  lastDate: widget.now,
+                );
+                if (vPicked != null) {
+                  setState(() => _opened = vPicked);
+                }
+              },
             ),
             const SizedBox(height: 8),
             Wrap(
