@@ -22,6 +22,7 @@ Car _car(int? pValue) => Car(
 );
 
 void main() {
+  valueDateTests();
   final vNow = DateTime(2026, 12, 6);
 
   test('sans valeur ou sans coût, rien à dire', () {
@@ -40,5 +41,25 @@ void main() {
   test('la valeur survit à l\'enregistrement', () {
     expect(Car.fromJson(_car(123400).toJson())!.valueCents, 123400);
     expect(Car.fromJson(_car(null).toJson())!.valueCents, isNull);
+  });
+}
+
+void valueDateTests() {
+  final vNow = DateTime(2026, 12, 6);
+  Car car(int? pValue, DateTime? pOn) => Car(
+    id: 'c',
+    name: 'Ma voiture',
+    fuel: CarFuel.petrol,
+    firstRegistration: DateTime(2012),
+    valueCents: pValue,
+    valueOn: pOn,
+  );
+
+  test('la valeur se périme après un an, ou sans date', () {
+    expect(carValueStale(car(null, null), vNow), isFalse);
+    expect(carValueStale(car(100000, null), vNow), isTrue);
+    expect(carValueStale(car(100000, DateTime(2026, 6)), vNow), isFalse);
+    expect(carValueStale(car(100000, DateTime(2025, 11)), vNow), isTrue);
+    expect(Car.fromJson(car(100000, DateTime(2026, 6, 1)).toJson())!.valueOn, DateTime(2026, 6));
   });
 }

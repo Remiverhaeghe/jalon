@@ -19,6 +19,8 @@ class HoldingCosts {
     this.brokerageCents = 0,
     this.euroCents = 0,
     this.unitsCents = 0,
+    this.ticker = '',
+    this.sharesMilli = 0,
   });
 
   final String holdingId;
@@ -45,6 +47,9 @@ class HoldingCosts {
   /// Part du fonds en euros en pour cent ; null sans répartition connue.
   int? get euroPercent =>
       euroCents + unitsCents <= 0 ? null : (euroCents * 100 / (euroCents + unitsCents)).round();
+  /// Code du titre pour lire son cours, et nombre de parts en millièmes ; vides sans suivi.
+  final String ticker;
+  final int sharesMilli;
 
   Map<String, Object?> toJson() => {
     'id': holdingId,
@@ -55,6 +60,8 @@ class HoldingCosts {
     if (brokerageCents != 0) 'broker': brokerageCents,
     if (euroCents != 0) 'euro': euroCents,
     if (unitsCents != 0) 'units': unitsCents,
+    if (ticker.isNotEmpty) 'ticker': ticker,
+    if (sharesMilli != 0) 'shares': sharesMilli,
   };
 
   static HoldingCosts? fromJson(Object? pJson) {
@@ -72,6 +79,8 @@ class HoldingCosts {
       brokerageCents: number('broker'),
       euroCents: number('euro'),
       unitsCents: number('units'),
+      ticker: pJson['ticker'] is String ? pJson['ticker']! as String : '',
+      sharesMilli: number('shares'),
     );
   }
 }
@@ -275,4 +284,19 @@ int? annualReturnBp(Holding pHolding, HoldingCosts? pCosts, DateTime? pOpenedOn,
   final vTax = withdrawalTaxCents(pHolding, vGain, pOpenedOn, pNow);
 
   return (gainCents: vGain, taxCents: vTax, netCents: pAmountCents - vTax);
+}
+
+/// Frais de gestion annuels d'un ETF ordinaire, en points de base (0,2 %), pour comparer.
+const etfFeeBp = 20;
+
+/// Ce qu'on économiserait par an en passant à un ETF à [etfFeeBp] ; 0 quand les frais sont déjà
+/// aussi bas, inconnus, ou que le placement n'est ni une assurance vie ni de la bourse.
+int etfSavingCents(Holding pHolding, HoldingCosts? pCosts) {
+  final vFee = pCosts?.annualFeeBp ?? 0;
+  final vPlace = placeOf(pHolding);
+  if (vFee <= etfFeeBp || (vPlace != HoldingPlace.lifeInsurance && vPlace != HoldingPlace.stocks)) {
+    return 0;
+  }
+
+  return _bp(pHolding.cents, vFee - etfFeeBp);
 }
