@@ -15,6 +15,8 @@ class HoldingCosts {
     this.annualFeeBp = 0,
     this.entryFeesCents = 0,
     this.brokerageCents = 0,
+    this.ticker = '',
+    this.sharesMilli = 0,
   });
 
   final String holdingId;
@@ -34,6 +36,10 @@ class HoldingCosts {
   /// Frais de courtage et droits de garde déjà payés.
   final int brokerageCents;
 
+  /// Code du titre pour lire son cours, et nombre de parts en millièmes ; vides sans suivi.
+  final String ticker;
+  final int sharesMilli;
+
   Map<String, Object?> toJson() => {
     'id': holdingId,
     if (organization.isNotEmpty) 'org': organization,
@@ -41,6 +47,8 @@ class HoldingCosts {
     if (annualFeeBp != 0) 'fee': annualFeeBp,
     if (entryFeesCents != 0) 'entry': entryFeesCents,
     if (brokerageCents != 0) 'broker': brokerageCents,
+    if (ticker.isNotEmpty) 'ticker': ticker,
+    if (sharesMilli != 0) 'shares': sharesMilli,
   };
 
   static HoldingCosts? fromJson(Object? pJson) {
@@ -56,6 +64,8 @@ class HoldingCosts {
       annualFeeBp: number('fee'),
       entryFeesCents: number('entry'),
       brokerageCents: number('broker'),
+      ticker: pJson['ticker'] is String ? pJson['ticker']! as String : '',
+      sharesMilli: number('shares'),
     );
   }
 }

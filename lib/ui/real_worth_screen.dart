@@ -6,7 +6,9 @@ import '../logic/net_worth.dart';
 import '../logic/real_worth.dart';
 import '../logic/profiles.dart';
 import '../state/holding_costs_store.dart';
+import '../net/quote_link.dart';
 import '../state/holdings_store.dart';
+import '../state/quotes_runner.dart';
 import '../state/settings_controller.dart';
 import 'holding_costs_dialog.dart';
 import 'theme.dart';
@@ -14,10 +16,29 @@ import 'theme.dart';
 /// « Ce que j'ai vraiment » : la valeur de chaque placement après l'impôt d'un retrait, ce que coûtent
 /// les frais et si le placement rapporte plus qu'il ne coûte, par banque et organisme.
 class RealWorthScreen extends StatelessWidget {
-  const RealWorthScreen({super.key, required this.settings, required this.now});
+  const RealWorthScreen({super.key, required this.settings, required this.now, this.quotes});
 
   final SettingsController settings;
   final DateTime now;
+
+  /// Lien de cours ; null quand la plate-forme n'en a pas.
+  final QuoteLink? quotes;
+
+  Future<void> _refresh(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vRun = await refreshQuotes(settings, quotes!, now);
+    vMessenger.showSnackBar(
+      SnackBar(
+        content: Text(
+          [
+            vTexts.quotesDone(vRun.updated),
+            if (vRun.skipped + vRun.failed > 0) vTexts.quotesLeft(vRun.skipped + vRun.failed),
+          ].join(' · '),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext pContext) {
@@ -55,6 +76,20 @@ class RealWorthScreen extends StatelessWidget {
                   subtitle: Text(vTexts.realWorthSummary(money(vValue), money(vTax))),
                 ),
               ),
+              SwitchListTile(
+                key: const Key('quotes-enabled'),
+                title: Text(vTexts.quotesOnline),
+                subtitle: Text(vTexts.quotesOnlineHint),
+                value: settings.quotesEnabled,
+                onChanged: quotes == null ? null : settings.setQuotesEnabled,
+              ),
+              if (settings.quotesEnabled && quotes != null)
+                TextButton.icon(
+                  key: const Key('quotes-refresh'),
+                  onPressed: () => _refresh(pBuilderContext),
+                  icon: const Icon(Icons.sync),
+                  label: Text(vTexts.quotesRefresh),
+                ),
               for (final vGroup in vGroups)
                 Card(
                   key: Key('real-org-${vGroup.name}'),
