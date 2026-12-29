@@ -15,12 +15,13 @@ class ProductSheetsSection extends StatelessWidget {
   final SettingsController settings;
   final DateTime now;
 
-  static String _wrapperName(AppLocalizations pTexts, ProductWrapper pWrapper) => switch (pWrapper) {
-    ProductWrapper.lifeInsurance => pTexts.productSheetWrapperLife,
-    ProductWrapper.securities => pTexts.productSheetWrapperSecurities,
-    ProductWrapper.pea => pTexts.productSheetWrapperPea,
-    ProductWrapper.retirement => pTexts.productSheetWrapperRetirement,
-  };
+  static String _wrapperName(AppLocalizations pTexts, ProductWrapper pWrapper) =>
+      switch (pWrapper) {
+        ProductWrapper.lifeInsurance => pTexts.productSheetWrapperLife,
+        ProductWrapper.securities => pTexts.productSheetWrapperSecurities,
+        ProductWrapper.pea => pTexts.productSheetWrapperPea,
+        ProductWrapper.retirement => pTexts.productSheetWrapperRetirement,
+      };
 
   @override
   Widget build(BuildContext pContext) {
@@ -66,10 +67,8 @@ class ProductSheetsSection extends StatelessWidget {
                               vHolding == null ? Icons.link : Icons.link_off,
                               color: vHolding == null ? null : vScheme.primary,
                             ),
-                            onSelected: (pId) => settings.linkProductSheet(
-                              vSheet.id,
-                              pId == '' ? null : pId,
-                            ),
+                            onSelected: (pId) =>
+                                settings.linkProductSheet(vSheet.id, pId == '' ? null : pId),
                             itemBuilder: (pMenu) => [
                               if (vHolding != null)
                                 PopupMenuItem<String?>(
@@ -99,7 +98,11 @@ class ProductSheetsSection extends StatelessWidget {
                           ),
                           if (vSheet.capitalRisk)
                             Chip(
-                              avatar: Icon(Icons.warning_amber_rounded, size: 18, color: vScheme.error),
+                              avatar: Icon(
+                                Icons.warning_amber_rounded,
+                                size: 18,
+                                color: vScheme.error,
+                              ),
                               label: Text(vTexts.productSheetCapital),
                             ),
                           if (vSheet.structured)
