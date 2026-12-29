@@ -4,6 +4,10 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
 import '../logic/money_overview.dart';
 import '../logic/net_worth.dart';
+import '../logic/year_costs.dart';
+import '../state/holding_costs_store.dart';
+import '../state/holdings_store.dart';
+import '../state/loans_store.dart';
 import '../state/money_overview_store.dart';
 import '../state/papers_controller.dart';
 import '../state/placement_store.dart';
@@ -136,7 +140,16 @@ class MoneyOverviewScreen extends StatelessWidget {
                 pLight: null,
                 pIcon: Icons.receipt_long_outlined,
                 pTitle: vTexts.yearCostsTile,
-                pValue: vTexts.yearCostsTileValue,
+                pValue: formatMoney(
+                  yearCosts(
+                    pLoans: settings.loans,
+                    pHoldings: settings.holdings,
+                    pCosts: settings.holdingCosts,
+                    pBankCents: 0,
+                    pYear: now.year,
+                  ).totalCents,
+                  pLanguage: vLanguage,
+                ),
                 pOnTap: () => open(
                   () => YearCostsScreen(settings: settings, now: now, papers: papers),
                 ),

@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Crédits : le taux du marché qui sert à l'alerte de rachat se règle (icône %) ; la fin de l'assurance emprunteur passe en ambre à moins d'un an avec le rappel de demander l'arrêt des prélèvements. Mon argent : la tuile « Ce que ça me coûte » affiche le montant de l'année, l'écran la différence avec l'an dernier.
 - Mon argent : « Ce que ça me coûte » donne le total de l'année et trois parts avec leur barre : crédits (intérêts et assurance), frais de gestion des placements, frais bancaires lus des relevés.
 - Papiers : une offre ou un contrat de prêt complète tout seul le crédit de même capital : frais de dossier (ajoutés au coût total) et date de fin de l'assurance emprunteur, affichée sur la ligne du crédit.
 - Crédits : une ligne signale un taux nettement au-dessus du marché (écart d'un point et plus) avec le gain d'un rachat, frais d'indemnité et de dossier déduits ; coût de l'année des crédits (intérêts et assurance) prêt pour le récapitulatif annuel.

@@ -18,17 +18,21 @@ const refinanceFileFeesCents = 100000;
 /// n'est pas assez haut, qu'il reste moins de trois ans ou que le gain est nul une fois les frais
 /// retirés. Les frais sont l'indemnité de remboursement anticipé (six mois d'intérêts, au plus 3 %
 /// du capital) plus les frais de dossier.
-({int gainCents, int newPaymentCents})? refinanceAlert(Loan pLoan, DateTime pNow) {
+({int gainCents, int newPaymentCents})? refinanceAlert(
+  Loan pLoan,
+  DateTime pNow, {
+  int pMarketBp = marketLoanRateBp,
+}) {
   final vState = loanState(pLoan, pNow);
   if (vState.finished ||
       vState.paymentsLeft < 36 ||
-      pLoan.rateBp < marketLoanRateBp + refinanceGapBp) {
+      pLoan.rateBp < pMarketBp + refinanceGapBp) {
     return null;
   }
   final vSixMonths = (vState.remainingCents * pLoan.rateBp / 20000).round();
   final vThree = (vState.remainingCents * 3 / 100).round();
   final vFees = (vSixMonths < vThree ? vSixMonths : vThree) + refinanceFileFeesCents;
-  final vResult = refinance(pLoan, pNow, marketLoanRateBp, pFeesCents: vFees);
+  final vResult = refinance(pLoan, pNow, pMarketBp, pFeesCents: vFees);
   if (vResult == null || vResult.gainCents <= 0) {
     return null;
   }
@@ -53,3 +57,17 @@ const refinanceFileFeesCents = 100000;
 
   return (interestCents: vInterest, insuranceCents: vInsurance);
 }
+
+/// Mois d'assurance emprunteur qui restent à [pLoan] au jour [pNow] ; négatif ou nul quand elle est
+/// finie ; null quand la date de fin n'est pas connue.
+int? insuranceMonthsLeft(Loan pLoan, DateTime pNow) {
+  final vEnd = pLoan.insuranceEnd;
+  if (vEnd == null) {
+    return null;
+  }
+
+  return (vEnd.year * 12 + vEnd.month) - (pNow.year * 12 + pNow.month);
+}
+
+/// Au-dessous de ce nombre de mois, la fin de l'assurance est signalée.
+const insuranceEndWarnMonths = 12;

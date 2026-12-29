@@ -41,6 +41,35 @@ class LoansScreen extends StatelessWidget {
     }
   }
 
+  Future<void> _askMarketRate(BuildContext pContext) async {
+    final vTexts = AppLocalizations.of(pContext);
+    final vController = TextEditingController(
+      text: (settings.marketRateBp / 100).toStringAsFixed(2).replaceAll('.', ','),
+    );
+    final vBp = await showDialog<int>(
+      context: pContext,
+      builder: (pDialog) => AlertDialog(
+        title: Text(vTexts.loansMarketRate),
+        content: TextField(
+          key: const Key('loans-market-field'),
+          controller: vController,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(pDialog), child: Text(vTexts.cancel)),
+          FilledButton(
+            key: const Key('loans-market-save'),
+            onPressed: () => Navigator.pop(pDialog, parseCents(vController.text)),
+            child: Text(vTexts.save),
+          ),
+        ],
+      ),
+    );
+    if (vBp != null && vBp > 0 && vBp < 3000) {
+      await settings.setMarketRateBp(vBp);
+    }
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -49,7 +78,17 @@ class LoansScreen extends StatelessWidget {
     final vMonth = DateFormat.yMMMM(vLocale.toString());
 
     return Scaffold(
-      appBar: AppBar(title: Text(vTexts.loansTitle)),
+      appBar: AppBar(
+        title: Text(vTexts.loansTitle),
+        actions: [
+          IconButton(
+            key: const Key('loans-market-rate'),
+            icon: const Icon(Icons.percent),
+            tooltip: vTexts.loansMarketRate,
+            onPressed: () => _askMarketRate(pContext),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('loan-add'),
         onPressed: () => _add(pContext),
@@ -115,10 +154,10 @@ class LoansScreen extends StatelessWidget {
               pTexts.loansInterestYear(now.year - 1, pMoney(vLastYear)),
               key: Key('loan-interest-year-${pLoan.id}'),
             ),
-          if (refinanceAlert(pLoan, now) case final vAlert?)
+          if (refinanceAlert(pLoan, now, pMarketBp: settings.marketRateBp) case final vAlert?)
             Text(
               pTexts.loansRefinanceAlert(
-                (marketLoanRateBp / 100).toStringAsFixed(2),
+                (settings.marketRateBp / 100).toStringAsFixed(2),
                 pMoney(vAlert.gainCents),
               ),
               key: Key('loan-rachat-${pLoan.id}'),
@@ -139,8 +178,13 @@ class LoansScreen extends StatelessWidget {
             ),
           if (pLoan.insuranceEnd case final DateTime vEnd)
             Text(
-              pTexts.loansInsuranceEnd(pMonth.format(vEnd)),
+              (insuranceMonthsLeft(pLoan, now) ?? 99) < insuranceEndWarnMonths
+                  ? pTexts.loansInsuranceEndSoon(pMonth.format(vEnd))
+                  : pTexts.loansInsuranceEnd(pMonth.format(vEnd)),
               key: Key('loan-insurance-end-${pLoan.id}'),
+              style: (insuranceMonthsLeft(pLoan, now) ?? 99) < insuranceEndWarnMonths
+                  ? TextStyle(color: Colors.amber.shade600)
+                  : null,
             ),
           if (settings.rental.units.isNotEmpty)
             PopupMenuButton<String>(
