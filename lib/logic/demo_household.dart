@@ -41,32 +41,32 @@ DemoHousehold demoHousehold(DateTime pNow) {
     items: demoItems(pNow),
     folders: const [PaperFolder(id: vFolder, name: demoPersonName)],
     papers: [
-        for (var vAgo = 1; vAgo <= 6; vAgo++)
-          Paper(
-            id: '${demoIdPrefix}bulletin-$vAgo',
-            folderId: vFolder,
-            kind: PaperKind.payslip,
-            period: monthsAgo(vAgo),
-          ),
-        for (final vAgo in [1, 2, 4])
-          Paper(
-            id: '${demoIdPrefix}loyer-$vAgo',
-            folderId: vFolder,
-            kind: PaperKind.rentReceipt,
-            period: monthsAgo(vAgo),
-          ),
+      for (var vAgo = 1; vAgo <= 6; vAgo++)
         Paper(
-          id: '${demoIdPrefix}impots',
+          id: '${demoIdPrefix}bulletin-$vAgo',
           folderId: vFolder,
-          kind: PaperKind.taxNotice,
-          period: DateTime(pNow.year - 3),
+          kind: PaperKind.payslip,
+          period: monthsAgo(vAgo),
         ),
+      for (final vAgo in [1, 2, 4])
         Paper(
-          id: '${demoIdPrefix}identite',
+          id: '${demoIdPrefix}loyer-$vAgo',
           folderId: vFolder,
-          kind: PaperKind.identity,
-          period: DateTime(pNow.year - 2),
+          kind: PaperKind.rentReceipt,
+          period: monthsAgo(vAgo),
         ),
+      Paper(
+        id: '${demoIdPrefix}impots',
+        folderId: vFolder,
+        kind: PaperKind.taxNotice,
+        period: DateTime(pNow.year - 3),
+      ),
+      Paper(
+        id: '${demoIdPrefix}identite',
+        folderId: vFolder,
+        kind: PaperKind.identity,
+        period: DateTime(pNow.year - 2),
+      ),
     ],
     job: JobFacts(
       asOf: monthsAgo(1),
