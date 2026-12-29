@@ -32,20 +32,19 @@ void main() {
       _paper('f', PaperKind.investmentSheet, DateTime(2026)),
     ]);
 
-    expect([for (final vOne in vTree) vOne.category], [
-      PaperCategory.work,
-      PaperCategory.money,
-      PaperCategory.tax,
-    ]);
+    expect(
+      [for (final vOne in vTree) vOne.category],
+      [PaperCategory.work, PaperCategory.money, PaperCategory.tax],
+    );
     final vWork = vTree.first;
     expect(vWork.count, 3);
     expect([for (final vYear in vWork.kinds.single.years) vYear.year], [2026, 2025]);
     expect([for (final vOne in vWork.kinds.single.years.first.papers) vOne.id], ['c', 'b']);
     expect(vWork.kinds.single.count, 3);
-    expect([for (final vKind in vTree[1].kinds) vKind.kind], [
-      PaperKind.lifeInsurance,
-      PaperKind.investmentSheet,
-    ]);
+    expect(
+      [for (final vKind in vTree[1].kinds) vKind.kind],
+      [PaperKind.lifeInsurance, PaperKind.investmentSheet],
+    );
   });
 
   test('un nom de fichier garde lettres et chiffres, rien de dangereux', () {
