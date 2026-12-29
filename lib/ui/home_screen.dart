@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/agenda.dart';
 import '../logic/crash_log.dart';
 import '../logic/due.dart';
+import '../logic/fire_and_log.dart';
 import '../logic/home_cards.dart';
 import '../logic/filter.dart';
 import '../logic/levels.dart';
@@ -22,6 +23,8 @@ import 'due_row.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
 import 'guide_home_card.dart';
+import 'paper_import.dart';
+import 'pc_waiting_card.dart';
 import 'help_card.dart';
 import 'home_status_bar.dart';
 import 'item_form_screen.dart';
@@ -475,6 +478,22 @@ class _BodyState extends State<_Body> {
                     ),
                   ),
           ),
+        if (widget.pcBridge case final PcBridgeStore vBridge)
+          if (widget.papers case final PapersController vPapers)
+            PcWaitingCard(
+              pcBridge: vBridge,
+              onFile: () => fireAndLog(
+                'rangement des fichiers du PC',
+                importPaper(
+                  context,
+                  vPapers,
+                  settings: widget.settings,
+                  items: items,
+                  pcBridge: vBridge,
+                  fromPcDirectly: true,
+                ),
+              ),
+            ),
         if (widget.settings case final SettingsController vSettings)
           if (widget.papers case final PapersController vPapers)
             GuideHomeCard(

@@ -39,6 +39,7 @@ Future<bool> importPaper(
   ItemsController? items,
   PcBridgeStore? pcBridge,
   PcLink pcLink = const HttpPcLink(),
+  bool fromPcDirectly = false,
 }) async {
   final vTexts = AppLocalizations.of(pContext);
   final vMessenger = ScaffoldMessenger.of(pContext);
@@ -48,7 +49,9 @@ Future<bool> importPaper(
 
     return false;
   }
-  final vSource = await showModalBottomSheet<Object>(
+  final vSource = fromPcDirectly && pcBridge != null
+      ? _fromPc
+      : await showModalBottomSheet<Object>(
     context: pContext,
     builder: (pSheet) => SafeArea(
       child: Column(

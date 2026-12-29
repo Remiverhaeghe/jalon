@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Accueil : une carte « N fichiers attendent sur le PC » avec un bouton « Ranger » qui lance directement la récupération et le rangement ; rien ne s'affiche sans PC réglé, boîte vide ou PC éteint, et la vérification se fait en arrière-plan.
 - Dossier de dépôt sur le PC : les relevés lus et la sauvegarde restaurée depuis le PC passent eux aussi dans le dossier `historique` ; un relevé illisible ou une restauration annulée restent dans `a-envoyer`.
 - Dossier de dépôt sur le PC : « Récupérer du PC » range tout ce qui est dans `a-envoyer` d'un coup, et chaque fichier dont un papier est rangé passe dans le dossier `historique` du PC, daté, sans jamais écraser (le récepteur sait maintenant `POST /boite/traite`) ; ce qui n'est pas rangé reste dans la boîte.
 - Papiers envoyés au PC : le script de déchiffrement les range dans de vrais sous-dossiers (sujet, sorte, année), sous un nom qui dit le papier, sans jamais écraser un papier déjà rangé ; plusieurs fichiers d'un coup avec une seule saisie de la clé, et `--sortie` pour choisir le dossier.
