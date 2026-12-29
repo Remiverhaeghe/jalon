@@ -2515,6 +2515,8 @@
   "rightOpenConvention": "Open the agreement",
   "rightOpenLaw": "Open the law",
   "rightSourceFailed": "Could not open the link",
+  "rightNoticeAtLeast": "At least {count} months, more depending on age",
+  "@rightNoticeAtLeast": {"placeholders": {"count": {"type": "int"}}},
   "rightStepSoon": "On {date}, {years} years of service: your rights change",
   "@rightStepSoon": {"placeholders": {"date": {"type": "String"}, "years": {"type": "int"}}},
   "rightLeaveLow": "Leave earned is under the agreement's 25 days",
