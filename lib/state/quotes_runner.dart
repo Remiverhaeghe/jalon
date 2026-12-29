@@ -2,6 +2,7 @@ import '../logic/quotes.dart';
 import '../net/quote_link.dart';
 import 'holding_costs_store.dart';
 import 'holdings_store.dart';
+import 'net_worth_now.dart';
 import 'settings_controller.dart';
 
 /// Les cours en ligne sont éteints au départ ; l'utilisateur les allume.
@@ -49,6 +50,10 @@ Future<QuoteRun> refreshQuotes(SettingsController pSettings, QuoteLink pLink, Da
       );
       vUpdated++;
     }
+  }
+
+  if (vUpdated > 0) {
+    await pSettings.recordNetWorthNow(pNow, netWorthNow(pSettings, pNow).netCents);
   }
 
   return QuoteRun(updated: vUpdated, skipped: vSkipped, failed: vFailed);

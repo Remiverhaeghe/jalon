@@ -77,5 +77,6 @@ void main() {
     expect((vRun.updated, vRun.skipped, vRun.failed), (1, 1, 1));
     expect(vSettings.holdings.firstWhere((pOne) => pOne.id == 'a').cents, 10000);
     expect(vSettings.holdings.firstWhere((pOne) => pOne.id == 'b').cents, 1000);
+    expect(vSettings.netWorthHistory.last.netCents, 12000);
   });
 }

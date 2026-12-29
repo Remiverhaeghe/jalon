@@ -152,9 +152,13 @@ class RealWorthScreen extends StatelessWidget {
                                 leading: Icon(Icons.circle, size: 14, color: colorOf(vWorth.profitability)),
                                 title: Text(vHolding.name),
                                 subtitle: Text(
-                                  vWorth.known
-                                      ? vTexts.realWorthLine(money(vWorth.netCents), money(vWorth.gainCents))
-                                      : vTexts.realWorthUnknown,
+                                  [
+                                    vWorth.known
+                                        ? vTexts.realWorthLine(money(vWorth.netCents), money(vWorth.gainCents))
+                                        : vTexts.realWorthUnknown,
+                                    if (etfSavingCents(vHolding, vOwn) > 0)
+                                      vTexts.realWorthEtf(money(etfSavingCents(vHolding, vOwn))),
+                                  ].join('\n'),
                                 ),
                                 trailing: const Icon(Icons.edit_outlined),
                                 onTap: () async {

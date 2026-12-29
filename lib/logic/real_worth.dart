@@ -233,3 +233,19 @@ List<OrganizationWorth> byOrganization(
 
   return vOut;
 }
+
+/// Frais de gestion annuels d'un ETF ordinaire, en points de base (0,2 %), pour comparer.
+const etfFeeBp = 20;
+
+/// Ce qu'on économiserait par an en passant à un ETF à [etfFeeBp] ; 0 quand les frais sont déjà
+/// aussi bas, inconnus, ou que le placement n'est ni une assurance vie ni de la bourse.
+int etfSavingCents(Holding pHolding, HoldingCosts? pCosts) {
+  final vFee = pCosts?.annualFeeBp ?? 0;
+  final vPlace = placeOf(pHolding);
+  if (vFee <= etfFeeBp ||
+      (vPlace != HoldingPlace.lifeInsurance && vPlace != HoldingPlace.stocks)) {
+    return 0;
+  }
+
+  return _bp(pHolding.cents, vFee - etfFeeBp);
+}
