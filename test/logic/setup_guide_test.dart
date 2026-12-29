@@ -43,8 +43,13 @@ void main() {
   });
 
   test('les papiers d\'une personne : types rangés et mois de relevés distincts sur un an', () {
-    Paper paper(String pId, String pFolder, PaperKind pKind, DateTime pPeriod, {bool pOld = false}) =>
-        Paper(id: pId, folderId: pFolder, kind: pKind, period: pPeriod, archived: pOld);
+    Paper paper(
+      String pId,
+      String pFolder,
+      PaperKind pKind,
+      DateTime pPeriod, {
+      bool pOld = false,
+    }) => Paper(id: pId, folderId: pFolder, kind: pKind, period: pPeriod, archived: pOld);
     final vFacts = guidePaperFacts(
       [
         paper('a', 'f', PaperKind.bankStatement, DateTime(2026, 11)),

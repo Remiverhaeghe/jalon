@@ -82,8 +82,8 @@ class _SetupGuideScreenState extends State<SetupGuideScreen> {
         listenable: Listenable.merge([widget.settings, widget.papers]),
         builder: (pBuilder, _) {
           final vFolders = widget.papers.folders;
-          final vFolder = vFolders.where((pOne) => pOne.id == _folderId).firstOrNull ??
-              vFolders.firstOrNull;
+          final vFolder =
+              vFolders.where((pOne) => pOne.id == _folderId).firstOrNull ?? vFolders.firstOrNull;
           final vFolderId = vFolder?.id ?? '';
           final vOwner = vFolder?.ownerId ?? '';
           final vPaperFacts = guidePaperFacts(

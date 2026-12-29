@@ -64,7 +64,8 @@ GuideState guideState(GuideStep pStep, GuideFacts pFacts, Set<GuideStep> pSkippe
     GuideStep.payslip => pFacts.paperKinds.contains(PaperKind.payslip),
     GuideStep.taxNotice => pFacts.paperKinds.contains(PaperKind.taxNotice),
     GuideStep.loans => pFacts.loans > 0,
-    GuideStep.holdings => pFacts.holdings > 0 || pFacts.paperKinds.contains(PaperKind.lifeInsurance),
+    GuideStep.holdings =>
+      pFacts.holdings > 0 || pFacts.paperKinds.contains(PaperKind.lifeInsurance),
     GuideStep.pension => pFacts.paperKinds.contains(PaperKind.pensionStatement),
     GuideStep.homeInsurance => pFacts.paperKinds.contains(PaperKind.insuranceCertificate),
     GuideStep.identity => pFacts.paperKinds.contains(PaperKind.identity),

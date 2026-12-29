@@ -64,8 +64,7 @@ class MoreScreen extends StatelessWidget {
               pKey: const Key('more-guide'),
               pIcon: Icons.checklist,
               pTitle: vTexts.guideTitle,
-              pBuilder: (_) =>
-                  SetupGuideScreen(settings: vSettings, papers: papers!, items: items),
+              pBuilder: (_) => SetupGuideScreen(settings: vSettings, papers: papers!, items: items),
             ),
           _header(pContext, vTexts.moreTools),
           _tile(
