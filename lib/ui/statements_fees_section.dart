@@ -29,7 +29,11 @@ class StatementsFeesSection extends StatelessWidget {
       title: Text(
         vTexts.statementsFees(formatMoney(vFees.totalCents, pLanguage: vLanguage), vFees.count),
       ),
-      subtitle: Text(vTexts.statementsFeesHint),
+      subtitle: Text(
+        vTexts.statementsFeesHint(
+          formatMoney(bankFeesPerYear(lines, pOverrides: rules), pLanguage: vLanguage),
+        ),
+      ),
     );
   }
 }

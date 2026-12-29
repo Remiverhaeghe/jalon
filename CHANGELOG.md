@@ -4,6 +4,9 @@
 
 ### Modifié
 
+- Relevés : les frais bancaires lus sont ramenés à un an, avec un rappel de comparer avec les banques en ligne.
+- Fiche « Où est mon argent » : chaque placement ajoute, quand ils sont connus, son organisme, ses frais de gestion par an et ce qu'il reste après l'impôt d'un retrait.
+- Crédits : le tableau d'amortissement importé donne aussi le total de l'assurance et des frais, et l'écran des crédits affiche le coût total du crédit (intérêts, assurance et frais).
 - Papiers : le contrat ou le relevé d'assurance vie importé donne aussi la part du fonds en euros et des unités de compte, affichée dans « Ce que j'ai vraiment ».
 - Ce que j'ai vraiment : simulation d'un retrait partiel (ce qu'on touche après impôt, au prorata du gain), frais de gestion en euros par an avec un signal au-dessus de 1 %, et rendement moyen par an de chaque placement pour les comparer.
 - Papiers : un relevé ou un contrat d'assurance vie importé remplit aussi, tout seul, le total versé, les frais de gestion, les frais sur versements et la date d'effet de « Ce que j'ai vraiment », sans écraser ce qui a été saisi à la main.

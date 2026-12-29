@@ -33,3 +33,21 @@ BankFees bankFees(
 
   return (totalCents: rTotal, count: rCount, biggestCents: rBiggest);
 }
+
+/// Ce que les frais bancaires coûtent par an, d'après les mois que couvrent les relevés lus : le
+/// total est ramené à douze mois. 0 sans frais ; un seul mois de relevé compte pour un mois.
+int bankFeesPerYear(
+  Iterable<StatementLine> pLines, {
+  Map<String, StatementCategory> pOverrides = const {},
+}) {
+  final vFees = bankFees(pLines, pOverrides: pOverrides);
+  if (vFees.totalCents == 0) {
+    return 0;
+  }
+  final vDates = pLines.map((pLine) => pLine.date).toList()..sort();
+  final vMonths = (vDates.last.year * 12 + vDates.last.month) -
+      (vDates.first.year * 12 + vDates.first.month) +
+      1;
+
+  return (vFees.totalCents * 12 / (vMonths < 1 ? 1 : vMonths)).round();
+}
