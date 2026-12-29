@@ -4,6 +4,8 @@
 
 ### Modifié
 
+- Bulletins : un changement de coefficient, de position, de statut, d'emploi ou d'employeur se lit en tête de la carte du poste (« Coefficient : de 120 à 150 »).
+- Accueil : un rappel doux quand le dernier avis d'impôt, la dernière attestation d'assurance ou le dernier relevé d'assurance vie rangés est trop ancien.
 - Avis d'impôt : le revenu est comparé au net imposable cumulé du bulletin de décembre (autour de 90 %, abattement de 10 % compris), plus juste que la comparaison au net payé.
 - Bulletins de paie : on lit aussi le poste (employeur, emploi, statut, position, coefficient, convention collective, date d'entrée) et les totaux (brut, net imposable, coût employeur, cumul de l'année) ; une carte « poste » en tête du contrôle des bulletins ; le poste le plus récent est gardé, ni matricule ni numéro de sécurité sociale.
 - Fiches de placement : une brochure de fonds ou de produit à formule, importée comme un papier, donne sa durée conseillée, les enveloppes où le loger et le risque de perte en capital ; sur l'écran des comptes, une fiche rattachée à un placement daté dit si la durée conseillée est atteinte ou proche.

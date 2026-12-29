@@ -9,13 +9,40 @@ import 'figure_row.dart';
 /// Le poste lu sur les bulletins : employeur, emploi, statut, position, coefficient, convention et
 /// ancienneté, avec les chiffres du dernier bulletin (brut, net imposable, coût pour l'employeur).
 class JobCard extends StatelessWidget {
-  const JobCard({super.key, required this.job, required this.last, required this.now});
+  const JobCard({
+    super.key,
+    required this.job,
+    required this.last,
+    required this.now,
+    this.previous,
+  });
 
   final JobFacts job;
 
   /// Le dernier bulletin de la personne, pour ses chiffres ; null s'il n'en reste pas.
   final PayslipFacts? last;
   final DateTime now;
+
+  /// Le poste d'avant le dernier changement ; ses écarts avec [job] s'affichent en tête.
+  final JobFacts? previous;
+
+  static String _name(AppLocalizations pTexts, JobChange pChange) => switch (pChange) {
+    JobChange.employer => pTexts.jobWhatEmployer,
+    JobChange.title => pTexts.jobWhatTitle,
+    JobChange.status => pTexts.jobWhatStatus,
+    JobChange.position => pTexts.jobWhatPosition,
+    JobChange.coefficient => pTexts.jobWhatCoefficient,
+    JobChange.convention => pTexts.jobWhatConvention,
+  };
+
+  static String? _value(JobFacts pJob, JobChange pChange) => switch (pChange) {
+    JobChange.employer => pJob.employer,
+    JobChange.title => pJob.title,
+    JobChange.status => pJob.status,
+    JobChange.position => pJob.position,
+    JobChange.coefficient => pJob.coefficient,
+    JobChange.convention => pJob.convention,
+  };
 
   @override
   Widget build(BuildContext pContext) {
@@ -50,6 +77,16 @@ class JobCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            for (final vChange in previous == null ? const <JobChange>[] : job.changesFrom(previous!))
+              row(
+                Icons.trending_up,
+                vTexts.jobChanged(
+                  _name(vTexts, vChange),
+                  _value(previous!, vChange) ?? '',
+                  _value(job, vChange) ?? '',
+                ),
+                'job-change-${vChange.name}',
+              ),
             row(Icons.business_outlined, job.employer, 'job-employer'),
             row(Icons.work_outline, job.title, 'job-title'),
             row(Icons.badge_outlined, vGrade.isEmpty ? null : vGrade, 'job-grade'),
