@@ -3,6 +3,7 @@ import 'package:jalon/logic/net_worth.dart';
 import 'package:jalon/logic/real_worth.dart';
 
 void main() {
+  moreTests();
   final vNow = DateTime(2026, 12, 6);
   const vAv = Holding(
     id: 'a',
@@ -99,5 +100,36 @@ void main() {
     expect(vBack.single.organization, 'Banque fictive');
     expect(vBack.single.investedCents, 1500000);
     expect(HoldingCosts.fromJson('x'), isNull);
+  });
+}
+
+void moreTests() {
+  final vNow = DateTime(2026, 12, 6);
+  const vAv = Holding(
+    id: 'a',
+    name: 'Assurance vie fictive',
+    kind: HoldingKind.blocked,
+    cents: 2000000,
+    place: HoldingPlace.lifeInsurance,
+  );
+  const vCosts = HoldingCosts(holdingId: 'a', investedCents: 1500000, annualFeeBp: 85);
+
+  test('frais en euros par an et rendement moyen', () {
+    expect(yearlyFeeCents(vAv, vCosts), 17000);
+    expect(yearlyFeeCents(vAv, null), 0);
+    final vReturn = annualReturnBp(vAv, vCosts, DateTime(2016, 12, 6), vNow)!;
+    expect(vReturn, inInclusiveRange(280, 300));
+    expect(annualReturnBp(vAv, vCosts, DateTime(2026, 6), vNow), isNull);
+    expect(annualReturnBp(vAv, null, DateTime(2016), vNow), isNull);
+  });
+
+  test('un retrait partiel emporte une part du gain au prorata', () {
+    final vHalf = partialWithdrawal(vAv, vCosts, DateTime(2022), vNow, 1000000)!;
+
+    expect(vHalf.gainCents, 250000);
+    expect(vHalf.taxCents, 75000);
+    expect(vHalf.netCents, 925000);
+    expect(partialWithdrawal(vAv, vCosts, DateTime(2022), vNow, 3000000), isNull);
+    expect(partialWithdrawal(vAv, null, DateTime(2022), vNow, 1000), isNull);
   });
 }
