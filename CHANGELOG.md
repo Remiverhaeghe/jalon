@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Minimum de la convention : pour un poste Syntec, la fiche du poste lit le niveau sur le coefficient du bulletin, donne le minimum de la grille (accord du 26 juin 2024, applicable depuis le 1er janvier 2025, relevé au SMIC quand il passe dessus) et dit si le brut du dernier bulletin l'atteint ; sans Internet, la grille est dans l'appli, datée.
 - Papiers envoyés au PC : le script de déchiffrement les range dans de vrais sous-dossiers (sujet, sorte, année), sous un nom qui dit le papier, sans jamais écraser un papier déjà rangé ; plusieurs fichiers d'un coup avec une seule saisie de la clé, et `--sortie` pour choisir le dossier.
 - Bulletins : un changement de coefficient, de position, de statut, d'emploi ou d'employeur se lit en tête de la carte du poste (« Coefficient : de 120 à 150 »).
 - Accueil : un rappel doux quand le dernier avis d'impôt, la dernière attestation d'assurance ou le dernier relevé d'assurance vie rangés est trop ancien.
