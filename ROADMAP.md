@@ -141,7 +141,7 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 - F. Solidité : un test de parcours des relevés (virement, salaire, prix, découvert, prêt) et des écrans récents contrôlés à police 2x et sur les cibles tactiles
 - G. Analyse : comparaison avec l'an dernier, mois type, mois qui sortent du lot et pics saisonniers
 - H. Budgets : plafond proposé d'après les trois derniers mois, report du mois précédent, dépenses par semaine, objectif d'épargne avec échéance
-- I. Crédits : prêts rangés avec mensualité, reste dû et intérêts, simulation de remboursement anticipé et de rachat
+- I. Crédits : prêts rangés avec mensualité, reste dû et intérêts, simulation de remboursement anticipé et de rachat ; alerte de rachat quand le taux dépasse le marché (taux réglable), lecture de l'offre de prêt (frais de dossier, fin d'assurance emprunteur) et « Ce que ça me coûte » (crédits, placements, banque, comparé à l'an dernier) ; notification de fin d'assurance et lecture des relevés PEA, CTO, PEE, PERCO à faire
 - J. Contrats : liste « À renégocier » (prix en hausse, promotion qui finit) avec le gain par an ; le coût de la voiture au kilomètre existait déjà ; le coût au mètre carré de la maison et l'alerte garantie-panne restent à faire
 - K. Sécurité : réglage « Masquer les montants » ; verrouillage de l'écran relevés seul, sauvegarde automatique avec rond d'état et test de restauration à faire
 - S. Transparence : écran « Ce que l'appli garde » dans Plus ; export complet, effacement d'un dossier à faire
