@@ -16,6 +16,7 @@ enum PaperKind {
   pensionStatement(PaperCadence.yearly),
   energyCheque(PaperCadence.yearly),
   identity(PaperCadence.once),
+  investmentSheet(PaperCadence.once),
   other(PaperCadence.once);
 
   const PaperKind(this.cadence);
