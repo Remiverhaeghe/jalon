@@ -152,7 +152,8 @@ JobFacts? readPayslipJob(String pText, DateTime pPeriod) {
 }
 
 final _contractTitle = RegExp(
-  r'(?:en qualite de|fonctions? de|poste de)\s+([^\n.;,]{3,60})',
+  r'(?:en qualite de|fonctions? de|poste de)\s+([^\n.;,]{3,60}?)'
+  r'(?=\s+(?:a compter|depuis|dans|au sein|pour|avec|sous)\b|[\n.;,]|$)',
   caseSensitive: false,
 );
 final _contractConvention = RegExp(
