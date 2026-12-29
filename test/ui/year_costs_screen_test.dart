@@ -32,5 +32,7 @@ void main() {
     expect(find.byKey(const Key('year-costs-invest')), findsOneWidget);
     expect(find.byKey(const Key('year-costs-bank')), findsOneWidget);
     expect(find.textContaining('Ce que ça me coûte'), findsOneWidget);
+    expect(find.byKey(const Key('year-costs-y-2026')), findsOneWidget);
+    expect(find.byKey(const Key('year-costs-y-2023')), findsOneWidget);
   });
 }

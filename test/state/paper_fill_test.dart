@@ -377,6 +377,35 @@ Les progressions de ces taux sont les suivantes pour 2026 :
     expect(vSetup.settings.loans, isEmpty);
   });
 
+  test('une offre de prêt crée aussi le rappel de fin d\'assurance, une seule fois', () async {
+    final vSetup = await _setup();
+    final vItems = ItemsController(MemoryItemStore(), clock: () => DateTime(2026, 12, 6));
+    await vItems.load();
+    final vUndo = <Future<void> Function()>[];
+    Future<Set<PaperFill>> fill(String pText) => fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.other),
+      pReading: readPaper(pText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pItems: vItems,
+      pLoanInsuranceEndName: (pLoan) => 'Fin d\'assurance : $pLoan',
+      pUndo: vUndo,
+    );
+
+    await fill(loanText);
+    expect(await fill(offerText), {PaperFill.loanContract});
+    final vReminder = vItems.allItems.single;
+    expect(vReminder.name, contains('CIC IMMO'));
+    expect(vReminder.remindDays, [90, 30]);
+
+    expect(await fill(offerText), isEmpty);
+    expect(vItems.allItems, hasLength(1));
+
+    await runUndo(vUndo);
+    expect(vItems.allItems, isEmpty);
+  });
+
   const homeText = '''
  CONTRAT HABITATION
  CONDITIONS PARTICULIERES

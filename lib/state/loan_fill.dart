@@ -58,8 +58,10 @@ Future<bool> fillLoan(
 Future<bool> fillLoanContract(
   SettingsController pSettings,
   LoanContract pContract,
-  List<Future<void> Function()>? pUndo,
-) async {
+  List<Future<void> Function()>? pUndo, {
+  ItemsController? pItems,
+  String Function(String)? pEndName,
+}) async {
   final vPrincipal = pContract.principalCents;
   final vCandidates = vPrincipal == null
       ? pSettings.loans.toList()
@@ -77,8 +79,35 @@ Future<bool> fillLoanContract(
   }
   await pSettings.setLoan(vNew);
   pUndo?.add(() => pSettings.setLoan(vOld));
+  final vEnd = vNew.insuranceEnd;
+  if (pItems != null && pEndName != null && vEnd != null && vEnd != vOld.insuranceEnd) {
+    await _addInsuranceEnd(pItems, pEndName(vNew.name), vEnd, pUndo);
+  }
 
   return true;
+}
+
+/// Un rappel de fin d'assurance emprunteur : une garantie qui finit à [pEnd], rappelée trois mois et
+/// un mois avant. Rien quand la date est passée ou qu'un rappel du même nom existe déjà.
+Future<void> _addInsuranceEnd(
+  ItemsController pItems,
+  String pName,
+  DateTime pEnd,
+  List<Future<void> Function()>? pUndo,
+) async {
+  if (daysUntil(pEnd, pItems.now) < 0 || pItems.allItems.any((pOne) => pOne.name == pName)) {
+    return;
+  }
+  final vItem = JalonItem(
+    id: pItems.newId(),
+    family: DueFamily.warranty,
+    name: pName,
+    remindDays: const [90, 30],
+    purchased: DateTime(pEnd.year - 1, pEnd.month, pEnd.day),
+    warrantyMonths: 12,
+  );
+  await pItems.save(vItem);
+  pUndo?.add(() => pItems.remove(vItem.id));
 }
 
 /// La prochaine échéance annuelle à partir de [pNow] (aujourd'hui compris).
