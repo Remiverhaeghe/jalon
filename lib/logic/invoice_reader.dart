@@ -168,8 +168,20 @@ DateTime? _issued(List<String> pLines, DateTime pNow) {
   return rBest;
 }
 
-/// Fournisseur probable : la première ligne d'en-tête qui ressemble à un nom.
+/// Forme juridique qui suit le nom d'une société sur la ligne d'adresse de l'expéditeur.
+final _legalForm = RegExp(
+  r'^[^,;]{2,40}?\b(gmbh|sarl|sasu|sas|s\.a\.|ltd|inc|ag|bv|nv|srl|spa|sl)\b',
+);
+
+/// Fournisseur probable : le nom suivi d'une forme juridique en tête de facture (« Exemple GmbH,
+/// adresse… »), sinon la première ligne d'en-tête qui ressemble à un nom.
 String? _vendor(List<String> pLines) {
+  for (final vLine in pLines.take(6)) {
+    final vMatch = _legalForm.firstMatch(plain(vLine.trim()));
+    if (vMatch != null) {
+      return vLine.trim().substring(0, vMatch.end);
+    }
+  }
   for (final vLine in pLines.take(12)) {
     final vText = vLine.trim();
     final vLetters = RegExp(r'[A-Za-zÀ-ÿ]').allMatches(vText).length;
