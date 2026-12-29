@@ -23,6 +23,7 @@ Future<PaperSendResult> sendPaperToPc({
   required PcLink pLink,
   required DateTime pNow,
   String pTopic = 'papier',
+  String? pFileName,
 }) async {
   final vSend = await pWeekly.load();
   if (!vSend.isReady) {
@@ -38,7 +39,7 @@ Future<PaperSendResult> sendPaperToPc({
   }
   try {
     final vSealed = await encryptForRecovery(
-      paperEnvelopeJson(pProofName, vBytes),
+      paperEnvelopeJson(pFileName ?? pProofName, vBytes),
       vSend.publicKey,
     );
     await pLink.send(vBridge, bridgeFileName(pTopic, 'json', pNow), utf8.encode(vSealed));
