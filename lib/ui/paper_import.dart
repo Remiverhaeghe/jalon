@@ -579,6 +579,7 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.identity)) pTexts.importIdentityDone,
   if (pFilled.contains(PaperFill.invoice)) pTexts.importInvoiceDone,
   if (pFilled.contains(PaperFill.holding)) pTexts.importHoldingDone,
+  if (pFilled.contains(PaperFill.holdingCosts)) pTexts.importHoldingCostsDone,
   if (pFilled.contains(PaperFill.bill)) pTexts.importBillDone,
   if (pFilled.contains(PaperFill.loan)) pTexts.importLoanDone,
   if (pFilled.contains(PaperFill.homeInsurance)) pTexts.importHomeInsuranceDone,

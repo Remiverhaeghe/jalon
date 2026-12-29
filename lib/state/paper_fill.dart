@@ -1,6 +1,9 @@
 import '../logic/identity_documents.dart';
+import '../logic/life_insurance_costs_reader.dart';
 import '../logic/net_worth.dart';
+import '../logic/real_worth.dart';
 import '../logic/property_tax_reader.dart';
+import 'holding_costs_store.dart';
 import 'holdings_store.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
@@ -13,7 +16,18 @@ import 'loan_fill.dart';
 import 'tax_sheet_apply.dart';
 
 /// Ce qu'un papier rangé a rempli tout seul dans l'appli.
-enum PaperFill { tax, payslip, identity, invoice, holding, bill, settlement, loan, homeInsurance }
+enum PaperFill {
+  tax,
+  payslip,
+  identity,
+  invoice,
+  holding,
+  holdingCosts,
+  bill,
+  settlement,
+  loan,
+  homeInsurance,
+}
 
 /// Reprend ce que dit [pReading] du papier [pPaper] rangé : un avis d'impôt va au suivi des avis,
 /// un bulletin au contrôle des bulletins du profil du dossier [pFolders], une pièce d'identité à la
@@ -64,6 +78,16 @@ Future<Set<PaperFill>> fillFromPaper({
         .firstOrNull;
     if (await _fillHolding(pSettings, pPapers, vLife.cents, vOwnerId ?? '', pHoldingName, pUndo)) {
       rDone.add(PaperFill.holding);
+    }
+  }
+  final vLifeCosts = pReading.lifeCosts;
+  if (pPaper.kind == PaperKind.lifeInsurance && vLifeCosts != null) {
+    final vOwnerId = pFolders
+        .where((pFolder) => pFolder.id == pPaper.folderId)
+        .map((pFolder) => pFolder.ownerId)
+        .firstOrNull;
+    if (await _fillCosts(pSettings, vLifeCosts, vOwnerId ?? '', pUndo)) {
+      rDone.add(PaperFill.holdingCosts);
     }
   }
   final vTaxBill = pReading.propertyTax;
@@ -225,4 +249,65 @@ Future<bool> _fillHolding(
   pUndo?.add(() => pSettings.removeHolding(vNew.id));
 
   return true;
+}
+
+/// Reprend le total versé, les frais et la date d'effet lus dans l'assurance vie de cette personne :
+/// seulement quand elle n'en a qu'une, et sans écraser ce qui a déjà été saisi à la main (frais),
+/// le total versé lu étant, lui, le plus récent. Renvoie vrai quand quelque chose a changé.
+Future<bool> _fillCosts(
+  SettingsController pSettings,
+  LifeInsuranceCosts pRead,
+  String pOwnerId,
+  List<Future<void> Function()>? pUndo,
+) async {
+  final vMine = pSettings.holdings
+      .where((pHolding) => _isLifeInsurance(pHolding.name) && pHolding.ownerId == pOwnerId)
+      .toList();
+  if (vMine.length != 1) {
+    return false;
+  }
+  final vHolding = vMine.single;
+  final vOld = pSettings.holdingCosts.where((pOne) => pOne.holdingId == vHolding.id).firstOrNull;
+  final vBase = vOld ?? HoldingCosts(holdingId: vHolding.id);
+  final vInvested = pRead.investedCents ?? vBase.investedCents;
+  final vEntry = vBase.entryFeesCents > 0 || pRead.entryFeeBp == null
+      ? vBase.entryFeesCents
+      : (vInvested * pRead.entryFeeBp! / 10000).round();
+  final vNew = HoldingCosts(
+    holdingId: vBase.holdingId,
+    organization: vBase.organization,
+    investedCents: vInvested,
+    annualFeeBp: vBase.annualFeeBp > 0 ? vBase.annualFeeBp : (pRead.annualFeeBp ?? 0),
+    entryFeesCents: vEntry,
+    brokerageCents: vBase.brokerageCents,
+  );
+  var vChanged = vOld == null || vNew.toJson().toString() != vOld.toJson().toString();
+  if (vChanged) {
+    await pSettings.setHoldingCosts(vNew);
+    pUndo?.add(() async {
+      if (vOld != null) {
+        await pSettings.setHoldingCosts(vOld);
+      }
+    });
+  }
+  final vOpened = pRead.openedOn;
+  if (vHolding.openedOn == null && vOpened != null) {
+    await pSettings.setHolding(
+      Holding(
+        id: vHolding.id,
+        name: vHolding.name,
+        kind: vHolding.kind,
+        cents: vHolding.cents,
+        ownerId: vHolding.ownerId,
+        place: vHolding.place,
+        updatedOn: vHolding.updatedOn,
+        openedOn: vOpened,
+        beneficiaryOn: vHolding.beneficiaryOn,
+      ),
+    );
+    pUndo?.add(() => pSettings.setHolding(vHolding));
+    vChanged = true;
+  }
+
+  return vChanged;
 }

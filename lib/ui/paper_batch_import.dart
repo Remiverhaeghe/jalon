@@ -144,6 +144,7 @@ Future<bool> importPaperBatch(
           if (vFilled.contains(PaperFill.identity)) vTexts.importIdentityDone,
           if (vFilled.contains(PaperFill.invoice)) vTexts.importInvoiceDone,
           if (vFilled.contains(PaperFill.holding)) vTexts.importHoldingDone,
+          if (vFilled.contains(PaperFill.holdingCosts)) vTexts.importHoldingCostsDone,
           if (vFilled.contains(PaperFill.bill)) vTexts.importBillDone,
           if (vFilled.contains(PaperFill.loan)) vTexts.importLoanDone,
           if (vFilled.contains(PaperFill.homeInsurance)) vTexts.importHomeInsuranceDone,

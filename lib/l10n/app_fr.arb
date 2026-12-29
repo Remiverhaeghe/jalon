@@ -112,6 +112,7 @@
   "importUndoFill": "Annuler",
   "importInvoiceDone": "Montant de l'abonnement mis à jour.",
   "importHoldingDone": "Valeur de l'assurance vie reprise dans le patrimoine.",
+  "importHoldingCostsDone": "Frais et versements de l'assurance vie repris dans le patrimoine.",
   "importBillDone": "Taxe foncière ajoutée aux à-faire du dossier.",
   "importLoanDone": "Prêt ajouté aux crédits.",
   "importHomeInsuranceDone": "Assurance habitation ajoutée aux abonnements.",
