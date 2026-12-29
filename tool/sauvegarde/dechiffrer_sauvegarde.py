@@ -87,10 +87,17 @@ def ecrire_octets_prive(chemin: Path, octets: bytes) -> None:
 _INTERDITS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 
 
+_RESERVES = {"con", "prn", "aux", "nul", *(f"com{n}" for n in range(1, 10)), *(f"lpt{n}" for n in range(1, 10))}
+
+
 def nom_sur(brut: object) -> str:
-    """Un nom de fichier ou de dossier sans rien qui sorte du dossier de rangement ni gêne Windows."""
-    nom = _INTERDITS.sub("", str(brut)).strip().strip(".")
-    return "" if nom in ("", ".", "..") else nom[:120]
+    """Un nom de fichier ou de dossier sans rien qui sorte du dossier de rangement ni gêne Windows
+    (caractères interdits, point ou espace final, noms réservés comme CON ou NUL)."""
+    nom = _INTERDITS.sub("", str(brut)).strip().strip(".").strip()
+    if nom in ("", ".", ".."):
+        return ""
+    nom = nom[:120]
+    return f"_{nom}" if nom.split(".")[0].strip().lower() in _RESERVES else nom
 
 
 def papier_de(clair: str) -> tuple[Path, bytes] | None:

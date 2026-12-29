@@ -39,6 +39,7 @@ Future<bool> importPaper(
   ItemsController? items,
   PcBridgeStore? pcBridge,
   PcLink pcLink = const HttpPcLink(),
+  bool fromPcDirectly = false,
 }) async {
   final vTexts = AppLocalizations.of(pContext);
   final vMessenger = ScaffoldMessenger.of(pContext);
@@ -48,31 +49,33 @@ Future<bool> importPaper(
 
     return false;
   }
-  final vSource = await showModalBottomSheet<Object>(
-    context: pContext,
-    builder: (pSheet) => SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final (vPick, vIcon, vLabel) in [
-            (ProofSource.pdf, Icons.picture_as_pdf_outlined, vTexts.proofPdf),
-            (_manyPdfs, Icons.library_books_outlined, vTexts.importMany),
-            if (pcBridge != null) (_fromPc, Icons.computer_outlined, vTexts.statementsFromPc),
-            (ProofSource.camera, Icons.photo_camera_outlined, vTexts.proofCamera),
-            (ProofSource.gallery, Icons.photo_library_outlined, vTexts.proofGallery),
-            if (defaultTargetPlatform == TargetPlatform.android)
-              (ProofSource.scan, Icons.document_scanner_outlined, vTexts.proofScan),
-          ])
-            ListTile(
-              key: Key('import-${vPick is ProofSource ? vPick.name : vPick}'),
-              leading: Icon(vIcon),
-              title: Text(vLabel),
-              onTap: () => Navigator.pop(pSheet, vPick),
+  final vSource = fromPcDirectly && pcBridge != null
+      ? _fromPc
+      : await showModalBottomSheet<Object>(
+          context: pContext,
+          builder: (pSheet) => SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (vPick, vIcon, vLabel) in [
+                  (ProofSource.pdf, Icons.picture_as_pdf_outlined, vTexts.proofPdf),
+                  (_manyPdfs, Icons.library_books_outlined, vTexts.importMany),
+                  if (pcBridge != null) (_fromPc, Icons.computer_outlined, vTexts.statementsFromPc),
+                  (ProofSource.camera, Icons.photo_camera_outlined, vTexts.proofCamera),
+                  (ProofSource.gallery, Icons.photo_library_outlined, vTexts.proofGallery),
+                  if (defaultTargetPlatform == TargetPlatform.android)
+                    (ProofSource.scan, Icons.document_scanner_outlined, vTexts.proofScan),
+                ])
+                  ListTile(
+                    key: Key('import-${vPick is ProofSource ? vPick.name : vPick}'),
+                    leading: Icon(vIcon),
+                    title: Text(vLabel),
+                    onTap: () => Navigator.pop(pSheet, vPick),
+                  ),
+              ],
             ),
-        ],
-      ),
-    ),
-  );
+          ),
+        );
   if (vSource == null) {
     return false;
   }
