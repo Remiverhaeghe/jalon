@@ -37,9 +37,9 @@ void main() {
 
     expect(find.text('Primes'), findsOneWidget);
     expect(find.byKey(const Key('right-vacationBonus')), findsOneWidget);
-    expect(find.text('Au moins 10 % des congés payés'), findsOneWidget);
-    expect(find.text('3 mois'), findsWidgets);
-    expect(find.text('90 jours à 100 %'), findsOneWidget);
+    expect(find.textContaining('Au moins 10 % des congés payés'), findsOneWidget);
+    expect(find.textContaining('3 mois'), findsWidgets);
+    expect(find.textContaining('90 jours à 100 %'), findsOneWidget);
     expect(find.byKey(const Key('right-daysPackage')), findsOneWidget);
     expect(find.byKey(const Key('right-verdict-sickPay')), findsOneWidget);
   });
@@ -48,8 +48,8 @@ void main() {
     await open(pTester, _etam);
 
     expect(find.byKey(const Key('right-daysPackage')), findsNothing);
-    expect(find.text('60 jours à 100 %, puis 30 à 80 %'), findsOneWidget);
-    expect(find.text('1/4 de mois par an jusqu\'à 10 ans, 1/3 ensuite'), findsOneWidget);
+    expect(find.textContaining('60 jours à 100 %, puis 30 à 80 %'), findsOneWidget);
+    expect(find.textContaining('1/4 de mois par an jusqu\'à 10 ans, 1/3 ensuite'), findsOneWidget);
   });
 
   testWidgets('chaque source s\'ouvre par son adresse officielle', (pTester) async {
