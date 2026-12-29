@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/convention_rights.dart';
 import 'package:jalon/logic/payslip_job.dart';
+import 'package:jalon/logic/payslips.dart';
 import 'package:jalon/ui/job_card.dart';
 import 'package:jalon/ui/rights_screen.dart';
 
@@ -106,5 +107,32 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.text('Mes droits Syntec'), findsOneWidget);
+  });
+
+  testWidgets('la fiche du poste annonce un palier proche et des congés sous le minimum', (
+    pTester,
+  ) async {
+    await pTester.pumpWidget(
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(
+            child: JobCard(
+              job: JobFacts(
+                asOf: DateTime(2026, 11),
+                convention: 'Syntec',
+                coefficient: '170',
+                enteredOn: DateTime(2021, 2, 10),
+              ),
+              last: PayslipFacts(period: DateTime(2026, 11), leavePrevAcquired: 2200),
+              now: DateTime(2026, 1, 20),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(const Key('job-step')), findsOneWidget);
+    expect(find.textContaining('5 ans d\'ancienneté'), findsOneWidget);
+    expect(find.byKey(const Key('job-leave-low')), findsOneWidget);
   });
 }

@@ -71,6 +71,7 @@ le réglage oublie la clé publique ; la réactiver crée une nouvelle clé.
 - Le jeton ne s'écrit dans aucun journal. La sauvegarde, qui contient les papiers et le coffre,
   part chiffrée ; le fichier des échéances et le journal des plantages partent en clair sur le
   Wi-Fi de la maison.
+- Aucune redirection n'est suivie : une réponse qui renverrait vers une autre adresse ne reçoit pas le jeton. Les messages d'erreur du pont ne citent jamais l'adresse du PC dans le journal.
 - La version web n'a ni ce bouton ni l'envoi automatique.
 
 ## Récupérer du PC

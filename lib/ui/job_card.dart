@@ -7,6 +7,7 @@ import '../logic/convention_rights_job.dart';
 import '../logic/money.dart';
 import '../logic/payslip_job.dart';
 import '../logic/payslips.dart';
+import '../logic/rights_watch.dart';
 import 'figure_row.dart';
 import 'rights_screen.dart';
 
@@ -71,6 +72,7 @@ class JobCard extends StatelessWidget {
     final vMinimum = syntecMinimum(job, last?.grossCents, now);
     final vRightsList = rightsForJob(job, now);
     final vRights = syntecProfile(job.convention, job.coefficient, vMonths);
+    final vStep = vRights == null ? null : nextRightStep(job.enteredOn, vRights.isManager, now);
     final vGrade = [
       if (job.status != null) job.status!,
       if (job.position != null) vTexts.jobPosition(job.position!),
@@ -122,6 +124,19 @@ class JobCard extends StatelessWidget {
               'job-seniority',
             ),
             if (vRightsList != null)
+            row(
+              Icons.event_available_outlined,
+              vStep == null
+                  ? null
+                  : vTexts.rightStepSoon(
+                      MaterialLocalizations.of(pContext).formatShortDate(vStep.at),
+                      vStep.years,
+                    ),
+              'job-step',
+            ),
+            if (leaveBelowMinimum(vRights, last))
+              row(Icons.warning_amber_rounded, vTexts.rightLeaveLow, 'job-leave-low'),
+            if (vRights != null)
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(

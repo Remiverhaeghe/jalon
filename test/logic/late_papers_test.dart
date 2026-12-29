@@ -57,6 +57,15 @@ void main() {
       expect(stalePapers(data(PaperKind.insuranceCertificate, 2026), DateTime(2026, 12)), isEmpty);
     });
 
+    test('un relevé de retraite de l\'an dernier est vieilli dès avril', () {
+      expect(
+        stalePapers(data(PaperKind.pensionStatement, 2025), DateTime(2026, 5)).single.kind,
+        PaperKind.pensionStatement,
+      );
+      expect(stalePapers(data(PaperKind.pensionStatement, 2025), DateTime(2026, 3)), isEmpty);
+      expect(stalePapers(data(PaperKind.energyCheque, 2020), DateTime(2026, 12)), isEmpty);
+    });
+
     test('un papier déjà réclamé par une règle ou d\'une autre sorte n\'est pas répété', () {
       final vRule = PaperRule(
         id: 'r',

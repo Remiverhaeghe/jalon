@@ -5,6 +5,9 @@
 ### Modifié
 
 - Mes droits, Métallurgie : la fiche du poste ouvre aussi « Mes droits » pour la convention de la Métallurgie (groupe A à I lu sur le bulletin) : congés payés, événements de famille, maladie, maternité, essai, préavis et indemnité de licenciement quand leur valeur est relevée, avec un lien vers la convention ; le reste n'a que le lien.
+- Pont PC : aucune redirection n'est suivie, pour que le jeton ne parte jamais vers une autre adresse que celle du PC réglé.
+- Papiers anciens : le relevé de retraite rangé il y a plus d'un an est rappelé dès avril, comme l'attestation d'assurance et l'assurance vie.
+- Droits et ancienneté : la fiche du poste annonce le prochain palier (un an, deux ans pour un ETAM, 5, 10, 15 et 20 ans) dans les trois mois, et signale des congés acquis sous les 25 jours de la convention d'après le dernier bulletin.
 - README et ROADMAP à jour pour les lots de fin décembre : papiers rangés, dépôt sur le PC, minimum Syntec, mode démonstration, droits.
 - Mes droits Syntec : depuis la fiche du poste, une page par sujet (primes, congés, famille, santé, contrat et départ, temps de travail) dit ce que prévoit la convention pour ton coefficient et ton ancienneté, ce que prévoit le Code du travail, et si c'est mieux, pareil ou absent de la loi ; chaque droit a deux boutons pour aller lire la convention (Légifrance) ou la loi, dans le navigateur, à la demande.
 - Accueil : une carte « N fichiers attendent sur le PC » avec un bouton « Ranger » qui lance directement la récupération et le rangement ; rien ne s'affiche sans PC réglé, boîte vide ou PC éteint, et la vérification se fait en arrière-plan.
