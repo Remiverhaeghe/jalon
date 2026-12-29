@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Contrat de travail : un contrat importé est reconnu (rangé dans « Travail ») et donne le poste sans saisie : employeur, emploi, convention, coefficient ou groupe, date d'entrée ; un bulletin plus récent le remplace toujours, et « Annuler » défait la reprise.
 - Droits et ancienneté : une notification sept jours avant, puis le jour même, de chaque palier d'ancienneté du poste (Syntec).
 - Mes droits, Métallurgie : la fiche du poste ouvre aussi « Mes droits » pour la convention de la Métallurgie (groupe A à I lu sur le bulletin) : congés payés, événements de famille, maladie, maternité, essai, préavis et indemnité de licenciement quand leur valeur est relevée, avec un lien vers la convention ; les cadres (groupes F à I) ont leur essai (4 mois), leur préavis minimal (« 3 mois au moins, plus selon l'âge » dès 3 ans d'ancienneté) ; le reste n'a que le lien.
 - Pont PC : aucune redirection n'est suivie, pour que le jeton ne parte jamais vers une autre adresse que celle du PC réglé.

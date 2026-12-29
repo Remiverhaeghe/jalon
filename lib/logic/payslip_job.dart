@@ -150,3 +150,60 @@ JobFacts? readPayslipJob(String pText, DateTime pPeriod) {
 
   return vJob.isEmpty ? null : vJob;
 }
+
+final _contractTitle = RegExp(
+  r'(?:en qualite de|fonctions? de|poste de)\s+([^\n.;,]{3,60}?)'
+  r'(?=\s+(?:a compter|depuis|dans|au sein|pour|avec|sous)\b|[\n.;,]|$)',
+  caseSensitive: false,
+);
+final _contractConvention = RegExp(
+  r'convention collective\s+(?:nationale\s+)?(?:de\s+(?:la\s+)?|des\s+|du\s+)?([^\n.;,(]{3,60})',
+  caseSensitive: false,
+);
+final _contractCoefficient = RegExp(r'coefficient\s*:?\s*(\d{2,3})\b', caseSensitive: false);
+final _contractGroup = RegExp(r'\bgroupe\s*:?\s*([A-I])\b', caseSensitive: false);
+final _contractStart = RegExp(
+  r"(?:a compter du|prendra effet le|debutera le|date d'entree[^\d\n]{0,20})\s*(\d{2}/\d{2}/\d{4})",
+  caseSensitive: false,
+);
+
+/// Le poste lu sur le texte d'un contrat de travail : employeur, emploi, convention, coefficient
+/// ou groupe, date d'entrée. Le mois annoncé est celui de l'entrée ; sans date il est très ancien,
+/// si bien qu'un bulletin plus récent le remplace toujours. Null quand rien n'y est lu.
+JobFacts? readContractJob(String pText) {
+  final vOriginal = pText.split('\n');
+  final vFolded = foldKeepingLayout(pText);
+  String? vEmployer;
+  for (final vLine in vOriginal.take(40)) {
+    final vText = vLine.trim();
+    if (_legalForm.hasMatch(vText)) {
+      vEmployer = vText.split(_gap).first.trim();
+      break;
+    }
+  }
+  String? find(RegExp pPattern, String pFoldedText, String pOriginalText) {
+    final vMatch = pPattern.firstMatch(pFoldedText);
+    if (vMatch == null || vMatch.end > pOriginalText.length) {
+      return null;
+    }
+    // Le groupe lu est toujours la fin de la correspondance
+    final vValue = pOriginalText.substring(vMatch.end - vMatch.group(1)!.length, vMatch.end).trim();
+
+    return vValue.isEmpty ? null : vValue;
+  }
+
+  final vCoefficient = find(_contractCoefficient, vFolded, pText);
+  final vGroup = find(_contractGroup, vFolded, pText);
+  final vStart = _contractStart.firstMatch(vFolded);
+  final vEntered = vStart == null ? null : _day(vStart.group(1));
+  final vJob = JobFacts(
+    asOf: vEntered ?? DateTime(2000),
+    employer: vEmployer,
+    title: find(_contractTitle, vFolded, pText),
+    coefficient: vCoefficient ?? (vGroup == null ? null : 'Groupe ${vGroup.toUpperCase()}'),
+    convention: find(_contractConvention, vFolded, pText),
+    enteredOn: vEntered,
+  );
+
+  return vJob.isEmpty ? null : vJob;
+}
