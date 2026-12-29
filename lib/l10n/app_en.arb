@@ -123,6 +123,7 @@
   "todoPropertyTaxYear": "Property tax {year}: {amount}",
   "@todoPropertyTaxYear": {"placeholders": {"year": {"type": "String"}, "amount": {"type": "String"}}},
   "importSettlementDone": "Notice balance added to the folder's to-dos.",
+  "importProductSheetDone": "Investment sheet added (recommended duration, wrappers).",
   "todoTaxRefund": "Tax {year}: refund of {amount}",
   "@todoTaxRefund": {"placeholders": {"year": {"type": "String"}, "amount": {"type": "String"}}},
   "todoTaxToPay": "Tax {year}: {amount} to pay",
@@ -932,6 +933,29 @@
   "holdingsTitle": "Net worth",
   "holdingsAdd": "Add an account",
   "holdingsEmpty": "No account tracked.",
+  "productSheetsTitle": "Investment sheets",
+  "productSheetYears": "{years} years",
+  "@productSheetYears": {
+    "placeholders": {
+      "years": {"type": "int"}
+    }
+  },
+  "productSheetCapital": "Capital may be lost",
+  "productSheetStructured": "Structured product",
+  "productSheetLink": "Attach to a holding",
+  "productSheetUnlink": "Detach",
+  "productSheetRemove": "Remove the sheet",
+  "productSheetReached": "Recommended duration reached",
+  "productSheetSoon": "{months} months to go",
+  "@productSheetSoon": {
+    "placeholders": {
+      "months": {"type": "int"}
+    }
+  },
+  "productSheetWrapperLife": "Life insurance",
+  "productSheetWrapperSecurities": "Securities account",
+  "productSheetWrapperPea": "PEA",
+  "productSheetWrapperRetirement": "Retirement",
   "holdingsName": "Account name",
   "holdingsAmount": "Amount in euros",
   "holdingsTotal": "Total",

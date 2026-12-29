@@ -586,6 +586,7 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.loanContract)) pTexts.importLoanContractDone,
   if (pFilled.contains(PaperFill.homeInsurance)) pTexts.importHomeInsuranceDone,
   if (pFilled.contains(PaperFill.settlement)) pTexts.importSettlementDone,
+  if (pFilled.contains(PaperFill.productSheet)) pTexts.importProductSheetDone,
 ];
 
 /// Ce qui sera repris tout seul d'un bulletin ou d'une pièce d'identité, annoncé avant de ranger.
