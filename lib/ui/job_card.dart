@@ -2,10 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/convention_minimum.dart';
+import '../logic/convention_rights.dart';
 import '../logic/money.dart';
 import '../logic/payslip_job.dart';
 import '../logic/payslips.dart';
+import '../logic/rights_watch.dart';
 import 'figure_row.dart';
+import 'rights_screen.dart';
 
 /// Le poste lu sur les bulletins : employeur, emploi, statut, position, coefficient, convention et
 /// ancienneté, avec les chiffres du dernier bulletin (brut, net imposable, coût pour l'employeur).
@@ -66,6 +69,8 @@ class JobCard extends StatelessWidget {
             ),
           );
     final vMinimum = syntecMinimum(job, last?.grossCents, now);
+    final vRights = syntecProfile(job.convention, job.coefficient, vMonths);
+    final vStep = vRights == null ? null : nextRightStep(job.enteredOn, vRights.isManager, now);
     final vGrade = [
       if (job.status != null) job.status!,
       if (job.position != null) vTexts.jobPosition(job.position!),
@@ -116,6 +121,30 @@ class JobCard extends StatelessWidget {
               vMonths == null ? null : vTexts.jobSeniority(vMonths ~/ 12, vMonths % 12),
               'job-seniority',
             ),
+            row(
+              Icons.event_available_outlined,
+              vStep == null
+                  ? null
+                  : vTexts.rightStepSoon(
+                      MaterialLocalizations.of(pContext).formatShortDate(vStep.at),
+                      vStep.years,
+                    ),
+              'job-step',
+            ),
+            if (leaveBelowMinimum(vRights, last))
+              row(Icons.warning_amber_rounded, vTexts.rightLeaveLow, 'job-leave-low'),
+            if (vRights != null)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: const Key('job-rights'),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: Text(vTexts.rightsOpen),
+                  onPressed: () => Navigator.of(
+                    pContext,
+                  ).push(MaterialPageRoute<void>(builder: (_) => RightsScreen(profile: vRights))),
+                ),
+              ),
             if (last case final PayslipFacts vLast
                 when vLast.grossCents != null || vLast.taxableCents != null) ...[
               const SizedBox(height: 8),
