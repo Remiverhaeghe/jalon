@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'app.dart';
 import 'logic/activity_log.dart';
 import 'logic/late_papers.dart';
+import 'logic/rights_watch.dart';
+import 'state/job_store.dart';
 import 'logic/rental_payments.dart';
 import 'logic/app_version.dart';
 import 'logic/fire_and_log.dart';
@@ -77,16 +79,18 @@ Future<void> main() async {
   vSettings.addListener(applyFollowUps);
   vPapers.addListener(applyFollowUps);
   // Pièces d'identité et démarches datées, rappelées avec le nom de la personne
-  void applyPaperReminders() => vItems.setPaperReminders(
-    paperReminders(
+  void applyPaperReminders() => vItems.setPaperReminders([
+    ...paperReminders(
       pFolders: vPapers.data.folders,
       pIdentities: vPapers.data.identities,
       pTodos: vPapers.data.todos,
       pNow: DateTime.now(),
     ),
-  );
+    ...rightStepReminders(vSettings.jobOf(''), DateTime.now()),
+  ]);
   applyPaperReminders();
   vPapers.addListener(applyPaperReminders);
+  vSettings.addListener(applyPaperReminders);
   // Le résumé du dimanche cite aussi les loyers en retard et les papiers attendus
   void applySummaryAlerts() {
     final vNow = DateTime.now();

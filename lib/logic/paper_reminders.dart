@@ -5,7 +5,7 @@ library;
 import 'identity_documents.dart';
 import 'papers.dart';
 
-enum PaperReminderKind { identityExpiry, todoDue }
+enum PaperReminderKind { identityExpiry, todoDue, rightStep }
 
 class PaperReminder {
   const PaperReminder({
@@ -15,6 +15,7 @@ class PaperReminder {
     required this.days,
     this.identity,
     this.title = '',
+    this.years = 0,
   });
 
   /// Moment de la notification, heure locale.
@@ -33,6 +34,9 @@ class PaperReminder {
   /// Titre de la démarche, pour un rappel de démarche.
   final String title;
 
+  /// Années d'ancienneté du palier, pour un rappel de droits.
+  final int years;
+
   @override
   bool operator ==(Object other) =>
       other is PaperReminder &&
@@ -41,10 +45,11 @@ class PaperReminder {
       other.person == person &&
       other.days == days &&
       other.identity == identity &&
-      other.title == title;
+      other.title == title &&
+      other.years == years;
 
   @override
-  int get hashCode => Object.hash(at, kind, person, days, identity, title);
+  int get hashCode => Object.hash(at, kind, person, days, identity, title, years);
 }
 
 /// Jours avant la date d'une démarche où elle est rappelée.
