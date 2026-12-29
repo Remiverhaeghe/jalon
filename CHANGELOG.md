@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Bulletins de paie : on lit aussi le poste (employeur, emploi, statut, position, coefficient, convention collective, date d'entrée) et les totaux (brut, net imposable, coût employeur, cumul de l'année) ; une carte « poste » en tête du contrôle des bulletins ; le poste le plus récent est gardé, ni matricule ni numéro de sécurité sociale.
 - Fiches de placement : une brochure de fonds ou de produit à formule, importée comme un papier, donne sa durée conseillée, les enveloppes où le loger et le risque de perte en capital ; sur l'écran des comptes, une fiche rattachée à un placement daté dit si la durée conseillée est atteinte ou proche.
 - Plus de chevrons ni de flèches de dépliage dans les dossiers, l'historique, les compteurs, le dossier de prêt et de locataire, l'emprunt et les pièces d'identité : une icône à gauche et un « + / − » ; les lignes qui ouvrent un écran perdent leur flèche.
 - Bien démarrer : on choisit un objectif (impôts, location, voiture, retraite, bilan) et le guide ne garde que ses étapes ; « Demander les papiers » partage la liste de ce qui manque ; une carte d'accueil montre l'avancée ; une étape faite ouvre la suivante.

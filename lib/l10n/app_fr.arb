@@ -2446,6 +2446,28 @@
   "payslipsTitle": "Contrôle de paie",
   "payslipsIntro": "Saisis ce que tu lis sur chaque bulletin : Jalon compare un mois à l'autre et signale ce qui bouge. Les montants restent sur le téléphone.",
   "payslipsEmpty": "Aucun bulletin saisi. Ajoute le premier.",
+  "jobPosition": "Position {value}",
+  "@jobPosition": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "jobCoefficient": "Coef. {value}",
+  "@jobCoefficient": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "jobSeniority": "{years} ans {months} mois",
+  "@jobSeniority": {
+    "placeholders": {
+      "years": {"type": "int"},
+      "months": {"type": "int"}
+    }
+  },
+  "jobGross": "Brut",
+  "jobTaxable": "Net imposable",
+  "jobEmployerCost": "Coût employeur",
   "payslipsAdd": "Ajouter un bulletin",
   "payslipsFindings": "À regarder",
   "payslipsAllGood": "Aucun écart relevé.",

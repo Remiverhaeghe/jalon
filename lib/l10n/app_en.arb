@@ -2378,6 +2378,28 @@
   "payslipsTitle": "Payslip check",
   "payslipsIntro": "Enter what you read on each payslip: Jalon compares month to month and flags what changes. The amounts stay on the phone.",
   "payslipsEmpty": "No payslip yet. Add the first one.",
+  "jobPosition": "Position {value}",
+  "@jobPosition": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "jobCoefficient": "Coef. {value}",
+  "@jobCoefficient": {
+    "placeholders": {
+      "value": {"type": "String"}
+    }
+  },
+  "jobSeniority": "{years} y {months} m",
+  "@jobSeniority": {
+    "placeholders": {
+      "years": {"type": "int"},
+      "months": {"type": "int"}
+    }
+  },
+  "jobGross": "Gross",
+  "jobTaxable": "Taxable net",
+  "jobEmployerCost": "Employer cost",
   "payslipsAdd": "Add a payslip",
   "payslipsFindings": "To look at",
   "payslipsAllGood": "No gap found.",

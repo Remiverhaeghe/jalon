@@ -39,6 +39,8 @@ PayslipFacts? readPayslip(String pText, DateTime pPeriod, {String pOwnerId = ''}
     }
   }
   final vLeave = _readLeave(vLines);
+  final vMonth = _totalsRow(vLines, 'mensuel');
+  final vYear = _totalsRow(vLines, 'annuel');
 
   return PayslipFacts(
     period: DateTime(pPeriod.year, pPeriod.month),
@@ -53,6 +55,11 @@ PayslipFacts? readPayslip(String pText, DateTime pPeriod, {String pOwnerId = ''}
     leaveCurBalance: vLeave.curBalance,
     netCents: _netPaid(vLines),
     ownerId: pOwnerId,
+    grossCents: vMonth?.gross,
+    taxableCents: vMonth?.taxable,
+    employerCostCents: vMonth?.cost,
+    yearGrossCents: vYear?.gross,
+    yearTaxableCents: vYear?.taxable,
   );
 }
 
@@ -135,4 +142,34 @@ _Leave _readLeave(List<String> pLines) {
     curTaken: vTaken.cur,
     curBalance: vBalance.cur,
   );
+}
+
+typedef _Totals = ({int gross, int taxable, int cost});
+
+final _money = RegExp(r'(?:\d{1,3}(?: \d{3})+|\d+)[.,]\d{2}');
+
+/// La ligne « mensuel » ou « annuel » du tableau des totaux : en comptant depuis la fin, le coût
+/// global, les charges patronales, le net imposable, le plafond puis le brut (les heures du début,
+/// et les heures supplémentaires quand il y en a, ne comptent pas).
+_Totals? _totalsRow(List<String> pLines, String pLabel) {
+  for (final vLine in pLines) {
+    if (!RegExp('^\\s*$pLabel\\b').hasMatch(vLine)) {
+      continue;
+    }
+    final vValues = [
+      for (final vMatch in _money.allMatches(vLine)) parseCenti(vMatch.group(0)!.replaceAll(' ', '')),
+    ];
+    if (vValues.length < 5 || vValues.contains(null)) {
+      continue;
+    }
+    final vCount = vValues.length;
+
+    return (
+      gross: vValues[vCount - 5]!,
+      taxable: vValues[vCount - 3]!,
+      cost: vValues[vCount - 1]!,
+    );
+  }
+
+  return null;
 }
