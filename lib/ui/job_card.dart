@@ -123,7 +123,6 @@ class JobCard extends StatelessWidget {
               vMonths == null ? null : vTexts.jobSeniority(vMonths ~/ 12, vMonths % 12),
               'job-seniority',
             ),
-            if (vRightsList != null)
             row(
               Icons.event_available_outlined,
               vStep == null
@@ -136,7 +135,7 @@ class JobCard extends StatelessWidget {
             ),
             if (leaveBelowMinimum(vRights, last))
               row(Icons.warning_amber_rounded, vTexts.rightLeaveLow, 'job-leave-low'),
-            if (vRights != null)
+            if (vRightsList != null)
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
