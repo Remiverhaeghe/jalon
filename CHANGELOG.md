@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Abonnements et frais : « Contrats à regarder » signale les abonnements qui font double emploi (streaming, musique, stockage en ligne) avec l'économie minimale par an, et ce qu'il faut mettre de côté chaque mois pour les paiements annuels et trimestriels ; les relevés lus totalisent les frais bancaires (agios, cotisation de carte, commissions).
 - La fiche du profil (Sauvegarde) ajoute où est l'argent (comptes et placements par lieu, avec le montant) et les crédits en cours, pour qu'un proche sache où chercher. Une assurance vie demande de relire sa clause bénéficiaire une fois par an, avec un bouton « C'est fait » qui date la relecture.
 - Impôts et prêt : l'estimation de l'impôt chiffre l'économie d'un versement sur un PER ; l'historique des avis compare le revenu déclaré au net payé des bulletins de l'année (cohérent ou écart) ; le dossier d'un proche montre la liste d'un dossier de prêt immobilier (identité, bulletins, avis, relevés, justificatif de domicile) cochée d'après les papiers rangés ; les crédits ont une capacité d'emprunt (règle des 35 %, crédits en cours déduits).
 - « Où placer mon argent » : projection à dix ans avec un versement mensuel (le plan face au compte laissé tel quel), feu d'épargne de précaution (mois de dépenses de côté : moins de 3, moins de 6, au moins 6), alerte quand le Livret A, le LDDS ou le LEP approche de son plafond. « Où est mon argent » : date d'ouverture facultative d'un compte, et rappel des 8 ans d'une assurance vie et des 5 ans d'un PEA.

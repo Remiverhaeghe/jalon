@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
 import '../logic/renegotiate.dart';
+import '../logic/subscription_overlap.dart';
 import '../state/items_controller.dart';
 import 'item_detail_screen.dart';
 import 'expandable_text.dart';
@@ -38,6 +39,8 @@ class RenegotiateScreen extends StatelessWidget {
         listenable: items,
         builder: (pBuilder, _) {
           final vFound = renegotiationCandidates(items.items, items.now);
+          final vOverlaps = overlappingSubscriptions(items.items, items.now);
+          final vReserve = annualReserveMonthlyCents(items.items, items.now);
 
           return ListView(
             padding: const EdgeInsets.all(8),
@@ -48,6 +51,29 @@ class RenegotiateScreen extends StatelessWidget {
               ),
               if (vFound.isEmpty)
                 Padding(padding: const EdgeInsets.all(8), child: Text(vTexts.renegotiateNone)),
+              for (final vGroup in vOverlaps)
+                ListTile(
+                  key: Key('overlap-${vGroup.kind.name}'),
+                  leading: Icon(Icons.layers_outlined, color: Colors.amber.shade600),
+                  title: Text(
+                    vTexts.overlapTitle(switch (vGroup.kind) {
+                      OverlapKind.streaming => vTexts.overlapStreaming,
+                      OverlapKind.music => vTexts.overlapMusic,
+                      OverlapKind.storage => vTexts.overlapStorage,
+                    }, vGroup.items.map((pOne) => pOne.name).join(', ')),
+                  ),
+                  subtitle: Text(
+                    vTexts.overlapSaving(
+                      formatMoney(vGroup.savingYearlyCents, pLanguage: vLanguage),
+                    ),
+                  ),
+                ),
+              if (vReserve > 0)
+                ListTile(
+                  key: const Key('annual-reserve'),
+                  leading: const Icon(Icons.savings_outlined),
+                  title: Text(vTexts.annualReserve(formatMoney(vReserve, pLanguage: vLanguage))),
+                ),
               for (final vCandidate in vFound)
                 ListTile(
                   key: Key('renegotiate-${vCandidate.item.id}'),
