@@ -267,9 +267,7 @@ Future<bool> _fillCosts(
     return false;
   }
   final vHolding = vMine.single;
-  final vOld = pSettings.holdingCosts
-      .where((pOne) => pOne.holdingId == vHolding.id)
-      .firstOrNull;
+  final vOld = pSettings.holdingCosts.where((pOne) => pOne.holdingId == vHolding.id).firstOrNull;
   final vBase = vOld ?? HoldingCosts(holdingId: vHolding.id);
   final vInvested = pRead.investedCents ?? vBase.investedCents;
   final vEntry = vBase.entryFeesCents > 0 || pRead.entryFeeBp == null

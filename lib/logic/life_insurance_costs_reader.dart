@@ -7,12 +7,7 @@ import 'euro_amount.dart';
 import 'tax_notice.dart';
 
 class LifeInsuranceCosts {
-  const LifeInsuranceCosts({
-    this.investedCents,
-    this.annualFeeBp,
-    this.entryFeeBp,
-    this.openedOn,
-  });
+  const LifeInsuranceCosts({this.investedCents, this.annualFeeBp, this.entryFeeBp, this.openedOn});
 
   /// Total des versements depuis l'ouverture.
   final int? investedCents;
@@ -66,9 +61,7 @@ LifeInsuranceCosts? readLifeInsuranceCosts(String pText) {
     if (vEntryAt != null) {
       vEntry = _basisPoints(vLine, vEntryAt.end) ?? vEntry;
     }
-    final vOpenedAt = RegExp(
-      r'date\s+d.?(?:effet|ouverture|souscription)',
-    ).firstMatch(vLine);
+    final vOpenedAt = RegExp(r'date\s+d.?(?:effet|ouverture|souscription)').firstMatch(vLine);
     if (vOpenedAt != null) {
       final vDate = _date.firstMatch(vLine.substring(vOpenedAt.end));
       if (vDate != null) {
