@@ -41,7 +41,8 @@ abstract interface class PcLink {
 }
 
 /// HTTP sur le réseau de la maison, jamais ailleurs : l'adresse est vérifiée avant chaque envoi.
-/// Le jeton part dans l'en-tête et n'est jamais noté dans le journal.
+/// Le jeton part dans l'en-tête et n'est jamais noté dans le journal. Aucune redirection n'est
+/// suivie : une réponse qui renverrait vers une autre adresse ne reçoit pas le jeton.
 class HttpPcLink implements PcLink {
   const HttpPcLink();
 
@@ -65,6 +66,7 @@ class HttpPcLink implements PcLink {
         queryParameters: {'appli': bridgeApp, 'nom': pFileName},
       );
       final vRequest = await vClient.postUrl(vUri).timeout(_timeout);
+      vRequest.followRedirects = false;
       vRequest.headers
         ..set(HttpHeaders.authorizationHeader, 'Bearer ${pBridge.token.trim()}')
         ..contentType = ContentType('text', 'plain', charset: 'utf-8')
@@ -136,6 +138,7 @@ class HttpPcLink implements PcLink {
         queryParameters: {'appli': bridgeApp, 'nom': pFileName},
       );
       final vRequest = await vClient.postUrl(vUri).timeout(_timeout);
+      vRequest.followRedirects = false;
       vRequest.headers
         ..set(HttpHeaders.authorizationHeader, 'Bearer ${pBridge.token.trim()}')
         ..contentLength = 0;
@@ -170,6 +173,7 @@ class HttpPcLink implements PcLink {
         queryParameters: pQuery,
       );
       final vRequest = await vClient.getUrl(vUri).timeout(_timeout);
+      vRequest.followRedirects = false;
       vRequest.headers.set(HttpHeaders.authorizationHeader, 'Bearer ${pBridge.token.trim()}');
       final vResponse = await vRequest.close().timeout(_timeout);
       if (vResponse.statusCode == 401) {

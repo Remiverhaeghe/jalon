@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Pont PC : aucune redirection n'est suivie, pour que le jeton ne parte jamais vers une autre adresse que celle du PC réglé.
 - Accueil : une carte « N fichiers attendent sur le PC » avec un bouton « Ranger » qui lance directement la récupération et le rangement ; rien ne s'affiche sans PC réglé, boîte vide ou PC éteint, et la vérification se fait en arrière-plan.
 - Dossier de dépôt sur le PC : les relevés lus et la sauvegarde restaurée depuis le PC passent eux aussi dans le dossier `historique` ; un relevé illisible ou une restauration annulée restent dans `a-envoyer`.
 - Mode démonstration : Réglages → « Voir la démonstration » ouvre un foyer fictif complet (échéances, papiers, six bulletins, poste Syntec, crédit), entièrement en mémoire : aucune vraie donnée n'est lue ni touchée, rien ne part, rien n'est gardé à la fermeture.
