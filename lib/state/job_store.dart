@@ -18,11 +18,25 @@ extension JobSettings on SettingsController {
     if (vOld != null && pJob.asOf.isBefore(vOld.asOf)) {
       return false;
     }
+    if (vOld != null && pJob.changesFrom(vOld).isNotEmpty) {
+      final vPrevRaw = rawSetting('jobsPrev');
+      final vPrev = <String, Object?>{if (vPrevRaw is Map<String, Object?>) ...vPrevRaw};
+      vPrev[pOwnerId] = vOld.toJson();
+      await setRawSetting('jobsPrev', vPrev);
+    }
     final vRaw = rawSetting('jobs');
     final vAll = <String, Object?>{if (vRaw is Map<String, Object?>) ...vRaw};
     vAll[pOwnerId] = pJob.toJson();
     await setRawSetting('jobs', vAll);
 
     return true;
+  }
+
+  /// Le poste d'avant le dernier changement (coefficient, statut, emploi…) ; null sans changement.
+  JobFacts? previousJobOf(String pOwnerId) {
+    final vRaw = rawSetting('jobsPrev');
+    final vOne = vRaw is Map<String, Object?> ? vRaw[pOwnerId] : null;
+
+    return vOne is Map<String, Object?> ? JobFacts.fromJson(vOne) : null;
   }
 }

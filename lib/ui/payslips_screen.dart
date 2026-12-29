@@ -212,6 +212,7 @@ class PayslipsScreen extends StatelessWidget {
                   JobCard(
                     job: vJob,
                     last: vSlips.isEmpty ? null : vSlips.last,
+                    previous: settings.previousJobOf(ownerForNew(settings.profileView)),
                     now: DateTime.now(),
                   ),
                   const SizedBox(height: 16),

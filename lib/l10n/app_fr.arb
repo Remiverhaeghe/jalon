@@ -2328,6 +2328,13 @@
   "@followUpReminderBody": {"placeholders": {"days": {"type": "int"}}},
   "followUpNotifyTitle": "Prévenir par notification d'une relance à faire",
   "latePapersTitle": "Papiers attendus depuis longtemps",
+  "stalePaperRow": "{kind} : dernier en {year}",
+  "@stalePaperRow": {
+    "placeholders": {
+      "kind": {"type": "String"},
+      "year": {"type": "int"}
+    }
+  },
   "latePapersRow": "{kind}, {period}",
   "@latePapersRow": {"placeholders": {"kind": {"type": "String"}, "period": {"type": "String"}}},
   "latePapersMonths": "{folder} : attendu depuis {months, plural, =1{1 mois} other{{months} mois}}",
@@ -2487,6 +2494,20 @@
       "months": {"type": "int"}
     }
   },
+  "jobChanged": "{what} : de {from} à {to}",
+  "@jobChanged": {
+    "placeholders": {
+      "what": {"type": "String"},
+      "from": {"type": "String"},
+      "to": {"type": "String"}
+    }
+  },
+  "jobWhatEmployer": "Employeur",
+  "jobWhatTitle": "Emploi",
+  "jobWhatStatus": "Statut",
+  "jobWhatPosition": "Position",
+  "jobWhatCoefficient": "Coefficient",
+  "jobWhatConvention": "Convention",
   "jobGross": "Brut",
   "jobTaxable": "Net imposable",
   "jobEmployerCost": "Coût employeur",
