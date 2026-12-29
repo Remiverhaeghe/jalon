@@ -53,6 +53,7 @@ Future<bool> importPaperBatch(
   SettingsController? settings,
   ItemsController? items,
   List<Uint8List>? pickedBytes,
+
   /// Appelé avec le rang des fichiers récupérés dont un papier est rangé ; rend une ligne de plus
   /// pour le message final, ou null.
   Future<String?> Function(Set<int> pFiled)? onFiled,

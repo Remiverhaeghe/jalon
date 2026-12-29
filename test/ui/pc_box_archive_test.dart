@@ -14,11 +14,8 @@ void main() {
   );
 
   test('seuls les fichiers rangés passent dans l\'historique, les autres restent', () async {
-    final vLink = MemoryPcLink()
-      ..box.addAll({'a.pdf': 'x', 'b.pdf': 'y', 'c.pdf': 'z'});
-    final vStore = MemoryPcBridgeStore(
-      const PcBridge(host: '192.168.1.20', token: 'jeton-fictif'),
-    );
+    final vLink = MemoryPcLink()..box.addAll({'a.pdf': 'x', 'b.pdf': 'y', 'c.pdf': 'z'});
+    final vStore = MemoryPcBridgeStore(const PcBridge(host: '192.168.1.20', token: 'jeton-fictif'));
 
     final vMoved = await archiveOnPc(vStore, vLink, result(), {0, 2, 7, -1});
 
@@ -31,9 +28,7 @@ void main() {
     final vLink = MemoryPcLink()
       ..box['a.pdf'] = 'x'
       ..historyError = 'le récepteur a répondu 404';
-    final vStore = MemoryPcBridgeStore(
-      const PcBridge(host: '192.168.1.20', token: 'jeton-fictif'),
-    );
+    final vStore = MemoryPcBridgeStore(const PcBridge(host: '192.168.1.20', token: 'jeton-fictif'));
 
     expect(await archiveOnPc(vStore, vLink, result(), {0, 1}), 0);
     expect(vLink.box.keys, ['a.pdf']);
