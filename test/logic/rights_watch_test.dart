@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/convention_rights.dart';
+import 'package:jalon/logic/paper_reminders.dart';
+import 'package:jalon/logic/payslip_job.dart';
 import 'package:jalon/logic/payslips.dart';
 import 'package:jalon/logic/rights_watch.dart';
 
@@ -59,6 +61,33 @@ void main() {
         ),
         isFalse,
       );
+    });
+  });
+
+  group('rightStepReminders', () {
+    JobFacts job(String? pConvention) => JobFacts(
+      asOf: DateTime(2026, 11),
+      convention: pConvention,
+      coefficient: '170',
+      enteredOn: DateTime(2021, 2, 10),
+    );
+
+    test('sept jours avant puis le jour même', () {
+      final vList = rightStepReminders(job('Syntec'), DateTime(2026, 1, 20));
+
+      expect(vList.map((pOne) => pOne.at), [DateTime(2026, 2, 3, 9), DateTime(2026, 2, 10, 9)]);
+      expect(vList.first.kind, PaperReminderKind.rightStep);
+      expect(vList.first.years, 5);
+    });
+
+    test('un rappel déjà passé disparaît', () {
+      expect(rightStepReminders(job('Syntec'), DateTime(2026, 2, 5)), hasLength(1));
+    });
+
+    test('rien hors Syntec, sans poste ou sans palier proche', () {
+      expect(rightStepReminders(job('Autre'), DateTime(2026, 1, 20)), isEmpty);
+      expect(rightStepReminders(null, DateTime(2026, 1, 20)), isEmpty);
+      expect(rightStepReminders(job('Syntec'), DateTime(2026, 8, 1)), isEmpty);
     });
   });
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/convention_minimum.dart';
 import '../logic/convention_rights.dart';
+import '../logic/convention_rights_job.dart';
 import '../logic/money.dart';
 import '../logic/payslip_job.dart';
 import '../logic/payslips.dart';
@@ -69,6 +70,7 @@ class JobCard extends StatelessWidget {
             ),
           );
     final vMinimum = syntecMinimum(job, last?.grossCents, now);
+    final vRightsList = rightsForJob(job, now);
     final vRights = syntecProfile(job.convention, job.coefficient, vMonths);
     final vStep = vRights == null ? null : nextRightStep(job.enteredOn, vRights.isManager, now);
     final vGrade = [
@@ -133,16 +135,16 @@ class JobCard extends StatelessWidget {
             ),
             if (leaveBelowMinimum(vRights, last))
               row(Icons.warning_amber_rounded, vTexts.rightLeaveLow, 'job-leave-low'),
-            if (vRights != null)
+            if (vRightsList != null)
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   key: const Key('job-rights'),
                   icon: const Icon(Icons.fact_check_outlined),
                   label: Text(vTexts.rightsOpen),
-                  onPressed: () => Navigator.of(
-                    pContext,
-                  ).push(MaterialPageRoute<void>(builder: (_) => RightsScreen(profile: vRights))),
+                  onPressed: () => Navigator.of(pContext).push(
+                    MaterialPageRoute<void>(builder: (_) => RightsScreen(rights: vRightsList)),
+                  ),
                 ),
               ),
             if (last case final PayslipFacts vLast

@@ -3,6 +3,8 @@
 library;
 
 import 'convention_rights.dart';
+import 'paper_reminders.dart';
+import 'payslip_job.dart';
 import 'payslips.dart';
 
 /// Années d'ancienneté où un droit change : maintien de salaire en maladie (1 an), préavis d'un
@@ -46,4 +48,34 @@ bool leaveBelowMinimum(RightsProfile? pProfile, PayslipFacts? pLast) {
   }
 
   return (pProfile.seniorityMonths ?? 0) >= 24 && vAcquired < minimumLeaveCenti;
+}
+
+/// Jours avant un palier d'ancienneté où il est rappelé.
+const rightStepRemindDays = [7, 0];
+
+/// Rappels du prochain palier d'ancienneté du poste [pJob] dans les soixante jours : sept jours
+/// avant puis le jour même, à [pHour] heures. Vide hors Syntec ou sans date d'entrée.
+List<PaperReminder> rightStepReminders(JobFacts? pJob, DateTime pNow, {int pHour = 9}) {
+  if (pJob == null) {
+    return const [];
+  }
+  final vProfile = syntecProfile(pJob.convention, pJob.coefficient, null);
+  final vStep = vProfile == null
+      ? null
+      : nextRightStep(pJob.enteredOn, vProfile.isManager, pNow, pWithinDays: 60);
+  if (vStep == null) {
+    return const [];
+  }
+
+  return [
+    for (final vDays in rightStepRemindDays)
+      if (DateTime(vStep.at.year, vStep.at.month, vStep.at.day - vDays, pHour).isAfter(pNow))
+        PaperReminder(
+          at: DateTime(vStep.at.year, vStep.at.month, vStep.at.day - vDays, pHour),
+          kind: PaperReminderKind.rightStep,
+          person: '',
+          days: vDays,
+          years: vStep.years,
+        ),
+  ];
 }
