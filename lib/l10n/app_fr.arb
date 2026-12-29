@@ -1063,6 +1063,8 @@
   "@loansRemaining": {"placeholders": {"amount": {"type": "String"}, "month": {"type": "String"}}},
   "loansInterestPaid": "Intérêts déjà payés : {amount}",
   "@loansInterestPaid": {"placeholders": {"amount": {"type": "String"}}},
+  "loansInterestYear": "Intérêts payés en {year} : {amount}",
+  "@loansInterestYear": {"placeholders": {"year": {"type": "int"}, "amount": {"type": "String"}}},
   "loansFreed": "Libère {amount} par mois à la fin",
   "@loansFreed": {"placeholders": {"amount": {"type": "String"}}},
   "loansName": "Nom",
