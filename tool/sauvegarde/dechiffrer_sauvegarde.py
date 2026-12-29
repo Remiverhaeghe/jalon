@@ -6,9 +6,13 @@ La sauvegarde est chiffrée pour une clé de récupération que l'appli a montr�
 (voir lib/logic/recovery_crypto.dart). Le script écrit le contenu en clair (le même JSON que la
 sauvegarde chiffrée par mot de passe, une fois ouverte) à côté du fichier, lisible par vous seul.
 Un fichier `jalon-papier-…json` (un papier envoyé seul depuis l'appli) est réécrit tel qu'il était
-(PDF ou photo), sous son nom d'origine.
+(PDF ou photo), sous son nom et dans ses sous-dossiers (sujet, sorte, année : « Travail\\Bulletin de
+paie\\2026\\Bulletin de paie 2026-04.pdf ») ; un papier déjà rangé n'est jamais écrasé.
 
     python3 dechiffrer_sauvegarde.py jalon-sauvegarde-hebdo-20261218-120000.json
+    python3 dechiffrer_sauvegarde.py jalon-papier-*.json --sortie D:\\Jalon
+
+Plusieurs fichiers se déchiffrent d'un coup : la clé n'est demandée qu'une fois.
 
 La clé est demandée sans être affichée : elle ne passe ni par la ligne de commande ni par un
 historique. Dépendance : `pip install cryptography`.
@@ -19,6 +23,7 @@ import base64
 import getpass
 import json
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -79,38 +84,70 @@ def ecrire_octets_prive(chemin: Path, octets: bytes) -> None:
         fichier.write(octets)
 
 
-def papier_de(clair: str) -> tuple[str, bytes] | None:
-    """Nom et contenu du papier quand [clair] est l'enveloppe d'un papier envoyé seul, sinon None."""
+_INTERDITS = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
+
+
+def nom_sur(brut: object) -> str:
+    """Un nom de fichier ou de dossier sans rien qui sorte du dossier de rangement ni gêne Windows."""
+    nom = _INTERDITS.sub("", str(brut)).strip().strip(".")
+    return "" if nom in ("", ".", "..") else nom[:120]
+
+
+def papier_de(clair: str) -> tuple[Path, bytes] | None:
+    """Chemin relatif (sous-dossiers puis nom) et contenu du papier quand [clair] est l'enveloppe
+    d'un papier envoyé seul, sinon None. Aucun morceau du chemin ne peut remonter ou sortir."""
     try:
         racine = json.loads(clair)
         papier = racine["papier"]
-        nom = Path(str(papier["nom"])).name
-        return (nom, base64.b64decode(papier["donnees"], validate=True)) if nom else None
-    except (ValueError, KeyError, TypeError):
+        nom = nom_sur(Path(str(papier["nom"])).name)
+        dossiers = papier.get("dossier", [])
+        if not nom or not isinstance(dossiers, list):
+            return None
+        morceaux = [m for m in (nom_sur(d) for d in dossiers) if m]
+        return (Path(*morceaux, nom), base64.b64decode(papier["donnees"], validate=True))
+    except (ValueError, KeyError, TypeError, AttributeError):
         return None
+
+
+def chemin_libre(chemin: Path) -> Path:
+    """[chemin], ou le même avec « (2) », « (3) »… : un papier déjà rangé n'est jamais écrasé."""
+    if not chemin.exists():
+        return chemin
+    for rang in range(2, 1000):
+        autre = chemin.with_name(f"{chemin.stem} ({rang}){chemin.suffix}")
+        if not autre.exists():
+            return autre
+    raise OSError("trop de fichiers du même nom")
+
+
+def ranger(fichier: Path, cle: str, sortie: Path | None) -> bool:
+    """Déchiffre [fichier] : un papier est rangé dans ses sous-dossiers, le reste écrit à côté."""
+    try:
+        clair = dechiffrer(fichier.read_text(encoding="utf-8"), cle)
+    except (SauvegardeIllisible, OSError, UnicodeDecodeError) as erreur:
+        print(f"Impossible ({fichier.name}) : {erreur}", file=sys.stderr)
+        return False
+    papier = papier_de(clair)
+    if papier is not None:
+        destination = chemin_libre((sortie or fichier.parent) / papier[0])
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        ecrire_octets_prive(destination, papier[1])
+        print(f"Papier déchiffré : {destination}")
+        return True
+    destination = (sortie or fichier.parent) / (fichier.stem + "-clair.json")
+    ecrire_prive(destination, clair)
+    print(f"Sauvegarde déchiffrée : {destination}")
+    return True
 
 
 def main(arguments: list[str] | None = None) -> int:
     lecteur = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    lecteur.add_argument("fichier", type=Path, help="jalon-sauvegarde-hebdo-….json")
-    lecteur.add_argument("--sortie", type=Path, help="fichier de sortie (par défaut : à côté)")
+    lecteur.add_argument("fichiers", type=Path, nargs="+", help="jalon-sauvegarde-hebdo-….json")
+    lecteur.add_argument("--sortie", type=Path, help="dossier de rangement (par défaut : à côté)")
     options = lecteur.parse_args(arguments)
     cle = getpass.getpass("Clé de récupération : ")
-    try:
-        clair = dechiffrer(options.fichier.read_text(encoding="utf-8"), cle)
-    except (SauvegardeIllisible, OSError, UnicodeDecodeError) as erreur:
-        print(f"Impossible : {erreur}", file=sys.stderr)
-        return 1
-    papier = papier_de(clair)
-    if papier is not None:
-        sortie = options.sortie or options.fichier.with_name(papier[0])
-        ecrire_octets_prive(sortie, papier[1])
-        print(f"Papier déchiffré : {sortie}")
-        return 0
-    sortie = options.sortie or options.fichier.with_name(options.fichier.stem + "-clair.json")
-    ecrire_prive(sortie, clair)
-    print(f"Sauvegarde déchiffrée : {sortie}")
-    return 0
+    reussis = [ranger(fichier, cle, options.sortie) for fichier in options.fichiers]
+    return 0 if all(reussis) else 1
 
 
 if __name__ == "__main__":

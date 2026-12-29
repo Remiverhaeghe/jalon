@@ -104,6 +104,56 @@ class TestDechiffrer(unittest.TestCase):
             self.assertEqual(sortie.read_bytes(), contenu)
             self.assertEqual(stat.S_IMODE(sortie.stat().st_mode), 0o600)
 
+    def _enveloppe(self, nom, dossier, contenu=b"%PDF fictif"):
+        papier = {"nom": nom, "donnees": base64.b64encode(contenu).decode()}
+        if dossier is not None:
+            papier["dossier"] = dossier
+        return json.dumps({"papier": papier})
+
+    def test_un_papier_se_range_dans_ses_sous_dossiers(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            fichier = Path(dossier) / "jalon-papier-1.json"
+            clair = self._enveloppe("Bulletin 2026-04.pdf", ["Travail", "Bulletin", "2026"])
+            fichier.write_text(chiffrer(clair, self.graine), encoding="utf-8")
+            with mock.patch("getpass.getpass", return_value=self.cle):
+                self.assertEqual(outil.main([str(fichier)]), 0)
+            sortie = Path(dossier) / "Travail" / "Bulletin" / "2026" / "Bulletin 2026-04.pdf"
+            self.assertEqual(sortie.read_bytes(), b"%PDF fictif")
+
+    def test_un_papier_deja_range_n_est_jamais_ecrase(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            fichier = Path(dossier) / "jalon-papier-1.json"
+            fichier.write_text(chiffrer(self._enveloppe("a.pdf", ["Maison"]), self.graine), encoding="utf-8")
+            (Path(dossier) / "Maison").mkdir()
+            (Path(dossier) / "Maison" / "a.pdf").write_bytes(b"ancien")
+            with mock.patch("getpass.getpass", return_value=self.cle):
+                self.assertEqual(outil.main([str(fichier)]), 0)
+            self.assertEqual((Path(dossier) / "Maison" / "a.pdf").read_bytes(), b"ancien")
+            self.assertEqual((Path(dossier) / "Maison" / "a (2).pdf").read_bytes(), b"%PDF fictif")
+
+    def test_aucun_morceau_du_chemin_ne_sort_du_dossier(self):
+        chemin, _ = outil.papier_de(self._enveloppe("..\\x.pdf", ["..", "a/b", "C:", "."]))
+        self.assertEqual(chemin, Path("ab", "C", "x.pdf"))
+        self.assertFalse(chemin.is_absolute())
+        self.assertNotIn("..", chemin.parts)
+
+    def test_un_dossier_qui_n_est_pas_une_liste_est_refuse(self):
+        self.assertIsNone(outil.papier_de(self._enveloppe("a.pdf", "Travail")))
+
+    def test_plusieurs_fichiers_une_seule_cle_et_un_dossier_de_sortie(self):
+        with tempfile.TemporaryDirectory() as dossier, tempfile.TemporaryDirectory() as ailleurs:
+            noms = []
+            for rang in (1, 2):
+                fichier = Path(dossier) / f"jalon-papier-{rang}.json"
+                clair = self._enveloppe(f"p{rang}.pdf", ["Argent"])
+                fichier.write_text(chiffrer(clair, self.graine), encoding="utf-8")
+                noms.append(str(fichier))
+            with mock.patch("getpass.getpass", return_value=self.cle) as demande:
+                self.assertEqual(outil.main([*noms, "--sortie", ailleurs]), 0)
+                demande.assert_called_once()
+            self.assertTrue((Path(ailleurs) / "Argent" / "p1.pdf").exists())
+            self.assertTrue((Path(ailleurs) / "Argent" / "p2.pdf").exists())
+
     def test_papier_de_refuse_ce_qui_n_est_pas_une_enveloppe(self):
         for texte in ("pas du json", "[]", '{"papier":{}}', '{"papier":{"nom":"","donnees":""}}'):
             self.assertIsNone(outil.papier_de(texte))

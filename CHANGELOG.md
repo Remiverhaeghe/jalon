@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Papiers envoyés au PC : le script de déchiffrement les range dans de vrais sous-dossiers (sujet, sorte, année), sous un nom qui dit le papier, sans jamais écraser un papier déjà rangé ; plusieurs fichiers d'un coup avec une seule saisie de la clé, et `--sortie` pour choisir le dossier.
 - Bulletins : un changement de coefficient, de position, de statut, d'emploi ou d'employeur se lit en tête de la carte du poste (« Coefficient : de 120 à 150 »).
 - Accueil : un rappel doux quand le dernier avis d'impôt, la dernière attestation d'assurance ou le dernier relevé d'assurance vie rangés est trop ancien.
 - Papiers : une grille de tuiles par sujet (travail, argent, maison, impôts, identité, autres) avec le nombre de papiers et un point ambre quand il en manque, une recherche, et des noms de fichiers parlants à l'envoi au PC (« Maison - Quittance de loyer 2026-04.pdf »).

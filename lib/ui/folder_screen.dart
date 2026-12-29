@@ -335,6 +335,7 @@ class FolderScreen extends StatelessWidget {
     final vResult = await sendPaperToPc(
       pProofName: pPaper.proof!,
       pFileName: paperFileName(vTexts, pPaper),
+      pFolders: paperFolders(vTexts, pPaper),
       pProofs: papers.proofs!,
       pWeekly: weeklySend!,
       pBridgeStore: pcBridge!,

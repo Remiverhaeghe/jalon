@@ -38,6 +38,7 @@ Future<void> sendFolderToPc(
     final vResult = await sendPaperToPc(
       pProofName: vNames[vAt],
       pFileName: paperFileName(vTexts, vSent0[vAt]),
+      pFolders: paperFolders(vTexts, vSent0[vAt]),
       pProofs: vProofs,
       pWeekly: pWeekly,
       pBridgeStore: pBridge,

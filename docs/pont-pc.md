@@ -102,7 +102,19 @@ Sur chaque papier, « Envoyer au PC (chiffré) » dépose son fichier (PDF ou ph
 de récupération de l'envoi hebdomadaire, dans `jalon-papier-…json` : le nom ne dit rien du papier, et
 rien ne part sans cette clé (le bouton n'existe que si l'envoi hebdomadaire et le PC sont réglés).
 Sur le PC, `python3 tool/sauvegarde/dechiffrer_sauvegarde.py jalon-papier-….json` demande la clé et
-réécrit le fichier d'origine à côté, lisible par vous seul.
+réécrit le fichier d'origine, lisible par vous seul, dans des sous-dossiers qui reprennent ceux de
+l'appli : sujet, sorte, puis année pour ce qui revient chaque mois.
+
+```
+Jalon\
+  Travail\Bulletin de paie\2026\Bulletin de paie 2026-04.pdf
+  Maison et factures\Quittance de loyer\2026\Quittance de loyer 2026-04.pdf
+  Impôts\Avis d'impôt\Avis d'impôt 2026.pdf
+```
+
+Plusieurs fichiers se déchiffrent d'un coup (`jalon-papier-*.json`, la clé n'est demandée qu'une
+fois) et `--sortie D:\Jalon` choisit le dossier de rangement. Un papier déjà rangé n'est jamais
+écrasé : le suivant prend « (2) ». Aucun morceau du chemin ne peut sortir du dossier de rangement.
 
 ## Tout un dossier, et la dernière récupération
 

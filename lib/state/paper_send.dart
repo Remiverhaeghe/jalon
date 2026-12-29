@@ -14,7 +14,7 @@ enum PaperSendResult { sent, noKey, noBridge, missing, failed }
 
 /// Envoie le fichier d'un papier au PC, chiffré pour la clé de récupération de l'envoi
 /// hebdomadaire : il ne part jamais en clair, et rien ne part sans cette clé. Le nom du fichier
-/// déposé ne dit rien du papier.
+/// déposé ne dit rien du papier ; le nom et les sous-dossiers dits dans l'enveloppe, eux, le disent.
 Future<PaperSendResult> sendPaperToPc({
   required String pProofName,
   required ProofStore pProofs,
@@ -24,6 +24,7 @@ Future<PaperSendResult> sendPaperToPc({
   required DateTime pNow,
   String pTopic = 'papier',
   String? pFileName,
+  List<String> pFolders = const [],
 }) async {
   final vSend = await pWeekly.load();
   if (!vSend.isReady) {
@@ -39,7 +40,7 @@ Future<PaperSendResult> sendPaperToPc({
   }
   try {
     final vSealed = await encryptForRecovery(
-      paperEnvelopeJson(pFileName ?? pProofName, vBytes),
+      paperEnvelopeJson(pFileName ?? pProofName, vBytes, pFolders: pFolders),
       vSend.publicKey,
     );
     await pLink.send(vBridge, bridgeFileName(pTopic, 'json', pNow), utf8.encode(vSealed));
