@@ -339,9 +339,16 @@ class _StatementsScreenState extends State<StatementsScreen> {
       return;
     }
     final vHadLines = mergeStatements(_sources).isNotEmpty;
+    final vFiled = <int>{};
     for (var vAt = 0; vAt < vResult.files.length; vAt++) {
+      final vBefore = _sources.length;
       await _load(pTexts, vResult.files[vAt], pAppend: vAt > 0 || vHadLines);
+      if (_sources.length > vBefore) {
+        vFiled.add(vAt);
+      }
     }
+    // Un relevé lu passe dans l'historique du PC ; un relevé illisible reste dans la boîte
+    await archiveOnPc(vStore, widget.pcLink, vResult, vFiled);
   }
 
   /// Lit un relevé (PDF, CSV ou dossier chiffré) et l'ajoute à l'analyse.
