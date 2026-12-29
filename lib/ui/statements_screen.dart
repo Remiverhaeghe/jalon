@@ -73,6 +73,7 @@ import 'statements_rent_section.dart';
 import 'statements_sections.dart';
 import 'theme.dart';
 import 'expandable_text.dart';
+import 'plain_expansion.dart';
 
 /// Analyse de relevés de compte (export CSV ou PDF) : dépenses par famille, budgets, paiements
 /// qui reviennent, doublons, tendances. Rien n'est enregistré sauf les choix de famille et les
@@ -623,11 +624,10 @@ class _StatementsScreenState extends State<StatementsScreen> {
       children: [
         for (final (vAt, vGroup) in vGroups.indexed)
           if (vGroup.isNotEmpty)
-            ExpansionTile(
-              key: Key('statements-group-$vAt'),
-              leading: Icon(vTitles[vAt].$1),
-              title: Text(vTitles[vAt].$2),
-              tilePadding: EdgeInsets.zero,
+            PlainExpansion(
+              tileKey: Key('statements-group-$vAt'),
+              icon: vTitles[vAt].$1,
+              title: vTitles[vAt].$2,
               children: vGroup,
             ),
       ],
@@ -967,10 +967,10 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 child: _figures(pContext, vTexts, vFigures),
               ),
             if (vLines.isNotEmpty && widget.collapseDetail)
-              ExpansionTile(
-                key: const Key('statements-detail'),
-                title: Text(vTexts.statementsDetail),
-                tilePadding: EdgeInsets.zero,
+              PlainExpansion(
+                tileKey: const Key('statements-detail'),
+                icon: Icons.view_list_outlined,
+                title: vTexts.statementsDetail,
                 children: [_groupedDetail(pContext, vTexts, vLines, vSplit)],
               )
             else if (vLines.isNotEmpty)
