@@ -10,6 +10,7 @@ import '../logic/statement.dart' show parseSignedCents;
 import '../state/loans_store.dart';
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
+import 'borrowing_card.dart';
 
 /// Crédits suivis à la main : capital restant, fin, intérêts payés, et deux simulations (rembourser
 /// une somme d'avance, racheter à un autre taux). Tout reste sur le téléphone.
@@ -69,6 +70,7 @@ class LoansScreen extends StatelessWidget {
                   family: DueFamily.subscription,
                 ),
               for (final vLoan in vAll) _tile(pContext, vTexts, vLoan, money, vMonth),
+              BorrowingCard(loans: vAll, now: now),
             ],
           );
         },
@@ -84,6 +86,7 @@ class LoansScreen extends StatelessWidget {
     DateFormat pMonth,
   ) {
     final vState = loanState(pLoan, now);
+    final vLastYear = loanInterestInYear(pLoan, now.year - 1);
     final vDone = pLoan.principalCents == 0
         ? 1.0
         : 1 - vState.remainingCents / pLoan.principalCents;
@@ -106,6 +109,11 @@ class LoansScreen extends StatelessWidget {
             key: Key('loan-remaining-${pLoan.id}'),
           ),
           Text(pTexts.loansInterestPaid(pMoney(vState.interestPaidCents))),
+          if (vLastYear > 0)
+            Text(
+              pTexts.loansInterestYear(now.year - 1, pMoney(vLastYear)),
+              key: Key('loan-interest-year-${pLoan.id}'),
+            ),
           Text(
             pTexts.loansFreed(pMoney(pLoan.paymentCents)),
             key: Key('loan-freed-${pLoan.id}'),
