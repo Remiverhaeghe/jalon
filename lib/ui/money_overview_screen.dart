@@ -10,7 +10,9 @@ import '../state/settings_controller.dart';
 import 'advances_screen.dart';
 import 'holdings_screen.dart';
 import 'loans_screen.dart';
+import '../net/quote_link_default.dart';
 import 'placement_screen.dart';
+import 'real_worth_screen.dart';
 
 Color _lightColor(BuildContext pContext, MoneyLight pLight) => switch (pLight) {
   MoneyLight.good => Colors.green.shade400,
@@ -113,6 +115,17 @@ class MoneyOverviewScreen extends StatelessWidget {
                 pValue:
                     '${vTexts.placementLivretA} ${(settings.placementRates.first.rateBp / 100).toStringAsFixed(2)} %',
                 pOnTap: () => open(() => PlacementScreen(settings: settings)),
+              ),
+              _tile(
+                pContext,
+                pKey: const Key('money-real'),
+                pLight: null,
+                pIcon: Icons.balance_outlined,
+                pTitle: vTexts.realWorthTitle,
+                pValue: vTexts.realWorthTile,
+                pOnTap: () => open(
+                  () => RealWorthScreen(settings: settings, now: now, quotes: openQuoteLink()),
+                ),
               ),
               _tile(
                 pContext,
