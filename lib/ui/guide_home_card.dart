@@ -63,10 +63,7 @@ class GuideHomeCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      vTexts.guideTitle,
-                      style: Theme.of(pContext).textTheme.titleMedium,
-                    ),
+                    child: Text(vTexts.guideTitle, style: Theme.of(pContext).textTheme.titleMedium),
                   ),
                   Text(
                     '${vProgress.settled}/${vProgress.total}',

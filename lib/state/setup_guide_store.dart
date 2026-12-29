@@ -45,7 +45,8 @@ extension SetupGuideSettings on SettingsController {
   String? pFolderId,
 ) {
   final vFolders = pPapers.folders;
-  final vFolder = vFolders.where((pOne) => pOne.id == pFolderId).firstOrNull ?? vFolders.firstOrNull;
+  final vFolder =
+      vFolders.where((pOne) => pOne.id == pFolderId).firstOrNull ?? vFolders.firstOrNull;
   final vId = vFolder?.id ?? '';
   final vOwner = vFolder?.ownerId ?? '';
   final vPaper = guidePaperFacts(pPapers.data.papers, vId, pNow);
