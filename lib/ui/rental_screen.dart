@@ -4,7 +4,6 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/key_figures.dart';
 import '../logic/loan_rental.dart';
-import '../logic/loans.dart';
 import '../logic/money.dart';
 import '../logic/rental.dart';
 import '../logic/rental_reminder.dart';
