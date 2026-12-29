@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/net_worth.dart';
+import 'package:jalon/logic/real_worth.dart';
 import 'package:jalon/state/holding_costs_store.dart';
 import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/settings_controller.dart';
