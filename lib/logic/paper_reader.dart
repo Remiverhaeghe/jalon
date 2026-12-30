@@ -24,6 +24,7 @@ import 'product_sheet.dart';
 import 'payslip_job.dart';
 import 'statement_findings.dart';
 import 'statement_text.dart';
+import 'rent_receipt_reader.dart';
 import 'pension_reader.dart';
 
 /// Mots-clés de chaque sorte, écrits sans accent ni majuscule.
@@ -181,6 +182,8 @@ class PaperReading {
     this.settlement,
     this.productSheet,
     this.payslipJob,
+    this.rentReceipt,
+    this.leaseText = '',
     this.pension,
     this.statement,
   });
@@ -189,6 +192,10 @@ class PaperReading {
 
   /// Poste lu sur un bulletin (employeur, emploi, statut, coefficient, convention, entrée) ; null sinon.
   final JobFacts? payslipJob;
+
+  /// Loyer et charges d'une quittance, et le texte du papier pour retrouver le bail.
+  final RentReceiptReading? rentReceipt;
+  final String leaseText;
 
   /// La pension et l'année de départ d'une estimation de retraite.
   final PensionReading? pension;
@@ -419,6 +426,8 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     settlement: vKind == PaperKind.taxNotice ? readIncomeTaxSettlement(pText) : null,
     productSheet: vSheet,
     statement: vKind == PaperKind.bankStatement ? _readStatementFindings(pText) : null,
+    rentReceipt: vKind == PaperKind.rentReceipt ? readRentReceipt(pText) : null,
+    leaseText: vKind == PaperKind.rentReceipt ? pText : '',
     pension: switch (vKind == PaperKind.pensionStatement ? readPension(pText) : null) {
       final PensionReading vPension when !vPension.isEmpty => vPension,
       _ => null,

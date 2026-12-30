@@ -8,6 +8,8 @@ import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/loans_store.dart';
 import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/rental_lease.dart';
+import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/retirement.dart';
 import 'package:jalon/state/retirement_store.dart';
 import 'package:jalon/state/items_controller.dart';
@@ -199,6 +201,49 @@ Votre départ en 2060
     await runUndo(vUndo);
 
     expect(vSetup.settings.retirementPlan!.pensionCents, 100000);
+  });
+
+  test('une quittance de loyer note le loyer reçu du bail nommé, et annuler le retire', () async {
+    final vSetup = await _setup();
+    await vSetup.settings.setRental(
+      RentalData(
+        leases: [
+          RentalLease(
+            unitId: 'u1',
+            tenant: 'Camille Exemple',
+            start: DateTime(2026),
+            rentCents: 65000,
+          ),
+        ],
+      ),
+    );
+    final vUndo = <Future<void> Function()>[];
+    const vText = '''
+Quittance de loyer de novembre 2026
+Locataire : Camille Exemple
+Loyer : 650,00 €
+Charges : 50,00 €
+''';
+
+    final vDone = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.rentReceipt),
+      pReading: readPaper(vText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    expect(vDone, {PaperFill.rentPayment});
+    final vPay = vSetup.settings.rental.payments.single;
+    expect(
+      (vPay.unitId, vPay.month, vPay.rentCents, vPay.chargesCents),
+      ('u1', DateTime(2026, 11), 65000, 5000),
+    );
+
+    await runUndo(vUndo);
+
+    expect(vSetup.settings.rental.payments, isEmpty);
   });
 
   test('annuler retire un bulletin neuf et rend l\'ancien quand il y en avait un', () async {
