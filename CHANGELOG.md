@@ -4,6 +4,8 @@
 
 ### Modifié
 
+- Factures : une pastille verte (montants concordants) ou orange (à vérifier) s'affiche sur chaque facture d'énergie contrôlée à l'import.
+- Bulletins de paie : l'emploi, le statut et la date d'entrée se lisent aussi dans un tableau à en-têtes (valeur sous son étiquette), comme sur les bulletins d'ESAT.
 - Chèque énergie suivi dans le dossier : à qui il est remis (fournisseur, site en ligne, combustibles, bailleur social, établissement), un feu par chèque (à envoyer, pas encore vu sur une facture, partiellement ou entièrement déduit), et un à-faire quand une facture d'énergie ne montre pas la déduction attendue.
 - Factures : contrôle de cohérence à l'import (hors taxes plus TVA égale le total, net à payer égal total moins chèque énergie) ; tout concorde, le message le dit, sinon un à-faire s'ouvre.
 - Papiers : le courrier du chèque énergie est lu (montant annoncé) et ajoute un à-faire pour l'envoyer au fournisseur ; le « net à payer » se lit aussi sur les bulletins qui l'écrivent sur une ligne numérotée.

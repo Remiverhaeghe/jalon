@@ -39,6 +39,7 @@ import 'statements_screen.dart';
 import 'loan_file_section.dart';
 import 'tenant_file_section.dart';
 import '../state/settings_controller.dart';
+import 'bill_light.dart';
 import 'energy_cheque_section.dart';
 import '../state/items_controller.dart';
 import 'plain_expansion.dart';
@@ -799,6 +800,7 @@ class FolderScreen extends StatelessWidget {
     return ListTile(
       key: Key('paper-${pPaper.id}'),
       dense: true,
+      leading: billLight(pTexts, pPaper, settings),
       title: Text(
         '${paperKindLabel(pTexts, pPaper.kind)} ${periodText(pLocale, pPaper.period, pPaper.kind.cadence)}',
       ),

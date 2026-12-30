@@ -55,13 +55,16 @@ void main() {
     final vBook = const ChequeBook()
         .withSent('c', ChequeSent(to: ChequeRecipient.fuel, on: vOn))
         .withDeduction(ChequeDeduction(paperId: 'f', month: DateTime(2025, 12), cents: 500))
-        .withAmount('c', 15000);
+        .withAmount('c', 15000)
+        .withCheck('f', true);
 
     final vBack = ChequeBook.fromJson(vBook.toJson());
 
     expect(vBack.sent['c']!.to, ChequeRecipient.fuel);
     expect(vBack.deductions.single.cents, 500);
     expect(vBack.amounts['c'], 15000);
+    expect(vBack.checks['f'], isTrue);
+    expect(vBack.withCheck('f', null).checks, isEmpty);
     expect(ChequeBook.fromJson('x').sent, isEmpty);
     expect(
       ChequeBook.fromJson({

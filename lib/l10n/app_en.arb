@@ -141,6 +141,8 @@
   "billIncoherentTitle": "Bill to check: the amounts do not add up.",
   "chequeMissingTitle": "Energy voucher not seen on this bill: {amount} is still to be deducted.",
   "@chequeMissingTitle": {"placeholders": {"amount": {"type": "String"}}},
+  "billCheckedOk": "Amounts add up",
+  "billCheckedBad": "Amounts to check",
   "chequeSectionTitle": "Energy voucher",
   "chequeNotSent": "To send",
   "chequeSent": "Sent",
