@@ -13,6 +13,7 @@ import '../logic/rights_watch.dart';
 import '../logic/salary_trend.dart';
 import '../state/job_activity_store.dart';
 import '../state/settings_controller.dart';
+import 'activity_simulator_screen.dart';
 import 'leave_planner_screen.dart';
 import 'payslips_screen.dart';
 import 'rights_screen.dart';
@@ -184,7 +185,13 @@ class JobOverviewCard extends StatelessWidget {
     final vMinimum = vJob == null
         ? null
         : syntecMinimum(vJob, vOverview?.fullTimeGrossCents ?? vOverview?.grossCents, now);
-    final vStep = vProfile == null ? null : nextRightStep(vJob!.enteredOn, vProfile.isManager, now);
+    final vStep = vProfile == null
+        ? null
+        : nextRightStep(vJob!.enteredOn, vProfile.isManager, now, pWithinDays: 3650);
+    final vLevelNow = vJob == null ? null : syntecLevel(vJob.coefficient);
+    final vNextLevel = vJob == null || !isSyntec(vJob.convention)
+        ? null
+        : nextSyntecLevel(vJob.coefficient);
     final vGrade = [
       if (vJob?.status != null) vJob!.status!,
       if (vJob?.position != null) vTexts.jobPosition(vJob!.position!),
@@ -266,6 +273,18 @@ class JobOverviewCard extends StatelessWidget {
                       style: Theme.of(pContext).textTheme.titleSmall,
                     ),
                   ],
+                  if (vOverview.fullTimeGrossCents == null) const Spacer(),
+                  IconButton(
+                    key: const Key('job-ov-simulate'),
+                    icon: const Icon(Icons.tune),
+                    tooltip: vTexts.jobSimulate,
+                    onPressed: () => Navigator.of(pContext).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            ActivitySimulatorScreen(overview: vOverview, now: now, job: vJob),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ],
@@ -367,6 +386,16 @@ class JobOverviewCard extends StatelessWidget {
                 vTexts.rightStepSoon(
                   MaterialLocalizations.of(pContext).formatShortDate(vStep.at),
                   vStep.years,
+                ),
+              ),
+            if (vNextLevel != null && vLevelNow != null)
+              _line(
+                pContext,
+                'job-ov-next-level',
+                Icons.trending_up,
+                vTexts.jobNextLevel(
+                  vNextLevel.coefficient,
+                  money(vNextLevel.minimumCents - vLevelNow.minimumCents),
                 ),
               ),
             if (leaveBelowMinimum(vProfile, vLast))

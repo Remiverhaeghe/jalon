@@ -105,4 +105,14 @@ void main() {
       expect(vDecember.verdict, MinimumVerdict.above);
     });
   });
+
+  test('le niveau suivant de la grille, dans la même famille', () {
+    expect(nextSyntecLevel('240')?.coefficient, 250);
+    expect(nextSyntecLevel('coeff. 95')?.coefficient, 100);
+    expect(nextSyntecLevel('450')?.coefficient, 500);
+    expect(nextSyntecLevel('500'), isNull);
+    expect(nextSyntecLevel('270'), isNull);
+    expect(nextSyntecLevel('inconnu'), isNull);
+    expect(nextSyntecLevel(null), isNull);
+  });
 }

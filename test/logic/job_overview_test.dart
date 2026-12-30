@@ -100,6 +100,21 @@ void main() {
     expect(payslipFromJson(payslipToJson(vSlip))!.netBeforeTaxCents, 150000);
   });
 
+  test('le taux simulé : brut proportionnel à temps plein, net au même rapport', () {
+    final vOne = jobOverview([_slip(2026, 11, gross: 160000, net: 120000)], pActivityPercent: 80)!;
+
+    final vFull = simulateActivity(vOne, 100)!;
+    expect(vFull.grossCents, 200000);
+    expect(vFull.netCents, 150000);
+    final vHalf = simulateActivity(vOne, 50)!;
+    expect(vHalf.grossCents, 100000);
+    expect(vHalf.netCents, 75000);
+    expect(simulateActivity(vOne, 80)!.grossCents, 160000);
+    expect(simulateActivity(vOne, 5), isNull);
+    expect(simulateActivity(jobOverview([_slip(2026, 11)])!, 80), isNull);
+    expect(simulateActivity(jobOverview([_slip(2026, 11, gross: 100000)])!, 90)!.netCents, isNull);
+  });
+
   test('le taux d\'activité et le prélèvement écrits sur le bulletin se lisent', () {
     final vSlip = readPayslip(
       'Salaire de base 121,34 12.0000 1 456.08\n'
