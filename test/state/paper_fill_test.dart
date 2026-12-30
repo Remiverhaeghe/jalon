@@ -8,6 +8,7 @@ import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/loans_store.dart';
 import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/payslips.dart';
 import 'package:jalon/logic/rental_lease.dart';
 import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/retirement.dart';
@@ -244,6 +245,36 @@ Charges : 50,00 €
     await runUndo(vUndo);
 
     expect(vSetup.settings.rental.payments, isEmpty);
+  });
+
+  test('une estimation crée le plan de retraite d\'après le dernier bulletin', () async {
+    final vSetup = await _setup();
+    await vSetup.settings.setPayslip(
+      PayslipFacts(period: DateTime(2026, 10), netCents: 280000),
+    );
+    final vUndo = <Future<void> Function()>[];
+    const vText = '''
+Estimation retraite
+Montant mensuel brut estimé : 1 450,00 €
+Votre départ en 2060
+''';
+
+    final vDone = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.pensionStatement),
+      pReading: readPaper(vText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    expect(vDone, {PaperFill.pension});
+    expect(vSetup.settings.retirementPlan!.incomeCents, 280000);
+    expect(vSetup.settings.retirementPlan!.pensionCents, 145000);
+
+    await runUndo(vUndo);
+
+    expect(vSetup.settings.retirementPlan, isNull);
   });
 
   test('annuler retire un bulletin neuf et rend l\'ancien quand il y en avait un', () async {

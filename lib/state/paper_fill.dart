@@ -265,6 +265,28 @@ Future<Set<PaperFill>> fillFromPaper({
       rDone.add(PaperFill.pension);
     }
   }
+  if (vPension != null && vPlan == null && vPension.monthlyCents != null) {
+    final vOwnerOfPaper = pFolders
+        .where((pFolder) => pFolder.id == pPaper.folderId)
+        .map((pFolder) => pFolder.ownerId)
+        .firstOrNull;
+    final vSlips = [
+      for (final vSlip in pSettings.payslips)
+        if (vSlip.ownerId == (vOwnerOfPaper ?? '') && (vSlip.netCents ?? 0) > 0) vSlip,
+    ]..sort((pA, pB) => pB.period.compareTo(pA.period));
+    final vYear = vPension.departYear;
+    if (vSlips.isNotEmpty && vYear != null) {
+      await pSettings.setRetirementPlan(
+        RetirementPlan(
+          incomeCents: vSlips.first.netCents!,
+          pensionCents: vPension.monthlyCents!,
+          yearsLeft: (vYear - pPapers.now.year).clamp(0, 60),
+        ),
+      );
+      pUndo?.add(() => pSettings.setRetirementPlan(null));
+      rDone.add(PaperFill.pension);
+    }
+  }
   final vBill = pReading.invoice;
   if (pItems != null && vBill != null && pReading.homeInsurance == null) {
     final vMatch = matchSubscriptionByVendor(pItems.allItems, vBill.vendor!);
