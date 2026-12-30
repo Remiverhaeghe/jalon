@@ -1,0 +1,45 @@
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:image/image.dart' as img;
+
+/// Plus grand côté gardé : au-delà, la lecture ralentit sans gagner en netteté.
+const _maxSide = 2600;
+
+/// Prépare une photo de papier pour la lecture : redressée selon son orientation, réduite, en
+/// niveaux de gris et au contraste étiré. Écrit une copie à côté de [pPath] et rend son adresse ;
+/// null quand l'image ne se décode pas. Tout se passe sur le téléphone ; l'appelant supprime la
+/// copie après lecture.
+Future<String?> enhancePhoto(String pPath) async {
+  try {
+    final vBytes = await File(pPath).readAsBytes();
+    final vOut = await compute(_enhanceBytes, vBytes);
+    if (vOut == null) {
+      return null;
+    }
+    final vFile = File('$pPath.clair.jpg');
+    await vFile.writeAsBytes(vOut, flush: true);
+
+    return vFile.path;
+  } on Object {
+    return null;
+  }
+}
+
+Uint8List? _enhanceBytes(Uint8List pBytes) {
+  var vImage = img.decodeImage(pBytes);
+  if (vImage == null) {
+    return null;
+  }
+  vImage = img.bakeOrientation(vImage);
+  if (math.max(vImage.width, vImage.height) > _maxSide) {
+    vImage = vImage.width >= vImage.height
+        ? img.copyResize(vImage, width: _maxSide)
+        : img.copyResize(vImage, height: _maxSide);
+  }
+  vImage = img.grayscale(vImage);
+  vImage = img.normalize(vImage, min: 0, max: 255);
+
+  return Uint8List.fromList(img.encodeJpg(vImage, quality: 92));
+}

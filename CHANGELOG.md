@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Photos : quand la première lecture d'un papier photographié est maigre, la photo est redressée, mise en niveaux de gris et contrastée, puis relue ; la lecture la plus fournie est gardée (tout sur le téléphone).
 - Papiers : « Résumé de l'année » (icône dans la barre) : papiers gardés, net perçu sur les bulletins, chèques énergie reçus et factures contrôlées, année par année.
 - Papiers : quatre pastilles chiffrées en tête (papiers manquants, à-faire ouverts, factures à vérifier, chèques énergie à suivre), vertes à zéro, oranges sinon.
 - Chèque énergie : la date limite écrite sur le courrier fixe l'échéance (le 31 mars de l'année suivante à défaut).

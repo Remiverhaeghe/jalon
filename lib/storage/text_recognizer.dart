@@ -1,11 +1,14 @@
+import 'dart:io';
+
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
+
+import '../logic/photo_quality.dart';
+import 'photo_enhance.dart';
 
 /// Lit le texte d'une photo rangée à l'adresse [pPath] ; null quand rien n'est lisible.
 typedef TextRecognizerFn = Future<String?> Function(String pPath);
 
-/// Reconnaissance de texte de ML Kit (alphabet latin), faite sur le téléphone : le modèle est
-/// embarqué dans l'appli, aucune image ne part sur Internet.
-Future<String?> recognizeSystemText(String pPath) async {
+Future<String?> _read(String pPath) async {
   final vRecognizer = TextRecognizer();
   try {
     final vResult = await vRecognizer.processImage(InputImage.fromFilePath(pPath));
@@ -13,5 +16,29 @@ Future<String?> recognizeSystemText(String pPath) async {
     return vResult.text.trim().isEmpty ? null : vResult.text;
   } finally {
     await vRecognizer.close();
+  }
+}
+
+/// Reconnaissance de texte de ML Kit (alphabet latin), faite sur le téléphone : le modèle est
+/// embarqué dans l'appli, aucune image ne part sur Internet. Quand la première lecture est maigre,
+/// la photo est redressée, mise en niveaux de gris et contrastée, puis relue : la plus fournie des
+/// deux lectures est gardée.
+Future<String?> recognizeSystemText(String pPath) async {
+  final vFirst = await _read(pPath);
+  if (!needsEnhancement(vFirst)) {
+    return vFirst;
+  }
+  final vClear = await enhancePhoto(pPath);
+  if (vClear == null) {
+    return vFirst;
+  }
+  try {
+    return betterReading(vFirst, await _read(vClear));
+  } finally {
+    try {
+      await File(vClear).delete();
+    } on Object {
+      // La copie est temporaire : un échec de suppression ne change pas la lecture.
+    }
   }
 }
