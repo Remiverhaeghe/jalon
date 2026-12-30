@@ -2452,7 +2452,7 @@
   "@jobMinimumOk": {"placeholders": {"minimum": {"type": "String"}}},
   "jobMinimumLow": "Gross below the collective agreement minimum ({minimum}): {gap} short, worth checking (full time, bonuses included)",
   "@jobMinimumLow": {"placeholders": {"minimum": {"type": "String"}, "gap": {"type": "String"}}},
-  "rightsTitle": "My Syntec rights",
+  "rightsTitle": "My rights",
   "rightsOpen": "My rights",
   "rightsNote": "Agreement figures noted at the end of 2026: the official text prevails.",
   "rightGroupPay": "Bonuses",
