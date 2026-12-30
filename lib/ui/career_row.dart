@@ -7,11 +7,20 @@ import 'stat_tile.dart';
 /// L'évolution de carrière en un coup d'œil : la jauge entre le niveau de la grille et le suivant,
 /// puis la dernière hausse, le nombre de hausses sur deux ans et l'ancienneté.
 class CareerRow extends StatelessWidget {
-  const CareerRow({super.key, required this.status, required this.now, this.grossChangePermille});
+  const CareerRow({
+    super.key,
+    required this.status,
+    required this.now,
+    this.grossChangePermille,
+    this.streakMonths = 0,
+  });
 
   final CareerStatus status;
   final DateTime now;
   final int? grossChangePermille;
+
+  /// Mois d'affilée où deux signaux au moins sont allumés.
+  final int streakMonths;
 
   @override
   Widget build(BuildContext pContext) {
@@ -72,6 +81,12 @@ class CareerRow extends StatelessWidget {
                       pContext,
                     ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
                   ),
+                  if (streakMonths >= 3)
+                    Text(
+                      vTexts.careerSearchSince(streakMonths),
+                      key: const Key('career-streak'),
+                      style: Theme.of(pContext).textTheme.bodySmall,
+                    ),
                   for (final vSignal in vSignals)
                     Chip(
                       key: Key('career-signal-${vSignal.name}'),

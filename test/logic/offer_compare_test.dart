@@ -68,4 +68,40 @@ void main() {
       isNull,
     );
   });
+
+  test('avantages et congés : net plus avantages à temps plein, écart de jours', () {
+    final vOffer = compareOffer(
+      pOverview: _overview(),
+      pAnnualGrossCents: 4320000,
+      pBenefitsCents: 10000,
+      pCurrentBenefitsCents: 4000,
+      pLeaveDays: 27,
+      pCurrentLeaveDays: 25,
+    )!;
+
+    expect(vOffer.totalDiffCents, 51000);
+    expect(vOffer.leaveDiffDays, 2);
+  });
+
+  test('sans net ou sans congés renseignés : pas d\'écart total ni de jours', () {
+    final vNoNet = compareOffer(
+      pOverview: _overview(net: null),
+      pAnnualGrossCents: 4320000,
+      pLeaveDays: 27,
+    )!;
+
+    expect(vNoNet.totalDiffCents, isNull);
+    expect(vNoNet.leaveDiffDays, isNull);
+  });
+
+  test('à temps partiel, le net se compare à temps plein des deux côtés', () {
+    final vOffer = compareOffer(
+      pOverview: _overview(gross: 240000, net: 180000, activity: 80, full: 300000),
+      pAnnualGrossCents: 3456000,
+      pActivityPercent: 80,
+    )!;
+
+    expect(vOffer.monthlyGrossCents, 288000);
+    expect(vOffer.totalDiffCents, 45000);
+  });
 }

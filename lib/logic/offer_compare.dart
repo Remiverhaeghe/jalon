@@ -21,6 +21,8 @@ class OfferComparison {
     required this.verdict,
     this.monthlyNetCents,
     this.aboveMinimum,
+    this.totalDiffCents,
+    this.leaveDiffDays,
   });
 
   /// Brut mensuel de l'offre à son taux d'activité.
@@ -40,6 +42,12 @@ class OfferComparison {
 
   /// Vrai quand l'offre à temps plein atteint le minimum du niveau actuel ; null hors grille.
   final bool? aboveMinimum;
+
+  /// Écart mensuel net + avantages entre l'offre et aujourd'hui, à temps plein ; null sans net lu.
+  final int? totalDiffCents;
+
+  /// Jours de congés par an de l'offre moins ceux d'aujourd'hui ; null si l'un manque.
+  final int? leaveDiffDays;
 }
 
 /// Compare l'offre à [pOverview]. [pMonths] vaut 12 ou 13 ; [pMinimumCents] est le minimum à temps
@@ -51,6 +59,10 @@ OfferComparison? compareOffer({
   int pMonths = 12,
   int pActivityPercent = 100,
   int? pMinimumCents,
+  int pBenefitsCents = 0,
+  int pCurrentBenefitsCents = 0,
+  int? pLeaveDays,
+  int? pCurrentLeaveDays,
 }) {
   final vGross = pOverview.grossCents;
   if (vGross == null ||
@@ -66,6 +78,13 @@ OfferComparison? compareOffer({
   final vDiff = vFull - vCurrent;
   final vPermille = (vDiff * 1000 / vCurrent).round();
   final vNet = pOverview.netCents;
+  final vOfferNet = vNet == null ? null : (vNet * vMonthly / vGross).round();
+  int? vTotal;
+  if (vOfferNet != null) {
+    final vOfferNetFull = (vOfferNet * 100 / pActivityPercent).round();
+    final vCurrentNetFull = (vNet! * vCurrent / vGross).round();
+    vTotal = vOfferNetFull + pBenefitsCents - vCurrentNetFull - pCurrentBenefitsCents;
+  }
 
   return OfferComparison(
     monthlyGrossCents: vMonthly,
@@ -76,7 +95,11 @@ OfferComparison? compareOffer({
     verdict: vPermille.abs() <= offerSimilarPermille
         ? OfferVerdict.similar
         : (vPermille > 0 ? OfferVerdict.above : OfferVerdict.below),
-    monthlyNetCents: vNet == null ? null : (vNet * vMonthly / vGross).round(),
+    monthlyNetCents: vOfferNet,
     aboveMinimum: pMinimumCents == null ? null : vFull >= pMinimumCents,
+    totalDiffCents: vTotal,
+    leaveDiffDays: pLeaveDays == null || pCurrentLeaveDays == null
+        ? null
+        : pLeaveDays - pCurrentLeaveDays,
   );
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
 import '../logic/career.dart';
+import '../logic/career_watch.dart';
 import '../logic/convention_minimum.dart';
 import '../logic/convention_rights.dart';
 import '../logic/convention_rights_job.dart';
@@ -410,6 +411,12 @@ class JobOverviewCard extends StatelessWidget {
               ),
               now: now,
               grossChangePermille: vOverview?.grossChangePermille,
+              streakMonths: searchStreakMonths(
+                pJob: vJob,
+                pSlips: slips,
+                pActivityPercent: vActivity,
+                pNow: now,
+              ),
             ),
             if (leaveBelowMinimum(vProfile, vLast))
               _line(
@@ -444,8 +451,12 @@ class JobOverviewCard extends StatelessWidget {
                     label: Text(vTexts.offerTitle),
                     onPressed: () => Navigator.of(pContext).push(
                       MaterialPageRoute<void>(
-                        builder: (_) =>
-                            OfferCompareScreen(overview: vOverview!, now: now, job: vJob),
+                        builder: (_) => OfferCompareScreen(
+                          overview: vOverview!,
+                          now: now,
+                          job: vJob,
+                          currentLeaveDays: settings.payslipLeaveCenti ~/ 100,
+                        ),
                       ),
                     ),
                   ),
