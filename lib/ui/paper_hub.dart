@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/paper_tree.dart';
 import '../logic/papers.dart';
+import '../state/papers_controller.dart';
 import 'paper_category_text.dart';
 import 'paper_text.dart';
 
@@ -10,7 +11,14 @@ import 'paper_text.dart';
 /// point ambre quand il en manque), une recherche, puis la liste du sujet touché. Sans choix, tout
 /// s'affiche tant qu'il y a peu de papiers.
 class PaperHub extends StatefulWidget {
-  const PaperHub({super.key, required this.papers, required this.missing, required this.tile});
+  const PaperHub({
+    super.key,
+    required this.papers,
+    required this.missing,
+    required this.tile,
+    this.controller,
+    this.folderId = '',
+  });
 
   final List<Paper> papers;
 
@@ -19,6 +27,30 @@ class PaperHub extends StatefulWidget {
 
   /// Dessine la ligne d'un papier (ses boutons d'ouverture, de lecture, de suppression).
   final Widget Function(Paper) tile;
+
+  /// Les papiers du dossier [folderId] : avec lui, on peut en cocher plusieurs pour les archiver,
+  /// les ranger dans un autre dossier ou les supprimer d'un coup.
+  final PapersController? controller;
+  final String folderId;
+
+  bool get canSelect => controller != null;
+
+  List<(String, String)> get _moveTargets => [
+    for (final vFolder in controller?.folders ?? const <PaperFolder>[])
+      if (vFolder.id != folderId) (vFolder.id, vFolder.name),
+  ];
+
+  Future<void> _archive(List<Paper> pPapers) async {
+    for (final vPaper in pPapers) {
+      await controller!.setPaperArchived(vPaper.id, pArchived: true);
+    }
+  }
+
+  Future<void> _remove(List<Paper> pPapers) async {
+    for (final vPaper in pPapers) {
+      await controller!.removePaper(vPaper.id);
+    }
+  }
 
   /// Nombre de papiers jusqu'auquel tout s'affiche sans choisir de sujet.
   static const openLimit = 12;
@@ -30,6 +62,8 @@ class PaperHub extends StatefulWidget {
 class _PaperHubState extends State<PaperHub> {
   PaperCategory? _selected;
   var _query = '';
+  var _selecting = false;
+  final _picked = <String>{};
 
   bool _matches(AppLocalizations pTexts, Paper pPaper) {
     final vText = [
@@ -42,6 +76,128 @@ class _PaperHubState extends State<PaperHub> {
 
     return _query.toLowerCase().split(' ').where((pWord) => pWord.isNotEmpty).every(vText.contains);
   }
+
+  /// La ligne d'un papier : la ligne habituelle, ou une case à cocher en mode sélection.
+  Widget _row(AppLocalizations pTexts, Paper pPaper) => _selecting
+      ? CheckboxListTile(
+          key: Key('pick-${pPaper.id}'),
+          dense: true,
+          value: _picked.contains(pPaper.id),
+          title: Text(
+            '${paperKindLabel(pTexts, pPaper.kind)} '
+            '${periodText(Localizations.localeOf(context).languageCode, pPaper.period, pPaper.kind.cadence)}',
+          ),
+          onChanged: (pOn) => setState(() {
+            if (pOn ?? false) {
+              _picked.add(pPaper.id);
+            } else {
+              _picked.remove(pPaper.id);
+            }
+          }),
+        )
+      : widget.tile(pPaper);
+
+  List<Paper> get _chosen => [
+    for (final vPaper in widget.papers)
+      if (_picked.contains(vPaper.id)) vPaper,
+  ];
+
+  Future<void> _run(Future<void> Function(List<Paper>)? pAction) async {
+    final vChosen = _chosen;
+    if (pAction == null || vChosen.isEmpty) {
+      return;
+    }
+    await pAction(vChosen);
+    if (mounted) {
+      setState(() {
+        _picked.clear();
+        _selecting = false;
+      });
+    }
+  }
+
+  Future<void> _move(AppLocalizations pTexts) async {
+    final vTarget = await showModalBottomSheet<String>(
+      context: context,
+      builder: (pSheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (vId, vName) in widget._moveTargets)
+              ListTile(
+                key: Key('move-to-$vId'),
+                leading: const Icon(Icons.folder_outlined),
+                title: Text(vName),
+                onTap: () => Navigator.pop(pSheet, vId),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (vTarget != null) {
+      await _run(
+        (pPapers) => widget.controller!.movePapers({for (final v in pPapers) v.id}, vTarget),
+      );
+    }
+  }
+
+  Future<void> _delete(AppLocalizations pTexts) async {
+    final vCount = _picked.length;
+    final vOk = await showDialog<bool>(
+      context: context,
+      builder: (pDialog) => AlertDialog(
+        content: Text(pTexts.selectDeleteAsk(vCount)),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(pDialog, false),
+            child: Text(pTexts.papersCancel),
+          ),
+          FilledButton(
+            key: const Key('pick-delete-ok'),
+            onPressed: () => Navigator.pop(pDialog, true),
+            child: Text(pTexts.papersDeletePaper),
+          ),
+        ],
+      ),
+    );
+    if (vOk ?? false) {
+      await _run(widget._remove);
+    }
+  }
+
+  Widget _selectionBar(AppLocalizations pTexts) => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 12),
+    child: Row(
+      children: [
+        IconButton(
+          key: const Key('pick-all'),
+          icon: const Icon(Icons.select_all),
+          tooltip: pTexts.selectAll,
+          onPressed: () => setState(() => _picked.addAll(widget.papers.map((pOne) => pOne.id))),
+        ),
+        Expanded(child: Text(pTexts.selectedCount(_picked.length), key: const Key('pick-count'))),
+        IconButton(
+          key: const Key('pick-archive'),
+          icon: const Icon(Icons.inventory_2_outlined),
+          tooltip: pTexts.selectArchive,
+          onPressed: _picked.isEmpty ? null : () => _run(widget._archive),
+        ),
+        if (widget._moveTargets.isNotEmpty)
+          IconButton(
+            key: const Key('pick-move'),
+            icon: const Icon(Icons.drive_file_move_outlined),
+            tooltip: pTexts.selectMove,
+            onPressed: _picked.isEmpty ? null : () => _move(pTexts),
+          ),
+        IconButton(
+          key: const Key('pick-delete'),
+          icon: const Icon(Icons.delete_outline),
+          tooltip: pTexts.selectDelete,
+          onPressed: _picked.isEmpty ? null : () => _delete(pTexts),
+        ),
+      ],
+    ),
+  );
 
   Widget _branch(BuildContext pContext, AppLocalizations pTexts, PaperCategoryBranch pBranch) {
     final vStyle = Theme.of(pContext).textTheme;
@@ -67,7 +223,7 @@ class _PaperHubState extends State<PaperHub> {
                 style: vStyle.labelMedium,
               ),
             ),
-            for (final vPaper in vYear.papers) widget.tile(vPaper),
+            for (final vPaper in vYear.papers) _row(pTexts, vPaper),
           ],
         ],
       ],
@@ -100,6 +256,20 @@ class _PaperHubState extends State<PaperHub> {
             onChanged: (pValue) => setState(() => _query = pValue),
           ),
         ),
+        if (widget.canSelect)
+          Align(
+            alignment: Alignment.centerRight,
+            child: IconButton(
+              key: const Key('pick-toggle'),
+              icon: Icon(_selecting ? Icons.close : Icons.checklist),
+              tooltip: vTexts.selectPapers,
+              onPressed: () => setState(() {
+                _selecting = !_selecting;
+                _picked.clear();
+              }),
+            ),
+          ),
+        if (_selecting) _selectionBar(vTexts),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Wrap(
@@ -125,7 +295,7 @@ class _PaperHubState extends State<PaperHub> {
             for (final vOne in widget.papers)
               if (_matches(vTexts, vOne)) vOne,
           ]..sort((pA, pB) => pB.period.compareTo(pA.period)))
-            widget.tile(vPaper)
+            _row(vTexts, vPaper)
         else if (_selected != null || widget.papers.length <= PaperHub.openLimit)
           for (final vBranch in vShown) ...[
             Padding(

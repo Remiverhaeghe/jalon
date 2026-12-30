@@ -4,6 +4,9 @@
 
 ### Modifié
 
+- Mon emploi : la fiche d'entretien se range d'elle-même dans un dossier « Entretien » de la personne (créé au besoin), avec les bulletins de l'année et les justificatifs de revenus réunis en PDF.
+- Import par lot : le message final signale le nombre de papiers sans texte lu et de sorte non reconnue, en plus de ce qui a été rempli, avec « Annuler » comme avant.
+- Papiers : une sélection multiple dans la liste d'un dossier (icône à côté de la recherche) pour archiver, ranger dans un autre dossier ou supprimer plusieurs papiers d'un coup, avec confirmation avant la suppression.
 - Mon emploi : deux pastilles « depuis le dernier bulletin » (net et congés) ; un écran « Mon intéressement » qui donne le total de l'année et de l'année d'avant lu sur les bulletins, et ce qui reste perçu (après CSG/CRDS et impôt) ou placé (après CSG/CRDS seulement), sur un montant à saisir.
 - Import : la galerie s'ouvre dans le sélecteur de photos du système, où plusieurs photos se cochent d'un coup ; une photo choisie dans les relevés n'est plus lue comme un CSV, elle est gardée et classée comme les autres papiers ; une tuile « Photos » dans les relevés.
 - Mon emploi : sans bulletin ni poste, la carte reste visible dans Mon argent avec une invitation à ajouter un bulletin, au lieu de disparaître.

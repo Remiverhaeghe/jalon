@@ -722,6 +722,8 @@ class FolderScreen extends StatelessWidget {
                 if (vGroup.bank == null)
                   PaperHub(
                     papers: vGroup.papers,
+                    controller: papers,
+                    folderId: folderId,
                     missing: {for (final vKind in vByKind.keys) paperCategory(vKind)},
                     tile: (pPaper) => _paperTile(
                       pContext,
