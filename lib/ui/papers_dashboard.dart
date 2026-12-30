@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/energy_cheque.dart';
 import '../logic/papers_dashboard.dart';
 import '../state/energy_cheque_store.dart';
 import '../state/papers_controller.dart';
@@ -36,19 +37,16 @@ class PapersDashboard extends StatelessWidget {
         spacing: 12,
         runSpacing: 8,
         children: [
-          _dot(pContext, 'missing', Icons.report_gmailerrorred_outlined, vCounts.missing,
-              vTexts.dashboardMissing),
-          _dot(pContext, 'todos', Icons.checklist_outlined, vCounts.todos, vTexts.dashboardTodos),
-          _dot(pContext, 'bills', Icons.verified_outlined, vCounts.billsToCheck,
-              vTexts.dashboardBills),
-          _dot(pContext, 'cheques', Icons.bolt_outlined, vCounts.chequesOpen,
-              vTexts.dashboardCheques),
+          _dot('missing', Icons.report_gmailerrorred_outlined, vCounts.missing, vTexts.dashboardMissing),
+          _dot('todos', Icons.checklist_outlined, vCounts.todos, vTexts.dashboardTodos),
+          _dot('bills', Icons.verified_outlined, vCounts.billsToCheck, vTexts.dashboardBills),
+          _dot('cheques', Icons.bolt_outlined, vCounts.chequesOpen, vTexts.dashboardCheques),
         ],
       ),
     );
   }
 
-  Widget _dot(BuildContext pContext, String pKey, IconData pIcon, int pCount, String pLabel) {
+  Widget _dot(String pKey, IconData pIcon, int pCount, String pLabel) {
     final vColor = pCount == 0 ? Colors.green : Colors.orange;
 
     return Tooltip(

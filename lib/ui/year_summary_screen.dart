@@ -1,0 +1,94 @@
+import 'package:flutter/material.dart';
+
+import '../l10n/gen/app_localizations.dart';
+import '../logic/energy_cheque.dart';
+import '../logic/money.dart';
+import '../logic/year_summary.dart';
+import '../state/energy_cheque_store.dart';
+import '../state/papers_controller.dart';
+import '../state/settings_controller.dart';
+
+/// Résumé d'une année : papiers gardés, net perçu, chèques énergie reçus, factures contrôlées.
+class YearSummaryScreen extends StatefulWidget {
+  const YearSummaryScreen({
+    super.key,
+    required this.papers,
+    required this.settings,
+    required this.folderIds,
+    required this.now,
+  });
+
+  final PapersController papers;
+  final SettingsController? settings;
+  final Set<String> folderIds;
+  final DateTime now;
+
+  @override
+  State<YearSummaryScreen> createState() => _YearSummaryScreenState();
+}
+
+class _YearSummaryScreenState extends State<YearSummaryScreen> {
+  late int _year = widget.now.year;
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+    final vLanguage = Localizations.localeOf(pContext).languageCode;
+    final vSummary = summarizeYear(
+      pYear: _year,
+      pPapers: [for (final vId in widget.folderIds) ...widget.papers.papersFor(vId)],
+      pPayslips: widget.settings?.payslips ?? const [],
+      pBook: widget.settings?.chequeBook ?? const ChequeBook(),
+    );
+    String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(vTexts.yearSummaryTitle(_year)),
+        actions: [
+          IconButton(
+            key: const Key('year-before'),
+            icon: const Icon(Icons.skip_previous),
+            onPressed: () => setState(() => _year--),
+          ),
+          IconButton(
+            key: const Key('year-after'),
+            icon: const Icon(Icons.skip_next),
+            onPressed: _year >= widget.now.year ? null : () => setState(() => _year++),
+          ),
+        ],
+      ),
+      body: ListView(
+        children: [
+          ListTile(
+            key: const Key('summary-papers'),
+            leading: const Icon(Icons.folder_copy_outlined),
+            title: Text(vTexts.yearSummaryPapers),
+            trailing: Text('${vSummary.paperCount}'),
+          ),
+          ListTile(
+            key: const Key('summary-net'),
+            leading: const Icon(Icons.payments_outlined),
+            title: Text(vTexts.yearSummaryNet(vSummary.payslipCount)),
+            trailing: Text(money(vSummary.netCents)),
+          ),
+          ListTile(
+            key: const Key('summary-cheques'),
+            leading: const Icon(Icons.bolt_outlined),
+            title: Text(vTexts.yearSummaryCheques),
+            trailing: Text(money(vSummary.chequeCents)),
+          ),
+          ListTile(
+            key: const Key('summary-bills'),
+            leading: Icon(
+              vSummary.billsToCheck == 0 ? Icons.verified_outlined : Icons.warning_amber_outlined,
+              color: vSummary.billsToCheck == 0 ? Colors.green : Colors.orange,
+            ),
+            title: Text(vTexts.yearSummaryBills),
+            trailing: Text('${vSummary.billCount - vSummary.billsToCheck} / ${vSummary.billCount}'),
+          ),
+        ],
+      ),
+    );
+  }
+}

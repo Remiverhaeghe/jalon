@@ -24,6 +24,7 @@ import 'papers_dashboard.dart';
 import 'paper_text.dart';
 import 'profile_picker.dart';
 import 'payslips_screen.dart';
+import 'year_summary_screen.dart';
 import 'people_screen.dart';
 import 'borne_mark.dart';
 import 'ratio_chip.dart';
@@ -342,6 +343,24 @@ class PapersScreen extends StatelessWidget {
             icon: const Icon(Icons.drive_folder_upload_outlined),
             tooltip: vTexts.classeurImport,
             onPressed: () => importClasseur(pContext, papers, pickFile, pItems: items),
+          ),
+          IconButton(
+            key: const Key('open-year-summary'),
+            icon: const Icon(Icons.summarize_outlined),
+            tooltip: vTexts.yearSummaryOpen,
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => YearSummaryScreen(
+                  papers: papers,
+                  settings: settings,
+                  folderIds: {
+                    for (final vF in papers.foldersOfView(items?.view ?? const ProfileView.all()))
+                      vF.id,
+                  },
+                  now: papers.now,
+                ),
+              ),
+            ),
           ),
           IconButton(
             key: const Key('new-procedure'),
