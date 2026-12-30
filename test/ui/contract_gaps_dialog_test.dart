@@ -12,10 +12,8 @@ void main() {
         Builder(
           builder: (pContext) => TextButton(
             key: const Key('open'),
-            onPressed: () => showContractGaps(pContext, [
-              ContractGap.salaryBelow,
-              ContractGap.hoursDiffer,
-            ]),
+            onPressed: () =>
+                showContractGaps(pContext, [ContractGap.salaryBelow, ContractGap.hoursDiffer]),
             child: const SizedBox(),
           ),
         ),

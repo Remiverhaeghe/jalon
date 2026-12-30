@@ -63,10 +63,9 @@ void main() {
     final vJob = JobFacts(asOf: now, convention: 'Syntec', coefficient: '170');
     const vContract = WorkContract(monthlyGrossCents: 200000);
 
-    expect(
-      contractGaps(pContract: vContract, pOverview: null, pJob: vJob, pNow: now),
-      [ContractGap.belowMinimum],
-    );
+    expect(contractGaps(pContract: vContract, pOverview: null, pJob: vJob, pNow: now), [
+      ContractGap.belowMinimum,
+    ]);
   });
 
   test('un temps de travail différent est signalé, 39 heures valent un temps plein', () {

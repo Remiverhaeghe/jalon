@@ -233,12 +233,7 @@ class JobOverviewCard extends StatelessWidget {
     final vRaise = raiseFacts(pStatus: vCareer, pGrid: vGrid, pNow: now);
     final vContract = workContractOf(settings, ownerId);
     final vTrialEnd = vContract?.trialEnd(vJob?.enteredOn);
-    final vGaps = contractGaps(
-      pContract: vContract,
-      pOverview: vOverview,
-      pJob: vJob,
-      pNow: now,
-    );
+    final vGaps = contractGaps(pContract: vContract, pOverview: vOverview, pJob: vJob, pNow: now);
     final vDigest = payslipDigest(slips);
     final vProfitLast = profitShareOfYear(slips, now.year - 1);
     final vLevelNow = vJob == null ? null : syntecLevel(vJob.coefficient);
