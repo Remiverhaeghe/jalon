@@ -103,7 +103,7 @@ void main() {
   test('sans salaire de base, le brut sans les primes sert ; un bulletin vide est ignoré', () {
     final vStatus = careerStatus(
       pJob: _job(entered: DateTime(2027)),
-      pSlips: const [
+      pSlips: [
         PayslipFacts(period: DateTime(2026, 1), grossCents: 250000, bonusCents: 50000),
         PayslipFacts(period: DateTime(2026, 2), grossCents: 210000),
         PayslipFacts(period: DateTime(2026, 3)),
