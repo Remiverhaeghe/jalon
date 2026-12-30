@@ -233,7 +233,7 @@ class JobOverviewCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                _ring(pContext, vActivity),
+                _ring(pContext, vOverview?.activityPercent ?? vActivity),
               ],
             ),
             if (vOverview?.grossCents != null) ...[
@@ -322,14 +322,17 @@ class JobOverviewCard extends StatelessWidget {
                         _days(vTexts, vOverview.leaveCurCenti!),
                         vTexts.jobCapLeave,
                       ),
-                    if (vOverview.taxCents != null)
+                    if (vOverview.taxCents != null || vOverview.taxRatePermille != null)
                       _stat(
                         pContext,
                         'job-pill-tax',
                         Icons.account_balance_outlined,
                         Colors.orange,
-                        '${money(vOverview.taxCents!)}'
-                            '${vOverview.taxRatePermille == null ? '' : ' · ${(vOverview.taxRatePermille! / 10).toStringAsFixed(1)} %'}',
+                        [
+                          if (vOverview.taxCents != null) money(vOverview.taxCents!),
+                          if (vOverview.taxRatePermille != null)
+                            '${(vOverview.taxRatePermille! / 10).toStringAsFixed(1)} %',
+                        ].join(' · '),
                         vTexts.jobCapTax,
                       ),
                   ];

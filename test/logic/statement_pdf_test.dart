@@ -159,6 +159,29 @@ void balanceTests() {
       expect(vCheck.ok, isFalse);
     });
 
+    test('le journal dit la forme de l\'écart, sans montant', () {
+      expect(checkLayoutBalances(page('3.100,00')).hints.single, contains('en trop (rang 1)'));
+      expect(checkLayoutBalances(page('3.112,50')).hints.single, contains('double'));
+      expect(checkLayoutBalances(page('3.000,00')).hints.single, contains('sans lien'));
+      expect(checkLayoutBalances(page('3.087,50')).hints, isEmpty);
+      expect(checkLayoutBalances(page('3.000,00')).hints.single, contains('2 opérations'));
+    });
+
+    test('le journal compte les lignes datées non lues et à deux montants', () {
+      final vHints = checkLayoutBalances(
+        page(
+          '3.000,00',
+          pExtra: [
+            '07/11/2026 07/11/2026 LIGNE SANS MONTANT FINAL',
+            _row('08/11/2026', 'REGLEMENT DEVISE TEST 12,00', '11,00'),
+          ].join('\n'),
+        ),
+      ).hints;
+
+      expect(vHints.single, contains('1 lignes datées non lues'));
+      expect(vHints.single, contains('1 lignes à deux montants'));
+    });
+
     test('les opérations sur titres rendent l\'intervalle incertain', () {
       final vCheck = checkLayoutBalances(
         page('3.087,50', pExtra: _row('06/11/2026', 'ACHAT 5 SOCIETE TEST', '300,00')),
