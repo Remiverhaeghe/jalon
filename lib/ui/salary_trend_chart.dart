@@ -22,7 +22,9 @@ class SalaryTrendChart extends StatelessWidget {
         key: const Key('salary-trend'),
         height: height,
         width: double.infinity,
-        child: CustomPaint(painter: _TrendPainter(points: points, color: vColor)),
+        child: CustomPaint(
+          painter: _TrendPainter(points: points, color: vColor),
+        ),
       ),
     );
   }
