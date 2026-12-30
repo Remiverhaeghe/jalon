@@ -7,6 +7,7 @@ import '../logic/weekly_send.dart';
 /// dernière récupération et le bouton de vérification.
 class StatementActionTile extends StatelessWidget {
   const StatementActionTile({
+    super.key,
     required this.tileKey,
     required this.icon,
     required this.label,

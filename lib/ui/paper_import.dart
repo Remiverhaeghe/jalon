@@ -50,6 +50,9 @@ Future<bool> importPaper(
     return false;
   }
   await ensureFirstFolder(pPapers, vTexts, items);
+  if (!pContext.mounted) {
+    return false;
+  }
   final vSource = fromPcDirectly && pcBridge != null
       ? _fromPc
       : await showModalBottomSheet<Object>(
