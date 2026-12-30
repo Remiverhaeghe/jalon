@@ -243,6 +243,8 @@ Future<Set<PaperFill>> fillFromPaper({
       );
       pUndo?.add(() => pSettings.setRental(vData));
       rDone.add(PaperFill.rentPayment);
+    }
+  }
   final vPension = pReading.pension;
   final vPlan = pSettings.retirementPlan;
   if (vPension != null && vPlan != null) {
