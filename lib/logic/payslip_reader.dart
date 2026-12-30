@@ -70,6 +70,15 @@ int? _netPaid(List<String> pLines) {
       return _lastAmount(vLine);
     }
   }
+  // Autre mise en page : « 6000 Net à payer 591.79 », sans le « net à payer avant impôt »
+  for (final vLine in pLines) {
+    if (RegExp(r'^\s*(?:\d{4}\s+)?net a payer\b(?!\s+(?:avant|\())').hasMatch(vLine)) {
+      final vAmount = _lastAmount(vLine);
+      if (vAmount != null) {
+        return vAmount;
+      }
+    }
+  }
 
   return null;
 }

@@ -275,6 +275,35 @@ Coefficient : 130
     ]);
   });
 
+  test('un chèque énergie ajoute un à-faire avec son montant, une seule fois', () async {
+    final vSetup = await _setup();
+    const vText = '''
+Le chèque énergie
+Pour votre foyer, son montant s'élève à 150 euros.
+''';
+    final vUndo = <Future<void> Function()>[];
+
+    Future<Set<PaperFill>> fill() => fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.energyCheque),
+      pReading: readPaper(vText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pEnergyChequeTitle: (pCents) => 'Chèque de $pCents',
+      pUndo: vUndo,
+    );
+
+    expect(await fill(), {PaperFill.energyCheque});
+    expect(vSetup.papers.todosFor(vSetup.folder.id).map((pTodo) => pTodo.title), [
+      'Chèque de 15000',
+    ]);
+    expect(await fill(), isEmpty);
+
+    await runUndo(vUndo);
+
+    expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
+  });
+
   test('annuler retire un bulletin neuf et rend l\'ancien quand il y en avait un', () async {
     final vSetup = await _setup();
     final vUndo = <Future<void> Function()>[];

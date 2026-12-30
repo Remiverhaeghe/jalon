@@ -43,6 +43,7 @@ enum PaperFill {
   contract,
   rentPayment,
   pension,
+  energyCheque,
   statementDebits,
   statementEmployer,
 }
@@ -65,6 +66,7 @@ Future<Set<PaperFill>> fillFromPaper({
   String Function(String)? pLoanInsuranceEndName,
   String Function(IncomeTaxSettlement)? pSettlementTitle,
   String Function(String now, String before)? pCoefficientTitle,
+  String Function(int cents)? pEnergyChequeTitle,
 }) async {
   final rDone = <PaperFill>{};
   final vTax = pReading.tax;
@@ -256,6 +258,21 @@ Future<Set<PaperFill>> fillFromPaper({
       );
       pUndo?.add(() => pSettings.setRental(vData));
       rDone.add(PaperFill.rentPayment);
+    }
+  }
+  final vCheque = pReading.energyCheque;
+  if (pEnergyChequeTitle != null && pPaper.kind == PaperKind.energyCheque && vCheque != null) {
+    final vTitle = pEnergyChequeTitle(vCheque.amountCents);
+    final vHas = pPapers.todosFor(pPaper.folderId).any((pTodo) => pTodo.title == vTitle);
+    if (!vHas) {
+      await pPapers.addTodo(pPaper.folderId, TodoKind.other, vTitle);
+      pUndo?.add(() async {
+        for (final vTodo
+            in pPapers.todosFor(pPaper.folderId).where((pTodo) => pTodo.title == vTitle)) {
+          await pPapers.removeTodo(vTodo.id);
+        }
+      });
+      rDone.add(PaperFill.energyCheque);
     }
   }
   final vPension = pReading.pension;

@@ -25,6 +25,7 @@ import 'payslip_job.dart';
 import 'statement_findings.dart';
 import 'statement_text.dart';
 import 'rent_receipt_reader.dart';
+import 'energy_cheque_reader.dart';
 import 'pension_reader.dart';
 
 /// Mots-clés de chaque sorte, écrits sans accent ni majuscule.
@@ -185,6 +186,7 @@ class PaperReading {
     this.rentReceipt,
     this.leaseText = '',
     this.pension,
+    this.energyCheque,
     this.statement,
   });
 
@@ -199,6 +201,9 @@ class PaperReading {
 
   /// La pension et l'année de départ d'une estimation de retraite.
   final PensionReading? pension;
+
+  /// Montant du chèque énergie annoncé par le courrier ; null sinon.
+  final EnergyChequeReading? energyCheque;
 
   /// Prélèvements réguliers et employeur lus sur un relevé de compte ; null sinon.
   final StatementFindings? statement;
@@ -432,6 +437,7 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
       final PensionReading vPension when !vPension.isEmpty => vPension,
       _ => null,
     },
+    energyCheque: vKind == PaperKind.energyCheque ? readEnergyCheque(pText) : null,
     payslipJob: switch (vKind) {
       PaperKind.payslip when vPeriod != null => readPayslipJob(pText, vPeriod),
       PaperKind.employmentContract => readContractJob(pText),

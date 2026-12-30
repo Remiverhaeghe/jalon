@@ -59,6 +59,7 @@ Future<bool> importPaperBatch(
   Future<String?> Function(Set<int> pFiled)? onFiled,
 }) async {
   final vTexts = AppLocalizations.of(pContext);
+  final vLanguage = Localizations.localeOf(pContext).languageCode;
   final vMessenger = ScaffoldMessenger.of(pContext);
   final vProofs = pPapers.proofs;
   if (vProofs == null || pPapers.folders.isEmpty) {
@@ -147,6 +148,9 @@ Future<bool> importPaperBatch(
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
           pCoefficientTitle: (pNow, pBefore) => vTexts.coefficientChangedTitle(pNow, pBefore),
+          pEnergyChequeTitle: (pCents) => vTexts.energyChequeTitle(
+            formatMoney(pCents, pLanguage: vLanguage),
+          ),
           pPaper: vPaper,
           pReading: vRow.reading,
           pFolders: pPapers.folders,
@@ -179,6 +183,7 @@ Future<bool> importPaperBatch(
           if (vFilled.contains(PaperFill.contract)) vTexts.importContractDone,
           if (vFilled.contains(PaperFill.rentPayment)) vTexts.importRentPaymentDone,
           if (vFilled.contains(PaperFill.pension)) vTexts.importPensionDone,
+          if (vFilled.contains(PaperFill.energyCheque)) vTexts.importEnergyChequeDone,
           if (vFilled.contains(PaperFill.statementDebits)) vTexts.importStatementDebitsDone,
           if (vFilled.contains(PaperFill.invoiceItem)) vTexts.importInvoiceItemDone,
           if (vFilled.contains(PaperFill.statementEmployer)) vTexts.importStatementEmployerDone,
