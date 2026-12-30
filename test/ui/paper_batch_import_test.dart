@@ -140,6 +140,9 @@ void main() {
     ]);
 
     expect(find.byKey(const Key('batch-create-folders')), findsNothing);
+    // Le second bulletin du même mois est décoché d'office : on le recoche
+    await pTester.tap(find.byKey(const Key('batch-row-1')));
+    await pTester.pump();
     await pTester.tap(find.byKey(const Key('batch-save')));
     await pTester.pumpAndSettle();
 
