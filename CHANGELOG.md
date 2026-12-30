@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Photos : un papier photographié de travers qui ne se lit pas est retourné d'un quart de tour, jusqu'aux quatre sens, et la lecture la plus fournie est gardée.
 - Mon emploi : la fiche d'entretien se range d'elle-même dans un dossier « Entretien » de la personne (créé au besoin), avec les bulletins de l'année et les justificatifs de revenus réunis en PDF.
 - Import par lot : le message final signale le nombre de papiers sans texte lu et de sorte non reconnue, en plus de ce qui a été rempli, avec « Annuler » comme avant.
 - Papiers : une sélection multiple dans la liste d'un dossier (icône à côté de la recherche) pour archiver, ranger dans un autre dossier ou supprimer plusieurs papiers d'un coup, avec confirmation avant la suppression.
