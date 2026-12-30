@@ -10,8 +10,10 @@ import '../logic/convention_rights_job.dart';
 import '../logic/grid_catchup.dart';
 import '../logic/job_overview.dart';
 import '../logic/part_time_pension.dart';
+import '../logic/profit_share.dart';
 import '../logic/raise_request.dart';
 import '../logic/money.dart';
+import '../logic/payslip_digest.dart';
 import '../logic/payslip_job.dart';
 import '../logic/payslips.dart';
 import '../logic/rights_watch.dart';
@@ -24,6 +26,7 @@ import 'career_row.dart';
 import 'leave_planner_screen.dart';
 import 'offer_compare_screen.dart';
 import 'payslips_screen.dart';
+import 'profit_share_screen.dart';
 import 'raise_request_screen.dart';
 import 'review_sheet_share.dart';
 import 'rights_screen.dart';
@@ -206,6 +209,8 @@ class JobOverviewCard extends StatelessWidget {
     );
     final vGrid = gridCatchUp(pJob: vJob, pSlips: slips, pActivityPercent: vActivity);
     final vRaise = raiseFacts(pStatus: vCareer, pGrid: vGrid, pNow: now);
+    final vDigest = payslipDigest(slips);
+    final vProfitLast = profitShareOfYear(slips, now.year - 1);
     final vLevelNow = vJob == null ? null : syntecLevel(vJob.coefficient);
     final vNextLevel = vJob == null || !isSyntec(vJob.convention)
         ? null
@@ -370,6 +375,24 @@ class JobOverviewCard extends StatelessWidget {
                         money(vOverview.profitShareYearCents),
                         vTexts.jobCapProfitShare,
                       ),
+                    if (vDigest?.netDiffCents != null)
+                      _stat(
+                        pContext,
+                        'job-pill-net-delta',
+                        vDigest!.netDiffCents! >= 0 ? Icons.trending_up : Icons.trending_down,
+                        vDigest.netDiffCents! >= 0 ? Colors.green : Colors.red,
+                        '${vDigest.netDiffCents! >= 0 ? '+' : '−'}${money(vDigest.netDiffCents!.abs())}',
+                        vTexts.jobCapNetDelta,
+                      ),
+                    if (vDigest?.leaveDiffCenti != null && vDigest!.leaveDiffCenti! != 0)
+                      _stat(
+                        pContext,
+                        'job-pill-leave-delta',
+                        Icons.beach_access_outlined,
+                        vDigest.leaveDiffCenti! > 0 ? Colors.blue : Colors.blueGrey,
+                        '${vDigest.leaveDiffCenti! > 0 ? '+' : '−'}${_days(vTexts, vDigest.leaveDiffCenti!.abs())}',
+                        vTexts.jobCapLeaveDelta,
+                      ),
                     if (vOverview.leaveCurCenti != null)
                       _stat(
                         pContext,
@@ -474,6 +497,22 @@ class JobOverviewCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (vOverview != null &&
+                    (vOverview.profitShareYearCents > 0 || vProfitLast > 0))
+                  TextButton.icon(
+                    key: const Key('job-ov-profit'),
+                    icon: const Icon(Icons.savings_outlined),
+                    label: Text(vTexts.profitTitle),
+                    onPressed: () => Navigator.of(pContext).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ProfitShareScreen(
+                          thisYearCents: vOverview.profitShareYearCents,
+                          lastYearCents: vProfitLast,
+                          taxPermille: vOverview.taxRatePermille,
+                        ),
+                      ),
+                    ),
+                  ),
                 TextButton.icon(
                   key: const Key('job-ov-review'),
                   icon: const Icon(Icons.event_note_outlined),
