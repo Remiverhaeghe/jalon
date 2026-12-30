@@ -200,6 +200,7 @@ Future<bool> importPaperBatch(
           pLoanInsuranceEndName: vTexts.loanInsuranceEndName,
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
+          pCoefficientTitle: (pNow, pBefore) => vTexts.coefficientChangedTitle(pNow, pBefore),
           pPaper: vPaper,
           pReading: vRow.reading,
           pFolders: pPapers.folders,

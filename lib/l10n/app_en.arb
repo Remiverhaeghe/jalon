@@ -130,6 +130,8 @@
   "importSettlementDone": "Notice balance added to the folder's to-dos.",
   "importProductSheetDone": "Investment sheet added (recommended duration, wrappers).",
   "importContractDone": "Job taken from the contract",
+  "coefficientChangedTitle": "Payslip coefficient: {now}, instead of {before}",
+  "@coefficientChangedTitle": {"placeholders": {"now": {"type": "String"}, "before": {"type": "String"}}},
   "importRentPaymentDone": "Month's rent marked as received from the receipt.",
   "importPensionDone": "Pension updated from the estimate.",
   "importStatementDebitsDone": "Regular direct debits added as subscriptions.",
