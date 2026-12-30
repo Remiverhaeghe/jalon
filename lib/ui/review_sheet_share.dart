@@ -32,8 +32,7 @@ List<String> reviewSheetLines(
   final vLevel = pCareer.level;
 
   return [
-    if (vGross != null)
-      '${pTexts.jobGross} : ${pMoney(vGross)} · ${pOverview!.activityPercent} %',
+    if (vGross != null) '${pTexts.jobGross} : ${pMoney(vGross)} · ${pOverview!.activityPercent} %',
     if (vFull != null) '${pTexts.offerFullTime} : ${pMoney(vFull)}',
     if (pOverview?.netCents != null) '${pTexts.simNet} : ${pMoney(pOverview!.netCents!)}',
     if (vChange != null) '${pTexts.reviewYearChange} : ${percent(vChange)}',

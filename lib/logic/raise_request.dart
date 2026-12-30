@@ -27,8 +27,7 @@ class RaiseFacts {
   final int? gridRisePermille;
   final int? salaryRisePermille;
 
-  bool get hasAny =>
-      seniorityYears != null || monthsSinceRaise != null || gridRisePermille != null;
+  bool get hasAny => seniorityYears != null || monthsSinceRaise != null || gridRisePermille != null;
 }
 
 RaiseFacts raiseFacts({

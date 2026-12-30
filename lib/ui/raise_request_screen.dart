@@ -17,8 +17,7 @@ class RaiseRequestScreen extends StatelessWidget {
   final RaiseFacts facts;
   final FileSharer sharer;
 
-  String _percent(int pPermille) =>
-      '${(pPermille / 10).toStringAsFixed(1).replaceAll('.', ',')} %';
+  String _percent(int pPermille) => '${(pPermille / 10).toStringAsFixed(1).replaceAll('.', ',')} %';
 
   /// Le texte du message, une phrase par fait établi.
   String message(AppLocalizations pTexts) {
