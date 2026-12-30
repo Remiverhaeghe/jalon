@@ -434,7 +434,6 @@ class FolderScreen extends StatelessWidget {
     final vTexts = AppLocalizations.of(pContext);
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vNavigator = Navigator.of(pContext);
-    final vLanguage = _locale(pContext);
     final vName = pPaper.proof;
     final vPdf = vName != null && isPdfProof(vName);
     final vText = vName == null ? null : await papers.proofs?.searchText(vName);
