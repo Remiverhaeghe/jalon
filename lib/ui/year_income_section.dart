@@ -140,12 +140,8 @@ class YearIncomeSection extends StatelessWidget {
                   key: const Key('year-payslips-share'),
                   icon: const Icon(Icons.picture_as_pdf_outlined),
                   label: Text(vTexts.yearPayslipsShare),
-                  onPressed: () => shareYearPayslips(
-                    pContext,
-                    pYear: year,
-                    pSlips: vSlips,
-                    pSharer: sharer,
-                  ),
+                  onPressed: () =>
+                      shareYearPayslips(pContext, pYear: year, pSlips: vSlips, pSharer: sharer),
                 ),
               ],
             ),

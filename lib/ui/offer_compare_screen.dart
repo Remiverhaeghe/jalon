@@ -350,9 +350,7 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
                     vResult == null || vResult.diffCents >= 0
                         ? Icons.trending_up
                         : Icons.trending_down,
-                    color: vResult == null || vResult.diffCents >= 0
-                        ? Colors.green
-                        : Colors.orange,
+                    color: vResult == null || vResult.diffCents >= 0 ? Colors.green : Colors.orange,
                   ),
                   title: Text(vOne.name),
                   subtitle: vResult == null
