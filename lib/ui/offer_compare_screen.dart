@@ -2,10 +2,15 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/convention_minimum.dart';
+import '../logic/job_offers.dart';
 import '../logic/job_overview.dart';
 import '../logic/money.dart';
 import '../logic/offer_compare.dart';
 import '../logic/payslip_job.dart';
+import '../state/job_offers_store.dart';
+import '../state/settings_controller.dart';
+import '../storage/file_sharer.dart';
+import 'offer_share.dart';
 import 'stat_tile.dart';
 
 /// « Et si j'allais ailleurs ? » : une offre saisie en brut annuel, comparée au salaire d'aujourd'hui
@@ -17,6 +22,9 @@ class OfferCompareScreen extends StatefulWidget {
     required this.now,
     this.job,
     this.currentLeaveDays,
+    this.settings,
+    this.ownerId = '',
+    this.sharer = const SystemFileSharer(),
   });
 
   final JobOverview overview;
@@ -25,6 +33,12 @@ class OfferCompareScreen extends StatefulWidget {
 
   /// Jours de congés par an d'aujourd'hui, pour les comparer à ceux de l'offre.
   final int? currentLeaveDays;
+
+  /// Réglages où garder les offres, et personne à qui elles appartiennent ; sans réglages, rien ne
+  /// se garde.
+  final SettingsController? settings;
+  final String ownerId;
+  final FileSharer sharer;
 
   @override
   State<OfferCompareScreen> createState() => _OfferCompareScreenState();
@@ -35,6 +49,7 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
   final _benefits = TextEditingController();
   final _currentBenefits = TextEditingController();
   final _leave = TextEditingController();
+  final _name = TextEditingController();
   int _months = 12;
   late int _percent = widget.overview.activityPercent;
 
@@ -44,7 +59,60 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
     _benefits.dispose();
     _currentBenefits.dispose();
     _leave.dispose();
+    _name.dispose();
     super.dispose();
+  }
+
+  OfferComparison? _compare(JobOffer pOffer, int? pMinimum) => compareOffer(
+    pOverview: widget.overview,
+    pAnnualGrossCents: pOffer.annualCents,
+    pMonths: pOffer.months,
+    pActivityPercent: pOffer.percent,
+    pMinimumCents: pMinimum,
+    pBenefitsCents: pOffer.benefitsCents,
+    pCurrentBenefitsCents: parseCents(_currentBenefits.text) ?? 0,
+    pLeaveDays: pOffer.leaveDays,
+    pCurrentLeaveDays: widget.currentLeaveDays,
+  );
+
+  void _load(JobOffer pOffer) {
+    setState(() {
+      _annual.text = (pOffer.annualCents / 100).toStringAsFixed(2).replaceAll('.', ',');
+      _benefits.text = pOffer.benefitsCents == 0
+          ? ''
+          : (pOffer.benefitsCents / 100).toStringAsFixed(2).replaceAll('.', ',');
+      _leave.text = pOffer.leaveDays?.toString() ?? '';
+      _name.text = pOffer.name;
+      _months = pOffer.months;
+      _percent = pOffer.percent;
+    });
+  }
+
+  Future<void> _keep(int pAnnual) async {
+    final vSettings = widget.settings;
+    if (vSettings == null) {
+      return;
+    }
+    final vName = _name.text.trim();
+    final vAll = vSettings.offersOf(widget.ownerId);
+    final vKnown = vAll.where((pOne) => pOne.name == vName);
+    await vSettings.saveOffer(
+      widget.ownerId,
+      JobOffer(
+        id: vKnown.isEmpty
+            ? 'offer-${widget.now.millisecondsSinceEpoch}-${vAll.length}'
+            : vKnown.first.id,
+        name: vName.isEmpty ? '${vAll.length + 1}' : vName,
+        annualCents: pAnnual,
+        months: _months,
+        percent: _percent,
+        benefitsCents: parseCents(_benefits.text) ?? 0,
+        leaveDays: int.tryParse(_leave.text.trim()),
+      ),
+    );
+    if (mounted) {
+      setState(() {});
+    }
   }
 
   @override
@@ -69,6 +137,7 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
             pCurrentLeaveDays: widget.currentLeaveDays,
           );
     String signed(int pCents) => '${pCents >= 0 ? '+' : '−'}${money(pCents.abs())}';
+    final vSaved = widget.settings?.offersOf(widget.ownerId) ?? const <JobOffer>[];
 
     return Scaffold(
       appBar: AppBar(title: Text(vTexts.offerTitle)),
@@ -247,6 +316,81 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
                         ),
                       ),
                   ],
+                );
+              },
+            ),
+          if (vOffer != null && widget.settings != null) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('offer-name'),
+                    controller: _name,
+                    decoration: InputDecoration(
+                      prefixIcon: const Icon(Icons.label_outline),
+                      labelText: vTexts.offerName,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const Key('offer-keep'),
+                  icon: const Icon(Icons.bookmark_add_outlined),
+                  tooltip: vTexts.offerKeep,
+                  onPressed: () => _keep(vAnnual!),
+                ),
+              ],
+            ),
+          ],
+          for (final vOne in vSaved)
+            Builder(
+              builder: (pContext) {
+                final vResult = _compare(vOne, vMinimum);
+
+                return ListTile(
+                  key: Key('offer-saved-${vOne.id}'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    vResult == null || vResult.diffCents >= 0
+                        ? Icons.trending_up
+                        : Icons.trending_down,
+                    color: vResult == null || vResult.diffCents >= 0 ? Colors.green : Colors.orange,
+                  ),
+                  title: Text(vOne.name),
+                  subtitle: vResult == null
+                      ? null
+                      : Text(
+                          vResult.totalDiffCents != null
+                              ? '${signed(vResult.diffCents)} · ${vTexts.offerTotal} '
+                                    '${signed(vResult.totalDiffCents!)}'
+                              : signed(vResult.diffCents),
+                        ),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        key: Key('offer-share-${vOne.id}'),
+                        icon: const Icon(Icons.ios_share),
+                        onPressed: () => shareOffer(
+                          pContext,
+                          pOffer: vOne,
+                          pResult: vResult,
+                          pSharer: widget.sharer,
+                        ),
+                      ),
+                      IconButton(
+                        key: Key('offer-remove-${vOne.id}'),
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () async {
+                          await widget.settings!.removeOffer(widget.ownerId, vOne.id);
+                          if (mounted) {
+                            setState(() {});
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                  onTap: () => _load(vOne),
                 );
               },
             ),

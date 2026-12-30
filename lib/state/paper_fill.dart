@@ -17,8 +17,10 @@ import '../logic/papers.dart';
 import '../logic/income_tax_settlement.dart';
 import '../logic/invoice_match.dart';
 import 'items_controller.dart';
+import 'job_activity_store.dart';
 import 'leave_reminder.dart';
 import 'papers_controller.dart';
+import 'search_reminder.dart';
 import 'settings_controller.dart';
 import 'loan_fill.dart';
 import 'tax_sheet_apply.dart';
@@ -78,6 +80,7 @@ Future<Set<PaperFill>> fillFromPaper({
   String Function(int cents)? pChequeReminderName,
   String Function()? pBalanceTitle,
   String Function(DateTime end)? pLeaveReminderName,
+  String Function()? pSearchReminderName,
   String Function(String vendor, int before, int after, int percent)? pPriceRiseTitle,
 }) async {
   final rDone = <PaperFill>{};
@@ -111,6 +114,21 @@ Future<Set<PaperFill>> fillFromPaper({
         pOwnerId: vOwnerId,
         pSlip: vSlip,
         pName: pLeaveReminderName,
+        pUndo: pUndo,
+      );
+    }
+    if (pItems != null && pSearchReminderName != null) {
+      await fillSearchReminder(
+        pItems: pItems,
+        pOwnerId: vOwnerId,
+        pSlips: [
+          for (final vOne in pSettings.payslips)
+            if (vOne.ownerId == vOwnerId) vOne,
+        ],
+        pJob: pSettings.jobOf(vOwnerId),
+        pActivityPercent: pSettings.activityOf(vOwnerId),
+        pNow: pItems.now,
+        pName: pSearchReminderName,
         pUndo: pUndo,
       );
     }

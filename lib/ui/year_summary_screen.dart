@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/energy_cheque.dart';
 import '../logic/money.dart';
+import '../logic/payslip_proofs.dart';
 import '../logic/year_summary.dart';
 import '../state/energy_cheque_store.dart';
 import '../state/papers_controller.dart';
@@ -61,7 +62,15 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
       ),
       body: ListView(
         children: [
-          if (widget.settings != null) YearIncomeSection(settings: widget.settings!, year: _year),
+          if (widget.settings != null)
+            YearIncomeSection(
+              settings: widget.settings!,
+              year: _year,
+              proofs: widget.papers.proofs,
+              payslipPapers: payslipProofsOfYear([
+                for (final vId in widget.folderIds) ...widget.papers.papersFor(vId),
+              ], _year),
+            ),
           ListTile(
             key: const Key('summary-papers'),
             leading: const Icon(Icons.folder_copy_outlined),

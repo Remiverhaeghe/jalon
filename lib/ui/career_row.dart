@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/career.dart';
+import '../logic/grid_catchup.dart';
 import 'stat_tile.dart';
 
 /// L'évolution de carrière en un coup d'œil : la jauge entre le niveau de la grille et le suivant,
@@ -13,6 +14,7 @@ class CareerRow extends StatelessWidget {
     required this.now,
     this.grossChangePermille,
     this.streakMonths = 0,
+    this.gridCatchUp,
   });
 
   final CareerStatus status;
@@ -21,6 +23,9 @@ class CareerRow extends StatelessWidget {
 
   /// Mois d'affilée où deux signaux au moins sont allumés.
   final int streakMonths;
+
+  /// Hausse de la grille et de ton salaire depuis 2025 ; null quand on ne peut pas les comparer.
+  final GridCatchUp? gridCatchUp;
 
   @override
   Widget build(BuildContext pContext) {
@@ -127,6 +132,23 @@ class CareerRow extends StatelessWidget {
                         caption: vTexts.careerRaises,
                       ),
                     ),
+                  if (gridCatchUp != null)
+                    SizedBox(
+                      width: pBox.maxWidth,
+                      child: StatTile(
+                        key: const Key('career-grid'),
+                        icon: gridCatchUp!.behind
+                            ? Icons.warning_amber_rounded
+                            : Icons.check_circle_outline,
+                        color: gridCatchUp!.behind ? Colors.orange : Colors.green,
+                        value:
+                            '${_percent(gridCatchUp!.gridRisePermille)} · '
+                            '${_percent(gridCatchUp!.salaryRisePermille)}',
+                        caption: gridCatchUp!.behind
+                            ? vTexts.careerGridBehind
+                            : vTexts.careerGridFollowed,
+                      ),
+                    ),
                   if (vSeniority != null)
                     SizedBox(
                       width: vWidth,
@@ -158,4 +180,10 @@ class CareerRow extends StatelessWidget {
     JobSearchSignal.noGrowth => pTexts.careerSignalNoGrowth,
     JobSearchSignal.levelCeiling => pTexts.careerSignalCeiling,
   };
+
+  String _percent(int pPermille) {
+    final vNumber = (pPermille.abs() / 10).toStringAsFixed(1).replaceAll('.', ',');
+
+    return '${pPermille >= 0 ? '+' : '−'}$vNumber %';
+  }
 }

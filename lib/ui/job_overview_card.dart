@@ -7,6 +7,7 @@ import '../logic/career_watch.dart';
 import '../logic/convention_minimum.dart';
 import '../logic/convention_rights.dart';
 import '../logic/convention_rights_job.dart';
+import '../logic/grid_catchup.dart';
 import '../logic/job_overview.dart';
 import '../logic/money.dart';
 import '../logic/payslip_job.dart';
@@ -316,7 +317,12 @@ class JobOverviewCard extends StatelessWidget {
               ),
             if (salaryTrend(slips).length >= 2) ...[
               const SizedBox(height: 8),
-              SalaryTrendChart(points: salaryTrend(slips)),
+              SalaryTrendChart(
+                points: salaryTrend(slips),
+                minimumCents: vJob == null
+                    ? null
+                    : _scaledMinimum(syntecMinimum(vJob, null, now), vActivity),
+              ),
             ],
             if (vOverview != null) ...[
               const SizedBox(height: 12),
@@ -411,6 +417,7 @@ class JobOverviewCard extends StatelessWidget {
               ),
               now: now,
               grossChangePermille: vOverview?.grossChangePermille,
+              gridCatchUp: gridCatchUp(pJob: vJob, pSlips: slips, pActivityPercent: vActivity),
               streakMonths: searchStreakMonths(
                 pJob: vJob,
                 pSlips: slips,
@@ -456,6 +463,8 @@ class JobOverviewCard extends StatelessWidget {
                           now: now,
                           job: vJob,
                           currentLeaveDays: settings.payslipLeaveCenti ~/ 100,
+                          settings: settings,
+                          ownerId: ownerId,
                         ),
                       ),
                     ),
@@ -475,4 +484,7 @@ class JobOverviewCard extends StatelessWidget {
       ),
     );
   }
+
+  int? _scaledMinimum(ConventionMinimum? pMinimum, int pActivity) =>
+      pMinimum == null ? null : (pMinimum.dueCents * pActivity / 100).round();
 }
