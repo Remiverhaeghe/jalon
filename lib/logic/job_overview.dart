@@ -79,7 +79,9 @@ JobOverview? jobOverview(List<PayslipFacts> pSlips, {int pActivityPercent = 100}
     period: vLast.period,
     activityPercent: vActivity,
     grossCents: vGross,
-    fullTimeGrossCents: vGross != null && vActivity < 100 ? (vGross * 100 / vActivity).round() : null,
+    fullTimeGrossCents: vGross != null && vActivity < 100
+        ? (vGross * 100 / vActivity).round()
+        : null,
     netCents: vNet,
     taxCents: vTax,
     taxRatePermille: vTax != null && vBase != null && vBase > 0 ? _permille(vTax, vBase) : null,
