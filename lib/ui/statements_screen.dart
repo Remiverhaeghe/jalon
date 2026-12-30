@@ -278,18 +278,15 @@ class _StatementsScreenState extends State<StatementsScreen> {
   Future<void> _chooseAny(AppLocalizations pTexts) async {
     final vFiles = await widget.pickFiles();
     final vHadLines = mergeStatements(_sources).isNotEmpty;
-    final vNotStatements = <Uint8List>[];
     for (var vAt = 0; vAt < vFiles.length; vAt++) {
-      final vLoaded = await _load(pTexts, vFiles[vAt], pAppend: vAt > 0 || vHadLines);
-      if (!vLoaded) {
-        vNotStatements.add(vFiles[vAt]);
-      }
+      await _load(pTexts, vFiles[vAt], pAppend: vAt > 0 || vHadLines);
     }
-    await _filePapers(vNotStatements);
+    await _filePapers(vFiles);
   }
 
-  /// Un fichier qui n'est pas un relevé (facture, bulletin, photo d'un papier) n'est pas perdu : il
-  /// part au classement des papiers, qui lit sa sorte, son mois et son dossier.
+  /// Chaque fichier ajouté est gardé : relevé ou autre papier (facture, bulletin, photo), il part au
+  /// classement des papiers, qui lit sa sorte, son mois et son dossier, et crée le premier dossier
+  /// s'il n'y en a pas.
   Future<void> _filePapers(List<Uint8List> pFiles) async {
     final vPapers = widget.papers;
     if (vPapers == null || pFiles.isEmpty || !mounted) {

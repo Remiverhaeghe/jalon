@@ -95,6 +95,7 @@
   "@papersMissingKind": {"placeholders": {"kind": {"type": "String"}, "count": {"type": "int"}}},
   "classeurImport": "Import the Classeur report",
   "importTitle": "Import a document",
+  "paperDefaultFolder": "My folder",
   "importNoFolder": "First create the person's folder, then import their documents.",
   "importNotRead": "Document not imported: choose a PDF or a photo.",
   "importNoText": "No readable text in this document: choose the folder, kind and month.",

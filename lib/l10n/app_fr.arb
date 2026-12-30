@@ -95,6 +95,7 @@
   "@papersMissingKind": {"placeholders": {"kind": {"type": "String"}, "count": {"type": "int"}}},
   "classeurImport": "Importer le point du Classeur",
   "importTitle": "Importer un document",
+  "paperDefaultFolder": "Mon dossier",
   "importNoFolder": "Crée d'abord le dossier de la personne, puis importe ses documents.",
   "importNotRead": "Document non importé : choisis un PDF ou une photo.",
   "importNoText": "Pas de texte lisible dans ce document : choisis le dossier, la sorte et le mois.",

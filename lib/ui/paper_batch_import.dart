@@ -44,6 +44,18 @@ Paper _paperFor(_Row pRow, String pFolder, DateTime pNow) {
   );
 }
 
+/// Sans aucun dossier, un premier dossier « Mon dossier » se crée seul, au nom du propriétaire de
+/// l'appli, pour que le premier papier trouve sa place sans geste de plus.
+Future<void> ensureFirstFolder(
+  PapersController pPapers,
+  AppLocalizations pTexts,
+  ItemsController? pItems,
+) async {
+  if (pPapers.folders.isEmpty) {
+    await pPapers.addFolder(pTexts.paperDefaultFolder, pOwnerId: pItems?.view.ownerId ?? '');
+  }
+}
+
 /// Importe plusieurs PDF d'un coup : chacun est rangé chiffré et lu sur le téléphone, puis une
 /// seule liste montre la sorte, le mois et le dossier compris pour chacun. Un toucher corrige une
 /// ligne, un bouton range tout. Rend vrai quand au moins un papier est rangé.
@@ -61,11 +73,12 @@ Future<bool> importPaperBatch(
   final vTexts = AppLocalizations.of(pContext);
   final vMessenger = ScaffoldMessenger.of(pContext);
   final vProofs = pPapers.proofs;
-  if (vProofs == null || pPapers.folders.isEmpty) {
+  if (vProofs == null) {
     vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importNoFolder)));
 
     return false;
   }
+  await ensureFirstFolder(pPapers, vTexts, items);
   final vSpan = startSpan('import', 'import par lot');
   // Chaque fichier récupéré est rangé seul : on sait ainsi de quel fichier vient chaque papier
   final vOrigin = <String, int>{};
