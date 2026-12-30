@@ -26,7 +26,7 @@ const _monthNumbers = {
 };
 
 final _deadlineWords = RegExp(
-  r'(?:jusqu a|avant le|date limite(?: d utilisation)?(?: est)?(?: fixee)?(?: au)?|limite de validite)'
+  r'(?:jusqu au?|avant le|date limite(?: d utilisation)?(?: est)?(?: fixee)?(?: au)?|limite de validite)'
   r'\s*:?\s*(?:le\s+)?(?:(\d{1,2})\s+([a-z]+)\s+(\d{4})|(\d{1,2})/(\d{1,2})/(\d{4}))',
 );
 
