@@ -176,6 +176,7 @@ Future<bool> importPaperBatch(
           if (vFilled.contains(PaperFill.settlement)) vTexts.importSettlementDone,
           if (vFilled.contains(PaperFill.productSheet)) vTexts.importProductSheetDone,
           if (vFilled.contains(PaperFill.contract)) vTexts.importContractDone,
+          if (vFilled.contains(PaperFill.rentPayment)) vTexts.importRentPaymentDone,
           if (vFilled.contains(PaperFill.statementDebits)) vTexts.importStatementDebitsDone,
           if (vFilled.contains(PaperFill.invoiceItem)) vTexts.importInvoiceItemDone,
           if (vFilled.contains(PaperFill.statementEmployer)) vTexts.importStatementEmployerDone,

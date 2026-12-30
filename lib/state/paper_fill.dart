@@ -20,6 +20,8 @@ import 'loan_fill.dart';
 import 'tax_sheet_apply.dart';
 import 'product_sheets_store.dart';
 import 'job_store.dart';
+import '../logic/rent_receipt_reader.dart';
+import '../logic/rental_payments.dart';
 
 /// Ce qu'un papier rangé a rempli tout seul dans l'appli.
 enum PaperFill {
@@ -37,6 +39,7 @@ enum PaperFill {
   homeInsurance,
   productSheet,
   contract,
+  rentPayment,
   statementDebits,
   statementEmployer,
 }
@@ -213,6 +216,30 @@ Future<Set<PaperFill>> fillFromPaper({
         }
       });
       rDone.add(PaperFill.settlement);
+    }
+  }
+  final vReceipt = pReading.rentReceipt;
+  if (pPaper.kind == PaperKind.rentReceipt && vReceipt != null) {
+    final vData = pSettings.rental;
+    final vLease = leaseForReceipt(pReading.leaseText, vData.leases);
+    final vMonth = DateTime(pPaper.period.year, pPaper.period.month);
+    final vKnown =
+        vLease != null &&
+        vData.payments.any((pPay) => pPay.unitId == vLease.unitId && pPay.month == vMonth);
+    if (vLease != null && !vKnown) {
+      await pSettings.setRental(
+        vData.withPayment(
+          RentPayment(
+            unitId: vLease.unitId,
+            month: vMonth,
+            receivedOn: DateTime(vMonth.year, vMonth.month + 1, 0),
+            rentCents: vReceipt.rentCents,
+            chargesCents: vReceipt.chargesCents,
+          ),
+        ),
+      );
+      pUndo?.add(() => pSettings.setRental(vData));
+      rDone.add(PaperFill.rentPayment);
     }
   }
   final vBill = pReading.invoice;

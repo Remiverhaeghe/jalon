@@ -131,6 +131,7 @@
   "importSettlementDone": "Solde de l'avis ajouté aux à-faire du dossier.",
   "importProductSheetDone": "Fiche du placement ajoutée (durée conseillée, enveloppes).",
   "importContractDone": "Poste repris du contrat",
+  "importRentPaymentDone": "Loyer du mois noté comme reçu d'après la quittance.",
   "importStatementDebitsDone": "Prélèvements réguliers ajoutés comme abonnements.",
   "importStatementEmployerDone": "Employeur repris du virement de salaire.",
   "importInvoiceItemDone": "Abonnement ajouté d'après la facture.",
