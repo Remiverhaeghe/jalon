@@ -15,6 +15,7 @@ import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/retirement.dart';
 import 'package:jalon/state/retirement_store.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/energy_cheque_store.dart';
 import 'package:jalon/state/job_store.dart';
 import 'package:jalon/state/paper_fill.dart';
 import 'package:jalon/state/papers_controller.dart';
@@ -304,6 +305,91 @@ Coefficient : 130
     expect(vSetup.papers.todosFor(vSetup.folder.id).map((pTodo) => pTodo.title), [
       'Coefficient 130 au lieu de 120',
     ]);
+  });
+
+  test('un chèque énergie ajoute un à-faire avec son montant, une seule fois', () async {
+    final vSetup = await _setup();
+    const vText = '''
+Le chèque énergie
+Pour votre foyer, son montant s'élève à 150 euros.
+''';
+    final vUndo = <Future<void> Function()>[];
+
+    Future<Set<PaperFill>> fill() => fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.energyCheque),
+      pReading: readPaper(vText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pEnergyChequeTitle: (pCents) => 'Chèque de $pCents',
+      pUndo: vUndo,
+    );
+
+    expect(await fill(), {PaperFill.energyCheque});
+    expect(vSetup.papers.todosFor(vSetup.folder.id).map((pTodo) => pTodo.title), [
+      'Chèque de 15000',
+    ]);
+    expect(await fill(), isEmpty);
+
+    await runUndo(vUndo);
+
+    expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
+  });
+
+  test(
+    'une facture d\'énergie cohérente le dit et ajoute la déduction du chèque au suivi',
+    () async {
+      final vSetup = await _setup();
+      const vBill = '''
+Facture d'électricité
+Total HT                       100,00 €
+TVA                             20,00 €
+Total TTC                      120,00 €
+Chèque énergie                 -50,00 €
+Net à payer                     70,00 €
+''';
+      final vUndo = <Future<void> Function()>[];
+
+      final vDone = await fillFromPaper(
+        pSettings: vSetup.settings,
+        pPapers: vSetup.papers,
+        pPaper: vSetup.paper(PaperKind.energyBill),
+        pReading: readPaper(vBill, vSetup.papers.folders),
+        pFolders: vSetup.papers.folders,
+        pBillIncoherentTitle: () => 'Facture à vérifier',
+        pUndo: vUndo,
+      );
+
+      expect(vDone, contains(PaperFill.billChecked));
+      expect(vSetup.settings.chequeBook.deductions.single.cents, 5000);
+      expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
+
+      await runUndo(vUndo);
+
+      expect(vSetup.settings.chequeBook.deductions, isEmpty);
+    },
+  );
+
+  test('une facture dont les totaux sont faux ouvre un à-faire', () async {
+    final vSetup = await _setup();
+    const vBill = '''
+Facture d'électricité
+Total HT                       100,00 €
+TVA                             20,00 €
+Total TTC                      130,00 €
+''';
+
+    final vDone = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.energyBill),
+      pReading: readPaper(vBill, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pBillIncoherentTitle: () => 'Facture à vérifier',
+    );
+
+    expect(vDone, isNot(contains(PaperFill.billChecked)));
+    expect(vSetup.papers.todosFor(vSetup.folder.id).single.title, 'Facture à vérifier');
   });
 
   test('annuler retire un bulletin neuf et rend l\'ancien quand il y en avait un', () async {

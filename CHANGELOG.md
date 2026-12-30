@@ -4,6 +4,9 @@
 
 ### Modifié
 
+- Chèque énergie suivi dans le dossier : à qui il est remis (fournisseur, site en ligne, combustibles, bailleur social, établissement), un feu par chèque (à envoyer, pas encore vu sur une facture, partiellement ou entièrement déduit), et un à-faire quand une facture d'énergie ne montre pas la déduction attendue.
+- Factures : contrôle de cohérence à l'import (hors taxes plus TVA égale le total, net à payer égal total moins chèque énergie) ; tout concorde, le message le dit, sinon un à-faire s'ouvre.
+- Papiers : le courrier du chèque énergie est lu (montant annoncé) et ajoute un à-faire pour l'envoyer au fournisseur ; le « net à payer » se lit aussi sur les bulletins qui l'écrivent sur une ligne numérotée.
 - Papiers : la personne lue sur un papier reçoit seule son dossier et sa fiche dans l'appli ; l'écran Relevé confirme que le fichier est gardé et rangé, et se découpe en fichiers plus courts.
 - Papiers : sans aucun dossier, un premier dossier « Mon dossier » se crée seul au premier import. Dans Relevé, chaque fichier ajouté (relevé ou autre papier) est aussi gardé et rangé au classement des papiers.
 - Relevé : un fichier ajouté qui n'est pas un relevé (facture, bulletin, photo d'un papier) n'est plus perdu : il part au classement des papiers, qui lit sa sorte, son mois et son dossier.

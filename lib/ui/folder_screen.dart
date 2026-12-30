@@ -39,6 +39,7 @@ import 'statements_screen.dart';
 import 'loan_file_section.dart';
 import 'tenant_file_section.dart';
 import '../state/settings_controller.dart';
+import 'energy_cheque_section.dart';
 import '../state/items_controller.dart';
 import 'plain_expansion.dart';
 
@@ -748,6 +749,8 @@ class FolderScreen extends StatelessWidget {
               ],
               TenantFileSection(papers: papers.papersFor(folderId), now: papers.now),
               LoanFileSection(papers: papers.papersFor(folderId), now: papers.now),
+              if (settings case final SettingsController vSettings)
+                EnergyChequeSection(settings: vSettings, papers: papers.papersFor(folderId)),
               if (papers.archivedFor(folderId).isNotEmpty)
                 PlainExpansion(
                   tileKey: const Key('papers-archived'),

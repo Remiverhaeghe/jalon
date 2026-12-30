@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/fire_and_log.dart';
+import '../logic/money.dart';
 import '../logic/activity_log.dart';
 import '../logic/paper_contact.dart';
 import '../logic/paper_reader.dart';
@@ -112,6 +113,7 @@ Future<bool> importPaperBatch(
   Future<String?> Function(Set<int> pFiled)? onFiled,
 }) async {
   final vTexts = AppLocalizations.of(pContext);
+  final vLanguage = Localizations.localeOf(pContext).languageCode;
   final vMessenger = ScaffoldMessenger.of(pContext);
   final vProofs = pPapers.proofs;
   if (vProofs == null) {
@@ -201,6 +203,11 @@ Future<bool> importPaperBatch(
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
           pCoefficientTitle: (pNow, pBefore) => vTexts.coefficientChangedTitle(pNow, pBefore),
+          pBillIncoherentTitle: () => vTexts.billIncoherentTitle,
+          pChequeMissingTitle: (pCents) =>
+              vTexts.chequeMissingTitle(formatMoney(pCents, pLanguage: vLanguage)),
+          pEnergyChequeTitle: (pCents) =>
+              vTexts.energyChequeTitle(formatMoney(pCents, pLanguage: vLanguage)),
           pPaper: vPaper,
           pReading: vRow.reading,
           pFolders: pPapers.folders,
@@ -233,6 +240,8 @@ Future<bool> importPaperBatch(
           if (vFilled.contains(PaperFill.contract)) vTexts.importContractDone,
           if (vFilled.contains(PaperFill.rentPayment)) vTexts.importRentPaymentDone,
           if (vFilled.contains(PaperFill.pension)) vTexts.importPensionDone,
+          if (vFilled.contains(PaperFill.energyCheque)) vTexts.importEnergyChequeDone,
+          if (vFilled.contains(PaperFill.billChecked)) vTexts.importBillCheckedDone,
           if (vFilled.contains(PaperFill.statementDebits)) vTexts.importStatementDebitsDone,
           if (vFilled.contains(PaperFill.invoiceItem)) vTexts.importInvoiceItemDone,
           if (vFilled.contains(PaperFill.statementEmployer)) vTexts.importStatementEmployerDone,

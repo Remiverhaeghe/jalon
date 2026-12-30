@@ -45,6 +45,16 @@ void main() {
     expect(vSlip.bonusCents, 0);
   });
 
+  test('le net à payer se lit aussi sur la ligne « 6000 Net à payer », pas avant impôt', () {
+    const vText = '''
+1500   Salaire de base TH        100.00    0.500    1.00000       50.00
+Net à payer avant impôt sur le revenu                              480.00
+6000   Net à payer                                                 455.50
+''';
+
+    expect(readPayslip(vText, DateTime(2026, 3))?.netCents, 45550);
+  });
+
   test('une prime s\'ajoute, plusieurs primes se cumulent', () {
     final vSlip = readPayslip(
       _slip(

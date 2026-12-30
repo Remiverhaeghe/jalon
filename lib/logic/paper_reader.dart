@@ -25,6 +25,8 @@ import 'payslip_job.dart';
 import 'statement_findings.dart';
 import 'statement_text.dart';
 import 'rent_receipt_reader.dart';
+import 'bill_coherence.dart';
+import 'energy_cheque_reader.dart';
 import 'pension_reader.dart';
 
 /// Mots-clés de chaque sorte, écrits sans accent ni majuscule.
@@ -185,6 +187,8 @@ class PaperReading {
     this.rentReceipt,
     this.leaseText = '',
     this.pension,
+    this.energyCheque,
+    this.billCoherence,
     this.statement,
   });
 
@@ -199,6 +203,12 @@ class PaperReading {
 
   /// La pension et l'année de départ d'une estimation de retraite.
   final PensionReading? pension;
+
+  /// Contrôle de cohérence d'une facture (totaux, chèque énergie déduit) ; null sinon.
+  final BillCoherence? billCoherence;
+
+  /// Montant du chèque énergie annoncé par le courrier ; null sinon.
+  final EnergyChequeReading? energyCheque;
 
   /// Prélèvements réguliers et employeur lus sur un relevé de compte ; null sinon.
   final StatementFindings? statement;
@@ -430,6 +440,12 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     leaseText: vKind == PaperKind.rentReceipt ? pText : '',
     pension: switch (vKind == PaperKind.pensionStatement ? readPension(pText) : null) {
       final PensionReading vPension when !vPension.isEmpty => vPension,
+      _ => null,
+    },
+    energyCheque: vKind == PaperKind.energyCheque ? readEnergyCheque(pText) : null,
+    billCoherence: switch (checkBillCoherence(pText)) {
+      final BillCoherence vResult when vResult.checked > 0 || vResult.chequeCents != null =>
+        vResult,
       _ => null,
     },
     payslipJob: switch (vKind) {
