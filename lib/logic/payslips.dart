@@ -20,6 +20,8 @@ class PayslipFacts {
     this.yearGrossCents,
     this.yearTaxableCents,
     this.netBeforeTaxCents,
+    this.activityPercent,
+    this.withholdingPermille,
   });
 
   /// Mois du bulletin, ramené au 1er du mois.
@@ -61,6 +63,12 @@ class PayslipFacts {
   /// Net à payer avant l'impôt prélevé à la source ; l'écart avec le net payé est l'impôt du mois.
   final int? netBeforeTaxCents;
 
+  /// Taux d'activité écrit sur le bulletin (80 pour un 80 %) ; null quand il n'y est pas.
+  final int? activityPercent;
+
+  /// Taux de prélèvement à la source écrit sur le bulletin, en pour mille (43 pour 4,3 %).
+  final int? withholdingPermille;
+
   /// Le même bulletin, rangé chez [pOwnerId].
   PayslipFacts withOwner(String pOwnerId) => PayslipFacts(
     period: period,
@@ -81,6 +89,8 @@ class PayslipFacts {
     yearGrossCents: yearGrossCents,
     yearTaxableCents: yearTaxableCents,
     netBeforeTaxCents: netBeforeTaxCents,
+    activityPercent: activityPercent,
+    withholdingPermille: withholdingPermille,
   );
 }
 

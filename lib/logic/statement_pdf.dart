@@ -144,11 +144,21 @@ int? statementBalanceOf(String pRow) => _balanceValue(pRow);
 /// Résultat du contrôle des soldes d'un relevé : combien d'intervalles entre deux soldes
 /// concordent avec les opérations lues, combien ne concordent pas, combien ne se jugent pas.
 class BalanceCheck {
-  const BalanceCheck({required this.checked, required this.failed, required this.unknown});
+  const BalanceCheck({
+    required this.checked,
+    required this.failed,
+    required this.unknown,
+    this.hints = const [],
+  });
 
   final int checked;
   final int failed;
   final int unknown;
+
+  /// Pour chaque intervalle faux, ce qu'on peut en dire sans montant : nombre d'opérations, lignes
+  /// à date non lues, lignes à deux montants, et si l'écart est celui d'une opération (sens inversé
+  /// ou opération en trop ou manquante). Sert au journal, jamais au contenu.
+  final List<String> hints;
 
   /// Vrai quand au moins un intervalle a été contrôlé et que tous concordent.
   bool get ok => checked > 0 && failed == 0;
@@ -165,6 +175,10 @@ BalanceCheck checkLayoutBalances(String pText) {
   var vMoves = 0;
   var vOps = 0;
   var vTitles = 0;
+  final vSigned = <int>[];
+  var vUnreadDated = 0;
+  var vTwoAmounts = 0;
+  final rHints = <String>[];
   final vAllRows = pText.split(RegExp(r'\r?\n'));
   var vCreditStart = _firstCreditColumn(vAllRows);
   for (final vRaw in vAllRows) {
@@ -183,6 +197,9 @@ BalanceCheck checkLayoutBalances(String pText) {
           vChecked++;
           if (vPrevious + vMoves != vValue) {
             vFailed++;
+            rHints.add(
+              _hint(vChecked, vValue - (vPrevious + vMoves), vSigned, vUnreadDated, vTwoAmounts),
+            );
           }
         }
       }
@@ -190,11 +207,20 @@ BalanceCheck checkLayoutBalances(String pText) {
       vMoves = 0;
       vOps = 0;
       vTitles = 0;
+      vSigned.clear();
+      vUnreadDated = 0;
+      vTwoAmounts = 0;
       continue;
     }
     final vMatch = _transaction.firstMatch(vRow);
     if (vMatch == null || vCreditStart < 0) {
+      if (vMatch == null && _startsWithDate.hasMatch(vRow)) {
+        vUnreadDated++;
+      }
       continue;
+    }
+    if (_twoAmounts.hasMatch(vRow)) {
+      vTwoAmounts++;
     }
     if (_securities.hasMatch(vMatch[2]!.trim())) {
       vTitles++;
@@ -204,9 +230,36 @@ BalanceCheck checkLayoutBalances(String pText) {
     if (vAmount == null) {
       continue;
     }
-    vMoves += vRow.length > vCreditStart ? vAmount : -vAmount;
+    final vSignedAmount = vRow.length > vCreditStart ? vAmount : -vAmount;
+    vMoves += vSignedAmount;
+    vSigned.add(vSignedAmount);
     vOps++;
   }
 
-  return BalanceCheck(checked: vChecked, failed: vFailed, unknown: vUnknown);
+  return BalanceCheck(checked: vChecked, failed: vFailed, unknown: vUnknown, hints: rHints);
+}
+
+final _twoAmounts = RegExp(r'\d,\d{2}\s{2,}(?:\*\s+)?\d[\d. ]*,\d{2}\s*$');
+
+/// Ce qu'on peut dire d'un intervalle faux, sans écrire un seul montant : [pGap] est l'écart entre
+/// le solde lu et le solde calculé, [pSigned] les opérations lues (crédit positif).
+String _hint(int pInterval, int pGap, List<int> pSigned, int pUnread, int pTwo) {
+  var vCause = 'écart sans lien avec une opération';
+  for (var vAt = 0; vAt < pSigned.length; vAt++) {
+    if (pGap == -pSigned[vAt]) {
+      vCause = 'écart = une opération lue en trop (rang ${vAt + 1})';
+      break;
+    }
+    if (pGap == pSigned[vAt]) {
+      vCause = 'écart = le montant d\'une opération lue, à compter en plus (rang ${vAt + 1})';
+      break;
+    }
+    if (pGap == -2 * pSigned[vAt]) {
+      vCause = 'écart = le double d\'une opération (sens inversé, rang ${vAt + 1})';
+      break;
+    }
+  }
+
+  return 'intervalle $pInterval : ${pSigned.length} opérations, $pUnread lignes datées non lues, '
+      '$pTwo lignes à deux montants, $vCause';
 }

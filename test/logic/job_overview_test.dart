@@ -114,4 +114,43 @@ void main() {
     expect(simulateActivity(jobOverview([_slip(2026, 11)])!, 80), isNull);
     expect(simulateActivity(jobOverview([_slip(2026, 11, gross: 100000)])!, 90)!.netCents, isNull);
   });
+
+  test('le taux d\'activité et le prélèvement écrits sur le bulletin se lisent', () {
+    final vSlip = readPayslip(
+      'Salaire de base 121,34 12.0000 1 456.08\n'
+      'Temps partiel : 80 %\n'
+      'Taux personnalisé de prélèvement à la source 4,3 %\n',
+      DateTime(2026, 11),
+    )!;
+
+    expect(vSlip.activityPercent, 80);
+    expect(vSlip.withholdingPermille, 43);
+    final vBack = payslipFromJson(payslipToJson(vSlip))!;
+    expect(vBack.activityPercent, 80);
+    expect(vBack.withholdingPermille, 43);
+    final vOne = jobOverview([vSlip], pActivityPercent: 100)!;
+    expect(vOne.activityPercent, 80);
+    expect(vOne.taxRatePermille, 43);
+  });
+
+  test('un taux d\'activité absurde ou absent ne se lit pas', () {
+    expect(
+      readPayslip(
+        'Salaire de base 1 12.0000 100.00\nTemps partiel 250 %\n',
+        DateTime(2026, 11),
+      )!.activityPercent,
+      isNull,
+    );
+    expect(
+      readPayslip('Salaire de base 1 12.0000 100.00\n', DateTime(2026, 11))!.activityPercent,
+      isNull,
+    );
+    expect(
+      readPayslip(
+        'Salaire de base 1 12.0000 100.00\nTaux neutre 90 %\n',
+        DateTime(2026, 11),
+      )!.withholdingPermille,
+      isNull,
+    );
+  });
 }
