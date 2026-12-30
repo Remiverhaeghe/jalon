@@ -4,6 +4,10 @@
 
 ### Modifié
 
+- Papiers : la personne lue sur un papier reçoit seule son dossier et sa fiche dans l'appli ; l'écran Relevé confirme que le fichier est gardé et rangé, et se découpe en fichiers plus courts.
+- Papiers : sans aucun dossier, un premier dossier « Mon dossier » se crée seul au premier import. Dans Relevé, chaque fichier ajouté (relevé ou autre papier) est aussi gardé et rangé au classement des papiers.
+- Relevé : un fichier ajouté qui n'est pas un relevé (facture, bulletin, photo d'un papier) n'est plus perdu : il part au classement des papiers, qui lit sa sorte, son mois et son dossier.
+- Les flèches de dépliage et de changement d'année cèdent la place à des icônes distinctes (plus et moins dans un rond, précédent et suivant), sans chevron.
 - Relevé : un fichier ajouté qui n'est pas un relevé (facture, bulletin, photo d'un papier) n'est plus perdu : il part au classement des papiers, qui lit sa sorte, son mois et son dossier.
 - Les flèches de dépliage et de changement d'année cèdent la place à des icônes distinctes (plus et moins dans un rond, précédent et suivant), sans chevron.
 - Mes droits : la Branche ferroviaire, le Bâtiment (ouvriers de moins ou plus de 10 salariés, ETAM, cadres), les Industries chimiques, la Plasturgie et l'Industrie pharmaceutique sont reconnues sur le bulletin ; chaque droit renvoie à la loi et à la page de la convention, sans chiffre avancé. Le titre de l'écran devient « Mes droits », quelle que soit la convention.

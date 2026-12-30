@@ -2,14 +2,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/income_forecast.dart';
 import '../logic/key_figures.dart';
-import '../logic/money.dart';
 import '../logic/pdf_failure.dart';
 import '../logic/secret_box.dart';
 import '../logic/papers.dart';
@@ -40,7 +38,6 @@ import '../storage/pc_bridge_store.dart';
 import '../storage/pdf_ocr.dart';
 import '../storage/pdf_text.dart';
 import '../storage/text_clipboard.dart';
-import 'key_tiles.dart';
 import 'letters_screen.dart';
 import 'pc_box_picker.dart';
 import 'pc_bridge_dialog.dart';
@@ -72,7 +69,8 @@ import 'statements_trend_sections.dart';
 import 'statements_rent_section.dart';
 import 'statements_sections.dart';
 import 'paper_batch_import.dart';
-import 'theme.dart';
+import 'statement_action_tile.dart';
+import 'statement_figure_tiles.dart';
 import 'expandable_text.dart';
 import 'plain_expansion.dart';
 
@@ -278,23 +276,22 @@ class _StatementsScreenState extends State<StatementsScreen> {
   Future<void> _chooseAny(AppLocalizations pTexts) async {
     final vFiles = await widget.pickFiles();
     final vHadLines = mergeStatements(_sources).isNotEmpty;
-    final vNotStatements = <Uint8List>[];
     for (var vAt = 0; vAt < vFiles.length; vAt++) {
-      final vLoaded = await _load(pTexts, vFiles[vAt], pAppend: vAt > 0 || vHadLines);
-      if (!vLoaded) {
-        vNotStatements.add(vFiles[vAt]);
-      }
+      await _load(pTexts, vFiles[vAt], pAppend: vAt > 0 || vHadLines);
     }
-    await _filePapers(vNotStatements);
+    await _filePapers(vFiles);
   }
 
-  /// Un fichier qui n'est pas un relevé (facture, bulletin, photo d'un papier) n'est pas perdu : il
-  /// part au classement des papiers, qui lit sa sorte, son mois et son dossier.
+  /// Chaque fichier ajouté est gardé : relevé ou autre papier (facture, bulletin, photo), il part au
+  /// classement des papiers, qui lit sa sorte, son mois et son dossier, et crée le premier dossier
+  /// s'il n'y en a pas.
   Future<void> _filePapers(List<Uint8List> pFiles) async {
     final vPapers = widget.papers;
     if (vPapers == null || pFiles.isEmpty || !mounted) {
       return;
     }
+    final vDone = AppLocalizations.of(context).statementsFiledDone;
+    final vMessenger = ScaffoldMessenger.of(context);
     final vFiled = await importPaperBatch(
       context,
       vPapers,
@@ -304,6 +301,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
     );
     if (vFiled && mounted) {
       setState(() => _message = null);
+      vMessenger.showSnackBar(SnackBar(content: Text(vDone)));
     }
   }
 
@@ -577,49 +575,6 @@ class _StatementsScreenState extends State<StatementsScreen> {
   Future<void> _add(DetectedSubscription pFound) async {
     await widget.items.save(itemFromDetected(pFound, widget.items.newId()));
     setState(() => _added.add(pFound.id));
-  }
-
-  /// Entrées, sorties, solde et dépense moyenne d'un mois sur la période lue, en tuiles.
-  Widget _figures(BuildContext pContext, AppLocalizations pTexts, StatementFigures pFigures) {
-    final vColors = JalonColors.of(pContext);
-    final vLocale = Localizations.localeOf(pContext);
-    String money(int pCents) => formatMoney(pCents, pLanguage: vLocale.languageCode);
-    final vDate = DateFormat.yMMMd(vLocale.toString());
-    final vPeriod = pTexts.tilePeriod(vDate.format(pFigures.first), vDate.format(pFigures.last));
-
-    return KeyTileGrid(
-      tiles: [
-        KeyTile(
-          icon: Icons.south_west,
-          label: pTexts.tileIncome,
-          value: money(pFigures.income),
-          detail: vPeriod,
-          color: vColors.upkeep,
-          valueKey: const Key('tile-income'),
-        ),
-        KeyTile(
-          icon: Icons.north_east,
-          label: pTexts.tileSpending,
-          value: money(pFigures.spending),
-          detail: vPeriod,
-          valueKey: const Key('tile-spending'),
-        ),
-        KeyTile(
-          icon: Icons.account_balance_wallet_outlined,
-          label: pTexts.tileBalance,
-          value: money(pFigures.balance),
-          color: pFigures.balance < 0 ? Theme.of(pContext).colorScheme.error : vColors.warranty,
-          valueKey: const Key('tile-statement-balance'),
-        ),
-        KeyTile(
-          icon: Icons.calendar_month_outlined,
-          label: pTexts.tilePerMonth,
-          value: money(pFigures.spendingPerMonth),
-          color: vColors.muted,
-          valueKey: const Key('tile-per-month'),
-        ),
-      ],
-    );
   }
 
   /// Opérations lues, regroupées par compte (relevés rangés) ; les fichiers choisis à la main vont
@@ -925,7 +880,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: _ActionTile(
+                  child: StatementActionTile(
                     tileKey: const Key('statements-pick'),
                     icon: Icons.upload_file_outlined,
                     label: vTexts.statementsChoose,
@@ -936,7 +891,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 if (widget.pcBridge != null) ...[
                   const SizedBox(width: 8),
                   Expanded(
-                    child: _ActionTile(
+                    child: StatementActionTile(
                       tileKey: const Key('statements-from-pc'),
                       icon: Icons.computer_outlined,
                       label: vTexts.statementsFromPc,
@@ -950,7 +905,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 ],
                 const SizedBox(width: 8),
                 Expanded(
-                  child: _ActionTile(
+                  child: StatementActionTile(
                     tileKey: const Key('letters-open'),
                     icon: Icons.mail_outline,
                     label: vTexts.lettersOpen,
@@ -999,7 +954,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
             if (statementFigures(vLines) case final vFigures?)
               Padding(
                 padding: const EdgeInsets.only(top: 12),
-                child: _figures(pContext, vTexts, vFigures),
+                child: statementFigureTiles(pContext, vTexts, vFigures),
               ),
             if (vLines.isNotEmpty && widget.collapseDetail)
               PlainExpansion(
@@ -1013,108 +968,6 @@ class _StatementsScreenState extends State<StatementsScreen> {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Une des actions du haut de l'écran Relevés : une tuile avec son icône au-dessus du mot, toutes de
-/// la même taille. Celle du PC porte en plus la pastille des fichiers en attente, le feu de la
-/// dernière récupération et le bouton de vérification.
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({
-    required this.tileKey,
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.filled = false,
-    this.badge,
-    this.light,
-    this.onCheck,
-    this.checkTooltip,
-  });
-
-  final Key tileKey;
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-  final bool filled;
-  final String? badge;
-  final SendLevel? light;
-  final VoidCallback? onCheck;
-  final String? checkTooltip;
-
-  @override
-  Widget build(BuildContext pContext) {
-    final vScheme = Theme.of(pContext).colorScheme;
-    final vForeground = filled ? vScheme.onPrimary : vScheme.onSurface;
-
-    return Stack(
-      children: [
-        Material(
-          color: filled ? vScheme.primary : vScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(16),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            key: tileKey,
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 88),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Badge(
-                      key: badge == null ? null : const Key('statements-pc-waiting'),
-                      isLabelVisible: badge != null,
-                      label: Text(badge ?? ''),
-                      child: Icon(icon, size: 28, color: vForeground),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(pContext).textTheme.labelLarge?.copyWith(color: vForeground),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-        if (light case final SendLevel vLevel)
-          Positioned(
-            left: 8,
-            top: 8,
-            child: Container(
-              key: Key('pc-fetch-light-${vLevel.name}'),
-              width: 12,
-              height: 12,
-              decoration: BoxDecoration(
-                color: switch (vLevel) {
-                  SendLevel.fresh => Colors.green,
-                  SendLevel.late => Colors.orange,
-                  SendLevel.silent => Colors.red,
-                },
-                shape: BoxShape.circle,
-              ),
-            ),
-          ),
-        if (onCheck != null)
-          Positioned(
-            right: 0,
-            top: 0,
-            child: IconButton(
-              key: const Key('statements-pc-check'),
-              tooltip: checkTooltip,
-              visualDensity: VisualDensity.compact,
-              icon: const Icon(Icons.sync, size: 20),
-              onPressed: onCheck,
-            ),
-          ),
-      ],
     );
   }
 }

@@ -44,9 +44,13 @@ Future<bool> importPaper(
   final vTexts = AppLocalizations.of(pContext);
   final vMessenger = ScaffoldMessenger.of(pContext);
   final vProofs = pPapers.proofs;
-  if (vProofs == null || pPapers.folders.isEmpty) {
+  if (vProofs == null) {
     vMessenger.showSnackBar(SnackBar(content: Text(vTexts.importNoFolder)));
 
+    return false;
+  }
+  await ensureFirstFolder(pPapers, vTexts, items);
+  if (!pContext.mounted) {
     return false;
   }
   final vSource = fromPcDirectly && pcBridge != null
