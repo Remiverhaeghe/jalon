@@ -121,7 +121,7 @@ Future<List<PickedProof>> pickSystemPdfs() async {
   noteActivity(
     'import',
     'sélection : ${vFiles.length} choisis, ${rPicked.length} gardés '
-    '($vPdfs PDF, ${rPicked.length - vPdfs} photos, $vMails mails), $vIgnored ignorés',
+        '($vPdfs PDF, ${rPicked.length - vPdfs} photos, $vMails mails), $vIgnored ignorés',
     pLevel: vIgnored > 0 ? LogLevel.warning : LogLevel.info,
   );
 
