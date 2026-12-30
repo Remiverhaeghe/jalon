@@ -92,7 +92,9 @@ class JobOverviewCard extends StatelessWidget {
                 pValue,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: Theme.of(pContext).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                style: Theme.of(
+                  pContext,
+                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
               ),
               Text(
                 pCaption,
@@ -129,7 +131,9 @@ class JobOverviewCard extends StatelessWidget {
             ),
             Text(
               '$pPercent %',
-              style: Theme.of(pContext).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(
+                pContext,
+              ).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
             ),
           ],
         ),
@@ -324,7 +328,7 @@ class JobOverviewCard extends StatelessWidget {
                         Icons.account_balance_outlined,
                         Colors.orange,
                         '${money(vOverview.taxCents!)}'
-                        '${vOverview.taxRatePermille == null ? '' : ' · ${(vOverview.taxRatePermille! / 10).toStringAsFixed(1)} %'}',
+                            '${vOverview.taxRatePermille == null ? '' : ' · ${(vOverview.taxRatePermille! / 10).toStringAsFixed(1)} %'}',
                         vTexts.jobCapTax,
                       ),
                   ];
