@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mon argent : un encart « Mon emploi » (poste, convention avec lien vers Mes droits, échelon, taux d'activité réglable, brut et brut à temps plein, évolution sur un an, primes de l'année, congés, impôt prélevé à la source, points à regarder) ; le net avant impôt du bulletin est lu et gardé.
 - Import : « Galerie » et « Plusieurs documents ou photos » permettent de choisir plusieurs fichiers d'un coup ; les photos ne sont plus écartées de la sélection multiple, et le journal note le nombre de fichiers choisis, gardés et ignorés.
 - Photos : quand la première lecture d'un papier photographié est maigre, la photo est redressée, mise en niveaux de gris et contrastée, puis relue ; la lecture la plus fournie est gardée (tout sur le téléphone).
 - Papiers : quand plusieurs personnes ont des dossiers, ils sont rangés par personne (moi d'abord, puis les proches), avec un en-tête à icône, et chaque dossier montre ses types (revenus, argent, logement, impôts…) en pastilles à icône et nombre.
