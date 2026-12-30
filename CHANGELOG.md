@@ -4,7 +4,7 @@
 
 ### Modifié
 
-- Mon emploi : l'évolution de carrière en un coup d'œil (jauge vers le niveau suivant de la grille, dernière hausse, hausses sur deux ans, ancienneté) et « Et si j'allais ailleurs ? » : une offre en brut annuel (12 ou 13 mois, taux d'activité) comparée à aujourd'hui à temps plein, avec le net estimé et le minimum de la convention.
+- Mon emploi : l'évolution de carrière en un coup d'œil (jauge vers le niveau suivant de la grille, dernière hausse, hausses sur deux ans, ancienneté) et « Et si j'allais ailleurs ? » : une offre en brut annuel (12 ou 13 mois, taux d'activité) comparée à aujourd'hui à temps plein, avec le net estimé et le minimum de la convention ; un signal « bon moment pour regarder ailleurs » (pas de hausse depuis deux ans, brut figé sur un an, plafond du niveau proche), tiré de ses seuls bulletins.
 - Résumé de l'année : un feu par mois (vert, orange, gris sans bulletin), le net imposable cumulé, l'impôt prélevé à la source projeté sur douze mois, l'impôt de l'an dernier et l'écart avec l'avis de l'année (trop prélevé ou reste à payer).
 - Mon emploi : un simulateur « et si je travaillais à… » (brut et net estimés, écart, place par rapport au minimum de la convention, congés inchangés) et le niveau suivant de la grille Syntec avec le gain de minimum ; le prochain palier d'ancienneté se voit toujours, pas seulement dans les 90 derniers jours.
 - Mon emploi : une courbe du salaire sur les douze derniers mois (le brut de chaque bulletin, sinon le net).

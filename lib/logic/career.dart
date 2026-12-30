@@ -19,6 +19,7 @@ class CareerStatus {
     this.lastRaise,
     this.raisesLastTwoYears = 0,
     this.seniorityMonths,
+    this.spanMonths = 0,
   });
 
   final ConventionLevel? level;
@@ -36,6 +37,9 @@ class CareerStatus {
   final DateTime? lastRaise;
   final int raisesLastTwoYears;
   final int? seniorityMonths;
+
+  /// Mois couverts par les bulletins lus, du premier au dernier.
+  final int spanMonths;
 
   /// Mois écoulés depuis la dernière hausse au jour [pNow] ; null sans hausse lue.
   int? monthsSinceRaise(DateTime pNow) {
@@ -96,5 +100,40 @@ CareerStatus careerStatus({
     seniorityMonths: vEntered == null || vEntered.isAfter(pNow)
         ? null
         : (pNow.year - vEntered.year) * 12 + pNow.month - vEntered.month,
+    spanMonths: vSorted.length < 2
+        ? 0
+        : (vSorted.last.period.year - vSorted.first.period.year) * 12 +
+              vSorted.last.period.month -
+              vSorted.first.period.month,
   );
+}
+
+/// Ce qui dit qu'il est peut-être temps de regarder ailleurs, tiré de ses propres bulletins.
+enum JobSearchSignal { noRaise, noGrowth, levelCeiling }
+
+/// Mois sans hausse à partir desquels le signal sonne, et part du chemin vers le niveau suivant au
+/// -delà de laquelle on dit que le plafond du niveau est proche.
+const noRaiseMonths = 24;
+const ceilingPercent = 90;
+
+/// Les signaux présents : aucune hausse depuis [noRaiseMonths] mois (ou aucune en deux ans de
+/// bulletins lus), brut qui n'a pas progressé en un an ([pGrossChangePermille] à 0 ou moins), salaire
+/// collé au niveau suivant qui ne vient pas. Zéro signal : rien à signaler ; un seul : à surveiller ;
+/// deux ou plus : le bon moment pour regarder.
+List<JobSearchSignal> jobSearchSignals(
+  CareerStatus pStatus,
+  int? pGrossChangePermille,
+  DateTime pNow,
+) {
+  final vAgo = pStatus.monthsSinceRaise(pNow);
+
+  return [
+    if ((vAgo != null && vAgo >= noRaiseMonths) ||
+        (vAgo == null && pStatus.spanMonths >= noRaiseMonths))
+      JobSearchSignal.noRaise,
+    if (pGrossChangePermille != null && pGrossChangePermille <= 0) JobSearchSignal.noGrowth,
+    if ((pStatus.progressPercent ?? 0) >= ceilingPercent &&
+        (pStatus.gapToNextCents ?? 0) > 0)
+      JobSearchSignal.levelCeiling,
+  ];
 }

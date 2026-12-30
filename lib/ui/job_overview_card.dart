@@ -409,6 +409,7 @@ class JobOverviewCard extends StatelessWidget {
                 pNow: now,
               ),
               now: now,
+              grossChangePermille: vOverview?.grossChangePermille,
             ),
             if (leaveBelowMinimum(vProfile, vLast))
               _line(

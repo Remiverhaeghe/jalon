@@ -7,10 +7,11 @@ import 'stat_tile.dart';
 /// L'évolution de carrière en un coup d'œil : la jauge entre le niveau de la grille et le suivant,
 /// puis la dernière hausse, le nombre de hausses sur deux ans et l'ancienneté.
 class CareerRow extends StatelessWidget {
-  const CareerRow({super.key, required this.status, required this.now});
+  const CareerRow({super.key, required this.status, required this.now, this.grossChangePermille});
 
   final CareerStatus status;
   final DateTime now;
+  final int? grossChangePermille;
 
   @override
   Widget build(BuildContext pContext) {
@@ -22,6 +23,7 @@ class CareerRow extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final vScheme = Theme.of(pContext).colorScheme;
+    final vSignals = jobSearchSignals(status, grossChangePermille, now);
 
     return Padding(
       padding: const EdgeInsets.only(top: 12),
@@ -50,6 +52,36 @@ class CareerRow extends StatelessWidget {
             ),
             const SizedBox(height: 8),
           ],
+          if (vSignals.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: Wrap(
+                key: const Key('career-search'),
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Icon(
+                    vSignals.length >= 2 ? Icons.travel_explore : Icons.visibility_outlined,
+                    size: 18,
+                    color: vSignals.length >= 2 ? Colors.orange : Colors.blueGrey,
+                  ),
+                  Text(
+                    vSignals.length >= 2 ? vTexts.careerSearchNow : vTexts.careerSearchWatch,
+                    style: Theme.of(pContext).textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  for (final vSignal in vSignals)
+                    Chip(
+                      key: Key('career-signal-${vSignal.name}'),
+                      visualDensity: VisualDensity.compact,
+                      avatar: Icon(_icon(vSignal), size: 16),
+                      label: Text(_label(vTexts, vSignal)),
+                    ),
+                ],
+              ),
+            ),
           LayoutBuilder(
             builder: (pContext, pBox) {
               final vWidth = (pBox.maxWidth - 8) / 2;
@@ -99,4 +131,16 @@ class CareerRow extends StatelessWidget {
       ),
     );
   }
+
+  IconData _icon(JobSearchSignal pSignal) => switch (pSignal) {
+    JobSearchSignal.noRaise => Icons.hourglass_empty,
+    JobSearchSignal.noGrowth => Icons.trending_flat,
+    JobSearchSignal.levelCeiling => Icons.vertical_align_top,
+  };
+
+  String _label(AppLocalizations pTexts, JobSearchSignal pSignal) => switch (pSignal) {
+    JobSearchSignal.noRaise => pTexts.careerSignalNoRaise,
+    JobSearchSignal.noGrowth => pTexts.careerSignalNoGrowth,
+    JobSearchSignal.levelCeiling => pTexts.careerSignalCeiling,
+  };
 }

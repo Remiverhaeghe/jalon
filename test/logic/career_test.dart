@@ -117,4 +117,58 @@ void main() {
     expect(vStatus.raisesLastTwoYears, 2);
     expect(vStatus.seniorityMonths, isNull);
   });
+
+  group('jobSearchSignals', () {
+    test('rien à signaler quand une hausse est récente et le brut monte', () {
+      final vStatus = careerStatus(
+        pJob: _job(),
+        pSlips: [_slip(2026, 1, 200000), _slip(2026, 6, 210000)],
+        pFullTimeGrossCents: 330000,
+        pNow: vNow,
+      );
+
+      expect(jobSearchSignals(vStatus, 50, vNow), isEmpty);
+    });
+
+    test('aucune hausse depuis deux ans, brut figé', () {
+      final vStatus = careerStatus(
+        pJob: _job(),
+        pSlips: [_slip(2024, 6, 200000), _slip(2024, 7, 210000), _slip(2026, 6, 210000)],
+        pFullTimeGrossCents: 330000,
+        pNow: vNow,
+      );
+
+      expect(vStatus.spanMonths, 24);
+      expect(jobSearchSignals(vStatus, 0, vNow), [
+        JobSearchSignal.noRaise,
+        JobSearchSignal.noGrowth,
+      ]);
+    });
+
+    test('aucune hausse lue en deux ans de bulletins, collé au niveau suivant', () {
+      final vStatus = careerStatus(
+        pJob: _job(),
+        pSlips: [_slip(2024, 6, 200000), _slip(2026, 6, 200000)],
+        pFullTimeGrossCents: 362000,
+        pNow: vNow,
+      );
+
+      expect(jobSearchSignals(vStatus, null, vNow), [
+        JobSearchSignal.noRaise,
+        JobSearchSignal.levelCeiling,
+      ]);
+    });
+
+    test('peu de bulletins : pas de signal de hausse', () {
+      final vStatus = careerStatus(
+        pJob: _job(),
+        pSlips: [_slip(2026, 6, 200000)],
+        pFullTimeGrossCents: 330000,
+        pNow: vNow,
+      );
+
+      expect(vStatus.spanMonths, 0);
+      expect(jobSearchSignals(vStatus, null, vNow), isEmpty);
+    });
+  });
 }
