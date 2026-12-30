@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
+import '../logic/folder_groups.dart';
 import '../logic/procedures.dart';
 import '../logic/papers.dart';
 import '../logic/profiles.dart';
@@ -330,6 +331,25 @@ class PapersScreen extends StatelessWidget {
     );
   }
 
+  /// L'en-tête d'une personne : icône et prénom.
+  Widget _groupHeader(BuildContext pContext, AppLocalizations pTexts, String pOwnerId) {
+    final vName = pOwnerId == Profile.meId
+        ? pTexts.profileMe
+        : (settings?.profiles.where((pOne) => pOne.id == pOwnerId).firstOrNull?.name ?? '');
+
+    return Padding(
+      key: Key('group-${pOwnerId.isEmpty ? 'me' : pOwnerId}'),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: Row(
+        children: [
+          const Icon(Icons.person_outline, size: 20),
+          const SizedBox(width: 8),
+          Text(vName, style: Theme.of(pContext).textTheme.titleSmall),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -408,6 +428,7 @@ class PapersScreen extends StatelessWidget {
           final vFolders = papers.foldersOfView(items?.view ?? const ProfileView.all());
           final vChild = _viewedChild();
           final vPicker = _picker();
+          final vGroups = groupFoldersByOwner(vFolders, settings?.profiles ?? const []);
           if (vFolders.isEmpty && vChild == null) {
             return Column(
               children: [
@@ -454,27 +475,30 @@ class PapersScreen extends StatelessWidget {
                 folderIds: {for (final vF in vFolders) vF.id},
               ),
               RetentionSection(papers: papers, folderIds: {for (final vF in vFolders) vF.id}),
-              for (final vFolder in vFolders)
-                ListTile(
-                  key: Key('folder-${vFolder.id}'),
-                  onLongPress: settings == null ? null : () => _moveFolder(pContext, vFolder),
-                  leading: const Icon(Icons.folder_outlined),
-                  title: Text(vFolder.name),
-                  trailing: _folderCounts(vTexts, vFolder.id),
-                  onTap: () => Navigator.of(pContext).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => FolderScreen(
-                        papers: papers,
-                        folderId: vFolder.id,
-                        items: items,
-                        settings: settings,
-                        pcBridge: pcBridge,
-                        weeklySend: weeklySend,
-                        pcLink: pcLink,
+              for (final vGroup in vGroups) ...[
+                if (vGroups.length > 1) _groupHeader(pContext, vTexts, vGroup.ownerId),
+                for (final vFolder in vGroup.folders)
+                  ListTile(
+                    key: Key('folder-${vFolder.id}'),
+                    onLongPress: settings == null ? null : () => _moveFolder(pContext, vFolder),
+                    leading: const Icon(Icons.folder_outlined),
+                    title: Text(vFolder.name),
+                    trailing: _folderCounts(vTexts, vFolder.id),
+                    onTap: () => Navigator.of(pContext).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => FolderScreen(
+                          papers: papers,
+                          folderId: vFolder.id,
+                          items: items,
+                          settings: settings,
+                          pcBridge: pcBridge,
+                          weeklySend: weeklySend,
+                          pcLink: pcLink,
+                        ),
                       ),
                     ),
                   ),
-                ),
+              ],
             ],
           );
         },

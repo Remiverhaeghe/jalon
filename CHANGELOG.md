@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Papiers : quand plusieurs personnes ont des dossiers, ils sont rangés par personne (moi d'abord, puis les proches), avec un en-tête à icône.
 - Papiers : « Résumé de l'année » (icône dans la barre) : papiers gardés, net perçu sur les bulletins, chèques énergie reçus et factures contrôlées, année par année.
 - Papiers : quatre pastilles chiffrées en tête (papiers manquants, à-faire ouverts, factures à vérifier, chèques énergie à suivre), vertes à zéro, oranges sinon.
 - Chèque énergie : la date limite écrite sur le courrier fixe l'échéance (le 31 mars de l'année suivante à défaut).
