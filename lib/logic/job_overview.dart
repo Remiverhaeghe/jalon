@@ -49,15 +49,18 @@ class JobOverview {
 
 int _permille(int pPart, int pWhole) => (pPart * 1000 / pWhole).round();
 
-/// Résume [pSlips] (ceux d'une seule personne) ; null sans bulletin. [pActivityPercent] hors de
-/// 10 à 100 compte pour 100.
+/// Résume [pSlips] (ceux d'une seule personne) ; null sans bulletin. Le taux d'activité écrit sur
+/// le dernier bulletin l'emporte sur [pActivityPercent] (réglé à la main) ; hors de 10 à 100, il
+/// compte pour 100.
 JobOverview? jobOverview(List<PayslipFacts> pSlips, {int pActivityPercent = 100}) {
   if (pSlips.isEmpty) {
     return null;
   }
   final vSlips = [...pSlips]..sort((pA, pB) => pA.period.compareTo(pB.period));
   final vLast = vSlips.last;
-  final vActivity = validActivityPercent(pActivityPercent) ? pActivityPercent : 100;
+  final vActivity = validActivityPercent(vLast.activityPercent ?? pActivityPercent)
+      ? (vLast.activityPercent ?? pActivityPercent)
+      : 100;
   final vGross = vLast.grossCents;
   final vBefore = vLast.netBeforeTaxCents;
   final vNet = vLast.netCents;
@@ -84,7 +87,9 @@ JobOverview? jobOverview(List<PayslipFacts> pSlips, {int pActivityPercent = 100}
         : null,
     netCents: vNet,
     taxCents: vTax,
-    taxRatePermille: vTax != null && vBase != null && vBase > 0 ? _permille(vTax, vBase) : null,
+    taxRatePermille:
+        vLast.withholdingPermille ??
+        (vTax != null && vBase != null && vBase > 0 ? _permille(vTax, vBase) : null),
     grossChangePermille: vGross != null && vRefGross != null && vRefGross > 0
         ? _permille(vGross - vRefGross, vRefGross)
         : null,
