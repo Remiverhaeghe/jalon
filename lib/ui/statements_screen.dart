@@ -445,6 +445,11 @@ class _StatementsScreenState extends State<StatementsScreen> {
       '${vFixed > 0 ? ', sens corrigé pour $vFixed' : ''}',
       pLevel: vImport.lines.isEmpty || (vCheck?.failed ?? 0) > 0 ? LogLevel.warning : LogLevel.info,
     );
+    if ((vCheck?.failed ?? 0) > 0 && vLayout) {
+      for (final vHint in checkLayoutBalances(vText).hints) {
+        noteActivity('releves', 'solde faux : $vHint', pLevel: LogLevel.warning);
+      }
+    }
     for (final vShape in vUnread) {
       noteDetail('releves', 'ligne à date non lue : $vShape');
     }
