@@ -203,6 +203,13 @@ Future<bool> importPaperBatch(
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
           pCoefficientTitle: (pNow, pBefore) => vTexts.coefficientChangedTitle(pNow, pBefore),
+          pPriceRiseTitle: (pVendor, pBefore, pAfter, pPercent) => vTexts.priceRiseTitle(
+            pVendor,
+            formatMoney(pBefore, pLanguage: vLanguage),
+            formatMoney(pAfter, pLanguage: vLanguage),
+            pPercent,
+          ),
+          pBalanceTitle: () => vTexts.balanceIncoherentTitle,
           pChequeReminderName: (pCents) =>
               vTexts.chequeReminderName(formatMoney(pCents, pLanguage: vLanguage)),
           pBillIncoherentTitle: () => vTexts.billIncoherentTitle,
@@ -244,6 +251,7 @@ Future<bool> importPaperBatch(
           if (vFilled.contains(PaperFill.pension)) vTexts.importPensionDone,
           if (vFilled.contains(PaperFill.energyCheque)) vTexts.importEnergyChequeDone,
           if (vFilled.contains(PaperFill.billChecked)) vTexts.importBillCheckedDone,
+          if (vFilled.contains(PaperFill.balanceChecked)) vTexts.importBalanceCheckedDone,
           if (vFilled.contains(PaperFill.statementDebits)) vTexts.importStatementDebitsDone,
           if (vFilled.contains(PaperFill.invoiceItem)) vTexts.importInvoiceItemDone,
           if (vFilled.contains(PaperFill.statementEmployer)) vTexts.importStatementEmployerDone,

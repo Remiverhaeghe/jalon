@@ -214,6 +214,13 @@ Future<bool> importPaper(
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
           pCoefficientTitle: (pNow, pBefore) => vTexts.coefficientChangedTitle(pNow, pBefore),
+          pPriceRiseTitle: (pVendor, pBefore, pAfter, pPercent) => vTexts.priceRiseTitle(
+            pVendor,
+            formatMoney(pBefore, pLanguage: vLanguage),
+            formatMoney(pAfter, pLanguage: vLanguage),
+            pPercent,
+          ),
+          pBalanceTitle: () => vTexts.balanceIncoherentTitle,
           pChequeReminderName: (pCents) =>
               vTexts.chequeReminderName(formatMoney(pCents, pLanguage: vLanguage)),
           pBillIncoherentTitle: () => vTexts.billIncoherentTitle,
@@ -613,6 +620,7 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.pension)) pTexts.importPensionDone,
   if (pFilled.contains(PaperFill.energyCheque)) pTexts.importEnergyChequeDone,
   if (pFilled.contains(PaperFill.billChecked)) pTexts.importBillCheckedDone,
+  if (pFilled.contains(PaperFill.balanceChecked)) pTexts.importBalanceCheckedDone,
   if (pFilled.contains(PaperFill.statementDebits)) pTexts.importStatementDebitsDone,
   if (pFilled.contains(PaperFill.invoiceItem)) pTexts.importInvoiceItemDone,
   if (pFilled.contains(PaperFill.statementEmployer)) pTexts.importStatementEmployerDone,

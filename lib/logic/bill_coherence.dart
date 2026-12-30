@@ -84,3 +84,14 @@ BillCoherence checkBillCoherence(String pText) {
 
   return BillCoherence(checked: vChecked, failed: vFailed, chequeCents: vCheque);
 }
+
+/// Hausse de [pBefore] à [pAfter] en pourcentage entier, quand elle atteint [pMinPercent] ; null
+/// sinon (baisse, petite hausse, ancien montant nul).
+int? priceRisePercent(int pBefore, int pAfter, {int pMinPercent = 10}) {
+  if (pBefore <= 0 || pAfter <= pBefore) {
+    return null;
+  }
+  final vPercent = ((pAfter - pBefore) * 100 / pBefore).round();
+
+  return vPercent >= pMinPercent ? vPercent : null;
+}

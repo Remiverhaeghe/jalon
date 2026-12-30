@@ -23,6 +23,7 @@ import 'text_quality.dart';
 import 'product_sheet.dart';
 import 'payslip_job.dart';
 import 'statement_findings.dart';
+import 'statement_pdf.dart' show BalanceCheck, checkLayoutBalances;
 import 'statement_text.dart';
 import 'rent_receipt_reader.dart';
 import 'bill_coherence.dart';
@@ -189,6 +190,7 @@ class PaperReading {
     this.pension,
     this.energyCheque,
     this.billCoherence,
+    this.balanceCheck,
     this.statement,
   });
 
@@ -203,6 +205,9 @@ class PaperReading {
 
   /// La pension et l'année de départ d'une estimation de retraite.
   final PensionReading? pension;
+
+  /// Contrôle des soldes d'un relevé de compte ; null quand aucun intervalle n'a pu être jugé.
+  final BalanceCheck? balanceCheck;
 
   /// Contrôle de cohérence d'une facture (totaux, chèque énergie déduit) ; null sinon.
   final BillCoherence? billCoherence;
@@ -443,6 +448,7 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
       _ => null,
     },
     energyCheque: vKind == PaperKind.energyCheque ? readEnergyCheque(pText) : null,
+    balanceCheck: vKind == PaperKind.bankStatement ? _balanceOf(pText) : null,
     billCoherence: switch (checkBillCoherence(pText)) {
       final BillCoherence vResult when vResult.checked > 0 || vResult.chequeCents != null =>
         vResult,
@@ -464,4 +470,10 @@ StatementFindings? _readStatementFindings(String pText) {
   final vFound = findInStatement(vLines);
 
   return vFound.isEmpty ? null : vFound;
+}
+
+BalanceCheck? _balanceOf(String pText) {
+  final vCheck = checkLayoutBalances(pText);
+
+  return vCheck.checked > 0 ? vCheck : null;
 }
