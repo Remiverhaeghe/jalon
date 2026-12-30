@@ -146,7 +146,7 @@ Net à payer 42,50 €
     await vItems.load();
     final vUndo = <Future<void> Function()>[];
     const vText = '''
-Telecom Exemple
+Orange Exemple
 Facture du 05/11/2026
 Net à payer 19,99 €
 ''';
