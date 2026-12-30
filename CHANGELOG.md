@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mon emploi : sans bulletin ni poste, la carte reste visible dans Mon argent avec une invitation à ajouter un bulletin, au lieu de disparaître.
 - Mon emploi : tes vrais bulletins de l'année réunis en un seul PDF (les photos sont écartées) ; la grille Syntec de 2023 et 2024 est connue, et une tuile dit si ton salaire a suivi la hausse de la grille de 2025 pour ton niveau ; une offre gardée se partage en fiche PDF d'une page.
 - Mon emploi : un rappel « regarder les offres » quand les signaux de carrière restent allumés trois mois (posé à la lecture d'un bulletin, arrêté quand ils s'éteignent) ; les offres se gardent sous un nom pour se comparer côte à côte ; la courbe du salaire montre en pointillé le minimum de la convention au même taux d'activité ; les bulletins de l'année s'exportent en un PDF mois par mois avec les totaux.
 - « Et si j'allais ailleurs ? » : avantages par mois (offre et actuels) pour un écart net plus avantages à temps plein, et jours de congés de l'offre comparés aux tiens ; le signal « regarder ailleurs » dit depuis combien de mois il reste allumé (recalculé sur les bulletins) ; le résumé de l'année s'exporte en PDF (net imposable, impôt prélevé et projeté, primes, avis, écart).
