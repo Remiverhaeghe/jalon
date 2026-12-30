@@ -99,11 +99,7 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
                 final vWidth = (pBox.maxWidth - 8) / 2;
                 final (vIcon, vColor, vLabel) = switch (vOffer.verdict) {
                   OfferVerdict.above => (Icons.trending_up, Colors.green, vTexts.offerAbove),
-                  OfferVerdict.similar => (
-                    Icons.drag_handle,
-                    Colors.blueGrey,
-                    vTexts.offerSimilar,
-                  ),
+                  OfferVerdict.similar => (Icons.drag_handle, Colors.blueGrey, vTexts.offerSimilar),
                   OfferVerdict.below => (Icons.trending_down, Colors.orange, vTexts.offerBelow),
                 };
 
@@ -117,7 +113,8 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
                         key: const Key('offer-verdict'),
                         icon: vIcon,
                         color: vColor,
-                        value: '${signed(vOffer.diffCents)} (${(vOffer.diffPermille / 10).round()} %)',
+                        value:
+                            '${signed(vOffer.diffCents)} (${(vOffer.diffPermille / 10).round()} %)',
                         caption: vLabel,
                       ),
                     ),
