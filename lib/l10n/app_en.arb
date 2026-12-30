@@ -194,7 +194,7 @@
   "importDone": "Filed in {folder}",
   "@importDone": {"placeholders": {"folder": {"type": "String"}}},
   "importAnother": "Another one",
-  "importMany": "Several PDFs at once",
+  "importMany": "Several documents or photos",
   "importManyTitle": "{count, plural, =1{File 1 paper} other{File {count} papers}}",
   "@importManyTitle": {"placeholders": {"count": {"type": "int"}}},
   "importManySave": "{count, plural, =0{Nothing to file} =1{File 1 paper} other{File {count} papers}}",
