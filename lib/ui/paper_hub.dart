@@ -135,7 +135,9 @@ class _PaperHubState extends State<PaperHub> {
       ),
     );
     if (vTarget != null) {
-      await _run((pPapers) => widget.controller!.movePapers({for (final v in pPapers) v.id}, vTarget));
+      await _run(
+        (pPapers) => widget.controller!.movePapers({for (final v in pPapers) v.id}, vTarget),
+      );
     }
   }
 
