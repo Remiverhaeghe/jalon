@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
 import '../logic/folder_groups.dart';
+import '../logic/paper_tree.dart';
 import '../logic/procedures.dart';
 import '../logic/papers.dart';
 import '../logic/profiles.dart';
@@ -22,6 +23,7 @@ import 'classeur_import_dialog.dart';
 import 'folder_screen.dart';
 import 'paper_import.dart';
 import 'papers_dashboard.dart';
+import 'paper_category_text.dart';
 import 'paper_text.dart';
 import 'profile_picker.dart';
 import 'payslips_screen.dart';
@@ -331,6 +333,36 @@ class PapersScreen extends StatelessWidget {
     );
   }
 
+  /// Les types de papiers du dossier : une pastille icône et nombre par catégorie, rien si vide.
+  Widget? _typePills(AppLocalizations pTexts, String pFolderId) {
+    final vTree = buildPaperTree(papers.papersFor(pFolderId));
+    if (vTree.isEmpty) {
+      return null;
+    }
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Wrap(
+        spacing: 12,
+        runSpacing: 4,
+        children: [
+          for (final vBranch in vTree)
+            Tooltip(
+              message: paperCategoryName(pTexts, vBranch.category),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(paperCategoryIcon(vBranch.category), size: 16),
+                  const SizedBox(width: 4),
+                  Text('${vBranch.count}'),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
   /// L'en-tête d'une personne : icône et prénom.
   Widget _groupHeader(BuildContext pContext, AppLocalizations pTexts, String pOwnerId) {
     final vName = pOwnerId == Profile.meId
@@ -483,6 +515,7 @@ class PapersScreen extends StatelessWidget {
                     onLongPress: settings == null ? null : () => _moveFolder(pContext, vFolder),
                     leading: const Icon(Icons.folder_outlined),
                     title: Text(vFolder.name),
+                    subtitle: _typePills(vTexts, vFolder.id),
                     trailing: _folderCounts(vTexts, vFolder.id),
                     onTap: () => Navigator.of(pContext).push(
                       MaterialPageRoute<void>(
