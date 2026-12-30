@@ -126,7 +126,7 @@ void main() {
     expect(vPapers.data.papers.single.folderId, vCreated.id);
   });
 
-  testWidgets('un geste crée les dossiers des personnes lues et range leurs papiers', (
+  testWidgets('les dossiers des personnes lues se créent seuls et leurs papiers y sont rangés', (
     pTester,
   ) async {
     final vProofs = MemoryProofStore()
@@ -137,8 +137,6 @@ void main() {
       PaperFolder(id: 'q', name: 'Troisième nom'),
     ]);
 
-    await pTester.tap(find.byKey(const Key('batch-create-folders')));
-    await pTester.pumpAndSettle();
     expect(find.byKey(const Key('batch-create-folders')), findsNothing);
     await pTester.tap(find.byKey(const Key('batch-save')));
     await pTester.pumpAndSettle();
