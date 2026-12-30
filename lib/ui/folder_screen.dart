@@ -1,12 +1,10 @@
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/invoice_reader.dart';
-import '../logic/money.dart';
 import '../logic/paper_reader.dart';
 import '../logic/paper_banks.dart';
 import '../logic/paper_tree.dart';
@@ -31,6 +29,7 @@ import 'bank_badge.dart';
 import 'folder_heading.dart';
 import 'paper_category_text.dart';
 import 'paper_hub.dart';
+import 'reading_dialog.dart';
 import 'proof_viewer.dart';
 import 'folder_send_all.dart';
 import 'identity_section.dart';
@@ -495,48 +494,12 @@ class FolderScreen extends StatelessWidget {
       return;
     }
     final vFolder = vReading.folderId == null ? null : papers.folderById(vReading.folderId!);
-    await showDialog<void>(
-      context: pContext,
-      builder: (pDialog) => AlertDialog(
-        title: Text(vTexts.invoiceTitle),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (vReading.kind case final PaperKind vKind)
-              Text(vTexts.paperReadKind(paperKindLabel(vTexts, vKind))),
-            if (vReading.period case final DateTime vPeriod)
-              Text(
-                vTexts.paperReadMonth(
-                  periodText(vLanguage, vPeriod, vReading.kind?.cadence ?? PaperCadence.monthly),
-                ),
-              ),
-            if (vFolder != null) Text(vTexts.paperReadFolder(vFolder.name)),
-            if (vGuess.date case final DateTime vDate)
-              Text(vTexts.invoiceDate(DateFormat.yMMMMd(vLanguage).format(vDate))),
-            if (vGuess.amountCents case final int vAmount)
-              Text(vTexts.invoiceAmount(formatMoney(vAmount, pLanguage: vLanguage))),
-            if (vGuess.vendor case final String vVendor) Text(vTexts.invoiceVendor(vVendor)),
-            if (vReading.kind != null && vReading.kind != pPaper.kind) ...[
-              const SizedBox(height: 8),
-              Text(
-                vTexts.paperReadDiffers(
-                  paperKindLabel(vTexts, pPaper.kind),
-                  paperKindLabel(vTexts, vReading.kind!),
-                ),
-                key: const Key('paper-read-differs'),
-              ),
-            ],
-          ],
-        ),
-        actions: [
-          FilledButton(
-            key: const Key('paper-read-close'),
-            onPressed: () => Navigator.pop(pDialog),
-            child: Text(vTexts.papersClose),
-          ),
-        ],
-      ),
+    await showReadingDialog(
+      pContext,
+      pPaper: pPaper,
+      pReading: vReading,
+      pGuess: vGuess,
+      pFolderName: vFolder?.name ?? '',
     );
   }
 

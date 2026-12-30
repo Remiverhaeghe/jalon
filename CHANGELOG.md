@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Papiers : « Lire ce papier » montre une pastille par valeur réellement lue (montants, dates, employeur, contrat, loyer, pension…) et un voyant vert, orange ou rouge pour la fiabilité de la lecture.
 - Mon emploi : la fiche d'entretien se range d'elle-même dans un dossier « Entretien » de la personne (créé au besoin), avec les bulletins de l'année et les justificatifs de revenus réunis en PDF.
 - Import par lot : le message final signale le nombre de papiers sans texte lu et de sorte non reconnue, en plus de ce qui a été rempli, avec « Annuler » comme avant.
 - Papiers : une sélection multiple dans la liste d'un dossier (icône à côté de la recherche) pour archiver, ranger dans un autre dossier ou supprimer plusieurs papiers d'un coup, avec confirmation avant la suppression.
