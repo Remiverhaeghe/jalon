@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/agenda.dart';
 import 'package:jalon/logic/identity_documents.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/loans.dart';
@@ -120,6 +121,56 @@ void main() {
 
     expect(await vSetup.fill(PaperKind.identity, 'Carte nationale d\'identité'), isEmpty);
     expect(vSetup.papers.identitiesFor(vSetup.folder.id), isEmpty);
+  });
+
+  test('un chèque énergie crée son échéance au 31 mars, retirée par annuler', () async {
+    final vSetup = await _setup();
+    final vItems = ItemsController(MemoryItemStore([]), clock: () => DateTime(2026, 12, 6));
+    await vItems.load();
+    final vUndo = <Future<void> Function()>[];
+    const vLetter = "Pour votre foyer, son montant s'élève à 50 euros.";
+
+    await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pItems: vItems,
+      pPaper: vSetup.paper(PaperKind.energyCheque),
+      pReading: readPaper(vLetter, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pEnergyChequeTitle: (pCents) => 'Chèque de $pCents',
+      pChequeReminderName: (pCents) => 'À utiliser $pCents',
+      pUndo: vUndo,
+    );
+
+    final vReminder = vItems.allItems.single;
+    expect(vReminder.id, 'cheque-p');
+    expect(warrantyEnd(vReminder), DateTime(2027, 3, 31));
+
+    await runUndo(vUndo);
+
+    expect(vItems.allItems, isEmpty);
+  });
+
+  test('une facture de téléphone est contrôlée comme une facture d\'énergie', () async {
+    final vSetup = await _setup();
+    const vBill = '''
+Facture mobile
+Total HT                        10,00 €
+TVA                              2,00 €
+Total TTC                       12,00 €
+''';
+
+    final vDone = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.phoneBill),
+      pReading: readPaper(vBill, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+    );
+
+    expect(vDone, contains(PaperFill.billChecked));
+    expect(vSetup.settings.chequeBook.checks.values.single, isTrue);
+    expect(vSetup.settings.chequeBook.deductions, isEmpty);
   });
 
   test('une facture met à jour le montant de l\'abonnement du même fournisseur', () async {
