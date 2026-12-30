@@ -7,6 +7,7 @@ import '../logic/year_summary.dart';
 import '../state/energy_cheque_store.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import 'year_income_section.dart';
 
 /// Résumé d'une année : papiers gardés, net perçu, chèques énergie reçus, factures contrôlées.
 class YearSummaryScreen extends StatefulWidget {
@@ -60,6 +61,8 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
       ),
       body: ListView(
         children: [
+          if (widget.settings != null)
+            YearIncomeSection(settings: widget.settings!, year: _year),
           ListTile(
             key: const Key('summary-papers'),
             leading: const Icon(Icons.folder_copy_outlined),
