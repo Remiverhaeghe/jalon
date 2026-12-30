@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/career.dart';
 import '../logic/grid_catchup.dart';
+import '../logic/part_time_pension.dart';
 import 'stat_tile.dart';
 
 /// L'évolution de carrière en un coup d'œil : la jauge entre le niveau de la grille et le suivant,
@@ -15,6 +16,8 @@ class CareerRow extends StatelessWidget {
     this.grossChangePermille,
     this.streakMonths = 0,
     this.gridCatchUp,
+    this.pension,
+    this.activityPercent = 100,
   });
 
   final CareerStatus status;
@@ -27,13 +30,17 @@ class CareerRow extends StatelessWidget {
   /// Hausse de la grille et de ton salaire depuis 2025 ; null quand on ne peut pas les comparer.
   final GridCatchUp? gridCatchUp;
 
+  /// Trimestres validés et points de retraite complémentaire, avec le taux d'activité.
+  final PensionView? pension;
+  final int activityPercent;
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
     final vProgress = status.progressPercent;
     final vAgo = status.monthsSinceRaise(now);
     final vSeniority = status.seniorityMonths;
-    if (vProgress == null && vAgo == null && vSeniority == null) {
+    if (vProgress == null && vAgo == null && vSeniority == null && pension == null) {
       return const SizedBox.shrink();
     }
     final vScheme = Theme.of(pContext).colorScheme;
@@ -147,6 +154,28 @@ class CareerRow extends StatelessWidget {
                         caption: gridCatchUp!.behind
                             ? vTexts.careerGridBehind
                             : vTexts.careerGridFollowed,
+                      ),
+                    ),
+                  if (pension != null)
+                    SizedBox(
+                      width: activityPercent < 100 ? vWidth : pBox.maxWidth,
+                      child: StatTile(
+                        key: const Key('career-quarters'),
+                        icon: Icons.account_balance_outlined,
+                        color: pension!.full ? Colors.green : Colors.orange,
+                        value: vTexts.pensionQuarters(pension!.quarters),
+                        caption: vTexts.pensionTitle,
+                      ),
+                    ),
+                  if (pension != null && activityPercent < 100)
+                    SizedBox(
+                      width: vWidth,
+                      child: StatTile(
+                        key: const Key('career-points'),
+                        icon: Icons.pie_chart_outline,
+                        color: Colors.indigo,
+                        value: '${pension!.pointsPercent} %',
+                        caption: vTexts.pensionPoints,
                       ),
                     ),
                   if (vSeniority != null)
