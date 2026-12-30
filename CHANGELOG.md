@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mon emploi : deux pastilles « depuis le dernier bulletin » (net et congés) ; un écran « Mon intéressement » qui donne le total de l'année et de l'année d'avant lu sur les bulletins, et ce qui reste perçu (après CSG/CRDS et impôt) ou placé (après CSG/CRDS seulement), sur un montant à saisir.
 - Import : la galerie s'ouvre dans le sélecteur de photos du système, où plusieurs photos se cochent d'un coup ; une photo choisie dans les relevés n'est plus lue comme un CSV, elle est gardée et classée comme les autres papiers ; une tuile « Photos » dans les relevés.
 - Mon emploi : sans bulletin ni poste, la carte reste visible dans Mon argent avec une invitation à ajouter un bulletin, au lieu de disparaître.
 - Mon emploi : suivi de l'intéressement et de la participation (lignes lues sur les bulletins, sans la part de l'employeur, la mutuelle ni les frais), cumulé sur l'année dans une pastille ; le net d'une offre se calcule avec ton taux de prélèvement à la source, proposé d'après ton dernier bulletin et modifiable.
