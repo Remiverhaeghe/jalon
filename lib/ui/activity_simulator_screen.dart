@@ -34,8 +34,12 @@ class _ActivitySimulatorScreenState extends State<ActivitySimulatorScreen> {
     final vJob = widget.job;
     final vLevel = vJob == null ? null : syntecMinimum(vJob, null, widget.now);
     final vMinimum = vLevel == null ? null : (vLevel.dueCents * _percent / 100).round();
-    final vGrossGap = vSim == null || vNow.grossCents == null ? null : vSim.grossCents - vNow.grossCents!;
-    final vNetGap = vSim?.netCents == null || vNow.netCents == null ? null : vSim!.netCents! - vNow.netCents!;
+    final vGrossGap = vSim == null || vNow.grossCents == null
+        ? null
+        : vSim.grossCents - vNow.grossCents!;
+    final vNetGap = vSim?.netCents == null || vNow.netCents == null
+        ? null
+        : vSim!.netCents! - vNow.netCents!;
     String signed(int pCents) => '${pCents >= 0 ? '+' : '−'}${money(pCents.abs())}';
 
     return Scaffold(
