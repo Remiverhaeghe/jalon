@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Congés : un écran depuis « Mon emploi » (soldes N-1 et en cours, jours avant la fin de période, fractionnement, meilleures périodes à poser selon l'année, les jours fériés et le jour non travaillé d'un temps partiel) ; un rappel d'agenda « congés de la période à poser avant le 31 mai » à la lecture d'un bulletin avec solde N-1, arrêté quand le solde tombe à zéro.
 - Mon argent : un encart « Mon emploi » (poste, convention avec lien vers Mes droits, échelon, taux d'activité réglable, brut et brut à temps plein, évolution sur un an, primes de l'année, congés, impôt prélevé à la source, points à regarder) ; le net avant impôt du bulletin est lu et gardé.
 - Import : « Galerie » et « Plusieurs documents ou photos » permettent de choisir plusieurs fichiers d'un coup ; les photos ne sont plus écartées de la sélection multiple, et le journal note le nombre de fichiers choisis, gardés et ignorés.
 - Photos : quand la première lecture d'un papier photographié est maigre, la photo est redressée, mise en niveaux de gris et contrastée, puis relue ; la lecture la plus fournie est gardée (tout sur le téléphone).
