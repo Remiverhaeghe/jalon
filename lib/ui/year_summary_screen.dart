@@ -62,7 +62,8 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
       ),
       body: ListView(
         children: [
-          if (widget.settings != null) YearIncomeSection(
+          if (widget.settings != null)
+            YearIncomeSection(
               settings: widget.settings!,
               year: _year,
               proofs: widget.papers.proofs,

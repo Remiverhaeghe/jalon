@@ -94,11 +94,19 @@ void main() {
 
       expect(gridCatchUp(pJob: null, pSlips: vSlips, pActivityPercent: 100), isNull);
       expect(
-        gridCatchUp(pJob: _job(convention: 'Autre'), pSlips: vSlips, pActivityPercent: 100),
+        gridCatchUp(
+          pJob: _job(convention: 'Autre'),
+          pSlips: vSlips,
+          pActivityPercent: 100,
+        ),
         isNull,
       );
       expect(
-        gridCatchUp(pJob: _job(coefficient: '999'), pSlips: vSlips, pActivityPercent: 100),
+        gridCatchUp(
+          pJob: _job(coefficient: '999'),
+          pSlips: vSlips,
+          pActivityPercent: 100,
+        ),
         isNull,
       );
       expect(

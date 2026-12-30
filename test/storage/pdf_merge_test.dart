@@ -31,7 +31,12 @@ void main() {
   });
 
   test('rien de lisible : pas de PDF', () async {
-    expect(await mergePdfs([Uint8List.fromList([9, 9])]), isNull);
+    expect(
+      await mergePdfs([
+        Uint8List.fromList([9, 9]),
+      ]),
+      isNull,
+    );
     expect(await mergePdfs(const []), isNull);
   });
 }

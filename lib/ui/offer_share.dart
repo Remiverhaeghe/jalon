@@ -23,8 +23,7 @@ List<String> offerSheetLines(
     if (pResult != null) ...[
       '${pTexts.jobGross} : ${pMoney(pResult.monthlyGrossCents)}',
       '${pTexts.offerFullTime} : ${pMoney(pResult.fullTimeMonthlyCents)}',
-      if (pResult.monthlyNetCents != null)
-        '${pTexts.simNet} : ${pMoney(pResult.monthlyNetCents!)}',
+      if (pResult.monthlyNetCents != null) '${pTexts.simNet} : ${pMoney(pResult.monthlyNetCents!)}',
       '${pTexts.offerVsNow} : ${signed(pResult.diffCents)}',
       if (pResult.totalDiffCents != null)
         '${pTexts.offerTotal} : ${signed(pResult.totalDiffCents!)}',
