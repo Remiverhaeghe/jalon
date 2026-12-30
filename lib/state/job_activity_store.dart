@@ -20,4 +20,24 @@ extension JobActivitySettings on SettingsController {
     vAll[pOwnerId] = pPercent;
     await setRawSetting('jobActivity', vAll);
   }
+
+  /// Le jour de semaine non travaillé (1 lundi … 5 vendredi) de la personne, ou null.
+  int? offWeekdayOf(String pOwnerId) {
+    final vRaw = rawSetting('jobOffDay');
+    final vOne = vRaw is Map<String, Object?> ? vRaw[pOwnerId] : null;
+
+    return vOne is int && vOne >= 1 && vOne <= 5 ? vOne : null;
+  }
+
+  /// Range le jour non travaillé ; null l'efface.
+  Future<void> setOffWeekday(String pOwnerId, int? pWeekday) async {
+    final vRaw = rawSetting('jobOffDay');
+    final vAll = <String, Object?>{if (vRaw is Map<String, Object?>) ...vRaw};
+    if (pWeekday == null) {
+      vAll.remove(pOwnerId);
+    } else if (pWeekday >= 1 && pWeekday <= 5) {
+      vAll[pOwnerId] = pWeekday;
+    }
+    await setRawSetting('jobOffDay', vAll);
+  }
 }
