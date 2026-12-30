@@ -22,6 +22,8 @@ import 'tax_notice.dart';
 import 'text_quality.dart';
 import 'product_sheet.dart';
 import 'payslip_job.dart';
+import 'statement_findings.dart';
+import 'statement_text.dart';
 
 /// Mots-clés de chaque sorte, écrits sans accent ni majuscule.
 const paperKeywords = <PaperKind, List<String>>{
@@ -178,12 +180,16 @@ class PaperReading {
     this.settlement,
     this.productSheet,
     this.payslipJob,
+    this.statement,
   });
 
   final PaperKind? kind;
 
   /// Poste lu sur un bulletin (employeur, emploi, statut, coefficient, convention, entrée) ; null sinon.
   final JobFacts? payslipJob;
+
+  /// Prélèvements réguliers et employeur lus sur un relevé de compte ; null sinon.
+  final StatementFindings? statement;
 
   /// Fiche de placement lue sur une brochure (durée conseillée, enveloppes) ; null si le papier n'en est pas une.
   final ProductSheet? productSheet;
@@ -407,10 +413,21 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     homeInsurance: readHomeInsurance(pText),
     settlement: vKind == PaperKind.taxNotice ? readIncomeTaxSettlement(pText) : null,
     productSheet: vSheet,
+    statement: vKind == PaperKind.bankStatement ? _readStatementFindings(pText) : null,
     payslipJob: switch (vKind) {
       PaperKind.payslip when vPeriod != null => readPayslipJob(pText, vPeriod),
       PaperKind.employmentContract => readContractJob(pText),
       _ => null,
     },
   );
+}
+
+StatementFindings? _readStatementFindings(String pText) {
+  final vLines = statementFromText(pText, pIsPdf: true)?.lines;
+  if (vLines == null || vLines.isEmpty) {
+    return null;
+  }
+  final vFound = findInStatement(vLines);
+
+  return vFound.isEmpty ? null : vFound;
 }
