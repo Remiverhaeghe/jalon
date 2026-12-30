@@ -68,9 +68,9 @@ class CareerRow extends StatelessWidget {
                   ),
                   Text(
                     vSignals.length >= 2 ? vTexts.careerSearchNow : vTexts.careerSearchWatch,
-                    style: Theme.of(pContext).textTheme.bodySmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: Theme.of(
+                      pContext,
+                    ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   for (final vSignal in vSignals)
                     Chip(

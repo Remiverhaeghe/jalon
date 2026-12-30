@@ -130,8 +130,7 @@ List<JobSearchSignal> jobSearchSignals(
         (vAgo == null && pStatus.spanMonths >= noRaiseMonths))
       JobSearchSignal.noRaise,
     if (pGrossChangePermille != null && pGrossChangePermille <= 0) JobSearchSignal.noGrowth,
-    if ((pStatus.progressPercent ?? 0) >= ceilingPercent &&
-        (pStatus.gapToNextCents ?? 0) > 0)
+    if ((pStatus.progressPercent ?? 0) >= ceilingPercent && (pStatus.gapToNextCents ?? 0) > 0)
       JobSearchSignal.levelCeiling,
   ];
 }
