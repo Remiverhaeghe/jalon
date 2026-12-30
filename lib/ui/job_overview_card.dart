@@ -188,9 +188,9 @@ class JobOverviewCard extends StatelessWidget {
           title: Text(vTexts.jobEmptyTitle),
           subtitle: Text(vTexts.jobEmptyHint),
           trailing: const Icon(Icons.add_circle_outline),
-          onTap: () => Navigator.of(pContext).push(
-            MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: settings)),
-          ),
+          onTap: () => Navigator.of(
+            pContext,
+          ).push(MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: settings))),
         ),
       );
     }
