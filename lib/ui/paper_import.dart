@@ -18,6 +18,7 @@ import '../state/settings_controller.dart';
 import '../state/items_controller.dart';
 import '../state/paper_fill.dart';
 import '../storage/pc_bridge_store.dart';
+import '../storage/file_sharer.dart';
 import '../storage/proof_store.dart';
 import 'paper_batch_import.dart';
 import 'paper_text.dart';
@@ -40,6 +41,7 @@ Future<bool> importPaper(
   PcBridgeStore? pcBridge,
   PcLink pcLink = const HttpPcLink(),
   bool fromPcDirectly = false,
+  BytesFilesPicker pickPhotos = pickGalleryBytes,
 }) async {
   final vTexts = AppLocalizations.of(pContext);
   final vLanguage = Localizations.localeOf(pContext).languageCode;
@@ -84,7 +86,22 @@ Future<bool> importPaper(
   if (vSource == null) {
     return false;
   }
-  if (vSource == _manyPdfs || vSource == ProofSource.gallery) {
+  if (vSource == ProofSource.gallery) {
+    final vPhotos = await pickPhotos();
+    noteActivity('import', 'photos cochées dans la galerie : ${vPhotos.length}');
+    if (vPhotos.isEmpty || !pContext.mounted) {
+      return false;
+    }
+
+    return importPaperBatch(
+      pContext,
+      pPapers,
+      settings: settings,
+      items: items,
+      pickedBytes: vPhotos,
+    );
+  }
+  if (vSource == _manyPdfs) {
     noteActivity('import', 'choix multiple : ${vSource is ProofSource ? vSource.name : vSource}');
     if (!pContext.mounted) {
       return false;

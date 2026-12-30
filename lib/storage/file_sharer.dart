@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:share_plus/share_plus.dart';
 
 /// Envoie un fichier texte construit en mémoire vers une autre appli (agenda, messagerie, notes) ;
@@ -75,6 +76,14 @@ Future<List<Uint8List>> pickBytesFiles() async {
   final vFiles = await FilePicker.pickFiles();
 
   return [for (final vFile in vFiles) await vFile.readAsBytes()];
+}
+
+/// Galerie du téléphone : toutes les photos se cochent d'un coup (sélecteur de photos du système,
+/// sans permission), redimensionnées et compressées ; liste vide quand on renonce.
+Future<List<Uint8List>> pickGalleryBytes() async {
+  final vPhotos = await ImagePicker().pickMultiImage(maxWidth: 1600, imageQuality: 80);
+
+  return [for (final vPhoto in vPhotos) await vPhoto.readAsBytes()];
 }
 
 /// Sélecteur de fichiers qui rend le contenu brut (un PDF ne se lit pas comme du texte).
