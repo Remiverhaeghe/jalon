@@ -4,6 +4,8 @@
 
 ### Modifié
 
+- Papiers : « Résumé de l'année » (icône dans la barre) : papiers gardés, net perçu sur les bulletins, chèques énergie reçus et factures contrôlées, année par année.
+- Papiers : quatre pastilles chiffrées en tête (papiers manquants, à-faire ouverts, factures à vérifier, chèques énergie à suivre), vertes à zéro, oranges sinon.
 - Chèque énergie : la date limite écrite sur le courrier fixe l'échéance (le 31 mars de l'année suivante à défaut).
 - Factures : une hausse de 10 % ou plus par rapport à l'abonnement connu ouvre un à-faire.
 - Relevés de compte : pastille et message quand les soldes concordent avec les opérations lues, à-faire sinon.

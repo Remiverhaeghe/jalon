@@ -20,9 +20,11 @@ import 'retention_section.dart';
 import 'classeur_import_dialog.dart';
 import 'folder_screen.dart';
 import 'paper_import.dart';
+import 'papers_dashboard.dart';
 import 'paper_text.dart';
 import 'profile_picker.dart';
 import 'payslips_screen.dart';
+import 'year_summary_screen.dart';
 import 'people_screen.dart';
 import 'borne_mark.dart';
 import 'ratio_chip.dart';
@@ -343,6 +345,24 @@ class PapersScreen extends StatelessWidget {
             onPressed: () => importClasseur(pContext, papers, pickFile, pItems: items),
           ),
           IconButton(
+            key: const Key('open-year-summary'),
+            icon: const Icon(Icons.summarize_outlined),
+            tooltip: vTexts.yearSummaryOpen,
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => YearSummaryScreen(
+                  papers: papers,
+                  settings: settings,
+                  folderIds: {
+                    for (final vF in papers.foldersOfView(items?.view ?? const ProfileView.all()))
+                      vF.id,
+                  },
+                  now: papers.now,
+                ),
+              ),
+            ),
+          ),
+          IconButton(
             key: const Key('new-procedure'),
             icon: const Icon(Icons.playlist_add_check),
             tooltip: vTexts.procTitle,
@@ -427,6 +447,11 @@ class PapersScreen extends StatelessWidget {
                   icon: const Icon(Icons.upload_file_outlined),
                   label: Text(vTexts.importTitle),
                 ),
+              ),
+              PapersDashboard(
+                papers: papers,
+                settings: settings,
+                folderIds: {for (final vF in vFolders) vF.id},
               ),
               RetentionSection(papers: papers, folderIds: {for (final vF in vFolders) vF.id}),
               for (final vFolder in vFolders)
