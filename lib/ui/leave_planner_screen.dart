@@ -57,7 +57,9 @@ class _LeavePlannerScreenState extends State<LeavePlannerScreen> {
       pActivityPercent: widget.settings.activityOf(widget.ownerId),
     );
     final vEnd = leavePeriodEnd(widget.now);
-    final vDaysLeft = vEnd.difference(DateTime(widget.now.year, widget.now.month, widget.now.day)).inDays;
+    final vDaysLeft = vEnd
+        .difference(DateTime(widget.now.year, widget.now.month, widget.now.day))
+        .inDays;
     final vPrev = vOverview?.leavePrevCenti;
     final vCur = vOverview?.leaveCurCenti;
     final vOffDay = widget.settings.offWeekdayOf(widget.ownerId);

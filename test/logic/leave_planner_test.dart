@@ -19,7 +19,12 @@ void main() {
   });
 
   test('le fractionnement : 1 jour de 3 à 5, 2 jours à partir de 6', () {
-    expect([for (final vN in [0, 2, 3, 5, 6, 12]) fractionBonus(vN)], [0, 0, 1, 1, 2, 2]);
+    expect(
+      [
+        for (final vN in [0, 2, 3, 5, 6, 12]) fractionBonus(vN),
+      ],
+      [0, 0, 1, 1, 2, 2],
+    );
     expect(outsideMainLeavePeriod(DateTime(2026, 11)), isTrue);
     expect(outsideMainLeavePeriod(DateTime(2026, 4, 30)), isTrue);
     expect(outsideMainLeavePeriod(DateTime(2026, 5)), isFalse);

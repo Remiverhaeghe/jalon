@@ -390,13 +390,13 @@ class JobOverviewCard extends StatelessWidget {
                   ),
                 ),
                 TextButton.icon(
-                key: const Key('job-ov-payslips'),
-                icon: const Icon(Icons.fact_check_outlined),
-                label: Text(vTexts.payslipsTitle),
-                onPressed: () => Navigator.of(
-                  pContext,
-                ).push(MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: settings))),
-              ),
+                  key: const Key('job-ov-payslips'),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: Text(vTexts.payslipsTitle),
+                  onPressed: () => Navigator.of(pContext).push(
+                    MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: settings)),
+                  ),
+                ),
               ],
             ),
           ],

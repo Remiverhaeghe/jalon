@@ -46,7 +46,8 @@ Set<DateTime> frenchHolidays(int pYear) {
 
 /// Fin (31 mai) de la période de congés qui contient [pDate] : les congés de la période qui
 /// s'achève se prennent jusque-là.
-DateTime leavePeriodEnd(DateTime pDate) => _day(pDate.month >= 6 ? pDate.year + 1 : pDate.year, 5, 31);
+DateTime leavePeriodEnd(DateTime pDate) =>
+    _day(pDate.month >= 6 ? pDate.year + 1 : pDate.year, 5, 31);
 
 /// Jours supplémentaires de fractionnement pour [pDaysOutside] jours de congé principal pris entre
 /// le 1er novembre et le 30 avril : 1 jour de 3 à 5, 2 jours à partir de 6, sinon rien. La loi les
@@ -161,7 +162,8 @@ List<LeaveWindow> bestLeaveWindows({
       break;
     }
     final vOverlaps = rPicked.any(
-      (pOne) => !vWindow.restStart.isAfter(pOne.restEnd) && !pOne.restStart.isAfter(vWindow.restEnd),
+      (pOne) =>
+          !vWindow.restStart.isAfter(pOne.restEnd) && !pOne.restStart.isAfter(vWindow.restEnd),
     );
     if (!vOverlaps && vWindow.restDays >= 4 && vWindow.ratio >= 1.8) {
       rPicked.add(vWindow);
