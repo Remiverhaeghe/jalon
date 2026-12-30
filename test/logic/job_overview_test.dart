@@ -46,7 +46,7 @@ void main() {
     expect(jobOverview([_slip(2026, 11, net: 160000, before: 150000)])!.taxCents, isNull);
   });
 
-  test('l\'évolution se compare au même mois un an plus tôt, sinon au plus ancien d'au moins un an', () {
+  test('l\'évolution se compare au même mois un an plus tôt, sinon au plus ancien d\'au moins un an', () {
     final vYear = jobOverview([
       _slip(2025, 6, gross: 100000),
       _slip(2025, 11, gross: 200000),
