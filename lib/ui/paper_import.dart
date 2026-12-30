@@ -84,7 +84,8 @@ Future<bool> importPaper(
   if (vSource == null) {
     return false;
   }
-  if (vSource == _manyPdfs) {
+  if (vSource == _manyPdfs || vSource == ProofSource.gallery) {
+    noteActivity('import', 'choix multiple : ${vSource is ProofSource ? vSource.name : vSource}');
     if (!pContext.mounted) {
       return false;
     }
