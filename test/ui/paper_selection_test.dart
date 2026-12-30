@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/state/papers_controller.dart';
+import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/ui/paper_hub.dart';
 
 import '../support/fakes.dart';
