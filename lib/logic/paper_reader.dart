@@ -24,6 +24,7 @@ import 'product_sheet.dart';
 import 'payslip_job.dart';
 import 'statement_findings.dart';
 import 'statement_text.dart';
+import 'pension_reader.dart';
 
 /// Mots-clés de chaque sorte, écrits sans accent ni majuscule.
 const paperKeywords = <PaperKind, List<String>>{
@@ -180,6 +181,7 @@ class PaperReading {
     this.settlement,
     this.productSheet,
     this.payslipJob,
+    this.pension,
     this.statement,
   });
 
@@ -187,6 +189,9 @@ class PaperReading {
 
   /// Poste lu sur un bulletin (employeur, emploi, statut, coefficient, convention, entrée) ; null sinon.
   final JobFacts? payslipJob;
+
+  /// La pension et l'année de départ d'une estimation de retraite.
+  final PensionReading? pension;
 
   /// Prélèvements réguliers et employeur lus sur un relevé de compte ; null sinon.
   final StatementFindings? statement;
@@ -414,6 +419,10 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     settlement: vKind == PaperKind.taxNotice ? readIncomeTaxSettlement(pText) : null,
     productSheet: vSheet,
     statement: vKind == PaperKind.bankStatement ? _readStatementFindings(pText) : null,
+    pension: switch (vKind == PaperKind.pensionStatement ? readPension(pText) : null) {
+      final PensionReading vPension when !vPension.isEmpty => vPension,
+      _ => null,
+    },
     payslipJob: switch (vKind) {
       PaperKind.payslip when vPeriod != null => readPayslipJob(pText, vPeriod),
       PaperKind.employmentContract => readContractJob(pText),

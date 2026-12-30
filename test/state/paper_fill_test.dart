@@ -8,6 +8,8 @@ import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/loans_store.dart';
 import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/retirement.dart';
+import 'package:jalon/state/retirement_store.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/paper_fill.dart';
 import 'package:jalon/state/papers_controller.dart';
@@ -168,6 +170,35 @@ Net à payer 19,99 €
     await runUndo(vUndo);
 
     expect(vItems.allItems, isEmpty);
+  });
+
+  test('une estimation de retraite met à jour le plan saisi, et annuler le rend', () async {
+    final vSetup = await _setup();
+    const vPlan = RetirementPlan(incomeCents: 300000, pensionCents: 100000, yearsLeft: 20);
+    await vSetup.settings.setRetirementPlan(vPlan);
+    final vUndo = <Future<void> Function()>[];
+    const vText = '''
+Estimation retraite
+Montant mensuel brut estimé : 1 450,00 €
+Votre départ en 2060
+''';
+
+    final vDone = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.pensionStatement),
+      pReading: readPaper(vText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    expect(vDone, {PaperFill.pension});
+    expect(vSetup.settings.retirementPlan!.pensionCents, 145000);
+    expect(vSetup.settings.retirementPlan!.incomeCents, 300000);
+
+    await runUndo(vUndo);
+
+    expect(vSetup.settings.retirementPlan!.pensionCents, 100000);
   });
 
   test('annuler retire un bulletin neuf et rend l\'ancien quand il y en avait un', () async {

@@ -596,6 +596,7 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.settlement)) pTexts.importSettlementDone,
   if (pFilled.contains(PaperFill.productSheet)) pTexts.importProductSheetDone,
   if (pFilled.contains(PaperFill.contract)) pTexts.importContractDone,
+  if (pFilled.contains(PaperFill.pension)) pTexts.importPensionDone,
   if (pFilled.contains(PaperFill.statementDebits)) pTexts.importStatementDebitsDone,
   if (pFilled.contains(PaperFill.invoiceItem)) pTexts.importInvoiceItemDone,
   if (pFilled.contains(PaperFill.statementEmployer)) pTexts.importStatementEmployerDone,

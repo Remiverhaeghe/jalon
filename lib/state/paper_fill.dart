@@ -20,6 +20,8 @@ import 'loan_fill.dart';
 import 'tax_sheet_apply.dart';
 import 'product_sheets_store.dart';
 import 'job_store.dart';
+import 'retirement_store.dart';
+import '../logic/retirement.dart';
 
 /// Ce qu'un papier rangé a rempli tout seul dans l'appli.
 enum PaperFill {
@@ -37,6 +39,7 @@ enum PaperFill {
   homeInsurance,
   productSheet,
   contract,
+  pension,
   statementDebits,
   statementEmployer,
 }
@@ -213,6 +216,26 @@ Future<Set<PaperFill>> fillFromPaper({
         }
       });
       rDone.add(PaperFill.settlement);
+    }
+  }
+  final vPension = pReading.pension;
+  final vPlan = pSettings.retirementPlan;
+  if (vPension != null && vPlan != null) {
+    final vYears = vPension.departYear == null
+        ? vPlan.yearsLeft
+        : (vPension.departYear! - pPapers.now.year).clamp(0, 60);
+    final vNext = RetirementPlan(
+      incomeCents: vPlan.incomeCents,
+      pensionCents: vPension.monthlyCents ?? vPlan.pensionCents,
+      yearsLeft: vYears,
+      savedCents: vPlan.savedCents,
+      rateBp: vPlan.rateBp,
+      targetPercent: vPlan.targetPercent,
+    );
+    if (vNext.pensionCents != vPlan.pensionCents || vNext.yearsLeft != vPlan.yearsLeft) {
+      await pSettings.setRetirementPlan(vNext);
+      pUndo?.add(() => pSettings.setRetirementPlan(vPlan));
+      rDone.add(PaperFill.pension);
     }
   }
   final vBill = pReading.invoice;
