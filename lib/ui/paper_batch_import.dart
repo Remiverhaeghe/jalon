@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/fire_and_log.dart';
+import '../logic/money.dart';
 import '../logic/activity_log.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
