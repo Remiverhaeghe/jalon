@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/proof_crypto.dart';
+import 'package:jalon/logic/text_pdf.dart';
 import 'package:jalon/storage/key_vault.dart';
 import 'package:jalon/storage/proof_store.dart';
 
@@ -308,5 +309,20 @@ void main() {
     expect(looksLikePdf([0xEF, 0xBB, 0xBF, ...'%PDF-1.4'.codeUnits]), isTrue);
     expect(looksLikePdf('GIF89a'.codeUnits), isFalse);
     expect(looksLikePdf(const []), isFalse);
+  });
+
+  test('addFileBytes range un PDF de deux papiers en deux fichiers', () async {
+    final vPdf = await buildTextPdf('Test', [
+      'Bulletin de paie novembre 2026',
+      pdfPageBreak,
+      'Facture EDF electricite kWh',
+    ]);
+    final vStore = build();
+    var vNext = 0;
+
+    final vKept = await vStore.addFileBytes(() => 'p${vNext++}', [vPdf]);
+
+    expect(vKept, hasLength(2));
+    expect(await vStore.read(vKept.first.$2), isNotNull);
   });
 }
