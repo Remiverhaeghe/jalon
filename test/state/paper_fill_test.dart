@@ -140,6 +140,36 @@ Net à payer 42,50 €
     expect(vItems.allItems.single.amountCents, 4250);
   });
 
+  test('une facture sans abonnement connu en crée un, et annuler le retire', () async {
+    final vSetup = await _setup();
+    final vItems = ItemsController(MemoryItemStore([]), clock: () => DateTime(2026, 12, 6));
+    await vItems.load();
+    final vUndo = <Future<void> Function()>[];
+    const vText = '''
+Orange Exemple
+Facture du 05/11/2026
+Net à payer 19,99 €
+''';
+
+    final vDone = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pItems: vItems,
+      pPaper: vSetup.paper(PaperKind.phoneBill),
+      pReading: readPaper(vText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    expect(vDone, {PaperFill.invoiceItem});
+    expect(vItems.allItems.single.amountCents, 1999);
+    expect(vItems.allItems.single.renewal, DateTime(2026, 12, 5));
+
+    await runUndo(vUndo);
+
+    expect(vItems.allItems, isEmpty);
+  });
+
   test('annuler retire un bulletin neuf et rend l\'ancien quand il y en avait un', () async {
     final vSetup = await _setup();
     final vUndo = <Future<void> Function()>[];
