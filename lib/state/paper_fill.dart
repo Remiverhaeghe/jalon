@@ -17,6 +17,7 @@ import '../logic/papers.dart';
 import '../logic/income_tax_settlement.dart';
 import '../logic/invoice_match.dart';
 import 'items_controller.dart';
+import 'leave_reminder.dart';
 import 'papers_controller.dart';
 import 'settings_controller.dart';
 import 'loan_fill.dart';
@@ -76,6 +77,7 @@ Future<Set<PaperFill>> fillFromPaper({
   String Function(int cents)? pChequeMissingTitle,
   String Function(int cents)? pChequeReminderName,
   String Function()? pBalanceTitle,
+  String Function(DateTime end)? pLeaveReminderName,
   String Function(String vendor, int before, int after, int percent)? pPriceRiseTitle,
 }) async {
   final rDone = <PaperFill>{};
@@ -103,6 +105,15 @@ Future<Set<PaperFill>> fillFromPaper({
     final vKnown = pSettings.jobOf(vOwnerId)?.coefficient;
     final vRead = pReading.payslipJob?.coefficient;
     await _fillJob(pSettings, vOwnerId, pReading.payslipJob, pUndo);
+    if (pItems != null && pLeaveReminderName != null) {
+      await fillLeaveReminder(
+        pItems: pItems,
+        pOwnerId: vOwnerId,
+        pSlip: vSlip,
+        pName: pLeaveReminderName,
+        pUndo: pUndo,
+      );
+    }
     if (pCoefficientTitle != null && coefficientDiffers(vKnown, vRead)) {
       final vTitle = pCoefficientTitle(vRead!, vKnown!);
       await pPapers.addTodo(pPaper.folderId, TodoKind.other, vTitle);

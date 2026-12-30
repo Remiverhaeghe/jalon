@@ -100,3 +100,33 @@ JobOverview? jobOverview(List<PayslipFacts> pSlips, {int pActivityPercent = 100}
     leavePrevCenti: vLast.leavePrevBalance,
   );
 }
+
+/// Ce que donnerait un autre taux d'activité, à brut proportionnel : une estimation, pas un calcul
+/// de paie (primes et cotisations ne suivent pas toujours le temps de travail).
+class ActivitySimulation {
+  const ActivitySimulation({required this.percent, required this.grossCents, this.netCents});
+
+  final int percent;
+  final int grossCents;
+
+  /// Net payé estimé, au même rapport net sur brut que le dernier bulletin ; null sans net lu.
+  final int? netCents;
+}
+
+/// Simule le taux [pPercent] (de 10 à 100) à partir du résumé [pOverview] ; null sans brut ou
+/// avec un taux hors de la plage.
+ActivitySimulation? simulateActivity(JobOverview pOverview, int pPercent) {
+  final vGross = pOverview.grossCents;
+  if (vGross == null || !validActivityPercent(pPercent)) {
+    return null;
+  }
+  final vFull = pOverview.fullTimeGrossCents ?? vGross;
+  final vNewGross = (vFull * pPercent / 100).round();
+  final vNet = pOverview.netCents;
+
+  return ActivitySimulation(
+    percent: pPercent,
+    grossCents: vNewGross,
+    netCents: vNet == null || vGross <= 0 ? null : (vNet * vNewGross / vGross).round(),
+  );
+}
