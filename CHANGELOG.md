@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mon emploi : un simulateur « et si je travaillais à… » (brut et net estimés, écart, place par rapport au minimum de la convention, congés inchangés) et le niveau suivant de la grille Syntec avec le gain de minimum ; le prochain palier d'ancienneté se voit toujours, pas seulement dans les 90 derniers jours.
 - Mon argent : un encart « Mon emploi » (poste, convention avec lien vers Mes droits, échelon, taux d'activité réglable, brut et brut à temps plein, évolution sur un an, primes de l'année, congés, impôt prélevé à la source, points à regarder) ; le net avant impôt du bulletin est lu et gardé.
 - Import : « Galerie » et « Plusieurs documents ou photos » permettent de choisir plusieurs fichiers d'un coup ; les photos ne sont plus écartées de la sélection multiple, et le journal note le nombre de fichiers choisis, gardés et ignorés.
 - Photos : quand la première lecture d'un papier photographié est maigre, la photo est redressée, mise en niveaux de gris et contrastée, puis relue ; la lecture la plus fournie est gardée (tout sur le téléphone).

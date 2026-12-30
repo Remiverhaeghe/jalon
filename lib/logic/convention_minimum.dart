@@ -88,6 +88,25 @@ ConventionLevel? syntecLevel(String? pCoefficient) {
   return null;
 }
 
+/// Le niveau de grille juste au-dessus de [pCoefficient] dans la même famille (ETAM ou cadres),
+/// celui dont le minimum est le plus proche au-dessus ; null au sommet ou hors grille.
+ConventionLevel? nextSyntecLevel(String? pCoefficient) {
+  final vNow = syntecLevel(pCoefficient);
+  if (vNow == null) {
+    return null;
+  }
+  ConventionLevel? rNext;
+  for (final vLevel in _syntec) {
+    if (vLevel.isManager == vNow.isManager &&
+        vLevel.minimumCents > vNow.minimumCents &&
+        (rNext == null || vLevel.minimumCents < rNext.minimumCents)) {
+      rNext = vLevel;
+    }
+  }
+
+  return rNext;
+}
+
 /// Où se place le brut du bulletin par rapport au minimum.
 enum MinimumVerdict { above, below }
 
