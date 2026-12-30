@@ -1,14 +1,19 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
+import '../logic/papers.dart';
 import '../logic/payslips.dart';
 import '../logic/profiles.dart';
 import '../logic/year_income.dart';
 import '../state/settings_controller.dart';
 import '../state/tax_history_store.dart';
 import '../storage/file_sharer.dart';
+import '../storage/pdf_merge.dart';
+import '../storage/proof_store.dart';
 import 'year_income_share.dart';
 
 /// Les bulletins de l'année en un coup d'œil : un feu par mois, puis le net imposable, l'impôt
@@ -19,11 +24,17 @@ class YearIncomeSection extends StatelessWidget {
     required this.settings,
     required this.year,
     this.sharer = const SystemFileSharer(),
+    this.proofs,
+    this.payslipPapers = const [],
   });
 
   final SettingsController settings;
   final int year;
   final FileSharer sharer;
+
+  /// Fichiers gardés et bulletins de l'année qui en ont un, pour les réunir en un seul PDF.
+  final ProofStore? proofs;
+  final List<Paper> payslipPapers;
 
   @override
   Widget build(BuildContext pContext) {
@@ -136,6 +147,13 @@ class YearIncomeSection extends StatelessWidget {
                   label: Text(vTexts.yearIncomeShare),
                   onPressed: () => shareYearIncome(pContext, pIncome: vIncome, pSharer: sharer),
                 ),
+                if (proofs != null && payslipPapers.isNotEmpty)
+                  TextButton.icon(
+                    key: const Key('year-payslips-merge'),
+                    icon: const Icon(Icons.folder_zip_outlined),
+                    label: Text(vTexts.yearPayslipsMerge(payslipPapers.length)),
+                    onPressed: () => _merge(pContext),
+                  ),
                 TextButton.icon(
                   key: const Key('year-payslips-share'),
                   icon: const Icon(Icons.picture_as_pdf_outlined),
@@ -148,6 +166,26 @@ class YearIncomeSection extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+
+  Future<void> _merge(BuildContext pContext) async {
+    final vEmpty = AppLocalizations.of(pContext).yearPayslipsMergeEmpty;
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vFiles = [
+      for (final vPaper in payslipPapers)
+        if (await proofs!.read(vPaper.proof!) case final Uint8List vBytes) vBytes,
+    ];
+    final vMerged = await mergePdfs(vFiles);
+    if (vMerged == null) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vEmpty)));
+
+      return;
+    }
+    await sharer.shareBytes(
+      'jalon-bulletins-originaux-$year.pdf',
+      vMerged,
+      pMime: 'application/pdf',
     );
   }
 

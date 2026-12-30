@@ -9,6 +9,8 @@ import '../logic/offer_compare.dart';
 import '../logic/payslip_job.dart';
 import '../state/job_offers_store.dart';
 import '../state/settings_controller.dart';
+import '../storage/file_sharer.dart';
+import 'offer_share.dart';
 import 'stat_tile.dart';
 
 /// « Et si j'allais ailleurs ? » : une offre saisie en brut annuel, comparée au salaire d'aujourd'hui
@@ -22,6 +24,7 @@ class OfferCompareScreen extends StatefulWidget {
     this.currentLeaveDays,
     this.settings,
     this.ownerId = '',
+    this.sharer = const SystemFileSharer(),
   });
 
   final JobOverview overview;
@@ -35,6 +38,7 @@ class OfferCompareScreen extends StatefulWidget {
   /// se garde.
   final SettingsController? settings;
   final String ownerId;
+  final FileSharer sharer;
 
   @override
   State<OfferCompareScreen> createState() => _OfferCompareScreenState();
@@ -361,15 +365,30 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
                                     '${signed(vResult.totalDiffCents!)}'
                               : signed(vResult.diffCents),
                         ),
-                  trailing: IconButton(
-                    key: Key('offer-remove-${vOne.id}'),
-                    icon: const Icon(Icons.delete_outline),
-                    onPressed: () async {
-                      await widget.settings!.removeOffer(widget.ownerId, vOne.id);
-                      if (mounted) {
-                        setState(() {});
-                      }
-                    },
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        key: Key('offer-share-${vOne.id}'),
+                        icon: const Icon(Icons.ios_share),
+                        onPressed: () => shareOffer(
+                          pContext,
+                          pOffer: vOne,
+                          pResult: vResult,
+                          pSharer: widget.sharer,
+                        ),
+                      ),
+                      IconButton(
+                        key: Key('offer-remove-${vOne.id}'),
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: () async {
+                          await widget.settings!.removeOffer(widget.ownerId, vOne.id);
+                          if (mounted) {
+                            setState(() {});
+                          }
+                        },
+                      ),
+                    ],
                   ),
                   onTap: () => _load(vOne),
                 );
