@@ -20,6 +20,7 @@ import 'retention_section.dart';
 import 'classeur_import_dialog.dart';
 import 'folder_screen.dart';
 import 'paper_import.dart';
+import 'papers_dashboard.dart';
 import 'paper_text.dart';
 import 'profile_picker.dart';
 import 'payslips_screen.dart';
@@ -427,6 +428,11 @@ class PapersScreen extends StatelessWidget {
                   icon: const Icon(Icons.upload_file_outlined),
                   label: Text(vTexts.importTitle),
                 ),
+              ),
+              PapersDashboard(
+                papers: papers,
+                settings: settings,
+                folderIds: {for (final vF in vFolders) vF.id},
               ),
               RetentionSection(papers: papers, folderIds: {for (final vF in vFolders) vF.id}),
               for (final vFolder in vFolders)

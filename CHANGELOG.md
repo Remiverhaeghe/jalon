@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Papiers : quatre pastilles chiffrées en tête (papiers manquants, à-faire ouverts, factures à vérifier, chèques énergie à suivre), vertes à zéro, oranges sinon.
 - Factures de téléphone et d'assurance : même contrôle de cohérence et même pastille que pour l'énergie.
 - Chèque énergie : une échéance « à utiliser » est créée au 31 mars de l'année suivante, avec rappels à 30 et 7 jours ; elle s'arrête quand tout le montant est déduit sur les factures.
 - Factures : une pastille verte (montants concordants) ou orange (à vérifier) s'affiche sur chaque facture d'énergie contrôlée à l'import.
