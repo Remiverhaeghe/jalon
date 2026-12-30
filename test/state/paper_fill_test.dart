@@ -205,12 +205,10 @@ Charges : 50,00 €
 
     expect(vDone, {PaperFill.rentPayment});
     final vPay = vSetup.settings.rental.payments.single;
-    expect((vPay.unitId, vPay.month, vPay.rentCents, vPay.chargesCents), (
-      'u1',
-      DateTime(2026, 11),
-      65000,
-      5000,
-    ));
+    expect(
+      (vPay.unitId, vPay.month, vPay.rentCents, vPay.chargesCents),
+      ('u1', DateTime(2026, 11), 65000, 5000),
+    );
 
     await runUndo(vUndo);
 
