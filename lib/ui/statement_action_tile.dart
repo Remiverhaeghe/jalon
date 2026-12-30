@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../logic/weekly_send.dart';
+
 /// Une des actions du haut de l'écran Relevés : une tuile avec son icône au-dessus du mot, toutes de
 /// la même taille. Celle du PC porte en plus la pastille des fichiers en attente, le feu de la
 /// dernière récupération et le bouton de vérification.
