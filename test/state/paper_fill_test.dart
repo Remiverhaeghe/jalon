@@ -10,6 +10,8 @@ import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/rental_lease.dart';
+import 'package:jalon/logic/retirement.dart';
+import 'package:jalon/state/retirement_store.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/state/paper_fill.dart';
 import 'package:jalon/state/papers_controller.dart';
@@ -192,12 +194,22 @@ Quittance de loyer de novembre 2026
 Locataire : Camille Exemple
 Loyer : 650,00 €
 Charges : 50,00 €
+  test('une estimation de retraite met à jour le plan saisi, et annuler le rend', () async {
+    final vSetup = await _setup();
+    const vPlan = RetirementPlan(incomeCents: 300000, pensionCents: 100000, yearsLeft: 20);
+    await vSetup.settings.setRetirementPlan(vPlan);
+    final vUndo = <Future<void> Function()>[];
+    const vText = '''
+Estimation retraite
+Montant mensuel brut estimé : 1 450,00 €
+Votre départ en 2060
 ''';
 
     final vDone = await fillFromPaper(
       pSettings: vSetup.settings,
       pPapers: vSetup.papers,
       pPaper: vSetup.paper(PaperKind.rentReceipt),
+      pPaper: vSetup.paper(PaperKind.pensionStatement),
       pReading: readPaper(vText, vSetup.papers.folders),
       pFolders: vSetup.papers.folders,
       pUndo: vUndo,
@@ -215,6 +227,13 @@ Charges : 50,00 €
     await runUndo(vUndo);
 
     expect(vSetup.settings.rental.payments, isEmpty);
+    expect(vDone, {PaperFill.pension});
+    expect(vSetup.settings.retirementPlan!.pensionCents, 145000);
+    expect(vSetup.settings.retirementPlan!.incomeCents, 300000);
+
+    await runUndo(vUndo);
+
+    expect(vSetup.settings.retirementPlan!.pensionCents, 100000);
   });
 
   test('annuler retire un bulletin neuf et rend l\'ancien quand il y en avait un', () async {
