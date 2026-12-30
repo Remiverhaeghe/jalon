@@ -198,13 +198,7 @@ BalanceCheck checkLayoutBalances(String pText) {
           if (vPrevious + vMoves != vValue) {
             vFailed++;
             rHints.add(
-              _hint(
-                vChecked,
-                vValue - (vPrevious + vMoves),
-                vSigned,
-                vUnreadDated,
-                vTwoAmounts,
-              ),
+              _hint(vChecked, vValue - (vPrevious + vMoves), vSigned, vUnreadDated, vTwoAmounts),
             );
           }
         }

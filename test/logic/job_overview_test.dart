@@ -120,14 +120,21 @@ void main() {
 
   test('un taux d\'activité absurde ou absent ne se lit pas', () {
     expect(
-      readPayslip('Salaire de base 1 12.0000 100.00\nTemps partiel 250 %\n', DateTime(2026, 11))!
-          .activityPercent,
+      readPayslip(
+        'Salaire de base 1 12.0000 100.00\nTemps partiel 250 %\n',
+        DateTime(2026, 11),
+      )!.activityPercent,
       isNull,
     );
-    expect(readPayslip('Salaire de base 1 12.0000 100.00\n', DateTime(2026, 11))!.activityPercent, isNull);
     expect(
-      readPayslip('Salaire de base 1 12.0000 100.00\nTaux neutre 90 %\n', DateTime(2026, 11))!
-          .withholdingPermille,
+      readPayslip('Salaire de base 1 12.0000 100.00\n', DateTime(2026, 11))!.activityPercent,
+      isNull,
+    );
+    expect(
+      readPayslip(
+        'Salaire de base 1 12.0000 100.00\nTaux neutre 90 %\n',
+        DateTime(2026, 11),
+      )!.withholdingPermille,
       isNull,
     );
   });
