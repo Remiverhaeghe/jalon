@@ -64,6 +64,7 @@ Future<Set<PaperFill>> fillFromPaper({
   String? pHomeInsuranceName,
   String Function(String)? pLoanInsuranceEndName,
   String Function(IncomeTaxSettlement)? pSettlementTitle,
+  String Function(String now, String before)? pCoefficientTitle,
 }) async {
   final rDone = <PaperFill>{};
   final vTax = pReading.tax;
@@ -87,7 +88,19 @@ Future<Set<PaperFill>> fillFromPaper({
           : pSettings.setPayslip(vBefore),
     );
     rDone.add(PaperFill.payslip);
+    final vKnown = pSettings.jobOf(vOwnerId)?.coefficient;
+    final vRead = pReading.payslipJob?.coefficient;
     await _fillJob(pSettings, vOwnerId, pReading.payslipJob, pUndo);
+    if (pCoefficientTitle != null && coefficientDiffers(vKnown, vRead)) {
+      final vTitle = pCoefficientTitle(vRead!, vKnown!);
+      await pPapers.addTodo(pPaper.folderId, TodoKind.other, vTitle);
+      pUndo?.add(() async {
+        for (final vTodo
+            in pPapers.todosFor(pPaper.folderId).where((pTodo) => pTodo.title == vTitle)) {
+          await pPapers.removeTodo(vTodo.id);
+        }
+      });
+    }
   }
   final vStatement = pReading.statement;
   if (pPaper.kind == PaperKind.bankStatement && vStatement != null) {
