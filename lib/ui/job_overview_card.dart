@@ -10,10 +10,12 @@ import '../logic/money.dart';
 import '../logic/payslip_job.dart';
 import '../logic/payslips.dart';
 import '../logic/rights_watch.dart';
+import '../logic/salary_trend.dart';
 import '../state/job_activity_store.dart';
 import '../state/settings_controller.dart';
 import 'payslips_screen.dart';
 import 'rights_screen.dart';
+import 'salary_trend_chart.dart';
 
 /// « Mon emploi » dans Mon argent : le poste, la convention (avec ses droits), l'échelon, puis des
 /// pastilles pour le salaire au taux d'activité et à temps plein, son évolution, les primes de
@@ -288,6 +290,10 @@ class JobOverviewCard extends StatelessWidget {
                     ),
                 ],
               ),
+            if (salaryTrend(slips).length >= 2) ...[
+              const SizedBox(height: 8),
+              SalaryTrendChart(points: salaryTrend(slips)),
+            ],
             if (vOverview != null) ...[
               const SizedBox(height: 12),
               LayoutBuilder(
