@@ -860,6 +860,7 @@
   "statementsExpenseFound": "{count, plural, one{1 dépense de logement retrouvée sur ce relevé} other{{count} dépenses de logement retrouvées sur ce relevé}}",
   "@statementsExpenseFound": {"placeholders": {"count": {"type": "int"}}},
   "statementsExpenseApply": "Noter les dépenses",
+  "statementsFiledDone": "Gardé et rangé dans tes papiers.",
   "statementsEmpty": "Aucune opération reconnue dans ce fichier.",
   "statementsSummary": "{count} opérations lues, {skipped} ignorées, du {from} au {to}",
   "@statementsSummary": {"placeholders": {"count": {"type": "int"}, "skipped": {"type": "int"}, "from": {"type": "String"}, "to": {"type": "String"}}},

@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/activity_log.dart';
+import '../logic/paper_contact.dart';
 import '../logic/paper_reader.dart';
 import '../logic/papers.dart';
 import '../state/papers_controller.dart';
@@ -56,6 +57,46 @@ Future<void> ensureFirstFolder(
   }
 }
 
+/// Une personne lue sur un papier sans dossier reçoit son dossier et sa fiche tout de suite, sans
+/// bouton : le papier est rangé chez elle. Sans aucun dossier et sans nom lu, « Mon dossier » sert.
+Future<void> _autoFolders(
+  List<_Row> pRows,
+  PapersController pPapers,
+  AppLocalizations pTexts,
+  SettingsController? pSettings,
+  ItemsController? pItems,
+) async {
+  final vMade = <String, PaperFolder>{};
+  for (final vRow in pRows.where((pRow) => pRow.paper == null)) {
+    final vName = vRow.reading.person;
+    PaperFolder? vFolder;
+    if (vName != null) {
+      vFolder = vMade[vName];
+      if (vFolder == null) {
+        vFolder = await pPapers.addFolder(vName);
+        vMade[vName] = vFolder;
+        if (pSettings != null) {
+          await fillContact(
+            pSettings,
+            pPapers.newId,
+            vName,
+            vRow.reading.contact ?? const PaperContact(),
+          );
+        }
+      }
+    } else if (pPapers.folders.isEmpty) {
+      await ensureFirstFolder(pPapers, pTexts, pItems);
+      vFolder = pPapers.folders.first;
+    } else if (pPapers.folders.length == 1) {
+      vFolder = pPapers.folders.first;
+    }
+    if (vFolder != null) {
+      vRow.paper = _paperFor(vRow, vFolder.id, pPapers.now);
+      vRow.selected = true;
+    }
+  }
+}
+
 /// Importe plusieurs PDF d'un coup : chacun est rangé chiffré et lu sur le téléphone, puis une
 /// seule liste montre la sorte, le mois et le dossier compris pour chacun. Un toucher corrige une
 /// ligne, un bouton range tout. Rend vrai quand au moins un papier est rangé.
@@ -78,7 +119,6 @@ Future<bool> importPaperBatch(
 
     return false;
   }
-  await ensureFirstFolder(pPapers, vTexts, items);
   final vSpan = startSpan('import', 'import par lot');
   // Chaque fichier récupéré est rangé seul : on sait ainsi de quel fichier vient chaque papier
   final vOrigin = <String, int>{};
@@ -112,6 +152,7 @@ Future<bool> importPaperBatch(
     }
     vRows.add(vRow);
   }
+  await _autoFolders(vRows, pPapers, vTexts, settings, items);
   vSpan.note(
     '${vRows.length} fichiers, ${vRows.where((pRow) => pRow.paper != null).length} classés d\'office',
   );
@@ -242,6 +283,16 @@ class _BatchDialogState extends State<_BatchDialog> {
     final vFolders = <String, PaperFolder>{};
     for (final vName in _missingPeople) {
       vFolders[vName] = await widget.papers.addFolder(vName);
+      final vSettings = widget.settings;
+      if (vSettings != null) {
+        final vFrom = widget.rows.firstWhere((pRow) => pRow.reading.person == vName);
+        await fillContact(
+          vSettings,
+          widget.papers.newId,
+          vName,
+          vFrom.reading.contact ?? const PaperContact(),
+        );
+      }
     }
     setState(() {
       for (final vRow in widget.rows) {
