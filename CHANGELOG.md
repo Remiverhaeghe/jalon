@@ -4,6 +4,8 @@
 
 ### Modifié
 
+- Bulletins : le taux d'activité (« temps partiel 80 % ») et le taux de prélèvement à la source écrits sur le bulletin sont lus ; « Mon emploi » les affiche avant le réglage à la main.
+- Relevés de compte : quand les soldes ne tombent pas juste, le journal dit la forme de l'écart (nombre d'opérations, lignes datées non lues, lignes à deux montants, écart égal à une opération ou à son double), sans aucun montant.
 - Mon argent : un encart « Mon emploi » (poste, convention avec lien vers Mes droits, échelon, taux d'activité réglable, brut et brut à temps plein, évolution sur un an, primes de l'année, congés, impôt prélevé à la source, points à regarder) ; le net avant impôt du bulletin est lu et gardé.
 - Import : « Galerie » et « Plusieurs documents ou photos » permettent de choisir plusieurs fichiers d'un coup ; les photos ne sont plus écartées de la sélection multiple, et le journal note le nombre de fichiers choisis, gardés et ignorés.
 - Photos : quand la première lecture d'un papier photographié est maigre, la photo est redressée, mise en niveaux de gris et contrastée, puis relue ; la lecture la plus fournie est gardée (tout sur le téléphone).

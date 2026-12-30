@@ -59,6 +59,8 @@ PayslipFacts? readPayslip(String pText, DateTime pPeriod, {String pOwnerId = ''}
     taxableCents: vMonth?.taxable,
     employerCostCents: vMonth?.cost,
     netBeforeTaxCents: _netBeforeTax(vLines),
+    activityPercent: _activityPercent(vLines),
+    withholdingPermille: _withholdingPermille(vLines),
     yearGrossCents: vYear?.gross,
     yearTaxableCents: vYear?.taxable,
   );
@@ -92,6 +94,42 @@ int? _netBeforeTax(List<String> pLines) {
       if (vAmount != null) {
         return vAmount;
       }
+    }
+  }
+
+  return null;
+}
+
+final _activityWords = RegExp(
+  r'(?:temps partiel|taux d activite|taux d occupation|quotite(?: de travail)?|temps de travail)'
+  r'[^\n%\d]{0,30}(\d{2,3})(?:[.,]\d+)?\s*%',
+);
+
+/// Le taux d'activité écrit sur le bulletin (« temps partiel 80 % »), de 10 à 100 ; null sinon.
+int? _activityPercent(List<String> pLines) {
+  for (final vLine in pLines) {
+    final vMatch = _activityWords.firstMatch(vLine);
+    final vPercent = vMatch == null ? null : int.tryParse(vMatch.group(1)!);
+    if (vPercent != null && vPercent >= 10 && vPercent <= 100) {
+      return vPercent;
+    }
+  }
+
+  return null;
+}
+
+final _withholdingWords = RegExp(
+  r'(?:taux (?:personnalise|neutre|non personnalise|de prelevement|d imposition)|'
+  r'prelevement a la source|impot sur le revenu)[^\n%\d]{0,40}(\d{1,2}(?:[.,]\d{1,3})?)\s*%',
+);
+
+/// Le taux de prélèvement à la source écrit sur le bulletin, en pour mille ; null sinon.
+int? _withholdingPermille(List<String> pLines) {
+  for (final vLine in pLines) {
+    final vMatch = _withholdingWords.firstMatch(vLine);
+    final vRate = vMatch == null ? null : double.tryParse(vMatch.group(1)!.replaceAll(',', '.'));
+    if (vRate != null && vRate >= 0 && vRate <= 60) {
+      return (vRate * 10).round();
     }
   }
 
