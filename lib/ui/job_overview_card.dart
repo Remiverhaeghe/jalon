@@ -13,6 +13,7 @@ import '../logic/rights_watch.dart';
 import '../logic/salary_trend.dart';
 import '../state/job_activity_store.dart';
 import '../state/settings_controller.dart';
+import 'leave_planner_screen.dart';
 import 'payslips_screen.dart';
 import 'rights_screen.dart';
 import 'salary_trend_chart.dart';
@@ -376,16 +377,33 @@ class JobOverviewCard extends StatelessWidget {
                 vTexts.rightLeaveLow,
                 pColor: Colors.orange,
               ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                key: const Key('job-ov-payslips'),
-                icon: const Icon(Icons.fact_check_outlined),
-                label: Text(vTexts.payslipsTitle),
-                onPressed: () => Navigator.of(
-                  pContext,
-                ).push(MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: settings))),
-              ),
+            Wrap(
+              spacing: 8,
+              children: [
+                TextButton.icon(
+                  key: const Key('job-ov-leave'),
+                  icon: const Icon(Icons.beach_access_outlined),
+                  label: Text(vTexts.leaveTitle),
+                  onPressed: () => Navigator.of(pContext).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => LeavePlannerScreen(
+                        settings: settings,
+                        ownerId: ownerId,
+                        slips: slips,
+                        now: now,
+                      ),
+                    ),
+                  ),
+                ),
+                TextButton.icon(
+                  key: const Key('job-ov-payslips'),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: Text(vTexts.payslipsTitle),
+                  onPressed: () => Navigator.of(pContext).push(
+                    MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: settings)),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
