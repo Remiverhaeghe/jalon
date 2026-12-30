@@ -133,6 +133,7 @@
   "importContractDone": "Poste repris du contrat",
   "importStatementDebitsDone": "Prélèvements réguliers ajoutés comme abonnements.",
   "importStatementEmployerDone": "Employeur repris du virement de salaire.",
+  "importInvoiceItemDone": "Abonnement ajouté d'après la facture.",
   "todoTaxRefund": "Impôt {year} : remboursement de {amount}",
   "@todoTaxRefund": {"placeholders": {"year": {"type": "String"}, "amount": {"type": "String"}}},
   "todoTaxToPay": "Impôt {year} : {amount} à payer",
