@@ -29,6 +29,23 @@ Annuel              606.68                          7 489.36         15 700.00  
 void main() {
   final vApril = DateTime(2026, 4, 17);
 
+  test('un tableau à en-têtes donne l\'emploi, le statut et l\'entrée sous leur colonne', () {
+    const vText = '''
+ASSOCIATION EXEMPLE ATELIERS
+N° Sécurité sociale   Matricule      Entrée        Horaire contrat
+123456789012345       000111         01/10/2010     121.34
+        Emploi                    Qualification         Statut
+ OUVRIER ATELIER                                          Ouvrier
+''';
+
+    final vJob = readPayslipJob(vText, DateTime(2024, 8))!;
+
+    expect(vJob.employer, 'ASSOCIATION EXEMPLE ATELIERS');
+    expect(vJob.title, 'OUVRIER ATELIER');
+    expect(vJob.status, 'Ouvrier');
+    expect(vJob.enteredOn, DateTime(2010, 10));
+  });
+
   test('le poste se lit sans la colonne d\'à côté', () {
     final vJob = readPayslipJob(_bulletin, vApril)!;
 

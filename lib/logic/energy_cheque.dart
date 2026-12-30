@@ -36,7 +36,12 @@ class ChequeDeduction {
 
 /// Les envois et les déductions connus, rangés dans les réglages.
 class ChequeBook {
-  const ChequeBook({this.sent = const {}, this.deductions = const [], this.amounts = const {}});
+  const ChequeBook({
+    this.sent = const {},
+    this.deductions = const [],
+    this.amounts = const {},
+    this.checks = const {},
+  });
 
   /// Montant de chaque chèque lu sur son courrier, en centimes, par identifiant du papier.
   final Map<String, int> amounts;
@@ -44,6 +49,21 @@ class ChequeBook {
   /// Envoi de chaque chèque, par identifiant du papier du chèque.
   final Map<String, ChequeSent> sent;
   final List<ChequeDeduction> deductions;
+
+  /// Résultat du contrôle de cohérence de chaque facture : vrai quand tout concorde.
+  final Map<String, bool> checks;
+
+  ChequeBook _copy({
+    Map<String, ChequeSent>? pSent,
+    List<ChequeDeduction>? pDeductions,
+    Map<String, int>? pAmounts,
+    Map<String, bool>? pChecks,
+  }) => ChequeBook(
+    sent: pSent ?? sent,
+    deductions: pDeductions ?? deductions,
+    amounts: pAmounts ?? amounts,
+    checks: pChecks ?? checks,
+  );
 
   ChequeBook withSent(String pPaperId, ChequeSent? pSent) {
     final vNext = {...sent};
@@ -53,27 +73,34 @@ class ChequeBook {
       vNext[pPaperId] = pSent;
     }
 
-    return ChequeBook(sent: vNext, deductions: deductions, amounts: amounts);
+    return _copy(pSent: vNext);
   }
 
   ChequeBook withAmount(String pPaperId, int pCents) =>
-      ChequeBook(sent: sent, deductions: deductions, amounts: {...amounts, pPaperId: pCents});
+      _copy(pAmounts: {...amounts, pPaperId: pCents});
+
+  /// Note le résultat du contrôle d'une facture ; null l'efface.
+  ChequeBook withCheck(String pPaperId, bool? pOk) {
+    final vNext = {...checks};
+    if (pOk == null) {
+      vNext.remove(pPaperId);
+    } else {
+      vNext[pPaperId] = pOk;
+    }
+
+    return _copy(pChecks: vNext);
+  }
 
   /// Ajoute (ou remplace, pour la même facture) une déduction.
-  ChequeBook withDeduction(ChequeDeduction pOne) => ChequeBook(
-    amounts: amounts,
-    sent: sent,
-    deductions: [...deductions.where((pOld) => pOld.paperId != pOne.paperId), pOne],
-  );
+  ChequeBook withDeduction(ChequeDeduction pOne) =>
+      _copy(pDeductions: [...deductions.where((pOld) => pOld.paperId != pOne.paperId), pOne]);
 
-  ChequeBook withoutDeduction(String pPaperId) => ChequeBook(
-    amounts: amounts,
-    sent: sent,
-    deductions: [...deductions.where((pOld) => pOld.paperId != pPaperId)],
-  );
+  ChequeBook withoutDeduction(String pPaperId) =>
+      _copy(pDeductions: [...deductions.where((pOld) => pOld.paperId != pPaperId)]);
 
   Map<String, Object?> toJson() => {
     'amounts': amounts,
+    'checks': checks,
     'sent': {
       for (final vEntry in sent.entries)
         vEntry.key: {'to': vEntry.value.to.name, 'on': vEntry.value.on.toIso8601String()},
@@ -131,7 +158,17 @@ class ChequeBook {
       }
     }
 
-    return ChequeBook(sent: vSent, deductions: vDeductions, amounts: vAmounts);
+    final vChecks = <String, bool>{};
+    final vChecksRaw = pJson['checks'];
+    if (vChecksRaw is Map) {
+      for (final vEntry in vChecksRaw.entries) {
+        if (vEntry.key is String && vEntry.value is bool) {
+          vChecks[vEntry.key as String] = vEntry.value as bool;
+        }
+      }
+    }
+
+    return ChequeBook(sent: vSent, deductions: vDeductions, amounts: vAmounts, checks: vChecks);
   }
 }
 

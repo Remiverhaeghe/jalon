@@ -111,6 +111,35 @@ String? _after(List<String> pOriginal, List<String> pFolded, String pLabel) {
   return null;
 }
 
+final _cell = RegExp(r'\S+(?:\s\S+)*');
+
+/// La valeur d'un tableau d'en-tête : l'étiquette [pLabel] seule dans sa colonne, et sous elle,
+/// sur la ligne suivante, la case la plus proche de cette colonne (à 14 caractères près).
+String? _below(List<String> pOriginal, List<String> pFolded, String pLabel) {
+  for (var vAt = 0; vAt + 1 < pFolded.length && vAt + 1 < pOriginal.length; vAt++) {
+    final vHeads = _cell.allMatches(pFolded[vAt]).where((pOne) => pOne.group(0) == pLabel);
+    if (vHeads.isEmpty) {
+      continue;
+    }
+    final vHead = vHeads.first;
+    final vMiddle = (vHead.start + vHead.end) / 2;
+    RegExpMatch? vBest;
+    var vDistance = double.infinity;
+    for (final vValue in _cell.allMatches(pOriginal[vAt + 1])) {
+      final vGap = ((vValue.start + vValue.end) / 2 - vMiddle).abs();
+      if (vGap < vDistance) {
+        vDistance = vGap;
+        vBest = vValue;
+      }
+    }
+    if (vBest != null && vDistance <= 14) {
+      return vBest.group(0)!.trim();
+    }
+  }
+
+  return null;
+}
+
 DateTime? _day(String? pText) {
   final vMatch = pText == null ? null : RegExp(r'(\d{2})/(\d{2})/(\d{4})').firstMatch(pText);
   if (vMatch == null) {
@@ -140,12 +169,15 @@ JobFacts? readPayslipJob(String pText, DateTime pPeriod) {
   final vJob = JobFacts(
     asOf: DateTime(pPeriod.year, pPeriod.month),
     employer: vEmployer,
-    title: _after(vOriginal, vFolded, 'emploi'),
-    status: _after(vOriginal, vFolded, 'statut professionnel'),
+    title: _after(vOriginal, vFolded, 'emploi') ?? _below(vOriginal, vFolded, 'emploi'),
+    status:
+        _after(vOriginal, vFolded, 'statut professionnel') ??
+        _below(vOriginal, vFolded, 'statut professionnel') ??
+        _below(vOriginal, vFolded, 'statut'),
     position: _after(vOriginal, vFolded, 'position'),
     coefficient: _after(vOriginal, vFolded, 'coefficient'),
     convention: _after(vOriginal, vFolded, 'convention collective'),
-    enteredOn: _day(_after(vOriginal, vFolded, 'entree')),
+    enteredOn: _day(_after(vOriginal, vFolded, 'entree') ?? _below(vOriginal, vFolded, 'entree')),
   );
 
   return vJob.isEmpty ? null : vJob;

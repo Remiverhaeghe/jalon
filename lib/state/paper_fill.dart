@@ -577,16 +577,21 @@ Future<void> _checkBill(
 ) async {
   final vBook = pSettings.chequeBook;
   final vCents = pCoherence.chequeCents;
+  var vNext = vBook;
   if (vCents != null && vCents > 0) {
-    await pSettings.setChequeBook(
-      vBook.withDeduction(
-        ChequeDeduction(
-          paperId: pPaper.id,
-          month: DateTime(pPaper.period.year, pPaper.period.month),
-          cents: vCents,
-        ),
+    vNext = vNext.withDeduction(
+      ChequeDeduction(
+        paperId: pPaper.id,
+        month: DateTime(pPaper.period.year, pPaper.period.month),
+        cents: vCents,
       ),
     );
+  }
+  if (pCoherence.checked > 0) {
+    vNext = vNext.withCheck(pPaper.id, pCoherence.failed == 0);
+  }
+  if (!identical(vNext, vBook)) {
+    await pSettings.setChequeBook(vNext);
     pUndo?.add(() => pSettings.setChequeBook(vBook));
   }
   Future<void> todo(String pTitle) async {

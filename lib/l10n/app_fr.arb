@@ -143,6 +143,8 @@
   "billIncoherentTitle": "Facture à vérifier : les montants ne concordent pas.",
   "chequeMissingTitle": "Chèque énergie non vu sur cette facture : il reste {amount} à faire déduire.",
   "@chequeMissingTitle": {"placeholders": {"amount": {"type": "String"}}},
+  "billCheckedOk": "Montants concordants",
+  "billCheckedBad": "Montants à vérifier",
   "chequeSectionTitle": "Chèque énergie",
   "chequeNotSent": "À envoyer",
   "chequeSent": "Envoyé",
