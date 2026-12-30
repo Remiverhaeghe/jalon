@@ -451,8 +451,7 @@ class JobOverviewCard extends StatelessWidget {
                     label: Text(vTexts.offerTitle),
                     onPressed: () => Navigator.of(pContext).push(
                       MaterialPageRoute<void>(
-                        builder: (_) =>
-                            OfferCompareScreen(
+                        builder: (_) => OfferCompareScreen(
                           overview: vOverview!,
                           now: now,
                           job: vJob,

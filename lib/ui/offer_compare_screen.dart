@@ -227,7 +227,8 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
                           key: const Key('offer-leave-diff'),
                           icon: Icons.beach_access_outlined,
                           color: vOffer.leaveDiffDays! >= 0 ? Colors.blue : Colors.orange,
-                          value: '${vOffer.leaveDiffDays! >= 0 ? '+' : '−'}'
+                          value:
+                              '${vOffer.leaveDiffDays! >= 0 ? '+' : '−'}'
                               '${vOffer.leaveDiffDays!.abs()}',
                           caption: vTexts.offerLeaveDiff,
                         ),

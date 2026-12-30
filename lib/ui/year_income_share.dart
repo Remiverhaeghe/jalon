@@ -47,9 +47,5 @@ Future<void> shareYearIncome(
     (pCents) => formatMoney(pCents, pLanguage: vLanguage),
   );
   final vBytes = await buildTextPdf(vTexts.yearIncomeShareTitle(pIncome.year), vLines);
-  await pSharer.shareBytes(
-    'jalon-revenus-${pIncome.year}.pdf',
-    vBytes,
-    pMime: 'application/pdf',
-  );
+  await pSharer.shareBytes('jalon-revenus-${pIncome.year}.pdf', vBytes, pMime: 'application/pdf');
 }
