@@ -391,6 +391,22 @@ class PapersController extends ChangeNotifier {
           ),
         );
 
+  /// Range les papiers [pPaperIds] dans le dossier [pFolderId] ; leurs fichiers ne bougent pas.
+  Future<void> movePapers(Set<String> pPaperIds, String pFolderId) => pPaperIds.isEmpty
+      ? Future<void>.value()
+      : _apply(
+          PaperData(
+            folders: _data.folders,
+            identities: _data.identities,
+            rules: _data.rules,
+            papers: [
+              for (final vPaper in _data.papers)
+                if (pPaperIds.contains(vPaper.id)) vPaper.withFolder(pFolderId) else vPaper,
+            ],
+            todos: _data.todos,
+          ),
+        );
+
   Future<void> removePaper(String pPaperId) async {
     String? vProof;
     for (final vPaper in _data.papers) {

@@ -187,6 +187,17 @@ class Paper {
     archived: pArchived,
   );
 
+  Paper withFolder(String pFolderId) => Paper(
+    id: id,
+    folderId: pFolderId,
+    kind: kind,
+    period: period,
+    proof: proof,
+    bank: bank,
+    account: account,
+    archived: archived,
+  );
+
   Paper withBank(String? pBank) => Paper(
     id: id,
     folderId: folderId,
