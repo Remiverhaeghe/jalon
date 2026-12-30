@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
+import '../logic/career.dart';
 import '../logic/convention_minimum.dart';
 import '../logic/convention_rights.dart';
 import '../logic/convention_rights_job.dart';
@@ -14,7 +15,9 @@ import '../logic/salary_trend.dart';
 import '../state/job_activity_store.dart';
 import '../state/settings_controller.dart';
 import 'activity_simulator_screen.dart';
+import 'career_row.dart';
 import 'leave_planner_screen.dart';
+import 'offer_compare_screen.dart';
 import 'payslips_screen.dart';
 import 'rights_screen.dart';
 import 'salary_trend_chart.dart';
@@ -398,6 +401,16 @@ class JobOverviewCard extends StatelessWidget {
                   money(vNextLevel.minimumCents - vLevelNow.minimumCents),
                 ),
               ),
+            CareerRow(
+              status: careerStatus(
+                pJob: vJob,
+                pSlips: slips,
+                pFullTimeGrossCents: vOverview?.fullTimeGrossCents ?? vOverview?.grossCents,
+                pNow: now,
+              ),
+              now: now,
+              grossChangePermille: vOverview?.grossChangePermille,
+            ),
             if (leaveBelowMinimum(vProfile, vLast))
               _line(
                 pContext,
@@ -424,6 +437,18 @@ class JobOverviewCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                if (vOverview?.grossCents != null)
+                  TextButton.icon(
+                    key: const Key('job-ov-offer'),
+                    icon: const Icon(Icons.travel_explore),
+                    label: Text(vTexts.offerTitle),
+                    onPressed: () => Navigator.of(pContext).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            OfferCompareScreen(overview: vOverview!, now: now, job: vJob),
+                      ),
+                    ),
+                  ),
                 TextButton.icon(
                   key: const Key('job-ov-payslips'),
                   icon: const Icon(Icons.fact_check_outlined),
