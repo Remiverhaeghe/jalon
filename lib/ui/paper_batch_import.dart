@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/import_duplicates.dart';
 import '../logic/import_report.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/money.dart';
@@ -156,6 +157,12 @@ Future<bool> importPaperBatch(
     vRows.add(vRow);
   }
   await _autoFolders(vRows, pPapers, vTexts, settings, items);
+  final vDuplicates = duplicateIndexes([
+    for (final vRow in vRows) vRow.paper,
+  ], pPapers.data.papers);
+  for (final vAt in vDuplicates) {
+    vRows[vAt].selected = false;
+  }
   vSpan.note(
     '${vRows.length} fichiers, ${vRows.where((pRow) => pRow.paper != null).length} classés d\'office',
   );

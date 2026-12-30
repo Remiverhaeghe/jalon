@@ -24,7 +24,7 @@ class RetentionSection extends StatelessWidget {
   Future<void> _open(BuildContext pContext, List<Paper> pExpired) async {
     final vTexts = AppLocalizations.of(pContext);
     final vLocale = Localizations.localeOf(pContext).toString();
-    final vRemove = await showDialog<bool>(
+    final vChoice = await showDialog<String>(
       context: pContext,
       builder: (pDialog) => AlertDialog(
         title: Text(vTexts.retentionTitle(pExpired.length)),
@@ -51,19 +51,26 @@ class RetentionSection extends StatelessWidget {
         actions: [
           TextButton(
             key: const Key('retention-close'),
-            onPressed: () => Navigator.pop(pDialog, false),
+            onPressed: () => Navigator.pop(pDialog, 'keep'),
             child: Text(vTexts.retentionKeep),
+          ),
+          TextButton(
+            key: const Key('retention-archive'),
+            onPressed: () => Navigator.pop(pDialog, 'archive'),
+            child: Text(vTexts.retentionArchive(pExpired.length)),
           ),
           FilledButton(
             key: const Key('retention-remove'),
-            onPressed: () => Navigator.pop(pDialog, true),
+            onPressed: () => Navigator.pop(pDialog, 'remove'),
             child: Text(vTexts.retentionRemove(pExpired.length)),
           ),
         ],
       ),
     );
-    if (vRemove == true) {
-      for (final vPaper in pExpired) {
+    for (final vPaper in vChoice == null || vChoice == 'keep' ? <Paper>[] : pExpired) {
+      if (vChoice == 'archive') {
+        await papers.setPaperArchived(vPaper.id, pArchived: true);
+      } else {
         await papers.removePaper(vPaper.id);
       }
     }
