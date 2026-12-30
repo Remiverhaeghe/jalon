@@ -181,6 +181,9 @@ class CareerRow extends StatelessWidget {
     JobSearchSignal.levelCeiling => pTexts.careerSignalCeiling,
   };
 
-  String _percent(int pPermille) =>
-      '${pPermille >= 0 ? '+' : '−'}${(pPermille.abs() / 10).toStringAsFixed(1).replaceAll('.', ',')} %';
+  String _percent(int pPermille) {
+    final vNumber = (pPermille.abs() / 10).toStringAsFixed(1).replaceAll('.', ',');
+
+    return '${pPermille >= 0 ? '+' : '−'}$vNumber %';
+  }
 }
