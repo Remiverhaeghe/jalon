@@ -92,24 +92,38 @@ class PickedProof {
 /// Choix d'une pièce : rend ce qui a été choisi, ou null quand on renonce.
 typedef ProofPicker = Future<PickedProof?> Function(ProofSource pSource);
 
-/// Choix de plusieurs PDF à la fois : rend ce qui a été choisi (rien quand on renonce ; les fichiers
-/// qui ne sont pas des PDF sont écartés).
+/// Choix de plusieurs documents ou photos à la fois : rend ce qui a été choisi (rien quand on
+/// renonce ; les fichiers qui ne sont ni PDF, ni photo, ni mail sont écartés).
 typedef ProofBatchPicker = Future<List<PickedProof>> Function();
 
-/// Sélecteur de fichiers du système, plusieurs PDF d'un coup.
+/// Sélecteur de fichiers du système : plusieurs PDF, photos ou mails d'un coup. La sélection est
+/// tracée au journal (nombres seulement).
 Future<List<PickedProof>> pickSystemPdfs() async {
   final vFiles = await FilePicker.pickFiles();
   final rPicked = <PickedProof>[];
+  var vMails = 0;
+  var vIgnored = 0;
   for (final vFile in vFiles) {
     final vBytes = await vFile.readAsBytes();
-    if (looksLikePdf(vBytes)) {
-      rPicked.add(PickedProof('pdf', () async => vBytes));
+    final vOwn = proofExtensionOf(vBytes);
+    if (vOwn != null) {
+      rPicked.add(PickedProof(vOwn, () async => vBytes));
     } else if (looksLikeEml(vBytes)) {
+      vMails++;
       for (final vPart in await filesOfEml(vBytes)) {
         rPicked.add(PickedProof(proofExtensionOf(vPart) ?? 'pdf', () async => vPart));
       }
+    } else {
+      vIgnored++;
     }
   }
+  final vPdfs = rPicked.where((pOne) => pOne.extension == 'pdf').length;
+  noteActivity(
+    'import',
+    'sélection : ${vFiles.length} choisis, ${rPicked.length} gardés '
+        '($vPdfs PDF, ${rPicked.length - vPdfs} photos, $vMails mails), $vIgnored ignorés',
+    pLevel: vIgnored > 0 ? LogLevel.warning : LogLevel.info,
+  );
 
   return rPicked;
 }

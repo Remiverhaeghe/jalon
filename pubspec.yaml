@@ -23,6 +23,8 @@ dependencies:
   file_picker: ^13.3.3
   # Photo d'une facture : l'appareil photo et la galerie du système, sans permission
   image_picker: ^1.1.2
+  # Éclaircit une photo de papier avant relecture (gris, contraste), sur le téléphone
+  image: ^4.5.4
   # Lecture du texte d'une facture photographiée : modèle embarqué, sur le téléphone, sans réseau
   google_mlkit_text_recognition: ^1.0.3
   # Scan d'un papier de plusieurs pages, recadré et redressé par le téléphone (Android), sans réseau

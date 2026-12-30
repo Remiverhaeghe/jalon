@@ -196,7 +196,7 @@
   "importDone": "Rangé dans {folder}",
   "@importDone": {"placeholders": {"folder": {"type": "String"}}},
   "importAnother": "Un autre",
-  "importMany": "Plusieurs PDF d'un coup",
+  "importMany": "Plusieurs documents ou photos",
   "importManyTitle": "{count, plural, =1{Ranger 1 papier} other{Ranger {count} papiers}}",
   "@importManyTitle": {"placeholders": {"count": {"type": "int"}}},
   "importManySave": "{count, plural, =0{Rien à ranger} =1{Ranger 1 papier} other{Ranger {count} papiers}}",
