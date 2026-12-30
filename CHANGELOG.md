@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Roue des dépenses : la part choisie montre dessous ses principaux commerçants (dernier mois ou toute la période).
 - Roue des dépenses interactive : un toucher sur une part de la roue ou sur sa ligne la met en avant (les autres s'estompent) et montre son montant et sa part au centre ; un second toucher la lâche.
 - Quittance de loyer : une quittance importée dont le locataire est nommé (un seul bail correspond) note le loyer et les charges du mois comme reçus ; « Annuler » le retire. Rien n'est deviné quand plusieurs baux correspondent ou que le mois est déjà noté.
 - Relevé de retraite : la pension mensuelle estimée et l'année de départ lues sur l'estimation mettent à jour le plan de retraite déjà saisi (« Annuler » le rétablit).
