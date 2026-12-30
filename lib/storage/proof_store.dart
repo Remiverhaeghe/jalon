@@ -16,6 +16,7 @@ import '../logic/proof_kind.dart';
 import 'document_scanner.dart';
 import 'eml_import.dart';
 import 'key_vault.dart';
+import 'pdf_split.dart';
 import 'pdf_text.dart';
 import 'pdf_pages.dart';
 import 'text_recognizer.dart';
@@ -184,8 +185,10 @@ class FileProofStore implements ProofStore {
   Future<List<(String, String)>> addPdfs(String Function() pNewId) async {
     final rKept = <(String, String)>[];
     for (final vPicked in await batchPicker()) {
-      final vId = pNewId();
-      rKept.add((vId, await _keep(vId, vPicked)));
+      for (final vPart in await _parts(vPicked)) {
+        final vId = pNewId();
+        rKept.add((vId, await _keep(vId, vPart)));
+      }
     }
 
     return rKept;
@@ -203,12 +206,47 @@ class FileProofStore implements ProofStore {
         if (vExtension == null) {
           continue;
         }
-        final vId = pNewId();
-        rKept.add((vId, await _keep(vId, PickedProof(vExtension, () async => vBytes))));
+        final vWhole = PickedProof(vExtension, () async => vBytes);
+        for (final vPart in await _parts(vWhole)) {
+          final vId = pNewId();
+          rKept.add((vId, await _keep(vId, vPart)));
+        }
       }
     }
 
     return rKept;
+  }
+
+  /// Un PDF de plusieurs papiers à la suite (un scan général) devient un fichier par papier ; tout
+  /// autre fichier reste tel quel.
+  Future<List<PickedProof>> _parts(PickedProof pPicked) async {
+    if (pPicked.extension != 'pdf') {
+      return [pPicked];
+    }
+    final vBytes = await pPicked.bytes();
+    final vParts = await splitGeneralPdf(vBytes, pOcr: _ocrPages);
+
+    return vParts.length < 2
+        ? [PickedProof('pdf', () async => vBytes)]
+        : [for (final vPart in vParts) PickedProof('pdf', () async => vPart)];
+  }
+
+  /// Texte des pages [pPages] d'un PDF scanné : chaque page est dessinée, lue, puis son image
+  /// disparaît.
+  Future<Map<int, String>> _ocrPages(Uint8List pPdf, List<int> pPages) async {
+    final rTexts = <int, String>{};
+    final vImages = await pdfRasterizer(pPdf, pMaxPages: splitMaxPages);
+    for (final vAt in pPages) {
+      if (vAt >= vImages.length) {
+        continue;
+      }
+      final vText = await _recognize(vImages[vAt]);
+      if (vText != null && vText.trim().isNotEmpty) {
+        rTexts[vAt] = vText.trim();
+      }
+    }
+
+    return rTexts;
   }
 
   /// Range [pPicked] chiffré sous un nom tiré de [pItemId] et rend ce nom.
