@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Accueil et tableaux de chiffres : les pastilles et les montants restent alignés sur la même ligne même quand un libellé passe sur deux lignes.
 - Poste : un crayon sur la carte du poste (page des bulletins) corrige à la main employeur, emploi, convention, coefficient ou groupe et date d'entrée, pour compléter ce qu'un bulletin ou un contrat n'a pas donné.
 - Relevé de compte : dès le premier relevé importé, les prélèvements sûrs (assurance, téléphone, énergie, mutuelle) deviennent des abonnements mensuels et l'employeur se reprend du virement de salaire quand aucun poste n'est connu ; « Annuler » défait chaque ajout. Ni impôt, ni prêt, ni paiement par carte.
 - Contrat de travail : un contrat importé est reconnu (rangé dans « Travail ») et donne le poste sans saisie : employeur, emploi, convention, coefficient ou groupe, date d'entrée ; un bulletin plus récent le remplace toujours, et « Annuler » défait la reprise.
