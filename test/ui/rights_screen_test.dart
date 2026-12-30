@@ -106,7 +106,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('job-rights')));
     await pTester.pumpAndSettle();
 
-    expect(find.text('Mes droits Syntec'), findsOneWidget);
+    expect(find.text('Mes droits'), findsOneWidget);
   });
 
   testWidgets('la fiche du poste annonce un palier proche et des congés sous le minimum', (

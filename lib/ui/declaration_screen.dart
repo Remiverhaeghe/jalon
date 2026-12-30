@@ -219,7 +219,7 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
                   IconButton(
                     key: const Key('decl-previous'),
                     tooltip: vTexts.receiptsPreviousYear,
-                    icon: const Icon(Icons.chevron_left),
+                    icon: const Icon(Icons.skip_previous),
                     onPressed: () => setState(() => _year--),
                   ),
                   Text(
@@ -229,7 +229,7 @@ class _DeclarationScreenState extends State<DeclarationScreen> {
                   IconButton(
                     key: const Key('decl-next'),
                     tooltip: vTexts.receiptsNextYear,
-                    icon: const Icon(Icons.chevron_right),
+                    icon: const Icon(Icons.skip_next),
                     onPressed: () => setState(() => _year++),
                   ),
                 ],

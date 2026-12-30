@@ -35,6 +35,7 @@ void main() {
 
     expect(find.byKey(const Key('donut-picked-percent')), findsOneWidget);
     expect(find.text('33 %'), findsWidgets);
+    expect(find.byKey(const Key('donut-merchant-PRLV ORANGE')), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('donut-row-bills')));
     await pTester.pump();

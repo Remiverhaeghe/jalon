@@ -71,6 +71,7 @@ import 'statements_strip_section.dart';
 import 'statements_trend_sections.dart';
 import 'statements_rent_section.dart';
 import 'statements_sections.dart';
+import 'paper_batch_import.dart';
 import 'theme.dart';
 import 'expandable_text.dart';
 import 'plain_expansion.dart';
@@ -277,8 +278,32 @@ class _StatementsScreenState extends State<StatementsScreen> {
   Future<void> _chooseAny(AppLocalizations pTexts) async {
     final vFiles = await widget.pickFiles();
     final vHadLines = mergeStatements(_sources).isNotEmpty;
+    final vNotStatements = <Uint8List>[];
     for (var vAt = 0; vAt < vFiles.length; vAt++) {
-      await _load(pTexts, vFiles[vAt], pAppend: vAt > 0 || vHadLines);
+      final vLoaded = await _load(pTexts, vFiles[vAt], pAppend: vAt > 0 || vHadLines);
+      if (!vLoaded) {
+        vNotStatements.add(vFiles[vAt]);
+      }
+    }
+    await _filePapers(vNotStatements);
+  }
+
+  /// Un fichier qui n'est pas un relevé (facture, bulletin, photo d'un papier) n'est pas perdu : il
+  /// part au classement des papiers, qui lit sa sorte, son mois et son dossier.
+  Future<void> _filePapers(List<Uint8List> pFiles) async {
+    final vPapers = widget.papers;
+    if (vPapers == null || pFiles.isEmpty || !mounted) {
+      return;
+    }
+    final vFiled = await importPaperBatch(
+      context,
+      vPapers,
+      settings: widget.settings,
+      items: widget.items,
+      pickedBytes: pFiles,
+    );
+    if (vFiled && mounted) {
+      setState(() => _message = null);
     }
   }
 
@@ -352,7 +377,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
   }
 
   /// Lit un relevé (PDF, CSV ou dossier chiffré) et l'ajoute à l'analyse.
-  Future<void> _load(
+  Future<bool> _load(
     AppLocalizations pTexts,
     Uint8List pBytes, {
     required bool pAppend,
@@ -386,7 +411,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
           },
         );
 
-        return;
+        return false;
       }
     } else {
       vText = utf8.decode(vBytes, allowMalformed: true);
@@ -394,7 +419,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
     if (isSealed(vText)) {
       await _openSealed(pTexts, vText, pAppend: pAppend);
 
-      return;
+      return true;
     }
     final vLayout = isLayoutStatement(vText);
     var vImport = vLayout ? parseLayoutStatement(vText) : parseStatementCsv(vText);
@@ -436,6 +461,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
         noteDetail('releves', 'forme : $vShape');
       }
     }
+    final vRead = vImport.lines.isNotEmpty;
     setState(() {
       if (!pAppend) {
         _sources.clear();
@@ -459,6 +485,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
       _checked += vCheck?.checked ?? 0;
       _failed += vCheck?.failed ?? 0;
     });
+
+    return vRead;
   }
 
   Future<String?> _askPassphrase(AppLocalizations pTexts, {required bool pCreating}) async {
