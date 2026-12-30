@@ -48,6 +48,7 @@ enum PaperFill {
   pension,
   energyCheque,
   billChecked,
+  balanceChecked,
   statementDebits,
   statementEmployer,
 }
@@ -74,6 +75,8 @@ Future<Set<PaperFill>> fillFromPaper({
   String Function()? pBillIncoherentTitle,
   String Function(int cents)? pChequeMissingTitle,
   String Function(int cents)? pChequeReminderName,
+  String Function()? pBalanceTitle,
+  String Function(String vendor, int before, int after, int percent)? pPriceRiseTitle,
 }) async {
   final rDone = <PaperFill>{};
   final vTax = pReading.tax;
@@ -286,7 +289,7 @@ Future<Set<PaperFill>> fillFromPaper({
       });
       rDone.add(PaperFill.energyCheque);
     }
-    final vDeadline = DateTime(pPaper.period.year + 1, 3, 31);
+    final vDeadline = vCheque.deadline ?? DateTime(pPaper.period.year + 1, 3, 31);
     final vReminderId = 'cheque-${pPaper.id}';
     if (pItems != null &&
         pChequeReminderName != null &&
@@ -297,13 +300,32 @@ Future<Set<PaperFill>> fillFromPaper({
         id: vReminderId,
         family: DueFamily.warranty,
         name: pChequeReminderName(vCheque.amountCents),
-        purchased: DateTime(pPaper.period.year, 3, 31),
+        purchased: DateTime(vDeadline.year - 1, vDeadline.month, vDeadline.day),
         warrantyMonths: 12,
         remindDays: JalonItem.warrantyRemindDays,
       );
       await pItems.save(vReminder);
       pUndo?.add(() => pItems.remove(vReminderId));
       rDone.add(PaperFill.energyCheque);
+    }
+  }
+  final vBalance = pReading.balanceCheck;
+  if (vBalance != null && pPaper.kind == PaperKind.bankStatement) {
+    final vBook = pSettings.chequeBook;
+    await pSettings.setChequeBook(vBook.withCheck(pPaper.id, vBalance.ok));
+    pUndo?.add(() => pSettings.setChequeBook(vBook));
+    if (vBalance.ok) {
+      rDone.add(PaperFill.balanceChecked);
+    } else if (pBalanceTitle != null) {
+      final vTitle = pBalanceTitle();
+      if (!pPapers.todosFor(pPaper.folderId).any((pTodo) => pTodo.title == vTitle)) {
+        await pPapers.addTodo(pPaper.folderId, TodoKind.other, vTitle);
+        pUndo?.add(() async {
+          for (final vTodo in pPapers.todosFor(pPaper.folderId).where((pOne) => pOne.title == vTitle)) {
+            await pPapers.removeTodo(vTodo.id);
+          }
+        });
+      }
     }
   }
   final vCoherence = pReading.billCoherence;
@@ -369,6 +391,20 @@ Future<Set<PaperFill>> fillFromPaper({
       await pItems.save(vMatch.copyWith(amountCents: vBill.amountCents));
       pUndo?.add(() => pItems.save(vMatch));
       rDone.add(PaperFill.invoice);
+      final vRise = vMatch.amountCents == null || vBill.amountCents == null
+          ? null
+          : priceRisePercent(vMatch.amountCents!, vBill.amountCents!);
+      if (vRise != null && pPriceRiseTitle != null) {
+        final vTitle = pPriceRiseTitle(vBill.vendor!, vMatch.amountCents!, vBill.amountCents!, vRise);
+        if (!pPapers.todosFor(pPaper.folderId).any((pTodo) => pTodo.title == vTitle)) {
+          await pPapers.addTodo(pPaper.folderId, TodoKind.other, vTitle);
+          pUndo?.add(() async {
+            for (final vTodo in pPapers.todosFor(pPaper.folderId).where((pOne) => pOne.title == vTitle)) {
+              await pPapers.removeTodo(vTodo.id);
+            }
+          });
+        }
+      }
     }
     if (vMatch == null && vBill.date != null) {
       final vYearly = pPaper.kind == PaperKind.insuranceCertificate;

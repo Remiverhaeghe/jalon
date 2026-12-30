@@ -56,4 +56,13 @@ Net à payer                     50,00 €
 
     expect(checkBillCoherence(vText).ok, isTrue);
   });
+
+  test('une hausse de 10 % ou plus se signale, pas une baisse ni une petite hausse', () {
+    expect(priceRisePercent(1000, 1100), 10);
+    expect(priceRisePercent(1000, 2500), 150);
+    expect(priceRisePercent(1000, 1090), isNull);
+    expect(priceRisePercent(1000, 900), isNull);
+    expect(priceRisePercent(0, 900), isNull);
+    expect(priceRisePercent(1000, 1050, pMinPercent: 5), 5);
+  });
 }
