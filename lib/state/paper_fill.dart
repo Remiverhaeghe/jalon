@@ -64,6 +64,7 @@ Future<Set<PaperFill>> fillFromPaper({
   String? pHomeInsuranceName,
   String Function(String)? pLoanInsuranceEndName,
   String Function(IncomeTaxSettlement)? pSettlementTitle,
+  String Function(String now, String before)? pCoefficientTitle,
 }) async {
   final rDone = <PaperFill>{};
   final vTax = pReading.tax;
@@ -87,7 +88,19 @@ Future<Set<PaperFill>> fillFromPaper({
           : pSettings.setPayslip(vBefore),
     );
     rDone.add(PaperFill.payslip);
+    final vKnown = pSettings.jobOf(vOwnerId)?.coefficient;
+    final vRead = pReading.payslipJob?.coefficient;
     await _fillJob(pSettings, vOwnerId, pReading.payslipJob, pUndo);
+    if (pCoefficientTitle != null && coefficientDiffers(vKnown, vRead)) {
+      final vTitle = pCoefficientTitle(vRead!, vKnown!);
+      await pPapers.addTodo(pPaper.folderId, TodoKind.other, vTitle);
+      pUndo?.add(() async {
+        for (final vTodo
+            in pPapers.todosFor(pPaper.folderId).where((pTodo) => pTodo.title == vTitle)) {
+          await pPapers.removeTodo(vTodo.id);
+        }
+      });
+    }
   }
   final vStatement = pReading.statement;
   if (pPaper.kind == PaperKind.bankStatement && vStatement != null) {
@@ -262,6 +275,28 @@ Future<Set<PaperFill>> fillFromPaper({
     if (vNext.pensionCents != vPlan.pensionCents || vNext.yearsLeft != vPlan.yearsLeft) {
       await pSettings.setRetirementPlan(vNext);
       pUndo?.add(() => pSettings.setRetirementPlan(vPlan));
+      rDone.add(PaperFill.pension);
+    }
+  }
+  if (vPension != null && vPlan == null && vPension.monthlyCents != null) {
+    final vOwnerOfPaper = pFolders
+        .where((pFolder) => pFolder.id == pPaper.folderId)
+        .map((pFolder) => pFolder.ownerId)
+        .firstOrNull;
+    final vSlips = [
+      for (final vSlip in pSettings.payslips)
+        if (vSlip.ownerId == (vOwnerOfPaper ?? '') && (vSlip.netCents ?? 0) > 0) vSlip,
+    ]..sort((pA, pB) => pB.period.compareTo(pA.period));
+    final vYear = vPension.departYear;
+    if (vSlips.isNotEmpty && vYear != null) {
+      await pSettings.setRetirementPlan(
+        RetirementPlan(
+          incomeCents: vSlips.first.netCents!,
+          pensionCents: vPension.monthlyCents!,
+          yearsLeft: (vYear - pPapers.now.year).clamp(0, 60),
+        ),
+      );
+      pUndo?.add(() => pSettings.setRetirementPlan(null));
       rDone.add(PaperFill.pension);
     }
   }
