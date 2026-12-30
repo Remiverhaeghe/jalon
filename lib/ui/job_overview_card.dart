@@ -285,7 +285,7 @@ class JobOverviewCard extends StatelessWidget {
                 ],
               ),
             ],
-            if (vGrade.isNotEmpty) ...
+            if (vGrade.isNotEmpty) ...[
               const SizedBox(height: 12),
               _line(pContext, 'job-ov-grade', Icons.badge_outlined, vGrade),
             ],
