@@ -80,14 +80,17 @@ const _numberWords = {
 
 int? _count(String? pWord) => pWord == null ? null : int.tryParse(pWord) ?? _numberWords[pWord];
 
-const _duration = r'(\d{1,2}|un|une|deux|trois|quatre|cinq|six|sept|huit)\s*\(?\d*\)?\s*(mois|semaines?)';
+const _duration =
+    r'(\d{1,2}|un|une|deux|trois|quatre|cinq|six|sept|huit)\s*\(?\d*\)?\s*(mois|semaines?)';
 final _trial = RegExp("periode d'essai[^.]{0,80}?$_duration");
 final _notice = RegExp("preavis[^.]{0,60}?$_duration");
 final _salary = RegExp(
   r'(?:remuneration|salaire)[^.\n]{0,80}?(\d[\d .]*(?:,\d{1,2})?)\s*(?:€|euros?)'
   r'(?:\s*bruts?)?\s*(par mois|mensuel(?:s|le)?|/\s*mois|par an|annuel(?:s|le)?|/\s*an)',
 );
-final _hours = RegExp(r'(\d{2})(?:,\d+)?\s*(?:heures?|h)\s*(?:par semaine|/\s*semaine|hebdomadaires?)');
+final _hours = RegExp(
+  r'(\d{2})(?:,\d+)?\s*(?:heures?|h)\s*(?:par semaine|/\s*semaine|hebdomadaires?)',
+);
 final _until = RegExp(r"jusqu'au\s+(\d{1,2})[/.](\d{1,2})[/.](\d{4})");
 
 int? _months(RegExpMatch? pMatch) {
