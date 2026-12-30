@@ -1,7 +1,10 @@
-/// Les droits d'un poste, pour la convention que dit son bulletin : Syntec ou Métallurgie.
+/// Les droits d'un poste, pour la convention que dit son bulletin : Syntec, Métallurgie, ou l'une
+/// des cinq conventions dont seuls les liens sont donnés (Ferroviaire, Bâtiment, Chimie,
+/// Plasturgie, Pharmacie).
 library;
 
 import 'convention_rights.dart';
+import 'convention_rights_links.dart';
 import 'convention_rights_metal.dart';
 import 'payslip_job.dart';
 
@@ -19,5 +22,7 @@ List<ConventionRight>? rightsForJob(JobFacts pJob, DateTime pNow) {
     return vGroup == null ? null : metallurgyRights(vGroup, vMonths);
   }
 
-  return null;
+  final vPage = linkedConventionPage(pJob.convention, pStatus: pJob.status);
+
+  return vPage == null ? null : linkedConventionRights(vPage);
 }

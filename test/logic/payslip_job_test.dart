@@ -106,4 +106,12 @@ void main() {
     expect(vSettings.previousJobOf('')!.coefficient, '120');
     expect(vSettings.jobOf('')!.coefficient, '150');
   });
+
+  test('un coefficient diffère si le texte change, pas la casse ou les espaces', () {
+    expect(coefficientDiffers('120', '130'), isTrue);
+    expect(coefficientDiffers('Groupe C', 'groupe c'), isFalse);
+    expect(coefficientDiffers('1 20', '120'), isFalse);
+    expect(coefficientDiffers(null, '120'), isFalse);
+    expect(coefficientDiffers('120', ' '), isFalse);
+  });
 }

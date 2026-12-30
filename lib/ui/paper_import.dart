@@ -208,6 +208,7 @@ Future<bool> importPaper(
           pLoanInsuranceEndName: vTexts.loanInsuranceEndName,
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
+          pCoefficientTitle: (pNow, pBefore) => vTexts.coefficientChangedTitle(pNow, pBefore),
           pPaper: vPaper,
           pReading: vReading,
           pFolders: pPapers.folders,

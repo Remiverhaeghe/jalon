@@ -207,3 +207,15 @@ JobFacts? readContractJob(String pText) {
 
   return vJob.isEmpty ? null : vJob;
 }
+
+String _plainCoefficient(String pText) => pText.toLowerCase().replaceAll(RegExp(r'[\s.\-]'), '');
+
+/// Vrai quand le coefficient [pNow] lu sur un bulletin diffère de celui déjà connu [pBefore] (espaces,
+/// majuscules et tirets mis à part) ; faux quand l'un des deux manque.
+bool coefficientDiffers(String? pBefore, String? pNow) {
+  if (pBefore == null || pNow == null || pBefore.trim().isEmpty || pNow.trim().isEmpty) {
+    return false;
+  }
+
+  return _plainCoefficient(pBefore) != _plainCoefficient(pNow);
+}

@@ -8,11 +8,14 @@ import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/loans_store.dart';
 import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
+import 'package:jalon/logic/payslip_job.dart';
+import 'package:jalon/logic/payslips.dart';
 import 'package:jalon/logic/rental_lease.dart';
 import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/retirement.dart';
 import 'package:jalon/state/retirement_store.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/job_store.dart';
 import 'package:jalon/state/paper_fill.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
@@ -244,6 +247,63 @@ Charges : 50,00 €
     await runUndo(vUndo);
 
     expect(vSetup.settings.rental.payments, isEmpty);
+  });
+
+  test('une estimation crée le plan de retraite d\'après le dernier bulletin', () async {
+    final vSetup = await _setup();
+    await vSetup.settings.setPayslip(
+      PayslipFacts(period: DateTime(2026, 10), netCents: 280000, ownerId: vSetup.folder.ownerId),
+    );
+    final vUndo = <Future<void> Function()>[];
+    const vText = '''
+Estimation retraite
+Montant mensuel brut estimé : 1 450,00 €
+Votre départ en 2050
+''';
+
+    final vDone = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.pensionStatement),
+      pReading: readPaper(vText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    expect(vDone, {PaperFill.pension});
+    expect(vSetup.settings.retirementPlan!.incomeCents, 280000);
+    expect(vSetup.settings.retirementPlan!.pensionCents, 145000);
+
+    await runUndo(vUndo);
+
+    expect(vSetup.settings.retirementPlan, isNull);
+  });
+
+  test('un bulletin au coefficient différent de celui connu ouvre un à-faire', () async {
+    final vSetup = await _setup();
+    await vSetup.settings.setJob(
+      vSetup.folder.ownerId,
+      JobFacts(asOf: DateTime(2026, 1), coefficient: '120'),
+    );
+    const vText = '''
+BULLETIN DE SALAIRE
+Période : Novembre 2026
+Coefficient : 130
+          Salaire de base           151.67    12.3456    1 872.34
+''';
+
+    await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.payslip),
+      pReading: readPaper(vText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pCoefficientTitle: (pNow, pBefore) => 'Coefficient $pNow au lieu de $pBefore',
+    );
+
+    expect(vSetup.papers.todosFor(vSetup.folder.id).map((pTodo) => pTodo.title), [
+      'Coefficient 130 au lieu de 120',
+    ]);
   });
 
   test('annuler retire un bulletin neuf et rend l\'ancien quand il y en avait un', () async {
