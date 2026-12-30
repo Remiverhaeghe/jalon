@@ -148,9 +148,8 @@ Future<bool> importPaperBatch(
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
           pCoefficientTitle: (pNow, pBefore) => vTexts.coefficientChangedTitle(pNow, pBefore),
-          pEnergyChequeTitle: (pCents) => vTexts.energyChequeTitle(
-            formatMoney(pCents, pLanguage: vLanguage),
-          ),
+          pEnergyChequeTitle: (pCents) =>
+              vTexts.energyChequeTitle(formatMoney(pCents, pLanguage: vLanguage)),
           pPaper: vPaper,
           pReading: vRow.reading,
           pFolders: pPapers.folders,
