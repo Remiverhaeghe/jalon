@@ -52,6 +52,52 @@ const _syntec = <ConventionLevel>[
   ConventionLevel(coefficient: 270, position: '3.3', minimumCents: 575500, isManager: true),
 ];
 
+/// La grille d'avant, en vigueur du 1er janvier 2023 au 31 décembre 2024 (avenants 47, 1 et 2 à
+/// l'avenant 47), montants arrondis à l'euro comme publiés. Avant 2023, la grille n'est pas connue.
+final syntecOldScaleSince = DateTime(2023);
+
+const _syntecOld = <ConventionLevel>[
+  ConventionLevel(coefficient: 240, position: '1.1', minimumCents: 171500, isManager: false),
+  ConventionLevel(coefficient: 250, position: '1.2', minimumCents: 174500, isManager: false),
+  ConventionLevel(coefficient: 275, position: '2.1', minimumCents: 177500, isManager: false),
+  ConventionLevel(coefficient: 310, position: '2.2', minimumCents: 183100, isManager: false),
+  ConventionLevel(coefficient: 355, position: '2.3', minimumCents: 197100, isManager: false),
+  ConventionLevel(coefficient: 400, position: '3.1', minimumCents: 211100, isManager: false),
+  ConventionLevel(coefficient: 450, position: '3.2', minimumCents: 226600, isManager: false),
+  ConventionLevel(coefficient: 500, position: '3.3', minimumCents: 241500, isManager: false),
+  ConventionLevel(coefficient: 95, position: '1.1', minimumCents: 203300, isManager: true),
+  ConventionLevel(coefficient: 100, position: '1.2', minimumCents: 214000, isManager: true),
+  ConventionLevel(coefficient: 105, position: '2.1', minimumCents: 224100, isManager: true),
+  ConventionLevel(coefficient: 115, position: '2.1', minimumCents: 245400, isManager: true),
+  ConventionLevel(coefficient: 130, position: '2.2', minimumCents: 277400, isManager: true),
+  ConventionLevel(coefficient: 150, position: '2.3', minimumCents: 320100, isManager: true),
+  ConventionLevel(coefficient: 170, position: '3.1', minimumCents: 357700, isManager: true),
+  ConventionLevel(coefficient: 210, position: '3.2', minimumCents: 441900, isManager: true),
+  ConventionLevel(coefficient: 270, position: '3.3', minimumCents: 568100, isManager: true),
+];
+
+/// Le niveau de [pCoefficient] dans la grille en vigueur au jour [pDate] : celle de 2025 depuis le
+/// 1er janvier 2025, celle de 2023 et 2024 avant ; null avant 2023 ou hors grille.
+ConventionLevel? syntecLevelAt(String? pCoefficient, DateTime pDate) {
+  if (!pDate.isBefore(syntecScaleSince)) {
+    return syntecLevel(pCoefficient);
+  }
+  if (pDate.isBefore(syntecOldScaleSince)) {
+    return null;
+  }
+  final vCurrent = syntecLevel(pCoefficient);
+  if (vCurrent == null) {
+    return null;
+  }
+  for (final vLevel in _syntecOld) {
+    if (vLevel.coefficient == vCurrent.coefficient) {
+      return vLevel;
+    }
+  }
+
+  return null;
+}
+
 /// Le SMIC mensuel brut (151,67 h) à partir de chaque date : en dessous, la grille ne s'applique
 /// plus. Avant la première date, aucun plancher n'est appliqué.
 final _smic = <(DateTime, int)>[(DateTime(2026, 6), 186702), (DateTime(2026, 12), 189735)];
