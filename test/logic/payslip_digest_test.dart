@@ -38,7 +38,10 @@ void main() {
     expect(vDigest.netDiffCents, -10000);
     expect(vDigest.leaveDiffCenti, isNull);
     expect(
-      payslipDigest([PayslipFacts(period: DateTime(2026, 10)), PayslipFacts(period: DateTime(2026, 11))]),
+      payslipDigest([
+        PayslipFacts(period: DateTime(2026, 10)),
+        PayslipFacts(period: DateTime(2026, 11)),
+      ]),
       isNull,
     );
   });

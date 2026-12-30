@@ -43,7 +43,10 @@ class _ProfitShareScreenState extends State<ProfitShareScreen> {
     final vTexts = AppLocalizations.of(pContext);
     final vLanguage = Localizations.localeOf(pContext).languageCode;
     String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
-    final vNet = profitShareNet(parseCents(_amount.text) ?? 0, pTaxPermille: widget.taxPermille ?? 0);
+    final vNet = profitShareNet(
+      parseCents(_amount.text) ?? 0,
+      pTaxPermille: widget.taxPermille ?? 0,
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(vTexts.profitTitle)),
@@ -55,21 +58,27 @@ class _ProfitShareScreenState extends State<ProfitShareScreen> {
             runSpacing: 12,
             children: [
               if (widget.thisYearCents > 0)
-                SizedBox(width: 170, child: StatTile(
+                SizedBox(
+                  width: 170,
+                  child: StatTile(
                     key: const Key('profit-this'),
                     icon: Icons.savings_outlined,
                     color: Colors.teal,
                     value: money(widget.thisYearCents),
                     caption: vTexts.profitThisYear,
-                  )),
+                  ),
+                ),
               if (widget.lastYearCents > 0)
-                SizedBox(width: 170, child: StatTile(
+                SizedBox(
+                  width: 170,
+                  child: StatTile(
                     key: const Key('profit-last'),
                     icon: Icons.history,
                     color: Colors.blueGrey,
                     value: money(widget.lastYearCents),
                     caption: vTexts.profitLastYear,
-                  )),
+                  ),
+                ),
             ],
           ),
           const SizedBox(height: 16),
@@ -89,20 +98,26 @@ class _ProfitShareScreenState extends State<ProfitShareScreen> {
               spacing: 12,
               runSpacing: 12,
               children: [
-                SizedBox(width: 170, child: StatTile(
+                SizedBox(
+                  width: 170,
+                  child: StatTile(
                     key: const Key('profit-cashed'),
                     icon: Icons.account_balance_wallet_outlined,
                     color: Colors.amber,
                     value: money(vNet.cashedCents),
                     caption: vTexts.profitCashed,
-                  )),
-                SizedBox(width: 170, child: StatTile(
+                  ),
+                ),
+                SizedBox(
+                  width: 170,
+                  child: StatTile(
                     key: const Key('profit-placed'),
                     icon: Icons.trending_up,
                     color: Colors.green,
                     value: money(vNet.placedCents),
                     caption: vTexts.profitPlaced,
-                  )),
+                  ),
+                ),
               ],
             ),
         ],

@@ -497,8 +497,7 @@ class JobOverviewCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (vOverview != null &&
-                    (vOverview.profitShareYearCents > 0 || vProfitLast > 0))
+                if (vOverview != null && (vOverview.profitShareYearCents > 0 || vProfitLast > 0))
                   TextButton.icon(
                     key: const Key('job-ov-profit'),
                     icon: const Icon(Icons.savings_outlined),
