@@ -348,6 +348,15 @@ class JobOverviewCard extends StatelessWidget {
                         money(vOverview.bonusYearCents),
                         vTexts.jobCapBonus,
                       ),
+                    if (vOverview.profitShareYearCents > 0)
+                      _stat(
+                        pContext,
+                        'job-pill-profit-share',
+                        Icons.savings_outlined,
+                        Colors.teal,
+                        money(vOverview.profitShareYearCents),
+                        vTexts.jobCapProfitShare,
+                      ),
                     if (vOverview.leaveCurCenti != null)
                       _stat(
                         pContext,
