@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Import : la galerie s'ouvre dans le sélecteur de photos du système, où plusieurs photos se cochent d'un coup ; une photo choisie dans les relevés n'est plus lue comme un CSV, elle est gardée et classée comme les autres papiers ; une tuile « Photos » dans les relevés.
 - Mon emploi : sans bulletin ni poste, la carte reste visible dans Mon argent avec une invitation à ajouter un bulletin, au lieu de disparaître.
 - Mon emploi : suivi de l'intéressement et de la participation (lignes lues sur les bulletins, sans la part de l'employeur, la mutuelle ni les frais), cumulé sur l'année dans une pastille ; le net d'une offre se calcule avec ton taux de prélèvement à la source, proposé d'après ton dernier bulletin et modifiable.
 - Mon emploi : « Justificatifs de revenus » réunit en un PDF le contrat, le dernier avis d'impôt et les trois derniers bulletins de la personne montrée ; les PDF réunis se rangent aussi en archive de l'année dans son dossier ; une fiche d'entretien annuel d'une page (salaire, hausse, primes, niveau, dernière hausse, congés, grille) ; un message de demande d'augmentation bâti avec les seuls faits établis (ancienneté, dernière hausse, retard sur la grille) ; la retraite de l'année (trimestres validés au seuil de la Cnav pour 2026, points complémentaires selon le taux d'activité).
