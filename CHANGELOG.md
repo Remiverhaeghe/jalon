@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mon emploi : une pastille « Contrôle » confronte le contrat, le dernier bulletin et la grille de la convention (salaire, minimum, temps de travail) et liste les écarts d'un appui.
 - Contrat de travail : l'import lit aussi le type (CDI ou CDD), la période d'essai, le préavis, le salaire mensuel brut, la durée hebdomadaire et la fin d'un CDD ; « Mon emploi » affiche des pastilles pour le contrat, la fin d'essai, le préavis et les heures, et l'import se défait d'un geste.
 - Mon emploi : la fiche d'entretien se range d'elle-même dans un dossier « Entretien » de la personne (créé au besoin), avec les bulletins de l'année et les justificatifs de revenus réunis en PDF.
 - Import par lot : le message final signale le nombre de papiers sans texte lu et de sorte non reconnue, en plus de ce qui a été rempli, avec « Annuler » comme avant.
