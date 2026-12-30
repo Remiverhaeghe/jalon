@@ -38,6 +38,7 @@ PayslipFacts? readPayslip(String pText, DateTime pPeriod, {String pOwnerId = ''}
       vBonus += _lastAmount(vLine) ?? 0;
     }
   }
+  final vProfitShare = _profitShare(vLines);
   final vLeave = _readLeave(vLines);
   final vMonth = _totalsRow(vLines, 'mensuel');
   final vYear = _totalsRow(vLines, 'annuel');
@@ -47,6 +48,7 @@ PayslipFacts? readPayslip(String pText, DateTime pPeriod, {String pOwnerId = ''}
     baseCents: _lastAmount(vBase),
     rateTenThousandths: vRate == null ? null : parseTenThousandths(vRate),
     bonusCents: vBonus,
+    profitShareCents: vProfitShare,
     leavePrevAcquired: vLeave.prevAcquired,
     leavePrevTaken: vLeave.prevTaken,
     leavePrevBalance: vLeave.prevBalance,
@@ -64,6 +66,24 @@ PayslipFacts? readPayslip(String pText, DateTime pPeriod, {String pOwnerId = ''}
     yearGrossCents: vYear?.gross,
     yearTaxableCents: vYear?.taxable,
   );
+}
+
+final _profitShareLine = RegExp(r'^\s*(?:interessement|participation)\b');
+final _notProfitShare = RegExp(
+  r'employeur|mutuelle|transport|frais|repas|navigo|patronal|salarial|cotisation|csg|crds|forfait',
+);
+
+/// Intéressement et participation du mois : les lignes qui commencent par ces mots, sans ce qui
+/// parle d'employeur, de mutuelle, de transport, de frais ou de cotisation ; 0 sinon.
+int _profitShare(List<String> pLines) {
+  var vTotal = 0;
+  for (final vLine in pLines) {
+    if (_profitShareLine.hasMatch(vLine) && !_notProfitShare.hasMatch(vLine)) {
+      vTotal += _lastAmount(vLine) ?? 0;
+    }
+  }
+
+  return vTotal;
 }
 
 /// Le « net payé » : la somme qui arrive sur le compte, après l'impôt prélevé à la source.

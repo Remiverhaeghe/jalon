@@ -104,4 +104,47 @@ void main() {
     expect(vOffer.monthlyGrossCents, 288000);
     expect(vOffer.totalDiffCents, 45000);
   });
+
+  test('avec un taux de prélèvement, le net part du net avant impôt', () {
+    final vOverview = JobOverview(
+      period: DateTime(2026, 11),
+      activityPercent: 100,
+      grossCents: 300000,
+      netCents: 225000,
+      netBeforeTaxCents: 240000,
+      bonusYearCents: 0,
+    );
+    final vOffer = compareOffer(
+      pOverview: vOverview,
+      pAnnualGrossCents: 4320000,
+      pTaxPermille: 100,
+    )!;
+
+    // 360 000 × 240 000 / 300 000 = 288 000, moins 10 % d'impôt
+    expect(vOffer.monthlyNetCents, 259200);
+    expect(vOffer.totalDiffCents, 259200 - 225000);
+  });
+
+  test('un taux absurde ou sans net avant impôt : le net suit l\'ancien rapport', () {
+    final vOffer = compareOffer(
+      pOverview: _overview(),
+      pAnnualGrossCents: 4320000,
+      pTaxPermille: 100,
+    )!;
+    final vAbsurd = compareOffer(
+      pOverview: JobOverview(
+        period: DateTime(2026, 11),
+        activityPercent: 100,
+        grossCents: 300000,
+        netCents: 225000,
+        netBeforeTaxCents: 240000,
+        bonusYearCents: 0,
+      ),
+      pAnnualGrossCents: 4320000,
+      pTaxPermille: 900,
+    )!;
+
+    expect(vOffer.monthlyNetCents, 270000);
+    expect(vAbsurd.monthlyNetCents, 270000);
+  });
 }

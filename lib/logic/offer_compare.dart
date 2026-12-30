@@ -50,6 +50,9 @@ class OfferComparison {
   final int? leaveDiffDays;
 }
 
+/// Taux de prélèvement à la source en pour mille accepté pour le net d'une offre.
+const offerMaxTaxPermille = 600;
+
 /// Compare l'offre à [pOverview]. [pMonths] vaut 12 ou 13 ; [pMinimumCents] est le minimum à temps
 /// plein du niveau actuel quand on le connaît. Null sans brut, sans offre ou avec des valeurs hors
 /// plage.
@@ -63,6 +66,7 @@ OfferComparison? compareOffer({
   int pCurrentBenefitsCents = 0,
   int? pLeaveDays,
   int? pCurrentLeaveDays,
+  int? pTaxPermille,
 }) {
   final vGross = pOverview.grossCents;
   if (vGross == null ||
@@ -78,11 +82,17 @@ OfferComparison? compareOffer({
   final vDiff = vFull - vCurrent;
   final vPermille = (vDiff * 1000 / vCurrent).round();
   final vNet = pOverview.netCents;
-  final vOfferNet = vNet == null ? null : (vNet * vMonthly / vGross).round();
+  final vBefore = pOverview.netBeforeTaxCents;
+  final vTax = pTaxPermille;
+  final vWithTax =
+      vTax != null && vTax >= 0 && vTax <= offerMaxTaxPermille && vBefore != null && vBefore > 0;
+  final vOfferNet = vWithTax
+      ? (vBefore * vMonthly / vGross * (1000 - vTax) / 1000).round()
+      : (vNet == null ? null : (vNet * vMonthly / vGross).round());
   int? vTotal;
-  if (vOfferNet != null) {
+  if (vOfferNet != null && vNet != null) {
     final vOfferNetFull = (vOfferNet * 100 / pActivityPercent).round();
-    final vCurrentNetFull = (vNet! * vCurrent / vGross).round();
+    final vCurrentNetFull = (vNet * vCurrent / vGross).round();
     vTotal = vOfferNetFull + pBenefitsCents - vCurrentNetFull - pCurrentBenefitsCents;
   }
 

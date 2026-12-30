@@ -9,6 +9,8 @@ import '../logic/papers.dart';
 import '../logic/payslips.dart';
 import '../logic/profiles.dart';
 import '../logic/year_income.dart';
+import '../state/papers_controller.dart';
+import '../state/proof_archive.dart';
 import '../state/settings_controller.dart';
 import '../state/tax_history_store.dart';
 import '../storage/file_sharer.dart';
@@ -26,6 +28,8 @@ class YearIncomeSection extends StatelessWidget {
     this.sharer = const SystemFileSharer(),
     this.proofs,
     this.payslipPapers = const [],
+    this.proofPapers = const [],
+    this.papers,
   });
 
   final SettingsController settings;
@@ -35,6 +39,12 @@ class YearIncomeSection extends StatelessWidget {
   /// Fichiers gardés et bulletins de l'année qui en ont un, pour les réunir en un seul PDF.
   final ProofStore? proofs;
   final List<Paper> payslipPapers;
+
+  /// Contrat, dernier avis et trois derniers bulletins, pour un dossier de prêt ou de location.
+  final List<Paper> proofPapers;
+
+  /// Pour ranger le PDF réuni en archive de l'année.
+  final PapersController? papers;
 
   @override
   Widget build(BuildContext pContext) {
@@ -152,7 +162,15 @@ class YearIncomeSection extends StatelessWidget {
                     key: const Key('year-payslips-merge'),
                     icon: const Icon(Icons.folder_zip_outlined),
                     label: Text(vTexts.yearPayslipsMerge(payslipPapers.length)),
-                    onPressed: () => _merge(pContext),
+                    onPressed: () =>
+                        _merge(pContext, payslipPapers, 'jalon-bulletins-originaux-$year.pdf'),
+                  ),
+                if (proofs != null && proofPapers.isNotEmpty)
+                  TextButton.icon(
+                    key: const Key('year-proofs-merge'),
+                    icon: const Icon(Icons.home_work_outlined),
+                    label: Text(vTexts.yearProofsMerge),
+                    onPressed: () => _merge(pContext, proofPapers, 'jalon-justificatifs.pdf'),
                   ),
                 TextButton.icon(
                   key: const Key('year-payslips-share'),
@@ -169,24 +187,35 @@ class YearIncomeSection extends StatelessWidget {
     );
   }
 
-  Future<void> _merge(BuildContext pContext) async {
-    final vEmpty = AppLocalizations.of(pContext).yearPayslipsMergeEmpty;
+  /// Réunit [pPapers] en un PDF, le range en archive de l'année dans le dossier du premier papier,
+  /// puis le partage. Un message dit quand rien n'est lisible.
+  Future<void> _merge(BuildContext pContext, List<Paper> pPapers, String pName) async {
+    final vTexts = AppLocalizations.of(pContext);
     final vMessenger = ScaffoldMessenger.of(pContext);
     final vFiles = [
-      for (final vPaper in payslipPapers)
+      for (final vPaper in pPapers)
         if (await proofs!.read(vPaper.proof!) case final Uint8List vBytes) vBytes,
     ];
     final vMerged = await mergePdfs(vFiles);
     if (vMerged == null) {
-      vMessenger.showSnackBar(SnackBar(content: Text(vEmpty)));
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.yearPayslipsMergeEmpty)));
 
       return;
     }
-    await sharer.shareBytes(
-      'jalon-bulletins-originaux-$year.pdf',
-      vMerged,
-      pMime: 'application/pdf',
-    );
+    final vArchive = papers;
+    if (vArchive != null) {
+      final vId = await archiveMergedPdf(
+        pPapers: vArchive,
+        pFolderId: pPapers.first.folderId,
+        pBytes: vMerged,
+        pYear: year,
+        pNow: vArchive.now,
+      );
+      if (vId != null) {
+        vMessenger.showSnackBar(SnackBar(content: Text(vTexts.yearPayslipsArchived)));
+      }
+    }
+    await sharer.shareBytes(pName, vMerged, pMime: 'application/pdf');
   }
 
   Color _color(MonthLight pLight) => switch (pLight) {

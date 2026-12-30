@@ -9,6 +9,8 @@ import '../logic/convention_rights.dart';
 import '../logic/convention_rights_job.dart';
 import '../logic/grid_catchup.dart';
 import '../logic/job_overview.dart';
+import '../logic/part_time_pension.dart';
+import '../logic/raise_request.dart';
 import '../logic/money.dart';
 import '../logic/payslip_job.dart';
 import '../logic/payslips.dart';
@@ -16,11 +18,14 @@ import '../logic/rights_watch.dart';
 import '../logic/salary_trend.dart';
 import '../state/job_activity_store.dart';
 import '../state/settings_controller.dart';
+import '../storage/file_sharer.dart';
 import 'activity_simulator_screen.dart';
 import 'career_row.dart';
 import 'leave_planner_screen.dart';
 import 'offer_compare_screen.dart';
 import 'payslips_screen.dart';
+import 'raise_request_screen.dart';
+import 'review_sheet_share.dart';
 import 'rights_screen.dart';
 import 'salary_trend_chart.dart';
 
@@ -205,6 +210,14 @@ class JobOverviewCard extends StatelessWidget {
     final vStep = vProfile == null
         ? null
         : nextRightStep(vJob!.enteredOn, vProfile.isManager, now, pWithinDays: 3650);
+    final vCareer = careerStatus(
+      pJob: vJob,
+      pSlips: slips,
+      pFullTimeGrossCents: vOverview?.fullTimeGrossCents ?? vOverview?.grossCents,
+      pNow: now,
+    );
+    final vGrid = gridCatchUp(pJob: vJob, pSlips: slips, pActivityPercent: vActivity);
+    final vRaise = raiseFacts(pStatus: vCareer, pGrid: vGrid, pNow: now);
     final vLevelNow = vJob == null ? null : syntecLevel(vJob.coefficient);
     final vNextLevel = vJob == null || !isSyntec(vJob.convention)
         ? null
@@ -360,6 +373,15 @@ class JobOverviewCard extends StatelessWidget {
                         money(vOverview.bonusYearCents),
                         vTexts.jobCapBonus,
                       ),
+                    if (vOverview.profitShareYearCents > 0)
+                      _stat(
+                        pContext,
+                        'job-pill-profit-share',
+                        Icons.savings_outlined,
+                        Colors.teal,
+                        money(vOverview.profitShareYearCents),
+                        vTexts.jobCapProfitShare,
+                      ),
                     if (vOverview.leaveCurCenti != null)
                       _stat(
                         pContext,
@@ -421,15 +443,16 @@ class JobOverviewCard extends StatelessWidget {
                 ),
               ),
             CareerRow(
-              status: careerStatus(
-                pJob: vJob,
-                pSlips: slips,
-                pFullTimeGrossCents: vOverview?.fullTimeGrossCents ?? vOverview?.grossCents,
-                pNow: now,
-              ),
+              status: vCareer,
               now: now,
               grossChangePermille: vOverview?.grossChangePermille,
-              gridCatchUp: gridCatchUp(pJob: vJob, pSlips: slips, pActivityPercent: vActivity),
+              gridCatchUp: vGrid,
+              pension: pensionView(
+                pYear: now.year,
+                pMonthlyGrossCents: vOverview?.grossCents,
+                pActivityPercent: vActivity,
+              ),
+              activityPercent: vActivity,
               streakMonths: searchStreakMonths(
                 pJob: vJob,
                 pSlips: slips,
@@ -463,6 +486,28 @@ class JobOverviewCard extends StatelessWidget {
                     ),
                   ),
                 ),
+                TextButton.icon(
+                  key: const Key('job-ov-review'),
+                  icon: const Icon(Icons.event_note_outlined),
+                  label: Text(vTexts.reviewButton),
+                  onPressed: () => shareReviewSheet(
+                    pContext,
+                    pOverview: vOverview,
+                    pCareer: vCareer,
+                    pGrid: vGrid,
+                    pNow: now,
+                    pSharer: const SystemFileSharer(),
+                  ),
+                ),
+                if (vRaise.hasAny)
+                  TextButton.icon(
+                    key: const Key('job-ov-raise'),
+                    icon: const Icon(Icons.request_quote_outlined),
+                    label: Text(vTexts.raiseTitle),
+                    onPressed: () => Navigator.of(pContext).push(
+                      MaterialPageRoute<void>(builder: (_) => RaiseRequestScreen(facts: vRaise)),
+                    ),
+                  ),
                 if (vOverview?.grossCents != null)
                   TextButton.icon(
                     key: const Key('job-ov-offer'),

@@ -9,6 +9,7 @@ void main() {
       baseCents: 210000,
       rateTenThousandths: 138500,
       bonusCents: 5000,
+      profitShareCents: 7000,
       leavePrevBalance: 300,
       leaveCurAcquired: 417,
       leaveCurTaken: 0,
@@ -21,6 +22,7 @@ void main() {
     expect(vBack.baseCents, 210000);
     expect(vBack.rateTenThousandths, 138500);
     expect(vBack.bonusCents, 5000);
+    expect(vBack.profitShareCents, 7000);
     expect(vBack.leavePrevBalance, 300);
     expect(vBack.leaveCurAcquired, 417);
     expect(vBack.leaveCurTaken, 0);
