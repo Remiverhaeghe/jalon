@@ -4,6 +4,8 @@
 
 ### Modifié
 
+- Relevé : un fichier ajouté qui n'est pas un relevé (facture, bulletin, photo d'un papier) n'est plus perdu : il part au classement des papiers, qui lit sa sorte, son mois et son dossier.
+- Les flèches de dépliage et de changement d'année cèdent la place à des icônes distinctes (plus et moins dans un rond, précédent et suivant), sans chevron.
 - Roue des dépenses interactive : un toucher sur une part de la roue ou sur sa ligne la met en avant (les autres s'estompent) et montre son montant et sa part au centre ; un second toucher la lâche.
 - Quittance de loyer : une quittance importée dont le locataire est nommé (un seul bail correspond) note le loyer et les charges du mois comme reçus ; « Annuler » le retire. Rien n'est deviné quand plusieurs baux correspondent ou que le mois est déjà noté.
 - Relevé de retraite : la pension mensuelle estimée et l'année de départ lues sur l'estimation mettent à jour le plan de retraite déjà saisi (« Annuler » le rétablit).

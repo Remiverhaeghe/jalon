@@ -172,7 +172,7 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
                   IconButton(
                     key: const Key('receipts-previous'),
                     tooltip: vTexts.receiptsPreviousYear,
-                    icon: const Icon(Icons.chevron_left),
+                    icon: const Icon(Icons.skip_previous),
                     onPressed: () => setState(() => _year--),
                   ),
                   Text(
@@ -182,7 +182,7 @@ class _TaxReceiptsScreenState extends State<TaxReceiptsScreen> {
                   IconButton(
                     key: const Key('receipts-next'),
                     tooltip: vTexts.receiptsNextYear,
-                    icon: const Icon(Icons.chevron_right),
+                    icon: const Icon(Icons.skip_next),
                     onPressed: () => setState(() => _year++),
                   ),
                 ],

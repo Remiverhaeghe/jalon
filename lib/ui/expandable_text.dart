@@ -31,7 +31,7 @@ class _ExpandableTextState extends State<ExpandableText> {
           maxLines: _open ? null : widget.collapsedLines,
           overflow: _open ? TextOverflow.visible : TextOverflow.ellipsis,
         ),
-        Icon(_open ? Icons.expand_less : Icons.expand_more, size: 18),
+        Icon(_open ? Icons.remove_circle_outline : Icons.add_circle_outline, size: 18),
       ],
     ),
   );

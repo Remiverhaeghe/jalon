@@ -44,14 +44,14 @@ class _WarrantyYearScreenState extends State<WarrantyYearScreen> {
                   IconButton(
                     key: const Key('warranty-previous'),
                     tooltip: vTexts.receiptsPreviousYear,
-                    icon: const Icon(Icons.chevron_left),
+                    icon: const Icon(Icons.skip_previous),
                     onPressed: () => setState(() => _year--),
                   ),
                   Text(vTexts.receiptsOfYear(_year), style: vTheme.textTheme.titleMedium),
                   IconButton(
                     key: const Key('warranty-next'),
                     tooltip: vTexts.receiptsNextYear,
-                    icon: const Icon(Icons.chevron_right),
+                    icon: const Icon(Icons.skip_next),
                     onPressed: () => setState(() => _year++),
                   ),
                 ],
