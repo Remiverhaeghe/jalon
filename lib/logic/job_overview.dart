@@ -18,6 +18,8 @@ class JobOverview {
     this.taxRatePermille,
     this.grossChangePermille,
     required this.bonusYearCents,
+    this.profitShareYearCents = 0,
+    this.netBeforeTaxCents,
     this.leaveCurCenti,
     this.leavePrevCenti,
   });
@@ -41,6 +43,12 @@ class JobOverview {
 
   /// Total des primes lues sur les bulletins de l'année du dernier bulletin.
   final int bonusYearCents;
+
+  /// Intéressement et participation lus sur les bulletins de l'année du dernier bulletin.
+  final int profitShareYearCents;
+
+  /// Net à payer avant impôt du dernier bulletin.
+  final int? netBeforeTaxCents;
 
   /// Soldes de congés en centièmes de jour : période en cours (N) et précédente (N-1).
   final int? leaveCurCenti;
@@ -96,6 +104,10 @@ JobOverview? jobOverview(List<PayslipFacts> pSlips, {int pActivityPercent = 100}
     bonusYearCents: vSlips
         .where((pOne) => pOne.period.year == vLast.period.year)
         .fold(0, (pSum, pOne) => pSum + pOne.bonusCents),
+    profitShareYearCents: vSlips
+        .where((pOne) => pOne.period.year == vLast.period.year)
+        .fold(0, (pSum, pOne) => pSum + pOne.profitShareCents),
+    netBeforeTaxCents: vBefore,
     leaveCurCenti: vLast.leaveCurBalance,
     leavePrevCenti: vLast.leavePrevBalance,
   );

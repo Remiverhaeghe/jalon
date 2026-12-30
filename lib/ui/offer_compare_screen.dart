@@ -49,6 +49,11 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
   final _benefits = TextEditingController();
   final _currentBenefits = TextEditingController();
   final _leave = TextEditingController();
+  late final _tax = TextEditingController(
+    text: widget.overview.taxRatePermille == null
+        ? ''
+        : (widget.overview.taxRatePermille! / 10).toStringAsFixed(1).replaceAll('.', ','),
+  );
   final _name = TextEditingController();
   int _months = 12;
   late int _percent = widget.overview.activityPercent;
@@ -59,6 +64,7 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
     _benefits.dispose();
     _currentBenefits.dispose();
     _leave.dispose();
+    _tax.dispose();
     _name.dispose();
     super.dispose();
   }
@@ -73,7 +79,15 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
     pCurrentBenefitsCents: parseCents(_currentBenefits.text) ?? 0,
     pLeaveDays: pOffer.leaveDays,
     pCurrentLeaveDays: widget.currentLeaveDays,
+    pTaxPermille: _taxPermille(),
   );
+
+  /// Le taux écrit (en %) en pour mille ; null quand le champ est vide ou illisible.
+  int? _taxPermille() {
+    final vRate = double.tryParse(_tax.text.trim().replaceAll(',', '.'));
+
+    return vRate == null ? null : (vRate * 10).round();
+  }
 
   void _load(JobOffer pOffer) {
     setState(() {
@@ -135,6 +149,7 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
             pCurrentBenefitsCents: parseCents(_currentBenefits.text) ?? 0,
             pLeaveDays: int.tryParse(_leave.text.trim()),
             pCurrentLeaveDays: widget.currentLeaveDays,
+            pTaxPermille: _taxPermille(),
           );
     String signed(int pCents) => '${pCents >= 0 ? '+' : '−'}${money(pCents.abs())}';
     final vSaved = widget.settings?.offersOf(widget.ownerId) ?? const <JobOffer>[];
@@ -183,6 +198,17 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('offer-tax'),
+            controller: _tax,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.account_balance_outlined),
+              labelText: vTexts.offerTax,
+            ),
+            onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
           TextField(
