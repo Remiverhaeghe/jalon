@@ -14,6 +14,9 @@ Future<String?> _read(String pPath) async {
     final vResult = await vRecognizer.processImage(InputImage.fromFilePath(pPath));
 
     return vResult.text.trim().isEmpty ? null : vResult.text;
+  } on Object {
+    // Format que ML Kit ne lit pas : la relecture sur image éclaircie retentera.
+    return null;
   } finally {
     await vRecognizer.close();
   }
