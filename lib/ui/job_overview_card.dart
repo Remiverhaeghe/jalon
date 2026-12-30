@@ -188,7 +188,19 @@ class JobOverviewCard extends StatelessWidget {
     final vOverview = jobOverview(slips, pActivityPercent: vActivity);
     final vJob = job;
     if (vOverview == null && vJob == null) {
-      return const SizedBox.shrink();
+      return Card(
+        key: const Key('job-empty'),
+        margin: const EdgeInsets.only(bottom: 12),
+        child: ListTile(
+          leading: const CircleAvatar(child: Icon(Icons.work_outline)),
+          title: Text(vTexts.jobEmptyTitle),
+          subtitle: Text(vTexts.jobEmptyHint),
+          trailing: const Icon(Icons.add_circle_outline),
+          onTap: () => Navigator.of(
+            pContext,
+          ).push(MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: settings))),
+        ),
+      );
     }
     final vMonths = vJob?.seniorityMonths(now);
     final vRights = vJob == null ? null : rightsForJob(vJob, now);

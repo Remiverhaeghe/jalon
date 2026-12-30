@@ -11,6 +11,7 @@ import '../logic/key_figures.dart';
 import '../logic/pdf_failure.dart';
 import '../logic/secret_box.dart';
 import '../logic/papers.dart';
+import '../logic/proof_kind.dart';
 import '../logic/budget_alert.dart';
 import '../logic/statement.dart';
 import '../logic/statement_accounts.dart';
@@ -84,6 +85,7 @@ class StatementsScreen extends StatefulWidget {
     this.settings,
     this.pickFile = pickBytesFile,
     this.pickFiles = pickBytesFiles,
+    this.pickPhotos = pickGalleryBytes,
     this.pdfReader = readPdfText,
     this.ocrReader = ocrPdfPages,
     this.sharer = const SystemFileSharer(),
@@ -115,6 +117,9 @@ class StatementsScreen extends StatefulWidget {
 
   /// Choix de plusieurs fichiers d'un coup ; remplacé par un faux dans les tests.
   final BytesFilesPicker pickFiles;
+
+  /// Choix de plusieurs photos de la galerie, cochées d'un coup.
+  final BytesFilesPicker pickPhotos;
 
   /// Extraction du texte d'un PDF ; remplacée par un faux dans les tests.
   final PdfTextReader pdfReader;
@@ -276,10 +281,29 @@ class _StatementsScreenState extends State<StatementsScreen> {
   Future<void> _chooseAny(AppLocalizations pTexts) async {
     final vFiles = await widget.pickFiles();
     final vHadLines = mergeStatements(_sources).isNotEmpty;
-    for (var vAt = 0; vAt < vFiles.length; vAt++) {
-      await _load(pTexts, vFiles[vAt], pAppend: vAt > 0 || vHadLines);
+    var vReadAny = vHadLines;
+    for (final vFile in vFiles) {
+      if (_isPhoto(vFile)) {
+        continue;
+      }
+      await _load(pTexts, vFile, pAppend: vReadAny);
+      vReadAny = true;
     }
     await _filePapers(vFiles);
+  }
+
+  /// Une photo n'est pas un relevé à lire en CSV : elle va au classement des papiers, qui la lit.
+  bool _isPhoto(Uint8List pBytes) {
+    final vExtension = proofExtensionOf(pBytes);
+
+    return vExtension != null && vExtension != 'pdf';
+  }
+
+  /// Plusieurs photos cochées d'un coup dans la galerie : gardées et classées une à une.
+  Future<void> _choosePhotos() async {
+    final vPhotos = await widget.pickPhotos();
+    noteActivity('import', 'photos choisies : ${vPhotos.length}');
+    await _filePapers(vPhotos);
   }
 
   /// Chaque fichier ajouté est gardé : relevé ou autre papier (facture, bulletin, photo), il part au
@@ -364,6 +388,9 @@ class _StatementsScreenState extends State<StatementsScreen> {
     final vHadLines = mergeStatements(_sources).isNotEmpty;
     final vFiled = <int>{};
     for (var vAt = 0; vAt < vResult.files.length; vAt++) {
+      if (_isPhoto(vResult.files[vAt])) {
+        continue;
+      }
       final vBefore = _sources.length;
       await _load(pTexts, vResult.files[vAt], pAppend: vAt > 0 || vHadLines);
       if (_sources.length > vBefore) {
@@ -891,6 +918,15 @@ class _StatementsScreenState extends State<StatementsScreen> {
                     label: vTexts.statementsChoose,
                     filled: true,
                     onTap: () => _chooseAny(vTexts),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: StatementActionTile(
+                    tileKey: const Key('statements-photos'),
+                    icon: Icons.photo_library_outlined,
+                    label: vTexts.proofGallery,
+                    onTap: _choosePhotos,
                   ),
                 ),
                 if (widget.pcBridge != null) ...[

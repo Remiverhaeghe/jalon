@@ -2518,6 +2518,8 @@
   "payslipsTitle": "Payslip check",
   "payslipsIntro": "Enter what you read on each payslip: Jalon compares month to month and flags what changes. The amounts stay on the phone.",
   "payslipsEmpty": "No payslip yet. Add the first one.",
+  "jobEmptyTitle": "My job",
+  "jobEmptyHint": "Add a payslip: the job, pay and leave fill in by themselves",
   "jobPosition": "Position {value}",
   "@jobPosition": {
     "placeholders": {
