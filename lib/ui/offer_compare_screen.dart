@@ -11,11 +11,20 @@ import 'stat_tile.dart';
 /// « Et si j'allais ailleurs ? » : une offre saisie en brut annuel, comparée au salaire d'aujourd'hui
 /// à temps plein, avec le net estimé et la place par rapport au minimum de la convention.
 class OfferCompareScreen extends StatefulWidget {
-  const OfferCompareScreen({super.key, required this.overview, required this.now, this.job});
+  const OfferCompareScreen({
+    super.key,
+    required this.overview,
+    required this.now,
+    this.job,
+    this.currentLeaveDays,
+  });
 
   final JobOverview overview;
   final DateTime now;
   final JobFacts? job;
+
+  /// Jours de congés par an d'aujourd'hui, pour les comparer à ceux de l'offre.
+  final int? currentLeaveDays;
 
   @override
   State<OfferCompareScreen> createState() => _OfferCompareScreenState();
@@ -23,12 +32,18 @@ class OfferCompareScreen extends StatefulWidget {
 
 class _OfferCompareScreenState extends State<OfferCompareScreen> {
   final _annual = TextEditingController();
+  final _benefits = TextEditingController();
+  final _currentBenefits = TextEditingController();
+  final _leave = TextEditingController();
   int _months = 12;
   late int _percent = widget.overview.activityPercent;
 
   @override
   void dispose() {
     _annual.dispose();
+    _benefits.dispose();
+    _currentBenefits.dispose();
+    _leave.dispose();
     super.dispose();
   }
 
@@ -48,6 +63,10 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
             pMonths: _months,
             pActivityPercent: _percent,
             pMinimumCents: vMinimum,
+            pBenefitsCents: parseCents(_benefits.text) ?? 0,
+            pCurrentBenefitsCents: parseCents(_currentBenefits.text) ?? 0,
+            pLeaveDays: int.tryParse(_leave.text.trim()),
+            pCurrentLeaveDays: widget.currentLeaveDays,
           );
     String signed(int pCents) => '${pCents >= 0 ? '+' : '−'}${money(pCents.abs())}';
 
@@ -63,6 +82,47 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
             decoration: InputDecoration(
               prefixIcon: const Icon(Icons.travel_explore),
               labelText: vTexts.offerAnnual,
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  key: const Key('offer-benefits'),
+                  controller: _benefits,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.card_giftcard),
+                    labelText: vTexts.offerBenefits,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: TextField(
+                  key: const Key('offer-current-benefits'),
+                  controller: _currentBenefits,
+                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.home_work_outlined),
+                    labelText: vTexts.offerCurrentBenefits,
+                  ),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('offer-leave'),
+            controller: _leave,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.beach_access_outlined),
+              labelText: vTexts.offerLeave,
             ),
             onChanged: (_) => setState(() {}),
           ),
@@ -149,6 +209,29 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
                         caption: vTexts.offerFullTime,
                       ),
                     ),
+                    if (vOffer.totalDiffCents != null)
+                      SizedBox(
+                        width: vWidth,
+                        child: StatTile(
+                          key: const Key('offer-total'),
+                          icon: Icons.savings_outlined,
+                          color: vOffer.totalDiffCents! >= 0 ? Colors.green : Colors.orange,
+                          value: signed(vOffer.totalDiffCents!),
+                          caption: vTexts.offerTotal,
+                        ),
+                      ),
+                    if (vOffer.leaveDiffDays != null)
+                      SizedBox(
+                        width: vWidth,
+                        child: StatTile(
+                          key: const Key('offer-leave-diff'),
+                          icon: Icons.beach_access_outlined,
+                          color: vOffer.leaveDiffDays! >= 0 ? Colors.blue : Colors.orange,
+                          value: '${vOffer.leaveDiffDays! >= 0 ? '+' : '−'}'
+                              '${vOffer.leaveDiffDays!.abs()}',
+                          caption: vTexts.offerLeaveDiff,
+                        ),
+                      ),
                     if (vOffer.aboveMinimum != null)
                       SizedBox(
                         width: vWidth,
