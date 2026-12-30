@@ -210,6 +210,9 @@ Future<bool> importPaper(
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
           pCoefficientTitle: (pNow, pBefore) => vTexts.coefficientChangedTitle(pNow, pBefore),
+          pBillIncoherentTitle: () => vTexts.billIncoherentTitle,
+          pChequeMissingTitle: (pCents) =>
+              vTexts.chequeMissingTitle(formatMoney(pCents, pLanguage: vLanguage)),
           pEnergyChequeTitle: (pCents) =>
               vTexts.energyChequeTitle(formatMoney(pCents, pLanguage: vLanguage)),
           pPaper: vPaper,
@@ -603,6 +606,7 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.rentPayment)) pTexts.importRentPaymentDone,
   if (pFilled.contains(PaperFill.pension)) pTexts.importPensionDone,
   if (pFilled.contains(PaperFill.energyCheque)) pTexts.importEnergyChequeDone,
+  if (pFilled.contains(PaperFill.billChecked)) pTexts.importBillCheckedDone,
   if (pFilled.contains(PaperFill.statementDebits)) pTexts.importStatementDebitsDone,
   if (pFilled.contains(PaperFill.invoiceItem)) pTexts.importInvoiceItemDone,
   if (pFilled.contains(PaperFill.statementEmployer)) pTexts.importStatementEmployerDone,

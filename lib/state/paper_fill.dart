@@ -1,3 +1,5 @@
+import '../logic/bill_coherence.dart';
+import '../logic/energy_cheque.dart';
 import '../logic/item.dart';
 import '../logic/due.dart';
 import '../logic/payslip_job.dart';
@@ -6,6 +8,7 @@ import '../logic/life_insurance_costs_reader.dart';
 import '../logic/net_worth.dart';
 import '../logic/real_worth.dart';
 import '../logic/property_tax_reader.dart';
+import 'energy_cheque_store.dart';
 import 'holding_costs_store.dart';
 import 'holdings_store.dart';
 import '../logic/paper_reader.dart';
@@ -44,6 +47,7 @@ enum PaperFill {
   rentPayment,
   pension,
   energyCheque,
+  billChecked,
   statementDebits,
   statementEmployer,
 }
@@ -67,6 +71,8 @@ Future<Set<PaperFill>> fillFromPaper({
   String Function(IncomeTaxSettlement)? pSettlementTitle,
   String Function(String now, String before)? pCoefficientTitle,
   String Function(int cents)? pEnergyChequeTitle,
+  String Function()? pBillIncoherentTitle,
+  String Function(int cents)? pChequeMissingTitle,
 }) async {
   final rDone = <PaperFill>{};
   final vTax = pReading.tax;
@@ -264,6 +270,11 @@ Future<Set<PaperFill>> fillFromPaper({
   if (pEnergyChequeTitle != null && pPaper.kind == PaperKind.energyCheque && vCheque != null) {
     final vTitle = pEnergyChequeTitle(vCheque.amountCents);
     final vHas = pPapers.todosFor(pPaper.folderId).any((pTodo) => pTodo.title == vTitle);
+    final vBook = pSettings.chequeBook;
+    if (vBook.amounts[pPaper.id] != vCheque.amountCents) {
+      await pSettings.setChequeBook(vBook.withAmount(pPaper.id, vCheque.amountCents));
+      pUndo?.add(() => pSettings.setChequeBook(vBook));
+    }
     if (!vHas) {
       await pPapers.addTodo(pPaper.folderId, TodoKind.other, vTitle);
       pUndo?.add(() async {
@@ -274,6 +285,10 @@ Future<Set<PaperFill>> fillFromPaper({
       });
       rDone.add(PaperFill.energyCheque);
     }
+  }
+  final vCoherence = pReading.billCoherence;
+  if (vCoherence != null && pPaper.kind == PaperKind.energyBill) {
+    await _checkBill(pSettings, pPapers, pPaper, vCoherence, pBillIncoherentTitle, pChequeMissingTitle, pUndo, rDone);
   }
   final vPension = pReading.pension;
   final vPlan = pSettings.retirementPlan;
@@ -515,4 +530,75 @@ Future<bool> _fillJob(
   });
 
   return true;
+}
+
+/// Une facture d'énergie rangée : la déduction du chèque énergie s'ajoute au suivi, un chèque
+/// attendu mais absent ou un total faux ouvre un à-faire, et une facture sans défaut le dit.
+Future<void> _checkBill(
+  SettingsController pSettings,
+  PapersController pPapers,
+  Paper pPaper,
+  BillCoherence pCoherence,
+  String Function()? pIncoherentTitle,
+  String Function(int cents)? pMissingTitle,
+  List<Future<void> Function()>? pUndo,
+  Set<PaperFill> pDone,
+) async {
+  final vBook = pSettings.chequeBook;
+  final vCents = pCoherence.chequeCents;
+  if (vCents != null && vCents > 0) {
+    await pSettings.setChequeBook(
+      vBook.withDeduction(
+        ChequeDeduction(
+          paperId: pPaper.id,
+          month: DateTime(pPaper.period.year, pPaper.period.month),
+          cents: vCents,
+        ),
+      ),
+    );
+    pUndo?.add(() => pSettings.setChequeBook(vBook));
+  }
+  Future<void> todo(String pTitle) async {
+    if (pPapers.todosFor(pPaper.folderId).any((pTodo) => pTodo.title == pTitle)) {
+      return;
+    }
+    await pPapers.addTodo(pPaper.folderId, TodoKind.other, pTitle);
+    pUndo?.add(() async {
+      for (final vTodo
+          in pPapers.todosFor(pPaper.folderId).where((pOne) => pOne.title == pTitle)) {
+        await pPapers.removeTodo(vTodo.id);
+      }
+    });
+  }
+
+  if (pCoherence.failed > 0 && pIncoherentTitle != null) {
+    await todo(pIncoherentTitle());
+  } else if (pCoherence.ok) {
+    pDone.add(PaperFill.billChecked);
+  }
+  if (vCents == null && pMissingTitle != null) {
+    // Un chèque envoyé au fournisseur et encore sans déduction : cette facture devait le montrer
+    for (final vCheque in pPapers.papersFor(pPaper.folderId)) {
+      final vAmount = vBook.amounts[vCheque.id];
+      final vSent = vBook.sent[vCheque.id];
+      if (vCheque.kind != PaperKind.energyCheque || vAmount == null || vSent == null) {
+        continue;
+      }
+      final vStatus = chequeStatus(
+        pPaperId: vCheque.id,
+        pYear: vCheque.period.year,
+        pAmountCents: vAmount,
+        pBook: vBook,
+      );
+      final vInWindow =
+          pPaper.period.year == vCheque.period.year ||
+          pPaper.period.year == vCheque.period.year + 1;
+      if (vInWindow &&
+          pPaper.period.isAfter(DateTime(vSent.on.year, vSent.on.month)) &&
+          (vStatus.light == ChequeLight.waiting || vStatus.light == ChequeLight.partial)) {
+        await todo(pMissingTitle(vAmount - vStatus.usedCents));
+        break;
+      }
+    }
+  }
 }
