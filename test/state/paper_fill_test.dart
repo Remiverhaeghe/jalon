@@ -128,7 +128,7 @@ void main() {
     final vItems = ItemsController(MemoryItemStore([]), clock: () => DateTime(2026, 12, 6));
     await vItems.load();
     final vUndo = <Future<void> Function()>[];
-    const vLetter = "Pour votre foyer, son montant s'élève à 50 euros.";
+    const vLetter = "Le chèque énergie\nPour votre foyer, son montant s'élève à 50 euros.";
 
     await fillFromPaper(
       pSettings: vSetup.settings,
