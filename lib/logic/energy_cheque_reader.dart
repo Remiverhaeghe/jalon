@@ -60,6 +60,7 @@ EnergyChequeReading? readEnergyCheque(String pText) {
   final vEuros = int.parse(vMatch.group(1)!.replaceAll(RegExp(r'[  .]'), ''));
   final vCents = vEuros * 100 + int.parse(vMatch.group(2) ?? '0');
 
-  return vCents >= 100 && vCents <= 100000 ? EnergyChequeReading(amountCents: vCents, deadline: _deadlineIn(vText))
+  return vCents >= 100 && vCents <= 100000
+      ? EnergyChequeReading(amountCents: vCents, deadline: _deadlineIn(vText))
       : null;
 }

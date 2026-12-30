@@ -22,10 +22,7 @@ void main() {
       readEnergyCheque('${vBase}À utiliser jusqu\'au 31 mars 2027.')?.deadline,
       DateTime(2027, 3, 31),
     );
-    expect(
-      readEnergyCheque('${vBase}Date limite : 15/04/2027')?.deadline,
-      DateTime(2027, 4, 15),
-    );
+    expect(readEnergyCheque('${vBase}Date limite : 15/04/2027')?.deadline, DateTime(2027, 4, 15));
     expect(readEnergyCheque('${vBase}Valable jusqu\'au 12 foo 2027')?.deadline, isNull);
     expect(readEnergyCheque(vBase)?.deadline, isNull);
   });

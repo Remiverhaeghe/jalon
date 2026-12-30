@@ -321,7 +321,8 @@ Future<Set<PaperFill>> fillFromPaper({
       if (!pPapers.todosFor(pPaper.folderId).any((pTodo) => pTodo.title == vTitle)) {
         await pPapers.addTodo(pPaper.folderId, TodoKind.other, vTitle);
         pUndo?.add(() async {
-          for (final vTodo in pPapers.todosFor(pPaper.folderId).where((pOne) => pOne.title == vTitle)) {
+          for (final vTodo
+              in pPapers.todosFor(pPaper.folderId).where((pOne) => pOne.title == vTitle)) {
             await pPapers.removeTodo(vTodo.id);
           }
         });
@@ -395,11 +396,17 @@ Future<Set<PaperFill>> fillFromPaper({
           ? null
           : priceRisePercent(vMatch.amountCents!, vBill.amountCents!);
       if (vRise != null && pPriceRiseTitle != null) {
-        final vTitle = pPriceRiseTitle(vBill.vendor!, vMatch.amountCents!, vBill.amountCents!, vRise);
+        final vTitle = pPriceRiseTitle(
+          vBill.vendor!,
+          vMatch.amountCents!,
+          vBill.amountCents!,
+          vRise,
+        );
         if (!pPapers.todosFor(pPaper.folderId).any((pTodo) => pTodo.title == vTitle)) {
           await pPapers.addTodo(pPaper.folderId, TodoKind.other, vTitle);
           pUndo?.add(() async {
-            for (final vTodo in pPapers.todosFor(pPaper.folderId).where((pOne) => pOne.title == vTitle)) {
+            for (final vTodo
+                in pPapers.todosFor(pPaper.folderId).where((pOne) => pOne.title == vTitle)) {
               await pPapers.removeTodo(vTodo.id);
             }
           });
