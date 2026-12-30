@@ -41,4 +41,19 @@ void main() {
     expect(vAll[StatementCategory.housing], 50000);
     expect(lastMonthSpending(const []), isEmpty);
   });
+
+  test('le rang de la part touchée suit le tour depuis le haut, dans le sens des aiguilles', () {
+    const vShares = [
+      CategoryShare(category: StatementCategory.groceries, cents: 6000, percent: 60),
+      CategoryShare(category: StatementCategory.bills, cents: 3000, percent: 30),
+      CategoryShare(category: StatementCategory.health, cents: 1000, percent: 10),
+    ];
+
+    expect(shareIndexAtTurn(vShares, 0.05), 0);
+    expect(shareIndexAtTurn(vShares, 0.7), 1);
+    expect(shareIndexAtTurn(vShares, 0.95), 2);
+    expect(shareIndexAtTurn(vShares, 1.05), 0);
+    expect(shareIndexAtTurn(vShares, -0.05), 2);
+    expect(shareIndexAtTurn(const [], 0.5), isNull);
+  });
 }

@@ -33,10 +33,11 @@ Color categoryColor(StatementCategory pCategory) => const [
 ][pCategory.index];
 
 class _DonutPainter extends CustomPainter {
-  const _DonutPainter(this.shares, this.track);
+  const _DonutPainter(this.shares, this.track, this.picked);
 
   final List<CategoryShare> shares;
   final Color track;
+  final StatementCategory? picked;
 
   @override
   void paint(Canvas pCanvas, Size pSize) {
@@ -54,19 +55,25 @@ class _DonutPainter extends CustomPainter {
     for (final vShare in shares) {
       final vSweep = 2 * math.pi * vShare.cents / vTotal;
       // Un petit blanc entre deux parts pour qu'elles se distinguent
+      final vChosen = picked == vShare.category;
       pCanvas.drawArc(
         vRect,
         vStart,
         math.max(vSweep - 0.03, 0.01),
         false,
-        vPaint..color = categoryColor(vShare.category),
+        vPaint
+          ..strokeWidth = vChosen ? vStroke + 10 : vStroke
+          ..color = categoryColor(
+            vShare.category,
+          ).withValues(alpha: picked == null || vChosen ? 1 : 0.35),
       );
       vStart += vSweep;
     }
   }
 
   @override
-  bool shouldRepaint(_DonutPainter pOld) => pOld.shares != shares || pOld.track != track;
+  bool shouldRepaint(_DonutPainter pOld) =>
+      pOld.shares != shares || pOld.track != track || pOld.picked != picked;
 }
 
 /// La roue des dépenses par famille, le total au centre, et la légende chiffrée dessous ; un
@@ -83,6 +90,23 @@ class CategoryDonut extends StatefulWidget {
 
 class _CategoryDonutState extends State<CategoryDonut> {
   var _wholePeriod = false;
+  StatementCategory? _picked;
+
+  /// Touche la roue : la part sous le doigt est choisie, un second toucher la lâche.
+  void _tap(Offset pAt, List<CategoryShare> pShares) {
+    final vFromCenter = pAt - const Offset(100, 100);
+    if (vFromCenter.distance < 50 || vFromCenter.distance > 110) {
+      setState(() => _picked = null);
+
+      return;
+    }
+    final vTurn = (math.atan2(vFromCenter.dy, vFromCenter.dx) + math.pi / 2) / (2 * math.pi);
+    final vIndex = shareIndexAtTurn(pShares, vTurn);
+    _choose(vIndex == null ? null : pShares[vIndex].category);
+  }
+
+  void _choose(StatementCategory? pCategory) =>
+      setState(() => _picked = _picked == pCategory ? null : pCategory);
 
   @override
   Widget build(BuildContext pContext) {
@@ -97,6 +121,7 @@ class _CategoryDonutState extends State<CategoryDonut> {
     }
     final vTotal = vShares.fold(0, (pSum, pShare) => pSum + pShare.cents);
     final vTheme = Theme.of(pContext);
+    final vPicked = vShares.where((pShare) => pShare.category == _picked).firstOrNull;
 
     return Column(
       key: const Key('category-donut'),
@@ -129,14 +154,35 @@ class _CategoryDonutState extends State<CategoryDonut> {
             child: Stack(
               alignment: Alignment.center,
               children: [
-                CustomPaint(
-                  size: const Size.square(200),
-                  painter: _DonutPainter(vShares, vTheme.colorScheme.surfaceContainerHighest),
+                GestureDetector(
+                  key: const Key('donut-ring'),
+                  onTapUp: (pDetails) => _tap(pDetails.localPosition, vShares),
+                  child: CustomPaint(
+                    size: const Size.square(200),
+                    painter: _DonutPainter(
+                      vShares,
+                      vTheme.colorScheme.surfaceContainerHighest,
+                      vPicked?.category,
+                    ),
+                  ),
                 ),
-                Text(
-                  formatMoney(vTotal, pLanguage: vLanguage),
-                  key: const Key('donut-total'),
-                  style: vTheme.textTheme.titleLarge,
+                IgnorePointer(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (vPicked != null)
+                        Text(
+                          '${vPicked.percent} %',
+                          key: const Key('donut-picked-percent'),
+                          style: vTheme.textTheme.bodySmall,
+                        ),
+                      Text(
+                        formatMoney(vPicked?.cents ?? vTotal, pLanguage: vLanguage),
+                        key: const Key('donut-total'),
+                        style: vTheme.textTheme.titleLarge,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -144,20 +190,30 @@ class _CategoryDonutState extends State<CategoryDonut> {
         ),
         const SizedBox(height: 12),
         for (final vShare in vShares)
-          Padding(
+          InkWell(
             key: Key('donut-row-${vShare.category.name}'),
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              children: [
-                Icon(
-                  categoryIcon(vShare.category),
-                  size: 18,
-                  color: categoryColor(vShare.category),
-                ),
-                const SizedBox(width: 8),
-                Expanded(child: Text(StatementsSections.categoryName(vTexts, vShare.category))),
-                Text('${formatMoney(vShare.cents, pLanguage: vLanguage)} · ${vShare.percent} %'),
-              ],
+            onTap: () => _choose(vShare.category),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4),
+              child: Row(
+                children: [
+                  Icon(
+                    categoryIcon(vShare.category),
+                    size: 18,
+                    color: categoryColor(vShare.category),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      StatementsSections.categoryName(vTexts, vShare.category),
+                      style: vShare.category == _picked
+                          ? const TextStyle(fontWeight: FontWeight.w700)
+                          : null,
+                    ),
+                  ),
+                  Text('${formatMoney(vShare.cents, pLanguage: vLanguage)} · ${vShare.percent} %'),
+                ],
+              ),
             ),
           ),
       ],
