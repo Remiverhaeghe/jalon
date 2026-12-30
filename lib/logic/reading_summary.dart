@@ -95,7 +95,10 @@ List<ReadingFinding> readingFindings(PaperReading pReading, InvoiceGuess pInvoic
       ReadingFinding(ReadingField.jobConvention, text: vJob!.convention),
     if (vJob?.enteredOn != null) ReadingFinding(ReadingField.jobEntered, date: vJob!.enteredOn),
     if (vContract?.type != null)
-      ReadingFinding(ReadingField.contractType, text: vContract!.type == ContractType.cdi ? 'CDI' : 'CDD'),
+      ReadingFinding(
+        ReadingField.contractType,
+        text: vContract!.type == ContractType.cdi ? 'CDI' : 'CDD',
+      ),
     if (vContract?.trialMonths != null)
       ReadingFinding(ReadingField.contractTrial, number: vContract!.trialMonths),
     if (vContract?.noticeMonths != null)

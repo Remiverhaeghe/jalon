@@ -10,42 +10,42 @@ import '../logic/reading_summary.dart';
 import 'paper_text.dart';
 
 String _label(AppLocalizations pTexts, ReadingField pField) => switch (pField) {
-    ReadingField.person => pTexts.readFieldPerson,
-    ReadingField.payslipGross => pTexts.readFieldPayslipGross,
-    ReadingField.payslipNet => pTexts.readFieldPayslipNet,
-    ReadingField.payslipTaxable => pTexts.readFieldPayslipTaxable,
-    ReadingField.payslipBonus => pTexts.readFieldPayslipBonus,
-    ReadingField.payslipProfitShare => pTexts.readFieldPayslipProfitShare,
-    ReadingField.jobEmployer => pTexts.readFieldJobEmployer,
-    ReadingField.jobTitle => pTexts.readFieldJobTitle,
-    ReadingField.jobCoefficient => pTexts.readFieldJobCoefficient,
-    ReadingField.jobConvention => pTexts.readFieldJobConvention,
-    ReadingField.jobEntered => pTexts.readFieldJobEntered,
-    ReadingField.contractType => pTexts.readFieldContractType,
-    ReadingField.contractTrial => pTexts.readFieldContractTrial,
-    ReadingField.contractNotice => pTexts.readFieldContractNotice,
-    ReadingField.contractSalary => pTexts.readFieldContractSalary,
-    ReadingField.contractHours => pTexts.readFieldContractHours,
-    ReadingField.taxIncome => pTexts.readFieldTaxIncome,
-    ReadingField.taxAmount => pTexts.readFieldTaxAmount,
-    ReadingField.settlement => pTexts.readFieldSettlement,
-    ReadingField.identityExpires => pTexts.readFieldIdentityExpires,
-    ReadingField.invoiceVendor => pTexts.readFieldInvoiceVendor,
-    ReadingField.invoiceAmount => pTexts.readFieldInvoiceAmount,
-    ReadingField.invoiceDate => pTexts.readFieldInvoiceDate,
-    ReadingField.rentRent => pTexts.readFieldRentRent,
-    ReadingField.rentCharges => pTexts.readFieldRentCharges,
-    ReadingField.pensionMonthly => pTexts.readFieldPensionMonthly,
-    ReadingField.pensionDepart => pTexts.readFieldPensionDepart,
-    ReadingField.chequeAmount => pTexts.readFieldChequeAmount,
-    ReadingField.chequeDeadline => pTexts.readFieldChequeDeadline,
-    ReadingField.holdingValue => pTexts.readFieldHoldingValue,
-    ReadingField.lifeInvested => pTexts.readFieldLifeInvested,
-    ReadingField.propertyTax => pTexts.readFieldPropertyTax,
-    ReadingField.loanPrincipal => pTexts.readFieldLoanPrincipal,
-    ReadingField.loanMonthly => pTexts.readFieldLoanMonthly,
-    ReadingField.homeInsurance => pTexts.readFieldHomeInsurance,
-    ReadingField.statementDebits => pTexts.readFieldStatementDebits,
+  ReadingField.person => pTexts.readFieldPerson,
+  ReadingField.payslipGross => pTexts.readFieldPayslipGross,
+  ReadingField.payslipNet => pTexts.readFieldPayslipNet,
+  ReadingField.payslipTaxable => pTexts.readFieldPayslipTaxable,
+  ReadingField.payslipBonus => pTexts.readFieldPayslipBonus,
+  ReadingField.payslipProfitShare => pTexts.readFieldPayslipProfitShare,
+  ReadingField.jobEmployer => pTexts.readFieldJobEmployer,
+  ReadingField.jobTitle => pTexts.readFieldJobTitle,
+  ReadingField.jobCoefficient => pTexts.readFieldJobCoefficient,
+  ReadingField.jobConvention => pTexts.readFieldJobConvention,
+  ReadingField.jobEntered => pTexts.readFieldJobEntered,
+  ReadingField.contractType => pTexts.readFieldContractType,
+  ReadingField.contractTrial => pTexts.readFieldContractTrial,
+  ReadingField.contractNotice => pTexts.readFieldContractNotice,
+  ReadingField.contractSalary => pTexts.readFieldContractSalary,
+  ReadingField.contractHours => pTexts.readFieldContractHours,
+  ReadingField.taxIncome => pTexts.readFieldTaxIncome,
+  ReadingField.taxAmount => pTexts.readFieldTaxAmount,
+  ReadingField.settlement => pTexts.readFieldSettlement,
+  ReadingField.identityExpires => pTexts.readFieldIdentityExpires,
+  ReadingField.invoiceVendor => pTexts.readFieldInvoiceVendor,
+  ReadingField.invoiceAmount => pTexts.readFieldInvoiceAmount,
+  ReadingField.invoiceDate => pTexts.readFieldInvoiceDate,
+  ReadingField.rentRent => pTexts.readFieldRentRent,
+  ReadingField.rentCharges => pTexts.readFieldRentCharges,
+  ReadingField.pensionMonthly => pTexts.readFieldPensionMonthly,
+  ReadingField.pensionDepart => pTexts.readFieldPensionDepart,
+  ReadingField.chequeAmount => pTexts.readFieldChequeAmount,
+  ReadingField.chequeDeadline => pTexts.readFieldChequeDeadline,
+  ReadingField.holdingValue => pTexts.readFieldHoldingValue,
+  ReadingField.lifeInvested => pTexts.readFieldLifeInvested,
+  ReadingField.propertyTax => pTexts.readFieldPropertyTax,
+  ReadingField.loanPrincipal => pTexts.readFieldLoanPrincipal,
+  ReadingField.loanMonthly => pTexts.readFieldLoanMonthly,
+  ReadingField.homeInsurance => pTexts.readFieldHomeInsurance,
+  ReadingField.statementDebits => pTexts.readFieldStatementDebits,
 };
 
 IconData _icon(ReadingField pField) => switch (pField) {
@@ -66,7 +66,9 @@ IconData _icon(ReadingField pField) => switch (pField) {
   ReadingField.contractTrial ||
   ReadingField.contractNotice ||
   ReadingField.contractHours => Icons.assignment_outlined,
-  ReadingField.taxIncome || ReadingField.taxAmount || ReadingField.settlement => Icons.receipt_long_outlined,
+  ReadingField.taxIncome ||
+  ReadingField.taxAmount ||
+  ReadingField.settlement => Icons.receipt_long_outlined,
   ReadingField.rentRent || ReadingField.rentCharges => Icons.home_outlined,
   ReadingField.holdingValue || ReadingField.lifeInvested => Icons.trending_up,
   ReadingField.loanPrincipal || ReadingField.loanMonthly => Icons.account_balance_outlined,
@@ -77,9 +79,7 @@ String _value(ReadingFinding pOne, String pLanguage) =>
     pOne.text ??
     (pOne.cents != null
         ? formatMoney(pOne.cents!, pLanguage: pLanguage)
-        : (pOne.date != null
-              ? DateFormat.yMMMd(pLanguage).format(pOne.date!)
-              : '${pOne.number}'));
+        : (pOne.date != null ? DateFormat.yMMMd(pLanguage).format(pOne.date!) : '${pOne.number}'));
 
 /// Ce qu'une lecture a trouvé sur [pPaper] : sorte, mois, dossier, puis une pastille par valeur lue
 /// et un voyant de fiabilité.
