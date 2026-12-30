@@ -61,8 +61,7 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
       ),
       body: ListView(
         children: [
-          if (widget.settings != null)
-            YearIncomeSection(settings: widget.settings!, year: _year),
+          if (widget.settings != null) YearIncomeSection(settings: widget.settings!, year: _year),
           ListTile(
             key: const Key('summary-papers'),
             leading: const Icon(Icons.folder_copy_outlined),

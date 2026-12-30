@@ -80,11 +80,10 @@ void main() {
     });
 
     test('sans cumul : somme des mois, pas d\'avis, pas de projection', () {
-      final vIncome = yearIncome(
-        2026,
-        [_slip(1, taxable: 100000, before: 90000, net: 88000), _slip(2, taxable: 100000)],
-        const [],
-      )!;
+      final vIncome = yearIncome(2026, [
+        _slip(1, taxable: 100000, before: 90000, net: 88000),
+        _slip(2, taxable: 100000),
+      ], const [])!;
 
       expect(vIncome.taxableCents, 200000);
       expect(vIncome.withheldCents, 2000);
