@@ -173,6 +173,53 @@ Total TTC                       12,00 €
     expect(vSetup.settings.chequeBook.deductions, isEmpty);
   });
 
+  test('une facture bien plus chère que l\'abonnement ouvre un à-faire de hausse', () async {
+    final vSetup = await _setup();
+    final vItems = ItemsController(
+      MemoryItemStore([sampleSubscription(pName: 'Engie Exemple')]),
+      clock: () => DateTime(2026, 12, 6),
+    );
+    await vItems.load();
+    const vText = '''
+Engie Exemple
+Facture du 05/11/2026
+Net à payer 42,50 €
+''';
+
+    await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pItems: vItems,
+      pPaper: vSetup.paper(PaperKind.energyBill),
+      pReading: readPaper(vText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pPriceRiseTitle: (pVendor, pBefore, pAfter, pPercent) => '$pVendor +$pPercent',
+    );
+
+    expect(vSetup.papers.todosFor(vSetup.folder.id).single.title, 'Engie Exemple +204');
+  });
+
+  test('la date limite du courrier du chèque fixe l\'échéance', () async {
+    final vSetup = await _setup();
+    final vItems = ItemsController(MemoryItemStore([]), clock: () => DateTime(2026, 12, 6));
+    await vItems.load();
+    const vLetter =
+        "Le chèque énergie\nSon montant s'élève à 50 euros. À utiliser jusqu'au 30 avril 2027.";
+
+    await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pItems: vItems,
+      pPaper: vSetup.paper(PaperKind.energyCheque),
+      pReading: readPaper(vLetter, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pEnergyChequeTitle: (pCents) => 'Chèque',
+      pChequeReminderName: (pCents) => 'À utiliser',
+    );
+
+    expect(warrantyEnd(vItems.allItems.single), DateTime(2027, 4, 30));
+  });
+
   test('une facture met à jour le montant de l\'abonnement du même fournisseur', () async {
     final vSetup = await _setup();
     final vItems = ItemsController(
