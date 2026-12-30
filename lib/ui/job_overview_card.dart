@@ -61,20 +61,79 @@ class JobOverviewCard extends StatelessWidget {
     noteActivity('emploi', 'taux d\'activité réglé à $vChosen %');
   }
 
-  Widget _pill(
+  /// Une tuile chiffrée : pastille d'icône colorée, valeur en grand, un mot dessous.
+  Widget _stat(
     BuildContext pContext,
     String pKey,
     IconData pIcon,
+    Color pColor,
     String pValue,
-    String pTip, {
-    Color? pColor,
-  }) => Tooltip(
-    message: pTip,
-    triggerMode: TooltipTriggerMode.tap,
-    child: Chip(
-      key: Key(pKey),
-      avatar: Icon(pIcon, size: 18, color: pColor ?? Theme.of(pContext).colorScheme.primary),
-      label: Text(pValue),
+    String pCaption,
+  ) => Container(
+    key: Key(pKey),
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: pColor.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Row(
+      children: [
+        CircleAvatar(
+          radius: 16,
+          backgroundColor: pColor.withValues(alpha: 0.25),
+          child: Icon(pIcon, size: 18, color: pColor),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                pValue,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(pContext).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              ),
+              Text(
+                pCaption,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(pContext).textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  /// L'anneau du taux d'activité : la part du temps plein, appuyer pour la changer.
+  Widget _ring(BuildContext pContext, int pPercent) => Tooltip(
+    message: AppLocalizations.of(pContext).jobActivityTitle,
+    child: InkResponse(
+      key: const Key('job-activity'),
+      onTap: () => _chooseActivity(pContext),
+      child: SizedBox(
+        width: 52,
+        height: 52,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            SizedBox.expand(
+              child: CircularProgressIndicator(
+                value: pPercent / 100,
+                strokeWidth: 6,
+                strokeCap: StrokeCap.round,
+                backgroundColor: Theme.of(pContext).colorScheme.surfaceContainerHighest,
+              ),
+            ),
+            Text(
+              '$pPercent %',
+              style: Theme.of(pContext).textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w700),
+            ),
+          ],
+        ),
+      ),
     ),
   );
 
@@ -140,28 +199,73 @@ class JobOverviewCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Icon(Icons.work_outline, color: vScheme.primary),
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: vScheme.primary.withValues(alpha: 0.15),
+                  child: Icon(Icons.work_outline, color: vScheme.primary),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: Text(
-                    vJob?.title ?? vJob?.employer ?? vTexts.jobOverviewTitle,
-                    style: Theme.of(pContext).textTheme.titleMedium,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        vJob?.title ?? vJob?.employer ?? vTexts.jobOverviewTitle,
+                        style: Theme.of(
+                          pContext,
+                        ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      if (vJob?.employer != null && vJob?.title != null)
+                        Text(
+                          vJob!.employer!,
+                          key: const Key('job-ov-employer'),
+                          style: Theme.of(pContext).textTheme.bodySmall,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                    ],
                   ),
                 ),
-                ActionChip(
-                  key: const Key('job-activity'),
-                  avatar: const Icon(Icons.pie_chart_outline, size: 18),
-                  label: Text('$vActivity %'),
-                  tooltip: vTexts.jobActivityTitle,
-                  onPressed: () => _chooseActivity(pContext),
-                ),
+                _ring(pContext, vActivity),
               ],
             ),
-            if (vJob?.employer != null && vJob?.title != null)
-              _line(pContext, 'job-ov-employer', Icons.business_outlined, vJob!.employer!),
-            if (vGrade.isNotEmpty) _line(pContext, 'job-ov-grade', Icons.badge_outlined, vGrade),
+            if (vOverview?.grossCents != null) ...[
+              const SizedBox(height: 14),
+              Row(
+                key: const Key('job-ov-hero'),
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    money(vOverview!.grossCents!),
+                    key: const Key('job-pill-gross'),
+                    style: Theme.of(
+                      pContext,
+                    ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(width: 8),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(vTexts.jobGross, style: Theme.of(pContext).textTheme.bodySmall),
+                  ),
+                  if (vOverview.fullTimeGrossCents != null) ...[
+                    const Spacer(),
+                    Icon(Icons.all_inclusive, size: 16, color: vScheme.primary),
+                    const SizedBox(width: 4),
+                    Text(
+                      money(vOverview.fullTimeGrossCents!),
+                      key: const Key('job-pill-fulltime'),
+                      style: Theme.of(pContext).textTheme.titleSmall,
+                    ),
+                  ],
+                ],
+              ),
+            ],
+            if (vGrade.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _line(pContext, 'job-ov-grade', Icons.badge_outlined, vGrade),
+            ],
             if (vJob?.convention != null)
               Row(
                 key: const Key('job-ov-convention'),
@@ -181,61 +285,56 @@ class JobOverviewCard extends StatelessWidget {
                 ],
               ),
             if (vOverview != null) ...[
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 0,
-                children: [
-                  if (vOverview.grossCents != null)
-                    _pill(
-                      pContext,
-                      'job-pill-gross',
-                      Icons.payments_outlined,
-                      money(vOverview.grossCents!),
-                      vTexts.jobGross,
-                    ),
-                  if (vOverview.fullTimeGrossCents != null)
-                    _pill(
-                      pContext,
-                      'job-pill-fulltime',
-                      Icons.all_inclusive,
-                      money(vOverview.fullTimeGrossCents!),
-                      vTexts.jobFullTime,
-                    ),
-                  if (vChange != null)
-                    _pill(
-                      pContext,
-                      'job-pill-change',
-                      vChange >= 0 ? Icons.trending_up : Icons.trending_down,
-                      '${vChange >= 0 ? '+' : ''}${(vChange / 10).toStringAsFixed(1)} %',
-                      vTexts.jobGrossChange,
-                    ),
-                  if (vOverview.bonusYearCents > 0)
-                    _pill(
-                      pContext,
-                      'job-pill-bonus',
-                      Icons.card_giftcard,
-                      money(vOverview.bonusYearCents),
-                      vTexts.jobBonusYear,
-                    ),
-                  if (vOverview.leaveCurCenti != null)
-                    _pill(
-                      pContext,
-                      'job-pill-leave',
-                      Icons.beach_access_outlined,
-                      _days(vTexts, vOverview.leaveCurCenti!),
-                      vTexts.jobLeaveBalance,
-                    ),
-                  if (vOverview.taxCents != null)
-                    _pill(
-                      pContext,
-                      'job-pill-tax',
-                      Icons.account_balance_outlined,
-                      '${money(vOverview.taxCents!)}'
-                          '${vOverview.taxRatePermille == null ? '' : ' · ${(vOverview.taxRatePermille! / 10).toStringAsFixed(1)} %'}',
-                      vTexts.jobTaxWithheld,
-                    ),
-                ],
+              const SizedBox(height: 12),
+              LayoutBuilder(
+                builder: (pContext, pBox) {
+                  final vWidth = (pBox.maxWidth - 8) / 2;
+                  final vTiles = <Widget>[
+                    if (vChange != null)
+                      _stat(
+                        pContext,
+                        'job-pill-change',
+                        vChange >= 0 ? Icons.trending_up : Icons.trending_down,
+                        vChange >= 0 ? Colors.green : Colors.red,
+                        '${vChange >= 0 ? '+' : ''}${(vChange / 10).toStringAsFixed(1)} %',
+                        vTexts.jobCapChange,
+                      ),
+                    if (vOverview.bonusYearCents > 0)
+                      _stat(
+                        pContext,
+                        'job-pill-bonus',
+                        Icons.card_giftcard,
+                        Colors.purple,
+                        money(vOverview.bonusYearCents),
+                        vTexts.jobCapBonus,
+                      ),
+                    if (vOverview.leaveCurCenti != null)
+                      _stat(
+                        pContext,
+                        'job-pill-leave',
+                        Icons.beach_access_outlined,
+                        Colors.blue,
+                        _days(vTexts, vOverview.leaveCurCenti!),
+                        vTexts.jobCapLeave,
+                      ),
+                    if (vOverview.taxCents != null)
+                      _stat(
+                        pContext,
+                        'job-pill-tax',
+                        Icons.account_balance_outlined,
+                        Colors.orange,
+                        '${money(vOverview.taxCents!)}'
+                        '${vOverview.taxRatePermille == null ? '' : ' · ${(vOverview.taxRatePermille! / 10).toStringAsFixed(1)} %'}',
+                        vTexts.jobCapTax,
+                      ),
+                  ];
+
+                  return Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [for (final vTile in vTiles) SizedBox(width: vWidth, child: vTile)],
+                  );
+                },
               ),
             ],
             if (vMinimum?.verdict == MinimumVerdict.below)
