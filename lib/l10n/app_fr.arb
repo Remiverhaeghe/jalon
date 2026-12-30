@@ -2586,6 +2586,8 @@
   "payslipsTitle": "Contrôle de paie",
   "payslipsIntro": "Saisis ce que tu lis sur chaque bulletin : Jalon compare un mois à l'autre et signale ce qui bouge. Les montants restent sur le téléphone.",
   "payslipsEmpty": "Aucun bulletin saisi. Ajoute le premier.",
+  "jobEmptyTitle": "Mon emploi",
+  "jobEmptyHint": "Ajoute un bulletin de paie : le poste, le salaire et les congés se remplissent seuls",
   "jobPosition": "Position {value}",
   "@jobPosition": {
     "placeholders": {
