@@ -35,7 +35,10 @@ void main() {
     );
     expect(vItems.allItems.single.id, 'leave-me-2027');
     expect(vItems.allItems.single.name, 'Congés avant le 31/5/2027');
-    expect(await fillLeaveReminder(pItems: vItems, pOwnerId: '', pSlip: _slip(300), pName: name), isFalse);
+    expect(
+      await fillLeaveReminder(pItems: vItems, pOwnerId: '', pSlip: _slip(300), pName: name),
+      isFalse,
+    );
     expect(vItems.allItems, hasLength(1));
 
     await vUndo.single();
