@@ -54,3 +54,22 @@ Map<StatementCategory, int> periodSpending(
   List<StatementLine> pLines, {
   Map<String, StatementCategory> pOverrides = const {},
 }) => spendingByCategory(pLines, pOverrides: pOverrides);
+
+/// Rang de la part touchée à [pTurn] tours depuis le haut de la roue, dans le sens des aiguilles
+/// d'une montre (0 à 1) ; null quand il n'y a aucune part.
+int? shareIndexAtTurn(List<CategoryShare> pShares, double pTurn) {
+  final vTotal = pShares.fold(0, (pSum, pShare) => pSum + pShare.cents);
+  if (vTotal <= 0) {
+    return null;
+  }
+  final vAt = (pTurn - pTurn.floorToDouble()) * vTotal;
+  var vEnd = 0;
+  for (final (vIndex, vShare) in pShares.indexed) {
+    vEnd += vShare.cents;
+    if (vAt < vEnd) {
+      return vIndex;
+    }
+  }
+
+  return pShares.length - 1;
+}
