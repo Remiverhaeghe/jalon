@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/energy_cheque.dart';
+import '../logic/income_proofs.dart';
 import '../logic/money.dart';
+import '../logic/papers.dart';
 import '../logic/payslip_proofs.dart';
+import '../logic/profiles.dart';
 import '../logic/year_summary.dart';
 import '../state/energy_cheque_store.dart';
 import '../state/papers_controller.dart';
@@ -31,6 +34,17 @@ class YearSummaryScreen extends StatefulWidget {
 
 class _YearSummaryScreenState extends State<YearSummaryScreen> {
   late int _year = widget.now.year;
+
+  /// Les papiers de la personne montrée seulement : un dossier de prêt ne mélange pas deux personnes.
+  List<Paper> _ownerPapers() {
+    final vOwner = ownerForNew(widget.settings!.profileView);
+
+    return [
+      for (final vFolder in widget.papers.foldersOfView(widget.settings!.profileView))
+        if (vFolder.ownerId == vOwner && widget.folderIds.contains(vFolder.id))
+          ...widget.papers.papersFor(vFolder.id),
+    ];
+  }
 
   @override
   Widget build(BuildContext pContext) {
@@ -67,9 +81,9 @@ class _YearSummaryScreenState extends State<YearSummaryScreen> {
               settings: widget.settings!,
               year: _year,
               proofs: widget.papers.proofs,
-              payslipPapers: payslipProofsOfYear([
-                for (final vId in widget.folderIds) ...widget.papers.papersFor(vId),
-              ], _year),
+              papers: widget.papers,
+              payslipPapers: payslipProofsOfYear(_ownerPapers(), _year),
+              proofPapers: incomeProofPapers(_ownerPapers(), widget.now),
             ),
           ListTile(
             key: const Key('summary-papers'),
