@@ -203,6 +203,8 @@ Future<bool> importPaperBatch(
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
           pSettlementTitle: (pSettlement) => settlementTitle(vTexts, pSettlement),
           pCoefficientTitle: (pNow, pBefore) => vTexts.coefficientChangedTitle(pNow, pBefore),
+          pChequeReminderName: (pCents) =>
+              vTexts.chequeReminderName(formatMoney(pCents, pLanguage: vLanguage)),
           pBillIncoherentTitle: () => vTexts.billIncoherentTitle,
           pChequeMissingTitle: (pCents) =>
               vTexts.chequeMissingTitle(formatMoney(pCents, pLanguage: vLanguage)),

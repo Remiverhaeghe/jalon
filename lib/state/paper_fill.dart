@@ -73,6 +73,7 @@ Future<Set<PaperFill>> fillFromPaper({
   String Function(int cents)? pEnergyChequeTitle,
   String Function()? pBillIncoherentTitle,
   String Function(int cents)? pChequeMissingTitle,
+  String Function(int cents)? pChequeReminderName,
 }) async {
   final rDone = <PaperFill>{};
   final vTax = pReading.tax;
@@ -285,10 +286,30 @@ Future<Set<PaperFill>> fillFromPaper({
       });
       rDone.add(PaperFill.energyCheque);
     }
+    final vDeadline = DateTime(pPaper.period.year + 1, 3, 31);
+    final vReminderId = 'cheque-${pPaper.id}';
+    if (pItems != null &&
+        pChequeReminderName != null &&
+        !pPapers.now.isAfter(vDeadline) &&
+        !pItems.allItems.any((pOne) => pOne.id == vReminderId)) {
+      // Une garantie d'un an qui finit le 31 mars suivant : l'échéance se voit dans l'agenda
+      final vReminder = JalonItem(
+        id: vReminderId,
+        family: DueFamily.warranty,
+        name: pChequeReminderName(vCheque.amountCents),
+        purchased: DateTime(pPaper.period.year, 3, 31),
+        warrantyMonths: 12,
+        remindDays: JalonItem.warrantyRemindDays,
+      );
+      await pItems.save(vReminder);
+      pUndo?.add(() => pItems.remove(vReminderId));
+      rDone.add(PaperFill.energyCheque);
+    }
   }
   final vCoherence = pReading.billCoherence;
-  if (vCoherence != null && pPaper.kind == PaperKind.energyBill) {
+  if (vCoherence != null && _checkedKinds.contains(pPaper.kind)) {
     await _checkBill(
+      pItems,
       pSettings,
       pPapers,
       pPaper,
@@ -563,9 +584,12 @@ Future<bool> _fillJob(
   return true;
 }
 
+const _checkedKinds = {PaperKind.energyBill, PaperKind.phoneBill, PaperKind.insuranceCertificate};
+
 /// Une facture d'énergie rangée : la déduction du chèque énergie s'ajoute au suivi, un chèque
 /// attendu mais absent ou un total faux ouvre un à-faire, et une facture sans défaut le dit.
 Future<void> _checkBill(
+  ItemsController? pItems,
   SettingsController pSettings,
   PapersController pPapers,
   Paper pPaper,
@@ -577,8 +601,9 @@ Future<void> _checkBill(
 ) async {
   final vBook = pSettings.chequeBook;
   final vCents = pCoherence.chequeCents;
+  final vEnergy = pPaper.kind == PaperKind.energyBill;
   var vNext = vBook;
-  if (vCents != null && vCents > 0) {
+  if (vEnergy && vCents != null && vCents > 0) {
     vNext = vNext.withDeduction(
       ChequeDeduction(
         paperId: pPaper.id,
@@ -593,6 +618,27 @@ Future<void> _checkBill(
   if (!identical(vNext, vBook)) {
     await pSettings.setChequeBook(vNext);
     pUndo?.add(() => pSettings.setChequeBook(vBook));
+  }
+  if (vEnergy && pItems != null) {
+    // Un chèque dont tout le montant est déduit n'a plus d'échéance à suivre
+    for (final vCheque in pPapers.papersFor(pPaper.folderId)) {
+      final vAmount = vNext.amounts[vCheque.id];
+      final vReminder = pItems.allItems.where((pOne) => pOne.id == 'cheque-${vCheque.id}');
+      if (vCheque.kind != PaperKind.energyCheque || vAmount == null || vReminder.isEmpty) {
+        continue;
+      }
+      final vStatus = chequeStatus(
+        pPaperId: vCheque.id,
+        pYear: vCheque.period.year,
+        pAmountCents: vAmount,
+        pBook: vNext,
+      );
+      final vOne = vReminder.first;
+      if (vStatus.light == ChequeLight.used && !vOne.stopped) {
+        await pItems.save(vOne.copyWith(stopped: true));
+        pUndo?.add(() => pItems.save(vOne));
+      }
+    }
   }
   Future<void> todo(String pTitle) async {
     if (pPapers.todosFor(pPaper.folderId).any((pTodo) => pTodo.title == pTitle)) {
@@ -611,7 +657,7 @@ Future<void> _checkBill(
   } else if (pCoherence.ok) {
     pDone.add(PaperFill.billChecked);
   }
-  if (vCents == null && pMissingTitle != null) {
+  if (vEnergy && vCents == null && pMissingTitle != null) {
     // Un chèque envoyé au fournisseur et encore sans déduction : cette facture devait le montrer
     for (final vCheque in pPapers.papersFor(pPaper.folderId)) {
       final vAmount = vBook.amounts[vCheque.id];

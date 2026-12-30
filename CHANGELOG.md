@@ -4,6 +4,8 @@
 
 ### Modifié
 
+- Factures de téléphone et d'assurance : même contrôle de cohérence et même pastille que pour l'énergie.
+- Chèque énergie : une échéance « à utiliser » est créée au 31 mars de l'année suivante, avec rappels à 30 et 7 jours ; elle s'arrête quand tout le montant est déduit sur les factures.
 - Factures : une pastille verte (montants concordants) ou orange (à vérifier) s'affiche sur chaque facture d'énergie contrôlée à l'import.
 - Bulletins de paie : l'emploi, le statut et la date d'entrée se lisent aussi dans un tableau à en-têtes (valeur sous son étiquette), comme sur les bulletins d'ESAT.
 - Chèque énergie suivi dans le dossier : à qui il est remis (fournisseur, site en ligne, combustibles, bailleur social, établissement), un feu par chèque (à envoyer, pas encore vu sur une facture, partiellement ou entièrement déduit), et un à-faire quand une facture d'énergie ne montre pas la déduction attendue.
