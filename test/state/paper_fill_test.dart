@@ -250,7 +250,10 @@ Charges : 50,00 €
 
   test('un bulletin au coefficient différent de celui connu ouvre un à-faire', () async {
     final vSetup = await _setup();
-    await vSetup.settings.setJob('', JobFacts(asOf: DateTime(2026, 1), coefficient: '120'));
+    await vSetup.settings.setJob(
+      vSetup.folder.ownerId,
+      JobFacts(asOf: DateTime(2026, 1), coefficient: '120'),
+    );
     const vText = '''
 BULLETIN DE SALAIRE
 Période : Novembre 2026
