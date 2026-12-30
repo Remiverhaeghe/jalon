@@ -67,9 +67,7 @@ CareerStatus careerStatus({
   if (vLevel != null && vNext != null && pFullTimeGrossCents != null) {
     final vSpan = vNext.minimumCents - vLevel.minimumCents;
     vProgress = ((pFullTimeGrossCents - vLevel.minimumCents) * 100 / vSpan).round().clamp(0, 100);
-    vGap = pFullTimeGrossCents >= vNext.minimumCents
-        ? 0
-        : vNext.minimumCents - pFullTimeGrossCents;
+    vGap = pFullTimeGrossCents >= vNext.minimumCents ? 0 : vNext.minimumCents - pFullTimeGrossCents;
   }
   final vSorted = [
     for (final vSlip in pSlips)
