@@ -5,6 +5,7 @@
 ### Modifié
 
 - Import par lot : un PDF qui réunit plusieurs papiers (scan de plusieurs feuilles à la suite) est coupé en un PDF par papier, d'après la sorte lue sur chaque page (texte du PDF, ou reconnaissance de texte pour un scan). Une page blanche, sans sorte reconnue ou « page 2/3 » reste avec le papier qui précède ; un PDF qui forme un seul papier reste entier. Chaque papier passe ensuite par la liste de contrôle habituelle.
+- Accueil et tableaux de chiffres : les pastilles et les montants restent alignés sur la même ligne même quand un libellé passe sur deux lignes.
 - Factures et attestations : une facture d'énergie, de téléphone ou une attestation d'assurance sans abonnement correspondant crée l'abonnement (montant, prochaine échéance) ; « Annuler » le retire.
 - Poste : un crayon sur la carte du poste (page des bulletins) corrige à la main employeur, emploi, convention, coefficient ou groupe et date d'entrée, pour compléter ce qu'un bulletin ou un contrat n'a pas donné.
 - Relevé de compte : dès le premier relevé importé, les prélèvements sûrs (assurance, téléphone, énergie, mutuelle) deviennent des abonnements mensuels et l'employeur se reprend du virement de salaire quand aucun poste n'est connu ; « Annuler » défait chaque ajout. Ni impôt, ni prêt, ni paiement par carte.

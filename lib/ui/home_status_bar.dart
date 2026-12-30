@@ -110,6 +110,7 @@ class _HomeStatusBarState extends State<HomeStatusBar> {
             ),
             const SizedBox(height: 12),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 for (final vTile in vTiles)
                   Expanded(
