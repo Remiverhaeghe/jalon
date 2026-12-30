@@ -19,6 +19,7 @@ import '../logic/payslips.dart';
 import '../logic/rights_watch.dart';
 import '../logic/salary_trend.dart';
 import '../state/job_activity_store.dart';
+import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'activity_simulator_screen.dart';
@@ -43,6 +44,7 @@ class JobOverviewCard extends StatelessWidget {
     required this.slips,
     required this.now,
     this.job,
+    this.papers,
   });
 
   final SettingsController settings;
@@ -52,6 +54,9 @@ class JobOverviewCard extends StatelessWidget {
   final List<PayslipFacts> slips;
   final DateTime now;
   final JobFacts? job;
+
+  /// Pour ranger la fiche d'entretien et ses pièces dans le dossier « Entretien ».
+  final PapersController? papers;
 
   static const _choices = [100, 90, 80, 70, 60, 50];
 
@@ -535,6 +540,8 @@ class JobOverviewCard extends StatelessWidget {
                     pGrid: vGrid,
                     pNow: now,
                     pSharer: const SystemFileSharer(),
+                    pPapers: papers,
+                    pOwnerId: ownerId,
                   ),
                 ),
                 if (vRaise.hasAny)

@@ -353,6 +353,7 @@ class MoneyOverviewScreen extends StatelessWidget {
                 slips: inView(settings.payslips, settings.profileView, (pSlip) => pSlip.ownerId),
                 now: now,
                 job: settings.jobOf(ownerForNew(settings.profileView)),
+                papers: papers,
               ),
               LayoutBuilder(
                 builder: (pContext, pBox) {

@@ -6,6 +6,8 @@ import '../logic/grid_catchup.dart';
 import '../logic/job_overview.dart';
 import '../logic/money.dart';
 import '../logic/text_pdf.dart';
+import '../state/papers_controller.dart';
+import '../state/review_pack.dart';
 import '../storage/file_sharer.dart';
 
 /// Les lignes de la fiche d'entretien annuel : ce que les bulletins établissent, rien d'autre.
@@ -62,7 +64,10 @@ Future<void> shareReviewSheet(
   required GridCatchUp? pGrid,
   required DateTime pNow,
   required FileSharer pSharer,
+  PapersController? pPapers,
+  String pOwnerId = '',
 }) async {
+  final vMessenger = ScaffoldMessenger.of(pContext);
   final vTexts = AppLocalizations.of(pContext);
   final vLanguage = Localizations.localeOf(pContext).languageCode;
   final vLines = reviewSheetLines(
@@ -74,5 +79,18 @@ Future<void> shareReviewSheet(
     pMoney: (pCents) => formatMoney(pCents, pLanguage: vLanguage),
   );
   final vBytes = await buildTextPdf(vTexts.reviewTitle(pNow.year), vLines);
+  if (pPapers != null) {
+    final vFiled = await fileReviewPack(
+      pPapers: pPapers,
+      pOwnerId: pOwnerId,
+      pYear: pNow.year,
+      pFolderName: vTexts.reviewFolderName(pNow.year),
+      pSheet: vBytes,
+      pNow: pNow,
+    );
+    if (vFiled > 0) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vTexts.reviewPackFiled(vFiled))));
+    }
+  }
   await pSharer.shareBytes('jalon-entretien-${pNow.year}.pdf', vBytes, pMime: 'application/pdf');
 }

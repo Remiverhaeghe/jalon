@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/import_report.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/money.dart';
 import '../logic/activity_log.dart';
@@ -227,8 +228,16 @@ Future<bool> importPaperBatch(
       );
     }
   }
+  final vReport = importReport([
+    for (final vPaper in vChosen)
+      (
+        textFound: vRows.firstWhere((pRow) => pRow.proof == vPaper.proof).textFound,
+        kindKnown: vRows.firstWhere((pRow) => pRow.proof == vPaper.proof).reading.kind != null,
+      ),
+  ]);
   vSpan.end(
-    '${vChosen.length} papiers rangés sur ${vRows.length}'
+    '${vChosen.length} papiers rangés sur ${vRows.length}, ${vReport.unreadable} sans texte lu, '
+    '${vReport.unknown} de sorte inconnue'
     '${vFilled.isEmpty ? '' : ', repris : ${vFilled.map((pFill) => pFill.name).join(', ')}'}',
   );
   vMessenger.showSnackBar(
@@ -236,6 +245,8 @@ Future<bool> importPaperBatch(
       content: Text(
         [
           vTexts.importManyDone(vChosen.length),
+          if (vReport.unreadable > 0) vTexts.importReportUnreadable(vReport.unreadable),
+          if (vReport.unknown > 0) vTexts.importReportUnknown(vReport.unknown),
           ?vExtraLine,
           if (vFilled.contains(PaperFill.tax)) vTexts.importTaxDone,
           if (vFilled.contains(PaperFill.payslip)) vTexts.importPayslipDone,
