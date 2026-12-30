@@ -362,7 +362,7 @@ Net à payer                     70,00 €
 
       expect(vDone, contains(PaperFill.billChecked));
       expect(vSetup.settings.chequeBook.deductions.single.cents, 5000);
-    expect(vSetup.settings.chequeBook.checks.values.single, isTrue);
+      expect(vSetup.settings.chequeBook.checks.values.single, isTrue);
       expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
 
       await runUndo(vUndo);
