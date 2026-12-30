@@ -163,6 +163,7 @@
   "@chequeReminderName": {"placeholders": {"amount": {"type": "String"}}},
   "leaveReminderName": "Leave of the period to take before {date}",
   "@leaveReminderName": {"placeholders": {"date": {"type": "String"}}},
+  "searchReminderName": "Look at job offers: your career signals are on",
   "leaveTitle": "Leave",
   "leaveCapPrev": "To take (N-1)",
   "leaveCapCur": "Current period",

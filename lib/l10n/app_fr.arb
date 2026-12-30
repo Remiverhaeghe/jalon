@@ -165,6 +165,7 @@
   "@chequeReminderName": {"placeholders": {"amount": {"type": "String"}}},
   "leaveReminderName": "Congés de la période à poser avant le {date}",
   "@leaveReminderName": {"placeholders": {"date": {"type": "String"}}},
+  "searchReminderName": "Regarder les offres d'emploi : tes signaux de carrière sont allumés",
   "leaveTitle": "Congés",
   "leaveCapPrev": "À poser (N-1)",
   "leaveCapCur": "Période en cours",

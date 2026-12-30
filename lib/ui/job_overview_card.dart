@@ -315,7 +315,12 @@ class JobOverviewCard extends StatelessWidget {
               ),
             if (salaryTrend(slips).length >= 2) ...[
               const SizedBox(height: 8),
-              SalaryTrendChart(points: salaryTrend(slips)),
+              SalaryTrendChart(
+                points: salaryTrend(slips),
+                minimumCents: vJob == null
+                    ? null
+                    : _scaledMinimum(syntecMinimum(vJob, null, now), vActivity),
+              ),
             ],
             if (vOverview != null) ...[
               const SizedBox(height: 12),
@@ -464,4 +469,7 @@ class JobOverviewCard extends StatelessWidget {
       ),
     );
   }
+
+  int? _scaledMinimum(ConventionMinimum? pMinimum, int pActivity) =>
+      pMinimum == null ? null : (pMinimum.dueCents * pActivity / 100).round();
 }

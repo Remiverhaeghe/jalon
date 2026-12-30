@@ -224,6 +224,7 @@ Future<bool> importPaper(
           pBalanceTitle: () => vTexts.balanceIncoherentTitle,
           pLeaveReminderName: (pEnd) =>
               vTexts.leaveReminderName(DateFormat.yMMMd(vLanguage).format(pEnd)),
+          pSearchReminderName: () => vTexts.searchReminderName,
           pChequeReminderName: (pCents) =>
               vTexts.chequeReminderName(formatMoney(pCents, pLanguage: vLanguage)),
           pBillIncoherentTitle: () => vTexts.billIncoherentTitle,
