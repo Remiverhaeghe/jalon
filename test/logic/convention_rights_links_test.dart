@@ -30,10 +30,7 @@ void main() {
       _page('Bâtiment ouvriers jusqu\'à 10 salariés', pStatus: 'Ouvrier'),
       startsWith('1596-batiment-ouvriers'),
     );
-    expect(
-      _page('Bâtiment ouvriers plus de 10 salariés'),
-      startsWith('1597-batiment-ouvriers'),
-    );
+    expect(_page('Bâtiment ouvriers plus de 10 salariés'), startsWith('1597-batiment-ouvriers'));
   });
 
   test('une convention inconnue, vide, ou un Bâtiment sans précision ne donne rien', () {
