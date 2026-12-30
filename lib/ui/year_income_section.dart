@@ -8,14 +8,22 @@ import '../logic/profiles.dart';
 import '../logic/year_income.dart';
 import '../state/settings_controller.dart';
 import '../state/tax_history_store.dart';
+import '../storage/file_sharer.dart';
+import 'year_income_share.dart';
 
 /// Les bulletins de l'année en un coup d'œil : un feu par mois, puis le net imposable, l'impôt
 /// prélevé, sa projection et l'écart avec l'avis d'impôt.
 class YearIncomeSection extends StatelessWidget {
-  const YearIncomeSection({super.key, required this.settings, required this.year});
+  const YearIncomeSection({
+    super.key,
+    required this.settings,
+    required this.year,
+    this.sharer = const SystemFileSharer(),
+  });
 
   final SettingsController settings;
   final int year;
+  final FileSharer sharer;
 
   @override
   Widget build(BuildContext pContext) {
@@ -118,6 +126,15 @@ class YearIncomeSection extends StatelessWidget {
                     money(vSettlement.abs()),
                   ),
               ],
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('year-income-share'),
+                icon: const Icon(Icons.ios_share),
+                label: Text(vTexts.yearIncomeShare),
+                onPressed: () => shareYearIncome(pContext, pIncome: vIncome, pSharer: sharer),
+              ),
             ),
           ],
         ],
