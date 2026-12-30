@@ -58,6 +58,7 @@ PayslipFacts? readPayslip(String pText, DateTime pPeriod, {String pOwnerId = ''}
     grossCents: vMonth?.gross,
     taxableCents: vMonth?.taxable,
     employerCostCents: vMonth?.cost,
+    netBeforeTaxCents: _netBeforeTax(vLines),
     yearGrossCents: vYear?.gross,
     yearTaxableCents: vYear?.taxable,
   );
@@ -73,6 +74,20 @@ int? _netPaid(List<String> pLines) {
   // Autre mise en page : « 6000 Net à payer 591.79 », sans le « net à payer avant impôt »
   for (final vLine in pLines) {
     if (RegExp(r'^\s*(?:\d{4}\s+)?net a payer\b(?!\s+(?:avant|\())').hasMatch(vLine)) {
+      final vAmount = _lastAmount(vLine);
+      if (vAmount != null) {
+        return vAmount;
+      }
+    }
+  }
+
+  return null;
+}
+
+/// Le « net à payer avant impôt sur le revenu » ; null quand la ligne manque.
+int? _netBeforeTax(List<String> pLines) {
+  for (final vLine in pLines) {
+    if (RegExp(r'^\s*(?:\d{4}\s+)?net a payer avant impot').hasMatch(vLine)) {
       final vAmount = _lastAmount(vLine);
       if (vAmount != null) {
         return vAmount;

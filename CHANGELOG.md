@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mon argent : un encart « Mon emploi » (poste, convention avec lien vers Mes droits, échelon, taux d'activité réglable, brut et brut à temps plein, évolution sur un an, primes de l'année, congés, impôt prélevé à la source, points à regarder) ; le net avant impôt du bulletin est lu et gardé.
 - Papiers : « Résumé de l'année » (icône dans la barre) : papiers gardés, net perçu sur les bulletins, chèques énergie reçus et factures contrôlées, année par année.
 - Papiers : quatre pastilles chiffrées en tête (papiers manquants, à-faire ouverts, factures à vérifier, chèques énergie à suivre), vertes à zéro, oranges sinon.
 - Chèque énergie : la date limite écrite sur le courrier fixe l'échéance (le 31 mars de l'année suivante à défaut).

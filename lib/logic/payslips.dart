@@ -19,6 +19,7 @@ class PayslipFacts {
     this.employerCostCents,
     this.yearGrossCents,
     this.yearTaxableCents,
+    this.netBeforeTaxCents,
   });
 
   /// Mois du bulletin, ramené au 1er du mois.
@@ -57,6 +58,9 @@ class PayslipFacts {
   final int? yearGrossCents;
   final int? yearTaxableCents;
 
+  /// Net à payer avant l'impôt prélevé à la source ; l'écart avec le net payé est l'impôt du mois.
+  final int? netBeforeTaxCents;
+
   /// Le même bulletin, rangé chez [pOwnerId].
   PayslipFacts withOwner(String pOwnerId) => PayslipFacts(
     period: period,
@@ -76,6 +80,7 @@ class PayslipFacts {
     employerCostCents: employerCostCents,
     yearGrossCents: yearGrossCents,
     yearTaxableCents: yearTaxableCents,
+    netBeforeTaxCents: netBeforeTaxCents,
   );
 }
 
