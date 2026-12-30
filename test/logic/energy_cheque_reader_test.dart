@@ -19,7 +19,7 @@ void main() {
     const vBase = "Son montant s'élève à 100 euros. ";
 
     expect(
-      readEnergyCheque('${vBase}À utiliser jusqu\'au 31 mars 2027.')?.deadline,
+      readEnergyCheque('$vBaseÀ utiliser jusqu\'au 31 mars 2027.')?.deadline,
       DateTime(2027, 3, 31),
     );
     expect(readEnergyCheque('${vBase}Date limite : 15/04/2027')?.deadline, DateTime(2027, 4, 15));
