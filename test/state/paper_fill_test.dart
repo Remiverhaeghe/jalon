@@ -14,6 +14,7 @@ import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/retirement.dart';
 import 'package:jalon/state/retirement_store.dart';
 import 'package:jalon/state/items_controller.dart';
+import 'package:jalon/state/job_store.dart';
 import 'package:jalon/state/paper_fill.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
