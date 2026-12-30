@@ -1,0 +1,71 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/job_overview.dart';
+import 'package:jalon/logic/offer_compare.dart';
+
+JobOverview _overview({int? gross = 300000, int? net = 225000, int activity = 100, int? full}) =>
+    JobOverview(
+      period: DateTime(2026, 11),
+      activityPercent: activity,
+      grossCents: gross,
+      fullTimeGrossCents: full,
+      netCents: net,
+      bonusYearCents: 0,
+    );
+
+void main() {
+  test('une offre plus haute : écart, net au même rapport, minimum atteint', () {
+    final vOffer = compareOffer(
+      pOverview: _overview(),
+      pAnnualGrossCents: 4320000,
+      pMinimumCents: 330000,
+    )!;
+
+    expect(vOffer.monthlyGrossCents, 360000);
+    expect(vOffer.fullTimeMonthlyCents, 360000);
+    expect(vOffer.currentFullTimeCents, 300000);
+    expect(vOffer.diffCents, 60000);
+    expect(vOffer.diffPermille, 200);
+    expect(vOffer.verdict, OfferVerdict.above);
+    expect(vOffer.monthlyNetCents, 270000);
+    expect(vOffer.aboveMinimum, isTrue);
+  });
+
+  test('treize mois et temps partiel : ramené à temps plein, comparé à aujourd\'hui à 80 %', () {
+    final vOffer = compareOffer(
+      pOverview: _overview(gross: 240000, net: 180000, activity: 80, full: 300000),
+      pAnnualGrossCents: 3120000,
+      pMonths: 13,
+      pActivityPercent: 80,
+    )!;
+
+    expect(vOffer.monthlyGrossCents, 240000);
+    expect(vOffer.fullTimeMonthlyCents, 300000);
+    expect(vOffer.currentFullTimeCents, 300000);
+    expect(vOffer.diffCents, 0);
+    expect(vOffer.verdict, OfferVerdict.similar);
+    expect(vOffer.aboveMinimum, isNull);
+  });
+
+  test('une offre plus basse, sous le minimum, sans net lu', () {
+    final vOffer = compareOffer(
+      pOverview: _overview(net: null),
+      pAnnualGrossCents: 3000000,
+      pMinimumCents: 330000,
+    )!;
+
+    expect(vOffer.verdict, OfferVerdict.below);
+    expect(vOffer.monthlyNetCents, isNull);
+    expect(vOffer.aboveMinimum, isFalse);
+  });
+
+  test('sans brut, sans offre, mois ou taux hors plage : rien', () {
+    expect(compareOffer(pOverview: _overview(gross: null), pAnnualGrossCents: 100), isNull);
+    expect(compareOffer(pOverview: _overview(gross: 0), pAnnualGrossCents: 100), isNull);
+    expect(compareOffer(pOverview: _overview(), pAnnualGrossCents: 0), isNull);
+    expect(compareOffer(pOverview: _overview(), pAnnualGrossCents: 100, pMonths: 14), isNull);
+    expect(
+      compareOffer(pOverview: _overview(), pAnnualGrossCents: 100, pActivityPercent: 5),
+      isNull,
+    );
+  });
+}
