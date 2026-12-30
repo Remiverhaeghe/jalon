@@ -288,7 +288,16 @@ Future<Set<PaperFill>> fillFromPaper({
   }
   final vCoherence = pReading.billCoherence;
   if (vCoherence != null && pPaper.kind == PaperKind.energyBill) {
-    await _checkBill(pSettings, pPapers, pPaper, vCoherence, pBillIncoherentTitle, pChequeMissingTitle, pUndo, rDone);
+    await _checkBill(
+      pSettings,
+      pPapers,
+      pPaper,
+      vCoherence,
+      pBillIncoherentTitle,
+      pChequeMissingTitle,
+      pUndo,
+      rDone,
+    );
   }
   final vPension = pReading.pension;
   final vPlan = pSettings.retirementPlan;
@@ -586,8 +595,7 @@ Future<void> _checkBill(
     }
     await pPapers.addTodo(pPaper.folderId, TodoKind.other, pTitle);
     pUndo?.add(() async {
-      for (final vTodo
-          in pPapers.todosFor(pPaper.folderId).where((pOne) => pOne.title == pTitle)) {
+      for (final vTodo in pPapers.todosFor(pPaper.folderId).where((pOne) => pOne.title == pTitle)) {
         await pPapers.removeTodo(vTodo.id);
       }
     });

@@ -336,9 +336,11 @@ Pour votre foyer, son montant s'élève à 150 euros.
     expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
   });
 
-  test('une facture d\'énergie cohérente le dit et ajoute la déduction du chèque au suivi', () async {
-    final vSetup = await _setup();
-    const vBill = '''
+  test(
+    'une facture d\'énergie cohérente le dit et ajoute la déduction du chèque au suivi',
+    () async {
+      final vSetup = await _setup();
+      const vBill = '''
 Facture d'électricité
 Total HT                       100,00 €
 TVA                             20,00 €
@@ -346,26 +348,27 @@ Total TTC                      120,00 €
 Chèque énergie                 -50,00 €
 Net à payer                     70,00 €
 ''';
-    final vUndo = <Future<void> Function()>[];
+      final vUndo = <Future<void> Function()>[];
 
-    final vDone = await fillFromPaper(
-      pSettings: vSetup.settings,
-      pPapers: vSetup.papers,
-      pPaper: vSetup.paper(PaperKind.energyBill),
-      pReading: readPaper(vBill, vSetup.papers.folders),
-      pFolders: vSetup.papers.folders,
-      pBillIncoherentTitle: () => 'Facture à vérifier',
-      pUndo: vUndo,
-    );
+      final vDone = await fillFromPaper(
+        pSettings: vSetup.settings,
+        pPapers: vSetup.papers,
+        pPaper: vSetup.paper(PaperKind.energyBill),
+        pReading: readPaper(vBill, vSetup.papers.folders),
+        pFolders: vSetup.papers.folders,
+        pBillIncoherentTitle: () => 'Facture à vérifier',
+        pUndo: vUndo,
+      );
 
-    expect(vDone, contains(PaperFill.billChecked));
-    expect(vSetup.settings.chequeBook.deductions.single.cents, 5000);
-    expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
+      expect(vDone, contains(PaperFill.billChecked));
+      expect(vSetup.settings.chequeBook.deductions.single.cents, 5000);
+      expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
 
-    await runUndo(vUndo);
+      await runUndo(vUndo);
 
-    expect(vSetup.settings.chequeBook.deductions, isEmpty);
-  });
+      expect(vSetup.settings.chequeBook.deductions, isEmpty);
+    },
+  );
 
   test('une facture dont les totaux sont faux ouvre un à-faire', () async {
     final vSetup = await _setup();

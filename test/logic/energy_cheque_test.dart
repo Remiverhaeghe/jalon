@@ -12,7 +12,10 @@ void main() {
   });
 
   test('envoyé au fournisseur : en attente, partiel, puis tout utilisé', () {
-    final vSent = const ChequeBook().withSent('c', ChequeSent(to: ChequeRecipient.supplier, on: vOn));
+    final vSent = const ChequeBook().withSent(
+      'c',
+      ChequeSent(to: ChequeRecipient.supplier, on: vOn),
+    );
     expect(_status(vSent).light, ChequeLight.waiting);
 
     final vPart = vSent.withDeduction(
@@ -62,12 +65,23 @@ void main() {
     expect(ChequeBook.fromJson('x').sent, isEmpty);
     expect(
       ChequeBook.fromJson({
-        'sent': {'a': {'to': 'inconnu', 'on': 'x'}, 'b': 3},
-        'deductions': [{'paper': 1}, 4],
+        'sent': {
+          'a': {'to': 'inconnu', 'on': 'x'},
+          'b': 3,
+        },
+        'deductions': [
+          {'paper': 1},
+          4,
+        ],
         'amounts': {'a': 'x', 'b': 5},
       }).sent,
       isEmpty,
     );
-    expect(ChequeBook.fromJson({'amounts': {'a': 'x', 'b': 5}}).amounts, {'b': 5});
+    expect(
+      ChequeBook.fromJson({
+        'amounts': {'a': 'x', 'b': 5},
+      }).amounts,
+      {'b': 5},
+    );
   });
 }

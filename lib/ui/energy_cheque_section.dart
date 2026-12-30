@@ -86,10 +86,7 @@ class EnergyChequeSection extends StatelessWidget {
         icon: const Icon(Icons.send_outlined),
         tooltip: pTexts.chequeSendTo,
         onSelected: (pTo) => settings.setChequeBook(
-          pBook.withSent(
-            pPaper.id,
-            pTo == null ? null : ChequeSent(to: pTo, on: DateTime.now()),
-          ),
+          pBook.withSent(pPaper.id, pTo == null ? null : ChequeSent(to: pTo, on: DateTime.now())),
         ),
         itemBuilder: (_) => [
           for (final vTo in ChequeRecipient.values)

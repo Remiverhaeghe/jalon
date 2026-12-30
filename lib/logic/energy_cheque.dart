@@ -36,11 +36,7 @@ class ChequeDeduction {
 
 /// Les envois et les déductions connus, rangés dans les réglages.
 class ChequeBook {
-  const ChequeBook({
-    this.sent = const {},
-    this.deductions = const [],
-    this.amounts = const {},
-  });
+  const ChequeBook({this.sent = const {}, this.deductions = const [], this.amounts = const {}});
 
   /// Montant de chaque chèque lu sur son courrier, en centimes, par identifiant du papier.
   final Map<String, int> amounts;
