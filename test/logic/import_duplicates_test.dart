@@ -34,11 +34,10 @@ void main() {
 
   test('les papiers « autre » ne se comparent pas, ni ceux sans dossier', () {
     expect(
-      duplicateIndexes([
-        _paper('a', pKind: PaperKind.other),
-        _paper('b', pKind: PaperKind.other),
-        null,
-      ], [_paper('c', pKind: PaperKind.other)]),
+      duplicateIndexes(
+        [_paper('a', pKind: PaperKind.other), _paper('b', pKind: PaperKind.other), null],
+        [_paper('c', pKind: PaperKind.other)],
+      ),
       isEmpty,
     );
   });
@@ -48,6 +47,8 @@ void main() {
     final vTwo = _paper('b', pKind: PaperKind.bankStatement, pAccount: '2');
 
     expect(duplicateIndexes([vTwo], [vOne]), isEmpty);
-    expect(duplicateIndexes([_paper('c', pKind: PaperKind.bankStatement, pAccount: '1')], [vOne]), {0});
+    expect(duplicateIndexes([_paper('c', pKind: PaperKind.bankStatement, pAccount: '1')], [vOne]), {
+      0,
+    });
   });
 }

@@ -157,9 +157,7 @@ Future<bool> importPaperBatch(
     vRows.add(vRow);
   }
   await _autoFolders(vRows, pPapers, vTexts, settings, items);
-  final vDuplicates = duplicateIndexes([
-    for (final vRow in vRows) vRow.paper,
-  ], pPapers.data.papers);
+  final vDuplicates = duplicateIndexes([for (final vRow in vRows) vRow.paper], pPapers.data.papers);
   for (final vAt in vDuplicates) {
     vRows[vAt].selected = false;
   }
