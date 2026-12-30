@@ -62,7 +62,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             Row(
               children: [
                 IconButton(
-                  icon: const Icon(Icons.chevron_left),
+                  icon: const Icon(Icons.skip_previous),
                   tooltip: vTexts.previousMonth,
                   onPressed: () => _shift(-1),
                 ),
@@ -74,7 +74,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(Icons.chevron_right),
+                  icon: const Icon(Icons.skip_next),
                   tooltip: vTexts.nextMonth,
                   onPressed: () => _shift(1),
                 ),

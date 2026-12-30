@@ -18,13 +18,13 @@ void main() {
     Text text() => pTester.widget<Text>(find.text(vLong));
 
     expect(text().maxLines, 2);
-    expect(find.byIcon(Icons.expand_more), findsOneWidget);
+    expect(find.byIcon(Icons.add_circle_outline), findsOneWidget);
 
     await pTester.tap(find.byType(ExpandableText));
     await pTester.pump();
 
     expect(text().maxLines, isNull);
-    expect(find.byIcon(Icons.expand_less), findsOneWidget);
+    expect(find.byIcon(Icons.remove_circle_outline), findsOneWidget);
 
     await pTester.tap(find.byType(ExpandableText));
     await pTester.pump();

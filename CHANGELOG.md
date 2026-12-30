@@ -4,6 +4,8 @@
 
 ### Modifié
 
+- Relevé : un fichier ajouté qui n'est pas un relevé (facture, bulletin, photo d'un papier) n'est plus perdu : il part au classement des papiers, qui lit sa sorte, son mois et son dossier.
+- Les flèches de dépliage et de changement d'année cèdent la place à des icônes distinctes (plus et moins dans un rond, précédent et suivant), sans chevron.
 - Mes droits : la Branche ferroviaire, le Bâtiment (ouvriers de moins ou plus de 10 salariés, ETAM, cadres), les Industries chimiques, la Plasturgie et l'Industrie pharmaceutique sont reconnues sur le bulletin ; chaque droit renvoie à la loi et à la page de la convention, sans chiffre avancé. Le titre de l'écran devient « Mes droits », quelle que soit la convention.
 - Roue des dépenses : la part choisie montre dessous ses principaux commerçants (dernier mois ou toute la période).
 - Relevé de retraite : sans plan saisi, une estimation qui donne la pension et l'année de départ crée le plan de retraite, avec le net du dernier bulletin comme revenu ; « Annuler » le retire.

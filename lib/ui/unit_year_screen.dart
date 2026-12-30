@@ -49,14 +49,14 @@ class _UnitYearScreenState extends State<UnitYearScreen> {
                   IconButton(
                     key: const Key('unit-year-previous'),
                     tooltip: vTexts.receiptsPreviousYear,
-                    icon: const Icon(Icons.chevron_left),
+                    icon: const Icon(Icons.skip_previous),
                     onPressed: () => setState(() => _year--),
                   ),
                   Text(vTexts.unitYearOf(_year), style: Theme.of(pContext).textTheme.titleMedium),
                   IconButton(
                     key: const Key('unit-year-next'),
                     tooltip: vTexts.receiptsNextYear,
-                    icon: const Icon(Icons.chevron_right),
+                    icon: const Icon(Icons.skip_next),
                     onPressed: () => setState(() => _year++),
                   ),
                 ],
