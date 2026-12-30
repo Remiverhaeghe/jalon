@@ -232,7 +232,7 @@ class JobOverviewCard extends StatelessWidget {
                       'job-pill-tax',
                       Icons.account_balance_outlined,
                       '${money(vOverview.taxCents!)}'
-                      '${vOverview.taxRatePermille == null ? '' : ' · ${(vOverview.taxRatePermille! / 10).toStringAsFixed(1)} %'}',
+                          '${vOverview.taxRatePermille == null ? '' : ' · ${(vOverview.taxRatePermille! / 10).toStringAsFixed(1)} %'}',
                       vTexts.jobTaxWithheld,
                     ),
                 ],
@@ -270,9 +270,9 @@ class JobOverviewCard extends StatelessWidget {
                 key: const Key('job-ov-payslips'),
                 icon: const Icon(Icons.fact_check_outlined),
                 label: Text(vTexts.payslipsTitle),
-                onPressed: () => Navigator.of(pContext).push(
-                  MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: settings)),
-                ),
+                onPressed: () => Navigator.of(
+                  pContext,
+                ).push(MaterialPageRoute<void>(builder: (_) => PayslipsScreen(settings: settings))),
               ),
             ),
           ],
