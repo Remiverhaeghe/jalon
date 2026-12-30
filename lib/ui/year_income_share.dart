@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
+import '../logic/payslip_year_export.dart';
+import '../logic/payslips.dart';
 import '../logic/text_pdf.dart';
 import '../logic/year_income.dart';
 import '../storage/file_sharer.dart';
@@ -48,4 +51,49 @@ Future<void> shareYearIncome(
   );
   final vBytes = await buildTextPdf(vTexts.yearIncomeShareTitle(pIncome.year), vLines);
   await pSharer.shareBytes('jalon-revenus-${pIncome.year}.pdf', vBytes, pMime: 'application/pdf');
+}
+
+/// Les lignes du récapitulatif des bulletins de [pYear] : un mois par ligne, puis les totaux.
+List<String> payslipYearLines(
+  AppLocalizations pTexts,
+  int pYear,
+  List<PayslipFacts> pSlips,
+  String Function(int) pMoney,
+  String pLanguage,
+) {
+  final vRows = payslipYearRows(pYear, pSlips);
+  final vTotals = payslipYearTotals(vRows);
+  String part(String pLabel, int? pCents) => pCents == null ? '' : ' · $pLabel ${pMoney(pCents)}';
+
+  return [
+    for (final vRow in vRows)
+      DateFormat.MMMM(pLanguage).format(DateTime(pYear, vRow.month)) +
+          part(pTexts.jobGross, vRow.grossCents) +
+          part(pTexts.yearIncomeTaxable, vRow.taxableCents) +
+          part(pTexts.simNet, vRow.netCents) +
+          (vRow.bonusCents > 0 ? part(pTexts.yearIncomeBonus, vRow.bonusCents) : ''),
+    '',
+    '${pTexts.yearIncomeTotals(vTotals.months)} : ${pMoney(vTotals.grossCents)} · '
+        '${pMoney(vTotals.taxableCents)} · ${pMoney(vTotals.netCents)}',
+  ];
+}
+
+/// Écrit les bulletins de [pYear] en un seul PDF et le partage.
+Future<void> shareYearPayslips(
+  BuildContext pContext, {
+  required int pYear,
+  required List<PayslipFacts> pSlips,
+  required FileSharer pSharer,
+}) async {
+  final vTexts = AppLocalizations.of(pContext);
+  final vLanguage = Localizations.localeOf(pContext).languageCode;
+  final vLines = payslipYearLines(
+    vTexts,
+    pYear,
+    pSlips,
+    (pCents) => formatMoney(pCents, pLanguage: vLanguage),
+    vLanguage,
+  );
+  final vBytes = await buildTextPdf(vTexts.yearPayslipsShareTitle(pYear), vLines);
+  await pSharer.shareBytes('jalon-bulletins-$pYear.pdf', vBytes, pMime: 'application/pdf');
 }

@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Mon emploi : un rappel « regarder les offres » quand les signaux de carrière restent allumés trois mois (posé à la lecture d'un bulletin, arrêté quand ils s'éteignent) ; les offres se gardent sous un nom pour se comparer côte à côte ; la courbe du salaire montre en pointillé le minimum de la convention au même taux d'activité ; les bulletins de l'année s'exportent en un PDF mois par mois avec les totaux.
 - « Et si j'allais ailleurs ? » : avantages par mois (offre et actuels) pour un écart net plus avantages à temps plein, et jours de congés de l'offre comparés aux tiens ; le signal « regarder ailleurs » dit depuis combien de mois il reste allumé (recalculé sur les bulletins) ; le résumé de l'année s'exporte en PDF (net imposable, impôt prélevé et projeté, primes, avis, écart).
 - Mon emploi : l'évolution de carrière en un coup d'œil (jauge vers le niveau suivant de la grille, dernière hausse, hausses sur deux ans, ancienneté) et « Et si j'allais ailleurs ? » : une offre en brut annuel (12 ou 13 mois, taux d'activité) comparée à aujourd'hui à temps plein, avec le net estimé et le minimum de la convention ; un signal « bon moment pour regarder ailleurs » (pas de hausse depuis deux ans, brut figé sur un an, plafond du niveau proche), tiré de ses seuls bulletins.
 - Résumé de l'année : un feu par mois (vert, orange, gris sans bulletin), le net imposable cumulé, l'impôt prélevé à la source projeté sur douze mois, l'impôt de l'an dernier et l'écart avec l'avis de l'année (trop prélevé ou reste à payer).

@@ -127,14 +127,27 @@ class YearIncomeSection extends StatelessWidget {
                   ),
               ],
             ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                key: const Key('year-income-share'),
-                icon: const Icon(Icons.ios_share),
-                label: Text(vTexts.yearIncomeShare),
-                onPressed: () => shareYearIncome(pContext, pIncome: vIncome, pSharer: sharer),
-              ),
+            Wrap(
+              spacing: 8,
+              children: [
+                TextButton.icon(
+                  key: const Key('year-income-share'),
+                  icon: const Icon(Icons.ios_share),
+                  label: Text(vTexts.yearIncomeShare),
+                  onPressed: () => shareYearIncome(pContext, pIncome: vIncome, pSharer: sharer),
+                ),
+                TextButton.icon(
+                  key: const Key('year-payslips-share'),
+                  icon: const Icon(Icons.picture_as_pdf_outlined),
+                  label: Text(vTexts.yearPayslipsShare),
+                  onPressed: () => shareYearPayslips(
+                    pContext,
+                    pYear: year,
+                    pSlips: vSlips,
+                    pSharer: sharer,
+                  ),
+                ),
+              ],
             ),
           ],
         ],
