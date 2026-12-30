@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/category_shares.dart';
+import '../logic/money_flow.dart' as flow;
 import '../logic/money.dart';
 import '../logic/statement.dart';
 import '../logic/statement_categories.dart';
 import 'category_icon.dart';
+import 'figure_row.dart';
 import 'statements_sections.dart';
 
 /// Couleur d'une famille de dépense, la même dans la roue et dans la légende.
@@ -216,6 +218,21 @@ class _CategoryDonutState extends State<CategoryDonut> {
               ),
             ),
           ),
+        if (vPicked != null) ...[
+          const SizedBox(height: 4),
+          for (final vMerchant in flow.topMerchants(
+            widget.lines,
+            vPicked.category,
+            _wholePeriod ? 120 : 1,
+            pOverrides: widget.rules,
+          ))
+            LineRow(
+              key: Key('donut-merchant-${vMerchant.label}'),
+              label: vMerchant.label,
+              value: formatMoney(vMerchant.cents, pLanguage: vLanguage),
+              hint: vTexts.sortCount(vMerchant.count),
+            ),
+        ],
       ],
     );
   }

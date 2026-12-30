@@ -8,6 +8,11 @@
 - Papiers : sans aucun dossier, un premier dossier « Mon dossier » se crée seul au premier import. Dans Relevé, chaque fichier ajouté (relevé ou autre papier) est aussi gardé et rangé au classement des papiers.
 - Relevé : un fichier ajouté qui n'est pas un relevé (facture, bulletin, photo d'un papier) n'est plus perdu : il part au classement des papiers, qui lit sa sorte, son mois et son dossier.
 - Les flèches de dépliage et de changement d'année cèdent la place à des icônes distinctes (plus et moins dans un rond, précédent et suivant), sans chevron.
+- Relevé : un fichier ajouté qui n'est pas un relevé (facture, bulletin, photo d'un papier) n'est plus perdu : il part au classement des papiers, qui lit sa sorte, son mois et son dossier.
+- Les flèches de dépliage et de changement d'année cèdent la place à des icônes distinctes (plus et moins dans un rond, précédent et suivant), sans chevron.
+- Mes droits : la Branche ferroviaire, le Bâtiment (ouvriers de moins ou plus de 10 salariés, ETAM, cadres), les Industries chimiques, la Plasturgie et l'Industrie pharmaceutique sont reconnues sur le bulletin ; chaque droit renvoie à la loi et à la page de la convention, sans chiffre avancé. Le titre de l'écran devient « Mes droits », quelle que soit la convention.
+- Roue des dépenses : la part choisie montre dessous ses principaux commerçants (dernier mois ou toute la période).
+- Relevé de retraite : sans plan saisi, une estimation qui donne la pension et l'année de départ crée le plan de retraite, avec le net du dernier bulletin comme revenu ; « Annuler » le retire.
 - Bulletins : quand le coefficient lu sur un bulletin diffère de celui déjà connu (contrat ou bulletin précédent), un à-faire du dossier le signale ; « Annuler » le retire.
 - Roue des dépenses interactive : un toucher sur une part de la roue ou sur sa ligne la met en avant (les autres s'estompent) et montre son montant et sa part au centre ; un second toucher la lâche.
 - Quittance de loyer : une quittance importée dont le locataire est nommé (un seul bail correspond) note le loyer et les charges du mois comme reçus ; « Annuler » le retire. Rien n'est deviné quand plusieurs baux correspondent ou que le mois est déjà noté.
