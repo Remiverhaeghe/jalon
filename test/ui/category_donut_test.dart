@@ -15,7 +15,9 @@ void main() {
     await pTester.pumpWidget(
       localized(
         Scaffold(
-          body: SingleChildScrollView(child: CategoryDonut(lines: vLines, rules: const {})),
+          body: SingleChildScrollView(
+            child: CategoryDonut(lines: vLines, rules: const {}),
+          ),
         ),
       ),
     );

@@ -63,9 +63,9 @@ class _DonutPainter extends CustomPainter {
         false,
         vPaint
           ..strokeWidth = vChosen ? vStroke + 10 : vStroke
-          ..color = categoryColor(vShare.category).withValues(
-            alpha: picked == null || vChosen ? 1 : 0.35,
-          ),
+          ..color = categoryColor(
+            vShare.category,
+          ).withValues(alpha: picked == null || vChosen ? 1 : 0.35),
       );
       vStart += vSweep;
     }
