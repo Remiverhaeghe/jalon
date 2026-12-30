@@ -250,11 +250,7 @@ Charges : 50,00 €
   test('une estimation crée le plan de retraite d\'après le dernier bulletin', () async {
     final vSetup = await _setup();
     await vSetup.settings.setPayslip(
-      PayslipFacts(
-        period: DateTime(2026, 10),
-        netCents: 280000,
-        ownerId: vSetup.folder.ownerId,
-      ),
+      PayslipFacts(period: DateTime(2026, 10), netCents: 280000, ownerId: vSetup.folder.ownerId),
     );
     final vUndo = <Future<void> Function()>[];
     const vText = '''
