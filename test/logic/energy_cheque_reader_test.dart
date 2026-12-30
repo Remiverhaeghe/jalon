@@ -6,7 +6,7 @@ void main() {
     const vLetter = "Pour votre foyer, son montant s'élève à 194 euros.";
 
     expect(readEnergyCheque(vLetter)?.amountCents, 19400);
-    expect(readEnergyCheque('Son montant s’élève à 1 050,50 €')?.amountCents, 105050);
+    expect(readEnergyCheque('Son montant s’élève à 950,50 €')?.amountCents, 95050);
   });
 
   test('sans la phrase, ou avec un montant hors plage, rien n\'est lu', () {

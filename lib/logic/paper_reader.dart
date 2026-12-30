@@ -443,7 +443,10 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
       _ => null,
     },
     energyCheque: vKind == PaperKind.energyCheque ? readEnergyCheque(pText) : null,
-    billCoherence: _billKinds.contains(vKind) ? checkBillCoherence(pText) : null,
+    billCoherence: switch (checkBillCoherence(pText)) {
+      final BillCoherence vResult when vResult.checked > 0 || vResult.chequeCents != null => vResult,
+      _ => null,
+    },
     payslipJob: switch (vKind) {
       PaperKind.payslip when vPeriod != null => readPayslipJob(pText, vPeriod),
       PaperKind.employmentContract => readContractJob(pText),
