@@ -6,6 +6,7 @@ class PayslipFacts {
     this.baseCents,
     this.rateTenThousandths,
     this.bonusCents = 0,
+    this.profitShareCents = 0,
     this.leavePrevAcquired,
     this.leavePrevTaken,
     this.leavePrevBalance,
@@ -33,6 +34,9 @@ class PayslipFacts {
 
   /// Primes du mois (prime de fin d'année, par exemple).
   final int bonusCents;
+
+  /// Intéressement et participation versés avec ce bulletin (lignes qui portent ces mots seuls).
+  final int profitShareCents;
 
   /// Congés de la période qui vient de se terminer (N-1).
   final int? leavePrevAcquired;
@@ -75,6 +79,7 @@ class PayslipFacts {
     baseCents: baseCents,
     rateTenThousandths: rateTenThousandths,
     bonusCents: bonusCents,
+    profitShareCents: profitShareCents,
     leavePrevAcquired: leavePrevAcquired,
     leavePrevTaken: leavePrevTaken,
     leavePrevBalance: leavePrevBalance,

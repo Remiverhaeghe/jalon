@@ -153,4 +153,20 @@ void main() {
       isNull,
     );
   });
+
+  test('l\'intéressement de l\'année se cumule et le net avant impôt est gardé', () {
+    final vOne = jobOverview([
+      PayslipFacts(period: DateTime(2025, 12), profitShareCents: 90000),
+      PayslipFacts(period: DateTime(2026, 3), profitShareCents: 20000),
+      PayslipFacts(
+        period: DateTime(2026, 11),
+        profitShareCents: 15000,
+        grossCents: 300000,
+        netBeforeTaxCents: 240000,
+      ),
+    ])!;
+
+    expect(vOne.profitShareYearCents, 35000);
+    expect(vOne.netBeforeTaxCents, 240000);
+  });
 }

@@ -149,4 +149,25 @@ Net à payer avant impôt sur le revenu                              480.00
 
     expect(vSlip.netCents, isNull);
   });
+
+  test('l\'intéressement et la participation se cumulent, pas la part de l\'employeur', () {
+    final vSlip = readPayslip(
+      _slip(
+        pExtra: [
+          _row({10: 'Intéressement', 120: '210.00'}),
+          _row({10: 'Participation', 120: '90.50'}),
+          _row({10: 'Participation employeur mutuelle', 120: '40.00'}),
+          _row({10: 'Participation aux frais de transport', 120: '30.00'}),
+          _row({10: 'CSG sur participation', 120: '7.00'}),
+        ],
+      ),
+      vApril,
+    )!;
+
+    expect(vSlip.profitShareCents, 30050);
+  });
+
+  test('sans ligne d\'intéressement, rien n\'est compté', () {
+    expect(readPayslip(_slip(), vApril)!.profitShareCents, 0);
+  });
 }
