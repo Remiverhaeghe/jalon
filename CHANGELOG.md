@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Résumé de l'année : un feu par mois (vert, orange, gris sans bulletin), le net imposable cumulé, l'impôt prélevé à la source projeté sur douze mois, l'impôt de l'an dernier et l'écart avec l'avis de l'année (trop prélevé ou reste à payer).
 - Mon emploi : un simulateur « et si je travaillais à… » (brut et net estimés, écart, place par rapport au minimum de la convention, congés inchangés) et le niveau suivant de la grille Syntec avec le gain de minimum ; le prochain palier d'ancienneté se voit toujours, pas seulement dans les 90 derniers jours.
 - Mon emploi : une courbe du salaire sur les douze derniers mois (le brut de chaque bulletin, sinon le net).
 - Congés : un écran depuis « Mon emploi » (soldes N-1 et en cours, jours avant la fin de période, fractionnement, meilleures périodes à poser selon l'année, les jours fériés et le jour non travaillé d'un temps partiel) ; un rappel d'agenda « congés de la période à poser avant le 31 mai » à la lecture d'un bulletin avec solde N-1, arrêté quand le solde tombe à zéro.
