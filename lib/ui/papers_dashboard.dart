@@ -37,7 +37,12 @@ class PapersDashboard extends StatelessWidget {
         spacing: 12,
         runSpacing: 8,
         children: [
-          _dot('missing', Icons.report_gmailerrorred_outlined, vCounts.missing, vTexts.dashboardMissing),
+          _dot(
+            'missing',
+            Icons.report_gmailerrorred_outlined,
+            vCounts.missing,
+            vTexts.dashboardMissing,
+          ),
           _dot('todos', Icons.checklist_outlined, vCounts.todos, vTexts.dashboardTodos),
           _dot('bills', Icons.verified_outlined, vCounts.billsToCheck, vTexts.dashboardBills),
           _dot('cheques', Icons.bolt_outlined, vCounts.chequesOpen, vTexts.dashboardCheques),
