@@ -11,7 +11,6 @@ import '../state/settings_controller.dart';
 import '../state/tax_notice_settings.dart';
 import 'borne_mark.dart';
 import 'installment_dialog.dart';
-import 'expandable_text.dart';
 import 'figure_row.dart';
 
 /// Les grosses dépenses d'une année, mois par mois, et ce qu'il faut mettre de côté chaque mois
@@ -182,8 +181,9 @@ class _YearBudgetScreenState extends State<YearBudgetScreen> {
                   ],
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                  child: ExpandableText(
+                  child: Text(
                     vTexts.yearBudgetHint,
+                    key: const Key('year-budget-hint'),
                     style: Theme.of(pContext).textTheme.bodySmall,
                   ),
                 ),

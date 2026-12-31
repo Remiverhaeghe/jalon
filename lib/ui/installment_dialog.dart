@@ -137,7 +137,7 @@ class _InstallmentDialogState extends State<_InstallmentDialog> {
     final vTexts = AppLocalizations.of(pContext);
 
     return AlertDialog(
-      title: Text(vTexts.yearBudgetInstallment),
+      title: Text(vTexts.yearBudgetInstallmentTitle),
       content: SingleChildScrollView(
         child: ListenableBuilder(
           listenable: Listenable.merge([_rate, _spouseRate, _spouseShare]),
