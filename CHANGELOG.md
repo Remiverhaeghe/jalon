@@ -11,6 +11,7 @@
 
 ### Modifié
 
+- Import d'un seul papier : le dossier créé au nom lu sur le papier est rangé chez la bonne personne (moi, un proche connu ou un proche créé d'office), comme dans l'import par lot.
 - Textes d'aide : le « + » pour déplier disparaît sur tous les écrans, les explications s'affichent en entier et les treize plus longues sont réduites à une ou deux phrases.
 - Acompte d'impôt : la fenêtre a un titre court (« Acompte d'impôt ») et des explications réduites à une phrase chacune.
 - Budget de l'année : le rappel sous la liste tient en une ligne affichée en entier, sans le « + » pour le déplier.
