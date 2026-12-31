@@ -92,7 +92,8 @@ List<Element> _targets() {
       )
       .evaluate()
       .forEach((pElement) {
-        if (pElement.widget is InkWell && pElement.findAncestorWidgetOfExactType<ListTile>() != null) {
+        if (pElement.widget is InkWell &&
+            pElement.findAncestorWidgetOfExactType<ListTile>() != null) {
           return;
         }
         if (pElement.findAncestorWidgetOfExactType<AppBar>() != null ||
@@ -155,7 +156,10 @@ Future<void> _explore(WidgetTester pTester, String pParent, int pDepth) async {
         }
       }
       await _back(pTester, vBefore);
-    } else if (find.byWidgetPredicate((pWidget) => pWidget is Dialog || pWidget is BottomSheet).evaluate().isNotEmpty) {
+    } else if (find
+        .byWidgetPredicate((pWidget) => pWidget is Dialog || pWidget is BottomSheet)
+        .evaluate()
+        .isNotEmpty) {
       final vTitle = _modalTitle(pTester);
       if (vTitle.isNotEmpty && _seen.add('modal-$vTitle')) {
         await _record(pTester, pTitle: vTitle, pParent: pParent, pKind: 'modal');
@@ -172,49 +176,56 @@ Future<void> _explore(WidgetTester pTester, String pParent, int pDepth) async {
 void main() {
   setUpAll(loadCaptureFonts);
 
-  testWidgets('parcours de l\'appli sur le foyer fictif', timeout: const Timeout(Duration(minutes: 25)), (
-    pTester,
-  ) async {
-    pTester.view.physicalSize = const Size(1080, 2340);
-    pTester.view.devicePixelRatio = 3;
-    pTester.platformDispatcher.localeTestValue = const Locale('fr');
-    pTester.platformDispatcher.localesTestValue = const [Locale('fr')];
-    addTearDown(pTester.view.reset);
-    addTearDown(pTester.platformDispatcher.clearLocaleTestValue);
-    addTearDown(pTester.platformDispatcher.clearLocalesTestValue);
+  testWidgets(
+    'parcours de l\'appli sur le foyer fictif',
+    timeout: const Timeout(Duration(minutes: 25)),
+    (pTester) async {
+      pTester.view.physicalSize = const Size(1080, 2340);
+      pTester.view.devicePixelRatio = 3;
+      pTester.platformDispatcher.localeTestValue = const Locale('fr');
+      pTester.platformDispatcher.localesTestValue = const [Locale('fr')];
+      addTearDown(pTester.view.reset);
+      addTearDown(pTester.platformDispatcher.clearLocaleTestValue);
+      addTearDown(pTester.platformDispatcher.clearLocalesTestValue);
 
-    final vNow = DateTime(2026, 12, 6, 10);
-    final vHome = demoHousehold(vNow);
-    final vItems = ItemsController(MemoryItemStore(vHome.items), clock: () => vNow);
-    await vItems.load();
-    final vSettings = SettingsController(MemorySettingsStore({'helpSeen': true}), clock: () => vNow);
-    await vSettings.load();
-    for (final vSlip in vHome.payslips) {
-      await vSettings.setPayslip(vSlip);
-    }
-    await vSettings.setJob('', vHome.job);
-    await vSettings.setLoan(vHome.loan);
-    final vPapers = PapersController(
-      MemoryPaperStore(PaperData(folders: vHome.folders, papers: vHome.papers)),
-      clock: () => vNow,
-    );
-    await vPapers.load();
-    await pTester.pumpWidget(JalonApp(items: vItems, settings: vSettings, papers: vPapers));
-    await _wait(pTester);
-
-    final vTabs = find.byType(NavigationDestination);
-    final vTabCount = vTabs.evaluate().length;
-    for (var vTab = 0; vTab < vTabCount; vTab++) {
-      await pTester.tap(find.byType(NavigationDestination).at(vTab));
+      final vNow = DateTime(2026, 12, 6, 10);
+      final vHome = demoHousehold(vNow);
+      final vItems = ItemsController(MemoryItemStore(vHome.items), clock: () => vNow);
+      await vItems.load();
+      final vSettings = SettingsController(
+        MemorySettingsStore({'helpSeen': true}),
+        clock: () => vNow,
+      );
+      await vSettings.load();
+      for (final vSlip in vHome.payslips) {
+        await vSettings.setPayslip(vSlip);
+      }
+      await vSettings.setJob('', vHome.job);
+      await vSettings.setLoan(vHome.loan);
+      final vPapers = PapersController(
+        MemoryPaperStore(PaperData(folders: vHome.folders, papers: vHome.papers)),
+        clock: () => vNow,
+      );
+      await vPapers.load();
+      await pTester.pumpWidget(JalonApp(items: vItems, settings: vSettings, papers: vPapers));
       await _wait(pTester);
-      final vLabel = pTester.widget<NavigationDestination>(find.byType(NavigationDestination).at(vTab)).label;
-      await _record(pTester, pTitle: vLabel, pParent: '', pKind: 'tab');
-      await _explore(pTester, _nodes.last['id']! as String, 1);
-    }
 
-    final vOut = File('test/captures/png/flow.json');
-    vOut.parent.createSync(recursive: true);
-    vOut.writeAsStringSync(const JsonEncoder.withIndent(' ').convert(_nodes));
-    expect(_nodes, isNotEmpty);
-  });
+      final vTabs = find.byType(NavigationDestination);
+      final vTabCount = vTabs.evaluate().length;
+      for (var vTab = 0; vTab < vTabCount; vTab++) {
+        await pTester.tap(find.byType(NavigationDestination).at(vTab));
+        await _wait(pTester);
+        final vLabel = pTester
+            .widget<NavigationDestination>(find.byType(NavigationDestination).at(vTab))
+            .label;
+        await _record(pTester, pTitle: vLabel, pParent: '', pKind: 'tab');
+        await _explore(pTester, _nodes.last['id']! as String, 1);
+      }
+
+      final vOut = File('test/captures/png/flow.json');
+      vOut.parent.createSync(recursive: true);
+      vOut.writeAsStringSync(const JsonEncoder.withIndent(' ').convert(_nodes));
+      expect(_nodes, isNotEmpty);
+    },
+  );
 }
