@@ -224,7 +224,9 @@ Future<void> _exploreTabs(WidgetTester pTester, String pParent, String pTitle) a
       of: find.byElementPredicate((pOther) => identical(pOther, vLabels[vAt])),
       matching: find.byType(Text),
     );
-    final vName = vText.evaluate().isEmpty ? '$vAt' : _textOf(vText.evaluate().first.widget as Text);
+    final vName = vText.evaluate().isEmpty
+        ? '$vAt'
+        : _textOf(vText.evaluate().first.widget as Text);
     await _guarded(() async {
       await pTester.tap(find.byElementPredicate((pOther) => identical(pOther, vLabels[vAt])));
       await _wait(pTester);
@@ -234,7 +236,9 @@ Future<void> _exploreTabs(WidgetTester pTester, String pParent, String pTitle) a
     }
   }
   await _guarded(() async {
-    await pTester.tap(find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Tab)).first);
+    await pTester.tap(
+      find.descendant(of: find.byType(Scaffold).last, matching: find.byType(Tab)).first,
+    );
     await _wait(pTester);
   });
 }
