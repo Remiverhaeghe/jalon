@@ -201,7 +201,7 @@ class PapersController extends ChangeNotifier {
       ),
     );
     for (final vPaper in vPapers) {
-      if (vPaper.proof case final String vName) {
+      if (vPaper.proof case final String vName when !_proofUsed(vName)) {
         await proofs?.remove(vName);
       }
     }
@@ -426,10 +426,14 @@ class PapersController extends ChangeNotifier {
         todos: _data.todos,
       ),
     );
-    if (vProof != null) {
+    if (vProof != null && !_proofUsed(vProof)) {
       await proofs?.remove(vProof);
     }
   }
+
+  /// Vrai quand un papier garde encore ce fichier : un papier à deux noms est rangé chez deux
+  /// personnes avec le même fichier, qui ne part qu'avec le dernier.
+  bool _proofUsed(String pProof) => _data.papers.any((pPaper) => pPaper.proof == pProof);
 
   Future<void> addTodo(String pFolderId, TodoKind pKind, String pTitle, {DateTime? pDue}) => _apply(
     PaperData(

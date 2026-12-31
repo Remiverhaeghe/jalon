@@ -3,6 +3,8 @@
 /// n'est jamais écrit dans un journal.
 library;
 
+import 'owner_match.dart';
+
 const _letter = r"[A-Za-zÀ-ÖØ-öø-ÿ'’\-]";
 const _cap = r"[A-ZÀ-ÖØ-Þ]";
 
@@ -10,7 +12,7 @@ const _cap = r"[A-ZÀ-ÖØ-Þ]";
 final _salutation = RegExp(
   '(?:^|[\\n\\t ])(?:Monsieur|MONSIEUR|Madame|MADAME|Mademoiselle|MADEMOISELLE|M OU MME|M ET MME|'
   'MME OU M|Mme|MME|Mlle|MLLE|Mr|MR|M\\.?)[ \\t]+'
-  '($_cap$_letter+(?:[ \\t]+$_cap$_letter+){1,2})(?=[ \\t]*(?:\\r?\\n|\$|,))',
+  '($_cap$_letter+(?:[ \\t]+$_cap$_letter+){1,2})(?=[ \\t]*(?:\\r?\\n|\$|,)|[ \\t]+(?:ET|OU|et|ou)[ \\t])',
 );
 
 /// Mots qui font de la ligne autre chose qu'un nom de personne.
@@ -101,4 +103,30 @@ String? readPaperPerson(String pText) {
   }
 
   return null;
+}
+
+/// Les deux premiers noms lus sur le papier : un compte joint ou un avis d'impôt à deux noms en
+/// porte deux, « M DUPONT Jean ET MME MARTIN Anne ». Le premier est celui de [readPaperPerson].
+List<String> readPaperPeople(String pText) {
+  final vHead = pText.length > 2000 ? pText.substring(0, 2000) : pText;
+  final vNames = <String>[];
+  for (final vMatch in _salutation.allMatches(vHead)) {
+    final vRaw = vMatch.group(1)!;
+    if (!_plausible(vRaw)) {
+      continue;
+    }
+    final vName = _titled(vRaw);
+    if (!vNames.any((pOther) => sameName(pOther, vName))) {
+      vNames.add(vName);
+    }
+    if (vNames.length == 2) {
+      break;
+    }
+  }
+  final vFirst = readPaperPerson(pText);
+  if (vFirst != null && !vNames.any((pOther) => sameName(pOther, vFirst))) {
+    vNames.insert(0, vFirst);
+  }
+
+  return vNames.take(2).toList();
 }

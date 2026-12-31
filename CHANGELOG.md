@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Rangement par personne : à la première ouverture, « Qui es-tu ? » demande ton nom ; à l'import, le nom lu sur un papier le range chez toi, chez un proche déjà connu, ou crée le proche d'office (bouton Annuler). Un papier à deux noms (compte joint, avis d'impôt du couple) se range chez les deux avec le même fichier, qui ne part qu'avec le dernier. Un papier sans nom va chez la personne affichée.
 - Captures : sur `main`, le plan des écrans est assemblé dans `docs/parcours.html` (une vignette par écran, reliée à l'écran d'où l'on y arrive).
 - Captures : un parcours automatique de l'appli sur le foyer fictif photographie chaque onglet et les écrans qu'on atteint depuis lui, et note les liens entre écrans (`flow.json`) pour dessiner le parcours.
 - Captures : chaque PR publie ses captures d'écran sur une branche d'aperçu, et « Mon emploi » (poste, contrat, pastilles) a sa capture.

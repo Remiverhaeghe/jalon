@@ -25,9 +25,13 @@ class JalonApp extends StatelessWidget {
     this.pcBridge,
     this.weeklySend,
     this.shareInbox,
+    this.askName = false,
   });
 
   final ItemsController items;
+
+  /// Pose « Qui es-tu ? » à la première ouverture (activé par `main`, pas en démonstration).
+  final bool askName;
 
   /// Réglages de l'appli ; sans eux, le thème suit le téléphone.
   final SettingsController? settings;
@@ -100,6 +104,7 @@ class JalonApp extends StatelessWidget {
             crashLog: crashLog,
             pcBridge: pcBridge,
             weeklySend: weeklySend,
+            askName: askName,
           ),
         ),
       ),
