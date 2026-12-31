@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Corriger mon poste : l'emploi, la convention et le coefficient ou groupe se choisissent dans des listes (conventions courantes avec leur numéro, emplois courants) tout en gardant la saisie libre ; le coefficient dépend de la convention : grille Syntec (niveau, ETAM ou cadre, position) ou groupes A à I de la Métallurgie, et il se vide quand la convention change de famille.
 - Archivage au PC : un papier dont la garde est finie peut être archivé d'un toucher (icône d'archive sur sa ligne) : son fichier part chiffré pour ta clé de récupération, puis quitte le téléphone seulement quand le PC l'a accepté. La fiche, le texte lu et les chiffres restent ; « Fichier archivé au PC » le dit, et l'icône inverse remet le fichier (celui que le script du PC a déchiffré).
 - Doublons : dans « Espace utilisé », un toucher cherche les fichiers identiques d'un même dossier (le même scan importé deux fois, comparés par empreinte SHA-256 sur le téléphone) et les fusionne : les papiers sont gardés, ils partagent un seul fichier et le fichier en trop est effacé.
 - PDF scannés allégés à l'import : un scan lourd sans texte (plus de 400 Ko par page, 30 pages au plus) est redessiné en JPEG et regroupé en un PDF plus léger ; la version allégée n'est gardée que si elle gagne au moins 20 %, et les PDF avec texte ne sont jamais touchés.
@@ -11,6 +12,7 @@
 
 ### Modifié
 
+- Contrôle de paie : plus de ligne vide au-dessus de la carte du poste (le crayon flotte dans le coin) et « Mes droits » aligné sur les autres icônes.
 - Cartes d'identité et passeports : le nom se lit sans formule de politesse (« Prénom(s) », « Nom d'usage » préféré au nom de naissance) et, à défaut, dans la zone lisible à la machine (`DUPONT<<JEAN<MARC`), pour ranger le papier chez la bonne personne.
 - Formulaire d'un abonnement ou d'un autre élément : une carte « Remplir depuis un document » en tête (contrat PDF, facture ou photo), à la création comme à la modification ; le numéro de client ou de contrat se lit aussi sur le document et remplit son champ.
 - Fiche d'un abonnement : un en-tête montre le fournisseur, le prix en grand, le prochain renouvellement avec son compte à rebours et le dernier jour pour résilier ; « Marquer payé » reste le seul grand bouton, les autres actions (prix, promotion, pause, report des rappels, modifier, résilier, arrêter, supprimer) passent en une rangée d'icônes.

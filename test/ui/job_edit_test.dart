@@ -36,6 +36,8 @@ void main() {
     await pTester.pumpAndSettle();
     await pTester.enterText(find.byKey(const Key('job-edit-convention')), 'Syntec');
     await pTester.enterText(find.byKey(const Key('job-edit-coefficient')), '170');
+    await pTester.tap(find.text('Corriger mon poste'));
+    await pTester.pumpAndSettle();
     await pTester.enterText(find.byKey(const Key('job-edit-entered')), '31/02/2022');
     await pTester.tap(find.byKey(const Key('job-edit-save')));
     await pTester.pump();
@@ -51,5 +53,57 @@ void main() {
     expect(vJob?.convention, 'Syntec');
     expect(vJob?.coefficient, '170');
     expect(vJob?.enteredOn, DateTime(2022, 9));
+  });
+
+  Future<SettingsController> openEdit(WidgetTester pTester, JobFacts pJob) async {
+    final vSettings = SettingsController(MemorySettingsStore({'jobs': {'': pJob.toJson()}}));
+    await vSettings.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(PayslipsScreen(settings: vSettings)));
+    await pTester.pump();
+    await pTester.tap(find.byKey(const Key('job-edit')));
+    await pTester.pumpAndSettle();
+
+    return vSettings;
+  }
+
+  testWidgets('Syntec : le coefficient se choisit dans la grille, avec sa position', (
+    pTester,
+  ) async {
+    await openEdit(pTester, JobFacts(asOf: DateTime(2026, 3), convention: 'Syntec (1486)'));
+
+    await pTester.tap(find.byKey(const Key('job-edit-coefficient')));
+    await pTester.pumpAndSettle();
+
+    expect(find.textContaining('Cadre · Position'), findsWidgets);
+  });
+
+  testWidgets('changer de convention vide le niveau qui ne va plus et propose les groupes', (
+    pTester,
+  ) async {
+    await openEdit(
+      pTester,
+      JobFacts(asOf: DateTime(2026, 3), convention: 'Syntec (1486)', coefficient: '170'),
+    );
+    DropdownMenu<String> level() =>
+        pTester.widget<DropdownMenu<String>>(find.byKey(const Key('job-edit-coefficient')));
+    expect(level().controller!.text, '170');
+
+    await pTester.enterText(find.byKey(const Key('job-edit-convention')), 'Métallurgie (3248)');
+    await pTester.pumpAndSettle();
+
+    expect(level().controller!.text, '');
+    await pTester.tap(find.byKey(const Key('job-edit-coefficient')));
+    await pTester.pumpAndSettle();
+    expect(find.text('Groupe C'), findsWidgets);
+  });
+
+  testWidgets('une convention sans liste laisse écrire le coefficient', (pTester) async {
+    await openEdit(pTester, JobFacts(asOf: DateTime(2026, 3), convention: 'Commerce de gros'));
+
+    expect(find.byType(DropdownMenu<String>), findsNWidgets(2));
+    expect(pTester.widget(find.byKey(const Key('job-edit-coefficient'))), isA<TextField>());
   });
 }

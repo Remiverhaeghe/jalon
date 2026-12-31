@@ -56,6 +56,9 @@ const _syntec = <ConventionLevel>[
 /// l'avenant 47), montants arrondis à l'euro comme publiés. Avant 2023, la grille n'est pas connue.
 final syntecOldScaleSince = DateTime(2023);
 
+/// Les niveaux de la grille Syntec en vigueur : ETAM d'abord, puis ingénieurs et cadres.
+List<ConventionLevel> get syntecLevels => _syntec;
+
 const _syntecOld = <ConventionLevel>[
   ConventionLevel(coefficient: 240, position: '1.1', minimumCents: 171500, isManager: false),
   ConventionLevel(coefficient: 250, position: '1.2', minimumCents: 174500, isManager: false),
