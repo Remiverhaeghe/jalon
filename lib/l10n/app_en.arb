@@ -1511,6 +1511,8 @@
   "errorYears": "Invalid number of years",
   "errorKm": "Invalid distance",
   "factAmount": "Amount",
+  "headerCancelBefore": "Cancel before {date}",
+  "@headerCancelBefore": {"placeholders": {"date": {"type": "String"}}},
   "factYearly": "Per year",
   "factMonthly": "Per month",
   "factTenYears": "Over 10 years",

@@ -16,7 +16,9 @@ import '../storage/file_sharer.dart';
 import '../storage/proof_store.dart';
 import 'due_text.dart';
 import 'family_shape.dart';
+import 'item_action_bar.dart';
 import 'item_changes_section.dart';
+import 'item_header.dart';
 import 'item_form_screen.dart';
 import 'promo_dialog.dart';
 import 'proof_viewer.dart';
@@ -100,13 +102,6 @@ class ItemDetailScreen extends StatelessWidget {
 
     return switch (pItem.family) {
       DueFamily.subscription => [
-        if (pItem.amountCents != null)
-          _Fact(
-            label: pTexts.factAmount,
-            value:
-                '${formatMoney(pItem.amountCents!, pLanguage: pLanguage)}'
-                '${pItem.period == null ? '' : ' · ${periodLabel(pTexts, pItem.period!)}'}',
-          ),
         if (subscriptionYearlyCents(pItem) > 0) ...[
           for (final (vLabel, vCents) in [
             (
@@ -482,6 +477,91 @@ class ItemDetailScreen extends StatelessWidget {
     }
   }
 
+  /// Les actions voisines de la fiche, en icônes : chacune garde son nom en infobulle.
+  List<ItemAction> _actions(BuildContext pContext, AppLocalizations pTexts, JalonItem pItem) {
+    final vSubscription = pItem.family == DueFamily.subscription && !pItem.stopped;
+    final vPaused = pItem.isPaused(items.now);
+
+    return [
+      if (pItem.family == DueFamily.upkeep && !pItem.stopped && pItem.everyKm != null)
+        ItemAction(
+          key: const Key('detail-odometer'),
+          icon: Icons.speed_outlined,
+          tooltip: pTexts.odometerButton,
+          onTap: () => _readOdometer(pContext, pItem),
+        ),
+      if (vSubscription && pItem.amountCents != null) ...[
+        ItemAction(
+          key: const Key('detail-price'),
+          icon: Icons.price_change_outlined,
+          tooltip: pTexts.priceChangeButton,
+          onTap: () => _changePrice(pContext, pItem),
+        ),
+        ItemAction(
+          key: const Key('detail-promo'),
+          icon: Icons.local_offer_outlined,
+          tooltip: hasPromo(pItem) ? pTexts.promoClear : pTexts.promoButton,
+          onTap: () => hasPromo(pItem)
+              ? items.save(pItem.copyWith(clearPromo: true))
+              : _setPromo(pContext, pItem),
+        ),
+      ],
+      if (vSubscription)
+        ItemAction(
+          key: const Key('detail-pause'),
+          icon: vPaused ? Icons.play_circle_outline : Icons.pause_circle_outline,
+          tooltip: vPaused ? pTexts.resumePayments : pTexts.pauseItem,
+          onTap: () =>
+              vPaused ? items.save(pItem.copyWith(clearPause: true)) : _pause(pContext, pItem),
+        ),
+      if (!pItem.stopped)
+        ItemAction(
+          key: const Key('snooze-button'),
+          icon: Icons.snooze_outlined,
+          tooltip: pTexts.snoozeButton,
+          onTap: () => _snooze(pContext, pItem),
+        ),
+      ItemAction(
+        key: const Key('detail-edit'),
+        icon: Icons.edit_outlined,
+        tooltip: pTexts.editItem,
+        onTap: () => Navigator.of(pContext).push(
+          MaterialPageRoute<void>(
+            builder: (_) => ItemFormScreen(items: items, family: pItem.family, existing: pItem),
+          ),
+        ),
+      ),
+      if (vSubscription)
+        ItemAction(
+          key: const Key('open-termination'),
+          icon: Icons.exit_to_app_outlined,
+          tooltip: pTexts.terminationOpen,
+          onTap: () => Navigator.of(pContext).push(
+            MaterialPageRoute<void>(
+              builder: (_) => TerminationScreen(
+                service: pItem.name,
+                today: items.now,
+                effective: nextRenewal(pItem, items.now),
+              ),
+            ),
+          ),
+        ),
+      ItemAction(
+        key: const Key('detail-stop'),
+        icon: pItem.stopped ? Icons.restart_alt : Icons.stop_circle_outlined,
+        tooltip: pItem.stopped ? pTexts.resumeItem : stopActionLabel(pTexts, pItem.family),
+        onTap: () => items.setStopped(pItem, pStopped: !pItem.stopped),
+      ),
+      ItemAction(
+        key: const Key('detail-delete'),
+        icon: Icons.delete_outline,
+        tooltip: pTexts.deleteItem,
+        danger: true,
+        onTap: () => _confirmDelete(pContext, pItem),
+      ),
+    ];
+  }
+
   @override
   Widget build(BuildContext pContext) {
     return ListenableBuilder(
@@ -509,17 +589,23 @@ class ItemDetailScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Row(
-              children: [
-                FamilyMark(family: pItem.family),
-                const SizedBox(width: 8),
-                Text(familyLabel(vTexts, pItem.family)),
-                if (pItem.stopped) ...[
-                  const SizedBox(width: 12),
-                  Text(stoppedLabel(vTexts, pItem.family), style: TextStyle(color: vColors.muted)),
+            if (pItem.family == DueFamily.subscription)
+              SubscriptionHeader(item: pItem, now: items.now)
+            else
+              Row(
+                children: [
+                  FamilyMark(family: pItem.family),
+                  const SizedBox(width: 8),
+                  Text(familyLabel(vTexts, pItem.family)),
+                  if (pItem.stopped) ...[
+                    const SizedBox(width: 12),
+                    Text(
+                      stoppedLabel(vTexts, pItem.family),
+                      style: TextStyle(color: vColors.muted),
+                    ),
+                  ],
                 ],
-              ],
-            ),
+              ),
             const SizedBox(height: 16),
             if (pItem.isPaused(items.now))
               _Fact(
@@ -556,86 +642,16 @@ class ItemDetailScreen extends StatelessWidget {
                 onPressed: () => _markDone(pContext, pItem),
                 child: Text(vTexts.markDone),
               ),
-              const SizedBox(height: 8),
-              if (pItem.everyKm != null) ...[
-                OutlinedButton(
-                  onPressed: () => _readOdometer(pContext, pItem),
-                  child: Text(vTexts.odometerButton),
-                ),
-                const SizedBox(height: 8),
-              ],
+              const SizedBox(height: 16),
             ],
-            if (pItem.family == DueFamily.subscription && !pItem.stopped) ...[
-              if (pItem.amountCents != null) ...[
-                FilledButton(onPressed: () => _markPaid(pItem), child: Text(vTexts.markPaid)),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  onPressed: () => _changePrice(pContext, pItem),
-                  child: Text(vTexts.priceChangeButton),
-                ),
-                const SizedBox(height: 8),
-                OutlinedButton(
-                  key: const Key('detail-promo'),
-                  onPressed: () => hasPromo(pItem)
-                      ? items.save(pItem.copyWith(clearPromo: true))
-                      : _setPromo(pContext, pItem),
-                  child: Text(hasPromo(pItem) ? vTexts.promoClear : vTexts.promoButton),
-                ),
-                const SizedBox(height: 8),
-              ],
-              OutlinedButton(
-                onPressed: () => pItem.isPaused(items.now)
-                    ? items.save(pItem.copyWith(clearPause: true))
-                    : _pause(pContext, pItem),
-                child: Text(pItem.isPaused(items.now) ? vTexts.resumePayments : vTexts.pauseItem),
-              ),
-              const SizedBox(height: 8),
+            if (pItem.family == DueFamily.subscription &&
+                !pItem.stopped &&
+                pItem.amountCents != null) ...[
+              FilledButton(onPressed: () => _markPaid(pItem), child: Text(vTexts.markPaid)),
+              const SizedBox(height: 16),
             ],
-            if (!pItem.stopped) ...[
-              OutlinedButton(
-                key: const Key('snooze-button'),
-                onPressed: () => _snooze(pContext, pItem),
-                child: Text(vTexts.snoozeButton),
-              ),
-              const SizedBox(height: 8),
-            ],
-            FilledButton.tonal(
-              onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(
-                  builder: (_) =>
-                      ItemFormScreen(items: items, family: pItem.family, existing: pItem),
-                ),
-              ),
-              child: Text(vTexts.editItem),
-            ),
+            ItemActionBar(actions: _actions(pContext, vTexts, pItem)),
             const SizedBox(height: 8),
-            if (pItem.family == DueFamily.subscription && !pItem.stopped) ...[
-              OutlinedButton(
-                key: const Key('open-termination'),
-                onPressed: () => Navigator.of(pContext).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => TerminationScreen(
-                      service: pItem.name,
-                      today: items.now,
-                      effective: nextRenewal(pItem, items.now),
-                    ),
-                  ),
-                ),
-                child: Text(vTexts.terminationOpen),
-              ),
-              const SizedBox(height: 8),
-            ],
-            OutlinedButton(
-              onPressed: () => items.setStopped(pItem, pStopped: !pItem.stopped),
-              child: Text(
-                pItem.stopped ? vTexts.resumeItem : stopActionLabel(vTexts, pItem.family),
-              ),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              onPressed: () => _confirmDelete(pContext, pItem),
-              child: Text(vTexts.deleteItem),
-            ),
           ],
         ),
       ),

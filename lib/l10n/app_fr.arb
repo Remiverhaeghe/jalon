@@ -1547,6 +1547,8 @@
   "errorYears": "Nombre d'années invalide",
   "errorKm": "Kilométrage invalide",
   "factAmount": "Montant",
+  "headerCancelBefore": "Résilier avant le {date}",
+  "@headerCancelBefore": {"placeholders": {"date": {"type": "String"}}},
   "factYearly": "Par an",
   "factMonthly": "Par mois",
   "factTenYears": "Sur 10 ans",
