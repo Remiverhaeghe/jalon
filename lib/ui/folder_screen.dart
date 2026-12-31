@@ -804,9 +804,7 @@ class FolderScreen extends StatelessWidget {
                     tooltip: pTexts.papersSendPc,
                     onPressed: () => _sendToPc(pContext, pPaper),
                   ),
-                if (pcBridge != null &&
-                    weeklySend != null &&
-                    isPastRetention(pPaper, papers.now))
+                if (pcBridge != null && weeklySend != null && isPastRetention(pPaper, papers.now))
                   IconButton(
                     key: Key('paper-offload-${pPaper.id}'),
                     icon: const Icon(Icons.archive_outlined),

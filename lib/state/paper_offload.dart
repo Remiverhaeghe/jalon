@@ -69,11 +69,7 @@ Future<bool> restorePaper(PapersController pPapers, Paper pPaper) async {
   return true;
 }
 
-Future<void> _replace(
-  PapersController pPapers,
-  String pPaperId,
-  Paper Function(Paper) pChange,
-) {
+Future<void> _replace(PapersController pPapers, String pPaperId, Paper Function(Paper) pChange) {
   final vData = pPapers.data;
 
   return pPapers.replaceAll(
