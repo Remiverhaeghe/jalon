@@ -4,6 +4,9 @@
 
 ### Modifié
 
+- Mon emploi : le simulateur de taux d'activité montre aussi les trimestres de retraite validés et la part des points complémentaires à ce taux.
+- Import par lot : les papiers déjà rangés (même sorte, même mois, même dossier) ou présents deux fois dans le lot sont décochés d'office.
+- Papiers périmés : en plus de les supprimer, un bouton les archive d'un coup.
 - Mon emploi : la fiche d'entretien se range d'elle-même dans un dossier « Entretien » de la personne (créé au besoin), avec les bulletins de l'année et les justificatifs de revenus réunis en PDF.
 - Import par lot : le message final signale le nombre de papiers sans texte lu et de sorte non reconnue, en plus de ce qui a été rempli, avec « Annuler » comme avant.
 - Papiers : une sélection multiple dans la liste d'un dossier (icône à côté de la recherche) pour archiver, ranger dans un autre dossier ou supprimer plusieurs papiers d'un coup, avec confirmation avant la suppression.

@@ -56,6 +56,9 @@ void main() {
     expect(find.byKey(const Key('batch-row-0')), findsOneWidget);
     expect(find.byKey(const Key('batch-row-1')), findsOneWidget);
 
+    // Le second bulletin du même mois est décoché d'office : on le recoche pour tout ranger
+    await pTester.tap(find.byKey(const Key('batch-row-1')));
+    await pTester.pump();
     await pTester.tap(find.byKey(const Key('batch-save')));
     await pTester.pumpAndSettle();
 
@@ -73,8 +76,7 @@ void main() {
       PaperFolder(id: 'p', name: 'Paul Fictif'),
     ]);
 
-    await pTester.tap(find.byKey(const Key('batch-row-1')));
-    await pTester.pump();
+    // Le second bulletin du même mois est un doublon : il est décoché d'office
     await pTester.tap(find.byKey(const Key('batch-save')));
     await pTester.pumpAndSettle();
 
@@ -138,6 +140,9 @@ void main() {
     ]);
 
     expect(find.byKey(const Key('batch-create-folders')), findsNothing);
+    // Le second bulletin du même mois est décoché d'office : on le recoche
+    await pTester.tap(find.byKey(const Key('batch-row-1')));
+    await pTester.pump();
     await pTester.tap(find.byKey(const Key('batch-save')));
     await pTester.pumpAndSettle();
 
