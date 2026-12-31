@@ -2,6 +2,10 @@
 
 ## Non publié
 
+### Ajouté
+
+- Espace utilisé : un écran dit la place que prennent les papiers sur le téléphone (voyant vert, orange à 1 Go, rouge à 2 Go), la part de chaque type, les dix plus gros fichiers et les papiers dont la garde est finie ; une carte d'accueil prévient au-delà de 1 Go, et « Santé de l'appli » en donne la taille. Rien n'est jamais supprimé d'office.
+
 ### Modifié
 
 - Papiers : le bouton et la fenêtre d'ordonnance disent « Mon ordonnance » sur son propre profil, au lieu de « Ordonnance de Moi ». Les cinq actions de l'écran (classeur, bilan, démarches, proches, bulletins) quittent la barre du haut, où le titre était coupé, pour une rangée d'icônes sous le titre.
