@@ -35,7 +35,11 @@ class _PrescriptionDialogState extends State<_PrescriptionDialog> {
     final vTexts = AppLocalizations.of(pContext);
 
     return AlertDialog(
-      title: Text(vTexts.prescriptionTitleFor(widget.child)),
+      title: Text(
+        widget.child == vTexts.profileMe
+            ? vTexts.prescriptionTitleMe
+            : vTexts.prescriptionTitleFor(widget.child),
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
