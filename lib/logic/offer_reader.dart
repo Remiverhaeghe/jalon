@@ -20,8 +20,7 @@ class OfferGuess {
   /// Jours de congés par an.
   final int? leaveDays;
 
-  bool get isEmpty =>
-      annualCents == null && months == null && percent == null && leaveDays == null;
+  bool get isEmpty => annualCents == null && months == null && percent == null && leaveDays == null;
 }
 
 /// Un montant (« 45 000 », « 45.000,50 », « 3750 ») suivi de € ou « euros ».
