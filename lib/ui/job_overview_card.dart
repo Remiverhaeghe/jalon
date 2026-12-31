@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
@@ -14,12 +15,14 @@ import '../logic/profit_share.dart';
 import '../logic/raise_request.dart';
 import '../logic/money.dart';
 import '../logic/payslip_digest.dart';
+import '../logic/work_contract.dart';
 import '../logic/payslip_job.dart';
 import '../logic/payslips.dart';
 import '../logic/rights_watch.dart';
 import '../logic/salary_trend.dart';
 import '../state/job_activity_store.dart';
 import '../state/papers_controller.dart';
+import '../state/work_contract_store.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'activity_simulator_screen.dart';
@@ -226,6 +229,8 @@ class JobOverviewCard extends StatelessWidget {
     );
     final vGrid = gridCatchUp(pJob: vJob, pSlips: slips, pActivityPercent: vActivity);
     final vRaise = raiseFacts(pStatus: vCareer, pGrid: vGrid, pNow: now);
+    final vContract = workContractOf(settings, ownerId);
+    final vTrialEnd = vContract?.trialEnd(vJob?.enteredOn);
     final vDigest = payslipDigest(slips);
     final vProfitLast = profitShareOfYear(slips, now.year - 1);
     final vLevelNow = vJob == null ? null : syntecLevel(vJob.coefficient);
@@ -409,6 +414,44 @@ class JobOverviewCard extends StatelessWidget {
                         vDigest.leaveDiffCenti! > 0 ? Colors.blue : Colors.blueGrey,
                         '${vDigest.leaveDiffCenti! > 0 ? '+' : '−'}${_days(vTexts, vDigest.leaveDiffCenti!.abs())}',
                         vTexts.jobCapLeaveDelta,
+                      ),
+                    if (vContract?.type != null)
+                      _stat(
+                        pContext,
+                        'job-pill-contract',
+                        Icons.assignment_outlined,
+                        Colors.indigo,
+                        vContract!.type == ContractType.cdi ? 'CDI' : 'CDD',
+                        vContract.endsOn == null
+                            ? vTexts.jobCapContract
+                            : DateFormat.yMMMd(vLanguage).format(vContract.endsOn!),
+                      ),
+                    if (vTrialEnd != null && vTrialEnd.isAfter(now))
+                      _stat(
+                        pContext,
+                        'job-pill-trial',
+                        Icons.hourglass_bottom,
+                        Colors.orange,
+                        DateFormat.yMMMd(vLanguage).format(vTrialEnd),
+                        vTexts.jobCapTrialEnd,
+                      ),
+                    if (vContract?.noticeMonths != null)
+                      _stat(
+                        pContext,
+                        'job-pill-notice',
+                        Icons.event_busy_outlined,
+                        Colors.blueGrey,
+                        vTexts.jobNoticeMonths(vContract!.noticeMonths!),
+                        vTexts.jobCapNotice,
+                      ),
+                    if (vContract?.weeklyHours != null)
+                      _stat(
+                        pContext,
+                        'job-pill-hours',
+                        Icons.schedule,
+                        Colors.teal,
+                        '${vContract!.weeklyHours} h',
+                        vTexts.jobCapHours,
                       ),
                     if (vOverview.leaveCurCenti != null)
                       _stat(

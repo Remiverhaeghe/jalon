@@ -22,6 +22,7 @@ import 'tax_notice.dart';
 import 'text_quality.dart';
 import 'product_sheet.dart';
 import 'payslip_job.dart';
+import 'work_contract.dart';
 import 'statement_findings.dart';
 import 'statement_pdf.dart' show BalanceCheck, checkLayoutBalances;
 import 'statement_text.dart';
@@ -185,6 +186,7 @@ class PaperReading {
     this.settlement,
     this.productSheet,
     this.payslipJob,
+    this.workContract,
     this.rentReceipt,
     this.leaseText = '',
     this.pension,
@@ -198,6 +200,9 @@ class PaperReading {
 
   /// Poste lu sur un bulletin (employeur, emploi, statut, coefficient, convention, entrée) ; null sinon.
   final JobFacts? payslipJob;
+
+  /// Essai, préavis, salaire et durée d'un contrat de travail ; null sinon.
+  final WorkContract? workContract;
 
   /// Loyer et charges d'une quittance, et le texte du papier pour retrouver le bail.
   final RentReceiptReading? rentReceipt;
@@ -454,6 +459,7 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
         vResult,
       _ => null,
     },
+    workContract: vKind == PaperKind.employmentContract ? readWorkContract(pText) : null,
     payslipJob: switch (vKind) {
       PaperKind.payslip when vPeriod != null => readPayslipJob(pText, vPeriod),
       PaperKind.employmentContract => readContractJob(pText),

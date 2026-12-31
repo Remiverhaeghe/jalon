@@ -19,6 +19,7 @@ import '../logic/invoice_match.dart';
 import 'items_controller.dart';
 import 'job_activity_store.dart';
 import 'leave_reminder.dart';
+import 'work_contract_store.dart';
 import 'papers_controller.dart';
 import 'search_reminder.dart';
 import 'settings_controller.dart';
@@ -47,6 +48,7 @@ enum PaperFill {
   homeInsurance,
   productSheet,
   contract,
+  workContract,
   rentPayment,
   pension,
   energyCheque,
@@ -180,6 +182,17 @@ Future<Set<PaperFill>> fillFromPaper({
     if (await _fillJob(pSettings, vOwner ?? '', pReading.payslipJob, pUndo)) {
       rDone.add(PaperFill.contract);
     }
+  }
+
+  final vWorkContract = pReading.workContract;
+  if (pPaper.kind == PaperKind.employmentContract && vWorkContract != null) {
+    final vOwner = pFolders
+        .where((pFolder) => pFolder.id == pPaper.folderId)
+        .map((pFolder) => pFolder.ownerId)
+        .firstOrNull;
+    final vUndoWork = await setWorkContract(pSettings, vOwner ?? '', vWorkContract);
+    pUndo?.add(vUndoWork);
+    rDone.add(PaperFill.workContract);
   }
 
   final vLife = pReading.lifeInsurance;
