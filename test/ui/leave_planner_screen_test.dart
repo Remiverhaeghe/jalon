@@ -4,6 +4,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:jalon/logic/payslips.dart';
 import 'package:jalon/state/job_activity_store.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/leave_planner_screen.dart';
 
 import '../support/fakes.dart';
