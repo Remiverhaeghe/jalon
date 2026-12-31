@@ -78,8 +78,10 @@ jobs:
             rm -rf docs/captures/flow
             cp -r test/captures/png/flow docs/captures/flow
             cp test/captures/png/flow.json docs/captures/flow.json
+            pip install --quiet pillow
+            python3 tool/parcours.py test/captures/png docs/parcours.html
           fi
-          git add docs/captures
+          git add docs/captures docs/parcours.html
           if git diff --cached --quiet; then
             echo "Captures déjà à jour"
             exit 0
