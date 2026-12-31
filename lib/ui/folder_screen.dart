@@ -14,6 +14,7 @@ import '../logic/statement_bank.dart';
 import '../logic/statement_pdf.dart';
 import '../logic/text_pdf.dart';
 import '../net/pc_link.dart';
+import '../state/paper_offload.dart';
 import '../state/paper_send.dart';
 import '../state/papers_controller.dart';
 import '../storage/file_sharer.dart';
@@ -24,6 +25,7 @@ import 'letter_text.dart';
 import 'letters_screen.dart';
 import 'paper_text.dart';
 import '../storage/pdf_pages.dart';
+import 'paper_offload_actions.dart';
 import 'pdf_viewer_screen.dart';
 import 'bank_badge.dart';
 import 'folder_heading.dart';
@@ -802,6 +804,22 @@ class FolderScreen extends StatelessWidget {
                     tooltip: pTexts.papersSendPc,
                     onPressed: () => _sendToPc(pContext, pPaper),
                   ),
+                if (pcBridge != null &&
+                    weeklySend != null &&
+                    isPastRetention(pPaper, papers.now))
+                  IconButton(
+                    key: Key('paper-offload-${pPaper.id}'),
+                    icon: const Icon(Icons.archive_outlined),
+                    tooltip: pTexts.papersOffload,
+                    onPressed: () => offloadPaperWithMessage(
+                      pContext,
+                      pPapers: papers,
+                      pPaper: pPaper,
+                      pWeekly: weeklySend!,
+                      pBridge: pcBridge!,
+                      pLink: pcLink,
+                    ),
+                  ),
                 IconButton(
                   key: Key('paper-read-${pPaper.id}'),
                   icon: const Icon(Icons.find_in_page_outlined),
@@ -809,6 +827,14 @@ class FolderScreen extends StatelessWidget {
                   onPressed: () => _read(pContext, pPaper),
                 ),
               ],
+              if (pPaper.offloaded && papers.proofs != null)
+                IconButton(
+                  key: Key('paper-restore-${pPaper.id}'),
+                  icon: const Icon(Icons.unarchive_outlined),
+                  tooltip: pTexts.papersRestore,
+                  onPressed: () =>
+                      fireAndLog('remise du fichier archivé', restorePaper(papers, pPaper)),
+                ),
               IconButton(
                 key: Key('paper-delete-${pPaper.id}'),
                 icon: const Icon(Icons.delete_outline),
@@ -919,14 +945,17 @@ class FolderScreen extends StatelessWidget {
   /// Sous le papier : l'absence de fichier et la durée de conservation, quand il y en a une.
   Widget? _paperSubtitle(AppLocalizations pTexts, Paper pPaper, {bool pDuplicate = false}) {
     final vLast = keepUntil(pPaper);
-    if (pPaper.proof != null && vLast == null && !pDuplicate) {
-      return null;
+    if ((pPaper.proof != null || pPaper.offloaded) && vLast == null && !pDuplicate) {
+      return pPaper.offloaded ? Text(pTexts.papersOffloaded) : null;
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (pPaper.proof == null) Text(pTexts.papersNoFile),
+        if (pPaper.offloaded)
+          Text(pTexts.papersOffloaded, key: Key('paper-offloaded-${pPaper.id}'))
+        else if (pPaper.proof == null)
+          Text(pTexts.papersNoFile),
         if (pDuplicate)
           Text(
             pPaper.kind == PaperKind.bankStatement
