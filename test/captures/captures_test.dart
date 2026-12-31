@@ -37,7 +37,7 @@ import 'demo.dart';
 
 /// Polices : Barlow de l'appli et Roboto, MaterialIcons du SDK. Sans elles, les tests dessinent
 /// des carrés à la place du texte.
-Future<void> _loadFonts() async {
+Future<void> loadCaptureFonts() async {
   final vRoot = Platform.environment['FLUTTER_ROOT'];
   if (vRoot == null) {
     fail('FLUTTER_ROOT doit pointer vers le SDK Flutter pour charger les polices');
@@ -66,7 +66,7 @@ Future<void> _loadFonts() async {
   await vBarlow.load();
 }
 
-Future<void> _capture(String pName) =>
+Future<void> captureScreen(String pName) =>
     expectLater(find.byType(MaterialApp), matchesGoldenFile('png/$pName.png'));
 
 Future<void> _open(WidgetTester pTester, {ThemeMode pTheme = ThemeMode.dark}) async {
@@ -91,18 +91,18 @@ Future<void> _open(WidgetTester pTester, {ThemeMode pTheme = ThemeMode.dark}) as
 }
 
 void main() {
-  setUpAll(_loadFonts);
+  setUpAll(loadCaptureFonts);
 
   testWidgets('accueil sombre', (pTester) async {
     await _open(pTester);
 
-    await _capture('01-accueil');
+    await captureScreen('01-accueil');
   });
 
   testWidgets('accueil clair', (pTester) async {
     await _open(pTester, pTheme: ThemeMode.light);
 
-    await _capture('02-accueil-clair');
+    await captureScreen('02-accueil-clair');
   });
 
   testWidgets('fiche d\'un abonnement', (pTester) async {
@@ -116,7 +116,7 @@ void main() {
     await pTester.tap(find.text('Streaming vidéo').first);
     await pTester.pumpAndSettle();
 
-    await _capture('03-abonnement');
+    await captureScreen('03-abonnement');
   });
 
   testWidgets('fiche d\'un entretien au kilomètre', (pTester) async {
@@ -130,7 +130,7 @@ void main() {
     await pTester.tap(find.text('Vidange').first);
     await pTester.pumpAndSettle();
 
-    await _capture('04-entretien');
+    await captureScreen('04-entretien');
   });
 
   testWidgets('économie d\'un abonnement résilié', (pTester) async {
@@ -144,7 +144,7 @@ void main() {
     await pTester.tap(find.text('Abonnement de sport'));
     await pTester.pumpAndSettle();
 
-    await _capture('05-economie');
+    await captureScreen('05-economie');
   });
 
   testWidgets('calendrier', (pTester) async {
@@ -153,7 +153,7 @@ void main() {
     await pTester.tap(find.byTooltip('Calendrier'));
     await pTester.pumpAndSettle();
 
-    await _capture('06-calendrier');
+    await captureScreen('06-calendrier');
   });
 
   testWidgets('relevés de compte', (pTester) async {
@@ -178,7 +178,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('statements-pick')));
     await pTester.pumpAndSettle();
 
-    await _capture('07-releves');
+    await captureScreen('07-releves');
   });
 
   testWidgets('récupérer du PC', (pTester) async {
@@ -211,7 +211,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('statements-from-pc')));
     await pTester.pumpAndSettle();
 
-    await _capture('09-recuperer-pc');
+    await captureScreen('09-recuperer-pc');
   });
 
   testWidgets('analyses avec la roue de l\'année', (pTester) async {
@@ -232,7 +232,7 @@ void main() {
     );
     await pTester.pumpAndSettle();
 
-    await _capture('10-analyses-roue');
+    await captureScreen('10-analyses-roue');
   });
 
   testWidgets('sauvegarde avec le rond d\'envoi au PC', (pTester) async {
@@ -271,7 +271,7 @@ void main() {
     );
     await pTester.pumpAndSettle();
 
-    await _capture('11-sauvegarde-pc');
+    await captureScreen('11-sauvegarde-pc');
   });
 
   testWidgets('contacts', (pTester) async {
@@ -315,7 +315,7 @@ void main() {
     );
     await pTester.pumpAndSettle();
 
-    await _capture('08-contacts');
+    await captureScreen('08-contacts');
   });
 
   Future<void> screen(WidgetTester pTester, Widget pHome) async {
@@ -351,7 +351,7 @@ void main() {
     await vSettings.setNetWorthGoal(7000000);
     await screen(pTester, HoldingsScreen(settings: vSettings, now: demoNow));
 
-    await _capture('12-patrimoine');
+    await captureScreen('12-patrimoine');
   });
 
   testWidgets('retraite avec son feu', (pTester) async {
@@ -367,7 +367,7 @@ void main() {
     );
     await screen(pTester, RetirementScreen(settings: vSettings));
 
-    await _capture('13-retraite');
+    await captureScreen('13-retraite');
   });
 
   testWidgets('estimation de l\'impôt', (pTester) async {
@@ -380,7 +380,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('tax-run')));
     await pTester.pumpAndSettle();
 
-    await _capture('14-impot');
+    await captureScreen('14-impot');
   });
 
   testWidgets('accueil avec le cap du mois', (pTester) async {
@@ -406,6 +406,6 @@ void main() {
     await pTester.pumpWidget(JalonApp(items: vItems, settings: vSettings));
     await pTester.pumpAndSettle();
 
-    await _capture('15-cap-du-mois');
+    await captureScreen('15-cap-du-mois');
   });
 }

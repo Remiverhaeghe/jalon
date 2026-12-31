@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Captures : chaque PR publie ses captures d'écran sur une branche d'aperçu, et « Mon emploi » (poste, contrat, pastilles) a sa capture.
 - Photos : un papier photographié de travers qui ne se lit pas est retourné d'un quart de tour, jusqu'aux quatre sens, et la lecture la plus fournie est gardée.
 - Mon emploi : une pastille « Contrôle » confronte le contrat, le dernier bulletin et la grille de la convention (salaire, minimum, temps de travail) et liste les écarts d'un appui.
 - Papiers : « Lire ce papier » montre une pastille par valeur réellement lue (montants, dates, employeur, contrat, loyer, pension…) et un voyant vert, orange ou rouge pour la fiabilité de la lecture.

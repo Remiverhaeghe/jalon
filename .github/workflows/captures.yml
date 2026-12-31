@@ -84,6 +84,20 @@ jobs:
           git commit -m "docs : captures régénérées"
           git push origin HEAD:main
 
+      - name: Aperçu des captures de la branche
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        run: |
+          rm -rf /tmp/apercu && mkdir -p /tmp/apercu
+          cp test/captures/png/*.png /tmp/apercu/
+          cd /tmp/apercu
+          git init -q
+          git config user.name Remiverhaeghe
+          git config user.email remi.verhaeghe59@gmail.com
+          git checkout -q -b "apercu-${{ github.head_ref }}"
+          git add .
+          git commit -q -m "captures de ${{ github.head_ref }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" "HEAD:refs/heads/apercu-${{ github.head_ref }}"
+
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
