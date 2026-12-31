@@ -150,13 +150,7 @@ Future<void> _record(
 }) async {
   final vId = '${(_nodes.length + 1).toString().padLeft(3, '0')}-${_slug(pTitle)}';
   await _capture!('flow/$vId');
-  _nodes.add({
-    'id': vId,
-    'title': pTitle,
-    'parent': pParent,
-    'kind': pKind,
-    'tap': ?pTap,
-  });
+  _nodes.add({'id': vId, 'title': pTitle, 'parent': pParent, 'kind': pKind, 'tap': ?pTap});
 }
 
 Future<void> _explore(WidgetTester pTester, String pParent, int pDepth) async {
