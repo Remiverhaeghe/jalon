@@ -2005,7 +2005,7 @@
   "yearBudgetSpouseHelp": "Si une partie des loyers est déclarée par votre conjoint, qui a son propre taux : l'estimation les répartit.",
   "yearBudgetUseEstimate": "Utiliser l'estimation : {amount} par mois",
   "@yearBudgetUseEstimate": {"placeholders": {"amount": {"type": "String"}}},
-  "yearBudgetHint": "Montants notés dans Jalon, sans hausse de prix : abonnements trimestriels ou annuels de 50 € et plus, entretiens au coût moyen de leurs passages.",
+  "yearBudgetHint": "Sans hausse de prix. Abonnements de 50 € et plus, entretiens au coût moyen.",
   "receiptsTitle": "Dons et crédits d'impôt",
   "receiptsEmpty": "Range ici tes reçus de dons, d'emploi à domicile et de garde d'enfant : le total de l'année et la case de la déclaration sont prêts au printemps.",
   "receiptsOfYear": "Année {year}",
