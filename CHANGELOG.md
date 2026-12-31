@@ -13,6 +13,9 @@
 ### Modifié
 
 - Contrôle de paie : plus de ligne vide au-dessus de la carte du poste (le crayon flotte dans le coin) et « Mes droits » aligné sur les autres icônes.
+- Textes d'aide : le « + » pour déplier disparaît sur tous les écrans, les explications s'affichent en entier et les treize plus longues sont réduites à une ou deux phrases.
+- Acompte d'impôt : la fenêtre a un titre court (« Acompte d'impôt ») et des explications réduites à une phrase chacune.
+- Budget de l'année : le rappel sous la liste tient en une ligne affichée en entier, sans le « + » pour le déplier.
 - Cartes d'identité et passeports : le nom se lit sans formule de politesse (« Prénom(s) », « Nom d'usage » préféré au nom de naissance) et, à défaut, dans la zone lisible à la machine (`DUPONT<<JEAN<MARC`), pour ranger le papier chez la bonne personne.
 - Formulaire d'un abonnement ou d'un autre élément : une carte « Remplir depuis un document » en tête (contrat PDF, facture ou photo), à la création comme à la modification ; le numéro de client ou de contrat se lit aussi sur le document et remplit son champ.
 - Fiche d'un abonnement : un en-tête montre le fournisseur, le prix en grand, le prochain renouvellement avec son compte à rebours et le dernier jour pour résilier ; « Marquer payé » reste le seul grand bouton, les autres actions (prix, promotion, pause, report des rappels, modifier, résilier, arrêter, supprimer) passent en une rangée d'icônes.
