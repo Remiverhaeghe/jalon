@@ -11,6 +11,7 @@
 
 ### Modifié
 
+- Demander une augmentation : les arguments tirés des bulletins (ancienneté, temps sans hausse, grille contre salaire) s'affichent en cartes à garder ou retirer d'un geste, une demande chiffrée (+3, +5 ou +8 %) se choisit, et le message se met à jour en direct.
 - Formulaire d'un abonnement ou d'un autre élément : une carte « Remplir depuis un document » en tête (contrat PDF, facture ou photo), à la création comme à la modification ; le numéro de client ou de contrat se lit aussi sur le document et remplit son champ.
 - Fiche d'un abonnement : un en-tête montre le fournisseur, le prix en grand, le prochain renouvellement avec son compte à rebours et le dernier jour pour résilier ; « Marquer payé » reste le seul grand bouton, les autres actions (prix, promotion, pause, report des rappels, modifier, résilier, arrêter, supprimer) passent en une rangée d'icônes.
 - Accueil : « Organiser l'accueil » passe dans la barre du haut (icône de réglages, à côté du calendrier et de la recherche) et disparaît du bas de la page ; dans la carte « À faire maintenant », le nom de l'échéance ne se coupe plus au milieu d'un mot.
