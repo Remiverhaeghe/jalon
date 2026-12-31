@@ -4,7 +4,7 @@
 
 ### Modifié
 
-- Papiers : le bouton et la fenêtre d'ordonnance disent « Mon ordonnance » sur son propre profil, au lieu de « Ordonnance de Moi ».
+- Papiers : le bouton et la fenêtre d'ordonnance disent « Mon ordonnance » sur son propre profil, au lieu de « Ordonnance de Moi ». Les cinq actions de l'écran (classeur, bilan, démarches, proches, bulletins) quittent la barre du haut, où le titre était coupé, pour une rangée d'icônes sous le titre.
 - Captures : sur `main`, le plan des écrans est assemblé dans `docs/parcours.html` (une vignette par écran, reliée à l'écran d'où l'on y arrive).
 - Captures : un parcours automatique de l'appli sur le foyer fictif photographie chaque onglet et les écrans qu'on atteint depuis lui, et note les liens entre écrans (`flow.json`) pour dessiner le parcours.
 - Captures : chaque PR publie ses captures d'écran sur une branche d'aperçu, et « Mon emploi » (poste, contrat, pastilles) a sa capture.

@@ -386,24 +386,22 @@ class PapersScreen extends StatelessWidget {
     );
   }
 
-  @override
-  Widget build(BuildContext pContext) {
-    final vTexts = AppLocalizations.of(pContext);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(vTexts.papersTitle),
-        actions: [
-          IconButton(
+  /// Les actions de l'écran en une rangée d'icônes sous le titre.
+  Widget _actionBar(BuildContext pContext, AppLocalizations pTexts) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+          IconButton.filledTonal(
             key: const Key('import-classeur'),
             icon: const Icon(Icons.drive_folder_upload_outlined),
-            tooltip: vTexts.classeurImport,
+            tooltip: pTexts.classeurImport,
             onPressed: () => importClasseur(pContext, papers, pickFile, pItems: items),
           ),
-          IconButton(
+          IconButton.filledTonal(
             key: const Key('open-year-summary'),
             icon: const Icon(Icons.summarize_outlined),
-            tooltip: vTexts.yearSummaryOpen,
+            tooltip: pTexts.yearSummaryOpen,
             onPressed: () => Navigator.of(pContext).push(
               MaterialPageRoute<void>(
                 builder: (_) => YearSummaryScreen(
@@ -418,17 +416,17 @@ class PapersScreen extends StatelessWidget {
               ),
             ),
           ),
-          IconButton(
+          IconButton.filledTonal(
             key: const Key('new-procedure'),
             icon: const Icon(Icons.playlist_add_check),
-            tooltip: vTexts.procTitle,
+            tooltip: pTexts.procTitle,
             onPressed: () => _newProcedure(pContext),
           ),
           if (settings case final SettingsController vSettings)
-            IconButton(
+            IconButton.filledTonal(
               key: const Key('open-people'),
               icon: const Icon(Icons.groups_outlined),
-              tooltip: vTexts.peopleOpen,
+              tooltip: pTexts.peopleOpen,
               onPressed: () => Navigator.of(pContext).push(
                 MaterialPageRoute<void>(
                   builder: (_) => PeopleScreen(settings: vSettings, papers: papers),
@@ -436,10 +434,10 @@ class PapersScreen extends StatelessWidget {
               ),
             ),
           if (settings case final SettingsController vSettings)
-            IconButton(
+            IconButton.filledTonal(
               key: const Key('open-payslips'),
               icon: const Icon(Icons.fact_check_outlined),
-              tooltip: vTexts.payslipsTitle,
+              tooltip: pTexts.payslipsTitle,
               onPressed: () => Navigator.of(pContext).push(
                 MaterialPageRoute<void>(
                   builder: (_) => PayslipsScreen(
@@ -450,8 +448,16 @@ class PapersScreen extends StatelessWidget {
                 ),
               ),
             ),
-        ],
-      ),
+      ],
+    ),
+  );
+
+  @override
+  Widget build(BuildContext pContext) {
+    final vTexts = AppLocalizations.of(pContext);
+
+    return Scaffold(
+      appBar: AppBar(title: Text(vTexts.papersTitle)),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('new-folder'),
         onPressed: () => _newFolder(pContext),
@@ -469,6 +475,7 @@ class PapersScreen extends StatelessWidget {
             return Column(
               children: [
                 ?vPicker,
+                _actionBar(pContext, vTexts),
                 Expanded(
                   child: Center(
                     child: EmptyNote(
@@ -486,6 +493,7 @@ class PapersScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 96),
             children: [
               ?vPicker,
+              _actionBar(pContext, vTexts),
               if (vChild != null) _vaccineButton(pContext, vTexts, vChild),
               if (vChild == null)
                 if (_viewedAdult(vTexts) case final Profile vAdult)
