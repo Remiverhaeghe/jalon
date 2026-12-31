@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
+import '../logic/fire_and_log.dart';
 import '../logic/folder_groups.dart';
 import '../logic/paper_tree.dart';
 import '../logic/procedures.dart';
@@ -12,6 +13,7 @@ import '../state/items_controller.dart';
 import '../state/budget_alert_refresh.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/viewed_folder.dart';
 import '../state/weekly_send_runner.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pc_bridge_store.dart';
@@ -480,6 +482,15 @@ class PapersScreen extends StatelessWidget {
         listenable: Listenable.merge([papers, ?items]),
         builder: (pBuilder, _) {
           final vFolders = papers.foldersOfView(items?.view ?? const ProfileView.all());
+          if (items != null && vFolders.isEmpty) {
+            // Un proche sans dossier : il se crée seul, sans attendre un geste
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => fireAndLog(
+                'dossier du proche affiché',
+                ensureViewedFolder(papers, items!.view, settings?.profiles ?? const []),
+              ),
+            );
+          }
           final vChild = _viewedChild();
           final vPicker = _picker();
           final vGroups = groupFoldersByOwner(vFolders, settings?.profiles ?? const []);
