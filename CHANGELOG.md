@@ -4,6 +4,9 @@
 
 ### Modifié
 
+- Papiers : choisir un proche qui n'a pas encore de dossier crée son dossier tout seul, à son nom ; il suffit de changer de personne pour voir (et importer) ses documents.
+- Ordonnance : on la photographie (ou on choisit une photo) et la fenêtre se remplit seule avec le traitement, la durée, le nombre de renouvellements et la date de l'ordonnance, à vérifier avant de programmer. Un rappel part pour chaque période, et pour la dernière celui de revoir le médecin pour une nouvelle ordonnance. La photo n'est pas gardée.
+- Papiers : le bouton et la fenêtre d'ordonnance disent « Mon ordonnance » sur son propre profil, au lieu de « Ordonnance de Moi ». Les cinq actions de l'écran (classeur, bilan, démarches, proches, bulletins) quittent la barre du haut, où le titre était coupé, pour une rangée d'icônes sous le titre.
 - Papiers : le bouton et la fenêtre d'ordonnance disent « Mon ordonnance » sur son propre profil, au lieu de « Ordonnance de Moi ». Les cinq actions de l'écran (classeur, bilan, démarches, proches, bulletins) quittent la barre du haut, où le titre était coupé, pour une rangée d'icônes sous le titre.
 - Accueil : une carte « À faire maintenant » en haut montre l'échéance la plus pressante, avec la roue en petit à côté ; elle ne se répète plus dans la liste.
 - Barre du bas : l'onglet « Maison et voiture » s'appelle « Maison » pour tenir sur une ligne, ce qui aligne icônes et textes des cinq onglets (le titre de l'écran garde le nom complet).
