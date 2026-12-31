@@ -20,6 +20,7 @@ class Holding {
     this.updatedOn,
     this.openedOn,
     this.beneficiaryOn,
+    this.reference,
   });
 
   final String id;
@@ -41,6 +42,10 @@ class Holding {
   /// Jour où la clause bénéficiaire d'une assurance vie a été relue ; null tant qu'elle ne l'a pas été.
   final DateTime? beneficiaryOn;
 
+  /// Les quatre derniers chiffres du numéro de compte lu sur un relevé ; sert à reconnaître le même
+  /// compte d'un relevé à l'autre. Jamais le numéro entier.
+  final String? reference;
+
   /// Le même compte avec la clause bénéficiaire relue le jour [pDay].
   Holding beneficiaryChecked(DateTime pDay) => Holding(
     id: id,
@@ -49,6 +54,7 @@ class Holding {
     cents: cents,
     ownerId: ownerId,
     place: place,
+    reference: reference,
     updatedOn: updatedOn,
     openedOn: openedOn,
     beneficiaryOn: DateTime(pDay.year, pDay.month, pDay.day),
@@ -61,6 +67,7 @@ class Holding {
     cents: cents,
     ownerId: ownerId,
     place: place,
+    reference: reference,
     updatedOn: DateTime(pDay.year, pDay.month, pDay.day),
     openedOn: openedOn,
     beneficiaryOn: beneficiaryOn,
@@ -74,6 +81,7 @@ class Holding {
     cents: pCents,
     ownerId: ownerId,
     place: place,
+    reference: reference,
     updatedOn: DateTime(pDay.year, pDay.month, pDay.day),
     openedOn: openedOn,
   );
@@ -88,6 +96,7 @@ class Holding {
     if (updatedOn != null) 'on': updatedOn!.toIso8601String().substring(0, 10),
     if (openedOn != null) 'open': openedOn!.toIso8601String().substring(0, 10),
     if (beneficiaryOn != null) 'ben': beneficiaryOn!.toIso8601String().substring(0, 10),
+    if (reference != null) 'ref': reference,
   };
 
   static Holding? fromJson(Object? pJson) {
@@ -112,6 +121,7 @@ class Holding {
       updatedOn: pJson['on'] is String ? DateTime.tryParse(pJson['on'] as String) : null,
       openedOn: pJson['open'] is String ? DateTime.tryParse(pJson['open'] as String) : null,
       beneficiaryOn: pJson['ben'] is String ? DateTime.tryParse(pJson['ben'] as String) : null,
+      reference: pJson['ref'] is String ? pJson['ref'] as String : null,
     );
   }
 }
