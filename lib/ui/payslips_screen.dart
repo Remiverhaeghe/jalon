@@ -13,16 +13,26 @@ import '../logic/profiles.dart';
 import '../logic/statement.dart';
 import '../state/job_store.dart';
 import '../state/papers_controller.dart';
+import '../net/pc_link.dart';
 import '../state/settings_controller.dart';
+import '../storage/pc_bridge_store.dart';
 import 'borne_mark.dart';
 import 'expandable_text.dart';
 import 'job_card.dart';
 import 'job_edit_dialog.dart';
+import 'paper_import.dart';
 
 /// Contrôle des bulletins de paie : on saisit ce qu'on lit sur chacun, l'écran signale ce qui bouge
 /// d'un mois sur l'autre (taux, primes, congés). Les bulletins restent sur le téléphone.
 class PayslipsScreen extends StatelessWidget {
-  const PayslipsScreen({super.key, required this.settings, this.papers, this.statementLines});
+  const PayslipsScreen({
+    super.key,
+    required this.settings,
+    this.papers,
+    this.statementLines,
+    this.pcBridge,
+    this.pcLink = const HttpPcLink(),
+  });
 
   final SettingsController settings;
 
@@ -31,6 +41,10 @@ class PayslipsScreen extends StatelessWidget {
 
   /// Lignes des relevés rangés, lues en arrière-plan : le salaire de chaque bulletin y est cherché.
   final Future<List<StatementLine>>? statementLines;
+
+  /// Pont PC : les bulletins posés sur l'ordinateur peuvent être pris directement.
+  final PcBridgeStore? pcBridge;
+  final PcLink pcLink;
 
   bool _hasPaper(DateTime pPeriod) =>
       papers?.data.papers.any(
@@ -141,7 +155,50 @@ class PayslipsScreen extends StatelessWidget {
     };
   }
 
+  /// Un bulletin s'ajoute d'abord tout seul, d'après son document ; la saisie à la main reste en
+  /// secours. Sans dossier de papiers, on saisit directement.
   Future<void> _add(BuildContext pContext) async {
+    final vPapers = papers;
+    if (vPapers == null) {
+      return _addByHand(pContext);
+    }
+    final vTexts = AppLocalizations.of(pContext);
+    final vChoice = await showModalBottomSheet<bool>(
+      context: pContext,
+      builder: (pSheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const Key('payslip-add-import'),
+              leading: const Icon(Icons.auto_awesome_outlined),
+              title: Text(vTexts.payslipsAddImport),
+              subtitle: Text(vTexts.payslipsAddImportHint),
+              onTap: () => Navigator.pop(pSheet, true),
+            ),
+            ListTile(
+              key: const Key('payslip-add-manual'),
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(vTexts.payslipsAddManual),
+              onTap: () => Navigator.pop(pSheet, false),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (vChoice == null || !pContext.mounted) {
+      return;
+    }
+    if (vChoice) {
+      await importPaper(pContext, vPapers, settings: settings, pcBridge: pcBridge, pcLink: pcLink);
+
+      return;
+    }
+
+    return _addByHand(pContext);
+  }
+
+  Future<void> _addByHand(BuildContext pContext) async {
     final vSlip = await showDialog<PayslipFacts>(
       context: pContext,
       builder: (_) => _PayslipDialog(now: DateTime.now()),

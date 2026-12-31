@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Où placer mon argent : le solde, les dépenses par mois et le versement prévu se remplissent seuls d'après tes comptes suivis et tes relevés rangés (moyenne des trois derniers mois, versement = la moitié de ce qui reste) ; ce que tu as saisi n'est jamais écrasé, et « Annuler » vide les champs remplis.
+- Contrôle de paie : « Ajouter un bulletin » propose d'abord d'importer le document (lu et rempli tout seul, avec « Annuler »), la saisie à la main reste en secours.
 - Et si j'allais ailleurs… : les compétences de l'offre (repérées sur le document, retirées ou ajoutées à la main, gardées avec l'offre) et une passerelle avec Tremplin : le bouton « Tremplin » reprend l'offre posée dans le dossier `a-envoyer` du PC (format `docs/echange-offre.md`).
 - Et si j'allais ailleurs… : la proposition d'embauche (PDF ou photo) se lit toute seule (brut annuel ou mensuel, treizième mois, taux d'activité, congés) et remplit le formulaire, avec « Annuler » ; trois indicateurs en plus une fois l'offre saisie (écart par an, valeur des jours de congés d'écart, brut horaire) ; les deux champs d'avantages passent chacun sur une ligne pour ne plus être coupés.
 - Archivage au PC : un papier dont la garde est finie peut être archivé d'un toucher (icône d'archive sur sa ligne) : son fichier part chiffré pour ta clé de récupération, puis quitte le téléphone seulement quand le PC l'a accepté. La fiche, le texte lu et les chiffres restent ; « Fichier archivé au PC » le dit, et l'icône inverse remet le fichier (celui que le script du PC a déchiffré).

@@ -334,7 +334,7 @@ class MoneyOverviewScreen extends StatelessWidget {
               pTitle: vTexts.placementOpen,
               pValue:
                   '${vTexts.placementLivretA} ${(settings.placementRates.first.rateBp / 100).toStringAsFixed(2)} %',
-              pOnTap: () => open(() => PlacementScreen(settings: settings)),
+              pOnTap: () => open(() => PlacementScreen(settings: settings, papers: papers)),
             ),
             _tile(
               pContext,
