@@ -147,12 +147,7 @@ Future<int> addPrescriptionReminder(
   final vLabel = pLabel.trim();
 
   return _addTodos(pPapers, pChild, [
-    for (final vStep in prescriptionSteps(
-      pStart ?? pPapers.now,
-      pMonths,
-      pRenewals,
-      pPapers.now,
-    ))
+    for (final vStep in prescriptionSteps(pStart ?? pPapers.now, pMonths, pRenewals, pPapers.now))
       (
         pRenewals > 0 && vStep.last
             ? pTexts.prescriptionDoctor(vLabel, prescriptionStamp(vStep.end))

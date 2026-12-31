@@ -24,7 +24,10 @@ void main() {
     final vPapers = PapersController(MemoryPaperStore());
     await vPapers.load();
 
-    expect(await ensureViewedFolder(vPapers, const ProfileView.only(Profile.meId), vProfiles), isFalse);
+    expect(
+      await ensureViewedFolder(vPapers, const ProfileView.only(Profile.meId), vProfiles),
+      isFalse,
+    );
     expect(await ensureViewedFolder(vPapers, const ProfileView.all(), vProfiles), isFalse);
     expect(await ensureViewedFolder(vPapers, const ProfileView.only('x'), vProfiles), isFalse);
     expect(vPapers.folders, isEmpty);
