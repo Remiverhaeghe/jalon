@@ -2,8 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/profiles.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/viewed_folder.dart';
+import 'package:jalon/storage/paper_store.dart';
 
-import '../support/fakes.dart';
 
 void main() {
   const vProfiles = [Profile(id: 'p1', name: 'Anne Exemple')];
