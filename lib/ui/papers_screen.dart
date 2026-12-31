@@ -392,62 +392,62 @@ class PapersScreen extends StatelessWidget {
     child: Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
       children: [
-          IconButton.filledTonal(
-            key: const Key('import-classeur'),
-            icon: const Icon(Icons.drive_folder_upload_outlined),
-            tooltip: pTexts.classeurImport,
-            onPressed: () => importClasseur(pContext, papers, pickFile, pItems: items),
+        IconButton.filledTonal(
+          key: const Key('import-classeur'),
+          icon: const Icon(Icons.drive_folder_upload_outlined),
+          tooltip: pTexts.classeurImport,
+          onPressed: () => importClasseur(pContext, papers, pickFile, pItems: items),
+        ),
+        IconButton.filledTonal(
+          key: const Key('open-year-summary'),
+          icon: const Icon(Icons.summarize_outlined),
+          tooltip: pTexts.yearSummaryOpen,
+          onPressed: () => Navigator.of(pContext).push(
+            MaterialPageRoute<void>(
+              builder: (_) => YearSummaryScreen(
+                papers: papers,
+                settings: settings,
+                folderIds: {
+                  for (final vF in papers.foldersOfView(items?.view ?? const ProfileView.all()))
+                    vF.id,
+                },
+                now: papers.now,
+              ),
+            ),
           ),
+        ),
+        IconButton.filledTonal(
+          key: const Key('new-procedure'),
+          icon: const Icon(Icons.playlist_add_check),
+          tooltip: pTexts.procTitle,
+          onPressed: () => _newProcedure(pContext),
+        ),
+        if (settings case final SettingsController vSettings)
           IconButton.filledTonal(
-            key: const Key('open-year-summary'),
-            icon: const Icon(Icons.summarize_outlined),
-            tooltip: pTexts.yearSummaryOpen,
+            key: const Key('open-people'),
+            icon: const Icon(Icons.groups_outlined),
+            tooltip: pTexts.peopleOpen,
             onPressed: () => Navigator.of(pContext).push(
               MaterialPageRoute<void>(
-                builder: (_) => YearSummaryScreen(
-                  papers: papers,
-                  settings: settings,
-                  folderIds: {
-                    for (final vF in papers.foldersOfView(items?.view ?? const ProfileView.all()))
-                      vF.id,
-                  },
-                  now: papers.now,
-                ),
+                builder: (_) => PeopleScreen(settings: vSettings, papers: papers),
               ),
             ),
           ),
+        if (settings case final SettingsController vSettings)
           IconButton.filledTonal(
-            key: const Key('new-procedure'),
-            icon: const Icon(Icons.playlist_add_check),
-            tooltip: pTexts.procTitle,
-            onPressed: () => _newProcedure(pContext),
+            key: const Key('open-payslips'),
+            icon: const Icon(Icons.fact_check_outlined),
+            tooltip: pTexts.payslipsTitle,
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PayslipsScreen(
+                  settings: vSettings,
+                  papers: papers,
+                  statementLines: storedStatementLines(pPapers: papers),
+                ),
+              ),
+            ),
           ),
-          if (settings case final SettingsController vSettings)
-            IconButton.filledTonal(
-              key: const Key('open-people'),
-              icon: const Icon(Icons.groups_outlined),
-              tooltip: pTexts.peopleOpen,
-              onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => PeopleScreen(settings: vSettings, papers: papers),
-                ),
-              ),
-            ),
-          if (settings case final SettingsController vSettings)
-            IconButton.filledTonal(
-              key: const Key('open-payslips'),
-              icon: const Icon(Icons.fact_check_outlined),
-              tooltip: pTexts.payslipsTitle,
-              onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => PayslipsScreen(
-                    settings: vSettings,
-                    papers: papers,
-                    statementLines: storedStatementLines(pPapers: papers),
-                  ),
-                ),
-              ),
-            ),
       ],
     ),
   );
