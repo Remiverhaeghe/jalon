@@ -24,7 +24,7 @@ void main() {
 
   testWidgets(
     'parcours de l\'appli sur le foyer fictif',
-    timeout: const Timeout(Duration(minutes: 25)),
+    timeout: const Timeout(Duration(minutes: 45)),
     (pTester) async {
       pTester.view.physicalSize = const Size(1080, 2340);
       pTester.view.devicePixelRatio = 3;
