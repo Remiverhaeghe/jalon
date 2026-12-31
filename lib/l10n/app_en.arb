@@ -4,6 +4,7 @@
   "homeEmptyTitle": "Nothing coming up",
   "homeEmptyBody": "Add a subscription with the button below: its due dates will appear here, sorted by time left.",
   "wheelLabel": "Dial of the next 60 days",
+  "homeNextTitle": "Up next",
   "wheelCenterCount": "{count, plural, =0{no due dates} =1{1 due date} other{{count} due dates}}",
   "@wheelCenterCount": {"placeholders": {"count": {"type": "int"}}},
   "dueToday": "Today",

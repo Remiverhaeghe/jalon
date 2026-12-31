@@ -256,9 +256,14 @@ void main() {
   testWidgets('l\'accueil range les échéances en niveaux', (pTester) async {
     await open(pTester, MemoryItemStore([sampleSubscription(), sampleWarranty(), sampleUpkeep()]));
 
-    expect(find.byKey(const Key('level-urgent')), findsOneWidget);
-    expect(find.byKey(const Key('level-later')), findsOneWidget);
-    expect(find.text('À faire vite'), findsOneWidget);
+    expect(find.byKey(const Key('home-next')), findsOneWidget);
+    expect(find.text('À faire maintenant'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (pItem) => pItem.key is ValueKey<String> && (pItem.key! as ValueKey<String>).value.startsWith('level-'),
+      ),
+      findsWidgets,
+    );
   });
 
   testWidgets('le mot de bienvenue se ferme et ne revient pas', (pTester) async {
