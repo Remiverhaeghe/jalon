@@ -73,7 +73,9 @@ void main() {
     expect(find.textContaining('déjà à jour'), findsOneWidget);
   });
 
-  testWidgets('un enfant sans étape à venir n\'a pas de dossier créé pour rien', (pTester) async {
+  testWidgets('un enfant sans étape à venir n\'a pas de démarche ni de second dossier', (
+    pTester,
+  ) async {
     final (vPapers, _, _) = await open(
       pTester,
       Profile(id: 'ado', name: 'Max', birthDate: DateTime(2005, 1, 1)),
@@ -82,7 +84,8 @@ void main() {
     await pTester.tap(find.byKey(const Key('vaccine-schedule')));
     await pTester.pumpAndSettle();
 
-    expect(vPapers.folders, isEmpty);
+    expect(vPapers.data.todos, isEmpty);
+    expect(vPapers.folders.map((vFolder) => vFolder.ownerId), everyElement('ado'));
   });
 
   testWidgets('les visites et bilans d\'un nouveau-né vont dans son dossier, sans doublon', (

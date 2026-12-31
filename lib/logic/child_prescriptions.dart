@@ -23,3 +23,40 @@ DateTime prescriptionReminder(DateTime pStart, int pMonths) {
 
 /// Mois et année d'un jour, `03/2027`, pour distinguer deux renouvellements du même traitement.
 String prescriptionStamp(DateTime pDay) => '${pDay.month.toString().padLeft(2, '0')}/${pDay.year}';
+
+/// Une étape d'une ordonnance renouvelable : fin de la période, jour du rappel, et vrai pour la
+/// dernière, après laquelle il faut revoir le médecin.
+class PrescriptionStep {
+  const PrescriptionStep({required this.end, required this.reminder, required this.last});
+
+  final DateTime end;
+  final DateTime reminder;
+  final bool last;
+}
+
+/// Les étapes d'une ordonnance établie le [pStart] pour [pMonths] mois, renouvelable [pRenewals]
+/// fois : une par période, sans celles dont la fin est déjà passée à la date [pNow].
+List<PrescriptionStep> prescriptionSteps(
+  DateTime pStart,
+  int pMonths,
+  int pRenewals,
+  DateTime pNow,
+) {
+  final vToday = DateTime(pNow.year, pNow.month, pNow.day);
+  final vSteps = <PrescriptionStep>[];
+  for (var vPeriod = 1; vPeriod <= pRenewals + 1; vPeriod++) {
+    final vEnd = prescriptionEnd(pStart, pMonths * vPeriod);
+    if (vEnd.isBefore(vToday)) {
+      continue;
+    }
+    vSteps.add(
+      PrescriptionStep(
+        end: vEnd,
+        reminder: DateTime(vEnd.year, vEnd.month, vEnd.day - prescriptionLeadDays),
+        last: vPeriod == pRenewals + 1,
+      ),
+    );
+  }
+
+  return vSteps;
+}
