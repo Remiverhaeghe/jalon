@@ -45,6 +45,9 @@ void main() {
     await pTester.pumpWidget(localized(MoneyOverviewScreen(settings: vSettings, now: fixedNow)));
 
     expect(find.text('2 points à regarder'), findsOneWidget);
+    expect(find.byKey(const Key('money-have-owe')), findsOneWidget);
+    expect(find.textContaining("J'ai"), findsOneWidget);
+    expect(find.textContaining('Je dois'), findsOneWidget);
     expect(find.byKey(const Key('money-cap-bad')), findsOneWidget);
     expect(find.byKey(const Key('money-goal-watch')), findsOneWidget);
     expect(find.text('10 %'), findsOneWidget);

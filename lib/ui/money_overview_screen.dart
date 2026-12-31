@@ -80,7 +80,12 @@ class MoneyOverviewScreen extends StatelessWidget {
   ) {
     final vColors = Theme.of(pContext).extension<JalonColors>() ?? JalonColors.night;
     final vLight = _lightColor(pContext, pOne.overall);
-    final vProgress = pOne.goalCents > 0 ? goalProgress(pOne.netCents, pOne.goalCents) : 1.0;
+    // Sans objectif, l'anneau est plein tant que le patrimoine net est positif, vide sinon
+    final vProgress = pOne.goalCents > 0
+        ? goalProgress(pOne.netCents, pOne.goalCents)
+        : (pOne.netCents > 0 ? 1.0 : 0.0);
+    final vOwe = pOne.debtCents + pOne.heldCents;
+    final vHave = pOne.netCents + vOwe;
 
     return Card(
       key: const Key('money-net'),
@@ -157,10 +162,43 @@ class MoneyOverviewScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 12),
+              Wrap(
+                key: const Key('money-have-owe'),
+                alignment: WrapAlignment.center,
+                spacing: 20,
+                runSpacing: 6,
+                children: [
+                  _amountChip(
+                    pContext,
+                    Icons.savings_outlined,
+                    pTexts.moneyOverviewHave(pMoney(vHave)),
+                  ),
+                  _amountChip(
+                    pContext,
+                    Icons.credit_card_outlined,
+                    pTexts.moneyOverviewOwe(pMoney(vOwe)),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  /// Une pastille d'icône et son montant, sous l'anneau : ce qu'on a, ce qu'on doit.
+  Widget _amountChip(BuildContext pContext, IconData pIcon, String pText) {
+    final vColors = Theme.of(pContext).extension<JalonColors>() ?? JalonColors.night;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(pIcon, size: 18, color: vColors.muted),
+        const SizedBox(width: 6),
+        Text(pText, style: Theme.of(pContext).textTheme.bodyMedium),
+      ],
     );
   }
 
