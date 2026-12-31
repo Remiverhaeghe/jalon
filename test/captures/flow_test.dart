@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/app.dart';
 import 'package:jalon/logic/demo_household.dart';
@@ -194,6 +195,26 @@ void main() {
       addTearDown(pTester.platformDispatcher.clearLocaleTestValue);
       addTearDown(pTester.platformDispatcher.clearLocalesTestValue);
 
+      // Les greffons du téléphone n'existent pas ici : leurs appels rendent « rien », sans plantage
+      for (final vChannel in const [
+        'dev.fluttercommunity.plus/share',
+        'miguelruivo.flutter.plugins.filepicker',
+        'plugins.flutter.io/image_picker',
+        'plugins.flutter.io/url_launcher',
+        'dexterous.com/flutter/local_notifications',
+        'home_widget',
+        'flutter.baseflow.com/permissions/methods',
+        'plugins.flutter.io/local_auth',
+      ]) {
+        pTester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          MethodChannel(vChannel),
+          (pCall) async => null,
+        );
+      }
+      pTester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('plugins.flutter.io/path_provider'),
+        (pCall) async => Directory.systemTemp.path,
+      );
       final vNow = DateTime(2026, 12, 6, 10);
       final vHome = demoHousehold(vNow);
       final vItems = ItemsController(MemoryItemStore(vHome.items), clock: () => vNow);
