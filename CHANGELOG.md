@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Et si j'allais ailleurs… : les compétences de l'offre (repérées sur le document, retirées ou ajoutées à la main, gardées avec l'offre) et une passerelle avec Tremplin : le bouton « Tremplin » reprend l'offre posée dans le dossier `a-envoyer` du PC (format `docs/echange-offre.md`).
+- Et si j'allais ailleurs… : la proposition d'embauche (PDF ou photo) se lit toute seule (brut annuel ou mensuel, treizième mois, taux d'activité, congés) et remplit le formulaire, avec « Annuler » ; trois indicateurs en plus une fois l'offre saisie (écart par an, valeur des jours de congés d'écart, brut horaire) ; les deux champs d'avantages passent chacun sur une ligne pour ne plus être coupés.
 - Archivage au PC : un papier dont la garde est finie peut être archivé d'un toucher (icône d'archive sur sa ligne) : son fichier part chiffré pour ta clé de récupération, puis quitte le téléphone seulement quand le PC l'a accepté. La fiche, le texte lu et les chiffres restent ; « Fichier archivé au PC » le dit, et l'icône inverse remet le fichier (celui que le script du PC a déchiffré).
 - Doublons : dans « Espace utilisé », un toucher cherche les fichiers identiques d'un même dossier (le même scan importé deux fois, comparés par empreinte SHA-256 sur le téléphone) et les fusionne : les papiers sont gardés, ils partagent un seul fichier et le fichier en trop est effacé.
 - PDF scannés allégés à l'import : un scan lourd sans texte (plus de 400 Ko par page, 30 pages au plus) est redessiné en JPEG et regroupé en un PDF plus léger ; la version allégée n'est gardée que si elle gagne au moins 20 %, et les PDF avec texte ne sont jamais touchés.

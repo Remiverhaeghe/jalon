@@ -23,6 +23,9 @@ class OfferComparison {
     this.aboveMinimum,
     this.totalDiffCents,
     this.leaveDiffDays,
+    this.yearTotalDiffCents,
+    this.leaveValueCents,
+    required this.hourlyCents,
   });
 
   /// Brut mensuel de l'offre à son taux d'activité.
@@ -48,7 +51,23 @@ class OfferComparison {
 
   /// Jours de congés par an de l'offre moins ceux d'aujourd'hui ; null si l'un manque.
   final int? leaveDiffDays;
+
+  /// Écart net + avantages sur une année, à temps plein ; null sans net lu.
+  final int? yearTotalDiffCents;
+
+  /// Ce que valent en brut les jours de congés d'écart, à raison d'un jour pour 218 jours
+  /// travaillés par an ; négatif quand l'offre en donne moins. Null sans écart de congés.
+  final int? leaveValueCents;
+
+  /// Brut horaire à temps plein pour 35 heures par semaine (151,67 heures par mois).
+  final int hourlyCents;
 }
+
+/// Jours travaillés par an, pour ramener un salaire à la journée.
+const offerWorkingDaysPerYear = 218;
+
+/// Heures payées par mois pour 35 heures par semaine.
+const offerMonthlyHours = 151.67;
 
 /// Taux de prélèvement à la source en pour mille accepté pour le net d'une offre.
 const offerMaxTaxPermille = 600;
@@ -96,6 +115,10 @@ OfferComparison? compareOffer({
     vTotal = vOfferNetFull + pBenefitsCents - vCurrentNetFull - pCurrentBenefitsCents;
   }
 
+  final vLeaveDiff = pLeaveDays == null || pCurrentLeaveDays == null
+      ? null
+      : pLeaveDays - pCurrentLeaveDays;
+
   return OfferComparison(
     monthlyGrossCents: vMonthly,
     fullTimeMonthlyCents: vFull,
@@ -108,8 +131,11 @@ OfferComparison? compareOffer({
     monthlyNetCents: vOfferNet,
     aboveMinimum: pMinimumCents == null ? null : vFull >= pMinimumCents,
     totalDiffCents: vTotal,
-    leaveDiffDays: pLeaveDays == null || pCurrentLeaveDays == null
+    leaveDiffDays: vLeaveDiff,
+    yearTotalDiffCents: vTotal == null ? null : vTotal * 12,
+    leaveValueCents: vLeaveDiff == null
         ? null
-        : pLeaveDays - pCurrentLeaveDays,
+        : (vLeaveDiff * vFull * 12 / offerWorkingDaysPerYear).round(),
+    hourlyCents: (vFull / offerMonthlyHours).round(),
   );
 }
