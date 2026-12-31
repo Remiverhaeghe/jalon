@@ -30,10 +30,10 @@ void main() {
   });
 
   test('un papier à deux noms donne les deux personnes', () {
-    expect(
-      readPaperPeople('Relevé joint\nM DUPONT JEAN ET MME MARTIN ANNE\n12 rue des Tests\n'),
-      ['Dupont Jean', 'Martin Anne'],
-    );
+    expect(readPaperPeople('Relevé joint\nM DUPONT JEAN ET MME MARTIN ANNE\n12 rue des Tests\n'), [
+      'Dupont Jean',
+      'Martin Anne',
+    ]);
     expect(readPaperPeople('Monsieur JEAN DUPONT\n'), ['Jean Dupont']);
     expect(readPaperPeople('rien de lisible ici'), isEmpty);
   });
