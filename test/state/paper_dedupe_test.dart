@@ -50,7 +50,7 @@ void main() {
   });
 
   test('sans stockage de fichiers, rien à comparer', () async {
-    final vPapers = PapersController(MemoryPaperStore(PaperData()));
+    final vPapers = PapersController(MemoryPaperStore(const PaperData()));
     await vPapers.load();
 
     expect(await digestedPapers(vPapers), isEmpty);
