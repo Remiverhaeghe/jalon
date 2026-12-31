@@ -42,4 +42,12 @@ void main() {
     expect(readContract('Bonjour, voici un courrier sans contrat.').isEmpty, isTrue);
     expect(readContract('').isEmpty, isTrue);
   });
+
+  test('le numéro de client ou de contrat se lit, sans confondre avec un mot', () {
+    expect(readReference('Numéro de client : ab-12345 Merci'), 'AB-12345');
+    expect(readReference('N° contrat 7788-221/B'), '7788-221/B');
+    expect(readReference('Numéro de client indiqué plus bas'), isNull);
+    expect(readContract('Préavis de 1 mois. Numéro de contrat : FR998877').reference, 'FR998877');
+    expect(readContract('Rien ici').reference, isNull);
+  });
 }
