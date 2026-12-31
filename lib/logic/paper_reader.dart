@@ -172,6 +172,7 @@ class PaperReading {
     this.period,
     this.folderId,
     this.person,
+    this.people = const [],
     this.contact,
     this.tax,
     this.payslip,
@@ -235,6 +236,9 @@ class PaperReading {
   /// Nom de la personne lu sur le papier quand aucun dossier ne porte son nom ; sert à proposer d'en
   /// créer un.
   final String? person;
+
+  /// Les noms lus (deux au plus) : un papier à deux noms se range chez les deux personnes.
+  final List<String> people;
 
   /// Adresse et naissance lues sur le papier, pour remplir la fiche contact ; null si rien lu.
   final PaperContact? contact;
@@ -424,6 +428,7 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     period: vPeriod == null || vKind == null ? vPeriod : periodOf(vPeriod, vKind.cadence),
     folderId: vFolderId,
     person: vFolderId == null ? readPaperPerson(pText) : null,
+    people: readPaperPeople(pText),
     contact: switch (readPaperContact(pText)) {
       final PaperContact vContact when !vContact.isEmpty => vContact,
       _ => null,

@@ -135,6 +135,7 @@ Future<void> main() async {
       pcBridge: vPcBridge,
       weeklySend: vWeekly,
       shareInbox: vShareInbox,
+      askName: true,
     ),
   );
 }

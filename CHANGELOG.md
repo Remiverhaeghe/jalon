@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Rangement par personne : à la première ouverture, « Qui es-tu ? » demande ton nom ; à l'import, le nom lu sur un papier le range chez toi, chez un proche déjà connu, ou crée le proche d'office (bouton Annuler). Un papier à deux noms (compte joint, avis d'impôt du couple) se range chez les deux avec le même fichier, qui ne part qu'avec le dernier. Un papier sans nom va chez la personne affichée.
 - Plan des écrans : chaque écran montre par des pastilles de couleur les documents qui l'alimentent (bulletin, contrat, avis d'impôt, relevé, facture, crédit…), et un appui sur un type de document ne garde que les écrans qu'il remplit (`tool/parcours_sources.json`).
 - Captures : le parcours des écrans touche aussi les boutons, fait défiler les longues pages, photographie les onglets d'une page et va jusqu'à trois niveaux, pour que le plan des écrans soit plus complet.
 - Captures : sur `main`, le plan des écrans est assemblé dans `docs/parcours.html` (une vignette par écran, reliée à l'écran d'où l'on y arrive).
