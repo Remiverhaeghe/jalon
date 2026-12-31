@@ -260,7 +260,9 @@ void main() {
     expect(find.text('À faire maintenant'), findsOneWidget);
     expect(
       find.byWidgetPredicate(
-        (pItem) => pItem.key is ValueKey<String> && (pItem.key! as ValueKey<String>).value.startsWith('level-'),
+        (pItem) =>
+            pItem.key is ValueKey<String> &&
+            (pItem.key! as ValueKey<String>).value.startsWith('level-'),
       ),
       findsWidgets,
     );
