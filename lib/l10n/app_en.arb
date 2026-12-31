@@ -1954,7 +1954,7 @@
   "yearBudgetSpouseShare": "Partner's share of the rents (%)",
   "yearBudgetSpouseHelp": "If part of the rents is declared by your partner, who has their own rate: the estimate splits them.",
   "yearBudgetUseEstimate": "Use the estimate: {amount} per month",
-  "yearBudgetHint": "Amounts noted in Jalon, without price rises: quarterly or yearly subscriptions of 50 EUR or more, upkeep at the average cost of its past visits.",
+  "yearBudgetHint": "No price rises. Subscriptions of €50 and more, upkeep at its average cost.",
   "receiptsTitle": "Donations and tax credits",
   "receiptsEmpty": "Keep your donation, home help and childcare receipts here: the year's total and the tax form box are ready in spring.",
   "receiptsOfYear": "Year {year}",
