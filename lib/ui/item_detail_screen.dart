@@ -501,8 +501,9 @@ class ItemDetailScreen extends StatelessWidget {
           key: const Key('detail-promo'),
           icon: Icons.local_offer_outlined,
           tooltip: hasPromo(pItem) ? pTexts.promoClear : pTexts.promoButton,
-          onTap: () =>
-              hasPromo(pItem) ? items.save(pItem.copyWith(clearPromo: true)) : _setPromo(pContext, pItem),
+          onTap: () => hasPromo(pItem)
+              ? items.save(pItem.copyWith(clearPromo: true))
+              : _setPromo(pContext, pItem),
         ),
       ],
       if (vSubscription)
@@ -510,7 +511,8 @@ class ItemDetailScreen extends StatelessWidget {
           key: const Key('detail-pause'),
           icon: vPaused ? Icons.play_circle_outline : Icons.pause_circle_outline,
           tooltip: vPaused ? pTexts.resumePayments : pTexts.pauseItem,
-          onTap: () => vPaused ? items.save(pItem.copyWith(clearPause: true)) : _pause(pContext, pItem),
+          onTap: () =>
+              vPaused ? items.save(pItem.copyWith(clearPause: true)) : _pause(pContext, pItem),
         ),
       if (!pItem.stopped)
         ItemAction(
