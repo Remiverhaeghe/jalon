@@ -7,6 +7,7 @@ import 'package:jalon/logic/payslip_job.dart';
 import 'package:jalon/logic/payslip_codec.dart';
 import 'package:jalon/logic/payslips.dart';
 import 'package:jalon/logic/work_contract.dart';
+import 'package:jalon/state/job_store.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/state/work_contract_store.dart';
 import 'package:jalon/storage/settings_store.dart';
@@ -49,7 +50,7 @@ Future<SettingsController> _settings() async {
   await setWorkContract(
     vSettings,
     '',
-    WorkContract(
+    const WorkContract(
       type: ContractType.cdi,
       trialMonths: 4,
       noticeMonths: 3,
