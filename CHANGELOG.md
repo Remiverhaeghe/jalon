@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Barre du bas : l'onglet « Maison et voiture » s'appelle « Maison » pour tenir sur une ligne, ce qui aligne icônes et textes des cinq onglets (le titre de l'écran garde le nom complet).
 - Captures : sur `main`, le plan des écrans est assemblé dans `docs/parcours.html` (une vignette par écran, reliée à l'écran d'où l'on y arrive).
 - Captures : un parcours automatique de l'appli sur le foyer fictif photographie chaque onglet et les écrans qu'on atteint depuis lui, et note les liens entre écrans (`flow.json`) pour dessiner le parcours.
 - Captures : chaque PR publie ses captures d'écran sur une branche d'aperçu, et « Mon emploi » (poste, contrat, pastilles) a sa capture.
