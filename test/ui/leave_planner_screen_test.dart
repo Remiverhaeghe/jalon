@@ -7,7 +7,6 @@ import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/leave_planner_screen.dart';
 
-import '../support/fakes.dart';
 import '../support/localized.dart';
 
 Future<SettingsController> _settings(int pPercent) async {
