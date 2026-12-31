@@ -44,7 +44,11 @@ void main() {
     );
 
     expect(
-      duplicateGroups([_one('a', 'f', 'a.pdf', 'x', 10), _one('b', 'g', 'b.pdf', 'x', 10), vNoProof]),
+      duplicateGroups([
+        _one('a', 'f', 'a.pdf', 'x', 10),
+        _one('b', 'g', 'b.pdf', 'x', 10),
+        vNoProof,
+      ]),
       isEmpty,
     );
   });
