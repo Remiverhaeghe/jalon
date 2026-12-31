@@ -22,10 +22,13 @@ String _mileageText(AppLocalizations pTexts, String pFamily, JalonItem pItem, St
 
 /// Ligne d'une échéance : famille, nom, détail, et écart en jours ; ouvre la fiche.
 class DueRow extends StatelessWidget {
-  const DueRow({super.key, required this.items, required this.event});
+  const DueRow({super.key, required this.items, required this.event, this.compact = false});
 
   final ItemsController items;
   final DueEvent event;
+
+  /// Sans pastille de famille, pour tenir dans une carte étroite : le nom ne se coupe plus en deux.
+  final bool compact;
 
   @override
   Widget build(BuildContext pContext) {
@@ -49,7 +52,7 @@ class DueRow extends StatelessWidget {
 
     return ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: FamilyMark(family: vItem.family),
+      leading: compact ? null : FamilyMark(family: vItem.family),
       title: Text(vItem.name),
       subtitle: Text(vSubtitle, style: TextStyle(color: vColors.muted)),
       trailing: Text(

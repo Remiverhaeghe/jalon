@@ -158,6 +158,13 @@ class HomeScreen extends StatelessWidget {
               onPressed: () => ConsultationMode.active = !vActive,
             ),
           ),
+          if (settings case final SettingsController vSettings)
+            IconButton(
+              key: const Key('home-cards-edit'),
+              icon: const Icon(Icons.tune),
+              tooltip: vTexts.homeCardsEdit,
+              onPressed: () => showHomeCardsSheet(pContext, vSettings),
+            ),
           IconButton(
             key: const Key('open-calendar'),
             icon: const Icon(Icons.calendar_month_outlined),
@@ -434,7 +441,7 @@ class _BodyState extends State<_Body> {
                               vTexts.homeNextTitle,
                               style: vStyles.labelLarge?.copyWith(color: vColors.muted),
                             ),
-                            DueRow(items: items, event: vNext),
+                            DueRow(items: items, event: vNext, compact: true),
                           ],
                         ),
                 ),
@@ -562,15 +569,6 @@ class _BodyState extends State<_Body> {
                       HomeCard.rental => RentalHomeCard(items: items, settings: vSettings),
                       HomeCard.budget => BudgetHomeCard(items: items, settings: vSettings),
                     },
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton.icon(
-                    key: const Key('home-cards-edit'),
-                    onPressed: () => showHomeCardsSheet(pContext, vSettings),
-                    icon: const Icon(Icons.tune),
-                    label: Text(vTexts.homeCardsEdit),
-                  ),
-                ),
               ],
             ),
           )
