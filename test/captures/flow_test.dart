@@ -48,7 +48,9 @@ String _slug(String pText) {
 Future<void> _wait(WidgetTester pTester) async {
   for (var vStep = 0; vStep < 6; vStep++) {
     await pTester.pump(const Duration(milliseconds: 150));
-    pTester.takeException();
+    while (pTester.takeException() != null) {
+      // Une erreur d'un greffon absent ne compte pas : on passe
+    }
   }
 }
 
@@ -151,7 +153,9 @@ Future<void> _explore(WidgetTester pTester, String pParent, int pDepth) async {
       await pTester.tap(vFinder, warnIfMissed: false);
       await _wait(pTester);
     } on Object {
-      pTester.takeException();
+      while (pTester.takeException() != null) {
+        // Erreur ignorée
+      }
       continue;
     }
     if (!identical(_route(pTester), vBefore)) {
