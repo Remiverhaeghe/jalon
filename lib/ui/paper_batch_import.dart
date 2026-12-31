@@ -469,7 +469,7 @@ class _BatchDialogState extends State<_BatchDialog> {
       textFound: pRow.textFound,
       folders: widget.papers.folders,
       now: widget.papers.now,
-      onCreateFolder: widget.papers.addFolder,
+      onCreateFolder: (pName) => folderForName(widget.settings, widget.papers, pName),
       onFillContact: widget.settings == null
           ? null
           : (pName, pContact) =>
