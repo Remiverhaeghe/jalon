@@ -5,30 +5,19 @@ import 'package:jalon/ui/expandable_text.dart';
 void main() {
   const vLong =
       'Un texte volontairement long pour dépasser deux lignes dans une colonne étroite, afin de '
-      'vérifier qu\'il se replie d\'abord puis se déplie au toucher, sans jamais disparaître de '
-      'l\'arbre des widgets.';
+      'vérifier qu\'il s\'affiche en entier, sans repli ni bouton à toucher.';
 
-  testWidgets('deux lignes d\'abord, tout le texte au toucher', (pTester) async {
+  testWidgets('le texte s\'affiche en entier, sans plus à toucher', (pTester) async {
     await pTester.pumpWidget(
       const MaterialApp(
         home: Scaffold(body: SizedBox(width: 200, child: ExpandableText(vLong))),
       ),
     );
 
-    Text text() => pTester.widget<Text>(find.text(vLong));
+    final vText = pTester.widget<Text>(find.text(vLong));
 
-    expect(text().maxLines, 2);
-    expect(find.byIcon(Icons.add_circle_outline), findsOneWidget);
-
-    await pTester.tap(find.byType(ExpandableText));
-    await pTester.pump();
-
-    expect(text().maxLines, isNull);
-    expect(find.byIcon(Icons.remove_circle_outline), findsOneWidget);
-
-    await pTester.tap(find.byType(ExpandableText));
-    await pTester.pump();
-
-    expect(text().maxLines, 2);
+    expect(vText.maxLines, isNull);
+    expect(find.byIcon(Icons.add_circle_outline), findsNothing);
+    expect(find.byIcon(Icons.remove_circle_outline), findsNothing);
   });
 }

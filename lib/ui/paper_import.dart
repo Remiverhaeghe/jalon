@@ -16,6 +16,7 @@ import '../net/pc_link.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../state/items_controller.dart';
+import '../state/owner_filing.dart';
 import '../state/paper_fill.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pc_bridge_store.dart';
@@ -174,7 +175,7 @@ Future<bool> importPaper(
       textFound: vText != null,
       folders: pPapers.folders,
       now: pPapers.now,
-      onCreateFolder: pPapers.addFolder,
+      onCreateFolder: (pName) => folderForName(settings, pPapers, pName),
       onFillContact: settings == null
           ? null
           : (pName, pContact) => fillContact(settings, pPapers.newId, pName, pContact),
