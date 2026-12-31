@@ -11,6 +11,7 @@
 
 ### Modifié
 
+- Textes d'aide : le « + » pour déplier disparaît sur tous les écrans, les explications s'affichent en entier et les treize plus longues sont réduites à une ou deux phrases.
 - Acompte d'impôt : la fenêtre a un titre court (« Acompte d'impôt ») et des explications réduites à une phrase chacune.
 - Budget de l'année : le rappel sous la liste tient en une ligne affichée en entier, sans le « + » pour le déplier.
 - Cartes d'identité et passeports : le nom se lit sans formule de politesse (« Prénom(s) », « Nom d'usage » préféré au nom de naissance) et, à défaut, dans la zone lisible à la machine (`DUPONT<<JEAN<MARC`), pour ranger le papier chez la bonne personne.
