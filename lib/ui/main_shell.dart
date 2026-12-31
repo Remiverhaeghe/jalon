@@ -118,7 +118,7 @@ class _MainShellState extends State<MainShell> {
         vTexts.navMoney,
       ),
       _Tab.papers: (Icons.folder_copy_outlined, Icons.folder_copy, vTexts.papersTitle),
-      _Tab.house: (Icons.house_outlined, Icons.house, vTexts.navHouse),
+      _Tab.house: (Icons.house_outlined, Icons.house, vTexts.navHouseShort),
       _Tab.more: (Icons.more_horiz, Icons.more_horiz, vTexts.navMore),
     };
 
