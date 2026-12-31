@@ -7,7 +7,6 @@ import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/storage/paper_store.dart';
 
-import '../support/fakes.dart';
 
 Future<PapersController> _papers() async {
   final vPapers = PapersController(MemoryPaperStore(const PaperData()));
