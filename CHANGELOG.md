@@ -11,6 +11,7 @@
 
 ### Modifié
 
+- Tuiles chiffrées (simulateur d'activité, carte du salaire, comparaisons) : le mot sous la valeur passe à la ligne et la valeur rétrécit au lieu d'être coupée par « … ».
 - Mon argent : sous l'anneau du patrimoine net, « J'ai » et « Je dois » expliquent le chiffre ; sans objectif, l'anneau est vide quand le patrimoine net est négatif au lieu d'être plein et rouge. La carte du salaire montre aussi le net payé.
 - Import d'un seul papier : le dossier créé au nom lu sur le papier est rangé chez la bonne personne (moi, un proche connu ou un proche créé d'office), comme dans l'import par lot.
 - Textes d'aide : le « + » pour déplier disparaît sur tous les écrans, les explications s'affichent en entier et les treize plus longues sont réduites à une ou deux phrases.
