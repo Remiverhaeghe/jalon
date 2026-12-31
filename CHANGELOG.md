@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Archivage au PC : un papier dont la garde est finie peut être archivé d'un toucher (icône d'archive sur sa ligne) : son fichier part chiffré pour ta clé de récupération, puis quitte le téléphone seulement quand le PC l'a accepté. La fiche, le texte lu et les chiffres restent ; « Fichier archivé au PC » le dit, et l'icône inverse remet le fichier (celui que le script du PC a déchiffré).
 - Doublons : dans « Espace utilisé », un toucher cherche les fichiers identiques d'un même dossier (le même scan importé deux fois, comparés par empreinte SHA-256 sur le téléphone) et les fusionne : les papiers sont gardés, ils partagent un seul fichier et le fichier en trop est effacé.
 - PDF scannés allégés à l'import : un scan lourd sans texte (plus de 400 Ko par page, 30 pages au plus) est redessiné en JPEG et regroupé en un PDF plus léger ; la version allégée n'est gardée que si elle gagne au moins 20 %, et les PDF avec texte ne sont jamais touchés.
 - Espace utilisé : un écran dit la place que prennent les papiers sur le téléphone (voyant vert, orange à 1 Go, rouge à 2 Go), la part de chaque type, les dix plus gros fichiers et les papiers dont la garde est finie ; une carte d'accueil prévient au-delà de 1 Go, et « Santé de l'appli » en donne la taille. Rien n'est jamais supprimé d'office.
@@ -11,6 +12,7 @@
 ### Modifié
 
 - Accueil : « Organiser l'accueil » passe dans la barre du haut (icône de réglages, à côté du calendrier et de la recherche) et disparaît du bas de la page ; dans la carte « À faire maintenant », le nom de l'échéance ne se coupe plus au milieu d'un mot.
+- Plan des écrans : en agrandissant un écran, la liste des champs qu'un document peut remplir tout seul, chacun avec la pastille de son document (`tool/parcours_champs.json`).
 - Plan des écrans : sur chaque fenêtre ouverte par un bouton, le bouton touché est entouré en rouge sur sa capture.
 - Patrimoine : un relevé de banque range tout seul son compte (les quatre derniers chiffres du numéro, le type, le solde de fin) ; les relevés suivants du même compte mettent le solde à jour, avec « Annuler ». L'assurance vie, la bourse et l'épargne salariale suivront.
 - Papiers : choisir un proche qui n'a pas encore de dossier crée son dossier tout seul, à son nom ; il suffit de changer de personne pour voir (et importer) ses documents.

@@ -49,7 +49,7 @@ AppHealth appHealth(List<Paper> pAllPapers, WeeklySend pSend, DateTime pNow) {
   return AppHealth(
     lastSent: vLast,
     daysSinceSent: vLast == null || vLast.isAfter(pNow) ? null : pNow.difference(vLast).inDays,
-    papersWithoutFile: pPapers.where((pPaper) => pPaper.proof == null).length,
+    papersWithoutFile: pPapers.where((pPaper) => pPaper.proof == null && !pPaper.offloaded).length,
     papersPastRetention: pastRetention(pPapers, pNow).length,
     statementsWithoutBank: pPapers
         .where((pPaper) => pPaper.kind == PaperKind.bankStatement && pPaper.bank == null)
