@@ -81,8 +81,14 @@ final _surname = RegExp(
   r'(?:^|\n)[ \t]*NOM(?:[ \t]*/[ \t]*Surname)?[ \t]*(?=[:\n\r])',
   caseSensitive: false,
 );
+
+/// « Nom d'usage » : le nom que la personne porte au quotidien, préféré au nom de naissance.
+final _usageSurname = RegExp(
+  r"(?:^|\n)[ \t]*NOM[ \t]+D['’]USAGE(?:[ \t]*/[ \t]*[A-Za-z' ]+)?[ \t]*(?=[:\n\r])",
+  caseSensitive: false,
+);
 final _given = RegExp(
-  r'(?:^|\n)[ \t]*PR[ÉE]NOMS?(?:[ \t]*/[ \t]*Given names?)?[ \t]*(?=[:\n\r])',
+  r'(?:^|\n)[ \t]*PR[ÉE]NOMS?(?:\(S\))?(?:[ \t]*/[ \t]*Given names?)?[ \t]*(?=[:\n\r])',
   caseSensitive: false,
 );
 
@@ -93,11 +99,39 @@ String? readPaperPerson(String pText) {
   if (vSalutation != null && _plausible(vSalutation)) {
     return _titled(vSalutation);
   }
-  final vSurname = _afterLabel(pText, _surname);
+  final vSurname = _afterLabel(pText, _usageSurname) ?? _afterLabel(pText, _surname);
   final vGiven = _afterLabel(pText, _given);
   if (vSurname != null && vGiven != null) {
     final vFirst = vGiven.split(RegExp(r'[ \t]+')).first;
     final vName = '$vFirst $vSurname';
+    if (_plausible(vName)) {
+      return _titled(vName);
+    }
+  }
+
+  return _fromMachineZone(pText);
+}
+
+/// Ligne de nom de la zone lisible à la machine d'un passeport ou d'une carte d'identité
+/// (« DUPONT<<JEAN<MARC<<<< », précédée de « P<FRA » sur un passeport) : « Jean Dupont ». Une ligne
+/// avec un chiffre est une ligne de numéros, pas de nom.
+String? _fromMachineZone(String pText) {
+  for (final vLine in pText.split(RegExp(r'[\r\n]+'))) {
+    final vClean = vLine.replaceAll(RegExp(r'\s'), '');
+    if (!vClean.contains('<<') || RegExp(r'\d').hasMatch(vClean)) {
+      continue;
+    }
+    final vBody = vClean.replaceFirst(RegExp(r'^[A-Z]<[A-Z]{3}'), '');
+    final vParts = vBody.split('<<');
+    if (vParts.length < 2 || !RegExp(r'^[A-Z<]+$').hasMatch(vBody)) {
+      continue;
+    }
+    final vSurname = vParts.first.replaceAll('<', ' ').trim();
+    final vGivenNames = vParts[1].replaceAll('<', ' ').trim();
+    if (vSurname.isEmpty || vGivenNames.isEmpty) {
+      continue;
+    }
+    final vName = '${vGivenNames.split(' ').first} $vSurname';
 
     return _plausible(vName) ? _titled(vName) : null;
   }
