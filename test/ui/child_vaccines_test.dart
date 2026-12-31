@@ -73,7 +73,9 @@ void main() {
     expect(find.textContaining('déjà à jour'), findsOneWidget);
   });
 
-  testWidgets('un enfant sans étape à venir n\'a pas de démarche ni de second dossier', (pTester) async {
+  testWidgets('un enfant sans étape à venir n\'a pas de démarche ni de second dossier', (
+    pTester,
+  ) async {
     final (vPapers, _, _) = await open(
       pTester,
       Profile(id: 'ado', name: 'Max', birthDate: DateTime(2005, 1, 1)),
