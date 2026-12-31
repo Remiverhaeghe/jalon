@@ -11,6 +11,7 @@
 
 ### Modifié
 
+- Mon argent : sous l'anneau du patrimoine net, « J'ai » et « Je dois » expliquent le chiffre ; sans objectif, l'anneau est vide quand le patrimoine net est négatif au lieu d'être plein et rouge. La carte du salaire montre aussi le net payé.
 - Import d'un seul papier : le dossier créé au nom lu sur le papier est rangé chez la bonne personne (moi, un proche connu ou un proche créé d'office), comme dans l'import par lot.
 - Textes d'aide : le « + » pour déplier disparaît sur tous les écrans, les explications s'affichent en entier et les treize plus longues sont réduites à une ou deux phrases.
 - Acompte d'impôt : la fenêtre a un titre court (« Acompte d'impôt ») et des explications réduites à une phrase chacune.
