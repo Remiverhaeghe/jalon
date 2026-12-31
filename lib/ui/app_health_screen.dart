@@ -3,9 +3,12 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/app_health.dart';
 import '../logic/papers.dart';
+import '../logic/storage_usage.dart';
 import '../logic/weekly_send.dart';
 import '../state/papers_controller.dart';
+import '../state/storage_entries.dart';
 import '../storage/weekly_send_store.dart';
+import 'storage_screen.dart';
 
 /// Santé de l'appli : dernier envoi vers le PC, papiers sans fichier, papiers à jeter et relevés sans
 /// banque, avec un mot clair sur ce qui va bien.
@@ -80,6 +83,34 @@ class AppHealthScreen extends StatelessWidget {
                     pText: vTexts.appHealthNoBank(vHealth.statementsWithoutBank),
                     pOk: vHealth.statementsWithoutBank == 0,
                   ),
+                  if (papers case final PapersController vPapers)
+                    FutureBuilder<List<StorageEntry>>(
+                      future: loadStorageEntries(vPapers),
+                      builder: (pBuilder, pEntries) {
+                        final vEntries = pEntries.data;
+                        if (vEntries == null) {
+                          return const SizedBox.shrink();
+                        }
+                        final vReport = storageReport(vEntries, now);
+
+                        return ListTile(
+                          key: const Key('health-storage'),
+                          leading: Icon(Icons.circle, color: storageColor(vReport.level), size: 20),
+                          title: Text(
+                            vTexts.appHealthStorage(
+                              formatBytes(
+                                vReport.totalBytes,
+                                pLanguage: Localizations.localeOf(pContext).languageCode,
+                              ),
+                            ),
+                          ),
+                          trailing: const Icon(Icons.sd_storage_outlined),
+                          onTap: () => Navigator.of(pContext).push(
+                            MaterialPageRoute<void>(builder: (_) => StorageScreen(papers: vPapers)),
+                          ),
+                        );
+                      },
+                    ),
                   if (!vHealth.needsAttention)
                     Padding(
                       padding: const EdgeInsets.all(16),

@@ -54,6 +54,10 @@ abstract interface class ProofStore {
   /// Image du fichier [pName] ; null quand il n'existe plus ou qu'il est un PDF.
   ImageProvider? image(String pName);
 
+  /// Place prise sur le téléphone par le fichier [pName] et son texte de recherche, en octets ;
+  /// null quand il n'existe plus.
+  Future<int?> sizeOf(String pName);
+
   /// Contenu déchiffré du fichier [pName] ; null quand il n'existe plus ou n'est plus lisible.
   Future<Uint8List?> read(String pName);
 
@@ -285,6 +289,17 @@ class FileProofStore implements ProofStore {
     }
 
     return SealedImage(vFile.path, () => read(pName));
+  }
+
+  @override
+  Future<int?> sizeOf(String pName) async {
+    final vFile = _file(pName);
+    if (vFile == null || !await vFile.exists()) {
+      return null;
+    }
+    final vText = _file('$pName$textSuffix');
+
+    return await vFile.length() + (vText != null && await vText.exists() ? await vText.length() : 0);
   }
 
   @override

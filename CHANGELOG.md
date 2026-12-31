@@ -2,6 +2,10 @@
 
 ## Non publié
 
+### Ajouté
+
+- Espace utilisé : un écran dit la place que prennent les papiers sur le téléphone (voyant vert, orange à 1 Go, rouge à 2 Go), la part de chaque type, les dix plus gros fichiers et les papiers dont la garde est finie ; une carte d'accueil prévient au-delà de 1 Go, et « Santé de l'appli » en donne la taille. Rien n'est jamais supprimé d'office.
+
 ### Modifié
 
 - Plan des écrans : chaque écran montre par des pastilles de couleur les documents qui l'alimentent (bulletin, contrat, avis d'impôt, relevé, facture, crédit…), et un appui sur un type de document ne garde que les écrans qu'il remplit (`tool/parcours_sources.json`).
