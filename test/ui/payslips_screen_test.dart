@@ -140,4 +140,25 @@ void main() {
 
     expect(vSettings.payslips.map((PayslipFacts pSlip) => pSlip.period.month), [3, 5]);
   });
+
+  testWidgets('avec des papiers, « Ajouter » propose d\'abord l\'import, puis la saisie', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore({}));
+    await vSettings.load();
+    final vPapers = PapersController(MemoryPaperStore(const PaperData()));
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(PayslipsScreen(settings: vSettings, papers: vPapers)));
+
+    await pTester.tap(find.byKey(const Key('payslip-add')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('payslip-add-import')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('payslip-add-manual')));
+    await pTester.pumpAndSettle();
+    expect(find.byKey(const Key('payslip-base')), findsOneWidget);
+  });
 }

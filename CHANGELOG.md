@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Où placer mon argent : le solde, les dépenses par mois et le versement prévu se remplissent seuls d'après tes comptes suivis et tes relevés rangés (moyenne des trois derniers mois, versement = la moitié de ce qui reste) ; ce que tu as saisi n'est jamais écrasé, et « Annuler » vide les champs remplis.
+- Contrôle de paie : « Ajouter un bulletin » propose d'abord d'importer le document (lu et rempli tout seul, avec « Annuler »), la saisie à la main reste en secours.
 - Archivage au PC : un papier dont la garde est finie peut être archivé d'un toucher (icône d'archive sur sa ligne) : son fichier part chiffré pour ta clé de récupération, puis quitte le téléphone seulement quand le PC l'a accepté. La fiche, le texte lu et les chiffres restent ; « Fichier archivé au PC » le dit, et l'icône inverse remet le fichier (celui que le script du PC a déchiffré).
 - Doublons : dans « Espace utilisé », un toucher cherche les fichiers identiques d'un même dossier (le même scan importé deux fois, comparés par empreinte SHA-256 sur le téléphone) et les fusionne : les papiers sont gardés, ils partagent un seul fichier et le fichier en trop est effacé.
 - PDF scannés allégés à l'import : un scan lourd sans texte (plus de 400 Ko par page, 30 pages au plus) est redessiné en JPEG et regroupé en un PDF plus léger ; la version allégée n'est gardée que si elle gagne au moins 20 %, et les PDF avec texte ne sont jamais touchés.
