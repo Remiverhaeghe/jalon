@@ -40,7 +40,8 @@ void main() {
 
   group('cartes d\'identité', () {
     test('« Prénom(s) » et « Nom d\'usage » se lisent, sans formule de politesse', () {
-      const vText = 'CARTE NATIONALE D\'IDENTITÉ\nNom : MARTIN\nNom d\'usage : DURAND\n'
+      const vText =
+          'CARTE NATIONALE D\'IDENTITÉ\nNom : MARTIN\nNom d\'usage : DURAND\n'
           'Prénom(s) : Camille Alice\nSexe : F';
 
       expect(readPaperPerson(vText), 'Camille Durand');
@@ -53,16 +54,21 @@ void main() {
     });
 
     test('la zone lisible à la machine d\'un passeport donne le nom', () {
-      const vText = 'PASSEPORT\nP<FRAMARTIN<<CAMILLE<ALICE<<<<<<<<<<<<<<<<<<\n1234567890FRA9001018F3001012<<<<<<<<<<<<<<04';
+      const vText =
+          'PASSEPORT\nP<FRAMARTIN<<CAMILLE<ALICE<<<<<<<<<<<<<<<<<<\n1234567890FRA9001018F3001012<<<<<<<<<<<<<<04';
 
       expect(readPaperPerson(vText), 'Camille Martin');
     });
 
-    test('la zone lisible d\'une carte d\'identité donne le nom, les lignes de chiffres sont ignorées', () {
-      const vText = 'IDFRAXXXXXXXXXXXX<<<<<<<<<<<<<<<\n9001018F3001012FRA<<<<<<<<<<<6\nMARTIN<<CAMILLE<ALICE<<<<<<<<';
+    test(
+      'la zone lisible d\'une carte d\'identité donne le nom, les lignes de chiffres sont ignorées',
+      () {
+        const vText =
+            'IDFRAXXXXXXXXXXXX<<<<<<<<<<<<<<<\n9001018F3001012FRA<<<<<<<<<<<6\nMARTIN<<CAMILLE<ALICE<<<<<<<<';
 
-      expect(readPaperPerson(vText), 'Camille Martin');
-    });
+        expect(readPaperPerson(vText), 'Camille Martin');
+      },
+    );
 
     test('un texte sans nom reste sans nom', () {
       expect(readPaperPerson('Nom :\nPrénom(s) :'), isNull);
