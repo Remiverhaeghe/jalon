@@ -16,6 +16,7 @@ import '../logic/proof_kind.dart';
 import 'document_scanner.dart';
 import 'eml_import.dart';
 import 'key_vault.dart';
+import 'pdf_compress.dart';
 import 'pdf_split.dart';
 import 'pdf_text.dart';
 import 'pdf_pages.dart';
@@ -244,10 +245,17 @@ class FileProofStore implements ProofStore {
     final vBytes = await pPicked.bytes();
     final vParts = await splitGeneralPdf(vBytes, pOcr: _ocrPages);
 
-    return vParts.length < 2
-        ? [PickedProof('pdf', () async => vBytes)]
-        : [for (final vPart in vParts) PickedProof('pdf', () async => vPart)];
+    final vKept = vParts.length < 2 ? [vBytes] : vParts;
+
+    return [for (final vPart in vKept) PickedProof('pdf', () => _lighten(vPart))];
   }
+
+  /// Un PDF scanné lourd est recompressé avant d'être rangé ; un PDF avec texte reste intact.
+  Future<Uint8List> _lighten(Uint8List pPdf) => compressScannedPdf(
+    pPdf,
+    pRasterize: pdfRasterizer,
+    pHasText: pdfReader(pPdf).trim().isNotEmpty,
+  );
 
   /// Texte des pages [pPages] d'un PDF scanné : chaque page est dessinée, lue, puis son image
   /// disparaît.
