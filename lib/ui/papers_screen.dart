@@ -126,7 +126,11 @@ class PapersScreen extends StatelessWidget {
           );
         },
         icon: const Icon(Icons.medication_outlined),
-        label: Text(pTexts.prescriptionAction(pPerson.name)),
+        label: Text(
+          pPerson.id == Profile.meId
+              ? pTexts.prescriptionActionMe
+              : pTexts.prescriptionAction(pPerson.name),
+        ),
       );
 
   /// L'adulte dont on voit les papiers (moi ou un proche sans date de naissance) ; null pour tous.

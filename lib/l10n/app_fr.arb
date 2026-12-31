@@ -500,6 +500,8 @@
   "childTasksAdded": "{count, plural, =0{Les démarches de {name} sont déjà dans ses papiers.} one{1 démarche ajoutée pour {name}.} other{{count} démarches ajoutées pour {name}.}}",
   "@childTasksAdded": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
   "prescriptionAction": "Ordonnance de {name}",
+  "prescriptionActionMe": "Mon ordonnance",
+  "prescriptionTitleMe": "Mon ordonnance",
   "@prescriptionAction": {"placeholders": {"name": {"type": "String"}}},
   "prescriptionAdded": "{count, plural, =0{Ce renouvellement est déjà dans les papiers de {name}.} one{1 rappel de renouvellement ajouté pour {name}.} other{{count} rappels de renouvellement ajoutés pour {name}.}}",
   "@prescriptionAdded": {"placeholders": {"count": {"type": "int"}, "name": {"type": "String"}}},
