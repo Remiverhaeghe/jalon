@@ -188,4 +188,4 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 
 ## Lot du 31 décembre 2026
 
-- Espace utilisé : écran de la place prise par les papiers (voyant, types, plus gros fichiers, papiers dont la garde est finie), carte d'accueil au-delà de 1 Go, ligne dans « Santé de l'appli » (fait) ; PDF scannés allégés à l'import (fait) ; doublons fusionnés (fait) ; à faire : restes d'import, archivage des vieux papiers au PC
+- Espace utilisé : écran de la place prise par les papiers (voyant, types, plus gros fichiers, papiers dont la garde est finie), carte d'accueil au-delà de 1 Go, ligne dans « Santé de l'appli » (fait) ; PDF scannés allégés à l'import (fait) ; doublons fusionnés (fait) ; archivage au PC par papier (fait) ; à faire : archivage en lot, restes d'import

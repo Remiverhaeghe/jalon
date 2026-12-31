@@ -157,6 +157,7 @@ class Paper {
     this.bank,
     this.account,
     this.archived = false,
+    this.offloaded = false,
   });
 
   final String id;
@@ -176,6 +177,10 @@ class Paper {
   /// Ancienne version remplacée par un papier plus récent : gardée, mais plus dans les listes.
   final bool archived;
 
+  /// Fichier parti au PC (chiffré) pour libérer le téléphone : la fiche, le texte lu et les chiffres
+  /// restent ; le fichier se remet depuis le PC.
+  final bool offloaded;
+
   Paper withArchived({required bool pArchived}) => Paper(
     id: id,
     folderId: folderId,
@@ -185,6 +190,20 @@ class Paper {
     bank: bank,
     account: account,
     archived: pArchived,
+    offloaded: offloaded,
+  );
+
+  /// Le même papier, fichier parti au PC ([pOffloaded] vrai, plus de fichier) ou remis.
+  Paper withOffloaded({required bool pOffloaded, String? pProof}) => Paper(
+    id: id,
+    folderId: folderId,
+    kind: kind,
+    period: period,
+    proof: pOffloaded ? null : pProof,
+    bank: bank,
+    account: account,
+    archived: archived,
+    offloaded: pOffloaded,
   );
 
   /// Le même papier avec un autre fichier ([pProof]).
@@ -197,6 +216,7 @@ class Paper {
     bank: bank,
     account: account,
     archived: archived,
+    offloaded: offloaded,
   );
 
   Paper withFolder(String pFolderId) => Paper(
@@ -208,6 +228,7 @@ class Paper {
     bank: bank,
     account: account,
     archived: archived,
+    offloaded: offloaded,
   );
 
   Paper withBank(String? pBank) => Paper(
@@ -219,6 +240,7 @@ class Paper {
     bank: pBank,
     account: account,
     archived: archived,
+    offloaded: offloaded,
   );
 
   Paper withAccount(String? pAccount) => Paper(
@@ -230,6 +252,7 @@ class Paper {
     bank: bank,
     account: pAccount == null || pAccount.trim().isEmpty ? null : pAccount.trim(),
     archived: archived,
+    offloaded: offloaded,
   );
 
   Map<String, Object?> toJson() => {
@@ -241,6 +264,7 @@ class Paper {
     if (bank != null) 'bank': bank,
     if (account != null) 'account': account,
     if (archived) 'archived': true,
+    if (offloaded) 'offloaded': true,
   };
 
   static Paper? fromJson(Object? pJson) {
@@ -265,6 +289,7 @@ class Paper {
       bank: pJson['bank'] is String ? pJson['bank'] as String : null,
       account: pJson['account'] is String ? pJson['account'] as String : null,
       archived: pJson['archived'] == true,
+      offloaded: pJson['offloaded'] == true,
     );
   }
 }
