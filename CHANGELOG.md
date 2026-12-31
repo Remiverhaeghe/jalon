@@ -11,6 +11,7 @@
 
 ### Modifié
 
+- Acompte d'impôt : la fenêtre a un titre court (« Acompte d'impôt ») et des explications réduites à une phrase chacune.
 - Accueil : « Organiser l'accueil » passe dans la barre du haut (icône de réglages, à côté du calendrier et de la recherche) et disparaît du bas de la page ; dans la carte « À faire maintenant », le nom de l'échéance ne se coupe plus au milieu d'un mot.
 - Plan des écrans : en agrandissant un écran, la liste des champs qu'un document peut remplir tout seul, chacun avec la pastille de son document (`tool/parcours_champs.json`).
 - Plan des écrans : sur chaque fenêtre ouverte par un bouton, le bouton touché est entouré en rouge sur sa capture.
