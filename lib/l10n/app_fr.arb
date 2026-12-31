@@ -366,6 +366,8 @@
   "retentionHint": "Repères courants, pas un avis juridique : gardez ce qui sert à un dossier en cours.",
   "retentionKeep": "Les garder",
   "retentionRemove": "{count, plural, one{Retirer ce papier} other{Retirer ces {count} papiers}}",
+  "retentionArchive": "{count, plural, =1{Archiver 1 papier} other{Archiver les {count} papiers}}",
+  "@retentionArchive": {"placeholders": {"count": {"type": "int"}}},
   "@retentionRemove": {"placeholders": {"count": {"type": "int"}}},
   "papersRuleRange": "{kind}, depuis {from}",
   "@papersRuleRange": {"placeholders": {"kind": {"type": "String"}, "from": {"type": "String"}}},

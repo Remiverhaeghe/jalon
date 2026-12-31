@@ -360,6 +360,8 @@
   "retentionHint": "Common guidelines, not legal advice: keep anything an open case needs.",
   "retentionKeep": "Keep them",
   "retentionRemove": "{count, plural, one{Remove this paper} other{Remove these {count} papers}}",
+  "retentionArchive": "{count, plural, =1{Archive 1 paper} other{Archive {count} papers}}",
+  "@retentionArchive": {"placeholders": {"count": {"type": "int"}}},
   "papersRuleRange": "{kind}, from {from}",
   "@papersRuleRange": {"placeholders": {"kind": {"type": "String"}, "from": {"type": "String"}}},
   "papersRuleRangeTo": "{kind}, from {from} to {to}",
