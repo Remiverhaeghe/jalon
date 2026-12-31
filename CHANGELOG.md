@@ -4,6 +4,8 @@
 
 ### Modifié
 
+- Captures : sur `main`, le plan des écrans est assemblé dans `docs/parcours.html` (une vignette par écran, reliée à l'écran d'où l'on y arrive).
+- Captures : un parcours automatique de l'appli sur le foyer fictif photographie chaque onglet et les écrans qu'on atteint depuis lui, et note les liens entre écrans (`flow.json`) pour dessiner le parcours.
 - Captures : chaque PR publie ses captures d'écran sur une branche d'aperçu, et « Mon emploi » (poste, contrat, pastilles) a sa capture.
 - Photos : un papier photographié de travers qui ne se lit pas est retourné d'un quart de tour, jusqu'aux quatre sens, et la lecture la plus fournie est gardée.
 - Mon emploi : une pastille « Contrôle » confronte le contrat, le dernier bulletin et la grille de la convention (salaire, minimum, temps de travail) et liste les écarts d'un appui.
