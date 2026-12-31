@@ -5,6 +5,16 @@
 ### Modifié
 
 - Plan des écrans : sur chaque fenêtre ouverte par un bouton, le bouton touché est entouré en rouge sur sa capture.
+- Patrimoine : un relevé de banque range tout seul son compte (les quatre derniers chiffres du numéro, le type, le solde de fin) ; les relevés suivants du même compte mettent le solde à jour, avec « Annuler ». L'assurance vie, la bourse et l'épargne salariale suivront.
+- Papiers : choisir un proche qui n'a pas encore de dossier crée son dossier tout seul, à son nom ; il suffit de changer de personne pour voir (et importer) ses documents.
+- Ordonnance : on la photographie (ou on choisit une photo) et la fenêtre se remplit seule avec le traitement, la durée, le nombre de renouvellements et la date de l'ordonnance, à vérifier avant de programmer. Un rappel part pour chaque période, et pour la dernière celui de revoir le médecin pour une nouvelle ordonnance. La photo n'est pas gardée.
+- Papiers : le bouton et la fenêtre d'ordonnance disent « Mon ordonnance » sur son propre profil, au lieu de « Ordonnance de Moi ». Les cinq actions de l'écran (classeur, bilan, démarches, proches, bulletins) quittent la barre du haut, où le titre était coupé, pour une rangée d'icônes sous le titre.
+- Papiers : le bouton et la fenêtre d'ordonnance disent « Mon ordonnance » sur son propre profil, au lieu de « Ordonnance de Moi ». Les cinq actions de l'écran (classeur, bilan, démarches, proches, bulletins) quittent la barre du haut, où le titre était coupé, pour une rangée d'icônes sous le titre.
+- Accueil : une carte « À faire maintenant » en haut montre l'échéance la plus pressante, avec la roue en petit à côté ; elle ne se répète plus dans la liste.
+- Barre du bas : l'onglet « Maison et voiture » s'appelle « Maison » pour tenir sur une ligne, ce qui aligne icônes et textes des cinq onglets (le titre de l'écran garde le nom complet).
+- Rangement par personne : à la première ouverture, « Qui es-tu ? » demande ton nom ; à l'import, le nom lu sur un papier le range chez toi, chez un proche déjà connu, ou crée le proche d'office (bouton Annuler). Un papier à deux noms (compte joint, avis d'impôt du couple) se range chez les deux avec le même fichier, qui ne part qu'avec le dernier. Un papier sans nom va chez la personne affichée.
+- Plan des écrans : chaque écran montre par des pastilles de couleur les documents qui l'alimentent (bulletin, contrat, avis d'impôt, relevé, facture, crédit…), et un appui sur un type de document ne garde que les écrans qu'il remplit (`tool/parcours_sources.json`).
+- Captures : le parcours des écrans touche aussi les boutons, fait défiler les longues pages, photographie les onglets d'une page et va jusqu'à trois niveaux, pour que le plan des écrans soit plus complet.
 - Captures : sur `main`, le plan des écrans est assemblé dans `docs/parcours.html` (une vignette par écran, reliée à l'écran d'où l'on y arrive).
 - Captures : un parcours automatique de l'appli sur le foyer fictif photographie chaque onglet et les écrans qu'on atteint depuis lui, et note les liens entre écrans (`flow.json`) pour dessiner le parcours.
 - Captures : chaque PR publie ses captures d'écran sur une branche d'aperçu, et « Mon emploi » (poste, contrat, pastilles) a sa capture.

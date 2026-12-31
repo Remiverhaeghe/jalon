@@ -23,6 +23,7 @@ import 'text_quality.dart';
 import 'product_sheet.dart';
 import 'payslip_job.dart';
 import 'work_contract.dart';
+import 'account_holding.dart';
 import 'statement_findings.dart';
 import 'statement_pdf.dart' show BalanceCheck, checkLayoutBalances;
 import 'statement_text.dart';
@@ -172,6 +173,7 @@ class PaperReading {
     this.period,
     this.folderId,
     this.person,
+    this.people = const [],
     this.contact,
     this.tax,
     this.payslip,
@@ -194,7 +196,11 @@ class PaperReading {
     this.billCoherence,
     this.balanceCheck,
     this.statement,
+    this.account,
   });
+
+  /// Compte d'un relevé de banque : référence, type et solde de fin ; null hors relevé.
+  final AccountReading? account;
 
   final PaperKind? kind;
 
@@ -235,6 +241,9 @@ class PaperReading {
   /// Nom de la personne lu sur le papier quand aucun dossier ne porte son nom ; sert à proposer d'en
   /// créer un.
   final String? person;
+
+  /// Les noms lus (deux au plus) : un papier à deux noms se range chez les deux personnes.
+  final List<String> people;
 
   /// Adresse et naissance lues sur le papier, pour remplir la fiche contact ; null si rien lu.
   final PaperContact? contact;
@@ -424,6 +433,7 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     period: vPeriod == null || vKind == null ? vPeriod : periodOf(vPeriod, vKind.cadence),
     folderId: vFolderId,
     person: vFolderId == null ? readPaperPerson(pText) : null,
+    people: readPaperPeople(pText),
     contact: switch (readPaperContact(pText)) {
       final PaperContact vContact when !vContact.isEmpty => vContact,
       _ => null,
@@ -446,6 +456,7 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     settlement: vKind == PaperKind.taxNotice ? readIncomeTaxSettlement(pText) : null,
     productSheet: vSheet,
     statement: vKind == PaperKind.bankStatement ? _readStatementFindings(pText) : null,
+    account: vKind == PaperKind.bankStatement ? readAccount(pText) : null,
     rentReceipt: vKind == PaperKind.rentReceipt ? readRentReceipt(pText) : null,
     leaseText: vKind == PaperKind.rentReceipt ? pText : '',
     pension: switch (vKind == PaperKind.pensionStatement ? readPension(pText) : null) {

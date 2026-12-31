@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
+import '../logic/fire_and_log.dart';
 import '../logic/folder_groups.dart';
 import '../logic/paper_tree.dart';
 import '../logic/procedures.dart';
@@ -12,9 +13,11 @@ import '../state/items_controller.dart';
 import '../state/budget_alert_refresh.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../state/viewed_folder.dart';
 import '../state/weekly_send_runner.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pc_bridge_store.dart';
+import '../storage/proof_store.dart';
 import '../storage/weekly_send_store.dart';
 import 'child_vaccines_action.dart';
 import 'prescription_dialog.dart';
@@ -110,7 +113,16 @@ class PapersScreen extends StatelessWidget {
         key: const Key('child-prescription'),
         onPressed: () async {
           final vMessenger = ScaffoldMessenger.of(pContext);
-          final vAsked = await askPrescription(pContext, pPerson.name);
+          final vProofs = papers.proofs;
+          final vAsked = await askPrescriptionChoice(
+            pContext,
+            pPerson.name,
+            pNow: papers.now,
+            pReadPhoto: vProofs == null
+                ? null
+                : (pCamera) =>
+                      vProofs.readPhoto(pCamera ? ProofSource.camera : ProofSource.gallery),
+          );
           if (vAsked == null) {
             return;
           }
@@ -118,15 +130,21 @@ class PapersScreen extends StatelessWidget {
             pTexts,
             papers,
             pPerson,
-            vAsked.$1,
-            vAsked.$2,
+            vAsked.label,
+            vAsked.months,
+            pRenewals: vAsked.renewals,
+            pStart: vAsked.start,
           );
           vMessenger.showSnackBar(
             SnackBar(content: Text(pTexts.prescriptionAdded(vAdded, pPerson.name))),
           );
         },
         icon: const Icon(Icons.medication_outlined),
-        label: Text(pTexts.prescriptionAction(pPerson.name)),
+        label: Text(
+          pPerson.id == Profile.meId
+              ? pTexts.prescriptionActionMe
+              : pTexts.prescriptionAction(pPerson.name),
+        ),
       );
 
   /// L'adulte dont on voit les papiers (moi ou un proche sans date de naissance) ; null pour tous.
@@ -382,72 +400,78 @@ class PapersScreen extends StatelessWidget {
     );
   }
 
+  /// Les actions de l'écran en une rangée d'icônes sous le titre.
+  Widget _actionBar(BuildContext pContext, AppLocalizations pTexts) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        IconButton.filledTonal(
+          key: const Key('import-classeur'),
+          icon: const Icon(Icons.drive_folder_upload_outlined),
+          tooltip: pTexts.classeurImport,
+          onPressed: () => importClasseur(pContext, papers, pickFile, pItems: items),
+        ),
+        IconButton.filledTonal(
+          key: const Key('open-year-summary'),
+          icon: const Icon(Icons.summarize_outlined),
+          tooltip: pTexts.yearSummaryOpen,
+          onPressed: () => Navigator.of(pContext).push(
+            MaterialPageRoute<void>(
+              builder: (_) => YearSummaryScreen(
+                papers: papers,
+                settings: settings,
+                folderIds: {
+                  for (final vF in papers.foldersOfView(items?.view ?? const ProfileView.all()))
+                    vF.id,
+                },
+                now: papers.now,
+              ),
+            ),
+          ),
+        ),
+        IconButton.filledTonal(
+          key: const Key('new-procedure'),
+          icon: const Icon(Icons.playlist_add_check),
+          tooltip: pTexts.procTitle,
+          onPressed: () => _newProcedure(pContext),
+        ),
+        if (settings case final SettingsController vSettings)
+          IconButton.filledTonal(
+            key: const Key('open-people'),
+            icon: const Icon(Icons.groups_outlined),
+            tooltip: pTexts.peopleOpen,
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PeopleScreen(settings: vSettings, papers: papers),
+              ),
+            ),
+          ),
+        if (settings case final SettingsController vSettings)
+          IconButton.filledTonal(
+            key: const Key('open-payslips'),
+            icon: const Icon(Icons.fact_check_outlined),
+            tooltip: pTexts.payslipsTitle,
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => PayslipsScreen(
+                  settings: vSettings,
+                  papers: papers,
+                  statementLines: storedStatementLines(pPapers: papers),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(vTexts.papersTitle),
-        actions: [
-          IconButton(
-            key: const Key('import-classeur'),
-            icon: const Icon(Icons.drive_folder_upload_outlined),
-            tooltip: vTexts.classeurImport,
-            onPressed: () => importClasseur(pContext, papers, pickFile, pItems: items),
-          ),
-          IconButton(
-            key: const Key('open-year-summary'),
-            icon: const Icon(Icons.summarize_outlined),
-            tooltip: vTexts.yearSummaryOpen,
-            onPressed: () => Navigator.of(pContext).push(
-              MaterialPageRoute<void>(
-                builder: (_) => YearSummaryScreen(
-                  papers: papers,
-                  settings: settings,
-                  folderIds: {
-                    for (final vF in papers.foldersOfView(items?.view ?? const ProfileView.all()))
-                      vF.id,
-                  },
-                  now: papers.now,
-                ),
-              ),
-            ),
-          ),
-          IconButton(
-            key: const Key('new-procedure'),
-            icon: const Icon(Icons.playlist_add_check),
-            tooltip: vTexts.procTitle,
-            onPressed: () => _newProcedure(pContext),
-          ),
-          if (settings case final SettingsController vSettings)
-            IconButton(
-              key: const Key('open-people'),
-              icon: const Icon(Icons.groups_outlined),
-              tooltip: vTexts.peopleOpen,
-              onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => PeopleScreen(settings: vSettings, papers: papers),
-                ),
-              ),
-            ),
-          if (settings case final SettingsController vSettings)
-            IconButton(
-              key: const Key('open-payslips'),
-              icon: const Icon(Icons.fact_check_outlined),
-              tooltip: vTexts.payslipsTitle,
-              onPressed: () => Navigator.of(pContext).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => PayslipsScreen(
-                    settings: vSettings,
-                    papers: papers,
-                    statementLines: storedStatementLines(pPapers: papers),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
+      appBar: AppBar(title: Text(vTexts.papersTitle)),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('new-folder'),
         onPressed: () => _newFolder(pContext),
@@ -458,6 +482,15 @@ class PapersScreen extends StatelessWidget {
         listenable: Listenable.merge([papers, ?items]),
         builder: (pBuilder, _) {
           final vFolders = papers.foldersOfView(items?.view ?? const ProfileView.all());
+          if (items != null && vFolders.isEmpty) {
+            // Un proche sans dossier : il se crée seul, sans attendre un geste
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => fireAndLog(
+                'dossier du proche affiché',
+                ensureViewedFolder(papers, items!.view, settings?.profiles ?? const []),
+              ),
+            );
+          }
           final vChild = _viewedChild();
           final vPicker = _picker();
           final vGroups = groupFoldersByOwner(vFolders, settings?.profiles ?? const []);
@@ -465,6 +498,7 @@ class PapersScreen extends StatelessWidget {
             return Column(
               children: [
                 ?vPicker,
+                _actionBar(pContext, vTexts),
                 Expanded(
                   child: Center(
                     child: EmptyNote(
@@ -482,6 +516,7 @@ class PapersScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 96),
             children: [
               ?vPicker,
+              _actionBar(pContext, vTexts),
               if (vChild != null) _vaccineButton(pContext, vTexts, vChild),
               if (vChild == null)
                 if (_viewedAdult(vTexts) case final Profile vAdult)
