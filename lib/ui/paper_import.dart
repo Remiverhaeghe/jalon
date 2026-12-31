@@ -227,6 +227,14 @@ Future<bool> importPaper(
           pItems: items,
           pUndo: vUndo,
           pHoldingName: vTexts.paperKindLifeInsurance,
+          pAccountName: (pAccount) => vTexts
+              .accountHoldingName(
+                pAccount.bank.label,
+                pAccount.type ?? vTexts.accountDefaultType,
+                pAccount.reference,
+              )
+              .trim()
+              .replaceAll(RegExp(r'\s+'), ' '),
           pHomeInsuranceName: vTexts.homeInsuranceName,
           pLoanInsuranceEndName: vTexts.loanInsuranceEndName,
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
@@ -646,6 +654,7 @@ List<String> _filledTexts(AppLocalizations pTexts, Set<PaperFill> pFilled) => [
   if (pFilled.contains(PaperFill.statementDebits)) pTexts.importStatementDebitsDone,
   if (pFilled.contains(PaperFill.invoiceItem)) pTexts.importInvoiceItemDone,
   if (pFilled.contains(PaperFill.statementEmployer)) pTexts.importStatementEmployerDone,
+  if (pFilled.contains(PaperFill.accountHolding)) pTexts.importAccountDone,
 ];
 
 /// Ce qui sera repris tout seul d'un bulletin ou d'une pièce d'identité, annoncé avant de ranger.

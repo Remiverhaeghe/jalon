@@ -23,6 +23,7 @@ import 'text_quality.dart';
 import 'product_sheet.dart';
 import 'payslip_job.dart';
 import 'work_contract.dart';
+import 'account_holding.dart';
 import 'statement_findings.dart';
 import 'statement_pdf.dart' show BalanceCheck, checkLayoutBalances;
 import 'statement_text.dart';
@@ -195,7 +196,11 @@ class PaperReading {
     this.billCoherence,
     this.balanceCheck,
     this.statement,
+    this.account,
   });
+
+  /// Compte d'un relevé de banque : référence, type et solde de fin ; null hors relevé.
+  final AccountReading? account;
 
   final PaperKind? kind;
 
@@ -451,6 +456,7 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     settlement: vKind == PaperKind.taxNotice ? readIncomeTaxSettlement(pText) : null,
     productSheet: vSheet,
     statement: vKind == PaperKind.bankStatement ? _readStatementFindings(pText) : null,
+    account: vKind == PaperKind.bankStatement ? readAccount(pText) : null,
     rentReceipt: vKind == PaperKind.rentReceipt ? readRentReceipt(pText) : null,
     leaseText: vKind == PaperKind.rentReceipt ? pText : '',
     pension: switch (vKind == PaperKind.pensionStatement ? readPension(pText) : null) {

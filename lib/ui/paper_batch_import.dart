@@ -309,6 +309,14 @@ Future<bool> importPaperBatch(
           pItems: items,
           pUndo: vUndo,
           pHoldingName: vTexts.paperKindLifeInsurance,
+          pAccountName: (pAccount) => vTexts
+              .accountHoldingName(
+                pAccount.bank.label,
+                pAccount.type ?? vTexts.accountDefaultType,
+                pAccount.reference,
+              )
+              .trim()
+              .replaceAll(RegExp(r'\s+'), ' '),
           pHomeInsuranceName: vTexts.homeInsuranceName,
           pLoanInsuranceEndName: vTexts.loanInsuranceEndName,
           pBillTitle: (pBill) => billTitle(vTexts, pBill),
@@ -381,6 +389,7 @@ Future<bool> importPaperBatch(
           if (vFilled.contains(PaperFill.statementDebits)) vTexts.importStatementDebitsDone,
           if (vFilled.contains(PaperFill.invoiceItem)) vTexts.importInvoiceItemDone,
           if (vFilled.contains(PaperFill.statementEmployer)) vTexts.importStatementEmployerDone,
+          if (vFilled.contains(PaperFill.accountHolding)) vTexts.importAccountDone,
         ].join('\n'),
       ),
       action: vUndo.isEmpty
