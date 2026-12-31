@@ -5,6 +5,7 @@ import '../logic/due.dart';
 import '../logic/payslip_job.dart';
 import '../logic/identity_documents.dart';
 import '../logic/life_insurance_costs_reader.dart';
+import '../logic/account_holding.dart';
 import '../logic/net_worth.dart';
 import '../logic/real_worth.dart';
 import '../logic/property_tax_reader.dart';
@@ -56,6 +57,7 @@ enum PaperFill {
   balanceChecked,
   statementDebits,
   statementEmployer,
+  accountHolding,
 }
 
 /// Reprend ce que dit [pReading] du papier [pPaper] rangé : un avis d'impôt va au suivi des avis,
@@ -71,6 +73,7 @@ Future<Set<PaperFill>> fillFromPaper({
   ItemsController? pItems,
   List<Future<void> Function()>? pUndo,
   String? pHoldingName,
+  String Function(AccountReading)? pAccountName,
   String Function(PropertyTaxBill)? pBillTitle,
   String? pHomeInsuranceName,
   String Function(String)? pLoanInsuranceEndName,
@@ -351,6 +354,23 @@ Future<Set<PaperFill>> fillFromPaper({
       rDone.add(PaperFill.energyCheque);
     }
   }
+  final vAccount = pReading.account;
+  if (pPaper.kind == PaperKind.bankStatement && vAccount != null && pAccountName != null) {
+    final vOwner = pFolders
+        .where((pFolder) => pFolder.id == pPaper.folderId)
+        .map((pFolder) => pFolder.ownerId)
+        .firstOrNull;
+    if (await _fillAccount(
+      pSettings,
+      pPapers,
+      vAccount,
+      vOwner ?? '',
+      pAccountName(vAccount),
+      pUndo,
+    )) {
+      rDone.add(PaperFill.accountHolding);
+    }
+  }
   final vBalance = pReading.balanceCheck;
   if (vBalance != null && pPaper.kind == PaperKind.bankStatement) {
     final vBook = pSettings.chequeBook;
@@ -568,6 +588,50 @@ Future<bool> _fillHolding(
     cents: pCents,
     ownerId: pOwnerId,
     place: HoldingPlace.lifeInsurance,
+  );
+  await pSettings.setHolding(vNew);
+  pUndo?.add(() => pSettings.removeHolding(vNew.id));
+
+  return true;
+}
+
+/// Le compte d'un relevé de banque se range au patrimoine : créé à son premier relevé, puis son
+/// solde suit les relevés plus récents. Le compte se reconnaît à ses quatre derniers chiffres.
+Future<bool> _fillAccount(
+  SettingsController pSettings,
+  PapersController pPapers,
+  AccountReading pRead,
+  String pOwnerId,
+  String pName,
+  List<Future<void> Function()>? pUndo,
+) async {
+  final vCents = pRead.closingCents;
+  if (vCents == null) {
+    return false;
+  }
+  final vDay = pRead.closingOn ?? pPapers.now;
+  final vOld = pSettings.holdings
+      .where((pOne) => pOne.ownerId == pOwnerId && pOne.reference == pRead.reference)
+      .firstOrNull;
+  if (vOld != null) {
+    final vSeen = vOld.updatedOn;
+    if (vOld.cents == vCents || (vSeen != null && vDay.isBefore(vSeen))) {
+      return false;
+    }
+    await pSettings.setHolding(vOld.withCents(vCents, vDay));
+    pUndo?.add(() => pSettings.setHolding(vOld));
+
+    return true;
+  }
+  final vNew = Holding(
+    id: pPapers.newId(),
+    name: pName,
+    kind: HoldingKind.available,
+    cents: vCents,
+    ownerId: pOwnerId,
+    place: HoldingPlace.bank,
+    updatedOn: DateTime(vDay.year, vDay.month, vDay.day),
+    reference: pRead.reference,
   );
   await pSettings.setHolding(vNew);
   pUndo?.add(() => pSettings.removeHolding(vNew.id));
