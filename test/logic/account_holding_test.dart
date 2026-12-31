@@ -25,13 +25,13 @@ void main() {
 
   test('le compte garde les quatre derniers chiffres, le type et le solde', () {
     const vText =
-        'Livret A n° 00012345678\n'
+        'Compte courant n° 00012345678\n'
         'NOUVEAU SOLDE 2.500,00\n';
 
     final vAccount = readAccount(vText);
 
     expect(vAccount?.reference, '5678');
-    expect(vAccount?.type, 'Livret A');
+    expect(vAccount?.type, 'Compte courant');
     expect(vAccount?.closingCents, 250000);
   });
 
