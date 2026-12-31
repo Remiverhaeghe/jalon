@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Photos : un papier photographié de travers qui ne se lit pas est retourné d'un quart de tour, jusqu'aux quatre sens, et la lecture la plus fournie est gardée.
 - Contrat de travail : l'import lit aussi le type (CDI ou CDD), la période d'essai, le préavis, le salaire mensuel brut, la durée hebdomadaire et la fin d'un CDD ; « Mon emploi » affiche des pastilles pour le contrat, la fin d'essai, le préavis et les heures, et l'import se défait d'un geste.
 - Mon emploi : le simulateur de taux d'activité montre aussi les trimestres de retraite validés et la part des points complémentaires à ce taux.
 - Import par lot : les papiers déjà rangés (même sorte, même mois, même dossier) ou présents deux fois dans le lot sont décochés d'office.

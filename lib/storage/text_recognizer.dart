@@ -31,17 +31,24 @@ Future<String?> recognizeSystemText(String pPath) async {
   if (!needsEnhancement(vFirst)) {
     return vFirst;
   }
-  final vClear = await enhancePhoto(pPath);
-  if (vClear == null) {
-    return vFirst;
-  }
-  try {
-    return betterReading(vFirst, await _read(vClear));
-  } finally {
+  var rBest = vFirst;
+  // Un papier photographié de travers ne se lit qu'une fois tourné : on essaie les quatre sens,
+  // dans l'ordre, et on s'arrête dès que la lecture est assez fournie.
+  for (var vTurns = 0; vTurns < 4 && needsEnhancement(rBest); vTurns++) {
+    final vClear = await enhancePhoto(pPath, pQuarterTurns: vTurns);
+    if (vClear == null) {
+      break;
+    }
     try {
-      await File(vClear).delete();
-    } on Object {
-      // La copie est temporaire : un échec de suppression ne change pas la lecture.
+      rBest = betterReading(rBest, await _read(vClear));
+    } finally {
+      try {
+        await File(vClear).delete();
+      } on Object {
+        // La copie est temporaire : un échec de suppression ne change pas la lecture.
+      }
     }
   }
+
+  return rBest;
 }
