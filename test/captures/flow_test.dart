@@ -51,16 +51,13 @@ String _slug(String pText) {
 /// le parcours.
 Future<void> _guarded(Future<void> Function() pBody) {
   final vDone = Completer<void>();
-  runZonedGuarded(
-    () async {
-      try {
-        await pBody();
-      } finally {
-        vDone.complete();
-      }
-    },
-    (pError, pStack) {},
-  );
+  runZonedGuarded(() async {
+    try {
+      await pBody();
+    } finally {
+      vDone.complete();
+    }
+  }, (pError, pStack) {});
 
   return vDone.future;
 }
