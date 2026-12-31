@@ -16,10 +16,7 @@ void main() {
       worthCompressing(pBytes: 90 * vMega, pPages: compressMaxPages + 1, pHasText: false),
       isFalse,
     );
-    expect(
-      worthCompressing(pBytes: 90 * vMega, pPages: compressMaxPages, pHasText: false),
-      isTrue,
-    );
+    expect(worthCompressing(pBytes: 90 * vMega, pPages: compressMaxPages, pHasText: false), isTrue);
   });
 
   test('la version allégée n\'est gardée que si elle gagne au moins 20 %', () {
