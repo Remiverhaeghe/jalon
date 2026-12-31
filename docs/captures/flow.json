@@ -750,13 +750,19 @@
   "kind": "page"
  },
  {
-  "id": "092-mentions-legales",
+  "id": "092-espace-utilise",
+  "title": "Espace utilisé",
+  "parent": "091-sante-de-l-appli",
+  "kind": "page"
+ },
+ {
+  "id": "093-mentions-legales",
   "title": "Mentions légales",
   "parent": "085-parametres",
   "kind": "page"
  },
  {
-  "id": "093-licences",
+  "id": "094-licences",
   "title": "Licences",
   "parent": "085-parametres",
   "kind": "page"
