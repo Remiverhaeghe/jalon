@@ -9,7 +9,13 @@
   "id": "002-ajouter-un-proche",
   "title": "Ajouter un proche",
   "parent": "001-aujourd-hui",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.2711867226494683,
+   0.08846153846153847,
+   0.4576265547010634,
+   0.04871794871794872
+  ]
  },
  {
   "id": "003-abonnement-exemple",
@@ -21,25 +27,49 @@
   "id": "004-nouveau-prix",
   "title": "Nouveau prix",
   "parent": "003-abonnement-exemple",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.4153846153846154,
+   0.9111111111111111,
+   0.06153846153846154
+  ]
  },
  {
   "id": "005-fin-de-promotion",
   "title": "Fin de promotion",
   "parent": "003-abonnement-exemple",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.48717948717948717,
+   0.9111111111111111,
+   0.06153846153846154
+  ]
  },
  {
   "id": "006-reprise-des-paiements-le",
   "title": "Reprise des paiements le",
   "parent": "003-abonnement-exemple",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.558974358974359,
+   0.9111111111111111,
+   0.06153846153846154
+  ]
  },
  {
   "id": "007-demain",
   "title": "Demain",
   "parent": "003-abonnement-exemple",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.6307692307692307,
+   0.9111111111111111,
+   0.06153846153846154
+  ]
  },
  {
   "id": "008-modifier-l-abonnement",
@@ -51,7 +81,13 @@
   "id": "009-selectionner-une-date",
   "title": "Sélectionner une date",
   "parent": "008-modifier-l-abonnement",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.6216009775797526,
+   0.38461538461538464,
+   0.33395457797580297,
+   0.06153846153846154
+  ]
  },
  {
   "id": "010-bien-demarrer",
@@ -63,7 +99,13 @@
   "id": "011-organiser-l-accueil-glisse-pour-ranger-interrupteur-pour-masquer",
   "title": "Organiser l'accueil : glisse pour ranger, interrupteur pour masquer",
   "parent": "008-modifier-l-abonnement",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.4919677946302626,
+   0.2358974358974359,
+   0.46358776092529297,
+   0.06153846153846154
+  ]
  },
  {
   "id": "012-alex-exemple",
@@ -81,7 +123,13 @@
   "id": "014-que-veux-tu-suivre",
   "title": "Que veux-tu suivre ?",
   "parent": "008-modifier-l-abonnement",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.6389171494377984,
+   0.8051282051282052,
+   0.3166384061177572,
+   0.07179487179487179
+  ]
  },
  {
   "id": "015-argent",
@@ -105,7 +153,13 @@
   "id": "018-ajouter-un-compte",
   "title": "Ajouter un compte",
   "parent": "017-patrimoine",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.4481512705485026,
+   0.9076923076923077,
+   0.5074042850070529,
+   0.07179487179487179
+  ]
  },
  {
   "id": "019-et-si-je-travaillais-a",
@@ -147,13 +201,25 @@
   "id": "025-corriger-mon-poste",
   "title": "Corriger mon poste",
   "parent": "024-controle-de-paie",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.7777777777777778,
+   0.11282051282051282,
+   0.13333333333333333,
+   0.06153846153846154
+  ]
  },
  {
   "id": "026-ajouter-un-bulletin",
   "title": "Ajouter un bulletin",
   "parent": "024-controle-de-paie",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.4514456219143338,
+   0.8461538461538461,
+   0.5041099336412218,
+   0.07179487179487179
+  ]
  },
  {
   "id": "027-ou-placer-mon-argent",
@@ -165,31 +231,61 @@
   "id": "028-livret-a",
   "title": "Livret A",
   "parent": "027-ou-placer-mon-argent",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.5487179487179488,
+   0.9111111111111111,
+   0.07179487179487179
+  ]
  },
  {
   "id": "029-ldds",
   "title": "LDDS",
   "parent": "027-ou-placer-mon-argent",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.6205128205128205,
+   0.9111111111111111,
+   0.07179487179487179
+  ]
  },
  {
   "id": "030-lep",
   "title": "LEP",
   "parent": "027-ou-placer-mon-argent",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.6923076923076923,
+   0.9111111111111111,
+   0.07179487179487179
+  ]
  },
  {
   "id": "031-pel",
   "title": "PEL",
   "parent": "027-ou-placer-mon-argent",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.764102564102564,
+   0.9111111111111111,
+   0.07179487179487179
+  ]
  },
  {
   "id": "032-assurance-vie-fonds-euros",
   "title": "Assurance vie (fonds euros)",
   "parent": "027-ou-placer-mon-argent",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.8358974358974359,
+   0.9111111111111111,
+   0.07179487179487179
+  ]
  },
  {
   "id": "033-ce-que-j-ai-vraiment",
@@ -201,7 +297,13 @@
   "id": "034-cle-du-service-de-cours",
   "title": "Clé du service de cours",
   "parent": "033-ce-que-j-ai-vraiment",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.31794871794871793,
+   0.9111111111111111,
+   0.07179487179487179
+  ]
  },
  {
   "id": "035-ce-que-ca-me-coute-2026",
@@ -219,13 +321,25 @@
   "id": "037-credit-exemple",
   "title": "Crédit exemple",
   "parent": "036-credits",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.022222222222222223,
+   0.08205128205128205,
+   0.9555555555555556,
+   0.15897435897435896
+  ]
  },
  {
   "id": "038-ajouter-un-credit",
   "title": "Ajouter un crédit",
   "parent": "036-credits",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.47735663519965277,
+   0.8461538461538461,
+   0.4781989203559028,
+   0.07179487179487179
+  ]
  },
  {
   "id": "039-budget-de-l-annee",
@@ -237,7 +351,13 @@
   "id": "040-acompte-d-impot-prelevement-a-la-source",
   "title": "Acompte d'impôt (prélèvement à la source)",
   "parent": "039-budget-de-l-annee",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.022222222222222223,
+   0.14358974358974358,
+   0.9555555555555556,
+   0.09358974358974359
+  ]
  },
  {
   "id": "041-bilans",
@@ -261,7 +381,13 @@
   "id": "044-ajouter-un-travaux-a-prevoir",
   "title": "Ajouter un travaux à prévoir",
   "parent": "043-ce-que-ma-maison-coute",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.29245728386773,
+   0.8461538461538461,
+   0.6630982716878255,
+   0.07179487179487179
+  ]
  },
  {
   "id": "045-impots-du-foyer",
@@ -279,7 +405,13 @@
   "id": "047-ajouter-un-logement",
   "title": "Ajouter un logement",
   "parent": "046-logements-loues",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.41718468136257597,
+   0.8461538461538461,
+   0.5383708741929796,
+   0.07179487179487179
+  ]
  },
  {
   "id": "048-contrats-a-regarder",
@@ -369,7 +501,13 @@
   "id": "062-ajouter-un-recu",
   "title": "Ajouter un reçu",
   "parent": "061-dons-et-credits-d-impot",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.5028010474310981,
+   0.9076923076923077,
+   0.45275450812445744,
+   0.07179487179487179
+  ]
  },
  {
   "id": "063-bilan-par-logement",
@@ -381,7 +519,13 @@
   "id": "064-mot-de-passe-du-dossier",
   "title": "Mot de passe du dossier",
   "parent": "059-impots",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.0,
+   0.7538461538461538,
+   1.0,
+   0.10256410256410256
+  ]
  },
  {
   "id": "065-papiers",
@@ -399,7 +543,13 @@
   "id": "067-demarche-type",
   "title": "Démarche type",
   "parent": "065-papiers",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.43333333333333335,
+   0.15384615384615385,
+   0.13333333333333333,
+   0.06153846153846154
+  ]
  },
  {
   "id": "068-les-proches",
@@ -411,13 +561,25 @@
   "id": "069-ajouter-une-personne",
   "title": "Ajouter une personne",
   "parent": "068-les-proches",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.3973070356580946,
+   0.9076923076923077,
+   0.5582485198974609,
+   0.07179487179487179
+  ]
  },
  {
   "id": "070-mon-ordonnance",
   "title": "Mon ordonnance",
   "parent": "065-papiers",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.23076923076923078,
+   0.46850448184543186,
+   0.06153846153846154
+  ]
  },
  {
   "id": "071-maison",
@@ -435,7 +597,13 @@
   "id": "073-ajouter-un-compteur",
   "title": "Ajouter un compteur",
   "parent": "072-compteurs-de-la-maison",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.41224583519829644,
+   0.9076923076923077,
+   0.5433097203572591,
+   0.07179487179487179
+  ]
  },
  {
   "id": "074-sinistres",
@@ -447,7 +615,13 @@
   "id": "075-noter-un-sinistre",
   "title": "Noter un sinistre",
   "parent": "074-sinistres",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.47976773579915366,
+   0.9076923076923077,
+   0.4757878197564019,
+   0.07179487179487179
+  ]
  },
  {
   "id": "076-remboursements-de-sante",
@@ -459,7 +633,13 @@
   "id": "077-noter-un-soin",
   "title": "Noter un soin",
   "parent": "076-remboursements-de-sante",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.5374230702718099,
+   0.9076923076923077,
+   0.41813248528374564,
+   0.07179487179487179
+  ]
  },
  {
   "id": "078-voyages",
@@ -471,7 +651,13 @@
   "id": "079-ajouter-un-voyage",
   "title": "Ajouter un voyage",
   "parent": "078-voyages",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.4597401089138455,
+   0.9076923076923077,
+   0.49581544664171007,
+   0.07179487179487179
+  ]
  },
  {
   "id": "080-demenagement",
@@ -513,13 +699,25 @@
   "id": "086-apparence",
   "title": "Apparence",
   "parent": "085-parametres",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.0,
+   0.12307692307692308,
+   1.0,
+   0.07179487179487179
+  ]
  },
  {
   "id": "087-verrou-de-l-appli",
   "title": "Verrou de l'appli",
   "parent": "085-parametres",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.0,
+   0.17435897435897435,
+   1.0,
+   0.07179487179487179
+  ]
  },
  {
   "id": "088-journal-de-l-appli",
@@ -537,7 +735,13 @@
   "id": "090-mot-de-passe-de-la-sauvegarde",
   "title": "Mot de passe de la sauvegarde",
   "parent": "089-sauvegarde",
-  "kind": "modal"
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.23076923076923078,
+   0.9111111111111111,
+   0.06153846153846154
+  ]
  },
  {
   "id": "091-sante-de-l-appli",
