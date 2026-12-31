@@ -6,6 +6,8 @@ D=sys.argv[1]; out=sys.argv[2]; app=sys.argv[3] if len(sys.argv)>3 else 'Jalon'
 nodes=json.load(open(f'{D}/flow.json'))
 src_file=os.path.join(os.path.dirname(os.path.abspath(__file__)),'parcours_sources.json')
 sources=json.load(open(src_file,encoding='utf-8')) if os.path.exists(src_file) else {}
+fields_file=os.path.join(os.path.dirname(os.path.abspath(__file__)),'parcours_champs.json')
+fields=json.load(open(fields_file,encoding='utf-8')) if os.path.exists(fields_file) else {}
 for n in nodes:
     im=Image.open(f"{D}/flow/{n['id']}.png").convert('RGB')
     w=300; h=round(im.height*w/im.width)
@@ -18,6 +20,7 @@ for n in nodes:
     b=io.BytesIO(); im.save(b,'JPEG',quality=72)
     n['img']='data:image/jpeg;base64,'+base64.b64encode(b.getvalue()).decode()
     n['src']=sources.get(n['title'],[])
+    n['fields']=fields.get(n['title'],[])
     n['short']=(n['title'][:46]+'…') if len(n['title'])>46 else n['title']
 html=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'parcours_modele.html'),encoding='utf-8').read().replace('__APP__',app).replace('__DATA__',json.dumps(nodes,ensure_ascii=False))
 open(out,'w',encoding='utf-8').write(html)
