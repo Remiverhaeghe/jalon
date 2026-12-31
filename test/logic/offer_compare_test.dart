@@ -147,4 +147,27 @@ void main() {
     expect(vOffer.monthlyNetCents, 270000);
     expect(vAbsurd.monthlyNetCents, 270000);
   });
+
+  test('les indicateurs en plus : année, valeur des congés, brut horaire', () {
+    final vOffer = compareOffer(
+      pOverview: _overview(),
+      pAnnualGrossCents: 4320000,
+      pLeaveDays: 27,
+      pCurrentLeaveDays: 25,
+    )!;
+
+    expect(vOffer.totalDiffCents, 45000);
+    expect(vOffer.yearTotalDiffCents, 540000);
+    expect(vOffer.leaveDiffDays, 2);
+    expect(vOffer.leaveValueCents, 39633);
+    expect(vOffer.hourlyCents, 2374);
+  });
+
+  test('sans net ni congés connus, ces indicateurs restent vides', () {
+    final vOffer = compareOffer(pOverview: _overview(net: null), pAnnualGrossCents: 4320000)!;
+
+    expect(vOffer.yearTotalDiffCents, isNull);
+    expect(vOffer.leaveValueCents, isNull);
+    expect(vOffer.hourlyCents, 2374);
+  });
 }

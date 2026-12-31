@@ -6,6 +6,8 @@
 
 - Où placer mon argent : le solde, les dépenses par mois et le versement prévu se remplissent seuls d'après tes comptes suivis et tes relevés rangés (moyenne des trois derniers mois, versement = la moitié de ce qui reste) ; ce que tu as saisi n'est jamais écrasé, et « Annuler » vide les champs remplis.
 - Contrôle de paie : « Ajouter un bulletin » propose d'abord d'importer le document (lu et rempli tout seul, avec « Annuler »), la saisie à la main reste en secours.
+- Et si j'allais ailleurs… : les compétences de l'offre (repérées sur le document, retirées ou ajoutées à la main, gardées avec l'offre) et une passerelle avec Tremplin : le bouton « Tremplin » reprend l'offre posée dans le dossier `a-envoyer` du PC (format `docs/echange-offre.md`).
+- Et si j'allais ailleurs… : la proposition d'embauche (PDF ou photo) se lit toute seule (brut annuel ou mensuel, treizième mois, taux d'activité, congés) et remplit le formulaire, avec « Annuler » ; trois indicateurs en plus une fois l'offre saisie (écart par an, valeur des jours de congés d'écart, brut horaire) ; les deux champs d'avantages passent chacun sur une ligne pour ne plus être coupés.
 - Archivage au PC : un papier dont la garde est finie peut être archivé d'un toucher (icône d'archive sur sa ligne) : son fichier part chiffré pour ta clé de récupération, puis quitte le téléphone seulement quand le PC l'a accepté. La fiche, le texte lu et les chiffres restent ; « Fichier archivé au PC » le dit, et l'icône inverse remet le fichier (celui que le script du PC a déchiffré).
 - Doublons : dans « Espace utilisé », un toucher cherche les fichiers identiques d'un même dossier (le même scan importé deux fois, comparés par empreinte SHA-256 sur le téléphone) et les fusionne : les papiers sont gardés, ils partagent un seul fichier et le fichier en trop est effacé.
 - PDF scannés allégés à l'import : un scan lourd sans texte (plus de 400 Ko par page, 30 pages au plus) est redessiné en JPEG et regroupé en un PDF plus léger ; la version allégée n'est gardée que si elle gagne au moins 20 %, et les PDF avec texte ne sont jamais touchés.
@@ -13,6 +15,14 @@
 
 ### Modifié
 
+- Demander une augmentation : les arguments tirés des bulletins (ancienneté, temps sans hausse, grille contre salaire) s'affichent en cartes à garder ou retirer d'un geste, une demande chiffrée (+3, +5 ou +8 %) se choisit, et le message se met à jour en direct.
+- Congés : le jour non travaillé (temps partiel) est décompté quand il tombe dans le repos d'affilée d'un pont (jours ouvrés), la période affiche « +1 j non travaillé décompté » et son vrai rapport repos/jours décomptés ; un rappel demande de choisir ce jour tant qu'il n'est pas défini ; l'année suivante s'ouvre d'office en fin d'année et une année sans période le dit au lieu de rester vide.
+- Tuiles chiffrées (simulateur d'activité, carte du salaire, comparaisons) : le mot sous la valeur passe à la ligne et la valeur rétrécit au lieu d'être coupée par « … ».
+- Mon argent : sous l'anneau du patrimoine net, « J'ai » et « Je dois » expliquent le chiffre ; sans objectif, l'anneau est vide quand le patrimoine net est négatif au lieu d'être plein et rouge. La carte du salaire montre aussi le net payé.
+- Import d'un seul papier : le dossier créé au nom lu sur le papier est rangé chez la bonne personne (moi, un proche connu ou un proche créé d'office), comme dans l'import par lot.
+- Textes d'aide : le « + » pour déplier disparaît sur tous les écrans, les explications s'affichent en entier et les treize plus longues sont réduites à une ou deux phrases.
+- Acompte d'impôt : la fenêtre a un titre court (« Acompte d'impôt ») et des explications réduites à une phrase chacune.
+- Budget de l'année : le rappel sous la liste tient en une ligne affichée en entier, sans le « + » pour le déplier.
 - Cartes d'identité et passeports : le nom se lit sans formule de politesse (« Prénom(s) », « Nom d'usage » préféré au nom de naissance) et, à défaut, dans la zone lisible à la machine (`DUPONT<<JEAN<MARC`), pour ranger le papier chez la bonne personne.
 - Formulaire d'un abonnement ou d'un autre élément : une carte « Remplir depuis un document » en tête (contrat PDF, facture ou photo), à la création comme à la modification ; le numéro de client ou de contrat se lit aussi sur le document et remplit son champ.
 - Fiche d'un abonnement : un en-tête montre le fournisseur, le prix en grand, le prochain renouvellement avec son compte à rebours et le dernier jour pour résilier ; « Marquer payé » reste le seul grand bouton, les autres actions (prix, promotion, pause, report des rappels, modifier, résilier, arrêter, supprimer) passent en une rangée d'icônes.

@@ -16,6 +16,7 @@ import '../state/money_overview_store.dart';
 import '../state/papers_controller.dart';
 import '../state/placement_store.dart';
 import '../state/settings_controller.dart';
+import '../storage/pc_bridge_store.dart';
 import 'advances_screen.dart';
 import 'holdings_screen.dart';
 import 'job_overview_card.dart';
@@ -65,11 +66,18 @@ class _RingPainter extends CustomPainter {
 /// « Mon argent » : un anneau avec le patrimoine net, puis une grille de tuiles colorées, chacune
 /// avec sa pastille d'icône, sa valeur en grand et son feu quand elle en a un.
 class MoneyOverviewScreen extends StatelessWidget {
-  const MoneyOverviewScreen({super.key, required this.settings, required this.now, this.papers});
+  const MoneyOverviewScreen({
+    super.key,
+    required this.settings,
+    required this.now,
+    this.papers,
+    this.pcBridge,
+  });
 
   final SettingsController settings;
   final DateTime now;
   final PapersController? papers;
+  final PcBridgeStore? pcBridge;
 
   Widget _hero(
     BuildContext pContext,
@@ -80,7 +88,12 @@ class MoneyOverviewScreen extends StatelessWidget {
   ) {
     final vColors = Theme.of(pContext).extension<JalonColors>() ?? JalonColors.night;
     final vLight = _lightColor(pContext, pOne.overall);
-    final vProgress = pOne.goalCents > 0 ? goalProgress(pOne.netCents, pOne.goalCents) : 1.0;
+    // Sans objectif, l'anneau est plein tant que le patrimoine net est positif, vide sinon
+    final vProgress = pOne.goalCents > 0
+        ? goalProgress(pOne.netCents, pOne.goalCents)
+        : (pOne.netCents > 0 ? 1.0 : 0.0);
+    final vOwe = pOne.debtCents + pOne.heldCents;
+    final vHave = pOne.netCents + vOwe;
 
     return Card(
       key: const Key('money-net'),
@@ -157,10 +170,43 @@ class MoneyOverviewScreen extends StatelessWidget {
                   ),
                 ],
               ),
+              const SizedBox(height: 12),
+              Wrap(
+                key: const Key('money-have-owe'),
+                alignment: WrapAlignment.center,
+                spacing: 20,
+                runSpacing: 6,
+                children: [
+                  _amountChip(
+                    pContext,
+                    Icons.savings_outlined,
+                    pTexts.moneyOverviewHave(pMoney(vHave)),
+                  ),
+                  _amountChip(
+                    pContext,
+                    Icons.credit_card_outlined,
+                    pTexts.moneyOverviewOwe(pMoney(vOwe)),
+                  ),
+                ],
+              ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  /// Une pastille d'icône et son montant, sous l'anneau : ce qu'on a, ce qu'on doit.
+  Widget _amountChip(BuildContext pContext, IconData pIcon, String pText) {
+    final vColors = Theme.of(pContext).extension<JalonColors>() ?? JalonColors.night;
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(pIcon, size: 18, color: vColors.muted),
+        const SizedBox(width: 6),
+        Text(pText, style: Theme.of(pContext).textTheme.bodyMedium),
+      ],
     );
   }
 
@@ -354,6 +400,7 @@ class MoneyOverviewScreen extends StatelessWidget {
                 now: now,
                 job: settings.jobOf(ownerForNew(settings.profileView)),
                 papers: papers,
+                pcBridge: pcBridge,
               ),
               LayoutBuilder(
                 builder: (pContext, pBox) {

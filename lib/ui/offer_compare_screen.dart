@@ -1,16 +1,26 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/activity_log.dart';
 import '../logic/convention_minimum.dart';
 import '../logic/job_offers.dart';
 import '../logic/job_overview.dart';
 import '../logic/money.dart';
 import '../logic/offer_compare.dart';
+import '../logic/offer_exchange.dart';
+import '../logic/offer_reader.dart';
 import '../logic/payslip_job.dart';
 import '../state/job_offers_store.dart';
 import '../state/settings_controller.dart';
+import '../net/pc_link.dart';
 import '../storage/file_sharer.dart';
+import '../storage/pc_bridge_store.dart';
+import '../storage/proof_store.dart';
+import 'offer_import_card.dart';
 import 'offer_share.dart';
+import 'pc_box_picker.dart';
 import 'stat_tile.dart';
 
 /// « Et si j'allais ailleurs ? » : une offre saisie en brut annuel, comparée au salaire d'aujourd'hui
@@ -25,6 +35,9 @@ class OfferCompareScreen extends StatefulWidget {
     this.settings,
     this.ownerId = '',
     this.sharer = const SystemFileSharer(),
+    this.proofs,
+    this.pcBridge,
+    this.pcLink = const HttpPcLink(),
   });
 
   final JobOverview overview;
@@ -40,9 +53,26 @@ class OfferCompareScreen extends StatefulWidget {
   final String ownerId;
   final FileSharer sharer;
 
+  /// Pour lire une proposition d'embauche (PDF ou photo) ; sans lui, pas d'import.
+  final ProofStore? proofs;
+
+  /// Pont vers le PC : y récupérer l'offre que Tremplin y a posée.
+  final PcBridgeStore? pcBridge;
+  final PcLink pcLink;
+
   @override
   State<OfferCompareScreen> createState() => _OfferCompareScreenState();
 }
+
+typedef _Snapshot = ({
+  String annual,
+  String leave,
+  String benefits,
+  String name,
+  int months,
+  int percent,
+  List<String> skills,
+});
 
 class _OfferCompareScreenState extends State<OfferCompareScreen> {
   final _annual = TextEditingController();
@@ -55,7 +85,9 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
         : (widget.overview.taxRatePermille! / 10).toStringAsFixed(1).replaceAll('.', ','),
   );
   final _name = TextEditingController();
+  final _newSkill = TextEditingController();
   int _months = 12;
+  List<String> _skills = [];
   late int _percent = widget.overview.activityPercent;
 
   @override
@@ -66,6 +98,7 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
     _leave.dispose();
     _tax.dispose();
     _name.dispose();
+    _newSkill.dispose();
     super.dispose();
   }
 
@@ -99,7 +132,143 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
       _name.text = pOffer.name;
       _months = pOffer.months;
       _percent = pOffer.percent;
+      _skills = [...pOffer.skills];
     });
+  }
+
+  /// Ce que le formulaire contient, pour pouvoir le remettre après un import.
+  _Snapshot _snapshot() => (
+    annual: _annual.text,
+    leave: _leave.text,
+    benefits: _benefits.text,
+    name: _name.text,
+    months: _months,
+    percent: _percent,
+    skills: [..._skills],
+  );
+
+  void _restore(_Snapshot pSaved) {
+    setState(() {
+      _annual.text = pSaved.annual;
+      _leave.text = pSaved.leave;
+      _benefits.text = pSaved.benefits;
+      _name.text = pSaved.name;
+      _months = pSaved.months;
+      _percent = pSaved.percent;
+      _skills = pSaved.skills;
+    });
+  }
+
+  /// Remplit le formulaire d'après le texte lu d'une proposition ; « Annuler » remet l'état d'avant.
+  void _applyOffer(AppLocalizations pTexts, ScaffoldMessengerState pMessenger, String? pText) {
+    if (!mounted) {
+      return;
+    }
+    _applyGuess(pTexts, pMessenger, pText == null ? const OfferGuess() : readOffer(pText));
+  }
+
+  void _applyGuess(AppLocalizations pTexts, ScaffoldMessengerState pMessenger, OfferGuess pGuess) {
+    if (pGuess.isEmpty) {
+      pMessenger.showSnackBar(SnackBar(content: Text(pTexts.offerImportNothing)));
+
+      return;
+    }
+    final vBefore = _snapshot();
+    setState(() {
+      if (pGuess.annualCents case final int vCents) {
+        _annual.text = (vCents / 100).toStringAsFixed(2).replaceAll('.', ',');
+      }
+      _months = pGuess.months ?? _months;
+      _percent = pGuess.percent ?? _percent;
+      if (pGuess.leaveDays case final int vDays) {
+        _leave.text = '$vDays';
+      }
+      if (pGuess.benefitsCents case final int vBenefits) {
+        _benefits.text = (vBenefits / 100).toStringAsFixed(2).replaceAll('.', ',');
+      }
+      if (pGuess.name case final String vName when _name.text.trim().isEmpty) {
+        _name.text = vName;
+      }
+      _skills = [
+        ..._skills,
+        for (final vSkill in pGuess.skills)
+          if (!_skills.contains(vSkill)) vSkill,
+      ];
+    });
+    pMessenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(pTexts.offerImportFilled),
+          action: SnackBarAction(label: pTexts.cancel, onPressed: () => _restore(vBefore)),
+        ),
+      );
+  }
+
+  /// Reprend l'offre que Tremplin a posée dans le dossier `a-envoyer` du PC ; le fichier lu passe
+  /// dans l'historique du PC, un fichier qui n'est pas une offre reste dans la boîte.
+  Future<void> _importFromTremplin(AppLocalizations pTexts, PcBridgeStore pStore) async {
+    final vMessenger = ScaffoldMessenger.of(context);
+    final vResult = await pickFromPc(context, pStore, widget.pcLink, now: () => widget.now);
+    if (!mounted) {
+      return;
+    }
+    if (vResult.message != null) {
+      vMessenger.showSnackBar(SnackBar(content: Text(vResult.message!)));
+
+      return;
+    }
+    for (var vAt = 0; vAt < vResult.files.length; vAt++) {
+      final pGuess = readOfferExchange(utf8.decode(vResult.files[vAt], allowMalformed: true));
+      if (pGuess == null) {
+        continue;
+      }
+      final vFiled = await archiveOnPc(pStore, widget.pcLink, vResult, {vAt});
+      noteActivity('offre', 'offre de Tremplin reprise, historique du PC : $vFiled');
+      if (mounted) {
+        _applyGuess(pTexts, vMessenger, pGuess);
+      }
+
+      return;
+    }
+    if (vResult.files.isNotEmpty) {
+      vMessenger.showSnackBar(SnackBar(content: Text(pTexts.offerImportNoTremplin)));
+    }
+  }
+
+  Future<void> _importPdf(AppLocalizations pTexts, ProofStore pStore) async {
+    final vMessenger = ScaffoldMessenger.of(context);
+    _applyOffer(pTexts, vMessenger, await pStore.readPhoto(ProofSource.pdf));
+  }
+
+  Future<void> _importPhoto(AppLocalizations pTexts, ProofStore pStore) async {
+    final vMessenger = ScaffoldMessenger.of(context);
+    final vSource = await showModalBottomSheet<ProofSource>(
+      context: context,
+      builder: (pSheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const Key('offer-camera'),
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(pTexts.proofCamera),
+              onTap: () => Navigator.of(pSheetContext).pop(ProofSource.camera),
+            ),
+            ListTile(
+              key: const Key('offer-gallery'),
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(pTexts.proofGallery),
+              onTap: () => Navigator.of(pSheetContext).pop(ProofSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (vSource == null) {
+      return;
+    }
+    _applyOffer(pTexts, vMessenger, await pStore.readPhoto(vSource));
   }
 
   Future<void> _keep(int pAnnual) async {
@@ -122,6 +291,7 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
         percent: _percent,
         benefitsCents: parseCents(_benefits.text) ?? 0,
         leaveDays: int.tryParse(_leave.text.trim()),
+        skills: _skills,
       ),
     );
     if (mounted) {
@@ -159,6 +329,16 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (widget.proofs case final ProofStore vStore) ...[
+            OfferImportCard(
+              onPdf: () => _importPdf(vTexts, vStore),
+              onPhoto: () => _importPhoto(vTexts, vStore),
+              onTremplin: widget.pcBridge == null
+                  ? null
+                  : () => _importFromTremplin(vTexts, widget.pcBridge!),
+            ),
+            const SizedBox(height: 16),
+          ],
           TextField(
             key: const Key('offer-annual'),
             controller: _annual,
@@ -170,34 +350,26 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const Key('offer-benefits'),
-                  controller: _benefits,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.card_giftcard),
-                    labelText: vTexts.offerBenefits,
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  key: const Key('offer-current-benefits'),
-                  controller: _currentBenefits,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.home_work_outlined),
-                    labelText: vTexts.offerCurrentBenefits,
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-            ],
+          TextField(
+            key: const Key('offer-benefits'),
+            controller: _benefits,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.card_giftcard),
+              labelText: vTexts.offerBenefits,
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('offer-current-benefits'),
+            controller: _currentBenefits,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.home_work_outlined),
+              labelText: vTexts.offerCurrentBenefits,
+            ),
+            onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -240,6 +412,44 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
                   selected: _percent == vChoice,
                   onSelected: (_) => setState(() => _percent = vChoice),
                 ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            key: const Key('offer-skills'),
+            children: [
+              const Icon(Icons.psychology_outlined),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    for (final vSkill in _skills)
+                      InputChip(
+                        key: Key('offer-skill-$vSkill'),
+                        label: Text(vSkill),
+                        onDeleted: () => setState(() => _skills = [..._skills]..remove(vSkill)),
+                      ),
+                    SizedBox(
+                      width: 160,
+                      child: TextField(
+                        key: const Key('offer-skill-add'),
+                        controller: _newSkill,
+                        decoration: InputDecoration(isDense: true, hintText: vTexts.offerSkillAdd),
+                        onSubmitted: (pText) {
+                          final vSkill = pText.trim();
+                          if (vSkill.isNotEmpty && !_skills.contains(vSkill)) {
+                            setState(() => _skills = [..._skills, vSkill]);
+                          }
+                          _newSkill.clear();
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 16),
@@ -341,6 +551,38 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
                           caption: vTexts.simMinimum,
                         ),
                       ),
+                    if (vOffer.yearTotalDiffCents != null)
+                      SizedBox(
+                        width: vWidth,
+                        child: StatTile(
+                          key: const Key('offer-year'),
+                          icon: Icons.calendar_month_outlined,
+                          color: vOffer.yearTotalDiffCents! >= 0 ? Colors.green : Colors.orange,
+                          value: signed(vOffer.yearTotalDiffCents!),
+                          caption: vTexts.offerYear,
+                        ),
+                      ),
+                    if (vOffer.leaveValueCents != null && vOffer.leaveValueCents != 0)
+                      SizedBox(
+                        width: vWidth,
+                        child: StatTile(
+                          key: const Key('offer-leave-value'),
+                          icon: Icons.volunteer_activism_outlined,
+                          color: vOffer.leaveValueCents! >= 0 ? Colors.blue : Colors.orange,
+                          value: signed(vOffer.leaveValueCents!),
+                          caption: vTexts.offerLeaveValue,
+                        ),
+                      ),
+                    SizedBox(
+                      width: vWidth,
+                      child: StatTile(
+                        key: const Key('offer-hourly'),
+                        icon: Icons.schedule_outlined,
+                        color: Colors.teal,
+                        value: money(vOffer.hourlyCents),
+                        caption: vTexts.offerHourly,
+                      ),
+                    ),
                   ],
                 );
               },

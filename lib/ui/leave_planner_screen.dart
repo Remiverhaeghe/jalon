@@ -32,7 +32,8 @@ class LeavePlannerScreen extends StatefulWidget {
 }
 
 class _LeavePlannerScreenState extends State<LeavePlannerScreen> {
-  late int _year = widget.now.year;
+  /// Année choisie à la main ; sinon la première qui a des périodes à proposer.
+  int? _chosenYear;
 
   String _days(int pCenti) {
     final vDays = pCenti / 100;
@@ -65,13 +66,15 @@ class _LeavePlannerScreenState extends State<LeavePlannerScreen> {
     final vOffDay = widget.settings.offWeekdayOf(widget.ownerId);
     final vPartTime = (vOverview?.activityPercent ?? 100) < 100;
     final vBudget = (((vPrev ?? 0) + (vCur ?? 0)) / 100).ceil().clamp(2, 10);
-    final vFrom = _year == widget.now.year ? widget.now : DateTime(_year);
-    final vWindows = bestLeaveWindows(
-      pFrom: vFrom,
-      pTo: DateTime(_year, 12, 31),
+    List<LeaveWindow> windowsOf(int pYear) => bestLeaveWindows(
+      pFrom: pYear == widget.now.year ? widget.now : DateTime(pYear),
+      pTo: DateTime(pYear, 12, 31),
       pMaxLeaveDays: vBudget,
       pOffWeekdays: {?(vPartTime ? vOffDay : null)},
     );
+    final vYear =
+        _chosenYear ?? (windowsOf(widget.now.year).isEmpty ? widget.now.year + 1 : widget.now.year);
+    final vWindows = windowsOf(vYear);
     final vShort = DateFormat.MMMd(vLanguage);
     final vFull = DateFormat.yMMMd(vLanguage);
 
@@ -160,6 +163,26 @@ class _LeavePlannerScreenState extends State<LeavePlannerScreen> {
                   ),
               ],
             ),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Row(
+                key: const Key('leave-off-hint'),
+                children: [
+                  Icon(
+                    vOffDay == null ? Icons.info_outline : Icons.event_busy_outlined,
+                    size: 18,
+                    color: vOffDay == null ? Colors.orange : null,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      vOffDay == null ? vTexts.leaveOffDayMissing : vTexts.leaveOffDayCharged,
+                      style: Theme.of(pContext).textTheme.bodySmall,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
           const SizedBox(height: 16),
           Row(
@@ -173,13 +196,29 @@ class _LeavePlannerScreenState extends State<LeavePlannerScreen> {
                   child: ChoiceChip(
                     key: Key('leave-year-$vChoice'),
                     label: Text('$vChoice'),
-                    selected: _year == vChoice,
-                    onSelected: (_) => setState(() => _year = vChoice),
+                    selected: vYear == vChoice,
+                    onSelected: (_) => setState(() => _chosenYear = vChoice),
                   ),
                 ),
             ],
           ),
           const SizedBox(height: 8),
+          if (vWindows.isEmpty)
+            Padding(
+              key: const Key('leave-none'),
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: Column(
+                children: [
+                  Icon(Icons.event_busy_outlined, size: 40, color: Theme.of(pContext).hintColor),
+                  const SizedBox(height: 8),
+                  Text(
+                    vTexts.leaveNone,
+                    textAlign: TextAlign.center,
+                    style: Theme.of(pContext).textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
           for (final vWindow in vWindows)
             Card(
               key: Key('leave-window-${vWindow.start.millisecondsSinceEpoch}'),
@@ -202,13 +241,15 @@ class _LeavePlannerScreenState extends State<LeavePlannerScreen> {
                               vShort.format(vWindow.end),
                             ),
                     ),
+                    if (vWindow.chargedDays > vWindow.leaveDays)
+                      Text(vTexts.leaveWindowOffCharged(vWindow.chargedDays - vWindow.leaveDays)),
                     if (fractionBonus(vWindow.outsideDays) > 0)
                       Text(vTexts.leaveWindowFraction(fractionBonus(vWindow.outsideDays))),
                   ],
                 ),
                 trailing: Chip(
                   avatar: const Icon(Icons.weekend_outlined, size: 18),
-                  label: Text(vTexts.leaveWindowRatio(vWindow.restDays, vWindow.leaveDays)),
+                  label: Text(vTexts.leaveWindowRatio(vWindow.restDays, vWindow.chargedDays)),
                 ),
               ),
             ),
