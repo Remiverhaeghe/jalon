@@ -11,10 +11,14 @@ import '../logic/money.dart';
 import '../logic/activity_log.dart';
 import '../logic/paper_contact.dart';
 import '../logic/paper_reader.dart';
+import '../logic/owner_match.dart';
 import '../logic/papers.dart';
+import '../logic/profiles.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../state/items_controller.dart';
+import '../state/my_name_store.dart';
+import '../state/owner_filing.dart';
 import '../state/paper_fill.dart';
 import 'paper_import.dart';
 import 'paper_text.dart';
@@ -62,7 +66,7 @@ Future<void> ensureFirstFolder(
 
 /// Une personne lue sur un papier sans dossier reçoit son dossier et sa fiche tout de suite, sans
 /// bouton : le papier est rangé chez elle. Sans aucun dossier et sans nom lu, « Mon dossier » sert.
-Future<void> _autoFolders(
+Future<List<Profile>> _autoFolders(
   List<_Row> pRows,
   PapersController pPapers,
   AppLocalizations pTexts,
@@ -70,13 +74,18 @@ Future<void> _autoFolders(
   ItemsController? pItems,
 ) async {
   final vMade = <String, PaperFolder>{};
+  final vCreated = <Profile>[];
   for (final vRow in pRows.where((pRow) => pRow.paper == null)) {
     final vName = vRow.reading.person;
     PaperFolder? vFolder;
     if (vName != null) {
       vFolder = vMade[vName];
       if (vFolder == null) {
-        vFolder = await pPapers.addFolder(vName);
+        final vFiling = await ownerForName(pSettings, pPapers, vName);
+        if (vFiling.created != null) {
+          vCreated.add(vFiling.created!);
+        }
+        vFolder = await pPapers.addFolder(vName, pOwnerId: vFiling.ownerId);
         vMade[vName] = vFolder;
         if (pSettings != null) {
           await fillContact(
@@ -87,17 +96,108 @@ Future<void> _autoFolders(
           );
         }
       }
-    } else if (pPapers.folders.isEmpty) {
-      await ensureFirstFolder(pPapers, pTexts, pItems);
-      vFolder = pPapers.folders.first;
-    } else if (pPapers.folders.length == 1) {
-      vFolder = pPapers.folders.first;
+    } else {
+      // Sans nom lu : le papier va chez la personne affichée à l'écran (« moi » en vue « tous »)
+      if (pPapers.folders.isEmpty) {
+        await ensureFirstFolder(pPapers, pTexts, pItems);
+      }
+      final vShown = pItems?.view.ownerId ?? Profile.meId;
+      final vOwn = [
+        for (final vOne in pPapers.folders)
+          if (vOne.ownerId == vShown) vOne,
+      ];
+      if (vOwn.length == 1) {
+        vFolder = vOwn.first;
+      } else if (vOwn.isEmpty && pPapers.folders.length == 1) {
+        vFolder = pPapers.folders.first;
+      }
     }
     if (vFolder != null) {
       vRow.paper = _paperFor(vRow, vFolder.id, pPapers.now);
       vRow.selected = true;
     }
   }
+
+  return vCreated;
+}
+
+/// Un proche créé d'office par l'import est retiré, et ses dossiers repassent à « moi » : rien
+/// n'est effacé.
+Future<void> _forgetRelatives(
+  SettingsController? pSettings,
+  PapersController pPapers,
+  List<Profile> pRelatives,
+) async {
+  if (pSettings == null) {
+    return;
+  }
+  for (final vRelative in pRelatives) {
+    await pSettings.removeProfile(vRelative.id);
+    for (final vFolder in pPapers.folders.where((pOne) => pOne.ownerId == vRelative.id).toList()) {
+      await pPapers.setFolderOwner(vFolder.id, Profile.meId);
+    }
+  }
+}
+
+/// Un papier à deux noms (compte joint, avis d'impôt du couple) se range aussi chez la seconde
+/// personne, avec le même fichier. Rend les proches créés pour l'occasion.
+Future<List<Profile>> _fileTwins(
+  List<Paper> pChosen,
+  List<_Row> pRows,
+  PapersController pPapers,
+  SettingsController? pSettings,
+) async {
+  final vCreated = <Profile>[];
+  if (pSettings == null || pSettings.myName == null) {
+    return vCreated;
+  }
+  final vTwins = <Paper>[];
+  for (final vPaper in pChosen) {
+    final vRow = pRows.firstWhere((pRow) => pRow.proof == vPaper.proof);
+    if (vRow.reading.people.length < 2) {
+      continue;
+    }
+    final vHere = pPapers.folders.firstWhere((pFolder) => pFolder.id == vPaper.folderId);
+    for (final vName in vRow.reading.people) {
+      final vMatch = matchOwner(vName, pSettings.myName, pSettings.profiles);
+      if (vMatch.kind != OwnerKind.unknown && vMatch.ownerId == vHere.ownerId) {
+        continue;
+      }
+      if (vMatch.kind == OwnerKind.unknown && sameName(vName, vHere.name)) {
+        continue;
+      }
+      var vOwner = vMatch.ownerId;
+      if (vMatch.kind == OwnerKind.unknown) {
+        final vFiling = await ownerForName(pSettings, pPapers, vName);
+        vOwner = vFiling.ownerId;
+        if (vFiling.created != null) {
+          vCreated.add(vFiling.created!);
+        }
+      }
+      final vOwn = [
+        for (final vFolder in pPapers.folders)
+          if (vFolder.ownerId == vOwner) vFolder,
+      ];
+      final vTarget =
+          vOwn.where((pFolder) => sameName(pFolder.name, vName)).firstOrNull ??
+          vOwn.firstOrNull ??
+          await pPapers.addFolder(vName, pOwnerId: vOwner);
+      vTwins.add(
+        Paper(
+          id: pPapers.newId(),
+          folderId: vTarget.id,
+          kind: vPaper.kind,
+          period: vPaper.period,
+          proof: vPaper.proof,
+          bank: vPaper.bank,
+          account: vPaper.account,
+        ),
+      );
+    }
+  }
+  await pPapers.addPapers(vTwins);
+
+  return vCreated;
 }
 
 /// Importe plusieurs PDF d'un coup : chacun est rangé chiffré et lu sur le téléphone, puis une
@@ -156,7 +256,7 @@ Future<bool> importPaperBatch(
     }
     vRows.add(vRow);
   }
-  await _autoFolders(vRows, pPapers, vTexts, settings, items);
+  final vNewRelatives = await _autoFolders(vRows, pPapers, vTexts, settings, items);
   final vDuplicates = duplicateIndexes([for (final vRow in vRows) vRow.paper], pPapers.data.papers);
   for (final vAt in vDuplicates) {
     vRows[vAt].selected = false;
@@ -176,6 +276,7 @@ Future<bool> importPaperBatch(
   if (vChosen == null) {
     vSpan.end('annulé par l\'utilisateur');
     await _removeAll(pPapers, vRows);
+    await _forgetRelatives(settings, pPapers, vNewRelatives);
 
     return false;
   }
@@ -185,6 +286,7 @@ Future<bool> importPaperBatch(
       if (!vKeep.contains(vRow.proof)) vRow,
   ]);
   await pPapers.addPapers(vChosen);
+  vNewRelatives.addAll(await _fileTwins(vChosen, vRows, pPapers, settings));
   String? vExtraLine;
   if (onFiled != null) {
     vExtraLine = await onFiled({
@@ -194,6 +296,9 @@ Future<bool> importPaperBatch(
   }
   final vFilled = <PaperFill>{};
   final vUndo = <Future<void> Function()>[];
+  if (vNewRelatives.isNotEmpty) {
+    vUndo.add(() => _forgetRelatives(settings, pPapers, vNewRelatives));
+  }
   if (settings != null) {
     for (final vPaper in vChosen) {
       final vRow = vRows.firstWhere((pRow) => pRow.proof == vPaper.proof);
@@ -261,6 +366,7 @@ Future<bool> importPaperBatch(
           if (vReport.unreadable > 0) vTexts.importReportUnreadable(vReport.unreadable),
           if (vReport.unknown > 0) vTexts.importReportUnknown(vReport.unknown),
           ?vExtraLine,
+          for (final vRelative in vNewRelatives) vTexts.importNewRelative(vRelative.name),
           if (vFilled.contains(PaperFill.tax)) vTexts.importTaxDone,
           if (vFilled.contains(PaperFill.payslip)) vTexts.importPayslipDone,
           if (vFilled.contains(PaperFill.identity)) vTexts.importIdentityDone,

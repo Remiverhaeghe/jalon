@@ -388,25 +388,56 @@ class _BodyState extends State<_Body> {
         if (!vItem.stopped) vItem,
     ];
     final vStopped = filterItems(items.stopped, pFamily: _family, pQuery: _query);
+    // L'échéance la plus pressante a sa propre carte en haut : elle ne se répète pas dans la liste
+    final vNext = !vFiltering && vEvents.isNotEmpty ? vEvents.first : null;
+    final vListed = vNext == null ? vEvents : vEvents.skip(1).toList();
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
       children: [
-        Center(
-          child: Semantics(
-            label: vTexts.wheelLabel,
-            child: SizedBox(
-              width: 240,
-              height: 240,
-              child: CustomPaint(
-                painter: WheelPainter(colors: vColors, dots: vDots),
-                child: Center(
-                  child: Text(
-                    vTexts.wheelCenterCount(vDots.length),
-                    style: vStyles.titleMedium?.copyWith(color: vColors.muted),
+        Card(
+          key: const Key('home-next'),
+          margin: EdgeInsets.zero,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Semantics(
+                  label: vTexts.wheelLabel,
+                  child: SizedBox(
+                    width: 112,
+                    height: 112,
+                    child: CustomPaint(
+                      painter: WheelPainter(colors: vColors, dots: vDots, strokeWidth: 10),
+                      child: Padding(
+                        padding: const EdgeInsets.all(22),
+                        child: Center(
+                          child: Text(
+                            vTexts.wheelCenterCount(vDots.length),
+                            textAlign: TextAlign.center,
+                            style: vStyles.bodySmall?.copyWith(color: vColors.muted),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: vNext == null
+                      ? const SizedBox.shrink()
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              vTexts.homeNextTitle,
+                              style: vStyles.labelLarge?.copyWith(color: vColors.muted),
+                            ),
+                            DueRow(items: items, event: vNext),
+                          ],
+                        ),
+                ),
+              ],
             ),
           ),
         ),
@@ -580,7 +611,7 @@ class _BodyState extends State<_Body> {
         if (vFiltering)
           for (final vEvent in vEvents) DueRow(items: items, event: vEvent)
         else
-          for (final vEntry in groupByLevel(vEvents, items.now).entries) ...[
+          for (final vEntry in groupByLevel(vListed, items.now).entries) ...[
             Padding(
               padding: const EdgeInsets.only(top: 12, bottom: 4),
               child: Text(
