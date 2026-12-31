@@ -514,9 +514,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     final vLocale = Localizations.localeOf(pContext).toString();
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(_title(vTexts)),
-      ),
+      appBar: AppBar(title: Text(_title(vTexts))),
       body: SafeArea(
         child: Form(
           key: _formKey,
