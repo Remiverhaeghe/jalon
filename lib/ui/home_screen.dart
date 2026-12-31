@@ -55,6 +55,7 @@ import 'home_menu_bar.dart';
 import 'incidents_screen.dart';
 import 'claims_screen.dart';
 import 'meters_screen.dart';
+import 'storage_alert_card.dart';
 import '../storage/proof_store.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
@@ -515,6 +516,8 @@ class _BodyState extends State<_Body> {
                     ),
                   ),
           ),
+        if (widget.papers case final PapersController vStoragePapers)
+          StorageAlertCard(papers: vStoragePapers),
         if (widget.pcBridge case final PcBridgeStore vBridge)
           if (widget.papers case final PapersController vPapers)
             PcWaitingCard(

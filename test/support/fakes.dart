@@ -144,6 +144,13 @@ class MemoryProofStore implements ProofStore {
   @override
   ImageProvider? image(String pName) => names.contains(pName) ? MemoryImage(_pixel) : null;
 
+  /// Tailles rendues par [sizeOf] ; à défaut, celle de la pièce enregistrée ou de l'image d'un pixel.
+  final sizes = <String, int>{};
+
+  @override
+  Future<int?> sizeOf(String pName) async =>
+      !names.contains(pName) ? null : (sizes[pName] ?? restored[pName]?.length ?? _pixel.length);
+
   @override
   Future<Uint8List?> read(String pName) async =>
       names.contains(pName) ? (restored[pName] ?? _pixel) : null;

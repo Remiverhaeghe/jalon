@@ -185,3 +185,7 @@ Une PR par lot, dans l'ordre : A revenus et prévisions, B alertes, C épargne, 
 ## Lot du 30 décembre 2026
 
 - PDF général : un scan de plusieurs papiers à la suite est coupé en un PDF par papier à l'import par lot, d'après la sorte lue page par page (`lib/logic/pdf_split.dart`, `lib/storage/pdf_split.dart`) ; à faire : rattacher à un papier les pages sans en-tête par l'émetteur et proposer un déplacement de page à la main
+
+## Lot du 31 décembre 2026
+
+- Espace utilisé : écran de la place prise par les papiers (voyant, types, plus gros fichiers, papiers dont la garde est finie), carte d'accueil au-delà de 1 Go, ligne dans « Santé de l'appli » (fait) ; à faire : compression des PDF scannés, nettoyage des doublons, archivage des vieux papiers au PC
