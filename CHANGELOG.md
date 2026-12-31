@@ -5,6 +5,7 @@
 ### Modifié
 
 - Plan des écrans : chaque écran montre par des pastilles de couleur les documents qui l'alimentent (bulletin, contrat, avis d'impôt, relevé, facture, crédit…), et un appui sur un type de document ne garde que les écrans qu'il remplit (`tool/parcours_sources.json`).
+- Captures : le parcours des écrans touche aussi les boutons, fait défiler les longues pages, photographie les onglets d'une page et va jusqu'à trois niveaux, pour que le plan des écrans soit plus complet.
 - Captures : sur `main`, le plan des écrans est assemblé dans `docs/parcours.html` (une vignette par écran, reliée à l'écran d'où l'on y arrive).
 - Captures : un parcours automatique de l'appli sur le foyer fictif photographie chaque onglet et les écrans qu'on atteint depuis lui, et note les liens entre écrans (`flow.json`) pour dessiner le parcours.
 - Captures : chaque PR publie ses captures d'écran sur une branche d'aperçu, et « Mon emploi » (poste, contrat, pastilles) a sa capture.
