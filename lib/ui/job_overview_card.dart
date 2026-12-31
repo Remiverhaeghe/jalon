@@ -26,6 +26,7 @@ import '../state/papers_controller.dart';
 import '../state/work_contract_store.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
+import '../storage/pc_bridge_store.dart';
 import 'activity_simulator_screen.dart';
 import 'career_row.dart';
 import 'contract_gaps_dialog.dart';
@@ -50,6 +51,7 @@ class JobOverviewCard extends StatelessWidget {
     required this.now,
     this.job,
     this.papers,
+    this.pcBridge,
   });
 
   final SettingsController settings;
@@ -62,6 +64,9 @@ class JobOverviewCard extends StatelessWidget {
 
   /// Pour ranger la fiche d'entretien et ses pièces dans le dossier « Entretien ».
   final PapersController? papers;
+
+  /// Pont vers le PC, pour reprendre l'offre que Tremplin y a posée.
+  final PcBridgeStore? pcBridge;
 
   static const _choices = [100, 90, 80, 70, 60, 50];
 
@@ -633,6 +638,8 @@ class JobOverviewCard extends StatelessWidget {
                           currentLeaveDays: settings.payslipLeaveCenti ~/ 100,
                           settings: settings,
                           ownerId: ownerId,
+                          proofs: papers?.proofs,
+                          pcBridge: pcBridge,
                         ),
                       ),
                     ),

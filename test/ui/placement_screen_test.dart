@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/net_worth.dart';
 import 'package:jalon/logic/placement.dart';
+import 'package:jalon/logic/statement.dart';
 import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/placement_store.dart';
 import 'package:jalon/state/settings_controller.dart';
@@ -135,5 +136,53 @@ void main() {
 
     expect(find.byKey(const Key('placement-projection')), findsNothing);
     expect(find.byKey(const Key('placement-precaution-bad')), findsOneWidget);
+  });
+
+  testWidgets('les champs vides se remplissent d\'après les relevés, et Annuler les vide', (
+    pTester,
+  ) async {
+    _tall(pTester);
+    final vSettings = await _settings();
+    await vSettings.setHolding(
+      const Holding(id: 'c', name: 'Compte courant', kind: HoldingKind.available, cents: 400000),
+    );
+    final vLines = Future.value([
+      StatementLine(date: DateTime(2026, 4, 1), label: 'SALAIRE', cents: 300000),
+      StatementLine(date: DateTime(2026, 4, 5), label: 'CARTE COURSES', cents: -200000),
+    ]);
+    await pTester.pumpWidget(
+      localized(PlacementScreen(settings: vSettings, statementLines: vLines)),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.accountBalanceCents, 400000);
+    expect(vSettings.placementSpentCents, 200000);
+    expect(vSettings.placementMonthlyCents, 50000);
+    expect(find.byKey(const Key('placement-auto-note')), findsOneWidget);
+
+    await pTester.tap(find.text('Annuler'));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.accountBalanceCents, isNull);
+    expect(vSettings.placementSpentCents, 0);
+    expect(find.byKey(const Key('placement-auto-note')), findsNothing);
+  });
+
+  testWidgets('ce que l\'utilisateur a saisi n\'est pas écrasé', (pTester) async {
+    final vSettings = await _settings();
+    await vSettings.setAccountBalance(123400);
+    await vSettings.setPlacementSpent(150000);
+    await vSettings.setPlacementMonthly(10000);
+    final vLines = Future.value([
+      StatementLine(date: DateTime(2026, 4, 5), label: 'CARTE COURSES', cents: -200000),
+    ]);
+    await pTester.pumpWidget(
+      localized(PlacementScreen(settings: vSettings, statementLines: vLines)),
+    );
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.accountBalanceCents, 123400);
+    expect(vSettings.placementSpentCents, 150000);
+    expect(find.byKey(const Key('placement-auto-note')), findsNothing);
   });
 }

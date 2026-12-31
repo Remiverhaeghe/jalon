@@ -11,6 +11,7 @@ void main() {
       percent: 80,
       benefitsCents: 8000,
       leaveDays: 27,
+      skills: ['Python', 'Docker'],
     );
 
     final vBack = JobOffer.fromJson(vOffer.toJson())!;
@@ -21,6 +22,7 @@ void main() {
     expect(vBack.percent, 80);
     expect(vBack.benefitsCents, 8000);
     expect(vBack.leaveDays, 27);
+    expect(vBack.skills, ['Python', 'Docker']);
   });
 
   test('les valeurs absentes ou absurdes reprennent leur défaut', () {
@@ -38,6 +40,7 @@ void main() {
     expect(vOffer.percent, 100);
     expect(vOffer.benefitsCents, 0);
     expect(vOffer.leaveDays, isNull);
+    expect(vOffer.skills, isEmpty);
     const vPlain = JobOffer(id: 'c', name: 'C', annualCents: 1);
     expect(JobOffer.fromJson(vPlain.toJson())!.leaveDays, isNull);
   });

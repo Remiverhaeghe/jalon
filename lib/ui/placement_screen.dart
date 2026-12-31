@@ -4,9 +4,14 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/euro_amount.dart';
 import '../logic/money.dart';
 import '../logic/placement.dart';
+import '../logic/placement_guess.dart';
+import '../logic/statement.dart';
+import '../logic/statement_money.dart';
 import '../logic/wealth_outlook.dart';
 import '../logic/net_worth.dart';
+import '../state/budget_alert_refresh.dart';
 import '../state/holdings_store.dart';
+import '../state/papers_controller.dart';
 import '../state/placement_store.dart';
 import '../state/settings_controller.dart';
 
@@ -21,10 +26,114 @@ String _productLabel(AppLocalizations pTexts, SavingsProduct pProduct) => switch
 /// « Où placer mon argent » : ce qu'il faut garder sur le compte courant, ce qui peut être placé,
 /// dans quel placement et ce que cela rapporte. Une simulation sur des taux réglés à la main, pas
 /// un conseil en investissement. Tout reste sur le téléphone.
-class PlacementScreen extends StatelessWidget {
-  const PlacementScreen({super.key, required this.settings});
+class PlacementScreen extends StatefulWidget {
+  const PlacementScreen({super.key, required this.settings, this.papers, this.statementLines});
 
   final SettingsController settings;
+
+  /// Papiers : les relevés rangés donnent les dépenses et ce qui reste chaque mois.
+  final PapersController? papers;
+
+  /// Lignes de relevés déjà lues (remplace la lecture des papiers, pour les tests).
+  final Future<List<StatementLine>>? statementLines;
+
+  @override
+  State<PlacementScreen> createState() => _PlacementScreenState();
+}
+
+class _PlacementScreenState extends State<PlacementScreen> {
+  SettingsController get settings => widget.settings;
+
+  /// Change quand des champs sont remplis seuls : les champs de saisie repartent de la valeur.
+  int _fillCount = 0;
+  bool _autoFilled = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _autoFill();
+  }
+
+  /// Remplit seuls les champs encore vides : solde des comptes suivis, dépenses et versement
+  /// d'après les relevés. « Annuler » remet les champs comme ils étaient.
+  Future<void> _autoFill() async {
+    if (settings.accountBalanceCents != null &&
+        settings.placementSpentCents > 0 &&
+        settings.placementMonthlyCents > 0) {
+      return;
+    }
+    final vPapers = widget.papers;
+    final vLines =
+        widget.statementLines ??
+        (vPapers == null
+            ? Future.value(const <StatementLine>[])
+            : storedStatementLines(pPapers: vPapers));
+    final List<StatementLine> vRead;
+    try {
+      vRead = await vLines;
+    } on Object {
+      return;
+    }
+    if (!mounted) {
+      return;
+    }
+    final vTracked = settings.holdings.where((pOne) => pOne.kind == HoldingKind.available);
+    final vGuess = guessPlacement(
+      pAvailableCents: vTracked.isEmpty
+          ? null
+          : vTracked.fold<int>(0, (pSum, pOne) => pSum + pOne.cents),
+      pHeldCents: _held().values.fold(0, (pSum, pOne) => pSum + pOne),
+      pMonths: monthlyTable(vRead),
+    );
+    final vBalance = settings.accountBalanceCents == null ? vGuess.balanceCents : null;
+    final vSpent = settings.placementSpentCents == 0 ? vGuess.spentCents : null;
+    final vMonthly = settings.placementMonthlyCents == 0 ? vGuess.monthlyCents : null;
+    if (vBalance == null && vSpent == null && vMonthly == null) {
+      return;
+    }
+    if (vBalance != null) {
+      await settings.setAccountBalance(vBalance);
+    }
+    if (vSpent != null) {
+      await settings.setPlacementSpent(vSpent);
+    }
+    if (vMonthly != null) {
+      await settings.setPlacementMonthly(vMonthly);
+    }
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _fillCount++;
+      _autoFilled = true;
+    });
+    final vTexts = AppLocalizations.of(context);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(vTexts.placementAutoDone),
+        action: SnackBarAction(
+          label: vTexts.importUndoFill,
+          onPressed: () async {
+            if (vSpent != null) {
+              await settings.setPlacementSpent(0);
+            }
+            if (vMonthly != null) {
+              await settings.setPlacementMonthly(0);
+            }
+            if (vBalance != null) {
+              await settings.setRawSetting('accountBalance', null);
+            }
+            if (mounted) {
+              setState(() {
+                _fillCount++;
+                _autoFilled = false;
+              });
+            }
+          },
+        ),
+      ),
+    );
+  }
 
   Future<void> _editRate(BuildContext pContext, RateOption pRate) async {
     final vTexts = AppLocalizations.of(pContext);
@@ -64,7 +173,7 @@ class PlacementScreen extends StatelessWidget {
     final vTracked = settings.holdings.where((pOne) => pOne.kind == HoldingKind.available);
     final vAvailable = vTracked.isEmpty
         ? (pBalance ?? 0)
-        : vTracked.fold(0, (pSum, pOne) => pSum + pOne.cents);
+        : vTracked.fold<int>(0, (pSum, pOne) => pSum + pOne.cents);
 
     return precaution(vAvailable, settings.placementSpentCents);
   }
@@ -94,8 +203,21 @@ class PlacementScreen extends StatelessWidget {
                 );
 
           return ListView(
+            key: ValueKey(_fillCount),
             padding: const EdgeInsets.all(16),
             children: [
+              if (_autoFilled)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    key: const Key('placement-auto-note'),
+                    children: [
+                      const Icon(Icons.auto_awesome_outlined, size: 18),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(vTexts.placementAutoNote)),
+                    ],
+                  ),
+                ),
               TextFormField(
                 key: const Key('placement-balance'),
                 initialValue: vBalance == null ? '' : (vBalance / 100).toStringAsFixed(2),

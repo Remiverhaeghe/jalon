@@ -46,18 +46,41 @@ void main() {
     expect(vWindows.single.ratio, 4);
   });
 
-  test('un jour non travaillé par semaine ne se pose pas', () {
+  test('le jour non travaillé pris dans le repos est décompté avec les jours posés', () {
     final vWindows = bestLeaveWindows(
-      pFrom: DateTime(2026, 6, 8),
-      pTo: DateTime(2026, 6, 12),
-      pMaxLeaveDays: 4,
-      pOffWeekdays: {DateTime.wednesday},
+      pFrom: DateTime(2026, 5, 11),
+      pTo: DateTime(2026, 5, 24),
+      pMaxLeaveDays: 2,
+      pOffWeekdays: {DateTime.monday},
+    );
+    final vBridge = vWindows.singleWhere((pOne) => pOne.start == DateTime(2026, 5, 15));
+
+    expect(vBridge.leaveDays, 1);
+    expect(vBridge.chargedDays, 2);
+    expect(vBridge.restStart, DateTime(2026, 5, 14));
+    expect(vBridge.restEnd, DateTime(2026, 5, 18));
+    expect(vBridge.restDays, 5);
+    expect(vBridge.ratio, 2.5);
+  });
+
+  test('sans jour non travaillé, rien de plus n\'est décompté', () {
+    final vWindows = bestLeaveWindows(
+      pFrom: DateTime(2026, 5, 11),
+      pTo: DateTime(2026, 5, 24),
+      pMaxLeaveDays: 2,
     );
 
-    expect(vWindows.single.leaveDays, 2);
-    expect(vWindows.single.restDays, 5);
+    expect(vWindows.single.leaveDays, vWindows.single.chargedDays);
+  });
+
+  test('un jour non travaillé en milieu de semaine rend la période trop chère', () {
     expect(
-      bestLeaveWindows(pFrom: DateTime(2026, 6, 8), pTo: DateTime(2026, 6, 12), pMaxLeaveDays: 4),
+      bestLeaveWindows(
+        pFrom: DateTime(2026, 6, 8),
+        pTo: DateTime(2026, 6, 12),
+        pMaxLeaveDays: 4,
+        pOffWeekdays: {DateTime.wednesday},
+      ),
       isEmpty,
     );
   });

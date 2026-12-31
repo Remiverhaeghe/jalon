@@ -458,6 +458,8 @@ class PapersScreen extends StatelessWidget {
                   settings: vSettings,
                   papers: papers,
                   statementLines: storedStatementLines(pPapers: papers),
+                  pcBridge: pcBridge,
+                  pcLink: pcLink,
                 ),
               ),
             ),

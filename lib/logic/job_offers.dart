@@ -10,6 +10,7 @@ class JobOffer {
     this.percent = 100,
     this.benefitsCents = 0,
     this.leaveDays,
+    this.skills = const [],
   });
 
   final String id;
@@ -26,6 +27,9 @@ class JobOffer {
   final int benefitsCents;
   final int? leaveDays;
 
+  /// Compétences citées par l'offre.
+  final List<String> skills;
+
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,
@@ -34,6 +38,7 @@ class JobOffer {
     'percent': percent,
     'benefits': benefitsCents,
     if (leaveDays != null) 'leave': leaveDays,
+    if (skills.isNotEmpty) 'skills': skills,
   };
 
   static JobOffer? fromJson(Object? pJson) {
@@ -50,6 +55,7 @@ class JobOffer {
     final vPercent = pJson['percent'];
     final vBenefits = pJson['benefits'];
     final vLeave = pJson['leave'];
+    final vSkills = pJson['skills'];
 
     return JobOffer(
       id: vId,
@@ -59,6 +65,11 @@ class JobOffer {
       percent: vPercent is int && vPercent >= 10 && vPercent <= 100 ? vPercent : 100,
       benefitsCents: vBenefits is int && vBenefits > 0 ? vBenefits : 0,
       leaveDays: vLeave is int && vLeave > 0 ? vLeave : null,
+      skills: [
+        if (vSkills is List<Object?>)
+          for (final vSkill in vSkills)
+            if (vSkill is String && vSkill.trim().isNotEmpty) vSkill.trim(),
+      ],
     );
   }
 }
