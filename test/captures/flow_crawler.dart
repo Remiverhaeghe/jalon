@@ -196,10 +196,11 @@ Future<void> _record(
   required String pTitle,
   required String pParent,
   required String pKind,
+  List<double>? pTap,
 }) async {
   final vId = '${(_nodes.length + 1).toString().padLeft(3, '0')}-${_slug(pTitle)}';
   await _capture!('flow/$vId');
-  _nodes.add({'id': vId, 'title': pTitle, 'parent': pParent, 'kind': pKind});
+  _nodes.add({'id': vId, 'title': pTitle, 'parent': pParent, 'kind': pKind, 'tap': ?pTap});
 }
 
 /// Les onglets d'une page (barre d'onglets) : chacun est photographié.
@@ -257,10 +258,20 @@ Future<void> _explore(WidgetTester pTester, String pParent, String pTitle, int p
       vDone.add(_signature(vElement));
       vTapped++;
       final vBefore = _route(pTester);
+      List<double>? vTap;
       try {
         final vFinder = find.byElementPredicate((pOther) => identical(pOther, vElement));
         await _guarded(() async {
           await pTester.ensureVisible(vFinder);
+          // Où l'on touche, en fractions de l'écran : le plan entoure ce bouton
+          final vRect = pTester.getRect(vFinder);
+          final vSize = pTester.view.physicalSize / pTester.view.devicePixelRatio;
+          vTap = [
+            vRect.left / vSize.width,
+            vRect.top / vSize.height,
+            vRect.width / vSize.width,
+            vRect.height / vSize.height,
+          ];
           await pTester.tap(vFinder, warnIfMissed: false);
           await _wait(pTester);
         });
@@ -296,7 +307,7 @@ Future<void> _explore(WidgetTester pTester, String pParent, String pTitle, int p
           vTitle = 'Fenêtre ${_nodes.length + 1}';
         }
         if (_seen.add('modal-$vTitle')) {
-          await _record(pTester, pTitle: vTitle, pParent: pParent, pKind: 'modal');
+          await _record(pTester, pTitle: vTitle, pParent: pParent, pKind: 'modal', pTap: vTap);
         }
         final vNav = pTester.state<NavigatorState>(find.byType(Navigator).first);
         if (vNav.canPop()) {

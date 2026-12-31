@@ -4,6 +4,7 @@
 
 ### Modifié
 
+- Plan des écrans : sur chaque fenêtre ouverte par un bouton, le bouton touché est entouré en rouge sur sa capture.
 - Patrimoine : un relevé de banque range tout seul son compte (les quatre derniers chiffres du numéro, le type, le solde de fin) ; les relevés suivants du même compte mettent le solde à jour, avec « Annuler ». L'assurance vie, la bourse et l'épargne salariale suivront.
 - Papiers : choisir un proche qui n'a pas encore de dossier crée son dossier tout seul, à son nom ; il suffit de changer de personne pour voir (et importer) ses documents.
 - Ordonnance : on la photographie (ou on choisit une photo) et la fenêtre se remplit seule avec le traitement, la durée, le nombre de renouvellements et la date de l'ordonnance, à vérifier avant de programmer. Un rappel part pour chaque période, et pour la dernière celui de revoir le médecin pour une nouvelle ordonnance. La photo n'est pas gardée.
