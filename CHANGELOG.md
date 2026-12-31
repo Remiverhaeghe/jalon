@@ -11,6 +11,7 @@
 
 ### Modifié
 
+- Acompte d'impôt : la fenêtre a un titre court (« Acompte d'impôt ») et des explications réduites à une phrase chacune.
 - Budget de l'année : le rappel sous la liste tient en une ligne affichée en entier, sans le « + » pour le déplier.
 - Cartes d'identité et passeports : le nom se lit sans formule de politesse (« Prénom(s) », « Nom d'usage » préféré au nom de naissance) et, à défaut, dans la zone lisible à la machine (`DUPONT<<JEAN<MARC`), pour ranger le papier chez la bonne personne.
 - Formulaire d'un abonnement ou d'un autre élément : une carte « Remplir depuis un document » en tête (contrat PDF, facture ou photo), à la création comme à la modification ; le numéro de client ou de contrat se lit aussi sur le document et remplit son champ.
