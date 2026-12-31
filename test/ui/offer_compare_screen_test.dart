@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/job_overview.dart';
+import 'package:jalon/logic/pc_bridge.dart';
+import 'package:jalon/storage/pc_bridge_store.dart';
 import 'package:jalon/ui/offer_compare_screen.dart';
 
 import '../support/fakes.dart';
 import '../support/localized.dart';
+import 'backup_pc_test.dart' show MemoryPcLink;
 
 JobOverview _overview() => JobOverview(
   period: DateTime(2026, 11),
@@ -14,7 +17,13 @@ JobOverview _overview() => JobOverview(
   bonusYearCents: 0,
 );
 
-Future<void> _open(WidgetTester pTester, {MemoryProofStore? pProofs}) async {
+const _pcReady = PcBridge(host: '192.168.1.20', token: 'jeton-fictif');
+
+Future<void> _open(
+  WidgetTester pTester, {
+  MemoryProofStore? pProofs,
+  MemoryPcLink? pLink,
+}) async {
   pTester.view.physicalSize = const Size(800, 3600);
   pTester.view.devicePixelRatio = 1;
   addTearDown(pTester.view.reset);
@@ -25,6 +34,8 @@ Future<void> _open(WidgetTester pTester, {MemoryProofStore? pProofs}) async {
         now: DateTime(2026, 12, 20),
         currentLeaveDays: 25,
         proofs: pProofs,
+        pcBridge: pLink == null ? null : MemoryPcBridgeStore(_pcReady),
+        pcLink: pLink ?? MemoryPcLink(),
       ),
     ),
   );
@@ -93,5 +104,67 @@ void main() {
     expect(find.byKey(const Key('offer-hourly')), findsOneWidget);
     expect(find.text('Avantages/mois (offre)'), findsOneWidget);
     expect(find.text('Avantages/mois (actuel)'), findsOneWidget);
+  });
+
+  testWidgets('l\'offre posée par Tremplin se reprend, avec ses compétences, et passe en historique', (
+    pTester,
+  ) async {
+    final vLink = MemoryPcLink()
+      ..box['offre-exemple.json'] =
+          '{"format":"jalon-offre","version":1,"name":"Société Exemple","annualGross":46000,'
+              '"leaveDays":28,"skills":["Python","Docker"]}'
+      ..box['autre.txt'] = 'rien';
+    await _open(pTester, pProofs: MemoryProofStore(), pLink: vLink);
+
+    await pTester.tap(find.byKey(const Key('offer-import-tremplin')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('pcbox-file-1')));
+    await pTester.tap(find.byKey(const Key('pcbox-get')));
+    await pTester.pumpAndSettle();
+
+    expect(_field(pTester, 'offer-annual'), '46000,00');
+    expect(_field(pTester, 'offer-leave'), '28');
+    expect(find.byKey(const Key('offer-skill-Python')), findsOneWidget);
+    expect(find.byKey(const Key('offer-skill-Docker')), findsOneWidget);
+    expect(vLink.history.keys, ['offre-exemple.json']);
+    expect(vLink.box.keys, ['autre.txt']);
+  });
+
+  testWidgets('un fichier du PC qui n\'est pas une offre le dit et reste dans la boîte', (
+    pTester,
+  ) async {
+    final vLink = MemoryPcLink()..box['autre.txt'] = 'rien';
+    await _open(pTester, pProofs: MemoryProofStore(), pLink: vLink);
+
+    await pTester.tap(find.byKey(const Key('offer-import-tremplin')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('pcbox-get')));
+    await pTester.pumpAndSettle();
+
+    expect(find.text('Aucune offre de Tremplin dans ces fichiers.'), findsOneWidget);
+    expect(vLink.box.keys, ['autre.txt']);
+    expect(vLink.history, isEmpty);
+  });
+
+  testWidgets('une compétence se retire et s\'ajoute à la main', (pTester) async {
+    final vProofs = MemoryProofStore()..text = 'Stack : Python et Docker. 25 jours de congés payés.';
+    await _open(pTester, pProofs: vProofs);
+
+    await pTester.tap(find.byKey(const Key('offer-import-pdf')));
+    await pTester.pump();
+    await pTester.pump();
+
+    expect(find.byKey(const Key('offer-skill-Python')), findsOneWidget);
+
+    pTester.widget<InputChip>(find.byKey(const Key('offer-skill-Python'))).onDeleted!();
+    await pTester.pump();
+
+    expect(find.byKey(const Key('offer-skill-Python')), findsNothing);
+
+    await pTester.enterText(find.byKey(const Key('offer-skill-add')), 'Symfony');
+    await pTester.testTextInput.receiveAction(TextInputAction.done);
+    await pTester.pump();
+
+    expect(find.byKey(const Key('offer-skill-Symfony')), findsOneWidget);
   });
 }

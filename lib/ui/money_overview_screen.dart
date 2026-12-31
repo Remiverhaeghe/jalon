@@ -16,6 +16,7 @@ import '../state/money_overview_store.dart';
 import '../state/papers_controller.dart';
 import '../state/placement_store.dart';
 import '../state/settings_controller.dart';
+import '../storage/pc_bridge_store.dart';
 import 'advances_screen.dart';
 import 'holdings_screen.dart';
 import 'job_overview_card.dart';
@@ -65,11 +66,18 @@ class _RingPainter extends CustomPainter {
 /// « Mon argent » : un anneau avec le patrimoine net, puis une grille de tuiles colorées, chacune
 /// avec sa pastille d'icône, sa valeur en grand et son feu quand elle en a un.
 class MoneyOverviewScreen extends StatelessWidget {
-  const MoneyOverviewScreen({super.key, required this.settings, required this.now, this.papers});
+  const MoneyOverviewScreen({
+    super.key,
+    required this.settings,
+    required this.now,
+    this.papers,
+    this.pcBridge,
+  });
 
   final SettingsController settings;
   final DateTime now;
   final PapersController? papers;
+  final PcBridgeStore? pcBridge;
 
   Widget _hero(
     BuildContext pContext,
@@ -354,6 +362,7 @@ class MoneyOverviewScreen extends StatelessWidget {
                 now: now,
                 job: settings.jobOf(ownerForNew(settings.profileView)),
                 papers: papers,
+                pcBridge: pcBridge,
               ),
               LayoutBuilder(
                 builder: (pContext, pBox) {

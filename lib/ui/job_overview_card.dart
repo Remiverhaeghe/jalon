@@ -50,6 +50,7 @@ class JobOverviewCard extends StatelessWidget {
     required this.now,
     this.job,
     this.papers,
+    this.pcBridge,
   });
 
   final SettingsController settings;
@@ -62,6 +63,9 @@ class JobOverviewCard extends StatelessWidget {
 
   /// Pour ranger la fiche d'entretien et ses pièces dans le dossier « Entretien ».
   final PapersController? papers;
+
+  /// Pont vers le PC, pour reprendre l'offre que Tremplin y a posée.
+  final PcBridgeStore? pcBridge;
 
   static const _choices = [100, 90, 80, 70, 60, 50];
 
@@ -627,6 +631,7 @@ class JobOverviewCard extends StatelessWidget {
                           settings: settings,
                           ownerId: ownerId,
                           proofs: papers?.proofs,
+                          pcBridge: pcBridge,
                         ),
                       ),
                     ),

@@ -51,4 +51,15 @@ void main() {
     expect(readOffer('Quotité de travail : 5 %').percent, isNull);
     expect(readOffer('Contrat à 90 % d\'un temps plein').percent, 90);
   });
+
+  test('les compétences citées se retrouvent, sans prendre un mot courant pour une compétence', () {
+    final vGuess = readOffer(
+      'Stack : Python, Docker et C++ ; CI/CD, PostgreSQL. Javascript apprécié. '
+      'Vous donnez votre point de vue en équipe.',
+    );
+
+    expect(vGuess.skills, ['Python', 'JavaScript', 'C++', 'PostgreSQL', 'Docker', 'CI/CD']);
+    expect(readOffer('Développeur java sans javascript').skills, ['Java', 'JavaScript']);
+    expect(readOffer('Pas de technologie ici').skills, isEmpty);
+  });
 }

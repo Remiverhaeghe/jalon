@@ -6,7 +6,15 @@ import 'invoice_reader.dart' show plain;
 
 /// Ce qu'on a cru lire ; chaque champ reste vide quand rien de sûr n'a été trouvé.
 class OfferGuess {
-  const OfferGuess({this.annualCents, this.months, this.percent, this.leaveDays});
+  const OfferGuess({
+    this.annualCents,
+    this.months,
+    this.percent,
+    this.leaveDays,
+    this.benefitsCents,
+    this.name,
+    this.skills = const [],
+  });
 
   /// Brut annuel en centimes, tel que l'offre le dit ou calculé depuis un brut mensuel.
   final int? annualCents;
@@ -20,8 +28,72 @@ class OfferGuess {
   /// Jours de congés par an.
   final int? leaveDays;
 
+  /// Avantages mensuels en centimes ; seulement quand un échange les donne.
+  final int? benefitsCents;
+
+  /// Nom de l'offre ; seulement quand un échange le donne.
+  final String? name;
+
+  /// Compétences citées par l'offre, dans l'ordre de la liste connue.
+  final List<String> skills;
+
   bool get isEmpty =>
-      annualCents == null && months == null && percent == null && leaveDays == null;
+      annualCents == null &&
+      months == null &&
+      percent == null &&
+      leaveDays == null &&
+      benefitsCents == null &&
+      name == null &&
+      skills.isEmpty;
+}
+
+/// Compétences techniques reconnues, avec la façon de les écrire à l'écran. La clé est écrite sans
+/// accent ni majuscule.
+const knownSkills = {
+  'python': 'Python',
+  'php': 'PHP',
+  'symfony': 'Symfony',
+  'java': 'Java',
+  'javascript': 'JavaScript',
+  'typescript': 'TypeScript',
+  'node.js': 'Node.js',
+  'react': 'React',
+  'vue.js': 'Vue.js',
+  'angular': 'Angular',
+  'flutter': 'Flutter',
+  'dart': 'Dart',
+  'kotlin': 'Kotlin',
+  'swift': 'Swift',
+  'c#': 'C#',
+  '.net': '.NET',
+  'c++': 'C++',
+  'sql': 'SQL',
+  'postgresql': 'PostgreSQL',
+  'mysql': 'MySQL',
+  'git': 'Git',
+  'linux': 'Linux',
+  'docker': 'Docker',
+  'kubernetes': 'Kubernetes',
+  'aws': 'AWS',
+  'azure': 'Azure',
+  'terraform': 'Terraform',
+  'ansible': 'Ansible',
+  'jenkins': 'Jenkins',
+  'ci/cd': 'CI/CD',
+  'devops': 'DevOps',
+  'scrum': 'Scrum',
+  'agile': 'Agile',
+};
+
+/// Les compétences de [knownSkills] que [pText] cite, chacune une fois.
+List<String> readSkills(String pText) {
+  final vText = plain(pText);
+
+  return [
+    for (final vEntry in knownSkills.entries)
+      if (RegExp('(?<![a-z0-9])${RegExp.escape(vEntry.key)}(?![a-z0-9])').hasMatch(vText))
+        vEntry.value,
+  ];
 }
 
 /// Un montant (« 45 000 », « 45.000,50 », « 3750 ») suivi de € ou « euros ».
@@ -84,5 +156,6 @@ OfferGuess readOffer(String pText) {
     months: vMonths == 13 ? 13 : null,
     percent: vPercent != null && vPercent >= 10 && vPercent < 100 ? vPercent : null,
     leaveDays: vLeave != null && vLeave >= 20 && vLeave <= 60 ? vLeave : null,
+    skills: readSkills(pText),
   );
 }
