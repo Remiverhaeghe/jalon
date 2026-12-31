@@ -11,6 +11,7 @@
 
 ### Modifié
 
+- Congés : le jour non travaillé (temps partiel) est décompté quand il tombe dans le repos d'affilée d'un pont (jours ouvrés), la période affiche « +1 j non travaillé décompté » et son vrai rapport repos/jours décomptés ; un rappel demande de choisir ce jour tant qu'il n'est pas défini ; l'année suivante s'ouvre d'office en fin d'année et une année sans période le dit au lieu de rester vide.
 - Tuiles chiffrées (simulateur d'activité, carte du salaire, comparaisons) : le mot sous la valeur passe à la ligne et la valeur rétrécit au lieu d'être coupée par « … ».
 - Mon argent : sous l'anneau du patrimoine net, « J'ai » et « Je dois » expliquent le chiffre ; sans objectif, l'anneau est vide quand le patrimoine net est négatif au lieu d'être plein et rouge. La carte du salaire montre aussi le net payé.
 - Import d'un seul papier : le dossier créé au nom lu sur le papier est rangé chez la bonne personne (moi, un proche connu ou un proche créé d'office), comme dans l'import par lot.
