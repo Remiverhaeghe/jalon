@@ -11,6 +11,7 @@ import '../logic/money.dart';
 import '../logic/quick_line.dart';
 import '../logic/templates.dart';
 import '../storage/proof_store.dart';
+import 'fill_from_document_card.dart';
 import '../state/items_controller.dart';
 import 'due_text.dart';
 
@@ -263,6 +264,9 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
         _period = vPeriod;
       }
     }
+    if (pGuess.reference case final String vReference when _reference.text.trim().isEmpty) {
+      _reference.text = vReference;
+    }
     final vLine = vParts.join(' · ');
     if (vLine.isNotEmpty && !_note.text.contains(vLine)) {
       _note.text = _note.text.trim().isEmpty ? vLine : '${_note.text.trim()}\n$vLine';
@@ -512,23 +516,6 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(_title(vTexts)),
-        actions: [
-          if (widget.items.proofs case final ProofStore vStore when widget.existing == null)
-            IconButton(
-              key: const Key('invoice-fill'),
-              tooltip: vTexts.invoiceFillTooltip,
-              icon: const Icon(Icons.document_scanner_outlined),
-              onPressed: () => _fillFromInvoice(vTexts, vStore),
-            ),
-          if (widget.items.proofs case final ProofStore vStore
-              when widget.existing == null && _family == DueFamily.subscription)
-            IconButton(
-              key: const Key('contract-fill'),
-              tooltip: vTexts.contractFillTooltip,
-              icon: const Icon(Icons.picture_as_pdf_outlined),
-              onPressed: () => _fillFromContract(vTexts, vStore),
-            ),
-        ],
       ),
       body: SafeArea(
         child: Form(
@@ -536,6 +523,15 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (widget.items.proofs case final ProofStore vStore) ...[
+                FillFromDocumentCard(
+                  onInvoice: () => _fillFromInvoice(vTexts, vStore),
+                  onContract: _family == DueFamily.subscription
+                      ? () => _fillFromContract(vTexts, vStore)
+                      : null,
+                ),
+                const SizedBox(height: 16),
+              ],
               if (widget.existing == null && _family == DueFamily.subscription) ...[
                 TextField(
                   key: const Key('quick-line'),

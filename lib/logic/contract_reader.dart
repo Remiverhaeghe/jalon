@@ -6,7 +6,16 @@ import 'invoice_reader.dart' show plain;
 
 /// Ce qu'on a cru lire ; chaque champ reste vide quand rien de sûr n'a été trouvé.
 class ContractGuess {
-  const ContractGuess({this.noticeDays, this.commitmentMonths, this.autoRenew, this.periodMonths});
+  const ContractGuess({
+    this.noticeDays,
+    this.commitmentMonths,
+    this.autoRenew,
+    this.periodMonths,
+    this.reference,
+  });
+
+  /// Numéro de contrat ou de client lu sur le document ; null quand il n'y en a pas.
+  final String? reference;
 
   /// Préavis de résiliation en jours (un mois compte 30 jours).
   final int? noticeDays;
@@ -21,7 +30,11 @@ class ContractGuess {
   final int? periodMonths;
 
   bool get isEmpty =>
-      noticeDays == null && commitmentMonths == null && autoRenew == null && periodMonths == null;
+      noticeDays == null &&
+      commitmentMonths == null &&
+      autoRenew == null &&
+      periodMonths == null &&
+      reference == null;
 }
 
 const _numberWords = {
@@ -117,5 +130,19 @@ ContractGuess readContract(String pText) {
     commitmentMonths: vCommitment,
     autoRenew: vAuto,
     periodMonths: vPeriod,
+    reference: readReference(pText),
   );
+}
+
+final _reference = RegExp(
+  r'(?:num[eé]ro|n°|n˚|no\.?)\s*(?:de\s+)?(?:contrat|client|abonn[eé]|adh[eé]rent)\s*:?\s*((?=[A-Z0-9\-/]*\d)[A-Z0-9][A-Z0-9\-/]{4,24})',
+  caseSensitive: false,
+);
+
+/// Numéro de contrat ou de client écrit sur un document (« Numéro de client : AB-12345 ») ; null
+/// quand aucun n'est lisible. Rien n'est envoyé ni journalisé.
+String? readReference(String pText) {
+  final vMatch = _reference.firstMatch(pText);
+
+  return vMatch?.group(1)?.toUpperCase();
 }

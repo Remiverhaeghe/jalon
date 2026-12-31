@@ -11,6 +11,7 @@
 
 ### Modifié
 
+- Formulaire d'un abonnement ou d'un autre élément : une carte « Remplir depuis un document » en tête (contrat PDF, facture ou photo), à la création comme à la modification ; le numéro de client ou de contrat se lit aussi sur le document et remplit son champ.
 - Plan des écrans : en agrandissant un écran, la liste des champs qu'un document peut remplir tout seul, chacun avec la pastille de son document (`tool/parcours_champs.json`).
 - Plan des écrans : sur chaque fenêtre ouverte par un bouton, le bouton touché est entouré en rouge sur sa capture.
 - Patrimoine : un relevé de banque range tout seul son compte (les quatre derniers chiffres du numéro, le type, le solde de fin) ; les relevés suivants du même compte mettent le solde à jour, avec « Annuler ». L'assurance vie, la bourse et l'épargne salariale suivront.
