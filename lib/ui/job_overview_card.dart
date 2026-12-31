@@ -371,6 +371,15 @@ class JobOverviewCard extends StatelessWidget {
                 builder: (pContext, pBox) {
                   final vWidth = (pBox.maxWidth - 8) / 2;
                   final vTiles = <Widget>[
+                    if (vOverview.netCents != null)
+                      _stat(
+                        pContext,
+                        'job-pill-net',
+                        Icons.payments_outlined,
+                        Colors.green,
+                        money(vOverview.netCents!),
+                        vTexts.jobCapNet,
+                      ),
                     if (vChange != null)
                       _stat(
                         pContext,
