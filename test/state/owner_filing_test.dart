@@ -4,6 +4,7 @@ import 'package:jalon/state/my_name_store.dart';
 import 'package:jalon/state/owner_filing.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/storage/paper_store.dart';
 
 import '../support/fakes.dart';
