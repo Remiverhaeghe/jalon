@@ -60,7 +60,11 @@ void main() {
   });
 
   Future<SettingsController> openEdit(WidgetTester pTester, JobFacts pJob) async {
-    final vSettings = SettingsController(MemorySettingsStore({'jobs': {'': pJob.toJson()}}));
+    final vSettings = SettingsController(
+      MemorySettingsStore({
+        'jobs': {'': pJob.toJson()},
+      }),
+    );
     await vSettings.load();
     pTester.view.physicalSize = const Size(800, 3200);
     pTester.view.devicePixelRatio = 1;
