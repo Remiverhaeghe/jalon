@@ -6,10 +6,13 @@ import '../logic/job_offers.dart';
 import '../logic/job_overview.dart';
 import '../logic/money.dart';
 import '../logic/offer_compare.dart';
+import '../logic/offer_reader.dart';
 import '../logic/payslip_job.dart';
 import '../state/job_offers_store.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
+import '../storage/proof_store.dart';
+import 'offer_import_card.dart';
 import 'offer_share.dart';
 import 'stat_tile.dart';
 
@@ -25,6 +28,7 @@ class OfferCompareScreen extends StatefulWidget {
     this.settings,
     this.ownerId = '',
     this.sharer = const SystemFileSharer(),
+    this.proofs,
   });
 
   final JobOverview overview;
@@ -39,6 +43,9 @@ class OfferCompareScreen extends StatefulWidget {
   final SettingsController? settings;
   final String ownerId;
   final FileSharer sharer;
+
+  /// Pour lire une proposition d'embauche (PDF ou photo) ; sans lui, pas d'import.
+  final ProofStore? proofs;
 
   @override
   State<OfferCompareScreen> createState() => _OfferCompareScreenState();
@@ -102,6 +109,86 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
     });
   }
 
+  /// Ce que le formulaire contient, pour pouvoir le remettre après un import.
+  ({String annual, String leave, int months, int percent}) _snapshot() =>
+      (annual: _annual.text, leave: _leave.text, months: _months, percent: _percent);
+
+  void _restore(({String annual, String leave, int months, int percent}) pSaved) {
+    setState(() {
+      _annual.text = pSaved.annual;
+      _leave.text = pSaved.leave;
+      _months = pSaved.months;
+      _percent = pSaved.percent;
+    });
+  }
+
+  /// Remplit le formulaire d'après le texte lu d'une proposition ; « Annuler » remet l'état d'avant.
+  void _applyOffer(AppLocalizations pTexts, ScaffoldMessengerState pMessenger, String? pText) {
+    final vGuess = pText == null ? const OfferGuess() : readOffer(pText);
+    if (!mounted) {
+      return;
+    }
+    if (vGuess.isEmpty) {
+      pMessenger.showSnackBar(SnackBar(content: Text(pTexts.offerImportNothing)));
+
+      return;
+    }
+    final vBefore = _snapshot();
+    setState(() {
+      if (vGuess.annualCents case final int vCents) {
+        _annual.text = (vCents / 100).toStringAsFixed(2).replaceAll('.', ',');
+      }
+      _months = vGuess.months ?? _months;
+      _percent = vGuess.percent ?? _percent;
+      if (vGuess.leaveDays case final int vDays) {
+        _leave.text = '$vDays';
+      }
+    });
+    pMessenger
+      ..clearSnackBars()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(pTexts.offerImportFilled),
+          action: SnackBarAction(label: pTexts.cancel, onPressed: () => _restore(vBefore)),
+        ),
+      );
+  }
+
+  Future<void> _importPdf(AppLocalizations pTexts, ProofStore pStore) async {
+    final vMessenger = ScaffoldMessenger.of(context);
+    _applyOffer(pTexts, vMessenger, await pStore.readPhoto(ProofSource.pdf));
+  }
+
+  Future<void> _importPhoto(AppLocalizations pTexts, ProofStore pStore) async {
+    final vMessenger = ScaffoldMessenger.of(context);
+    final vSource = await showModalBottomSheet<ProofSource>(
+      context: context,
+      builder: (pSheetContext) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const Key('offer-camera'),
+              leading: const Icon(Icons.photo_camera_outlined),
+              title: Text(pTexts.proofCamera),
+              onTap: () => Navigator.of(pSheetContext).pop(ProofSource.camera),
+            ),
+            ListTile(
+              key: const Key('offer-gallery'),
+              leading: const Icon(Icons.photo_library_outlined),
+              title: Text(pTexts.proofGallery),
+              onTap: () => Navigator.of(pSheetContext).pop(ProofSource.gallery),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (vSource == null) {
+      return;
+    }
+    _applyOffer(pTexts, vMessenger, await pStore.readPhoto(vSource));
+  }
+
   Future<void> _keep(int pAnnual) async {
     final vSettings = widget.settings;
     if (vSettings == null) {
@@ -159,6 +246,13 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          if (widget.proofs case final ProofStore vStore) ...[
+            OfferImportCard(
+              onPdf: () => _importPdf(vTexts, vStore),
+              onPhoto: () => _importPhoto(vTexts, vStore),
+            ),
+            const SizedBox(height: 16),
+          ],
           TextField(
             key: const Key('offer-annual'),
             controller: _annual,
@@ -170,34 +264,26 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const Key('offer-benefits'),
-                  controller: _benefits,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.card_giftcard),
-                    labelText: vTexts.offerBenefits,
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: TextField(
-                  key: const Key('offer-current-benefits'),
-                  controller: _currentBenefits,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.home_work_outlined),
-                    labelText: vTexts.offerCurrentBenefits,
-                  ),
-                  onChanged: (_) => setState(() {}),
-                ),
-              ),
-            ],
+          TextField(
+            key: const Key('offer-benefits'),
+            controller: _benefits,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.card_giftcard),
+              labelText: vTexts.offerBenefits,
+            ),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('offer-current-benefits'),
+            controller: _currentBenefits,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: InputDecoration(
+              prefixIcon: const Icon(Icons.home_work_outlined),
+              labelText: vTexts.offerCurrentBenefits,
+            ),
+            onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
           TextField(
@@ -341,6 +427,38 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
                           caption: vTexts.simMinimum,
                         ),
                       ),
+                    if (vOffer.yearTotalDiffCents != null)
+                      SizedBox(
+                        width: vWidth,
+                        child: StatTile(
+                          key: const Key('offer-year'),
+                          icon: Icons.calendar_month_outlined,
+                          color: vOffer.yearTotalDiffCents! >= 0 ? Colors.green : Colors.orange,
+                          value: signed(vOffer.yearTotalDiffCents!),
+                          caption: vTexts.offerYear,
+                        ),
+                      ),
+                    if (vOffer.leaveValueCents != null && vOffer.leaveValueCents != 0)
+                      SizedBox(
+                        width: vWidth,
+                        child: StatTile(
+                          key: const Key('offer-leave-value'),
+                          icon: Icons.volunteer_activism_outlined,
+                          color: vOffer.leaveValueCents! >= 0 ? Colors.blue : Colors.orange,
+                          value: signed(vOffer.leaveValueCents!),
+                          caption: vTexts.offerLeaveValue,
+                        ),
+                      ),
+                    SizedBox(
+                      width: vWidth,
+                      child: StatTile(
+                        key: const Key('offer-hourly'),
+                        icon: Icons.schedule_outlined,
+                        color: Colors.teal,
+                        value: money(vOffer.hourlyCents),
+                        caption: vTexts.offerHourly,
+                      ),
+                    ),
                   ],
                 );
               },

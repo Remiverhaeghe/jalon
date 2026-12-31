@@ -626,6 +626,7 @@ class JobOverviewCard extends StatelessWidget {
                           currentLeaveDays: settings.payslipLeaveCenti ~/ 100,
                           settings: settings,
                           ownerId: ownerId,
+                          proofs: papers?.proofs,
                         ),
                       ),
                     ),
