@@ -90,7 +90,7 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(find.textContaining('84,20'), findsOneWidget);
-    expect(find.textContaining('12 septembre 2026'), findsOneWidget);
+    expect(find.textContaining('12 sept. 2026'), findsOneWidget);
 
     await pTester.tap(find.byKey(const Key('paper-read-close')));
     await pTester.pumpAndSettle();
