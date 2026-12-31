@@ -68,6 +68,7 @@ class LeaveWindow {
     required this.start,
     required this.end,
     required this.leaveDays,
+    required this.chargedDays,
     required this.restStart,
     required this.restEnd,
     required this.outsideDays,
@@ -80,6 +81,10 @@ class LeaveWindow {
   /// Jours à poser (hors week-ends, fériés et jour non travaillé).
   final int leaveDays;
 
+  /// Jours réellement décomptés du solde : les jours à poser, plus le jour non travaillé de la
+  /// semaine quand il tombe dans le repos d'affilée (en jours ouvrés, week-ends et fériés exclus).
+  final int chargedDays;
+
   /// Premier et dernier jour du repos d'affilée.
   final DateTime restStart;
   final DateTime restEnd;
@@ -89,8 +94,8 @@ class LeaveWindow {
 
   int get restDays => restEnd.difference(restStart).inDays + 1;
 
-  /// Jours de repos obtenus pour un jour posé.
-  double get ratio => restDays / leaveDays;
+  /// Jours de repos obtenus pour un jour décompté.
+  double get ratio => restDays / chargedDays;
 }
 
 /// Les meilleures périodes à poser entre [pFrom] et [pTo] : au plus [pMaxLeaveDays] jours posés par
@@ -139,11 +144,22 @@ List<LeaveWindow> bestLeaveWindows({
       while (off(next(vRestEnd, 1))) {
         vRestEnd = next(vRestEnd, 1);
       }
+      // Le jour non travaillé pris dans le repos d'affilée est décompté avec les jours posés
+      var vOffInside = 0;
+      for (var vDay = vRestStart; !vDay.isAfter(vRestEnd); vDay = next(vDay, 1)) {
+        if (pOffWeekdays.contains(vDay.weekday) && !vHolidays.contains(vDay)) {
+          vOffInside++;
+        }
+      }
+      if (vLeave + vOffInside > pMaxLeaveDays) {
+        continue;
+      }
       vFound.add(
         LeaveWindow(
           start: vStart,
           end: vEnd,
           leaveDays: vLeave,
+          chargedDays: vLeave + vOffInside,
           restStart: vRestStart,
           restEnd: vRestEnd,
           outsideDays: vOutside,
