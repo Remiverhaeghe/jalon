@@ -1,0 +1,542 @@
+{
+ "Papiers": [
+  [
+   "Type de papier",
+   "statement"
+  ],
+  [
+   "Mois ou année",
+   "payslip"
+  ],
+  [
+   "Nom de la personne",
+   "identity"
+  ],
+  [
+   "Banque et 4 derniers chiffres du compte",
+   "statement"
+  ]
+ ],
+ "Les proches": [
+  [
+   "Nom et prénom",
+   "identity"
+  ],
+  [
+   "Fin de validité de la pièce",
+   "identity"
+  ]
+ ],
+ "Patrimoine": [
+  [
+   "Solde de fin de relevé",
+   "statement"
+  ],
+  [
+   "Type et 4 derniers chiffres du compte",
+   "statement"
+  ],
+  [
+   "Banque",
+   "statement"
+  ],
+  [
+   "Valeur de l'épargne et sa date",
+   "lifeInsurance"
+  ]
+ ],
+ "Ce que j'ai vraiment": [
+  [
+   "Solde des comptes",
+   "statement"
+  ],
+  [
+   "Valeur de l'assurance vie",
+   "lifeInsurance"
+  ]
+ ],
+ "Ce que ça me coûte 2026": [
+  [
+   "Frais annuels de gestion",
+   "lifeInsurance"
+  ],
+  [
+   "Frais d'entrée",
+   "lifeInsurance"
+  ],
+  [
+   "Montant investi",
+   "lifeInsurance"
+  ],
+  [
+   "Date d'ouverture",
+   "lifeInsurance"
+  ],
+  [
+   "Part en euros et en unités de compte",
+   "lifeInsurance"
+  ]
+ ],
+ "Mon argent": [
+  [
+   "Salaire de base et taux horaire",
+   "payslip"
+  ],
+  [
+   "Primes et participation",
+   "payslip"
+  ],
+  [
+   "Brut, imposable, net, coût employeur",
+   "payslip"
+  ],
+  [
+   "Salaire brut mensuel",
+   "contract"
+  ]
+ ],
+ "Mes droits": [
+  [
+   "Convention collective",
+   "payslip"
+  ],
+  [
+   "Coefficient",
+   "payslip"
+  ],
+  [
+   "Statut",
+   "payslip"
+  ],
+  [
+   "Période d'essai et préavis",
+   "contract"
+  ]
+ ],
+ "Congés": [
+  [
+   "Congés N-1 : acquis, pris, solde",
+   "payslip"
+  ],
+  [
+   "Congés N : acquis, pris, solde",
+   "payslip"
+  ]
+ ],
+ "Demander une augmentation": [
+  [
+   "Salaire de base",
+   "payslip"
+  ],
+  [
+   "Coefficient et statut",
+   "payslip"
+  ],
+  [
+   "Salaire brut du contrat",
+   "contract"
+  ]
+ ],
+ "Et si j'allais ailleurs…": [
+  [
+   "Salaire actuel",
+   "payslip"
+  ],
+  [
+   "Préavis",
+   "contract"
+  ]
+ ],
+ "Et si je travaillais à…": [
+  [
+   "Taux d'activité",
+   "payslip"
+  ],
+  [
+   "Salaire de base",
+   "payslip"
+  ]
+ ],
+ "Contrôle de paie": [
+  [
+   "Salaire de base et taux horaire",
+   "payslip"
+  ],
+  [
+   "Primes",
+   "payslip"
+  ],
+  [
+   "Congés",
+   "payslip"
+  ],
+  [
+   "Brut et net",
+   "payslip"
+  ],
+  [
+   "Salaire du contrat",
+   "contract"
+  ]
+ ],
+ "Corriger mon poste": [
+  [
+   "Employeur",
+   "payslip"
+  ],
+  [
+   "Emploi",
+   "payslip"
+  ],
+  [
+   "Statut",
+   "payslip"
+  ],
+  [
+   "Coefficient",
+   "payslip"
+  ],
+  [
+   "Convention collective",
+   "payslip"
+  ],
+  [
+   "Date d'entrée",
+   "payslip"
+  ],
+  [
+   "Type de contrat",
+   "contract"
+  ],
+  [
+   "Période d'essai",
+   "contract"
+  ],
+  [
+   "Préavis",
+   "contract"
+  ],
+  [
+   "Salaire brut mensuel",
+   "contract"
+  ],
+  [
+   "Heures par semaine",
+   "contract"
+  ]
+ ],
+ "Ajouter un bulletin": [
+  [
+   "Salaire de base",
+   "payslip"
+  ],
+  [
+   "Taux horaire",
+   "payslip"
+  ],
+  [
+   "Primes du mois",
+   "payslip"
+  ],
+  [
+   "Congés N-1 : solde",
+   "payslip"
+  ],
+  [
+   "Congés N : acquis, pris, solde",
+   "payslip"
+  ]
+ ],
+ "Crédits": [
+  [
+   "Capital emprunté",
+   "loan"
+  ],
+  [
+   "Frais de dossier",
+   "loan"
+  ],
+  [
+   "Fin de l'assurance",
+   "loan"
+  ]
+ ],
+ "Crédit exemple": [
+  [
+   "Capital emprunté",
+   "loan"
+  ],
+  [
+   "Frais de dossier",
+   "loan"
+  ],
+  [
+   "Fin de l'assurance",
+   "loan"
+  ],
+  [
+   "Échéances",
+   "loan"
+  ]
+ ],
+ "Ajouter un crédit": [
+  [
+   "Capital emprunté",
+   "loan"
+  ],
+  [
+   "Frais de dossier",
+   "loan"
+  ],
+  [
+   "Fin de l'assurance",
+   "loan"
+  ],
+  [
+   "Échéances",
+   "loan"
+  ]
+ ],
+ "Budget de l'année": [
+  [
+   "Prélèvements qui reviennent",
+   "statement"
+  ],
+  [
+   "Employeur et date du salaire",
+   "statement"
+  ],
+  [
+   "Salaire net",
+   "payslip"
+  ]
+ ],
+ "Acompte d'impôt (prélèvement à la source)": [
+  [
+   "Taux du prélèvement",
+   "tax"
+  ],
+  [
+   "Impôt de l'année",
+   "tax"
+  ]
+ ],
+ "Carnet d'entretien": [
+  [
+   "Date",
+   "invoice"
+  ],
+  [
+   "Montant",
+   "invoice"
+  ],
+  [
+   "Fournisseur",
+   "invoice"
+  ]
+ ],
+ "Ce que ma maison coûte": [
+  [
+   "Taxe foncière : somme et échéance",
+   "propertyTax"
+  ],
+  [
+   "Prime d'assurance habitation",
+   "homeInsurance"
+  ],
+  [
+   "Mensualité du crédit",
+   "loan"
+  ],
+  [
+   "Factures d'entretien",
+   "invoice"
+  ]
+ ],
+ "Impôts du foyer": [
+  [
+   "Revenu fiscal de référence",
+   "tax"
+  ],
+  [
+   "Impôt",
+   "tax"
+  ],
+  [
+   "Nombre de parts",
+   "tax"
+  ],
+  [
+   "Taux moyen",
+   "tax"
+  ],
+  [
+   "Taxe foncière",
+   "propertyTax"
+  ]
+ ],
+ "Logements loués": [
+  [
+   "Loyer et charges",
+   "rent"
+  ],
+  [
+   "Taxe foncière",
+   "propertyTax"
+  ]
+ ],
+ "Bilan par logement": [
+  [
+   "Loyer et charges encaissés",
+   "rent"
+  ],
+  [
+   "Taxe foncière",
+   "propertyTax"
+  ],
+  [
+   "Travaux",
+   "invoice"
+  ]
+ ],
+ "Contrats à regarder": [
+  [
+   "Montant et date",
+   "invoice"
+  ],
+  [
+   "Prime et échéance",
+   "homeInsurance"
+  ]
+ ],
+ "Assurance exemple": [
+  [
+   "Prime annuelle",
+   "homeInsurance"
+  ],
+  [
+   "Échéance",
+   "homeInsurance"
+  ],
+  [
+   "Facture associée",
+   "invoice"
+  ]
+ ],
+ "Abonnement exemple": [
+  [
+   "Montant",
+   "invoice"
+  ],
+  [
+   "Fournisseur",
+   "invoice"
+  ],
+  [
+   "Prélèvements repérés",
+   "statement"
+  ]
+ ],
+ "Ce que coûtent mes contrats": [
+  [
+   "Montants des factures",
+   "invoice"
+  ],
+  [
+   "Prélèvements repérés",
+   "statement"
+  ]
+ ],
+ "Relevés": [
+  [
+   "Banque",
+   "statement"
+  ],
+  [
+   "Compte (4 derniers chiffres)",
+   "statement"
+  ],
+  [
+   "Solde de fin",
+   "statement"
+  ],
+  [
+   "Prélèvements qui reviennent",
+   "statement"
+  ]
+ ],
+ "Retraite": [
+  [
+   "Pension mensuelle estimée",
+   "pension"
+  ],
+  [
+   "Année de départ",
+   "pension"
+  ]
+ ],
+ "Impôts": [
+  [
+   "Revenu, impôt, parts",
+   "tax"
+  ],
+  [
+   "Solde ou remboursement et sa date",
+   "tax"
+  ],
+  [
+   "Taxe foncière",
+   "propertyTax"
+  ]
+ ],
+ "Aide à la déclaration": [
+  [
+   "Revenus du bulletin de décembre",
+   "payslip"
+  ],
+  [
+   "Revenus de l'avis précédent",
+   "tax"
+  ],
+  [
+   "Taxe foncière",
+   "propertyTax"
+  ]
+ ],
+ "Alex Exemple": [
+  [
+   "Type de papier",
+   "statement"
+  ],
+  [
+   "Mois ou année",
+   "payslip"
+  ],
+  [
+   "Nom de la personne",
+   "identity"
+  ],
+  [
+   "Banque et 4 derniers chiffres du compte",
+   "statement"
+  ]
+ ],
+ "À compléter": [
+  [
+   "Type de papier",
+   "statement"
+  ],
+  [
+   "Mois ou année",
+   "payslip"
+  ],
+  [
+   "Nom de la personne",
+   "identity"
+  ],
+  [
+   "Banque et 4 derniers chiffres du compte",
+   "statement"
+  ]
+ ]
+}

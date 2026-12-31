@@ -27,7 +27,13 @@ section h2{font-size:15px;margin:0 0 10px;color:var(--mute);text-transform:upper
 .dots{display:flex;gap:4px;padding:0 7px 7px;min-height:18px;flex-wrap:wrap}.dots i{width:12px;height:12px;border-radius:50%;display:block}.node.dim{opacity:.22}.legend2{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0 0;width:100%}.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}.node span{display:block;padding:5px 7px;font-size:11.5px;font-weight:600;min-height:34px}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;z-index:20;align-items:center;justify-content:center;padding:16px;flex-direction:column;gap:10px}
 .zoom.on{display:flex}
-.zoom img{max-height:88vh;max-width:92vw;border-radius:14px}
+.zoom img{max-height:84vh;max-width:100%;border-radius:14px;min-width:0}
+.zbody{display:flex;gap:16px;align-items:flex-start;justify-content:center;max-width:96vw;max-height:88vh;overflow:auto}
+.fields{list-style:none;margin:0;padding:12px 14px;background:var(--card);color:var(--ink);border-radius:12px;min-width:200px;max-width:280px;display:flex;flex-direction:column;gap:7px}
+.fields:empty{display:none}
+.fields li{display:flex;gap:8px;align-items:center}
+.fields i{width:12px;height:12px;border-radius:50%;flex:none}
+@media (max-width:640px){.zbody{flex-direction:column;align-items:center}.fields{max-width:100%}}
 .zoom b{color:#fff}
 path{fill:none;stroke:var(--line);stroke-width:2}
 </style>
@@ -38,7 +44,7 @@ path{fill:none;stroke:var(--line);stroke-width:2}
   <div class="legend2" id="docs"></div>
 </header>
 <main id="main"></main>
-<div class="zoom" id="zoom"><b id="zt"></b><img id="zi" alt=""></div>
+<div class="zoom" id="zoom"><b id="zt"></b><div class="zbody"><img id="zi" alt=""><ul class="fields" id="zf"></ul></div></div>
 <script>
 const DATA=__DATA__;
 const W=150,GAP=60,VGAP=14,IMGH=325,LABEL=34;
@@ -81,7 +87,7 @@ tabs.forEach((t,i)=>{
     el('span','',b).textContent=n.short;
     const dd=el('div','dots',b);(n.src||[]).forEach(k=>{const i=el('i','',dd);i.style.background=DOCS[k][1];i.title=DOCS[k][0]});
     b.dataset.src=(n.src||[]).join(' ');
-    b.onclick=()=>{zi.src=n.img.replace(/^/,'');zi.dataset.full=n.id;zt.textContent=n.title;zoom.classList.add('on')};
+    b.onclick=()=>{zi.src=n.img.replace(/^/,'');zi.dataset.full=n.id;zt.textContent=n.title;zf.replaceChildren();(n.fields||[]).forEach(f=>{const li=document.createElement('li'),d=document.createElement('i');d.style.background=DOCS[f[1]][1];li.append(d,f[0]+' · '+DOCS[f[1]][0]);zf.append(li)});zoom.classList.add('on')};
     n.kids.forEach(k=>{
       const pk=pos[k.id];
       const x1=p.d*(W+GAP)+W,y1=p.y+NH/2,x2=pk.d*(W+GAP),y2=pk.y+NH/2,mx=(x1+x2)/2;
@@ -91,7 +97,7 @@ tabs.forEach((t,i)=>{
     });
   });
 });
-const zoom=document.getElementById('zoom'),zi=document.getElementById('zi'),zt=document.getElementById('zt');
+const zoom=document.getElementById('zoom'),zi=document.getElementById('zi'),zt=document.getElementById('zt'),zf=document.getElementById('zf');
 zoom.onclick=()=>zoom.classList.remove('on');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')zoom.classList.remove('on')});
 </script>
