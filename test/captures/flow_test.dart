@@ -1,6 +1,7 @@
 @Tags(['captures'])
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -43,6 +44,25 @@ String _slug(String pText) {
   final vClean = vBuffer.toString().replaceAll(RegExp('[^a-z0-9]+'), '-');
 
   return vClean.replaceAll(RegExp(r'^-+|-+$'), '');
+}
+
+/// Exécute [pBody] dans une zone qui avale les erreurs des appels asynchrones lancés par un
+/// toucher (sélecteur de fichiers absent d'ici, par exemple) : elles ne doivent pas faire échouer
+/// le parcours.
+Future<void> _guarded(Future<void> Function() pBody) {
+  final vDone = Completer<void>();
+  runZonedGuarded(
+    () async {
+      try {
+        await pBody();
+      } finally {
+        vDone.complete();
+      }
+    },
+    (pError, pStack) {},
+  );
+
+  return vDone.future;
 }
 
 Future<void> _wait(WidgetTester pTester) async {
@@ -149,9 +169,11 @@ Future<void> _explore(WidgetTester pTester, String pParent, int pDepth) async {
     final vBefore = _route(pTester);
     try {
       final vFinder = find.byElementPredicate((pOther) => identical(pOther, vElement));
-      await pTester.ensureVisible(vFinder);
-      await pTester.tap(vFinder, warnIfMissed: false);
-      await _wait(pTester);
+      await _guarded(() async {
+        await pTester.ensureVisible(vFinder);
+        await pTester.tap(vFinder, warnIfMissed: false);
+        await _wait(pTester);
+      });
     } on Object {
       while (pTester.takeException() != null) {
         // Erreur ignorée
