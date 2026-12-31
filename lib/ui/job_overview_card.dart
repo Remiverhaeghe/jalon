@@ -6,6 +6,7 @@ import '../logic/activity_log.dart';
 import '../logic/career.dart';
 import '../logic/career_watch.dart';
 import '../logic/convention_minimum.dart';
+import '../logic/contract_check.dart';
 import '../logic/convention_rights.dart';
 import '../logic/convention_rights_job.dart';
 import '../logic/grid_catchup.dart';
@@ -27,6 +28,7 @@ import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'activity_simulator_screen.dart';
 import 'career_row.dart';
+import 'contract_gaps_dialog.dart';
 import 'leave_planner_screen.dart';
 import 'offer_compare_screen.dart';
 import 'payslips_screen.dart';
@@ -231,6 +233,7 @@ class JobOverviewCard extends StatelessWidget {
     final vRaise = raiseFacts(pStatus: vCareer, pGrid: vGrid, pNow: now);
     final vContract = workContractOf(settings, ownerId);
     final vTrialEnd = vContract?.trialEnd(vJob?.enteredOn);
+    final vGaps = contractGaps(pContract: vContract, pOverview: vOverview, pJob: vJob, pNow: now);
     final vDigest = payslipDigest(slips);
     final vProfitLast = profitShareOfYear(slips, now.year - 1);
     final vLevelNow = vJob == null ? null : syntecLevel(vJob.coefficient);
@@ -452,6 +455,19 @@ class JobOverviewCard extends StatelessWidget {
                         Colors.teal,
                         '${vContract!.weeklyHours} h',
                         vTexts.jobCapHours,
+                      ),
+                    if (contractCanBeChecked(vContract))
+                      InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: vGaps.isEmpty ? null : () => showContractGaps(pContext, vGaps),
+                        child: _stat(
+                          pContext,
+                          'job-pill-check',
+                          vGaps.isEmpty ? Icons.verified_outlined : Icons.rule,
+                          vGaps.isEmpty ? Colors.green : Colors.orange,
+                          vGaps.isEmpty ? vTexts.jobCheckOk : '${vGaps.length}',
+                          vTexts.jobCapCheck,
+                        ),
                       ),
                     if (vOverview.leaveCurCenti != null)
                       _stat(

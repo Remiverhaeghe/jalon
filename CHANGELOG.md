@@ -5,6 +5,8 @@
 ### Modifié
 
 - Photos : un papier photographié de travers qui ne se lit pas est retourné d'un quart de tour, jusqu'aux quatre sens, et la lecture la plus fournie est gardée.
+- Mon emploi : une pastille « Contrôle » confronte le contrat, le dernier bulletin et la grille de la convention (salaire, minimum, temps de travail) et liste les écarts d'un appui.
+- Papiers : « Lire ce papier » montre une pastille par valeur réellement lue (montants, dates, employeur, contrat, loyer, pension…) et un voyant vert, orange ou rouge pour la fiabilité de la lecture.
 - Contrat de travail : l'import lit aussi le type (CDI ou CDD), la période d'essai, le préavis, le salaire mensuel brut, la durée hebdomadaire et la fin d'un CDD ; « Mon emploi » affiche des pastilles pour le contrat, la fin d'essai, le préavis et les heures, et l'import se défait d'un geste.
 - Mon emploi : le simulateur de taux d'activité montre aussi les trimestres de retraite validés et la part des points complémentaires à ce taux.
 - Import par lot : les papiers déjà rangés (même sorte, même mois, même dossier) ou présents deux fois dans le lot sont décochés d'office.
