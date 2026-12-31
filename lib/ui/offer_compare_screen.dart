@@ -437,10 +437,7 @@ class _OfferCompareScreenState extends State<OfferCompareScreen> {
                       child: TextField(
                         key: const Key('offer-skill-add'),
                         controller: _newSkill,
-                        decoration: InputDecoration(
-                          isDense: true,
-                          hintText: vTexts.offerSkillAdd,
-                        ),
+                        decoration: InputDecoration(isDense: true, hintText: vTexts.offerSkillAdd),
                         onSubmitted: (pText) {
                           final vSkill = pText.trim();
                           if (vSkill.isNotEmpty && !_skills.contains(vSkill)) {

@@ -19,11 +19,7 @@ JobOverview _overview() => JobOverview(
 
 const _pcReady = PcBridge(host: '192.168.1.20', token: 'jeton-fictif');
 
-Future<void> _open(
-  WidgetTester pTester, {
-  MemoryProofStore? pProofs,
-  MemoryPcLink? pLink,
-}) async {
+Future<void> _open(WidgetTester pTester, {MemoryProofStore? pProofs, MemoryPcLink? pLink}) async {
   pTester.view.physicalSize = const Size(800, 3600);
   pTester.view.devicePixelRatio = 1;
   addTearDown(pTester.view.reset);
@@ -106,29 +102,30 @@ void main() {
     expect(find.text('Avantages/mois (actuel)'), findsOneWidget);
   });
 
-  testWidgets('l\'offre posée par Tremplin se reprend, avec ses compétences, et passe en historique', (
-    pTester,
-  ) async {
-    final vLink = MemoryPcLink()
-      ..box['offre-exemple.json'] =
-          '{"format":"jalon-offre","version":1,"name":"Société Exemple","annualGross":46000,'
-              '"leaveDays":28,"skills":["Python","Docker"]}'
-      ..box['autre.txt'] = 'rien';
-    await _open(pTester, pProofs: MemoryProofStore(), pLink: vLink);
+  testWidgets(
+    'l\'offre posée par Tremplin se reprend, avec ses compétences, et passe en historique',
+    (pTester) async {
+      final vLink = MemoryPcLink()
+        ..box['offre-exemple.json'] =
+            '{"format":"jalon-offre","version":1,"name":"Société Exemple","annualGross":46000,'
+            '"leaveDays":28,"skills":["Python","Docker"]}'
+        ..box['autre.txt'] = 'rien';
+      await _open(pTester, pProofs: MemoryProofStore(), pLink: vLink);
 
-    await pTester.tap(find.byKey(const Key('offer-import-tremplin')));
-    await pTester.pumpAndSettle();
-    await pTester.tap(find.byKey(const Key('pcbox-file-1')));
-    await pTester.tap(find.byKey(const Key('pcbox-get')));
-    await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('offer-import-tremplin')));
+      await pTester.pumpAndSettle();
+      await pTester.tap(find.byKey(const Key('pcbox-file-1')));
+      await pTester.tap(find.byKey(const Key('pcbox-get')));
+      await pTester.pumpAndSettle();
 
-    expect(_field(pTester, 'offer-annual'), '46000,00');
-    expect(_field(pTester, 'offer-leave'), '28');
-    expect(find.byKey(const Key('offer-skill-Python')), findsOneWidget);
-    expect(find.byKey(const Key('offer-skill-Docker')), findsOneWidget);
-    expect(vLink.history.keys, ['offre-exemple.json']);
-    expect(vLink.box.keys, ['autre.txt']);
-  });
+      expect(_field(pTester, 'offer-annual'), '46000,00');
+      expect(_field(pTester, 'offer-leave'), '28');
+      expect(find.byKey(const Key('offer-skill-Python')), findsOneWidget);
+      expect(find.byKey(const Key('offer-skill-Docker')), findsOneWidget);
+      expect(vLink.history.keys, ['offre-exemple.json']);
+      expect(vLink.box.keys, ['autre.txt']);
+    },
+  );
 
   testWidgets('un fichier du PC qui n\'est pas une offre le dit et reste dans la boîte', (
     pTester,
@@ -147,7 +144,8 @@ void main() {
   });
 
   testWidgets('une compétence se retire et s\'ajoute à la main', (pTester) async {
-    final vProofs = MemoryProofStore()..text = 'Stack : Python et Docker. 25 jours de congés payés.';
+    final vProofs = MemoryProofStore()
+      ..text = 'Stack : Python et Docker. 25 jours de congés payés.';
     await _open(pTester, pProofs: vProofs);
 
     await pTester.tap(find.byKey(const Key('offer-import-pdf')));
