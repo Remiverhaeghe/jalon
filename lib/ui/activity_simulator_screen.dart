@@ -4,6 +4,7 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/convention_minimum.dart';
 import '../logic/job_overview.dart';
 import '../logic/money.dart';
+import '../logic/part_time_pension.dart';
 import '../logic/payslip_job.dart';
 import 'stat_tile.dart';
 
@@ -40,6 +41,13 @@ class _ActivitySimulatorScreenState extends State<ActivitySimulatorScreen> {
     final vNetGap = vSim?.netCents == null || vNow.netCents == null
         ? null
         : vSim!.netCents! - vNow.netCents!;
+    final vPension = vSim == null
+        ? null
+        : pensionView(
+            pYear: widget.now.year,
+            pMonthlyGrossCents: vSim.grossCents,
+            pActivityPercent: _percent,
+          );
     String signed(int pCents) => '${pCents >= 0 ? '+' : '−'}${money(pCents.abs())}';
 
     return Scaffold(
@@ -108,6 +116,28 @@ class _ActivitySimulatorScreenState extends State<ActivitySimulatorScreen> {
                           color: vSim.grossCents >= vMinimum ? Colors.green : Colors.orange,
                           value: money(vMinimum),
                           caption: vTexts.simMinimum,
+                        ),
+                      ),
+                    if (vPension != null)
+                      SizedBox(
+                        width: vWidth,
+                        child: StatTile(
+                          key: const Key('sim-quarters'),
+                          icon: Icons.account_balance_outlined,
+                          color: vPension.full ? Colors.green : Colors.orange,
+                          value: vTexts.pensionQuarters(vPension.quarters),
+                          caption: vTexts.pensionTitle,
+                        ),
+                      ),
+                    if (vPension != null)
+                      SizedBox(
+                        width: vWidth,
+                        child: StatTile(
+                          key: const Key('sim-points'),
+                          icon: Icons.pie_chart_outline,
+                          color: Colors.indigo,
+                          value: '${vPension.pointsPercent} %',
+                          caption: vTexts.pensionPoints,
                         ),
                       ),
                     SizedBox(
