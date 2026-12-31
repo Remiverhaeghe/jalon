@@ -105,8 +105,15 @@ List<Element> _targets() {
   return rFound;
 }
 
-Future<void> _back(WidgetTester pTester, int pScaffolds) async {
-  for (var vTry = 0; vTry < 3 && find.byType(Scaffold).evaluate().length > pScaffolds; vTry++) {
+/// La page affichée au premier plan (sans compter les boîtes de dialogue).
+Route<Object?>? _route(WidgetTester pTester) {
+  final vScaffolds = find.byType(Scaffold);
+
+  return vScaffolds.evaluate().isEmpty ? null : ModalRoute.of(pTester.element(vScaffolds.last));
+}
+
+Future<void> _back(WidgetTester pTester, Route<Object?>? pRoute) async {
+  for (var vTry = 0; vTry < 4 && !identical(_route(pTester), pRoute); vTry++) {
     final vNav = pTester.state<NavigatorState>(find.byType(Navigator).first);
     if (!vNav.canPop()) {
       return;
@@ -135,7 +142,7 @@ Future<void> _explore(WidgetTester pTester, String pParent, int pDepth) async {
       break;
     }
     final vElement = vList[vAt];
-    final vBefore = find.byType(Scaffold).evaluate().length;
+    final vBefore = _route(pTester);
     try {
       final vFinder = find.byElementPredicate((pOther) => identical(pOther, vElement));
       await pTester.ensureVisible(vFinder);
@@ -145,8 +152,7 @@ Future<void> _explore(WidgetTester pTester, String pParent, int pDepth) async {
       pTester.takeException();
       continue;
     }
-    final vAfter = find.byType(Scaffold).evaluate().length;
-    if (vAfter > vBefore) {
+    if (!identical(_route(pTester), vBefore)) {
       final vTitle = _pageTitle(pTester);
       if (vTitle.isNotEmpty && _seen.add('page-$vTitle')) {
         await _record(pTester, pTitle: vTitle, pParent: pParent, pKind: 'page');
@@ -205,6 +211,14 @@ void main() {
     final vTabs = find.byType(NavigationDestination);
     final vTabCount = vTabs.evaluate().length;
     for (var vTab = 0; vTab < vTabCount; vTab++) {
+      for (var vTry = 0; vTry < 6; vTry++) {
+        final vNav = pTester.state<NavigatorState>(find.byType(Navigator).first);
+        if (!vNav.canPop()) {
+          break;
+        }
+        vNav.pop();
+        await _wait(pTester);
+      }
       await pTester.tap(find.byType(NavigationDestination).at(vTab));
       await _wait(pTester);
       final vLabel = pTester.widget<NavigationDestination>(find.byType(NavigationDestination).at(vTab)).label;
