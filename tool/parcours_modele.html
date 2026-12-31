@@ -24,7 +24,7 @@ section h2{font-size:15px;margin:0 0 10px;color:var(--mute);text-transform:upper
 .node.modal{border-style:dashed;border-color:var(--modal)}
 .node.tab{border-color:var(--accent);border-width:3px}
 .node img{display:block;width:100%;height:auto}
-.node span{display:block;padding:5px 7px;font-size:11.5px;font-weight:600;min-height:34px}
+.dots{display:flex;gap:4px;padding:0 7px 7px;min-height:18px;flex-wrap:wrap}.dots i{width:12px;height:12px;border-radius:50%;display:block}.node.dim{opacity:.22}.legend2{display:flex;gap:8px;flex-wrap:wrap;padding:10px 0 0;width:100%}.chip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}.node span{display:block;padding:5px 7px;font-size:11.5px;font-weight:600;min-height:34px}
 .zoom{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;z-index:20;align-items:center;justify-content:center;padding:16px;flex-direction:column;gap:10px}
 .zoom.on{display:flex}
 .zoom img{max-height:88vh;max-width:92vw;border-radius:14px}
@@ -35,13 +35,15 @@ path{fill:none;stroke:var(--line);stroke-width:2}
   <h1>Parcours __APP__</h1>
   <div class="chips" id="chips"></div>
   <div class="legend"><span><i class="sw"></i>écran</span><span><i class="sw m"></i>fenêtre</span></div>
+  <div class="legend2" id="docs"></div>
 </header>
 <main id="main"></main>
 <div class="zoom" id="zoom"><b id="zt"></b><img id="zi" alt=""></div>
 <script>
 const DATA=__DATA__;
 const W=150,GAP=60,VGAP=14,IMGH=325,LABEL=34;
-const NH=IMGH+LABEL+4;
+const NH=IMGH+LABEL+22;
+const DOCS={payslip:['Bulletin de paie','#e0792b'],contract:['Contrat de travail','#c23b6b'],tax:['Avis d\'impôt','#2f7fd1'],statement:['Relevé de compte','#2a9d8f'],invoice:['Facture','#8a6bd1'],loan:['Crédit','#b8860b'],lifeInsurance:['Assurance vie','#3f9b4f'],homeInsurance:['Assurance habitation','#d1495b'],propertyTax:['Taxe foncière','#5c7080'],rent:['Quittance et bail','#7a5230'],pension:['Retraite','#1f9bb0'],identity:['Pièce d\'identité','#9a4fd1'],product:['Fiche produit','#6b8e23']};
 const byId=Object.fromEntries(DATA.map(n=>[n.id,n]));
 DATA.forEach(n=>n.kids=[]);
 DATA.forEach(n=>{if(n.parent&&byId[n.parent])byId[n.parent].kids.push(n)});
@@ -77,6 +79,8 @@ tabs.forEach((t,i)=>{
     b.style.left=(p.d*(W+GAP))+'px';b.style.top=p.y+'px';
     const im=el('img','',b);im.src=n.img;im.alt='';im.loading='lazy';
     el('span','',b).textContent=n.short;
+    const dd=el('div','dots',b);(n.src||[]).forEach(k=>{const i=el('i','',dd);i.style.background=DOCS[k][1];i.title=DOCS[k][0]});
+    b.dataset.src=(n.src||[]).join(' ');
     b.onclick=()=>{zi.src=n.img.replace(/^/,'');zi.dataset.full=n.id;zt.textContent=n.title;zoom.classList.add('on')};
     n.kids.forEach(k=>{
       const pk=pos[k.id];
@@ -92,3 +96,24 @@ zoom.onclick=()=>zoom.classList.remove('on');
 document.addEventListener('keydown',e=>{if(e.key==='Escape')zoom.classList.remove('on')});
 </script>
 
+
+<script>
+(function(){
+  const used=[...new Set(DATA.flatMap(n=>n.src||[]))];
+  const box=document.getElementById('docs');
+  if(!used.length){box.hidden=true;return}
+  const lab=document.createElement('span');lab.textContent='Alimenté par :';lab.style.color='var(--mute)';lab.style.alignSelf='center';box.appendChild(lab);
+  let active=null;
+  used.forEach(k=>{
+    const b=document.createElement('button');b.className='chip';b.setAttribute('aria-pressed','false');
+    b.innerHTML='<i style="background:'+DOCS[k][1]+'"></i>'+DOCS[k][0];
+    b.onclick=()=>{
+      active=active===k?null:k;
+      box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+      if(active)b.setAttribute('aria-pressed','true');
+      document.querySelectorAll('.node').forEach(nd=>{nd.classList.toggle('dim',!!active&&!nd.dataset.src.split(' ').includes(active))});
+    };
+    box.appendChild(b);
+  });
+})();
+</script>
