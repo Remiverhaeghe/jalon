@@ -658,6 +658,7 @@ class SettingsController extends ChangeNotifier {
   static const backupKeys = [
     'people',
     'profiles',
+    'myName',
     'trips',
     'savs',
     'form_mdph',
