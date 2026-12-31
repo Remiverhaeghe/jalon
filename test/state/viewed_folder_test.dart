@@ -4,7 +4,6 @@ import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/viewed_folder.dart';
 import 'package:jalon/storage/paper_store.dart';
 
-
 void main() {
   const vProfiles = [Profile(id: 'p1', name: 'Anne Exemple')];
 
