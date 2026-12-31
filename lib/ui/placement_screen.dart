@@ -81,7 +81,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
     final vGuess = guessPlacement(
       pAvailableCents: vTracked.isEmpty
           ? null
-          : vTracked.fold(0, (pSum, pOne) => pSum + pOne.cents),
+          : vTracked.fold<int>(0, (pSum, pOne) => pSum + pOne.cents),
       pHeldCents: _held().values.fold(0, (pSum, pOne) => pSum + pOne),
       pMonths: monthlyTable(vRead),
     );
@@ -173,7 +173,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
     final vTracked = settings.holdings.where((pOne) => pOne.kind == HoldingKind.available);
     final vAvailable = vTracked.isEmpty
         ? (pBalance ?? 0)
-        : vTracked.fold(0, (pSum, pOne) => pSum + pOne.cents);
+        : vTracked.fold<int>(0, (pSum, pOne) => pSum + pOne.cents);
 
     return precaution(vAvailable, settings.placementSpentCents);
   }
