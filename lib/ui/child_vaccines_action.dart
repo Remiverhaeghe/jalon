@@ -132,23 +132,33 @@ Future<int> addChildTasks(AppLocalizations pTexts, PapersController pPapers, Pro
   ]);
 }
 
-/// Range dans le dossier de [pChild] le rappel de renouvellement d'une ordonnance commencée
-/// aujourd'hui pour [pMonths] mois. Rend 1 quand le rappel est ajouté, 0 s'il y est déjà.
+/// Range dans le dossier de [pChild] les rappels d'une ordonnance établie le [pStart] (aujourd'hui
+/// par défaut) pour [pMonths] mois, renouvelable [pRenewals] fois : un rappel par période, et pour
+/// la dernière, celui de revoir le médecin. Rend le nombre de rappels ajoutés, 0 s'ils y sont déjà.
 Future<int> addPrescriptionReminder(
   AppLocalizations pTexts,
   PapersController pPapers,
   Profile pChild,
   String pLabel,
-  int pMonths,
-) {
-  final vStart = pPapers.now;
-  final vEnd = prescriptionEnd(vStart, pMonths);
+  int pMonths, {
+  int pRenewals = 0,
+  DateTime? pStart,
+}) {
+  final vLabel = pLabel.trim();
 
   return _addTodos(pPapers, pChild, [
-    (
-      pTexts.prescriptionTitle(pLabel.trim(), prescriptionStamp(vEnd)),
-      TodoKind.appointment,
-      prescriptionReminder(vStart, pMonths),
-    ),
+    for (final vStep in prescriptionSteps(
+      pStart ?? pPapers.now,
+      pMonths,
+      pRenewals,
+      pPapers.now,
+    ))
+      (
+        pRenewals > 0 && vStep.last
+            ? pTexts.prescriptionDoctor(vLabel, prescriptionStamp(vStep.end))
+            : pTexts.prescriptionTitle(vLabel, prescriptionStamp(vStep.end)),
+        TodoKind.appointment,
+        vStep.reminder,
+      ),
   ]);
 }

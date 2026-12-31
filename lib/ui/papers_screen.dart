@@ -15,6 +15,7 @@ import '../state/settings_controller.dart';
 import '../state/weekly_send_runner.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pc_bridge_store.dart';
+import '../storage/proof_store.dart';
 import '../storage/weekly_send_store.dart';
 import 'child_vaccines_action.dart';
 import 'prescription_dialog.dart';
@@ -110,7 +111,16 @@ class PapersScreen extends StatelessWidget {
         key: const Key('child-prescription'),
         onPressed: () async {
           final vMessenger = ScaffoldMessenger.of(pContext);
-          final vAsked = await askPrescription(pContext, pPerson.name);
+          final vProofs = papers.proofs;
+          final vAsked = await askPrescriptionChoice(
+            pContext,
+            pPerson.name,
+            pNow: papers.now,
+            pReadPhoto: vProofs == null
+                ? null
+                : (pCamera) =>
+                      vProofs.readPhoto(pCamera ? ProofSource.camera : ProofSource.gallery),
+          );
           if (vAsked == null) {
             return;
           }
@@ -118,8 +128,10 @@ class PapersScreen extends StatelessWidget {
             pTexts,
             papers,
             pPerson,
-            vAsked.$1,
-            vAsked.$2,
+            vAsked.label,
+            vAsked.months,
+            pRenewals: vAsked.renewals,
+            pStart: vAsked.start,
           );
           vMessenger.showSnackBar(
             SnackBar(content: Text(pTexts.prescriptionAdded(vAdded, pPerson.name))),
