@@ -336,8 +336,8 @@
   "kind": "page"
  },
  {
-  "id": "039-acompte-d-impot-prelevement-a-la-source",
-  "title": "Acompte d'impôt (prélèvement à la source)",
+  "id": "039-acompte-d-impot",
+  "title": "Acompte d'impôt",
   "parent": "038-budget-de-l-annee",
   "kind": "modal",
   "tap": [
@@ -372,7 +372,7 @@
   "kind": "modal",
   "tap": [
    0.29245728386773,
-   0.8461538461538461,
+   0.8538233087613032,
    0.6630982716878255,
    0.07179487179487179
   ]

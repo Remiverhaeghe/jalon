@@ -34,20 +34,19 @@ class StatTile extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  pContext,
-                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              // La valeur rétrécit au lieu d'être coupée, le mot dessous passe à la ligne
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  style: Theme.of(
+                    pContext,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
               ),
-              Text(
-                caption,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(pContext).textTheme.bodySmall,
-              ),
+              Text(caption, style: Theme.of(pContext).textTheme.bodySmall),
             ],
           ),
         ),

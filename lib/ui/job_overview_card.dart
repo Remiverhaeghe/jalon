@@ -115,20 +115,18 @@ class JobOverviewCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                pValue,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(
-                  pContext,
-                ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  pValue,
+                  maxLines: 1,
+                  style: Theme.of(
+                    pContext,
+                  ).textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
               ),
-              Text(
-                pCaption,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(pContext).textTheme.bodySmall,
-              ),
+              Text(pCaption, style: Theme.of(pContext).textTheme.bodySmall),
             ],
           ),
         ),
@@ -373,6 +371,15 @@ class JobOverviewCard extends StatelessWidget {
                 builder: (pContext, pBox) {
                   final vWidth = (pBox.maxWidth - 8) / 2;
                   final vTiles = <Widget>[
+                    if (vOverview.netCents != null)
+                      _stat(
+                        pContext,
+                        'job-pill-net',
+                        Icons.payments_outlined,
+                        Colors.green,
+                        money(vOverview.netCents!),
+                        vTexts.jobCapNet,
+                      ),
                     if (vChange != null)
                       _stat(
                         pContext,

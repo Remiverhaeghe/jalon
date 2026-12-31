@@ -1,4 +1,5 @@
 import '../logic/owner_match.dart';
+import '../logic/papers.dart';
 import '../logic/profiles.dart';
 import 'my_name_store.dart';
 import 'papers_controller.dart';
@@ -31,4 +32,16 @@ Future<OwnerFiling> ownerForName(
   await pSettings.setProfile(vProfile);
 
   return OwnerFiling(vProfile.id, vProfile);
+}
+
+/// Crée le dossier de la personne lue sur un papier, rangé chez son propriétaire : « moi », un
+/// proche connu, ou un nouveau proche créé d'office.
+Future<PaperFolder> folderForName(
+  SettingsController? pSettings,
+  PapersController pPapers,
+  String pName,
+) async {
+  final vFiling = await ownerForName(pSettings, pPapers, pName);
+
+  return pPapers.addFolder(pName, pOwnerId: vFiling.ownerId);
 }
