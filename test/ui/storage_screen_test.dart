@@ -59,14 +59,18 @@ void main() {
 
   testWidgets('la carte d\'accueil ne paraît qu\'au-delà de 1 Go', (pTester) async {
     final vSmall = MemoryProofStore()..names.add('a.pdf');
-    await pTester.pumpWidget(localized(StorageAlertCard(key: const Key('petit'), papers: await _papers(vSmall))));
+    await pTester.pumpWidget(
+      localized(StorageAlertCard(key: const Key('petit'), papers: await _papers(vSmall))),
+    );
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('storage-alert')), findsNothing);
 
     final vBig = MemoryProofStore()
       ..names.add('a.pdf')
       ..sizes['a.pdf'] = 1100 * 1024 * 1024;
-    await pTester.pumpWidget(localized(StorageAlertCard(key: const Key('gros'), papers: await _papers(vBig))));
+    await pTester.pumpWidget(
+      localized(StorageAlertCard(key: const Key('gros'), papers: await _papers(vBig))),
+    );
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('storage-alert')), findsOneWidget);
 
