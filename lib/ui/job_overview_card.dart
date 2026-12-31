@@ -26,6 +26,7 @@ import '../state/papers_controller.dart';
 import '../state/work_contract_store.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
+import '../storage/pc_bridge_store.dart';
 import 'activity_simulator_screen.dart';
 import 'career_row.dart';
 import 'contract_gaps_dialog.dart';
