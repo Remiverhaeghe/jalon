@@ -13,6 +13,7 @@ import 'home_screen.dart';
 import 'house_screen.dart';
 import 'more_screen.dart';
 import 'papers_screen.dart';
+import 'who_am_i_dialog.dart';
 
 /// Cadre de l'appli : cinq onglets en bas (Aujourd'hui, Agenda, Papiers, Maison, Plus). Un onglet
 /// n'est construit qu'à sa première visite, puis garde son état.
@@ -25,6 +26,7 @@ class MainShell extends StatefulWidget {
     this.crashLog,
     this.pcBridge,
     this.weeklySend,
+    this.askName = false,
   });
 
   final ItemsController items;
@@ -33,6 +35,9 @@ class MainShell extends StatefulWidget {
   final CrashLog? crashLog;
   final PcBridgeStore? pcBridge;
   final WeeklySendStore? weeklySend;
+
+  /// Pose « Qui es-tu ? » tant que le nom n'est pas connu (jamais en démonstration ni en capture).
+  final bool askName;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -43,6 +48,19 @@ enum _Tab { today, money, papers, house, more }
 class _MainShellState extends State<MainShell> {
   var _index = 0;
   final _visited = <_Tab>{_Tab.today};
+
+  @override
+  void initState() {
+    super.initState();
+    final vSettings = widget.settings;
+    if (widget.askName && vSettings != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          askWhoAmI(context, vSettings);
+        }
+      });
+    }
+  }
 
   /// Les onglets : Papiers n'existe que lorsque les dossiers de papiers sont là.
   List<_Tab> get _tabs => [
@@ -100,7 +118,7 @@ class _MainShellState extends State<MainShell> {
         vTexts.navMoney,
       ),
       _Tab.papers: (Icons.folder_copy_outlined, Icons.folder_copy, vTexts.papersTitle),
-      _Tab.house: (Icons.house_outlined, Icons.house, vTexts.navHouse),
+      _Tab.house: (Icons.house_outlined, Icons.house, vTexts.navHouseShort),
       _Tab.more: (Icons.more_horiz, Icons.more_horiz, vTexts.navMore),
     };
 
