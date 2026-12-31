@@ -26,6 +26,13 @@ Future<(ItemsController, MemoryItemStore)> open(
   return (vItems, vStore);
 }
 
+/// Touche l'icône d'action dont l'infobulle est [pTip] (les actions de la fiche sont en icônes).
+Future<void> tapTip(WidgetTester pTester, String pTip) async {
+  await pTester.ensureVisible(find.byTooltip(pTip).first);
+  await pTester.tap(find.byTooltip(pTip).first);
+  await pTester.pumpAndSettle();
+}
+
 Future<void> tapText(WidgetTester pTester, String pText) async {
   // Un abonnement avec préavis occupe deux lignes : on prend la première
   await pTester.ensureVisible(find.text(pText).first);
@@ -96,7 +103,7 @@ void main() {
     expect(find.text('Fin du préavis'), findsOneWidget);
     expect(find.text('14 j, 3 j avant'), findsOneWidget);
 
-    await tapText(pTester, 'Modifier');
+    await tapTip(pTester, 'Modifier');
     expect(find.text('Modifier l\'abonnement'), findsOneWidget);
     expect(find.text('13,99'), findsOneWidget);
     await pTester.enterText(find.byType(TextFormField).at(0), 'Renommé');
@@ -113,11 +120,11 @@ void main() {
     final (vItems, _) = await open(pTester, [sampleSubscription()]);
 
     await tapText(pTester, 'Streaming test');
-    await tapText(pTester, 'Marquer résilié');
+    await tapTip(pTester, 'Marquer résilié');
     expect(vItems.byId('a')!.stopped, isTrue);
-    expect(find.text('Reprendre'), findsOneWidget);
+    expect(find.byTooltip('Reprendre'), findsOneWidget);
 
-    await tapText(pTester, 'Reprendre');
+    await tapTip(pTester, 'Reprendre');
     expect(vItems.byId('a')!.stopped, isFalse);
   });
 
@@ -131,7 +138,7 @@ void main() {
     expect(find.text('Sur 10 ans'), findsOneWidget);
     expect(find.text(formatMoney(167880)), findsOneWidget);
 
-    await tapText(pTester, 'Marquer résilié');
+    await tapTip(pTester, 'Marquer résilié');
     expect(find.text('Économisé par mois'), findsOneWidget);
     expect(find.text('Économisé par an'), findsOneWidget);
     expect(find.text('Économisé sur 10 ans'), findsOneWidget);
@@ -158,7 +165,7 @@ void main() {
     final (vItems, _) = await open(pTester, [sampleSubscription()]);
 
     await tapText(pTester, 'Streaming test');
-    await tapText(pTester, 'Le prix a changé');
+    await tapTip(pTester, 'Le prix a changé');
     await pTester.enterText(find.byType(TextField), '15,99');
     await tapText(pTester, 'Enregistrer');
 
@@ -177,7 +184,7 @@ void main() {
     final (vItems, _) = await open(pTester, [sampleSubscription()]);
 
     await tapText(pTester, 'Streaming test');
-    await tapText(pTester, 'Le prix a changé');
+    await tapTip(pTester, 'Le prix a changé');
     await tapText(pTester, 'Enregistrer');
 
     expect(vItems.byId('a')!.priceChanges, isEmpty);
@@ -187,7 +194,7 @@ void main() {
     final (vItems, _) = await open(pTester, [sampleSubscription()]);
 
     await tapText(pTester, 'Streaming test');
-    await tapText(pTester, 'Noter une promotion');
+    await tapTip(pTester, 'Noter une promotion');
     await pTester.enterText(find.byKey(const Key('promo-next')), '19,99');
     await pTester.enterText(find.byKey(const Key('promo-months')), '3');
     await tapText(pTester, 'Enregistrer');
@@ -196,23 +203,23 @@ void main() {
     expect(vItem.promoNextCents, 1999);
     expect(vItem.promoUntil, DateTime(2027, 3, 6));
     expect(find.text('Tarif promotionnel'), findsOneWidget);
-    expect(find.text('Retirer la promotion'), findsOneWidget);
+    expect(find.byTooltip('Retirer la promotion'), findsOneWidget);
   });
 
   testWidgets('une promotion incomplète n\'est pas notée, et on peut la retirer', (pTester) async {
     final (vItems, _) = await open(pTester, [sampleSubscription()]);
 
     await tapText(pTester, 'Streaming test');
-    await tapText(pTester, 'Noter une promotion');
+    await tapTip(pTester, 'Noter une promotion');
     await pTester.enterText(find.byKey(const Key('promo-next')), '19,99');
     await tapText(pTester, 'Enregistrer');
     expect(vItems.byId('a')!.promoUntil, isNull);
 
-    await tapText(pTester, 'Noter une promotion');
+    await tapTip(pTester, 'Noter une promotion');
     await pTester.enterText(find.byKey(const Key('promo-next')), '19,99');
     await pTester.enterText(find.byKey(const Key('promo-months')), '3');
     await tapText(pTester, 'Enregistrer');
-    await tapText(pTester, 'Retirer la promotion');
+    await tapTip(pTester, 'Retirer la promotion');
 
     expect(vItems.byId('a')!.promoUntil, isNull);
     expect(vItems.byId('a')!.promoNextCents, isNull);
@@ -222,7 +229,7 @@ void main() {
     final (vItems, _) = await open(pTester, [sampleSubscription()]);
 
     await tapText(pTester, 'Streaming test');
-    await tapText(pTester, 'Supprimer');
+    await tapTip(pTester, 'Supprimer');
     expect(find.text('Supprimer cet élément ?'), findsOneWidget);
     await tapText(pTester, 'Annuler');
 
@@ -235,7 +242,7 @@ void main() {
     final (vItems, _) = await open(pTester, [sampleSubscription()]);
 
     await tapText(pTester, 'Streaming test');
-    await tapText(pTester, 'Supprimer');
+    await tapTip(pTester, 'Supprimer');
     await pTester.tap(find.widgetWithText(FilledButton, 'Supprimer'));
     await pTester.pumpAndSettle();
 
@@ -317,11 +324,11 @@ void main() {
     await open(pTester, [sampleUpkeep()]);
 
     await tapText(pTester, 'Chaudière test');
-    await tapText(pTester, 'Mettre de côté');
+    await tapTip(pTester, 'Mettre de côté');
 
     expect(find.text('Mis de côté'), findsOneWidget);
     expect(find.text('Marquer fait'), findsNothing);
-    expect(find.text('Reprendre'), findsOneWidget);
+    expect(find.byTooltip('Reprendre'), findsOneWidget);
   });
 
   testWidgets('créer une garantie calcule sa fin', (pTester) async {
@@ -385,7 +392,7 @@ void main() {
     final (_, vStore) = await open(pTester, [sampleWarranty()]);
 
     await tapText(pTester, 'Lave-linge test');
-    await tapText(pTester, 'Modifier');
+    await tapTip(pTester, 'Modifier');
     expect(find.text('30, 7'), findsOneWidget);
     await pTester.enterText(find.byType(TextFormField).at(4), '60, 14');
     await tapText(pTester, 'Enregistrer');
@@ -397,13 +404,13 @@ void main() {
     final (vItems, _) = await open(pTester, [sampleSubscription()]);
 
     await tapText(pTester, 'Streaming test');
-    await tapText(pTester, 'Reporter les rappels');
+    await tapTip(pTester, 'Reporter les rappels');
     await tapText(pTester, '3 jours');
 
     expect(vItems.byId('a')!.snoozedUntil, DateTime(2026, 12, 9));
     expect(find.byKey(const Key('fact-snoozed')), findsOneWidget);
 
-    await tapText(pTester, 'Reporter les rappels');
+    await tapTip(pTester, 'Reporter les rappels');
     await tapText(pTester, 'Rétablir les rappels');
 
     expect(vItems.byId('a')!.snoozedUntil, isNull);
@@ -416,15 +423,15 @@ void main() {
     final (vItems, _) = await open(pTester, [sampleSubscription()]);
 
     await tapText(pTester, 'Streaming test');
-    await tapText(pTester, 'Suspendre les paiements');
+    await tapTip(pTester, 'Suspendre les paiements');
     await tapText(pTester, 'OK');
 
     expect(vItems.byId('a')!.pausedUntil, DateTime(2027, 1, 6));
     expect(find.text('Suspendu'), findsOneWidget);
     expect(vItems.events.single.date, DateTime(2027, 1, 20));
-    expect(find.text('Reprendre les paiements'), findsOneWidget);
+    expect(find.byTooltip('Reprendre les paiements'), findsOneWidget);
 
-    await tapText(pTester, 'Reprendre les paiements');
+    await tapTip(pTester, 'Reprendre les paiements');
 
     expect(vItems.byId('a')!.pausedUntil, isNull);
     expect(vItems.events.single.date, DateTime(2026, 12, 20));
@@ -435,7 +442,7 @@ void main() {
     final (_, vStore) = await open(pTester, [vPaused]);
 
     await tapText(pTester, 'Streaming test');
-    await tapText(pTester, 'Modifier');
+    await tapTip(pTester, 'Modifier');
     await tapText(pTester, 'Enregistrer');
 
     expect(vStore.saved.single.pausedUntil, DateTime(2027, 1, 6));
@@ -482,7 +489,7 @@ void main() {
     await open(pTester, [sampleUpkeep()]);
 
     await tapText(pTester, 'Chaudière test');
-    await tapText(pTester, 'Modifier');
+    await tapTip(pTester, 'Modifier');
 
     expect(find.text('Partir d\'un modèle'), findsNothing);
   });
@@ -529,5 +536,19 @@ void main() {
     await tapText(pTester, 'Enregistrer');
 
     expect(vStore.saved.single.amountCents, 45000);
+  });
+
+  testWidgets('la fiche d\'un abonnement a un en-tête et une rangée d\'icônes', (pTester) async {
+    await open(pTester, [sampleSubscription(pNoticeDays: 10)]);
+
+    await tapText(pTester, 'Streaming test');
+
+    expect(find.byKey(const Key('item-header')), findsOneWidget);
+    expect(find.byKey(const Key('item-header-days')), findsOneWidget);
+    expect(find.textContaining('Résilier avant le'), findsOneWidget);
+    expect(find.widgetWithText(OutlinedButton, 'Le prix a changé'), findsNothing);
+    for (final vTip in ['Le prix a changé', 'Noter une promotion', 'Modifier', 'Supprimer']) {
+      expect(find.byTooltip(vTip), findsOneWidget);
+    }
   });
 }
