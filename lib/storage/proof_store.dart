@@ -4,6 +4,7 @@ import 'dart:developer' as developer;
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:cryptography/cryptography.dart' show Sha256;
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
@@ -16,6 +17,7 @@ import '../logic/proof_kind.dart';
 import 'document_scanner.dart';
 import 'eml_import.dart';
 import 'key_vault.dart';
+import 'pdf_compress.dart';
 import 'pdf_split.dart';
 import 'pdf_text.dart';
 import 'pdf_pages.dart';
@@ -57,6 +59,10 @@ abstract interface class ProofStore {
   /// Place prise sur le téléphone par le fichier [pName] et son texte de recherche, en octets ;
   /// null quand il n'existe plus.
   Future<int?> sizeOf(String pName);
+
+  /// Empreinte (SHA-256, en hexadécimal) du contenu déchiffré de [pName] : deux fichiers de même
+  /// empreinte sont identiques. Null quand il n'existe plus ou n'est plus lisible.
+  Future<String?> digest(String pName);
 
   /// Contenu déchiffré du fichier [pName] ; null quand il n'existe plus ou n'est plus lisible.
   Future<Uint8List?> read(String pName);
@@ -244,10 +250,17 @@ class FileProofStore implements ProofStore {
     final vBytes = await pPicked.bytes();
     final vParts = await splitGeneralPdf(vBytes, pOcr: _ocrPages);
 
-    return vParts.length < 2
-        ? [PickedProof('pdf', () async => vBytes)]
-        : [for (final vPart in vParts) PickedProof('pdf', () async => vPart)];
+    final vKept = vParts.length < 2 ? [vBytes] : vParts;
+
+    return [for (final vPart in vKept) PickedProof('pdf', () => _lighten(vPart))];
   }
+
+  /// Un PDF scanné lourd est recompressé avant d'être rangé ; un PDF avec texte reste intact.
+  Future<Uint8List> _lighten(Uint8List pPdf) => compressScannedPdf(
+    pPdf,
+    pRasterize: pdfRasterizer,
+    pHasText: pdfReader(pPdf).trim().isNotEmpty,
+  );
 
   /// Texte des pages [pPages] d'un PDF scanné : chaque page est dessinée, lue, puis son image
   /// disparaît.
@@ -289,6 +302,17 @@ class FileProofStore implements ProofStore {
     }
 
     return SealedImage(vFile.path, () => read(pName));
+  }
+
+  @override
+  Future<String?> digest(String pName) async {
+    final vBytes = await read(pName);
+    if (vBytes == null) {
+      return null;
+    }
+    final vHash = await Sha256().hash(vBytes);
+
+    return [for (final vByte in vHash.bytes) vByte.toRadixString(16).padLeft(2, '0')].join();
   }
 
   @override

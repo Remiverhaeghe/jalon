@@ -187,6 +187,18 @@ class Paper {
     archived: pArchived,
   );
 
+  /// Le même papier avec un autre fichier ([pProof]).
+  Paper withProof(String? pProof) => Paper(
+    id: id,
+    folderId: folderId,
+    kind: kind,
+    period: period,
+    proof: pProof,
+    bank: bank,
+    account: account,
+    archived: archived,
+  );
+
   Paper withFolder(String pFolderId) => Paper(
     id: id,
     folderId: pFolderId,
