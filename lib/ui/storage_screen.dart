@@ -5,6 +5,7 @@ import '../logic/paper_tree.dart';
 import '../logic/storage_usage.dart';
 import '../state/papers_controller.dart';
 import '../state/storage_entries.dart';
+import 'duplicates_tile.dart';
 import 'paper_category_text.dart';
 import 'paper_text.dart';
 
@@ -59,6 +60,7 @@ class StorageScreen extends StatelessWidget {
                   title: Text(vTexts.storageOld(vReport.pastRetention)),
                   trailing: Text(formatBytes(vReport.pastRetentionBytes, pLanguage: vLanguage)),
                 ),
+              DuplicatesTile(papers: papers),
               const SizedBox(height: 8),
               for (final (vKind, vBytes) in vReport.byKind)
                 ListTile(
