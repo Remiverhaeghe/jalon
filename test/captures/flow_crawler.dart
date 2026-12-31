@@ -266,6 +266,11 @@ Future<void> _explore(WidgetTester pTester, String pParent, String pTitle, int p
         }
         continue;
       }
+      if (find.byType(MaterialApp).evaluate().length > 1) {
+        // Une appli dans l'appli (la démonstration) : on n'y entre pas, ses écrans sont les mêmes
+        await _back(pTester, vBefore);
+        continue;
+      }
       if (!identical(_route(pTester), vBefore)) {
         var vTitle = _pageTitle(pTester);
         if (vTitle.isEmpty) {
