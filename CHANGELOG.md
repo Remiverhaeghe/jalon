@@ -11,6 +11,7 @@
 
 ### Modifié
 
+- Tuiles chiffrées (simulateur d'activité, carte du salaire, comparaisons) : le mot sous la valeur passe à la ligne et la valeur rétrécit au lieu d'être coupée par « … ».
 - Formulaire d'un abonnement ou d'un autre élément : une carte « Remplir depuis un document » en tête (contrat PDF, facture ou photo), à la création comme à la modification ; le numéro de client ou de contrat se lit aussi sur le document et remplit son champ.
 - Fiche d'un abonnement : un en-tête montre le fournisseur, le prix en grand, le prochain renouvellement avec son compte à rebours et le dernier jour pour résilier ; « Marquer payé » reste le seul grand bouton, les autres actions (prix, promotion, pause, report des rappels, modifier, résilier, arrêter, supprimer) passent en une rangée d'icônes.
 - Accueil : « Organiser l'accueil » passe dans la barre du haut (icône de réglages, à côté du calendrier et de la recherche) et disparaît du bas de la page ; dans la carte « À faire maintenant », le nom de l'échéance ne se coupe plus au milieu d'un mot.
