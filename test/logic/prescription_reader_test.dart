@@ -53,12 +53,13 @@ void main() {
   });
 
   test('les lignes sans dose ou administratives ne sont pas des traitements', () {
+    expect(readPrescriptionTreatments('Docteur Exemple 500 mg\nTel 0102030405\nDoliprane 500 mg'), [
+      'Doliprane',
+    ]);
     expect(
-      readPrescriptionTreatments('Docteur Exemple 500 mg\nTel 0102030405\nDoliprane 500 mg'),
-      ['Doliprane'],
-    );
-    expect(
-      readPrescriptionTreatments('A 5 mg\nDoliprane 500 mg\nDOLIPRANE 500 mg\nB 1 g\nSpasfon 80 mg\nTiorfan 10 mg'),
+      readPrescriptionTreatments(
+        'A 5 mg\nDoliprane 500 mg\nDOLIPRANE 500 mg\nB 1 g\nSpasfon 80 mg\nTiorfan 10 mg',
+      ),
       ['Doliprane', 'Spasfon', 'Tiorfan'],
     );
   });
