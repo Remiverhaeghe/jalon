@@ -40,9 +40,9 @@ class _StorageAlertCardState extends State<StorageAlertCard> {
         child: ListTile(
           leading: Icon(Icons.sd_storage_outlined, color: storageColor(vReport.level)),
           title: Text(vTexts.storageAlert(formatBytes(vReport.totalBytes, pLanguage: vLanguage))),
-          onTap: () => Navigator.of(pContext).push(
-            MaterialPageRoute<void>(builder: (_) => StorageScreen(papers: widget.papers)),
-          ),
+          onTap: () => Navigator.of(
+            pContext,
+          ).push(MaterialPageRoute<void>(builder: (_) => StorageScreen(papers: widget.papers))),
         ),
       );
     },

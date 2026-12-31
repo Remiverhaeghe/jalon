@@ -299,7 +299,8 @@ class FileProofStore implements ProofStore {
     }
     final vText = _file('$pName$textSuffix');
 
-    return await vFile.length() + (vText != null && await vText.exists() ? await vText.length() : 0);
+    return await vFile.length() +
+        (vText != null && await vText.exists() ? await vText.length() : 0);
   }
 
   @override

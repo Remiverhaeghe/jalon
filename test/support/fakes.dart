@@ -148,9 +148,8 @@ class MemoryProofStore implements ProofStore {
   final sizes = <String, int>{};
 
   @override
-  Future<int?> sizeOf(String pName) async => !names.contains(pName)
-      ? null
-      : (sizes[pName] ?? restored[pName]?.length ?? _pixel.length);
+  Future<int?> sizeOf(String pName) async =>
+      !names.contains(pName) ? null : (sizes[pName] ?? restored[pName]?.length ?? _pixel.length);
 
   @override
   Future<Uint8List?> read(String pName) async =>

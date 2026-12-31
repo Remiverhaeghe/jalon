@@ -9,11 +9,15 @@ void main() {
   final vNow = DateTime(2026, 12, 31);
 
   test('le bilan additionne, classe par type et garde les plus gros', () {
-    final vReport = storageReport([
-      StorageEntry(_paper('a', PaperKind.payslip, DateTime(2026, 1)), 1000),
-      StorageEntry(_paper('b', PaperKind.payslip, DateTime(2026, 2)), 3000),
-      StorageEntry(_paper('c', PaperKind.bankStatement, DateTime(2026, 3)), 2000),
-    ], vNow, pTop: 2);
+    final vReport = storageReport(
+      [
+        StorageEntry(_paper('a', PaperKind.payslip, DateTime(2026, 1)), 1000),
+        StorageEntry(_paper('b', PaperKind.payslip, DateTime(2026, 2)), 3000),
+        StorageEntry(_paper('c', PaperKind.bankStatement, DateTime(2026, 3)), 2000),
+      ],
+      vNow,
+      pTop: 2,
+    );
 
     expect(vReport.totalBytes, 6000);
     expect(vReport.byKind, [(PaperKind.payslip, 4000), (PaperKind.bankStatement, 2000)]);
