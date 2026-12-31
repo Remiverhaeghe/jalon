@@ -9,6 +9,12 @@ import 'package:jalon/ui/payslips_screen.dart';
 
 import '../support/localized.dart';
 
+/// Écrit dans un champ à liste sans l'ouvrir : le menu ouvert capterait la frappe et les touchers.
+Future<void> _fill(WidgetTester pTester, String pKey, String pText) async {
+  pTester.widget<DropdownMenu<String>>(find.byKey(Key(pKey))).controller!.text = pText;
+  await pTester.pumpAndSettle();
+}
+
 void main() {
   test('une date se lit en jj/mm/aaaa et seulement si elle existe', () {
     expect(parseJobDate('01/09/2022'), DateTime(2022, 9));
@@ -34,10 +40,8 @@ void main() {
 
     await pTester.tap(find.byKey(const Key('job-edit')));
     await pTester.pumpAndSettle();
-    await pTester.enterText(find.byKey(const Key('job-edit-convention')), 'Syntec');
-    await pTester.enterText(find.byKey(const Key('job-edit-coefficient')), '170');
-    await pTester.tap(find.text('Corriger mon poste'));
-    await pTester.pumpAndSettle();
+    await _fill(pTester, 'job-edit-convention', 'Syntec');
+    await _fill(pTester, 'job-edit-coefficient', '170');
     await pTester.enterText(find.byKey(const Key('job-edit-entered')), '31/02/2022');
     await pTester.tap(find.byKey(const Key('job-edit-save')));
     await pTester.pump();
@@ -91,8 +95,7 @@ void main() {
         pTester.widget<DropdownMenu<String>>(find.byKey(const Key('job-edit-coefficient')));
     expect(level().controller!.text, '170');
 
-    await pTester.enterText(find.byKey(const Key('job-edit-convention')), 'Métallurgie (3248)');
-    await pTester.pumpAndSettle();
+    await _fill(pTester, 'job-edit-convention', 'Métallurgie (3248)');
 
     expect(level().controller!.text, '');
     await pTester.tap(find.byKey(const Key('job-edit-coefficient')));
