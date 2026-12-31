@@ -81,6 +81,7 @@ class JobCard extends StatelessWidget {
         ),
       );
     }
+
     final vMinimum = syntecMinimum(job, last?.grossCents, now);
     final vRightsList = rightsForJob(job, now);
     final vRights = syntecProfile(job.convention, job.coefficient, vMonths);
