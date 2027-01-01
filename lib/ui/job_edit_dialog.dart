@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/job_choices.dart';
 import '../logic/payslip_job.dart';
 import '../state/job_store.dart';
 import '../state/settings_controller.dart';
@@ -23,6 +24,49 @@ String _write(DateTime? pDate) => pDate == null
     ? ''
     : '${pDate.day.toString().padLeft(2, '0')}/${pDate.month.toString().padLeft(2, '0')}/${pDate.year}';
 
+String _levelLabel(AppLocalizations pTexts, LevelChoice pLevel) {
+  final vKind = switch (pLevel.kind) {
+    LevelKind.etam => pTexts.jobLevelEtam,
+    LevelKind.manager || LevelKind.groupManager => pTexts.jobLevelManager,
+    LevelKind.group => null,
+  };
+
+  return [
+    pLevel.value,
+    ?vKind,
+    if (pLevel.position != null) pTexts.jobPosition(pLevel.position!),
+  ].join(' · ');
+}
+
+/// Un champ à liste de valeurs : on choisit dans la liste ou on écrit sa propre valeur. [pEntries]
+/// donne la valeur écrite dans le poste et, au besoin, son libellé détaillé dans la liste.
+Widget _choice(
+  Key pKey,
+  TextEditingController pController,
+  IconData pIcon,
+  String pLabel,
+  List<(String, String?)> pEntries,
+) => Padding(
+  padding: const EdgeInsets.only(top: 4),
+  child: DropdownMenu<String>(
+    key: pKey,
+    controller: pController,
+    expandedInsets: EdgeInsets.zero,
+    requestFocusOnTap: true,
+    menuHeight: 260,
+    leadingIcon: Icon(pIcon),
+    label: Text(pLabel),
+    dropdownMenuEntries: [
+      for (final (vValue, vDetail) in pEntries)
+        DropdownMenuEntry<String>(
+          value: vValue,
+          label: vValue,
+          labelWidget: vDetail == null ? null : Text(vDetail),
+        ),
+    ],
+  ),
+);
+
 /// Corrige ou complète à la main le poste lu sur les papiers : employeur, emploi, convention,
 /// coefficient ou groupe, date d'entrée. Un champ vide reste vide ; le poste corrigé prend la date
 /// du jour, si bien qu'il passe avant ce qui est lu plus tôt.
@@ -39,6 +83,18 @@ Future<void> showJobEdit(
   final vConvention = TextEditingController(text: pJob.convention ?? '');
   final vCoefficient = TextEditingController(text: pJob.coefficient ?? '');
   final vEntered = TextEditingController(text: _write(pJob.enteredOn));
+  final vSuggestions = vTexts.jobTitleSuggestions.split('|');
+  var vFamily = conventionFamily(vConvention.text);
+  // Le niveau dépend de la convention : si elle change de famille, un niveau qui ne va plus part.
+  vConvention.addListener(() {
+    final vNow = conventionFamily(vConvention.text);
+    if (vNow != vFamily) {
+      vFamily = vNow;
+      if (!levelFits(vConvention.text, vCoefficient.text)) {
+        vCoefficient.clear();
+      }
+    }
+  });
   var vError = false;
 
   final vSaved = await showDialog<bool>(
@@ -58,29 +114,43 @@ Future<void> showJobEdit(
                   labelText: vTexts.jobWhatEmployer,
                 ),
               ),
-              TextField(
-                key: const Key('job-edit-title'),
-                controller: vTitle,
-                decoration: InputDecoration(
-                  icon: const Icon(Icons.work_outline),
-                  labelText: vTexts.jobWhatTitle,
-                ),
+              _choice(
+                const Key('job-edit-title'),
+                vTitle,
+                Icons.work_outline,
+                vTexts.jobWhatTitle,
+                [for (final vOne in vSuggestions) (vOne, null)],
               ),
-              TextField(
-                key: const Key('job-edit-convention'),
-                controller: vConvention,
-                decoration: InputDecoration(
-                  icon: const Icon(Icons.gavel_outlined),
-                  labelText: vTexts.jobWhatConvention,
-                ),
+              _choice(
+                const Key('job-edit-convention'),
+                vConvention,
+                Icons.gavel_outlined,
+                vTexts.jobWhatConvention,
+                [for (final vOne in knownConventions) (vOne, null)],
               ),
-              TextField(
-                key: const Key('job-edit-coefficient'),
-                controller: vCoefficient,
-                decoration: InputDecoration(
-                  icon: const Icon(Icons.badge_outlined),
-                  labelText: vTexts.jobEditLevel,
-                ),
+              ListenableBuilder(
+                listenable: vConvention,
+                builder: (pBuilder, _) {
+                  final vLevels = levelChoices(vConvention.text);
+                  if (vLevels.isEmpty) {
+                    return TextField(
+                      key: const Key('job-edit-coefficient'),
+                      controller: vCoefficient,
+                      decoration: InputDecoration(
+                        icon: const Icon(Icons.badge_outlined),
+                        labelText: vTexts.jobEditLevel,
+                      ),
+                    );
+                  }
+
+                  return _choice(
+                    const Key('job-edit-coefficient'),
+                    vCoefficient,
+                    Icons.badge_outlined,
+                    vTexts.jobEditLevel,
+                    [for (final vOne in vLevels) (vOne.value, _levelLabel(vTexts, vOne))],
+                  );
+                },
               ),
               TextField(
                 key: const Key('job-edit-entered'),

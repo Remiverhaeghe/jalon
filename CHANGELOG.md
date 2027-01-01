@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Corriger mon poste : l'emploi, la convention et le coefficient ou groupe se choisissent dans des listes (conventions courantes avec leur numéro, emplois courants) tout en gardant la saisie libre ; le coefficient dépend de la convention : grille Syntec (niveau, ETAM ou cadre, position) ou groupes A à I de la Métallurgie, et il se vide quand la convention change de famille.
 - Où placer mon argent : le solde, les dépenses par mois et le versement prévu se remplissent seuls d'après tes comptes suivis et tes relevés rangés (moyenne des trois derniers mois, versement = la moitié de ce qui reste) ; ce que tu as saisi n'est jamais écrasé, et « Annuler » vide les champs remplis.
 - Contrôle de paie : « Ajouter un bulletin » propose d'abord d'importer le document (lu et rempli tout seul, avec « Annuler »), la saisie à la main reste en secours.
 - Et si j'allais ailleurs… : les compétences de l'offre (repérées sur le document, retirées ou ajoutées à la main, gardées avec l'offre) et une passerelle avec Tremplin : le bouton « Tremplin » reprend l'offre posée dans le dossier `a-envoyer` du PC (format `docs/echange-offre.md`).
@@ -15,6 +16,7 @@
 
 ### Modifié
 
+- Contrôle de paie : plus de ligne vide au-dessus de la carte du poste (le crayon flotte dans le coin) et « Mes droits » aligné sur les autres icônes.
 - Demander une augmentation : les arguments tirés des bulletins (ancienneté, temps sans hausse, grille contre salaire) s'affichent en cartes à garder ou retirer d'un geste, une demande chiffrée (+3, +5 ou +8 %) se choisit, et le message se met à jour en direct.
 - Congés : le jour non travaillé (temps partiel) est décompté quand il tombe dans le repos d'affilée d'un pont (jours ouvrés), la période affiche « +1 j non travaillé décompté » et son vrai rapport repos/jours décomptés ; un rappel demande de choisir ce jour tant qu'il n'est pas défini ; l'année suivante s'ouvre d'office en fin d'année et une année sans période le dit au lieu de rester vide.
 - Tuiles chiffrées (simulateur d'activité, carte du salaire, comparaisons) : le mot sous la valeur passe à la ligne et la valeur rétrécit au lieu d'être coupée par « … ».
