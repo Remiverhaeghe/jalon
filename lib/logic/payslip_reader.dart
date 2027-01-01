@@ -40,8 +40,8 @@ PayslipFacts? readPayslip(String pText, DateTime pPeriod, {String pOwnerId = ''}
   }
   final vProfitShare = _profitShare(vLines);
   final vLeave = _readLeave(vLines);
-  final vMonth = _totalsRow(vLines, 'mensuel');
-  final vYear = _totalsRow(vLines, 'annuel');
+  final vMonth = _totals(vLines, 'mensuel');
+  final vYear = _totals(vLines, r'(?:annuel|cumule)');
 
   return PayslipFacts(
     period: DateTime(pPeriod.year, pPeriod.month),
@@ -226,9 +226,51 @@ _Leave _readLeave(List<String> pLines) {
   );
 }
 
-typedef _Totals = ({int gross, int taxable, int cost});
+typedef _Totals = ({int? gross, int? taxable, int? cost});
 
 final _money = RegExp(r'(?:\d{1,3}(?: \d{3})+|\d+)[.,]\d{2}');
+
+/// Les totaux du mois ou de l'année : la mise en page à deux tableaux d'abord, sinon la ligne unique.
+_Totals? _totals(List<String> pLines, String pLabel) =>
+    _twoTables(pLines, pLabel) ?? _totalsRow(pLines, pLabel);
+
+/// Les montants d'une ligne (« Mensuel … ») dans les lignes qui suivent l'en-tête [pHeader].
+List<int>? _rowAfter(List<String> pLines, RegExp pHeader, String pLabel) {
+  final vHeader = pLines.indexWhere(pHeader.hasMatch);
+  if (vHeader < 0) {
+    return null;
+  }
+  for (var vAt = vHeader + 1; vAt < pLines.length && vAt <= vHeader + 6; vAt++) {
+    if (!RegExp('^\\s*$pLabel\\b').hasMatch(pLines[vAt])) {
+      continue;
+    }
+    final vValues = [
+      for (final vMatch in _money.allMatches(pLines[vAt]))
+        parseCenti(vMatch.group(0)!.replaceAll(' ', '')),
+    ];
+
+    return vValues.contains(null) || vValues.isEmpty ? null : [for (final vOne in vValues) vOne!];
+  }
+
+  return null;
+}
+
+/// Mise en page à deux tableaux : « Bases de calcul » (le brut en première colonne) puis « Montants
+/// à déclarer » (le net imposable en première colonne, le total versé par l'employeur en dernière).
+/// Null quand ces deux tableaux n'y sont pas.
+_Totals? _twoTables(List<String> pLines, String pLabel) {
+  final vBases = _rowAfter(pLines, RegExp(r'bases de calcul'), pLabel);
+  final vDeclare = _rowAfter(pLines, RegExp(r'montants a declarer'), pLabel);
+  if (vBases == null || vDeclare == null || vDeclare.length >= 5) {
+    return null;
+  }
+
+  return (
+    gross: vBases.first,
+    taxable: vDeclare.first,
+    cost: vDeclare.length > 1 ? vDeclare.last : null,
+  );
+}
 
 /// La ligne « mensuel » ou « annuel » du tableau des totaux : en comptant depuis la fin, le coût
 /// global, les charges patronales, le net imposable, le plafond puis le brut (les heures du début,

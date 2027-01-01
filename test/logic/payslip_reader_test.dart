@@ -170,4 +170,22 @@ Net à payer avant impôt sur le revenu                              480.00
   test('sans ligne d\'intéressement, rien n\'est compté', () {
     expect(readPayslip(_slip(), vApril)!.profitShareCents, 0);
   });
+
+  test('deux tableaux de totaux : brut, net imposable et coût employeur se lisent', () {
+    const vText = '''
+Entreprise fictive      BULLETIN DE SALAIRE
+1500   Salaire de base TH        100.00    0.500    1.00000       50.00
+Bases de calcul            Brut      Plafond SS
+Mensuel                    1 200.00    3 864.00
+Cumul                      3 600.00   11 592.00
+Montants à déclarer        Net imposable   Coût global
+Mensuel                    1 000.00        1 500.00
+Cumul                      3 000.00        4 500.00
+''';
+    final vSlip = readPayslip(vText, DateTime(2026, 3));
+
+    expect(vSlip?.grossCents, 120000);
+    expect(vSlip?.taxableCents, 100000);
+    expect(vSlip?.employerCostCents, 150000);
+  });
 }

@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Contrôle de paie : les bulletins à deux tableaux de totaux (« Bases de calcul » puis « Montants à déclarer », cumul en dernière ligne) donnent maintenant le brut, le net imposable et le coût employeur sans saisie.
 - Journal : la lecture d'un PDF scanné note, page par page, la taille de l'image et le nombre de caractères lus, et la panne de la reconnaissance de texte (type et code, jamais le contenu), pour comprendre pourquoi un scan reste illisible.
 - Import de documents : une fenêtre de progression (barre et « Document 2 sur 5 ») s'affiche pendant la lecture, au lot de papiers comme dans l'écran Relevés. Un fichier trop gros ou binaire est refusé tout de suite avec un message au lieu de figer l'appli, et un document qui n'est pas un relevé (bulletin, facture) ne laisse plus d'alerte dans le journal.
 - Pont PC : le journal dit quelle requête a reçu une réponse refusée (par exemple « 501 (GET /boite) »).
