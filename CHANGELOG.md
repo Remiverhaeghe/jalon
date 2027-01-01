@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Contrôle de paie : l'horaire mensuel du contrat écrit sur le bulletin (« Horaire contrat : 121,33 h ») donne le taux d'activité quand aucun pourcentage n'y est écrit.
 - Chèque énergie : le montant se lit aussi quand le courrier l'écrit « d'un montant de 150 euros » ou « montant total : 87,50 € ».
 - Contrôle de paie : les bulletins à deux tableaux de totaux (« Bases de calcul » puis « Montants à déclarer », cumul en dernière ligne) donnent maintenant le brut, le net imposable et le coût employeur sans saisie.
 - Journal : la lecture d'un PDF scanné note, page par page, la taille de l'image et le nombre de caractères lus, et la panne de la reconnaissance de texte (type et code, jamais le contenu), pour comprendre pourquoi un scan reste illisible.

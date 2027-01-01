@@ -188,4 +188,27 @@ Cumul                      3 000.00        4 500.00
     expect(vSlip?.taxableCents, 100000);
     expect(vSlip?.employerCostCents, 150000);
   });
+
+  test('l\'horaire mensuel du contrat donne le taux d\'activité', () {
+    const vText = '''
+1500   Salaire de base TH        121.33    0.500    1.00000       60.00
+Horaire contrat : 121.33 h
+''';
+
+    expect(readPayslip(vText, DateTime(2026, 3))?.activityPercent, 80);
+  });
+
+  test('un horaire de temps plein ou hors plage ne donne rien de faux', () {
+    const vText = '''
+1500   Salaire de base TH        151.67    0.500    1.00000       60.00
+Horaire contrat : 151.67 h
+''';
+    const vOut = '''
+1500   Salaire de base TH        151.67    0.500    1.00000       60.00
+Horaire contrat : 300.00 h
+''';
+
+    expect(readPayslip(vText, DateTime(2026, 3))?.activityPercent, 100);
+    expect(readPayslip(vOut, DateTime(2026, 3))?.activityPercent, isNull);
+  });
 }
