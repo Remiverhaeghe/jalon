@@ -769,4 +769,17 @@ void main() {
 
     expect(find.byKey(const Key('donut-row-groceries')), findsOneWidget);
   });
+
+  testWidgets('un fichier binaire est refusé sans être lu, avec un message', (pTester) async {
+    final vBinary = Uint8List.fromList(List.generate(600, (pAt) => pAt % 2 == 0 ? 0 : 1));
+    await _open(pTester, () async => vBinary);
+    await pTester.tap(find.byKey(const Key('statements-pick')));
+    await pTester.pumpAndSettle();
+
+    expect(
+      find.text('Ce fichier n\'est ni un PDF ni un CSV : il n\'a pas été lu.'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('import-progress')), findsNothing);
+  });
 }

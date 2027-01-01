@@ -22,7 +22,7 @@ import '../logic/statement_pack.dart';
 import '../logic/statement_read.dart';
 import '../logic/weekly_send.dart';
 import '../logic/statement_pdf.dart';
-import '../logic/statement_shape.dart';
+import '../logic/statement_guard.dart';
 import '../logic/statement_recurring.dart';
 import '../logic/statement_review.dart';
 import '../logic/cash_flow.dart';
@@ -39,6 +39,9 @@ import '../storage/pc_bridge_store.dart';
 import '../storage/pdf_ocr.dart';
 import '../storage/pdf_text.dart';
 import '../storage/text_clipboard.dart';
+import 'import_progress.dart';
+import 'passphrase_dialog.dart';
+import 'statement_log.dart';
 import 'letters_screen.dart';
 import 'pc_box_picker.dart';
 import 'pc_bridge_dialog.dart';
@@ -167,12 +170,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
   var _loadingStored = false;
   var _storedCount = 0;
 
-  bool _isPdf(Uint8List pBytes) =>
-      pBytes.length > 4 &&
-      pBytes[0] == 0x25 &&
-      pBytes[1] == 0x50 &&
-      pBytes[2] == 0x44 &&
-      pBytes[3] == 0x46;
+  bool _isPdf(Uint8List pBytes) => isPdfBytes(pBytes);
 
   @override
   void initState() {
@@ -280,15 +278,21 @@ class _StatementsScreenState extends State<StatementsScreen> {
   /// doublons ; le premier remplace l'analyse seulement quand il n'y en a pas encore.
   Future<void> _chooseAny(AppLocalizations pTexts) async {
     final vFiles = await widget.pickFiles();
+    if (!mounted) {
+      return;
+    }
     final vHadLines = mergeStatements(_sources).isNotEmpty;
     var vReadAny = vHadLines;
-    for (final vFile in vFiles) {
-      if (_isPhoto(vFile)) {
-        continue;
+    await withImportProgress(context, (pProgress) async {
+      for (var vAt = 0; vAt < vFiles.length; vAt++) {
+        pProgress.report(vAt + 1, vFiles.length);
+        if (_isPhoto(vFiles[vAt])) {
+          continue;
+        }
+        await _load(pTexts, vFiles[vAt], pAppend: vReadAny);
+        vReadAny = true;
       }
-      await _load(pTexts, vFile, pAppend: vReadAny);
-      vReadAny = true;
-    }
+    });
     await _filePapers(vFiles);
   }
 
@@ -387,16 +391,19 @@ class _StatementsScreenState extends State<StatementsScreen> {
     }
     final vHadLines = mergeStatements(_sources).isNotEmpty;
     final vFiled = <int>{};
-    for (var vAt = 0; vAt < vResult.files.length; vAt++) {
-      if (_isPhoto(vResult.files[vAt])) {
-        continue;
+    await withImportProgress(context, (pProgress) async {
+      for (var vAt = 0; vAt < vResult.files.length; vAt++) {
+        pProgress.report(vAt + 1, vResult.files.length);
+        if (_isPhoto(vResult.files[vAt])) {
+          continue;
+        }
+        final vBefore = _sources.length;
+        await _load(pTexts, vResult.files[vAt], pAppend: vAt > 0 || vHadLines);
+        if (_sources.length > vBefore) {
+          vFiled.add(vAt);
+        }
       }
-      final vBefore = _sources.length;
-      await _load(pTexts, vResult.files[vAt], pAppend: vAt > 0 || vHadLines);
-      if (_sources.length > vBefore) {
-        vFiled.add(vAt);
-      }
-    }
+    });
     // Un relevé lu passe dans l'historique du PC ; un relevé illisible reste dans la boîte
     await archiveOnPc(vStore, widget.pcLink, vResult, vFiled);
   }
@@ -411,6 +418,13 @@ class _StatementsScreenState extends State<StatementsScreen> {
   }) async {
     final vSpan = startSpan('releves', 'lecture d\'un relevé de ${pBytes.length} octets');
     final vBytes = pBytes;
+    final vVerdict = checkStatementFile(vBytes, pIsPdf: _isPdf(vBytes));
+    if (vVerdict != FileVerdict.ok) {
+      vSpan.end('fichier refusé : ${vVerdict.name}', pLevel: LogLevel.warning);
+      setState(() => _message = refusalText(pTexts, vVerdict));
+
+      return false;
+    }
     final String vText;
     var vScanned = false;
     if (_isPdf(vBytes)) {
@@ -449,7 +463,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
     final vLayout = isLayoutStatement(vText);
     var vImport = vLayout ? parseLayoutStatement(vText) : parseStatementCsv(vText);
     var vCheck = vLayout ? checkLayoutBalances(vText) : null;
-    var vKind = vLayout ? 'en mise en page' : 'CSV';
+    var vKind = vLayout ? 'en mise en page' : (_isPdf(vBytes) ? 'PDF' : 'CSV');
     var vFixed = 0;
     var vUnread = const <String>[];
     var vBank = '';
@@ -465,12 +479,15 @@ class _StatementsScreenState extends State<StatementsScreen> {
         vUnread = vRead.unread;
       }
     }
+    final vNotStatement = vImport.lines.isEmpty && looksUnlikeStatement(vText);
     vSpan.end(
-      'relevé $vKind$vBank : ${vImport.lines.length} opérations lues, '
-      '${vImport.skipped} écartées'
+      '${vNotStatement ? 'pas un relevé' : 'relevé'} $vKind$vBank : '
+      '${vImport.lines.length} opérations lues, ${vImport.skipped} écartées'
       '${vCheck == null ? '' : ', soldes ${vCheck.checked} contrôlés / ${vCheck.failed} faux'}'
       '${vFixed > 0 ? ', sens corrigé pour $vFixed' : ''}',
-      pLevel: vImport.lines.isEmpty || (vCheck?.failed ?? 0) > 0 ? LogLevel.warning : LogLevel.info,
+      pLevel: (vImport.lines.isEmpty && !vNotStatement) || (vCheck?.failed ?? 0) > 0
+          ? LogLevel.warning
+          : LogLevel.info,
     );
     if ((vCheck?.failed ?? 0) > 0 && vLayout) {
       for (final vHint in checkLayoutBalances(vText).hints) {
@@ -480,17 +497,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
     for (final vShape in vUnread) {
       noteDetail('releves', 'ligne à date non lue : $vShape');
     }
-    // Sans opération lue, la forme des lignes (jamais leur contenu) dit ce que le lecteur ne reconnaît pas
-    for (final vShape
-        in vImport.lines.isEmpty || ActivityLog.detailed
-            ? [...statementShape(vText), ...statementHeadShapes(vText)]
-            : const <String>[]) {
-      if (vImport.lines.isEmpty) {
-        noteActivity('releves', 'forme : $vShape', pLevel: LogLevel.warning);
-      } else {
-        noteDetail('releves', 'forme : $vShape');
-      }
-    }
+    noteStatementShapes(vText, pNoLines: vImport.lines.isEmpty, pAlert: !vNotStatement);
     final vRead = vImport.lines.isNotEmpty;
     setState(() {
       if (!pAppend) {
@@ -520,30 +527,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
   }
 
   Future<String?> _askPassphrase(AppLocalizations pTexts, {required bool pCreating}) async {
-    final vField = TextEditingController();
-    final vText = await showDialog<String>(
-      context: context,
-      builder: (pDialog) => AlertDialog(
-        title: Text(pTexts.backupPassphrase),
-        content: TextField(
-          key: const Key('pack-pass'),
-          controller: vField,
-          obscureText: true,
-          decoration: InputDecoration(helperText: pCreating ? pTexts.backupPassphraseHint : null),
-        ),
-        actions: [
-          TextButton(
-            key: const Key('pack-ok'),
-            onPressed: () => Navigator.of(pDialog).pop(vField.text),
-            child: Text(pTexts.statementsBudgetSave),
-          ),
-        ],
-      ),
-    );
-    if (vText == null) {
-      return null;
-    }
-    if (pCreating && vText.length < 8) {
+    final vText = await askPassphrase(context, pTexts, pCreating: pCreating);
+    if (vText != null && pCreating && vText.length < 8) {
       setState(() => _message = pTexts.backupPassphraseShort);
 
       return null;

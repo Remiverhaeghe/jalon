@@ -79,7 +79,7 @@ class HttpPcLink implements PcLink {
         throw const PcLinkException('jeton refusé par le récepteur');
       }
       if (vResponse.statusCode != 200) {
-        noteActivity('pont', 'le récepteur a répondu ${vResponse.statusCode}');
+        noteActivity('pont', 'le récepteur a répondu ${vResponse.statusCode} (POST /depot)');
         throw PcLinkException('le récepteur a répondu ${vResponse.statusCode}');
       }
       developer.log('$pFileName déposé (${pBytes.length} octets)', name: 'jalon.pont');
@@ -183,7 +183,7 @@ class HttpPcLink implements PcLink {
       }
       if (vResponse.statusCode != 200) {
         await vResponse.drain<void>();
-        noteActivity('pont', 'le récepteur a répondu ${vResponse.statusCode}');
+        noteActivity('pont', 'le récepteur a répondu ${vResponse.statusCode} (GET $pPath)');
         throw PcLinkException('le récepteur a répondu ${vResponse.statusCode}');
       }
       final vBuilder = BytesBuilder(copy: false);
