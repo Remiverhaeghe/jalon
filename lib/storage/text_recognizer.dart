@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 
+import '../logic/activity_log.dart';
 import '../logic/photo_quality.dart';
 import 'photo_enhance.dart';
 
@@ -14,8 +16,17 @@ Future<String?> _read(String pPath) async {
     final vResult = await vRecognizer.processImage(InputImage.fromFilePath(pPath));
 
     return vResult.text.trim().isEmpty ? null : vResult.text;
-  } on Object {
-    // Format que ML Kit ne lit pas : la relecture sur image éclaircie retentera.
+  } on Object catch (pError) {
+    // Format que ML Kit ne lit pas : la relecture sur image éclaircie retentera. Le type et le
+    // code de la panne (jamais le texte de l'image) disent si le modèle manque ou si l'image est
+    // refusée.
+    final vCode = pError is PlatformException ? ' (code ${pError.code})' : '';
+    noteActivity(
+      'lecture',
+      'reconnaissance de texte en échec : ${pError.runtimeType}$vCode',
+      pLevel: LogLevel.warning,
+    );
+
     return null;
   } finally {
     await vRecognizer.close();

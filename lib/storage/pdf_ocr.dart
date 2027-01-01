@@ -33,6 +33,8 @@ Future<String?> ocrPdfPages(
       try {
         await vFile.writeAsBytes(vPage, flush: true);
         final vText = await pRecognizer(vFile.path);
+        final vChars = vText?.trim().length ?? 0;
+        noteDetail('lecture', 'page ${vAt + 1} : ${vPage.length} octets, $vChars caractères lus');
         if (vText != null && vText.trim().isNotEmpty) {
           vTexts.add(vText.trim());
         }
