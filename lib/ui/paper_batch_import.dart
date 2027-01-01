@@ -20,6 +20,7 @@ import '../state/items_controller.dart';
 import '../state/my_name_store.dart';
 import '../state/owner_filing.dart';
 import '../state/paper_fill.dart';
+import 'import_progress.dart';
 import 'paper_import.dart';
 import 'paper_text.dart';
 
@@ -227,34 +228,38 @@ Future<bool> importPaperBatch(
   // Chaque fichier récupéré est rangé seul : on sait ainsi de quel fichier vient chaque papier
   final vOrigin = <String, int>{};
   final vKept = <(String, String)>[];
-  if (pickedBytes == null) {
-    vKept.addAll(await vProofs.addPdfs(pPapers.newId));
-  } else {
-    for (var vAt = 0; vAt < pickedBytes.length; vAt++) {
-      final vOne = await vProofs.addFileBytes(pPapers.newId, [pickedBytes[vAt]]);
-      for (final (_, vProof) in vOne) {
-        vOrigin[vProof] = vAt;
+  final vRows = <_Row>[];
+  await withImportProgress(pContext, (pProgress) async {
+    if (pickedBytes == null) {
+      vKept.addAll(await vProofs.addPdfs(pPapers.newId));
+    } else {
+      for (var vAt = 0; vAt < pickedBytes.length; vAt++) {
+        pProgress.report(vAt + 1, pickedBytes.length);
+        final vOne = await vProofs.addFileBytes(pPapers.newId, [pickedBytes[vAt]]);
+        for (final (_, vProof) in vOne) {
+          vOrigin[vProof] = vAt;
+        }
+        vKept.addAll(vOne);
       }
-      vKept.addAll(vOne);
     }
-  }
+    for (final (vId, vName) in vKept) {
+      pProgress.report(vRows.length + 1, vKept.length);
+      final vText = await vProofs.searchText(vName);
+      final vReading = readPaper(vText ?? '', pPapers.folders);
+      final vRow = _Row(id: vId, proof: vName, reading: vReading, textFound: vText != null);
+      // Un seul dossier : inutile de le demander
+      final vFolder =
+          vReading.folderId ?? (pPapers.folders.length == 1 ? pPapers.folders.first.id : null);
+      if (vFolder != null) {
+        vRow.paper = _paperFor(vRow, vFolder, pPapers.now);
+      }
+      vRows.add(vRow);
+    }
+  });
   if (vKept.isEmpty) {
     vSpan.end('aucun fichier');
 
     return false;
-  }
-  final vRows = <_Row>[];
-  for (final (vId, vName) in vKept) {
-    final vText = await vProofs.searchText(vName);
-    final vReading = readPaper(vText ?? '', pPapers.folders);
-    final vRow = _Row(id: vId, proof: vName, reading: vReading, textFound: vText != null);
-    // Un seul dossier : inutile de le demander
-    final vFolder =
-        vReading.folderId ?? (pPapers.folders.length == 1 ? pPapers.folders.first.id : null);
-    if (vFolder != null) {
-      vRow.paper = _paperFor(vRow, vFolder, pPapers.now);
-    }
-    vRows.add(vRow);
   }
   final vNewRelatives = await _autoFolders(vRows, pPapers, vTexts, settings, items);
   final vDuplicates = duplicateIndexes([for (final vRow in vRows) vRow.paper], pPapers.data.papers);

@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Import de documents : une fenêtre de progression (barre et « Document 2 sur 5 ») s'affiche pendant la lecture, au lot de papiers comme dans l'écran Relevés. Un fichier trop gros ou binaire est refusé tout de suite avec un message au lieu de figer l'appli, et un document qui n'est pas un relevé (bulletin, facture) ne laisse plus d'alerte dans le journal.
+- Pont PC : le journal dit quelle requête a reçu une réponse refusée (par exemple « 501 (GET /boite) »).
 - Corriger mon poste : l'emploi, la convention et le coefficient ou groupe se choisissent dans des listes (conventions courantes avec leur numéro, emplois courants) tout en gardant la saisie libre ; le coefficient dépend de la convention : grille Syntec (niveau, ETAM ou cadre, position) ou groupes A à I de la Métallurgie, et il se vide quand la convention change de famille.
 - Où placer mon argent : le solde, les dépenses par mois et le versement prévu se remplissent seuls d'après tes comptes suivis et tes relevés rangés (moyenne des trois derniers mois, versement = la moitié de ce qui reste) ; ce que tu as saisi n'est jamais écrasé, et « Annuler » vide les champs remplis.
 - Contrôle de paie : « Ajouter un bulletin » propose d'abord d'importer le document (lu et rempli tout seul, avec « Annuler »), la saisie à la main reste en secours.
