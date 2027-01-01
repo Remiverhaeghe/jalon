@@ -46,7 +46,8 @@ DateTime? _deadlineIn(String pText) {
 }
 
 final _amountSentence = RegExp(
-  r'montant\s+s\s*eleve\s+a\s+(\d{1,3}(?:[  .]\d{3})*|\d+)(?:,(\d{2}))?\s*(?:€|euros?)',
+  r'(?:montant\s+(?:s\s*eleve\s+a|de|est\s+de|total\s*:?)|d\s+un\s+montant\s*:?)'
+  r'\s+(\d{1,3}(?:[  .]\d{3})*|\d+)(?:,(\d{2}))?\s*(?:€|euros?)',
 );
 
 /// Lit le montant annoncé (« son montant s'élève à 194 euros ») ; null quand la phrase manque ou
