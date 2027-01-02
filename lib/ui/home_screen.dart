@@ -9,6 +9,7 @@ import '../logic/home_cards.dart';
 import '../logic/filter.dart';
 import '../logic/levels.dart';
 import '../logic/pending.dart' show followUpAfterDays;
+import '../logic/disk_space.dart';
 import '../logic/money.dart';
 import '../logic/papers.dart';
 import '../logic/wheel.dart';
@@ -58,6 +59,7 @@ import 'incidents_screen.dart';
 import 'claims_screen.dart';
 import 'meters_screen.dart';
 import 'storage_alert_card.dart';
+import 'storage_indicator.dart';
 import '../storage/proof_store.dart';
 
 /// Accueil « à venir » : le cadran des 60 jours, les totaux, puis les échéances par date.
@@ -644,6 +646,7 @@ class _BodyState extends State<_Body> {
           Text(vTexts.stoppedSection, style: vStyles.titleSmall?.copyWith(color: vColors.muted)),
           for (final vItem in vStopped) StoppedRow(items: items, item: vItem),
         ],
+        if (DiskProbe.current case final DiskProbe vProbe) StorageIndicator(probe: vProbe),
       ],
     );
   }

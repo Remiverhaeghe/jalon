@@ -1,5 +1,6 @@
 import '../logic/activity_log.dart';
 import '../logic/crash_log.dart';
+import '../logic/disk_space.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
@@ -36,3 +37,6 @@ Future<WeeklySendStore?> openWeeklySend() async => null;
 
 /// Web : pas de partage venu d'une autre appli.
 Future<ShareInbox?> openShareInbox() async => null;
+
+/// Le navigateur ne dit pas l'espace du disque : pas de mesure.
+Future<DiskProbe?> openDiskProbe() async => null;
