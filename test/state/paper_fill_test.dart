@@ -935,10 +935,9 @@ Résiliation avec un préavis de 1 mois
 
       expect(vDone, contains(PaperFill.subscriptionContract));
       expect(vItems.allItems.single.noticeDays, 30);
-      expect(
-        contractLinksFromJson(vSetup.settings.rawSetting(contractLinksKey)),
-        {vItems.allItems.single.id: 'p'},
-      );
+      expect(contractLinksFromJson(vSetup.settings.rawSetting(contractLinksKey)), {
+        vItems.allItems.single.id: 'p',
+      });
 
       for (final vBack in vUndo.reversed) {
         await vBack();
