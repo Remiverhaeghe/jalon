@@ -96,4 +96,25 @@ void main() {
     expect(vBank.firstName, 'Léa');
     expect(newPerson('c', 'Léa Fictive', const PaperContact()).role, PersonRole.other);
   });
+
+  test('le téléphone et l\'e-mail d\'un contact se lisent à côté de son nom', () {
+    const vText =
+        'Banque Exemple\nVotre conseillère\nMadame Léa FICTIVE\nTél : 01 02 03 04 05\n'
+        'lea.fictive@banque-exemple.test\nAgence : 0 800 00 00 00';
+
+    final vContact = readNearbyContact(vText, 'Léa Fictive');
+
+    expect(vContact.phone, '01 02 03 04 05');
+    expect(vContact.email, 'lea.fictive@banque-exemple.test');
+    expect(vContact.address, isEmpty);
+  });
+
+  test('un mobile se range dans le portable, et un nom absent ne donne rien', () {
+    expect(
+      readNearbyContact('Paul EXEMPLE\n06 11 22 33 44', 'Paul Exemple').mobile,
+      '06 11 22 33 44',
+    );
+    expect(readNearbyContact('Autre\n01 02 03 04 05', 'Paul Exemple').isEmpty, isTrue);
+    expect(readNearbyContact('Paul EXEMPLE', '').isEmpty, isTrue);
+  });
 }

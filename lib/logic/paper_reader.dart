@@ -185,7 +185,9 @@ class PaperReading {
     this.folderId,
     this.person,
     this.personKind,
+    this.personContact,
     this.people = const [],
+    this.peopleKinds = const {},
     this.contact,
     this.tax,
     this.payslip,
@@ -257,6 +259,12 @@ class PaperReading {
   /// Rôle de [person] quand le papier dit que ce n'est pas quelqu'un du foyer (conseillère de la
   /// banque, locataire, notaire) : elle a une fiche contact, jamais un dossier ni un profil.
   final ContactKind? personKind;
+
+  /// Téléphone et e-mail lus à côté du nom d'un contact ; null quand il n'y en a pas.
+  final PaperContact? personContact;
+
+  /// Rôle de chacun des [people] que le papier donne pour un contact ; les autres n'y sont pas.
+  final Map<String, ContactKind> peopleKinds;
 
   /// Les noms lus (deux au plus) : un papier à deux noms se range chez les deux personnes.
   final List<String> people;
@@ -448,20 +456,24 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
   final vPeriod = readPaperPeriod(vPlain);
   final vFolderId = readPaperFolder(vPlain, pFolders);
   final vPerson = vFolderId == null ? readPaperPerson(pText) : null;
+  final vLines = pText.split(RegExp(r'\r?\n')).map(plainText).toList();
+  final vPeople = readPaperPeople(pText);
+  final vPersonKind = vPerson == null ? null : contactKindOf(vLines, vPerson, pKind: vKind);
+  final vNearby = vPersonKind == null ? null : readNearbyContact(pText, vPerson!);
 
   return PaperReading(
     kind: vKind,
     period: vPeriod == null || vKind == null ? vPeriod : periodOf(vPeriod, vKind.cadence),
     folderId: vFolderId,
     person: vPerson,
-    personKind: vPerson == null
-        ? null
-        : contactKindOf(
-            pText.split(RegExp(r'\r?\n')).map(plainText).toList(),
-            vPerson,
-            pKind: vKind,
-          ),
-    people: readPaperPeople(pText),
+    personKind: vPersonKind,
+    personContact: vNearby == null || vNearby.isEmpty ? null : vNearby,
+    people: vPeople,
+    peopleKinds: {
+      for (final vName in vPeople)
+        if (contactKindOf(vLines, vName, pKind: vKind) case final ContactKind vKindOf)
+          vName: vKindOf,
+    },
     contact: switch (readPaperContact(pText)) {
       final PaperContact vContact when !vContact.isEmpty => vContact,
       _ => null,

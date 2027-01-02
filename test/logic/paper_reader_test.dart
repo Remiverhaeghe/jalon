@@ -116,6 +116,18 @@ void main() {
     expect(readPaper('Relevé de compte nouveau solde', const []).personKind, isNull);
   });
 
+  test('les coordonnées et les rôles de plusieurs noms se lisent à part', () {
+    final vReading = readPaper(
+      'Relevé de compte nouveau solde\nVotre conseillère\nMadame LÉA EXEMPLE\n'
+      'Tél : 01 02 03 04 05\nMonsieur PAUL FICTIF',
+      const [],
+    );
+
+    expect(vReading.peopleKinds.values, [ContactKind.banker]);
+    expect(vReading.personKind, ContactKind.banker);
+    expect(vReading.personContact?.phone, '01 02 03 04 05');
+  });
+
   test('un tableau d\'amortissement est rangé comme crédit, même sans mot clé', () {
     const vText = '''
  Banque Exemple Prêt travaux 11111 22222

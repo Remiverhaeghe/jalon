@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Contacts : un écran « Mes contacts » (depuis les proches) liste la banque, les locataires, le bailleur et les professionnels, avec recherche et appel d'un geste. Le téléphone et l'e-mail lus à côté du nom d'un contact remplissent sa fiche (jamais ceux de l'établissement). Un papier à deux noms ne crée plus de dossier ni de proche pour un contact, et une ligne de l'import en lot propose « Ce n'est pas un titulaire » pour corriger une lecture.
 - Tri des documents : seuls « moi » et les proches servent à classer un papier. Une conseillère de banque, un locataire, un bailleur ou un notaire lu sur un papier (mot de rôle autour du nom, ou nom inconnu sur une quittance de loyer) n'a plus ni dossier ni profil : le papier reste chez la personne affichée et une fiche contact se crée, avec son lien (banque, locataire, bailleur, professionnel).
 - Proches : « Ajouter un proche » demande le nom, le prénom et le lien (conjoint, enfant, frère ou sœur, parent, autre) ; un proche créé avant garde son nom entier. Sur une fiche de la famille, un bouton « Ajouter aux proches » la fait entrer dans les profils d'un geste.
 - Crédits : un prélèvement de crédit vu sur plusieurs mois de relevés, sans crédit suivi en face (« Un prélèvement de crédit de 512 € par mois est vu sur vos relevés »), s'annonce en tête de l'écran avec un bouton pour importer le tableau d'amortissement.
