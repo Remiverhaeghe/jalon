@@ -42,7 +42,9 @@ void main() {
 
   test('un dossier et une fiche déjà là ne sont ni doublés ni écrasés', () async {
     final (vSettings, vPapers) = await open(
-      const PaperData(folders: [PaperFolder(id: 'f', name: 'Autre nom', ownerId: 'p1')]),
+      const PaperData(
+        folders: [PaperFolder(id: 'f', name: 'Autre nom', ownerId: 'p1')],
+      ),
     );
     await vSettings.setPerson(
       const Person(id: 'x', role: PersonRole.friend, lastName: 'Fictive', firstName: 'Léa'),
