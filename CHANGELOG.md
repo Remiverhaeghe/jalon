@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Proches : ajouter un proche depuis l'accueil crée aussi tout seul son dossier de papiers à son nom et sa fiche contact préremplie (nom, prénom, naissance, lien), sans doublon ni rien écraser.
 - Pièces d'identité : une frise « pièces à renouveler » pour tout le foyer (bouton dans Papiers), avec un feu par pièce (expirée, à renouveler, valable) et le nombre de jours, de la plus pressée à la moins pressée.
 - Fiche personne : une page par personne (bouton « Fiche » dans la liste des fiches) avec ses coordonnées à recopier d'un geste, le nombre de ses papiers avec accès à son dossier et ses démarches à faire.
 - Retraite : les trimestres validés se lisent sur le relevé de carrière avec un feu « où j'en suis » (vert, orange à huit trimestres ou moins de retard, rouge), l'échéance « Demander ma retraite » se range dans les démarches six mois avant le départ, et une comparaison montre la pension à l'âge légal (avec décote de 1,25 % par trimestre manquant) et à 67 ans.
