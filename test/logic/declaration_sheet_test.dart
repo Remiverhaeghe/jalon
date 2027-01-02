@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/declaration_sheet.dart';
+import 'package:jalon/logic/payslips.dart';
 import 'package:jalon/logic/rental.dart';
 import 'package:jalon/logic/tax_receipts.dart';
 
@@ -111,5 +112,28 @@ void main() {
     expect(vCodes['7DB'], 1200000);
     expect(vCodes.containsKey('7GA'), isFalse);
     expect(vBoxes.every((pBox) => pBox.form == DeclarationForm.f2042), isTrue);
+  });
+
+  test('les salaires viennent du net imposable cumulé du dernier bulletin de l\'année', () {
+    final vPayslips = [
+      PayslipFacts(period: DateTime(2026, 11), yearTaxableCents: 3000000),
+      PayslipFacts(period: DateTime(2026, 12), yearTaxableCents: 3300000),
+      PayslipFacts(period: DateTime(2027, 1), yearTaxableCents: 280000),
+      PayslipFacts(period: DateTime(2026, 5)),
+    ];
+
+    expect(declaredSalaryCents(vPayslips, 2026), 3300000);
+    expect(declaredSalaryCents(vPayslips, 2025), 0);
+
+    final vBoxes = declarationBoxes(
+      const RentalData(),
+      const [],
+      2026,
+      pSalaryCents: declaredSalaryCents(vPayslips, 2026),
+    );
+
+    expect(vBoxes.single.code, '1AJ');
+    expect(vBoxes.single.form, DeclarationForm.f2042);
+    expect(vBoxes.single.cents, 3300000);
   });
 }
