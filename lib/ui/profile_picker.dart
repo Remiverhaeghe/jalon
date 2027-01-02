@@ -7,16 +7,69 @@ import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 
+/// Ouvre la fiche d'un proche ([profile] nul pour en ajouter un) : enregistrer, ou le retirer, ses
+/// échéances et ses dossiers repassant alors à « moi ».
+Future<void> editProfile(
+  BuildContext pContext, {
+  required SettingsController settings,
+  required ItemsController items,
+  PapersController? papers,
+  Profile? profile,
+}) async {
+  final vForm = await showDialog<_ProfileForm>(
+    context: pContext,
+    builder: (pDialog) => _ProfileDialog(profile: profile),
+  );
+  if (vForm == null) {
+    return;
+  }
+  if (vForm.action == 'remove' && profile != null) {
+    await items.replaceAll(reassignOwner(items.allItems, profile.id));
+    if (papers != null) {
+      for (final vFolder in papers.folders.where((pFolder) => pFolder.ownerId == profile.id)) {
+        await papers.setFolderOwner(vFolder.id, Profile.meId);
+      }
+    }
+    await settings.removeProfile(profile.id);
+    items.view = settings.profileView;
+  } else if (vForm.action == 'save' && vForm.hasName) {
+    final vId = profile?.id ?? 'p${items.now.microsecondsSinceEpoch}';
+    await settings.setProfile(
+      Profile.named(
+        id: vId,
+        lastName: vForm.lastName,
+        firstName: vForm.firstName,
+        relation: vForm.relation,
+        birthDate: parseFrenchDate(vForm.birth),
+      ),
+    );
+    if (profile == null) {
+      final vView = ProfileView.only(vId);
+      items.view = vView;
+      await settings.setProfileView(vView);
+    }
+  }
+}
+
 /// Rangée de pastilles « Moi / proches / Tous » en haut de l'accueil : elle change le profil dont on
 /// voit les échéances, les totaux et les listes. Sans proche, seule une pastille « + » apparaît.
 class ProfilePicker extends StatefulWidget {
-  const ProfilePicker({super.key, required this.settings, required this.items, this.papers});
+  const ProfilePicker({
+    super.key,
+    required this.settings,
+    required this.items,
+    this.papers,
+    this.showAdd = true,
+  });
 
   final SettingsController settings;
   final ItemsController items;
 
   /// Dossiers de papiers : ceux d'un proche retiré repassent à « moi ».
   final PapersController? papers;
+
+  /// Montre le bouton « Ajouter un proche » ; caché là où la fiche de la personne le propose.
+  final bool showAdd;
 
   @override
   State<ProfilePicker> createState() => _ProfilePickerState();
@@ -40,40 +93,13 @@ class _ProfilePickerState extends State<ProfilePicker> {
     await widget.settings.setProfileView(pView);
   }
 
-  Future<void> _edit(Profile? pProfile) async {
-    final vForm = await showDialog<_ProfileForm>(
-      context: context,
-      builder: (pDialog) => _ProfileDialog(profile: pProfile),
-    );
-    if (vForm == null) {
-      return;
-    }
-    if (vForm.action == 'remove' && pProfile != null) {
-      await widget.items.replaceAll(reassignOwner(widget.items.allItems, pProfile.id));
-      final vPapers = widget.papers;
-      if (vPapers != null) {
-        for (final vFolder in vPapers.folders.where((pFolder) => pFolder.ownerId == pProfile.id)) {
-          await vPapers.setFolderOwner(vFolder.id, Profile.meId);
-        }
-      }
-      await widget.settings.removeProfile(pProfile.id);
-      widget.items.view = widget.settings.profileView;
-    } else if (vForm.action == 'save' && vForm.hasName) {
-      final vId = pProfile?.id ?? 'p${widget.items.now.microsecondsSinceEpoch}';
-      await widget.settings.setProfile(
-        Profile.named(
-          id: vId,
-          lastName: vForm.lastName,
-          firstName: vForm.firstName,
-          relation: vForm.relation,
-          birthDate: parseFrenchDate(vForm.birth),
-        ),
-      );
-      if (pProfile == null) {
-        await _choose(ProfileView.only(vId));
-      }
-    }
-  }
+  Future<void> _edit(Profile? pProfile) => editProfile(
+    context,
+    settings: widget.settings,
+    items: widget.items,
+    papers: widget.papers,
+    profile: pProfile,
+  );
 
   @override
   Widget build(BuildContext pContext) {
@@ -114,14 +140,14 @@ class _ProfilePickerState extends State<ProfilePicker> {
                   onSelected: (_) => _choose(const ProfileView.all()),
                 ),
               ],
-              if (vProfiles.isEmpty)
+              if (vProfiles.isEmpty && widget.showAdd)
                 ActionChip(
                   key: const Key('profile-add'),
                   avatar: const Icon(Icons.person_add_alt, size: 18),
                   label: Text(vTexts.profileAdd),
                   onPressed: () => _edit(null),
                 )
-              else
+              else if (widget.showAdd)
                 IconButton(
                   key: const Key('profile-add'),
                   tooltip: vTexts.profileAdd,

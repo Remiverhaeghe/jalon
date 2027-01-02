@@ -474,87 +474,39 @@
   "kind": "page"
  },
  {
-  "id": "059-impots",
-  "title": "Impôts",
-  "parent": "014-argent",
-  "kind": "page"
- },
- {
-  "id": "060-aide-a-la-declaration",
-  "title": "Aide à la déclaration",
-  "parent": "059-impots",
-  "kind": "page"
- },
- {
-  "id": "061-dons-et-credits-d-impot",
-  "title": "Dons et crédits d'impôt",
-  "parent": "059-impots",
-  "kind": "page"
- },
- {
-  "id": "062-ajouter-un-recu",
-  "title": "Ajouter un reçu",
-  "parent": "061-dons-et-credits-d-impot",
-  "kind": "modal",
-  "tap": [
-   0.5028010474310981,
-   0.9076923076923077,
-   0.45275450812445744,
-   0.07179487179487179
-  ]
- },
- {
-  "id": "063-bilan-par-logement",
-  "title": "Bilan par logement",
-  "parent": "059-impots",
-  "kind": "page"
- },
- {
-  "id": "064-mot-de-passe-du-dossier",
-  "title": "Mot de passe du dossier",
-  "parent": "059-impots",
-  "kind": "modal",
-  "tap": [
-   0.0,
-   0.7948717948717948,
-   1.0,
-   0.10256410256410256
-  ]
- },
- {
-  "id": "065-papiers",
+  "id": "059-papiers",
   "title": "Papiers",
   "parent": "",
   "kind": "tab"
  },
  {
-  "id": "066-resume-2-026",
+  "id": "060-resume-2-026",
   "title": "Résumé 2 026",
-  "parent": "065-papiers",
+  "parent": "059-papiers",
   "kind": "page"
  },
  {
-  "id": "067-demarche-type",
+  "id": "061-demarche-type",
   "title": "Démarche type",
-  "parent": "065-papiers",
+  "parent": "059-papiers",
   "kind": "modal",
   "tap": [
    0.43333333333333335,
-   0.15384615384615385,
+   0.09230769230769231,
    0.13333333333333333,
    0.06153846153846154
   ]
  },
  {
-  "id": "068-les-proches",
+  "id": "062-les-proches",
   "title": "Les proches",
-  "parent": "065-papiers",
+  "parent": "059-papiers",
   "kind": "page"
  },
  {
-  "id": "069-ajouter-une-personne",
+  "id": "063-ajouter-une-personne",
   "title": "Ajouter une personne",
-  "parent": "068-les-proches",
+  "parent": "062-les-proches",
   "kind": "modal",
   "tap": [
    0.3973070356580946,
@@ -564,33 +516,21 @@
   ]
  },
  {
-  "id": "070-mon-ordonnance",
-  "title": "Mon ordonnance",
-  "parent": "065-papiers",
-  "kind": "modal",
-  "tap": [
-   0.044444444444444446,
-   0.23076923076923078,
-   0.46850448184543186,
-   0.06153846153846154
-  ]
- },
- {
-  "id": "071-maison",
+  "id": "064-maison",
   "title": "Maison",
   "parent": "",
   "kind": "tab"
  },
  {
-  "id": "072-compteurs-de-la-maison",
+  "id": "065-compteurs-de-la-maison",
   "title": "Compteurs de la maison",
-  "parent": "071-maison",
+  "parent": "064-maison",
   "kind": "page"
  },
  {
-  "id": "073-ajouter-un-compteur",
+  "id": "066-ajouter-un-compteur",
   "title": "Ajouter un compteur",
-  "parent": "072-compteurs-de-la-maison",
+  "parent": "065-compteurs-de-la-maison",
   "kind": "modal",
   "tap": [
    0.41224583519829644,
@@ -600,15 +540,15 @@
   ]
  },
  {
-  "id": "074-sinistres",
+  "id": "067-sinistres",
   "title": "Sinistres",
-  "parent": "071-maison",
+  "parent": "064-maison",
   "kind": "page"
  },
  {
-  "id": "075-noter-un-sinistre",
+  "id": "068-noter-un-sinistre",
   "title": "Noter un sinistre",
-  "parent": "074-sinistres",
+  "parent": "067-sinistres",
   "kind": "modal",
   "tap": [
    0.47976773579915366,
@@ -618,15 +558,15 @@
   ]
  },
  {
-  "id": "076-remboursements-de-sante",
+  "id": "069-remboursements-de-sante",
   "title": "Remboursements de santé",
-  "parent": "071-maison",
+  "parent": "064-maison",
   "kind": "page"
  },
  {
-  "id": "077-noter-un-soin",
+  "id": "070-noter-un-soin",
   "title": "Noter un soin",
-  "parent": "076-remboursements-de-sante",
+  "parent": "069-remboursements-de-sante",
   "kind": "modal",
   "tap": [
    0.5374230702718099,
@@ -636,15 +576,15 @@
   ]
  },
  {
-  "id": "078-voyages",
+  "id": "071-voyages",
   "title": "Voyages",
-  "parent": "071-maison",
+  "parent": "064-maison",
   "kind": "page"
  },
  {
-  "id": "079-ajouter-un-voyage",
+  "id": "072-ajouter-un-voyage",
   "title": "Ajouter un voyage",
-  "parent": "078-voyages",
+  "parent": "071-voyages",
   "kind": "modal",
   "tap": [
    0.4597401089138455,
@@ -654,45 +594,45 @@
   ]
  },
  {
-  "id": "080-demenagement",
+  "id": "073-demenagement",
   "title": "Déménagement",
-  "parent": "071-maison",
+  "parent": "064-maison",
   "kind": "page"
  },
  {
-  "id": "081-garanties-de-l-annee",
+  "id": "074-garanties-de-l-annee",
   "title": "Garanties de l'année",
-  "parent": "071-maison",
+  "parent": "064-maison",
   "kind": "page"
  },
  {
-  "id": "082-plus",
+  "id": "075-plus",
   "title": "Plus",
   "parent": "",
   "kind": "tab"
  },
  {
-  "id": "083-chercher-dans-les-elements-dossiers-papiers-a-faire-depenses-de-logement-et-recus",
+  "id": "076-chercher-dans-les-elements-dossiers-papiers-a-faire-depenses-de-logement-et-recus",
   "title": "Chercher dans les éléments, dossiers, papiers, à-faire, dépenses de logement et reçus",
-  "parent": "082-plus",
+  "parent": "075-plus",
   "kind": "page"
  },
  {
-  "id": "084-ce-que-l-appli-garde",
+  "id": "077-ce-que-l-appli-garde",
   "title": "Ce que l'appli garde",
-  "parent": "082-plus",
+  "parent": "075-plus",
   "kind": "page"
  },
  {
-  "id": "085-parametres",
+  "id": "078-parametres",
   "title": "Paramètres",
-  "parent": "082-plus",
+  "parent": "075-plus",
   "kind": "page"
  },
  {
-  "id": "086-apparence",
+  "id": "079-apparence",
   "title": "Apparence",
-  "parent": "085-parametres",
+  "parent": "078-parametres",
   "kind": "modal",
   "tap": [
    0.0,
@@ -702,9 +642,9 @@
   ]
  },
  {
-  "id": "087-verrou-de-l-appli",
+  "id": "080-verrou-de-l-appli",
   "title": "Verrou de l'appli",
-  "parent": "085-parametres",
+  "parent": "078-parametres",
   "kind": "modal",
   "tap": [
    0.0,
@@ -714,21 +654,21 @@
   ]
  },
  {
-  "id": "088-journal-de-l-appli",
+  "id": "081-journal-de-l-appli",
   "title": "Journal de l'appli",
-  "parent": "085-parametres",
+  "parent": "078-parametres",
   "kind": "page"
  },
  {
-  "id": "089-sauvegarde",
+  "id": "082-sauvegarde",
   "title": "Sauvegarde",
-  "parent": "085-parametres",
+  "parent": "078-parametres",
   "kind": "page"
  },
  {
-  "id": "090-mot-de-passe-de-la-sauvegarde",
+  "id": "083-mot-de-passe-de-la-sauvegarde",
   "title": "Mot de passe de la sauvegarde",
-  "parent": "089-sauvegarde",
+  "parent": "082-sauvegarde",
   "kind": "modal",
   "tap": [
    0.044444444444444446,
@@ -738,27 +678,27 @@
   ]
  },
  {
-  "id": "091-sante-de-l-appli",
+  "id": "084-sante-de-l-appli",
   "title": "Santé de l'appli",
-  "parent": "085-parametres",
+  "parent": "078-parametres",
   "kind": "page"
  },
  {
-  "id": "092-espace-utilise",
+  "id": "085-espace-utilise",
   "title": "Espace utilisé",
-  "parent": "091-sante-de-l-appli",
+  "parent": "084-sante-de-l-appli",
   "kind": "page"
  },
  {
-  "id": "093-mentions-legales",
+  "id": "086-mentions-legales",
   "title": "Mentions légales",
-  "parent": "085-parametres",
+  "parent": "078-parametres",
   "kind": "page"
  },
  {
-  "id": "094-licences",
+  "id": "087-licences",
   "title": "Licences",
-  "parent": "085-parametres",
+  "parent": "078-parametres",
   "kind": "page"
  }
 ]
