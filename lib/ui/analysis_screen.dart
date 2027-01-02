@@ -171,7 +171,12 @@ class AnalysisScreen extends StatelessWidget {
               pKey: const Key('money-loans'),
               pIcon: Icons.request_quote_outlined,
               pTitle: vTexts.loansTitle,
-              pBuilder: (_) => LoansScreen(settings: vSettings, now: items.now),
+              pBuilder: (_) => LoansScreen(
+                settings: vSettings,
+                now: items.now,
+                papers: papers,
+                pcBridge: pcBridge,
+              ),
             ),
             _tile(
               pContext,

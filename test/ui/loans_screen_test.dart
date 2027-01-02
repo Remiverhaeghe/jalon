@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:jalon/logic/loans.dart';
 import 'package:jalon/state/loans_store.dart';
+import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/loans_screen.dart';
 import 'package:jalon/ui/statements_loans_section.dart';
@@ -102,5 +104,31 @@ void main() {
     await pTester.tap(find.byKey(const Key('loan-a')));
     await pTester.pumpAndSettle();
     expect(find.byKey(const Key('sim-lump')), findsNothing);
+  });
+
+  testWidgets('avec un dossier de papiers, un crédit s\'ajoute d\'abord par import', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    final vPapers = PapersController(MemoryPaperStore(), clock: () => fixedNow);
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(
+      localized(LoansScreen(settings: vSettings, now: fixedNow, papers: vPapers)),
+    );
+
+    expect(find.byKey(const Key('loans-import')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('loan-add')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('loan-add-import')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('loan-add-manual')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('loan-save')), findsOneWidget);
   });
 }
