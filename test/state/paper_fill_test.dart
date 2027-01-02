@@ -8,6 +8,7 @@ import 'package:jalon/state/holding_costs_store.dart';
 import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/loans_store.dart';
 import 'package:jalon/logic/paper_reader.dart';
+import 'package:jalon/logic/contract_links.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/payslip_job.dart';
 import 'package:jalon/logic/payslips.dart';
@@ -934,12 +935,17 @@ Résiliation avec un préavis de 1 mois
 
       expect(vDone, contains(PaperFill.subscriptionContract));
       expect(vItems.allItems.single.noticeDays, 30);
+      expect(
+        contractLinksFromJson(vSetup.settings.rawSetting(contractLinksKey)),
+        {vItems.allItems.single.id: 'p'},
+      );
 
       for (final vBack in vUndo.reversed) {
         await vBack();
       }
 
       expect(vItems.allItems.single.noticeDays, isNull);
+      expect(contractLinksFromJson(vSetup.settings.rawSetting(contractLinksKey)), isEmpty);
     },
   );
 }

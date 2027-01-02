@@ -2474,6 +2474,7 @@
   "@equipmentRow": {"placeholders": {"name": {"type": "String"}, "year": {"type": "String"}, "years": {"type": "int"}}},
   "equipmentHint": "Age alone does not mean something will fail: it is a reason to think of it before it does.",
   "renewalTitle": "To renew this year",
+  "contractKeeperTitle": "Contracts kept",
   "renewalEmpty": "Nothing ends this year",
   "renewalDays": "{count} d",
   "@renewalDays": {"placeholders": {"count": {"type": "int"}}},

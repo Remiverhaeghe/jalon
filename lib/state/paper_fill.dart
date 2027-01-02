@@ -1,5 +1,6 @@
 import '../logic/bill_coherence.dart';
 import '../logic/energy_cheque.dart';
+import '../logic/contract_links.dart';
 import '../logic/contract_reader.dart';
 import '../logic/item.dart';
 import '../logic/due.dart';
@@ -489,6 +490,13 @@ Future<Set<PaperFill>> fillFromPaper({
       if (vUpdated != null) {
         await pItems.save(vUpdated);
         pUndo?.add(() => pItems.save(vMatch));
+        rDone.add(PaperFill.subscriptionContract);
+      }
+      final vLinks = contractLinksFromJson(pSettings.rawSetting(contractLinksKey));
+      if (vLinks[vMatch.id] != pPaper.id) {
+        final vBefore = pSettings.rawSetting(contractLinksKey);
+        await pSettings.setRawSetting(contractLinksKey, {...vLinks, vMatch.id: pPaper.id});
+        pUndo?.add(() => pSettings.setRawSetting(contractLinksKey, vBefore));
         rDone.add(PaperFill.subscriptionContract);
       }
     }

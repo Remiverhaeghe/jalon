@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Abonnements : sous le filtre « Abonnements », une carte compte les contrats gardés (« 3 / 12 », feu vert si tous, orange sinon) et nomme les abonnements qui n'ont pas le leur ; un contrat importé se relie tout seul à l'abonnement du même fournisseur (annulable).
 - Abonnements : un nouveau papier « Contrat d'abonnement » se reconnaît à l'import et complète tout seul l'abonnement du même fournisseur (préavis, rythme de paiement, référence, sans toucher à ce qui est déjà saisi, avec « Annuler »). L'étagère des contrats s'affiche sous le filtre « Abonnements » de l'accueil.
 - Bilans : un écran « À renouveler dans l'année » classe par urgence (feu rouge, orange, vert) les renouvellements, préavis, fins de garantie, fins de promotion et fins de vie, avec la démarche à faire et les jours qui restent.
 - Voyages : un « Mode départ » par voyage, lisible hors ligne, avec les pièces d'identité des voyageurs, les réservations (à payer d'abord) et les numéros utiles selon la zone, qu'un geste recopie.
