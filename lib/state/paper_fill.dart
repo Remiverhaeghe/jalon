@@ -481,11 +481,11 @@ Future<Set<PaperFill>> fillFromPaper({
       rDone.add(PaperFill.pension);
     }
   }
-  final vContract = pReading.subscriptionContract;
-  if (pItems != null && pPaper.kind == PaperKind.subscriptionContract && vContract != null) {
-    final vMatch = matchSubscriptionByVendor(pItems.allItems, vContract.vendor);
+  final vSubscription = pReading.subscriptionContract;
+  if (pItems != null && pPaper.kind == PaperKind.subscriptionContract && vSubscription != null) {
+    final vMatch = matchSubscriptionByVendor(pItems.allItems, vSubscription.vendor);
     if (vMatch != null) {
-      final vUpdated = _withContract(vMatch, vContract.guess);
+      final vUpdated = _withContract(vMatch, vSubscription.guess);
       if (vUpdated != null) {
         await pItems.save(vUpdated);
         pUndo?.add(() => pItems.save(vMatch));
