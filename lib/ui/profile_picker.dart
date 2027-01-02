@@ -5,6 +5,7 @@ import '../logic/people.dart' show formatFrenchDate, parseFrenchDate;
 import '../logic/profiles.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
+import '../state/relative_setup.dart';
 import '../state/settings_controller.dart';
 
 /// Ouvre la fiche d'un proche ([profile] nul pour en ajouter un) : enregistrer, ou le retirer, ses
@@ -34,15 +35,17 @@ Future<void> editProfile(
     items.view = settings.profileView;
   } else if (vForm.action == 'save' && vForm.hasName) {
     final vId = profile?.id ?? 'p${items.now.microsecondsSinceEpoch}';
-    await settings.setProfile(
-      Profile.named(
-        id: vId,
-        lastName: vForm.lastName,
-        firstName: vForm.firstName,
-        relation: vForm.relation,
-        birthDate: parseFrenchDate(vForm.birth),
-      ),
+    final vSaved = Profile.named(
+      id: vId,
+      lastName: vForm.lastName,
+      firstName: vForm.firstName,
+      relation: vForm.relation,
+      birthDate: parseFrenchDate(vForm.birth),
     );
+    await settings.setProfile(vSaved);
+    if (profile == null && papers != null) {
+      await setUpRelative(pSettings: settings, pPapers: papers, pProfile: vSaved);
+    }
     if (profile == null) {
       final vView = ProfileView.only(vId);
       items.view = vView;

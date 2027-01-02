@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Proches : ajouter un proche depuis l'accueil crée aussi tout seul son dossier de papiers à son nom et sa fiche contact préremplie (nom, prénom, naissance, lien), sans doublon ni rien écraser.
 - Abonnements : un nouveau papier « Contrat d'abonnement » se reconnaît à l'import et complète tout seul l'abonnement du même fournisseur (préavis, rythme de paiement, référence, sans toucher à ce qui est déjà saisi, avec « Annuler »). L'étagère des contrats s'affiche sous le filtre « Abonnements » de l'accueil.
 - Bilans : un écran « À renouveler dans l'année » classe par urgence (feu rouge, orange, vert) les renouvellements, préavis, fins de garantie, fins de promotion et fins de vie, avec la démarche à faire et les jours qui restent.
 - Voyages : un « Mode départ » par voyage, lisible hors ligne, avec les pièces d'identité des voyageurs, les réservations (à payer d'abord) et les numéros utiles selon la zone, qu'un geste recopie.
