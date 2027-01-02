@@ -146,9 +146,7 @@ void main() {
 
   test('une attestation d\'assurance automobile se distingue de celle de la maison', () {
     expect(
-      readPaperKind(
-        plainText('Attestation d\'assurance automobile, carte verte, véhicule assuré'),
-      ),
+      readPaperKind(plainText('Attestation d\'assurance automobile, carte verte, véhicule assuré')),
       PaperKind.carInsurance,
     );
     expect(
