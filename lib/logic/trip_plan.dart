@@ -122,6 +122,7 @@ class TripExpense {
     this.planned = false,
     this.currency = '',
     this.foreignCents = 0,
+    this.proof,
   });
 
   final String id;
@@ -138,6 +139,21 @@ class TripExpense {
   /// Le montant dans cette devise, en centièmes ; [cents] en est la conversion en euros.
   final int foreignCents;
 
+  /// Le nom du fichier du ticket (photo ou PDF), rangé chiffré chez l'appli ; null sans ticket.
+  final String? proof;
+
+  /// La même dépense avec le ticket [pProof], ou sans ticket quand il est nul.
+  TripExpense withProof(String? pProof) => TripExpense(
+    id: id,
+    label: label,
+    cents: cents,
+    paidBy: paidBy,
+    planned: planned,
+    currency: currency,
+    foreignCents: foreignCents,
+    proof: pProof,
+  );
+
   TripExpense copyWith({String? label, int? cents, String? paidBy, bool? planned}) => TripExpense(
     id: id,
     label: label ?? this.label,
@@ -146,6 +162,7 @@ class TripExpense {
     planned: planned ?? this.planned,
     currency: currency,
     foreignCents: foreignCents,
+    proof: proof,
   );
 
   Map<String, Object?> toJson() => {
@@ -156,6 +173,7 @@ class TripExpense {
     if (planned) 'planned': true,
     if (currency.isNotEmpty) 'cur': currency,
     if (currency.isNotEmpty) 'fc': foreignCents,
+    if (proof != null) 'proof': proof,
   };
 
   static TripExpense? fromJson(Object? pJson) {
@@ -178,6 +196,9 @@ class TripExpense {
       planned: pJson['planned'] == true,
       currency: pJson['cur'] is String ? pJson['cur']! as String : '',
       foreignCents: pJson['fc'] is int ? pJson['fc']! as int : 0,
+      proof: pJson['proof'] is String && (pJson['proof']! as String).isNotEmpty
+          ? pJson['proof']! as String
+          : null,
     );
   }
 }
