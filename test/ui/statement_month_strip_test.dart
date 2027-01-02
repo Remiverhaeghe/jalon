@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:jalon/ui/statement_month_strip.dart';
 
 import '../support/localized.dart';
 
 void main() {
+  setUpAll(() => initializeDateFormatting('fr'));
+
   testWidgets('la frise montre les mois, grise celui qui manque, et renvoie le choix', (
     pTester,
   ) async {
