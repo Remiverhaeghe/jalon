@@ -2,6 +2,7 @@ import '../logic/car.dart';
 import '../logic/car_paper_reader.dart';
 import '../logic/net_worth.dart';
 import '../logic/savings_statement_reader.dart';
+import 'holdings_store.dart';
 import 'settings_controller.dart';
 
 bool _sameDay(DateTime pA, DateTime pB) =>
