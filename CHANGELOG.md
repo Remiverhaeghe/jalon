@@ -4,6 +4,10 @@
 
 ### Ajouté
 
+- Crédits : un prélèvement de crédit vu sur plusieurs mois de relevés, sans crédit suivi en face (« Un prélèvement de crédit de 512 € par mois est vu sur vos relevés »), s'annonce en tête de l'écran avec un bouton pour importer le tableau d'amortissement.
+- Bulletins : la part du SMIC écrite sur le bulletin (« 124,5 % SMIC ») se lit et s'affiche dans « Mon emploi ».
+- Crédits : un tableau d'amortissement ou un contrat de prêt importé est maintenant rangé comme « Crédit » (dans l'arborescence « Argent », gardé sans limite) et se retrouve en pastilles en haut de l'écran Crédits.
+- Maison : les quittances, factures d'énergie et de téléphone et attestations d'assurance se retrouvent en pastilles en haut de l'onglet Maison.
 - Crédits : un bouton « Importer un tableau ou un contrat » en tête de l'écran et dans « Ajouter un crédit » : le crédit se remplit tout seul d'après le tableau d'amortissement ou le contrat (avec « Annuler »), la saisie à la main reste en secours.
 - Documents gardés : « Mon emploi », « Relevés », le patrimoine, la retraite et les impôts montrent en haut leurs propres documents (bulletins et contrat, relevés, assurances vie, relevés de retraite, avis d'impôt) en pastilles à ouvrir d'un toucher, en plus du dossier Papiers.
 - Onglet Argent : « Mon emploi » a sa propre entrée, en premier : le poste, la convention, le taux d'activité et les bulletins s'y affichent en visuel et se mettent à jour dès qu'un bulletin est importé.

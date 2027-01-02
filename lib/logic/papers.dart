@@ -18,6 +18,7 @@ enum PaperKind {
   employmentContract(PaperCadence.once),
   identity(PaperCadence.once),
   investmentSheet(PaperCadence.once),
+  loan(PaperCadence.once),
   other(PaperCadence.once);
 
   const PaperKind(this.cadence);

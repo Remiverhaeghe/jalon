@@ -6,6 +6,7 @@ import '../logic/due.dart';
 import '../logic/loan_alert.dart';
 import '../logic/loans.dart';
 import '../logic/money.dart';
+import '../logic/papers.dart';
 import '../logic/profiles.dart';
 import '../logic/statement.dart' show parseSignedCents;
 import '../net/pc_link.dart';
@@ -15,7 +16,9 @@ import '../state/settings_controller.dart';
 import '../storage/pc_bridge_store.dart';
 import 'borne_mark.dart';
 import 'borrowing_card.dart';
+import 'loan_debits_card.dart';
 import 'paper_import.dart';
+import 'paper_shelf.dart';
 
 /// Crédits suivis à la main : capital restant, fin, intérêts payés, et deux simulations (rembourser
 /// une somme d'avance, racheter à un autre taux). Tout reste sur le téléphone.
@@ -170,6 +173,17 @@ class LoansScreen extends StatelessWidget {
                     label: Text(vTexts.loansAddImport),
                   ),
                 ),
+              if (papers != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                  child: PaperShelf(
+                    papers: papers!,
+                    view: settings.profileView,
+                    kinds: const {PaperKind.loan},
+                  ),
+                ),
+              if (papers != null)
+                LoanDebitsCard(papers: papers!, loans: vAll, onImport: () => _add(pContext)),
               if (vAll.isEmpty)
                 EmptyNote(
                   text: vTexts.loansEmpty,
