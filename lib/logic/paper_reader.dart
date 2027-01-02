@@ -472,9 +472,9 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
             : (vCar != null && vUnsure
                   ? PaperKind.carPaper
                   : (vSavings != null &&
-                      (vUnsure ||
-                          vRead == PaperKind.savingsStatement ||
-                          vRead == PaperKind.bankStatement)
+                            (vUnsure ||
+                                vRead == PaperKind.savingsStatement ||
+                                vRead == PaperKind.bankStatement)
                         ? PaperKind.savingsStatement
                         : vRead)));
   final vPeriod = readPaperPeriod(vPlain);
