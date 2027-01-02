@@ -41,14 +41,14 @@ class _ProfilePickerState extends State<ProfilePicker> {
   }
 
   Future<void> _edit(Profile? pProfile) async {
-    final vResult = await showDialog<(String, String, String)>(
+    final vForm = await showDialog<_ProfileForm>(
       context: context,
       builder: (pDialog) => _ProfileDialog(profile: pProfile),
     );
-    final vAction = vResult?.$1;
-    final vNewName = vResult?.$2.trim() ?? '';
-    final vBirth = parseFrenchDate(vResult?.$3 ?? '');
-    if (vAction == 'remove' && pProfile != null) {
+    if (vForm == null) {
+      return;
+    }
+    if (vForm.action == 'remove' && pProfile != null) {
       await widget.items.replaceAll(reassignOwner(widget.items.allItems, pProfile.id));
       final vPapers = widget.papers;
       if (vPapers != null) {
@@ -58,9 +58,17 @@ class _ProfilePickerState extends State<ProfilePicker> {
       }
       await widget.settings.removeProfile(pProfile.id);
       widget.items.view = widget.settings.profileView;
-    } else if (vAction == 'save' && vNewName.isNotEmpty) {
+    } else if (vForm.action == 'save' && vForm.hasName) {
       final vId = pProfile?.id ?? 'p${widget.items.now.microsecondsSinceEpoch}';
-      await widget.settings.setProfile(Profile(id: vId, name: vNewName, birthDate: vBirth));
+      await widget.settings.setProfile(
+        Profile.named(
+          id: vId,
+          lastName: vForm.lastName,
+          firstName: vForm.firstName,
+          relation: vForm.relation,
+          birthDate: parseFrenchDate(vForm.birth),
+        ),
+      );
       if (pProfile == null) {
         await _choose(ProfileView.only(vId));
       }
@@ -138,18 +146,54 @@ class _ProfileDialog extends StatefulWidget {
   State<_ProfileDialog> createState() => _ProfileDialogState();
 }
 
+class _ProfileForm {
+  const _ProfileForm(this.action, this.lastName, this.firstName, this.relation, this.birth);
+
+  final String action;
+  final String lastName;
+  final String firstName;
+  final ProfileRelation relation;
+  final String birth;
+
+  bool get hasName => lastName.trim().isNotEmpty || firstName.trim().isNotEmpty;
+}
+
+/// Le lien d'un proche, dit avec les mots des fiches.
+String profileRelationLabel(AppLocalizations pTexts, ProfileRelation pRelation) =>
+    switch (pRelation) {
+      ProfileRelation.spouse => pTexts.peopleRoleSpouse,
+      ProfileRelation.child => pTexts.peopleRoleChild,
+      ProfileRelation.sibling => pTexts.peopleRoleSibling,
+      ProfileRelation.parent => pTexts.peopleRoleParent,
+      ProfileRelation.other => pTexts.peopleRoleOther,
+    };
+
 class _ProfileDialogState extends State<_ProfileDialog> {
-  late final _name = TextEditingController(text: widget.profile?.name ?? '');
+  // Un proche créé avant la saisie en deux champs garde son nom entier dans le prénom : rien ne
+  // se perd, et le nom se corrige à la main.
+  late final _last = TextEditingController(text: widget.profile?.lastName ?? '');
+  late final _first = TextEditingController(
+    text: widget.profile == null
+        ? ''
+        : (widget.profile!.lastName.isEmpty && widget.profile!.firstName.isEmpty
+              ? widget.profile!.name
+              : widget.profile!.firstName),
+  );
   late final _birth = TextEditingController(
     text: widget.profile?.birthDate == null ? '' : formatFrenchDate(widget.profile!.birthDate!),
   );
+  late ProfileRelation _relation = widget.profile?.relation ?? ProfileRelation.other;
 
   @override
   void dispose() {
-    _name.dispose();
+    _last.dispose();
+    _first.dispose();
     _birth.dispose();
     super.dispose();
   }
+
+  _ProfileForm _form(String pAction) =>
+      _ProfileForm(pAction, _last.text, _first.text, _relation, _birth.text);
 
   @override
   Widget build(BuildContext pContext) {
@@ -164,10 +208,32 @@ class _ProfileDialogState extends State<_ProfileDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             TextField(
-              key: const Key('profile-name'),
-              controller: _name,
+              key: const Key('profile-last'),
+              controller: _last,
               autofocus: true,
-              decoration: InputDecoration(labelText: vTexts.profileName),
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(labelText: vTexts.peopleLastName),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const Key('profile-first'),
+              controller: _first,
+              textCapitalization: TextCapitalization.words,
+              decoration: InputDecoration(labelText: vTexts.peopleFirstName),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<ProfileRelation>(
+              key: const Key('profile-relation'),
+              initialValue: _relation,
+              decoration: InputDecoration(labelText: vTexts.peopleRole),
+              items: [
+                for (final vRelation in ProfileRelation.values)
+                  DropdownMenuItem(
+                    value: vRelation,
+                    child: Text(profileRelationLabel(vTexts, vRelation)),
+                  ),
+              ],
+              onChanged: (pRelation) => setState(() => _relation = pRelation ?? _relation),
             ),
             const SizedBox(height: 8),
             TextField(
@@ -187,13 +253,13 @@ class _ProfileDialogState extends State<_ProfileDialog> {
         if (vProfile != null)
           TextButton(
             key: const Key('profile-remove'),
-            onPressed: () => Navigator.of(pContext).pop(('remove', _name.text, _birth.text)),
+            onPressed: () => Navigator.of(pContext).pop(_form('remove')),
             child: Text(vTexts.profileRemove),
           ),
         TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.cancel)),
         FilledButton(
           key: const Key('profile-save'),
-          onPressed: () => Navigator.of(pContext).pop(('save', _name.text, _birth.text)),
+          onPressed: () => Navigator.of(pContext).pop(_form('save')),
           child: Text(vTexts.save),
         ),
       ],

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/contact_role.dart';
 import 'package:jalon/logic/profiles.dart';
 import 'package:jalon/state/my_name_store.dart';
 import 'package:jalon/state/owner_filing.dart';
@@ -46,5 +47,49 @@ void main() {
 
     expect(vSettings.profiles, isEmpty);
     expect(vFolder.ownerId, Profile.meId);
+  });
+
+  test('un contact (conseillère, locataire) ne crée ni proche ni dossier', () async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setMyName('Alice Exemple');
+    final vPapers = await _papers();
+
+    final vFiling = await ownerForName(
+      vSettings,
+      vPapers,
+      'Léa Fictive',
+      pContact: ContactKind.banker,
+    );
+
+    expect(vFiling.contact, ContactKind.banker);
+    expect(vFiling.created, isNull);
+    expect(vSettings.profiles, isEmpty);
+    expect(vPapers.folders, isEmpty);
+  });
+
+  test('mon nom reste le mien même quand un mot de rôle l\'entoure', () async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setMyName('Alice Exemple');
+    final vPapers = await _papers();
+
+    final vFiling = await ownerForName(
+      vSettings,
+      vPapers,
+      'Alice Exemple',
+      pContact: ContactKind.tenant,
+    );
+
+    expect(vFiling.contact, isNull);
+    expect(vFiling.ownerId, Profile.meId);
+  });
+
+  test('sans « Qui suis-je ? », un contact reste un contact', () async {
+    final vPapers = await _papers();
+
+    final vFiling = await ownerForName(null, vPapers, 'Léa Fictive', pContact: ContactKind.banker);
+
+    expect(vFiling.contact, ContactKind.banker);
   });
 }

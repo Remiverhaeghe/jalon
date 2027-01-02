@@ -13,6 +13,7 @@ import 'loan_schedule_reader.dart';
 import 'life_insurance_costs_reader.dart';
 import 'life_insurance_reader.dart';
 import 'car_paper_reader.dart';
+import 'contact_role.dart';
 import 'paper_contact.dart';
 import 'paper_person.dart';
 import 'papers.dart';
@@ -205,6 +206,7 @@ class PaperReading {
     this.person,
     this.carPaper,
     this.savings,
+    this.personKind,
     this.people = const [],
     this.contact,
     this.tax,
@@ -279,6 +281,10 @@ class PaperReading {
 
   /// Relevé de PEA, compte-titres, PEE, PERCO ou PER : produit, valeur totale et date.
   final SavingsStatement? savings;
+
+  /// Rôle de [person] quand le papier dit que ce n'est pas quelqu'un du foyer (conseillère de la
+  /// banque, locataire, notaire) : elle a une fiche contact, jamais un dossier ni un profil.
+  final ContactKind? personKind;
 
   /// Les noms lus (deux au plus) : un papier à deux noms se range chez les deux personnes.
   final List<String> people;
@@ -481,14 +487,22 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
                         : vRead)));
   final vPeriod = readPaperPeriod(vPlain);
   final vFolderId = readPaperFolder(vPlain, pFolders);
+  final vPerson = vFolderId == null ? readPaperPerson(pText) : null;
 
   return PaperReading(
     kind: vKind,
     period: vPeriod == null || vKind == null ? vPeriod : periodOf(vPeriod, vKind.cadence),
     folderId: vFolderId,
-    person: vFolderId == null ? readPaperPerson(pText) : null,
     carPaper: vKind == PaperKind.carPaper ? vCar : null,
     savings: vKind == PaperKind.savingsStatement ? vSavings : null,
+    person: vPerson,
+    personKind: vPerson == null
+        ? null
+        : contactKindOf(
+            pText.split(RegExp(r'\r?\n')).map(plainText).toList(),
+            vPerson,
+            pKind: vKind,
+          ),
     people: readPaperPeople(pText),
     contact: switch (readPaperContact(pText)) {
       final PaperContact vContact when !vContact.isEmpty => vContact,
