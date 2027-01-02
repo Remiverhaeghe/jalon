@@ -157,3 +157,12 @@ Future<int> addPrescriptionReminder(
       ),
   ]);
 }
+
+/// Range une démarche datée dans le dossier de [pPerson], sans doublon de titre. Vrai si elle a
+/// été ajoutée.
+Future<bool> addDatedTodo(
+  PapersController pPapers,
+  Profile pPerson,
+  String pTitle,
+  DateTime pDue,
+) async => await _addTodos(pPapers, pPerson, [(pTitle, TodoKind.appointment, pDue)]) > 0;

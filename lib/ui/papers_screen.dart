@@ -5,7 +5,6 @@ import '../logic/due.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/folder_groups.dart';
 import '../logic/paper_tree.dart';
-import '../logic/procedures.dart';
 import '../logic/papers.dart';
 import '../logic/profiles.dart';
 import '../net/pc_link.dart';
@@ -17,21 +16,20 @@ import '../state/viewed_folder.dart';
 import '../state/weekly_send_runner.dart';
 import '../storage/file_sharer.dart';
 import '../storage/pc_bridge_store.dart';
-import '../storage/proof_store.dart';
 import '../storage/weekly_send_store.dart';
 import 'child_vaccines_action.dart';
-import 'prescription_dialog.dart';
 import 'retention_section.dart';
 import 'classeur_import_dialog.dart';
+import 'folder_card.dart';
 import 'folder_screen.dart';
 import 'paper_import.dart';
 import 'papers_dashboard.dart';
 import 'paper_category_text.dart';
-import 'paper_text.dart';
 import 'profile_picker.dart';
 import 'payslips_screen.dart';
 import 'year_summary_screen.dart';
 import 'people_screen.dart';
+import 'person_actions.dart';
 import 'borne_mark.dart';
 import 'ratio_chip.dart';
 
@@ -111,34 +109,7 @@ class PapersScreen extends StatelessWidget {
   Widget _prescriptionButton(BuildContext pContext, AppLocalizations pTexts, Profile pPerson) =>
       FilledButton.tonalIcon(
         key: const Key('child-prescription'),
-        onPressed: () async {
-          final vMessenger = ScaffoldMessenger.of(pContext);
-          final vProofs = papers.proofs;
-          final vAsked = await askPrescriptionChoice(
-            pContext,
-            pPerson.name,
-            pNow: papers.now,
-            pReadPhoto: vProofs == null
-                ? null
-                : (pCamera) =>
-                      vProofs.readPhoto(pCamera ? ProofSource.camera : ProofSource.gallery),
-          );
-          if (vAsked == null) {
-            return;
-          }
-          final vAdded = await addPrescriptionReminder(
-            pTexts,
-            papers,
-            pPerson,
-            vAsked.label,
-            vAsked.months,
-            pRenewals: vAsked.renewals,
-            pStart: vAsked.start,
-          );
-          vMessenger.showSnackBar(
-            SnackBar(content: Text(pTexts.prescriptionAdded(vAdded, pPerson.name))),
-          );
-        },
+        onPressed: () => askPrescriptionFor(pContext, papers, pPerson),
         icon: const Icon(Icons.medication_outlined),
         label: Text(
           pPerson.id == Profile.meId
@@ -279,31 +250,6 @@ class PapersScreen extends StatelessWidget {
     }
   }
 
-  Future<void> _newProcedure(BuildContext pContext) async {
-    final vTexts = AppLocalizations.of(pContext);
-    final vId = await showDialog<ProcedureId>(
-      context: pContext,
-      builder: (pDialog) => SimpleDialog(
-        title: Text(vTexts.procTitle),
-        children: [
-          for (final vProcedure in ProcedureId.values)
-            SimpleDialogOption(
-              key: Key('procedure-${vProcedure.name}'),
-              onPressed: () => Navigator.pop(pDialog, vProcedure),
-              child: Text(procedureName(vTexts, vProcedure)),
-            ),
-        ],
-      ),
-    );
-    if (vId == null) {
-      return;
-    }
-    final vFolder = await papers.addFolder(procedureName(vTexts, vId));
-    for (final vStep in procedureSteps[vId]!) {
-      await papers.addTodo(vFolder.id, vStep.kind, procedureStepLabel(vTexts, vStep.key));
-    }
-  }
-
   /// Le choix de la personne, en haut de l'écran, quand les réglages et les éléments sont là.
   Widget? _picker() {
     final vSettings = settings;
@@ -311,7 +257,7 @@ class PapersScreen extends StatelessWidget {
 
     return vSettings == null || vItems == null
         ? null
-        : ProfilePicker(settings: vSettings, items: vItems, papers: papers);
+        : ProfilePicker(settings: vSettings, items: vItems, papers: papers, showAdd: false);
   }
 
   /// Deux compteurs en fraction : papiers là sur papiers attendus, démarches faites sur démarches
@@ -431,10 +377,16 @@ class PapersScreen extends StatelessWidget {
           ),
         ),
         IconButton.filledTonal(
-          key: const Key('new-procedure'),
-          icon: const Icon(Icons.playlist_add_check),
-          tooltip: pTexts.procTitle,
-          onPressed: () => _newProcedure(pContext),
+          key: const Key('open-person-actions'),
+          icon: const Icon(Icons.badge_outlined),
+          tooltip: pTexts.personActionsOpen,
+          onPressed: () => showPersonActions(
+            pContext,
+            papers: papers,
+            settings: settings,
+            items: items,
+            adult: _viewedAdult(pTexts) ?? Profile(id: Profile.meId, name: pTexts.profileMe),
+          ),
         ),
         if (settings case final SettingsController vSettings)
           IconButton.filledTonal(
@@ -520,15 +472,6 @@ class PapersScreen extends StatelessWidget {
               ?vPicker,
               _actionBar(pContext, vTexts),
               if (vChild != null) _vaccineButton(pContext, vTexts, vChild),
-              if (vChild == null)
-                if (_viewedAdult(vTexts) case final Profile vAdult)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: _prescriptionButton(pContext, vTexts, vAdult),
-                    ),
-                  ),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
                 child: FilledButton.icon(
@@ -547,11 +490,10 @@ class PapersScreen extends StatelessWidget {
               for (final vGroup in vGroups) ...[
                 if (vGroups.length > 1) _groupHeader(pContext, vTexts, vGroup.ownerId),
                 for (final vFolder in vGroup.folders)
-                  ListTile(
+                  FolderCard(
                     key: Key('folder-${vFolder.id}'),
+                    name: vFolder.name,
                     onLongPress: settings == null ? null : () => _moveFolder(pContext, vFolder),
-                    leading: const Icon(Icons.folder_outlined),
-                    title: Text(vFolder.name),
                     subtitle: _typePills(vTexts, vFolder.id),
                     trailing: _folderCounts(vTexts, vFolder.id),
                     onTap: () => Navigator.of(pContext).push(

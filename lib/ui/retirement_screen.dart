@@ -9,15 +9,19 @@ import '../state/retirement_store.dart';
 import '../state/settings_controller.dart';
 import 'figure_row.dart';
 import 'paper_shelf.dart';
+import 'retirement_guide.dart';
+import 'rights_screen.dart' show launchSource;
 
 /// Retraite : on saisit le revenu, la pension de la simulation, les années restantes et l'épargne
 /// déjà faite ; l'écran donne le taux de remplacement avec un feu, l'écart, le capital visé et le
 /// versement mensuel. Tout reste sur le téléphone.
 class RetirementScreen extends StatefulWidget {
-  const RetirementScreen({super.key, required this.settings, this.papers});
+  const RetirementScreen({super.key, required this.settings, this.papers, this.now, this.launcher});
 
   final SettingsController settings;
   final PapersController? papers;
+  final DateTime? now;
+  final Future<bool> Function(Uri pUri)? launcher;
 
   @override
   State<RetirementScreen> createState() => _RetirementScreenState();
@@ -26,8 +30,13 @@ class RetirementScreen extends StatefulWidget {
 class _RetirementScreenState extends State<RetirementScreen> {
   late final _income = TextEditingController(text: _initial((pPlan) => pPlan.incomeCents));
   late final _pension = TextEditingController(text: _initial((pPlan) => pPlan.pensionCents));
+  DateTime get _now => widget.now ?? widget.papers?.now ?? DateTime.now();
+
   late final _years = TextEditingController(
-    text: widget.settings.retirementPlan?.yearsLeft.toString() ?? '',
+    text:
+        (widget.settings.retirementPlan?.yearsLeft ?? retirementYearsLeft(widget.settings, _now))
+            ?.toString() ??
+        '',
   );
   late final _saved = TextEditingController(text: _initial((pPlan) => pPlan.savedCents));
 
@@ -88,6 +97,12 @@ class _RetirementScreenState extends State<RetirementScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              RetirementGuide(
+                settings: widget.settings,
+                papers: widget.papers,
+                now: _now,
+                launcher: widget.launcher ?? launchSource,
+              ),
               if (widget.papers != null) ...[
                 PaperShelf(papers: widget.papers!, kinds: const {PaperKind.pensionStatement}),
                 const SizedBox(height: 12),
