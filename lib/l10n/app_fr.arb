@@ -2542,6 +2542,7 @@
   "@equipmentRow": {"placeholders": {"name": {"type": "String"}, "year": {"type": "String"}, "years": {"type": "int"}}},
   "equipmentHint": "L'âge seul ne dit pas qu'un équipement va lâcher : c'est une raison d'y penser avant la panne.",
   "renewalTitle": "À renouveler dans l'année",
+  "contractKeeperTitle": "Contrats gardés",
   "renewalEmpty": "Rien ne se termine dans l'année",
   "renewalDays": "{count} j",
   "@renewalDays": {"placeholders": {"count": {"type": "int"}}},

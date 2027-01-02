@@ -57,6 +57,7 @@ import 'home_menu_bar.dart';
 import 'incidents_screen.dart';
 import 'claims_screen.dart';
 import 'meters_screen.dart';
+import 'contract_keeper_card.dart';
 import 'storage_alert_card.dart';
 import '../storage/proof_store.dart';
 
@@ -602,6 +603,8 @@ class _BodyState extends State<_Body> {
         if (vAllEvents.isEmpty && items.stopped.isEmpty)
           EmptyNote(title: vTexts.homeEmptyTitle, text: vTexts.homeEmptyBody),
         if (items.items.length >= _filterThreshold) ..._filters(vTexts),
+        if (_family == DueFamily.subscription && widget.papers != null && widget.settings != null)
+          ContractKeeperCard(items: items, papers: widget.papers!, settings: widget.settings!),
         if (_family == DueFamily.subscription && widget.papers != null)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
