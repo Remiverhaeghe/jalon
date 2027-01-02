@@ -32,9 +32,5 @@ List<PeopleAlert> peopleAlerts(List<Person> pPeople, List<PaperFolder> pFolders)
         vPerson.displayName.isNotEmpty &&
         vPerson.phone.trim().isEmpty &&
         vPerson.mobile.trim().isEmpty)
-      PeopleAlert(
-        kind: PeopleAlertKind.contactNoPhone,
-        id: vPerson.id,
-        name: vPerson.displayName,
-      ),
+      PeopleAlert(kind: PeopleAlertKind.contactNoPhone, id: vPerson.id, name: vPerson.displayName),
 ];

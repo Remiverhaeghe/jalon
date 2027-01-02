@@ -4,12 +4,7 @@ import 'package:jalon/logic/people.dart';
 import 'package:jalon/logic/people_alerts.dart';
 
 void main() {
-  const vBanker = Person(
-    id: 'b',
-    role: PersonRole.banker,
-    lastName: 'Exemple',
-    firstName: 'Alice',
-  );
+  const vBanker = Person(id: 'b', role: PersonRole.banker, lastName: 'Exemple', firstName: 'Alice');
 
   test('un contact sans aucun téléphone est signalé, avec un portable il ne l\'est plus', () {
     final vAlerts = peopleAlerts([vBanker], const []);
