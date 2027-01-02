@@ -9,6 +9,7 @@ import '../logic/import_report.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/money.dart';
 import '../logic/activity_log.dart';
+import '../logic/contact_role.dart';
 import '../logic/paper_contact.dart';
 import '../logic/paper_reader.dart';
 import '../logic/owner_match.dart';
@@ -74,20 +75,25 @@ Future<List<Profile>> _autoFolders(
   SettingsController? pSettings,
   ItemsController? pItems,
 ) async {
-  final vMade = <String, PaperFolder>{};
+  final vMade = <String, PaperFolder?>{};
   final vCreated = <Profile>[];
   for (final vRow in pRows.where((pRow) => pRow.paper == null)) {
     final vName = vRow.reading.person;
     PaperFolder? vFolder;
-    if (vName != null) {
+    if (vName != null && vMade.containsKey(vName)) {
       vFolder = vMade[vName];
-      if (vFolder == null) {
-        final vFiling = await ownerForName(pSettings, pPapers, vName);
-        if (vFiling.created != null) {
-          vCreated.add(vFiling.created!);
-        }
+    } else if (vName != null) {
+      final vFiling = await ownerForName(
+        pSettings,
+        pPapers,
+        vName,
+        pContact: vRow.reading.personKind,
+      );
+      if (vFiling.created != null) {
+        vCreated.add(vFiling.created!);
+      }
+      if (vFiling.contact == null) {
         vFolder = await pPapers.addFolder(vName, pOwnerId: vFiling.ownerId);
-        vMade[vName] = vFolder;
         if (pSettings != null) {
           await fillContact(
             pSettings,
@@ -96,9 +102,22 @@ Future<List<Profile>> _autoFolders(
             vRow.reading.contact ?? const PaperContact(),
           );
         }
+      } else if (pSettings != null) {
+        // Un contact (conseillère, locataire…) : une fiche sans coordonnées, qui ne trie rien.
+        // L'adresse lue sous la salutation est celle du destinataire, pas la sienne.
+        await fillContact(
+          pSettings,
+          pPapers.newId,
+          vName,
+          const PaperContact(),
+          pRole: personRoleOf(vFiling.contact!),
+        );
       }
-    } else {
-      // Sans nom lu : le papier va chez la personne affichée à l'écran (« moi » en vue « tous »)
+      vMade[vName] = vFolder;
+    }
+    if (vFolder == null) {
+      // Sans nom lu, ou pour un contact : le papier va chez la personne affichée à l'écran
+      // (« moi » en vue « tous »)
       if (pPapers.folders.isEmpty) {
         await ensureFirstFolder(pPapers, pTexts, pItems);
       }

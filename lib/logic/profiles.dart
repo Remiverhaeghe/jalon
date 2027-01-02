@@ -1,9 +1,35 @@
 import 'item.dart';
 
+/// Lien d'un proche avec « moi » : il sert à ranger et à afficher, jamais à deviner un titulaire.
+enum ProfileRelation { spouse, child, sibling, parent, other }
+
 /// Un proche dont on suit aussi les papiers et les échéances (un frère, un parent). « Moi » n'est
 /// pas rangé : c'est le profil de départ, d'identifiant vide, qui reçoit tout ce qui existait avant.
 class Profile {
-  const Profile({required this.id, required this.name, this.birthDate});
+  const Profile({
+    required this.id,
+    required this.name,
+    this.birthDate,
+    this.lastName = '',
+    this.firstName = '',
+    this.relation,
+  });
+
+  /// Un proche saisi en deux champs (nom, prénom) avec son lien ; [name] est « Prénom Nom ».
+  factory Profile.named({
+    required String id,
+    required String lastName,
+    required String firstName,
+    ProfileRelation? relation,
+    DateTime? birthDate,
+  }) => Profile(
+    id: id,
+    name: [firstName.trim(), lastName.trim()].where((pPart) => pPart.isNotEmpty).join(' '),
+    lastName: lastName.trim(),
+    firstName: firstName.trim(),
+    relation: relation,
+    birthDate: birthDate,
+  );
 
   /// Identifiant du profil « moi » : vide, pour que les données d'avant les profils s'y rattachent
   /// sans migration.
@@ -11,6 +37,13 @@ class Profile {
 
   final String id;
   final String name;
+
+  /// Nom et prénom saisis à part ; vides pour un proche créé avant la saisie en deux champs.
+  final String lastName;
+  final String firstName;
+
+  /// Lien avec « moi » ; null pour un proche créé avant qu'on le demande.
+  final ProfileRelation? relation;
 
   /// Date de naissance d'un enfant : sans elle, le profil est celui d'un adulte.
   final DateTime? birthDate;
@@ -20,6 +53,9 @@ class Profile {
   Map<String, Object?> toJson() => {
     'id': id,
     'name': name,
+    if (lastName.isNotEmpty) 'last': lastName,
+    if (firstName.isNotEmpty) 'first': firstName,
+    if (relation != null) 'relation': relation!.name,
     if (birthDate != null) 'birth': dateToJson(birthDate!),
   };
 
@@ -33,7 +69,16 @@ class Profile {
       return null;
     }
 
-    return Profile(id: vId, name: vName.trim(), birthDate: dateFromJson(pJson['birth']));
+    String text(String pKey) => pJson[pKey] is String ? (pJson[pKey]! as String).trim() : '';
+
+    return Profile(
+      id: vId,
+      name: vName.trim(),
+      lastName: text('last'),
+      firstName: text('first'),
+      relation: ProfileRelation.values.asNameMap()[pJson['relation']],
+      birthDate: dateFromJson(pJson['birth']),
+    );
   }
 }
 
