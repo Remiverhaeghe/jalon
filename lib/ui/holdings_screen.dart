@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/papers.dart';
+import '../state/papers_controller.dart';
+import 'paper_shelf.dart';
 import '../logic/advances.dart';
 import '../logic/diversification.dart';
 import '../logic/due.dart';
@@ -26,9 +29,16 @@ import 'product_sheets_section.dart';
 /// Patrimoine saisi à la main : comptes et placements, disponible ou bloqué, et le net après les
 /// crédits suivis. Tout reste sur le téléphone.
 class HoldingsScreen extends StatelessWidget {
-  const HoldingsScreen({super.key, required this.settings, required this.now, this.sharer});
+  const HoldingsScreen({
+    super.key,
+    required this.settings,
+    required this.now,
+    this.sharer,
+    this.papers,
+  });
 
   final SettingsController settings;
+  final PapersController? papers;
   final DateTime now;
 
   /// Feuille de partage de l'export CSV ; sans elle, le bouton d'export est absent.
@@ -159,6 +169,14 @@ class HoldingsScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
             children: [
+              if (papers != null)
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: PaperShelf(
+                    papers: papers!,
+                    kinds: const {PaperKind.lifeInsurance, PaperKind.investmentSheet},
+                  ),
+                ),
               ProductSheetsSection(settings: settings, now: now),
               if (vAll.isEmpty)
                 EmptyNote(

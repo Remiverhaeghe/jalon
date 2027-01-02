@@ -5,7 +5,7 @@ import 'month_cap.dart';
 
 enum MoneyLight { good, watch, bad }
 
-/// Les quatre rubriques de l'écran « Mon argent » ; [cap] est null sans prévision du mois.
+/// Les quatre rubriques de l'écran « Ma situation » ; [cap] est null sans prévision du mois.
 class MoneyOverview {
   const MoneyOverview({
     required this.cap,

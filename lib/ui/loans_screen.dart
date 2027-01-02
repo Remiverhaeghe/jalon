@@ -8,20 +8,77 @@ import '../logic/loans.dart';
 import '../logic/money.dart';
 import '../logic/profiles.dart';
 import '../logic/statement.dart' show parseSignedCents;
+import '../net/pc_link.dart';
 import '../state/loans_store.dart';
+import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../storage/pc_bridge_store.dart';
 import 'borne_mark.dart';
 import 'borrowing_card.dart';
+import 'paper_import.dart';
 
 /// Crédits suivis à la main : capital restant, fin, intérêts payés, et deux simulations (rembourser
 /// une somme d'avance, racheter à un autre taux). Tout reste sur le téléphone.
 class LoansScreen extends StatelessWidget {
-  const LoansScreen({super.key, required this.settings, required this.now});
+  const LoansScreen({
+    super.key,
+    required this.settings,
+    required this.now,
+    this.papers,
+    this.pcBridge,
+    this.pcLink = const HttpPcLink(),
+  });
 
   final SettingsController settings;
   final DateTime now;
+  final PapersController? papers;
+  final PcBridgeStore? pcBridge;
+  final PcLink pcLink;
 
+  /// Un crédit s'ajoute d'abord tout seul, d'après son tableau d'amortissement ou son contrat ;
+  /// la saisie à la main reste en secours. Sans dossier de papiers, on saisit directement.
   Future<void> _add(BuildContext pContext) async {
+    final vPapers = papers;
+    if (vPapers == null) {
+      return _addByHand(pContext);
+    }
+    final vTexts = AppLocalizations.of(pContext);
+    final vChoice = await showModalBottomSheet<bool>(
+      context: pContext,
+      builder: (pSheet) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              key: const Key('loan-add-import'),
+              leading: const Icon(Icons.auto_awesome_outlined),
+              title: Text(vTexts.loansAddImport),
+              subtitle: Text(vTexts.loansAddImportHint),
+              onTap: () => Navigator.pop(pSheet, true),
+            ),
+            ListTile(
+              key: const Key('loan-add-manual'),
+              leading: const Icon(Icons.edit_outlined),
+              title: Text(vTexts.loansAddManual),
+              onTap: () => Navigator.pop(pSheet, false),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (vChoice == null || !pContext.mounted) {
+      return;
+    }
+    if (vChoice) {
+      await importPaper(pContext, vPapers, settings: settings, pcBridge: pcBridge, pcLink: pcLink);
+
+      return;
+    }
+
+    return _addByHand(pContext);
+  }
+
+  Future<void> _addByHand(BuildContext pContext) async {
     final vLoan = await showDialog<Loan>(
       context: pContext,
       builder: (pDialog) => _LoanForm(now: now),
@@ -103,6 +160,16 @@ class LoansScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
             children: [
+              if (papers != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                  child: FilledButton.icon(
+                    key: const Key('loans-import'),
+                    onPressed: () => _add(pContext),
+                    icon: const Icon(Icons.auto_awesome_outlined),
+                    label: Text(vTexts.loansAddImport),
+                  ),
+                ),
               if (vAll.isEmpty)
                 EmptyNote(
                   text: vTexts.loansEmpty,

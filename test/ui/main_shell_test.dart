@@ -67,6 +67,7 @@ void main() {
     await goTo(pTester, 'money');
     expect(find.byKey(const Key('analysis-reviews')), findsOneWidget);
     expect(find.byKey(const Key('analysis-statements')), findsOneWidget);
+    expect(find.byKey(const Key('money-job')), findsOneWidget);
     expect(find.byKey(const Key('money-overview')), findsOneWidget);
     expect(find.byKey(const Key('money-holdings')), findsOneWidget);
     await goTo(pTester, 'papers');

@@ -10,6 +10,7 @@ import '../storage/pc_bridge_store.dart';
 import '../state/settings_controller.dart';
 import '../storage/proof_store.dart';
 import 'holdings_screen.dart';
+import 'job_screen.dart';
 import 'loans_screen.dart';
 import 'money_overview_screen.dart';
 import 'profile_picker.dart';
@@ -109,15 +110,24 @@ class AnalysisScreen extends StatelessWidget {
           if (vSettings != null)
             _tile(
               pContext,
-              pKey: const Key('money-overview'),
-              pIcon: Icons.account_balance_wallet_outlined,
-              pTitle: vTexts.moneyOverviewTitle,
-              pBuilder: (_) => MoneyOverviewScreen(
+              pKey: const Key('money-job'),
+              pIcon: Icons.work_outline,
+              pTitle: vTexts.jobOverviewTitle,
+              pBuilder: (_) => JobScreen(
                 settings: vSettings,
                 now: items.now,
                 papers: papers,
                 pcBridge: pcBridge,
               ),
+            ),
+          if (vSettings != null)
+            _tile(
+              pContext,
+              pKey: const Key('money-overview'),
+              pIcon: Icons.account_balance_wallet_outlined,
+              pTitle: vTexts.moneyOverviewTitle,
+              pBuilder: (_) =>
+                  MoneyOverviewScreen(settings: vSettings, now: items.now, papers: papers),
             ),
           if (vSettings != null) _yearWheel(pContext, vSettings),
           _tile(
@@ -154,21 +164,26 @@ class AnalysisScreen extends StatelessWidget {
               pKey: const Key('money-holdings'),
               pIcon: Icons.savings_outlined,
               pTitle: vTexts.holdingsTitle,
-              pBuilder: (_) => HoldingsScreen(settings: vSettings, now: items.now),
+              pBuilder: (_) => HoldingsScreen(settings: vSettings, now: items.now, papers: papers),
             ),
             _tile(
               pContext,
               pKey: const Key('money-loans'),
               pIcon: Icons.request_quote_outlined,
               pTitle: vTexts.loansTitle,
-              pBuilder: (_) => LoansScreen(settings: vSettings, now: items.now),
+              pBuilder: (_) => LoansScreen(
+                settings: vSettings,
+                now: items.now,
+                papers: papers,
+                pcBridge: pcBridge,
+              ),
             ),
             _tile(
               pContext,
               pKey: const Key('money-retirement'),
               pIcon: Icons.elderly_outlined,
               pTitle: vTexts.retirementTitle,
-              pBuilder: (_) => RetirementScreen(settings: vSettings),
+              pBuilder: (_) => RetirementScreen(settings: vSettings, papers: papers),
             ),
             _tile(
               pContext,
@@ -178,6 +193,7 @@ class AnalysisScreen extends StatelessWidget {
               pBuilder: (_) => TaxHubScreen(
                 items: items,
                 settings: vSettings,
+                papers: papers,
                 readPhoto: switch (items.proofs) {
                   final ProofStore vProofs => () => vProofs.readPhoto(ProofSource.camera),
                   null => null,

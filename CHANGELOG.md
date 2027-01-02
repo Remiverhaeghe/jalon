@@ -4,6 +4,9 @@
 
 ### Ajouté
 
+- Crédits : un bouton « Importer un tableau ou un contrat » en tête de l'écran et dans « Ajouter un crédit » : le crédit se remplit tout seul d'après le tableau d'amortissement ou le contrat (avec « Annuler »), la saisie à la main reste en secours.
+- Documents gardés : « Mon emploi », « Relevés », le patrimoine, la retraite et les impôts montrent en haut leurs propres documents (bulletins et contrat, relevés, assurances vie, relevés de retraite, avis d'impôt) en pastilles à ouvrir d'un toucher, en plus du dossier Papiers.
+- Onglet Argent : « Mon emploi » a sa propre entrée, en premier : le poste, la convention, le taux d'activité et les bulletins s'y affichent en visuel et se mettent à jour dès qu'un bulletin est importé.
 - Contrôle de paie : l'horaire mensuel du contrat écrit sur le bulletin (« Horaire contrat : 121,33 h ») donne le taux d'activité quand aucun pourcentage n'y est écrit.
 - Chèque énergie : le montant se lit aussi quand le courrier l'écrit « d'un montant de 150 euros » ou « montant total : 87,50 € ».
 - Contrôle de paie : les bulletins à deux tableaux de totaux (« Bases de calcul » puis « Montants à déclarer », cumul en dernière ligne) donnent maintenant le brut, le net imposable et le coût employeur sans saisie.
@@ -22,6 +25,7 @@
 
 ### Modifié
 
+- « Mon argent » devient « Ma situation » (patrimoine, crédits, cap du mois), pour ne plus se confondre avec l'onglet Argent ; la carte « Mon emploi » n'y figure plus.
 - Contrôle de paie : plus de ligne vide au-dessus de la carte du poste (le crayon flotte dans le coin) et « Mes droits » aligné sur les autres icônes.
 - Demander une augmentation : les arguments tirés des bulletins (ancienneté, temps sans hausse, grille contre salaire) s'affichent en cartes à garder ou retirer d'un geste, une demande chiffrée (+3, +5 ou +8 %) se choisit, et le message se met à jour en direct.
 - Congés : le jour non travaillé (temps partiel) est décompté quand il tombe dans le repos d'affilée d'un pont (jours ouvrés), la période affiche « +1 j non travaillé décompté » et son vrai rapport repos/jours décomptés ; un rappel demande de choisir ce jour tant qu'il n'est pas défini ; l'année suivante s'ouvre d'office en fin d'année et une année sans période le dit au lieu de rester vide.

@@ -39,7 +39,7 @@ import 'review_sheet_share.dart';
 import 'rights_screen.dart';
 import 'salary_trend_chart.dart';
 
-/// « Mon emploi » dans Mon argent : le poste, la convention (avec ses droits), l'échelon, puis des
+/// « Mon emploi », directement dans l'onglet Argent : le poste, la convention (avec ses droits), l'échelon, puis des
 /// pastilles pour le salaire au taux d'activité et à temps plein, son évolution, les primes de
 /// l'année, les congés et l'impôt prélevé, et ce qu'il y a à regarder.
 class JobOverviewCard extends StatelessWidget {

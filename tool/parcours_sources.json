@@ -6,7 +6,7 @@
   "Patrimoine": ["lifeInsurance", "statement"],
   "Ce que j'ai vraiment": ["lifeInsurance", "statement"],
   "Ce que ça me coûte 2026": ["lifeInsurance"],
-  "Mon argent": ["payslip", "contract"],
+  "Mon emploi": ["payslip", "contract"],
   "Mes droits": ["payslip", "contract"],
   "Congés": ["payslip"],
   "Demander une augmentation": ["payslip", "contract"],

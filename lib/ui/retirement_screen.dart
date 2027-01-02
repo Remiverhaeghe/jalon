@@ -2,18 +2,22 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
+import '../logic/papers.dart';
 import '../logic/retirement.dart';
+import '../state/papers_controller.dart';
 import '../state/retirement_store.dart';
 import '../state/settings_controller.dart';
 import 'figure_row.dart';
+import 'paper_shelf.dart';
 
 /// Retraite : on saisit le revenu, la pension de la simulation, les années restantes et l'épargne
 /// déjà faite ; l'écran donne le taux de remplacement avec un feu, l'écart, le capital visé et le
 /// versement mensuel. Tout reste sur le téléphone.
 class RetirementScreen extends StatefulWidget {
-  const RetirementScreen({super.key, required this.settings});
+  const RetirementScreen({super.key, required this.settings, this.papers});
 
   final SettingsController settings;
+  final PapersController? papers;
 
   @override
   State<RetirementScreen> createState() => _RetirementScreenState();
@@ -84,6 +88,10 @@ class _RetirementScreenState extends State<RetirementScreen> {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              if (widget.papers != null) ...[
+                PaperShelf(papers: widget.papers!, kinds: const {PaperKind.pensionStatement}),
+                const SizedBox(height: 12),
+              ],
               field(const Key('retirement-income'), _income, vTexts.retirementIncome),
               field(const Key('retirement-pension'), _pension, vTexts.retirementPension),
               field(const Key('retirement-years'), _years, vTexts.retirementYears),
