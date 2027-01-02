@@ -11,6 +11,7 @@ import '../logic/levels.dart';
 import '../logic/pending.dart' show followUpAfterDays;
 import '../logic/disk_space.dart';
 import '../logic/money.dart';
+import '../logic/papers.dart';
 import '../logic/wheel.dart';
 import '../state/consultation_mode.dart';
 import '../state/items_controller.dart';
@@ -31,6 +32,7 @@ import 'home_status_bar.dart';
 import 'item_form_screen.dart';
 import 'late_papers_section.dart';
 import 'retention_section.dart';
+import 'paper_shelf.dart';
 import 'papers_screen.dart';
 import 'setup_guide_screen.dart';
 import 'pending_section.dart';
@@ -602,6 +604,16 @@ class _BodyState extends State<_Body> {
         if (vAllEvents.isEmpty && items.stopped.isEmpty)
           EmptyNote(title: vTexts.homeEmptyTitle, text: vTexts.homeEmptyBody),
         if (items.items.length >= _filterThreshold) ..._filters(vTexts),
+        if (_family == DueFamily.subscription && widget.papers != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 8),
+            child: PaperShelf(
+              key: const Key('subscription-contracts'),
+              papers: widget.papers!,
+              view: items.view,
+              kinds: const {PaperKind.subscriptionContract},
+            ),
+          ),
         if (vFiltering && vEvents.isEmpty && vStopped.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 16),

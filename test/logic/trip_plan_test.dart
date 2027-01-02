@@ -74,4 +74,49 @@ void main() {
     final vTrip = Trip.fromJson(_trip([vOne]).toJson())!;
     expect(vTrip.expenses.single.id, 'a');
   });
+
+  test('un remboursement fait réduit ce qui reste à rendre, et se relit', () {
+    final vBase = _trip(
+      [const TripExpense(id: 'a', label: 'Vols', cents: 30000, paidBy: 'lea')],
+      pWho: const ['', 'lea'],
+    );
+    final vBefore = tripSettlements(vBase).single;
+
+    expect(vBefore.from, '');
+    expect(vBefore.cents, 15000);
+
+    final vPaid = vBase.copyWith(
+      repayments: [TripRepayment(from: '', to: 'lea', cents: vBefore.cents)],
+    );
+
+    expect(tripSettlements(vPaid), isEmpty);
+    expect(Trip.fromJson(vPaid.toJson())!.repayments.single.cents, 15000);
+    expect(TripRepayment.fromJson({'from': 'a', 'to': 'b', 'cents': 0}), isNull);
+    expect(TripRepayment.fromJson(3), isNull);
+    final vUnknown = vBase.copyWith(
+      repayments: [const TripRepayment(from: 'zz', to: 'lea', cents: 500)],
+    );
+
+    expect(tripSettlements(vUnknown).single.cents, 15000);
+  });
+
+  test('une dépense en devise se convertit au taux saisi et garde son montant d\'origine', () {
+    expect(parseRate('1,08'), 1.08);
+    expect(parseRate('0'), isNull);
+    expect(parseRate('abc'), isNull);
+    expect(convertToCents(10000, 1.08), 10800);
+
+    const vOne = TripExpense(
+      id: 'a',
+      label: 'Hôtel',
+      cents: 10800,
+      currency: 'USD',
+      foreignCents: 10000,
+    );
+    final vBack = TripExpense.fromJson(vOne.toJson())!;
+
+    expect(vBack.currency, 'USD');
+    expect(vBack.foreignCents, 10000);
+    expect(vOne.copyWith(label: 'Autre').currency, 'USD');
+  });
 }
