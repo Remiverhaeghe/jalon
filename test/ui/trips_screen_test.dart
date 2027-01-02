@@ -119,7 +119,9 @@ void main() {
     expect(vItems.byId('b')!.pausedUntil, isNull);
   });
 
-  testWidgets('les factures du voyage : total, à payer et partage entre voyageurs', (pTester) async {
+  testWidgets('les factures du voyage : total, à payer et partage entre voyageurs', (
+    pTester,
+  ) async {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     await vSettings.setProfile(const Profile(id: 'lea', name: 'Léa'));

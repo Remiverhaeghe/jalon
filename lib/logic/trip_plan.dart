@@ -169,14 +169,12 @@ class TripExpense {
 }
 
 /// Le total déjà dépensé, sans ce qui reste à payer.
-int tripSpentCents(Trip pTrip) => pTrip.expenses
-    .where((pOne) => !pOne.planned)
-    .fold(0, (pSum, pOne) => pSum + pOne.cents);
+int tripSpentCents(Trip pTrip) =>
+    pTrip.expenses.where((pOne) => !pOne.planned).fold(0, (pSum, pOne) => pSum + pOne.cents);
 
 /// Ce qui est réservé ou facturé mais pas encore payé.
-int tripToPayCents(Trip pTrip) => pTrip.expenses
-    .where((pOne) => pOne.planned)
-    .fold(0, (pSum, pOne) => pSum + pOne.cents);
+int tripToPayCents(Trip pTrip) =>
+    pTrip.expenses.where((pOne) => pOne.planned).fold(0, (pSum, pOne) => pSum + pOne.cents);
 
 /// Le solde de chaque voyageur : ce qu'il a avancé moins sa part à parts égales. Positif, on lui
 /// doit ; négatif, il doit. Le reste d'une division en centimes va aux premiers voyageurs.
