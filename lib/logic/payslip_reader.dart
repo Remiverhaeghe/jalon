@@ -125,11 +125,24 @@ final _activityWords = RegExp(
   r'[^\n%\d]{0,30}(\d{2,3})(?:[.,]\d+)?\s*%',
 );
 
-/// Le taux d'activité écrit sur le bulletin (« temps partiel 80 % »), de 10 à 100 ; null sinon.
+final _contractHours = RegExp(
+  r'horaire (?:mensuel )?(?:du )?(?:contrat|contractuel)[^\d\n]{0,30}(\d{2,3}(?:[.,]\d{1,2})?)',
+);
+
+/// Le taux d'activité écrit sur le bulletin (« temps partiel 80 % »), de 10 à 100 ; à défaut,
+/// l'horaire mensuel du contrat rapporté aux 151,67 heures d'un temps plein ; null sinon.
 int? _activityPercent(List<String> pLines) {
   for (final vLine in pLines) {
     final vMatch = _activityWords.firstMatch(vLine);
     final vPercent = vMatch == null ? null : int.tryParse(vMatch.group(1)!);
+    if (vPercent != null && vPercent >= 10 && vPercent <= 100) {
+      return vPercent;
+    }
+  }
+  for (final vLine in pLines) {
+    final vMatch = _contractHours.firstMatch(vLine);
+    final vHours = vMatch == null ? null : double.tryParse(vMatch.group(1)!.replaceAll(',', '.'));
+    final vPercent = vHours == null ? null : (vHours * 100 / 151.67).round();
     if (vPercent != null && vPercent >= 10 && vPercent <= 100) {
       return vPercent;
     }
