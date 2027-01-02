@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Impôts : l'aide à la déclaration préremplit la case 1AJ des salaires avec le net imposable cumulé lu sur le dernier bulletin de l'année, au même endroit que les loyers et les reçus.
 - « Papiers » : un seul bouton fiche (démarche, ordonnance, ajouter un proche) remplace les boutons qui encombraient l'écran, et les dossiers deviennent des cartes avec une pastille d'initiale colorée.
 - « Retraite » : âge légal, trimestres et date de départ de ta génération d'après ta naissance (règle avec la suspension de la réforme), années avant la retraite remplies toutes seules, démarches à cocher (compte, relevé de carrière, simulation, demande dès six mois avant) avec les liens officiels ouverts à ta demande.
 - « Relevés » : une barre avec « Relevé 3 sur 8 » pendant la relecture des relevés rangés, et une frise de mois (vert : relevé présent, gris : manquant) pour n'analyser qu'un ou plusieurs mois, ou « Tout ».
