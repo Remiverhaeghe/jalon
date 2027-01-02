@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Voyages : une dépense peut être saisie en devise étrangère avec le taux du jour (le montant d'origine reste affiché), et chaque remboursement du partage se coche « Remboursé » pour ne plus laisser que ce qui reste à rendre.
 - « Voyages » : une carte par voyage avec compte à rebours, feu des préparatifs, total dépensé et à payer ; liste « avant de partir » adaptée à la destination (France, Europe, plus loin) ; factures du voyage avec partage entre voyageurs façon Tricount (qui rembourse qui).
 - Voiture : une carte grise importée crée la voiture de la personne (première immatriculation, énergie, marque et modèle) et un procès-verbal de contrôle technique met à jour le dernier contrôle, avec « Annuler » ; les papiers de voiture gardés s'affichent en haut du carnet d'entretien.
 - Patrimoine : un relevé de PEA, de compte-titres, de PEE, de PERCO ou de PER crée le placement ou met sa valeur à jour (un relevé plus ancien ne reprend pas la main) ; les relevés gardés s'affichent en haut du patrimoine.
