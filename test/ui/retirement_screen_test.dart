@@ -15,6 +15,9 @@ void main() {
   testWidgets('la saisie donne le taux de couverture, son feu et le versement', (pTester) async {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
     await pTester.pumpWidget(localized(RetirementScreen(settings: vSettings)));
 
     expect(find.byKey(const Key('retirement-light')), findsNothing);
@@ -35,6 +38,9 @@ void main() {
   testWidgets('une saisie incomplète n\'enregistre rien', (pTester) async {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
     await pTester.pumpWidget(localized(RetirementScreen(settings: vSettings)));
 
     await pTester.enterText(find.byKey(const Key('retirement-income')), '3000');
@@ -49,6 +55,9 @@ void main() {
   ) async {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
     await vSettings.setPerson(
       Person(id: 'me', role: PersonRole.concerned, birthDate: DateTime(1990, 5, 20)),
     );
@@ -87,6 +96,9 @@ void main() {
   testWidgets('sans naissance, l\'écran le dit', (pTester) async {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
     await pTester.pumpWidget(localized(RetirementScreen(settings: vSettings)));
 
     expect(find.byKey(const Key('retirement-no-birth')), findsOneWidget);
