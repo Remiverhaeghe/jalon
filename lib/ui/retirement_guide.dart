@@ -3,10 +3,14 @@ import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/convention_rights.dart';
+import '../logic/money.dart';
 import '../logic/people.dart';
+import '../logic/profiles.dart';
 import '../logic/retirement_rules.dart';
+import '../state/papers_controller.dart';
 import '../state/retirement_store.dart';
 import '../state/settings_controller.dart';
+import 'child_vaccines_action.dart';
 import 'figure_row.dart';
 import 'rights_screen.dart';
 
@@ -38,10 +42,14 @@ class RetirementGuide extends StatelessWidget {
     super.key,
     required this.settings,
     required this.now,
+    this.papers,
     this.launcher = launchSource,
   });
 
   final SettingsController settings;
+
+  /// Dossiers de papiers : l'échéance « demander ma retraite » s'y range ; sans eux, pas de bouton.
+  final PapersController? papers;
   final DateTime now;
   final Future<bool> Function(Uri pUri) launcher;
 
@@ -53,6 +61,18 @@ class RetirementGuide extends StatelessWidget {
     }
   }
 
+  Future<void> _addDue(BuildContext pContext, DateTime pDue) async {
+    final vMessenger = ScaffoldMessenger.of(pContext);
+    final vTexts = AppLocalizations.of(pContext);
+    await addDatedTodo(
+      papers!,
+      Profile(id: Profile.meId, name: vTexts.profileMe),
+      vTexts.retirementDueTitle,
+      pDue,
+    );
+    vMessenger.showSnackBar(SnackBar(content: Text(vTexts.retirementDueAdded)));
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -62,6 +82,14 @@ class RetirementGuide extends StatelessWidget {
     final vDone = settings.retirementSteps;
     final vDeparture = vBirth == null || vRule == null ? null : legalDepartureDate(vBirth, vRule);
     final vFormat = DateFormat.yMMMM(vLocale);
+    final vQuarters = settings.retirementQuarters;
+    final vPlan = settings.retirementPlan;
+    final vYears = retirementYearsLeft(settings, now);
+    final vOutlook = vQuarters == null || vYears == null || vRule == null
+        ? null
+        : quartersOutlook(have: vQuarters, need: vRule.quarters, yearsLeft: vYears);
+    String money(int pCents) =>
+        formatMoney(pCents, pLanguage: Localizations.localeOf(pContext).languageCode);
 
     Widget step(String pId, IconData pIcon, String pLabel, Uri pLink) => CheckboxListTile(
       key: Key('retirement-step-$pId'),
@@ -116,11 +144,54 @@ class RetirementGuide extends StatelessWidget {
               ),
             ],
           ),
+          if (vQuarters != null && vOutlook != null)
+            ListTile(
+              key: const Key('retirement-quarters'),
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                Icons.circle,
+                key: Key('retirement-quarters-${vOutlook.light.name}'),
+                color: switch (vOutlook.light) {
+                  QuartersLight.good => Colors.green.shade400,
+                  QuartersLight.watch => Colors.amber.shade600,
+                  QuartersLight.bad => Theme.of(pContext).colorScheme.error,
+                },
+              ),
+              title: Text(vTexts.retirementQuartersProgress(vQuarters, vRule.quarters)),
+              subtitle: Text(vTexts.retirementQuartersProjected(vOutlook.projected)),
+            ),
+          if (vPlan != null && vOutlook != null && vOutlook.missing > 0)
+            FigureRow(
+              key: const Key('retirement-compare'),
+              title: vTexts.retirementCompareTitle,
+              figures: [
+                Figure(
+                  label:
+                      '${vTexts.retirementCompareLegal} · '
+                      '${vTexts.retirementCompareDecote(_percent(decoteBp(vOutlook.missing)))}',
+                  value: money(vPlan.pensionCents),
+                ),
+                Figure(
+                  label: vTexts.retirementCompareFull,
+                  value: money(pensionAtFullRate(vPlan.pensionCents, vOutlook.missing)),
+                ),
+              ],
+            ),
         ],
         const SizedBox(height: 8),
         step('account', Icons.how_to_reg_outlined, vTexts.retirementStepAccount, _infoRetraite),
         step('career', Icons.fact_check_outlined, vTexts.retirementStepCareer, _infoRetraite),
         step('simulate', Icons.calculate_outlined, vTexts.retirementStepSimulate, _infoRetraite),
+        if (papers != null && vDeparture != null)
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton.icon(
+              key: const Key('retirement-add-due'),
+              onPressed: () => _addDue(pContext, retirementRequestFrom(vDeparture)),
+              icon: const Icon(Icons.event_available_outlined),
+              label: Text(vTexts.retirementDueAdd),
+            ),
+          ),
         step(
           'ask',
           Icons.outgoing_mail,
@@ -134,3 +205,6 @@ class RetirementGuide extends StatelessWidget {
     );
   }
 }
+
+/// Un pourcentage en points de base, à la française : 125 donne « 1,25 ».
+String _percent(int pBasisPoints) => (pBasisPoints / 100).toString().replaceAll('.', ',');
