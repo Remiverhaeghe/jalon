@@ -47,10 +47,7 @@ class TripBillsScreen extends StatelessWidget {
     pTrip.copyWith(
       expenses: [
         for (final vOne in pTrip.expenses)
-          if (vOne.id != pId)
-            vOne
-          else if (pNew != null)
-            pNew,
+          if (vOne.id != pId) vOne else if (pNew != null) pNew,
       ],
     ),
   );
