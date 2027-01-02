@@ -77,9 +77,9 @@ class StatementActionsRow extends StatelessWidget {
             tileKey: const Key('letters-open'),
             icon: Icons.mail_outline,
             label: vTexts.lettersOpen,
-            onTap: () => Navigator.of(pContext).push(
-              MaterialPageRoute<void>(builder: (_) => LettersScreen(today: now)),
-            ),
+            onTap: () => Navigator.of(
+              pContext,
+            ).push(MaterialPageRoute<void>(builder: (_) => LettersScreen(today: now))),
           ),
         ),
       ],

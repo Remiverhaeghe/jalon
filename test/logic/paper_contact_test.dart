@@ -88,4 +88,12 @@ void main() {
     expect(folderOfPerson(vFolders, const Person(id: 'b', role: PersonRole.other)), isNull);
     expect(folderOfPerson(const [], vPerson), isNull);
   });
+
+  test('une fiche créée pour un contact porte son lien', () {
+    final vBank = newPerson('b', 'Léa Fictive', const PaperContact(), pRole: PersonRole.banker);
+
+    expect(vBank.role, PersonRole.banker);
+    expect(vBank.firstName, 'Léa');
+    expect(newPerson('c', 'Léa Fictive', const PaperContact()).role, PersonRole.other);
+  });
 }

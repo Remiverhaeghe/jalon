@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
 import '../logic/paper_contact.dart';
+import '../logic/owner_match.dart';
 import '../logic/people.dart';
+import '../logic/profiles.dart';
 import '../logic/savs_form.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
@@ -21,6 +23,10 @@ String personRoleLabel(AppLocalizations pTexts, PersonRole pRole) => switch (pRo
   PersonRole.child => pTexts.peopleRoleChild,
   PersonRole.family => pTexts.peopleRoleFamily,
   PersonRole.friend => pTexts.peopleRoleFriend,
+  PersonRole.banker => pTexts.peopleRoleBanker,
+  PersonRole.tenant => pTexts.peopleRoleTenant,
+  PersonRole.landlord => pTexts.peopleRoleLandlord,
+  PersonRole.professional => pTexts.peopleRoleProfessional,
   PersonRole.other => pTexts.peopleRoleOther,
 };
 
@@ -80,6 +86,38 @@ class _PeopleScreenState extends State<PeopleScreen> {
     if (vPerson != null) {
       await widget.settings.setPerson(vPerson);
     }
+  }
+
+  /// Le lien de la fiche avec le foyer, quand elle peut y entrer ; null pour un contact (banque,
+  /// locataire…), la personne concernée ou une fiche déjà dans les proches.
+  ProfileRelation? _relationOf(Person pPerson) {
+    if (isContactRole(pPerson.role) || pPerson.role == PersonRole.concerned) {
+      return null;
+    }
+    if (widget.settings.profiles.any((pProfile) => sameName(pProfile.name, pPerson.displayName))) {
+      return null;
+    }
+
+    return switch (pPerson.role) {
+      PersonRole.spouse => ProfileRelation.spouse,
+      PersonRole.child => ProfileRelation.child,
+      PersonRole.sibling => ProfileRelation.sibling,
+      PersonRole.parent => ProfileRelation.parent,
+      _ => ProfileRelation.other,
+    };
+  }
+
+  Future<void> _promote(Person pPerson, ProfileRelation pRelation) async {
+    final vId = (widget.newId ?? () => DateTime.now().microsecondsSinceEpoch.toString())();
+    await widget.settings.setProfile(
+      Profile.named(
+        id: 'p$vId',
+        lastName: pPerson.lastName,
+        firstName: pPerson.firstName,
+        relation: pRelation,
+        birthDate: pPerson.role == PersonRole.child ? pPerson.birthDate : null,
+      ),
+    );
   }
 
   Future<void> _copy(Person pPerson) async {
@@ -190,6 +228,14 @@ class _PeopleScreenState extends State<PeopleScreen> {
                                 ),
                               ),
                             ),
+                          ),
+                        if (_relationOf(vPerson) case final ProfileRelation vRelation
+                            when vPerson.displayName.isNotEmpty)
+                          IconButton(
+                            key: Key('person-promote-${vPerson.id}'),
+                            tooltip: vTexts.peoplePromote,
+                            icon: const Icon(Icons.group_add_outlined),
+                            onPressed: () => _promote(vPerson, vRelation),
                           ),
                         IconButton(
                           key: Key('person-copy-${vPerson.id}'),
