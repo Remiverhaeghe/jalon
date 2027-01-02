@@ -83,7 +83,7 @@ void main() {
     expect(vPapers.folderById('a')!.ownerId, 'frere');
   });
 
-  testWidgets('l\'ordonnance d\'un adulte va dans son dossier, rien quand tous sont montrés', (
+  testWidgets('l\'ordonnance d\'un adulte va dans son dossier, le bouton a quitté l\'écran', (
     pTester,
   ) async {
     final (vPapers, vItems, _) = await open(pTester);
@@ -93,7 +93,9 @@ void main() {
 
     vItems.view = const ProfileView.only('frere');
     await pTester.pump();
-    await pTester.tap(find.byKey(const Key('child-prescription')));
+    await pTester.tap(find.byKey(const Key('open-person-actions')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('person-action-prescription')));
     await pTester.pumpAndSettle();
     await pTester.enterText(find.byKey(const Key('prescription-label')), 'Gouttes');
     await pTester.pumpAndSettle();

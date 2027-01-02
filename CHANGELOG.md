@@ -5,6 +5,8 @@
 ### Ajouté
 
 - « Relevés » : un bilan à la fin d'un import de plusieurs fichiers (lus, doublons, ignorés), une alerte quand un mois manque au milieu de la frise, et la comparaison côte à côte de deux mois choisis, famille par famille, avec l'écart.
+- « Papiers » : un seul bouton fiche (démarche, ordonnance, ajouter un proche) remplace les boutons qui encombraient l'écran, et les dossiers deviennent des cartes avec une pastille d'initiale colorée.
+- « Retraite » : âge légal, trimestres et date de départ de ta génération d'après ta naissance (règle avec la suspension de la réforme), années avant la retraite remplies toutes seules, démarches à cocher (compte, relevé de carrière, simulation, demande dès six mois avant) avec les liens officiels ouverts à ta demande.
 - « Relevés » : une barre avec « Relevé 3 sur 8 » pendant la relecture des relevés rangés, et une frise de mois (vert : relevé présent, gris : manquant) pour n'analyser qu'un ou plusieurs mois, ou « Tout ».
 - « Où placer mon argent » : le droit au LEP se déduit tout seul du revenu fiscal de référence et des parts lus sur l'avis d'impôt (plafonds 2026, pastille verte ou rouge) ; le réglage à la main ne reste que tant que l'avis n'est pas lu. Le manifeste déclare les liens https pour que « Mes droits » ouvre le navigateur.
 - Voiture : une carte grise importée crée la voiture de la personne (première immatriculation, énergie, marque et modèle) et un procès-verbal de contrôle technique met à jour le dernier contrôle, avec « Annuler » ; les papiers de voiture gardés s'affichent en haut du carnet d'entretien.
