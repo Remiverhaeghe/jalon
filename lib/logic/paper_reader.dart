@@ -102,6 +102,16 @@ const paperKeywords = <PaperKind, List<String>>{
     'versements effectues',
     'plus-value de votre contrat',
   ],
+  PaperKind.loan: [
+    "tableau d'amortissement",
+    'echeancier de pret',
+    'echeancier du pret',
+    'offre de pret',
+    'contrat de pret',
+    'offre de credit',
+    'contrat de credit',
+    'capital restant du',
+  ],
   PaperKind.pensionStatement: [
     'estimation retraite',
     'info retraite',
@@ -438,7 +448,11 @@ InvoiceGuess? _billOf(String pText) {
 PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
   final vPlain = plainText(pText);
   final vSheet = readProductSheet(pText);
-  final vKind = vSheet == null ? readPaperKind(vPlain) : PaperKind.investmentSheet;
+  final vRead = readPaperKind(vPlain);
+  final vIsLoan = readLoanSchedule(pText) != null || readLoanContract(pText) != null;
+  final vKind = vSheet != null
+      ? PaperKind.investmentSheet
+      : (vIsLoan && (vRead == null || vRead == PaperKind.other) ? PaperKind.loan : vRead);
   final vPeriod = readPaperPeriod(vPlain);
   final vFolderId = readPaperFolder(vPlain, pFolders);
   final vPerson = vFolderId == null ? readPaperPerson(pText) : null;

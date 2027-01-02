@@ -14,7 +14,8 @@ PaperCategory paperCategory(PaperKind pKind) => switch (pKind) {
   PaperKind.employmentContract => PaperCategory.work,
   PaperKind.bankStatement ||
   PaperKind.lifeInsurance ||
-  PaperKind.investmentSheet => PaperCategory.money,
+  PaperKind.investmentSheet ||
+  PaperKind.loan => PaperCategory.money,
   PaperKind.rentReceipt ||
   PaperKind.energyBill ||
   PaperKind.phoneBill ||

@@ -44,6 +44,7 @@ void main() {
     expect(readPaperKind('facture edf kwh'), PaperKind.energyBill);
     expect(readPaperKind('quittance, releve de compte'), isNull);
     expect(readPaperKind('rien de connu'), isNull);
+    expect(readPaperKind("tableau d'amortissement du pret"), PaperKind.loan);
   });
 
   test('un relevé de compte garde sa sorte malgré les noms de commerçants des opérations', () {
@@ -125,5 +126,17 @@ void main() {
     expect(vReading.peopleKinds.values, [ContactKind.banker]);
     expect(vReading.personKind, ContactKind.banker);
     expect(vReading.personContact?.phone, '01 02 03 04 05');
+  });
+
+  test('un tableau d\'amortissement est rangé comme crédit, même sans mot clé', () {
+    const vText = '''
+ Banque Exemple Prêt travaux 11111 22222
+ Crédit accordé :            50000,00 EUR
+ Taux fixe actuel (hors assurance) :        3,00 %
+     05/01/2027        49500,00        300,00        125,00        5,00        500,00
+     05/02/2027        49000,00        301,00        124,00        5,00        500,00
+''';
+
+    expect(readPaper(vText, const []).kind, PaperKind.loan);
   });
 }
