@@ -45,3 +45,35 @@ DateTime legalDepartureDate(DateTime pBirth, RetirementRule pRule) =>
 /// Le jour à partir duquel demander sa retraite : six mois avant le départ.
 DateTime retirementRequestFrom(DateTime pDeparture) =>
     DateTime(pDeparture.year, pDeparture.month - 6, pDeparture.day);
+
+/// Où en sont les trimestres au départ : bien (tous là), à suivre (huit ou moins en moins) ou en retard.
+enum QuartersLight { good, watch, bad }
+
+/// Les trimestres au départ légal si l'on travaille à plein jusque-là (quatre par an), ceux qui
+/// manquent et le feu.
+({int projected, int missing, QuartersLight light}) quartersOutlook({
+  required int have,
+  required int need,
+  required int yearsLeft,
+}) {
+  final vProjected = have + 4 * yearsLeft;
+  final vMissing = vProjected >= need ? 0 : need - vProjected;
+
+  return (
+    projected: vProjected,
+    missing: vMissing,
+    light: vMissing == 0
+        ? QuartersLight.good
+        : vMissing <= 8
+        ? QuartersLight.watch
+        : QuartersLight.bad,
+  );
+}
+
+/// La décote en points de base : 1,25 % par trimestre manquant, au plus 20 trimestres.
+int decoteBp(int pMissingQuarters) => 125 * (pMissingQuarters > 20 ? 20 : pMissingQuarters);
+
+/// La pension à 67 ans, sans décote, d'après celle du départ légal ([pPensionCents]) avec
+/// [pMissingQuarters] trimestres manquants.
+int pensionAtFullRate(int pPensionCents, int pMissingQuarters) =>
+    (pPensionCents * 10000 / (10000 - decoteBp(pMissingQuarters))).round();

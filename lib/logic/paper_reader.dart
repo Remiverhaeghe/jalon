@@ -136,6 +136,8 @@ const paperKeywords = <PaperKind, List<String>>{
     'montant de votre retraite',
     'age de depart',
     'droit a l\'information',
+    'releve de carriere',
+    'trimestres valides',
   ],
   PaperKind.energyCheque: ['cheque energie', 'chequeenergie'],
   PaperKind.employmentContract: [
