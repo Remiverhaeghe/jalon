@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Voyages : un « Mode départ » par voyage, lisible hors ligne, avec les pièces d'identité des voyageurs, les réservations (à payer d'abord) et les numéros utiles selon la zone, qu'un geste recopie.
 - « Voyages » : une carte par voyage avec compte à rebours, feu des préparatifs, total dépensé et à payer ; liste « avant de partir » adaptée à la destination (France, Europe, plus loin) ; factures du voyage avec partage entre voyageurs façon Tricount (qui rembourse qui).
 - « Papiers » : un seul bouton fiche (démarche, ordonnance, ajouter un proche) remplace les boutons qui encombraient l'écran, et les dossiers deviennent des cartes avec une pastille d'initiale colorée.
 - « Retraite » : âge légal, trimestres et date de départ de ta génération d'après ta naissance (règle avec la suspension de la réforme), années avant la retraite remplies toutes seules, démarches à cocher (compte, relevé de carrière, simulation, demande dès six mois avant) avec les liens officiels ouverts à ta demande.
