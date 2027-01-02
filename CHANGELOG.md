@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- « Où placer mon argent » : le droit au LEP se déduit tout seul du revenu fiscal de référence et des parts lus sur l'avis d'impôt (plafonds 2026, pastille verte ou rouge) ; le réglage à la main ne reste que tant que l'avis n'est pas lu. Le manifeste déclare les liens https pour que « Mes droits » ouvre le navigateur.
 - Voiture : une carte grise importée crée la voiture de la personne (première immatriculation, énergie, marque et modèle) et un procès-verbal de contrôle technique met à jour le dernier contrôle, avec « Annuler » ; les papiers de voiture gardés s'affichent en haut du carnet d'entretien.
 - Patrimoine : un relevé de PEA, de compte-titres, de PEE, de PERCO ou de PER crée le placement ou met sa valeur à jour (un relevé plus ancien ne reprend pas la main) ; les relevés gardés s'affichent en haut du patrimoine.
 - Tri des documents : seuls « moi » et les proches servent à classer un papier. Une conseillère de banque, un locataire, un bailleur ou un notaire lu sur un papier (mot de rôle autour du nom, ou nom inconnu sur une quittance de loyer) n'a plus ni dossier ni profil : le papier reste chez la personne affichée et une fiche contact se crée, avec son lien (banque, locataire, bailleur, professionnel).
