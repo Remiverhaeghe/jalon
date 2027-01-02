@@ -19,10 +19,7 @@ enum PersonRole {
 
 /// Vrai pour un contact (banque, locataire, bailleur, professionnel) qui n'est pas du foyer.
 bool isContactRole(PersonRole pRole) => switch (pRole) {
-  PersonRole.banker ||
-  PersonRole.tenant ||
-  PersonRole.landlord ||
-  PersonRole.professional => true,
+  PersonRole.banker || PersonRole.tenant || PersonRole.landlord || PersonRole.professional => true,
   _ => false,
 };
 

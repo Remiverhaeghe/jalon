@@ -337,7 +337,7 @@ void main() {
       ..batch.add('a.pdf')
       ..text =
           'Bulletin de salaire, période du 01/11/2026\nVotre conseillère\n'
-              'Madame LÉA FICTIVE\n1 rue Demo';
+          'Madame LÉA FICTIVE\n1 rue Demo';
     final vPapers = await _open(pTester, vProofs, const [
       PaperFolder(id: 'p', name: 'Autre personne'),
     ]);

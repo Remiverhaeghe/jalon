@@ -12,12 +12,7 @@ void main() {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     await vSettings.setPerson(
-      const Person(
-        id: 's',
-        role: PersonRole.sibling,
-        lastName: 'Exemple',
-        firstName: 'Camille',
-      ),
+      const Person(id: 's', role: PersonRole.sibling, lastName: 'Exemple', firstName: 'Camille'),
     );
     await vSettings.setPerson(
       const Person(
@@ -72,7 +67,9 @@ void main() {
     expect(find.byKey(const Key('contact-t')), findsNothing);
   });
 
-  testWidgets('appeler passe le numéro au téléphone, et supprimer retire la fiche', (pTester) async {
+  testWidgets('appeler passe le numéro au téléphone, et supprimer retire la fiche', (
+    pTester,
+  ) async {
     final vCalls = <String>[];
     final vSettings = await open(pTester, vCalls);
 

@@ -110,7 +110,10 @@ void main() {
   });
 
   test('un mobile se range dans le portable, et un nom absent ne donne rien', () {
-    expect(readNearbyContact('Paul EXEMPLE\n06 11 22 33 44', 'Paul Exemple').mobile, '06 11 22 33 44');
+    expect(
+      readNearbyContact('Paul EXEMPLE\n06 11 22 33 44', 'Paul Exemple').mobile,
+      '06 11 22 33 44',
+    );
     expect(readNearbyContact('Autre\n01 02 03 04 05', 'Paul Exemple').isEmpty, isTrue);
     expect(readNearbyContact('Paul EXEMPLE', '').isEmpty, isTrue);
   });

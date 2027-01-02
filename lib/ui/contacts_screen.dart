@@ -30,12 +30,7 @@ IconData _roleIcon(PersonRole pRole) => switch (pRole) {
 /// Les contacts qui ne sont pas du foyer : banque, locataires, bailleur, notaire, médecin. Ils ne
 /// servent jamais à classer un papier ; on les cherche, on les appelle, on corrige leur fiche.
 class ContactsScreen extends StatefulWidget {
-  const ContactsScreen({
-    super.key,
-    required this.settings,
-    this.newId,
-    this.dialer = dialNumber,
-  });
+  const ContactsScreen({super.key, required this.settings, this.newId, this.dialer = dialNumber});
 
   final SettingsController settings;
   final String Function()? newId;
