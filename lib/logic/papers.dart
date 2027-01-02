@@ -20,6 +20,7 @@ enum PaperKind {
   investmentSheet(PaperCadence.once),
   loan(PaperCadence.once),
   carPaper(PaperCadence.once),
+  carInsurance(PaperCadence.yearly),
   savingsStatement(PaperCadence.yearly),
   other(PaperCadence.once);
 

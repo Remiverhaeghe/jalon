@@ -90,6 +90,7 @@ const _uniquePerPeriod = {
   PaperKind.payslip,
   PaperKind.taxNotice,
   PaperKind.insuranceCertificate,
+  PaperKind.carInsurance,
   PaperKind.energyCheque,
 };
 

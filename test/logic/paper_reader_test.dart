@@ -143,4 +143,17 @@ void main() {
     expect(vPee.kind, PaperKind.savingsStatement);
     expect(vPee.savings!.cents, 100000);
   });
+
+  test('une attestation d\'assurance automobile se distingue de celle de la maison', () {
+    expect(
+      readPaperKind(
+        plainText('Attestation d\'assurance automobile, carte verte, véhicule assuré'),
+      ),
+      PaperKind.carInsurance,
+    );
+    expect(
+      readPaperKind(plainText('Attestation d\'assurance habitation, responsabilité civile')),
+      PaperKind.insuranceCertificate,
+    );
+  });
 }

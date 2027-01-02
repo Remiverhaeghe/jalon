@@ -707,6 +707,7 @@
   "paperKindEnergyCheque": "Energy cheque",
   "paperKindLoan": "Loan",
   "paperKindCar": "Car",
+  "paperKindCarInsurance": "Car insurance",
   "paperKindSavings": "Savings",
   "paperKindEmploymentContract": "Employment contract",
   "paperKindIdentity": "ID document",
