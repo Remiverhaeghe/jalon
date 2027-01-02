@@ -290,7 +290,9 @@ void main() {
   testWidgets('une démarche type crée un dossier et ses étapes', (pTester) async {
     final vPapers = await open(pTester);
 
-    await pTester.tap(find.byKey(const Key('new-procedure')));
+    await pTester.tap(find.byKey(const Key('open-person-actions')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('person-action-procedure')));
     await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('procedure-moving')));
     await pTester.pumpAndSettle();
