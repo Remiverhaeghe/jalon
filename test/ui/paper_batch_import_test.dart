@@ -8,6 +8,7 @@ import 'package:jalon/logic/weekly_send.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/weekly_send_store.dart';
+import 'package:jalon/state/my_name_store.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/settings_store.dart';
