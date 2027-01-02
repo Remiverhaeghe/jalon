@@ -34,8 +34,7 @@ class _RetirementScreenState extends State<RetirementScreen> {
 
   late final _years = TextEditingController(
     text:
-        (widget.settings.retirementPlan?.yearsLeft ??
-                retirementYearsLeft(widget.settings, _now))
+        (widget.settings.retirementPlan?.yearsLeft ?? retirementYearsLeft(widget.settings, _now))
             ?.toString() ??
         '',
   );
