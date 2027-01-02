@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'app.dart';
 import 'logic/activity_log.dart';
 import 'logic/late_papers.dart';
+import 'logic/disk_space.dart';
 import 'logic/rights_watch.dart';
 import 'state/job_store.dart';
 import 'logic/rental_payments.dart';
@@ -33,6 +34,7 @@ Future<void> main() async {
   );
   noteActivity('ecrans', 'Appli : resumed');
   final (vItems, vSettings, vPapers) = await openAppServices();
+  DiskProbe.current = await openDiskProbe();
   final vCrashLog = await openCrashLog();
   final vPcBridge = await openPcBridge();
   final vWeekly = await openWeeklySend();

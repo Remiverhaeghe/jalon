@@ -10,7 +10,9 @@ import '../state/cap_widget_sync.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
+import '../logic/disk_space.dart';
 import '../storage/crash_store.dart';
+import '../storage/file_disk_probe.dart';
 import '../storage/file_item_store.dart';
 import '../storage/paper_store.dart';
 import '../storage/pc_bridge_store.dart';
@@ -94,4 +96,11 @@ Future<ShareInbox?> openShareInbox() async {
   final vFolder = await getApplicationDocumentsDirectory();
 
   return FileShareInbox(Directory('${vFolder.path}/partage'));
+}
+
+/// La mesure de l'espace pris par l'appli et de l'espace libre du disque.
+Future<DiskProbe?> openDiskProbe() async {
+  final vFolder = await getApplicationDocumentsDirectory();
+
+  return FileDiskProbe(vFolder);
 }

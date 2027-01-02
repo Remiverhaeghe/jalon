@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/disk_space.dart';
 import 'package:jalon/logic/due.dart';
 import 'package:jalon/logic/item.dart';
 import 'package:jalon/logic/money.dart';
@@ -546,4 +547,28 @@ void main() {
     expect(find.byKey(const Key('status-budget')), findsOneWidget);
     expect(find.byKey(const Key('status-warranties')), findsOneWidget);
   });
+
+  testWidgets('l\'accueil montre l\'espace utilisé quand une mesure existe', (pTester) async {
+    DiskProbe.current = const _HomeProbe();
+    addTearDown(() => DiskProbe.current = null);
+    await open(pTester, MemoryItemStore());
+    await pTester.pump();
+
+    expect(find.byKey(const Key('storage-indicator')), findsOneWidget);
+    expect(find.text('2,0 Mo utilisés · 8,0 Go libres'), findsOneWidget);
+  });
+
+  testWidgets('sans mesure, l\'accueil n\'a pas l\'indicateur', (pTester) async {
+    await open(pTester, MemoryItemStore());
+
+    expect(find.byKey(const Key('storage-indicator')), findsNothing);
+  });
+}
+
+class _HomeProbe implements DiskProbe {
+  const _HomeProbe();
+
+  @override
+  Future<DiskSpace> read() async =>
+      const DiskSpace(usedBytes: 2 * 1024 * 1024, freeBytes: 8 * 1024 * 1024 * 1024);
 }
