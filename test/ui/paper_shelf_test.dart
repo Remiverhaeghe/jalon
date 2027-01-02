@@ -29,7 +29,11 @@ void main() {
     );
 
     await pTester.pumpWidget(
-      localized(Scaffold(body: PaperShelf(papers: vPapers, kinds: const {PaperKind.payslip}))),
+      localized(
+        Scaffold(
+          body: PaperShelf(papers: vPapers, kinds: const {PaperKind.payslip}),
+        ),
+      ),
     );
 
     expect(find.byKey(const Key('paper-shelf')), findsOneWidget);
@@ -42,7 +46,11 @@ void main() {
     await vPapers.addFolder('Dossier test');
 
     await pTester.pumpWidget(
-      localized(Scaffold(body: PaperShelf(papers: vPapers, kinds: const {PaperKind.payslip}))),
+      localized(
+        Scaffold(
+          body: PaperShelf(papers: vPapers, kinds: const {PaperKind.payslip}),
+        ),
+      ),
     );
 
     expect(find.byKey(const Key('paper-shelf')), findsNothing);
