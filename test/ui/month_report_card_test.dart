@@ -22,7 +22,11 @@ void main() {
       line(2, 'CARTE SUPERMARCHE FICTIF', -120000),
     ])!;
     await pTester.pumpWidget(
-      localized(Scaffold(body: SingleChildScrollView(child: MonthReportCard(report: vReport)))),
+      localized(
+        Scaffold(
+          body: SingleChildScrollView(child: MonthReportCard(report: vReport)),
+        ),
+      ),
     );
 
     expect(find.byKey(const Key('month-report')), findsOneWidget);

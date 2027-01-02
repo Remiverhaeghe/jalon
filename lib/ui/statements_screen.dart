@@ -936,10 +936,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
             ),
             if (_message != null)
               Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
-            if (monthReport(
-              vAllLines,
-              pOverrides: widget.settings?.statementRules ?? const {},
-            ) case final MonthReport vReport)
+            if (monthReport(vAllLines, pOverrides: widget.settings?.statementRules ?? const {})
+                case final MonthReport vReport)
               MonthReportCard(report: vReport),
             if (statementMonths(vAllLines).length > 1)
               StatementMonthStrip(
