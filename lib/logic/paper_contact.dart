@@ -208,13 +208,18 @@ Person? personNamed(List<Person> pPeople, String pName) {
 }
 
 /// Nouvelle fiche au nom [pName] (« Prénom Nom ») avec les coordonnées lues.
-Person newPerson(String pId, String pName, PaperContact pContact) {
+Person newPerson(
+  String pId,
+  String pName,
+  PaperContact pContact, {
+  PersonRole pRole = PersonRole.other,
+}) {
   final vWords = pName.trim().split(RegExp(r'[ \t]+'));
 
   return completePerson(
     Person(
       id: pId,
-      role: PersonRole.other,
+      role: pRole,
       firstName: vWords.first,
       lastName: vWords.skip(1).join(' '),
     ),

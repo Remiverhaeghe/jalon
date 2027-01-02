@@ -1,7 +1,30 @@
 import 'item.dart';
 
-/// Lien d'une personne avec celle qu'on accompagne.
-enum PersonRole { concerned, parent, sibling, spouse, child, family, friend, other }
+/// Lien d'une personne avec celle qu'on accompagne. Banque, locataire, bailleur et professionnel
+/// sont des contacts : ils ne font pas partie du foyer.
+enum PersonRole {
+  concerned,
+  parent,
+  sibling,
+  spouse,
+  child,
+  family,
+  friend,
+  banker,
+  tenant,
+  landlord,
+  professional,
+  other,
+}
+
+/// Vrai pour un contact (banque, locataire, bailleur, professionnel) qui n'est pas du foyer.
+bool isContactRole(PersonRole pRole) => switch (pRole) {
+  PersonRole.banker ||
+  PersonRole.tenant ||
+  PersonRole.landlord ||
+  PersonRole.professional => true,
+  _ => false,
+};
 
 /// Une fiche d'identité pour remplir les dossiers sans tout retaper : nom, naissance, adresse,
 /// téléphones. Tout reste sur le téléphone.

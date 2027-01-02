@@ -12,6 +12,7 @@ import 'loan_contract_reader.dart';
 import 'loan_schedule_reader.dart';
 import 'life_insurance_costs_reader.dart';
 import 'life_insurance_reader.dart';
+import 'contact_role.dart';
 import 'paper_contact.dart';
 import 'paper_person.dart';
 import 'papers.dart';
@@ -173,6 +174,7 @@ class PaperReading {
     this.period,
     this.folderId,
     this.person,
+    this.personKind,
     this.people = const [],
     this.contact,
     this.tax,
@@ -241,6 +243,10 @@ class PaperReading {
   /// Nom de la personne lu sur le papier quand aucun dossier ne porte son nom ; sert à proposer d'en
   /// créer un.
   final String? person;
+
+  /// Rôle de [person] quand le papier dit que ce n'est pas quelqu'un du foyer (conseillère de la
+  /// banque, locataire, notaire) : elle a une fiche contact, jamais un dossier ni un profil.
+  final ContactKind? personKind;
 
   /// Les noms lus (deux au plus) : un papier à deux noms se range chez les deux personnes.
   final List<String> people;
@@ -427,12 +433,20 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
   final vKind = vSheet == null ? readPaperKind(vPlain) : PaperKind.investmentSheet;
   final vPeriod = readPaperPeriod(vPlain);
   final vFolderId = readPaperFolder(vPlain, pFolders);
+  final vPerson = vFolderId == null ? readPaperPerson(pText) : null;
 
   return PaperReading(
     kind: vKind,
     period: vPeriod == null || vKind == null ? vPeriod : periodOf(vPeriod, vKind.cadence),
     folderId: vFolderId,
-    person: vFolderId == null ? readPaperPerson(pText) : null,
+    person: vPerson,
+    personKind: vPerson == null
+        ? null
+        : contactKindOf(
+            pText.split(RegExp(r'\r?\n')).map(plainText).toList(),
+            vPerson,
+            pKind: vKind,
+          ),
     people: readPaperPeople(pText),
     contact: switch (readPaperContact(pText)) {
       final PaperContact vContact when !vContact.isEmpty => vContact,

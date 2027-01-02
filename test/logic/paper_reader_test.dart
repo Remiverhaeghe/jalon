@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jalon/logic/contact_role.dart';
 import 'package:jalon/logic/paper_reader.dart';
 import 'package:jalon/logic/papers.dart';
 
@@ -101,5 +102,16 @@ void main() {
     final vText = '${'zzzzzzzzzz' * 30}paulfictif';
     expect(readPaperFolder(vText, vFolders), 'p');
     expect(readPaperFolder('un texte avec des espaces et pas de nom', vFolders), isNull);
+  });
+
+  test('un nom donné pour la conseillère de la banque se lit comme un contact', () {
+    final vReading = readPaper(
+      'Relevé de compte nouveau solde\nVotre conseillère\nMadame LÉA FICTIVE\n1 rue Demo',
+      const [],
+    );
+
+    expect(vReading.person, isNotNull);
+    expect(vReading.personKind, ContactKind.banker);
+    expect(readPaper('Relevé de compte nouveau solde', const []).personKind, isNull);
   });
 }

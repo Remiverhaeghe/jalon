@@ -56,17 +56,24 @@ void main() {
 
     await pTester.tap(find.byKey(const Key('profile-add')));
     await pTester.pumpAndSettle();
-    await pTester.enterText(find.byKey(const Key('profile-name')), 'Papa');
+    await pTester.enterText(find.byKey(const Key('profile-last')), 'Exemple');
+    await pTester.enterText(find.byKey(const Key('profile-first')), 'Papa');
+    await pTester.tap(find.byKey(const Key('profile-relation')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.text('Parent').last);
+    await pTester.pumpAndSettle();
     await pTester.tap(find.byKey(const Key('profile-save')));
     await pTester.pumpAndSettle();
 
-    expect(vSettings.profiles.single.name, 'Papa');
+    expect(vSettings.profiles.single.name, 'Papa Exemple');
+    expect(vSettings.profiles.single.lastName, 'Exemple');
+    expect(vSettings.profiles.single.relation, ProfileRelation.parent);
     expect(vItems.view.ownerId, vSettings.profiles.single.id);
     expect(vItems.items, isEmpty);
 
     await vItems.save(sampleSubscription(pId: 'n'));
     expect(vItems.byId('n')!.ownerId, vSettings.profiles.single.id);
-    expect(find.text('Papa'), findsOneWidget);
+    expect(find.text('Papa Exemple'), findsOneWidget);
   });
 
   testWidgets('les pastilles changent de profil, jusqu\'à « tous »', (pTester) async {
@@ -93,7 +100,12 @@ void main() {
 
     await pTester.longPress(find.byKey(const Key('profile-frere')));
     await pTester.pumpAndSettle();
-    await pTester.enterText(find.byKey(const Key('profile-name')), 'Grand frère');
+    // Le nom d'avant les deux champs se range dans le prénom : rien ne se perd
+    expect(
+      pTester.widget<TextField>(find.byKey(const Key('profile-first'))).controller!.text,
+      'Mon frère',
+    );
+    await pTester.enterText(find.byKey(const Key('profile-first')), 'Grand frère');
     await pTester.tap(find.byKey(const Key('profile-save')));
     await pTester.pumpAndSettle();
     expect(vSettings.profiles.single.name, 'Grand frère');

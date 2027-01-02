@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/papers.dart';
 import 'package:jalon/logic/people.dart';
+import 'package:jalon/logic/profiles.dart';
 import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/settings_controller.dart';
 import 'package:jalon/storage/paper_store.dart';
@@ -80,5 +81,33 @@ void main() {
 
     expect(find.byKey(const Key('person-papers-p1')), findsOneWidget);
     expect(find.byKey(const Key('person-papers-p2')), findsNothing);
+  });
+
+  testWidgets('une fiche de la famille entre aux proches d\'un geste, pas un contact', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setPerson(
+      const Person(id: 's', role: PersonRole.sibling, lastName: 'Exemple', firstName: 'Camille'),
+    );
+    await vSettings.setPerson(
+      const Person(id: 'b', role: PersonRole.banker, lastName: 'Fictive', firstName: 'Léa'),
+    );
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(PeopleScreen(settings: vSettings, newId: () => 'n1')));
+
+    expect(find.text('Banque'), findsOneWidget);
+    expect(find.byKey(const Key('person-promote-b')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('person-promote-s')));
+    await pTester.pumpAndSettle();
+
+    final vProfile = vSettings.profiles.single;
+    expect(vProfile.name, 'Camille Exemple');
+    expect(vProfile.relation, ProfileRelation.sibling);
+    expect(find.byKey(const Key('person-promote-s')), findsNothing);
   });
 }
