@@ -678,6 +678,7 @@
   "paperKindLifeInsurance": "Life insurance",
   "paperKindPensionStatement": "Pension estimate",
   "paperKindEnergyCheque": "Energy cheque",
+  "paperKindLoan": "Loan",
   "paperKindEmploymentContract": "Employment contract",
   "paperKindIdentity": "ID document",
   "paperKindInvestmentSheet": "Investment sheet",
