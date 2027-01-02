@@ -19,7 +19,10 @@ class RenewalHomeCard extends StatelessWidget {
     children: [
       Icon(pIcon, color: pColor, size: 20),
       const SizedBox(width: 4),
-      Text('$pCount', style: TextStyle(color: pColor, fontWeight: FontWeight.w700, fontSize: 18)),
+      Text(
+        '$pCount',
+        style: TextStyle(color: pColor, fontWeight: FontWeight.w700, fontSize: 18),
+      ),
     ],
   );
 
@@ -39,9 +42,9 @@ class RenewalHomeCard extends StatelessWidget {
         margin: const EdgeInsets.only(top: 8),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(pContext).push(
-            MaterialPageRoute<void>(builder: (_) => RenewalTimelineScreen(items: items)),
-          ),
+          onTap: () => Navigator.of(
+            pContext,
+          ).push(MaterialPageRoute<void>(builder: (_) => RenewalTimelineScreen(items: items))),
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
