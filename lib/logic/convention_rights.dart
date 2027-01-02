@@ -123,6 +123,8 @@ bool isSourceUri(Uri pUri) =>
       'code.travail.gouv.fr',
       'service-public.gouv.fr',
       'www.service-public.gouv.fr',
+      'info-retraite.fr',
+      'www.info-retraite.fr',
     }.contains(pUri.host);
 
 /// La période d'essai de la convention : 2 mois (ETAM 240 et 250), 3 mois (autres ETAM), 4 mois (cadres).
