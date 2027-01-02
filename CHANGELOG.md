@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Impôts : l'aide à la déclaration préremplit la case 1AJ des salaires avec le net imposable cumulé lu sur le dernier bulletin de l'année, au même endroit que les loyers et les reçus.
 - Voyages : une dépense peut être saisie en devise étrangère avec le taux du jour (le montant d'origine reste affiché), et chaque remboursement du partage se coche « Remboursé » pour ne plus laisser que ce qui reste à rendre.
 - « Relevés » : un bilan du dernier mois lu en quatre pastilles (ce qui reste avec son feu, l'écart des dépenses avec le mois d'avant, ce qui est mis de côté, les abonnements dont le prix a bougé), sans rien saisir.
 - Pièces d'identité : une frise « pièces à renouveler » pour tout le foyer (bouton dans Papiers), avec un feu par pièce (expirée, à renouveler, valable) et le nombre de jours, de la plus pressée à la moins pressée.

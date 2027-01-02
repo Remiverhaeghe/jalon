@@ -2039,6 +2039,7 @@
   "declForm2042c": "Form 2042 C PRO: furnished rental",
   "declRealProfit": "Property profit, actual regime",
   "declGlobalDeficit": "Deficit to deduct from total income",
+  "declSalaries": "Salaries (cumulative taxable net from payslips)",
   "declCarriedDeficit": "Deficit carried forward ten years",
   "declMicroRents": "Gross rents, if you choose the micro-foncier",
   "declFurnishedRents": "Receipts, if you choose the micro-BIC",
