@@ -26,41 +26,63 @@ class StatementMonthStrip extends StatelessWidget {
     final vPresent = months.toSet();
     final vScheme = Theme.of(pContext).colorScheme;
 
+    final vMissing = [
+      for (final vMonth in monthsBetween(months.first, months.last))
+        if (!vPresent.contains(vMonth)) vFormat.format(vMonth),
+    ];
+
     return Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: SingleChildScrollView(
-        key: const Key('statements-months'),
-        scrollDirection: Axis.horizontal,
-        child: Row(
-          children: [
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SingleChildScrollView(
+            key: const Key('statements-months'),
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 6),
+                  child: FilterChip(
+                    key: const Key('statements-month-all'),
+                    avatar: const Icon(Icons.calendar_month_outlined, size: 18),
+                    label: Text(vTexts.statementsMonthsAll),
+                    selected: selected.isEmpty,
+                    onSelected: (_) => onChanged(<DateTime>{}),
+                  ),
+                ),
+                for (final vMonth in monthsBetween(months.first, months.last))
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: FilterChip(
+                      key: Key('statements-month-${vMonth.year}-${vMonth.month}'),
+                      label: Text(vFormat.format(vMonth)),
+                      selected: selected.contains(vMonth),
+                      showCheckmark: false,
+                      selectedColor: vScheme.primaryContainer,
+                      onSelected: vPresent.contains(vMonth)
+                          ? (pOn) => onChanged(
+                              pOn ? {...selected, vMonth} : ({...selected}..remove(vMonth)),
+                            )
+                          : null,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (vMissing.isNotEmpty)
             Padding(
-              padding: const EdgeInsets.only(right: 6),
-              child: FilterChip(
-                key: const Key('statements-month-all'),
-                avatar: const Icon(Icons.calendar_month_outlined, size: 18),
-                label: Text(vTexts.statementsMonthsAll),
-                selected: selected.isEmpty,
-                onSelected: (_) => onChanged(<DateTime>{}),
+              padding: const EdgeInsets.only(top: 8),
+              child: Row(
+                key: const Key('statements-months-missing'),
+                children: [
+                  const Icon(Icons.warning_amber_rounded, size: 18),
+                  const SizedBox(width: 6),
+                  Expanded(child: Text(vTexts.statementsMonthsMissing(vMissing.join(', ')))),
+                ],
               ),
             ),
-            for (final vMonth in monthsBetween(months.first, months.last))
-              Padding(
-                padding: const EdgeInsets.only(right: 6),
-                child: FilterChip(
-                  key: Key('statements-month-${vMonth.year}-${vMonth.month}'),
-                  label: Text(vFormat.format(vMonth)),
-                  selected: selected.contains(vMonth),
-                  showCheckmark: false,
-                  selectedColor: vScheme.primaryContainer,
-                  onSelected: vPresent.contains(vMonth)
-                      ? (pOn) => onChanged(
-                          pOn ? {...selected, vMonth} : ({...selected}..remove(vMonth)),
-                        )
-                      : null,
-                ),
-              ),
-          ],
-        ),
+        ],
       ),
     );
   }
