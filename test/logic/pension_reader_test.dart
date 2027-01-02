@@ -28,4 +28,14 @@ Votre départ à 64 ans en 2043
     expect(readPension('Loyer mensuel 900,00 €').monthlyCents, isNull);
     expect(readPension('Rien à lire ici').isEmpty, isTrue);
   });
+
+  test('les trimestres validés se lisent sur le total du relevé de carrière', () {
+    final vReading = readPension(
+      'Relevé de carrière\nTrimestres validés en 2024 : 4\nTotal des trimestres validés : 128',
+    );
+
+    expect(vReading.quarters, 128);
+    expect(vReading.isEmpty, isFalse);
+    expect(readPension('Aucun trimestre ici').quarters, isNull);
+  });
 }
