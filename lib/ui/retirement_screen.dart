@@ -99,6 +99,7 @@ class _RetirementScreenState extends State<RetirementScreen> {
             children: [
               RetirementGuide(
                 settings: widget.settings,
+                papers: widget.papers,
                 now: _now,
                 launcher: widget.launcher ?? launchSource,
               ),
