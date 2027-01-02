@@ -24,20 +24,17 @@ const renewalSoonDays = 90;
 
 /// Les échéances de renouvellement, de fin de garantie, de préavis, de fin de promotion et de fin
 /// de vie dans les [pDays] jours, retards compris. L'entretien et le kilométrage n'y sont pas.
-List<RenewalEntry> renewalTimeline(
-  Iterable<JalonItem> pItems,
-  DateTime pNow, {
-  int pDays = 365,
-}) => [
-  for (final vEvent in upcomingWithin(pItems, pNow, pDays))
-    if (vEvent.kind != DueKind.maintenance && vEvent.kind != DueKind.mileage)
-      RenewalEntry(
-        event: vEvent,
-        days: daysUntil(vEvent.date, pNow),
-        tier: daysUntil(vEvent.date, pNow) <= renewalUrgentDays
-            ? RenewalTier.urgent
-            : daysUntil(vEvent.date, pNow) <= renewalSoonDays
-            ? RenewalTier.soon
-            : RenewalTier.later,
-      ),
-];
+List<RenewalEntry> renewalTimeline(Iterable<JalonItem> pItems, DateTime pNow, {int pDays = 365}) =>
+    [
+      for (final vEvent in upcomingWithin(pItems, pNow, pDays))
+        if (vEvent.kind != DueKind.maintenance && vEvent.kind != DueKind.mileage)
+          RenewalEntry(
+            event: vEvent,
+            days: daysUntil(vEvent.date, pNow),
+            tier: daysUntil(vEvent.date, pNow) <= renewalUrgentDays
+                ? RenewalTier.urgent
+                : daysUntil(vEvent.date, pNow) <= renewalSoonDays
+                ? RenewalTier.soon
+                : RenewalTier.later,
+          ),
+    ];
