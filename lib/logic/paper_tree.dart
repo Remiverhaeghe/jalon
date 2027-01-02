@@ -15,11 +15,13 @@ PaperCategory paperCategory(PaperKind pKind) => switch (pKind) {
   PaperKind.bankStatement ||
   PaperKind.lifeInsurance ||
   PaperKind.investmentSheet ||
-  PaperKind.loan => PaperCategory.money,
+  PaperKind.loan ||
+  PaperKind.savingsStatement => PaperCategory.money,
   PaperKind.rentReceipt ||
   PaperKind.energyBill ||
   PaperKind.phoneBill ||
   PaperKind.energyCheque ||
+  PaperKind.carPaper ||
   PaperKind.insuranceCertificate => PaperCategory.home,
   PaperKind.taxNotice => PaperCategory.tax,
   PaperKind.identity => PaperCategory.identity,
