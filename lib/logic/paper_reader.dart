@@ -9,6 +9,7 @@ import 'home_insurance_reader.dart';
 import 'income_tax_settlement.dart';
 import 'invoice_reader.dart';
 import 'loan_contract_reader.dart';
+import 'subscription_contract.dart';
 import 'loan_schedule_reader.dart';
 import 'life_insurance_costs_reader.dart';
 import 'life_insurance_reader.dart';
@@ -103,6 +104,14 @@ const paperKeywords = <PaperKind, List<String>>{
     'valeur de votre epargne',
     'versements effectues',
     'plus-value de votre contrat',
+  ],
+  PaperKind.subscriptionContract: [
+    "contrat d'abonnement",
+    "conditions generales d'abonnement",
+    "conditions particulieres d'abonnement",
+    "duree d'engagement",
+    'resiliation de votre abonnement',
+    "reconduction tacite",
   ],
   PaperKind.loan: [
     "tableau d'amortissement",
@@ -222,6 +231,7 @@ class PaperReading {
     this.settlement,
     this.productSheet,
     this.payslipJob,
+    this.subscriptionContract,
     this.workContract,
     this.rentReceipt,
     this.leaseText = '',
@@ -240,6 +250,9 @@ class PaperReading {
 
   /// Poste lu sur un bulletin (employeur, emploi, statut, coefficient, convention, entrée) ; null sinon.
   final JobFacts? payslipJob;
+
+  /// Le fournisseur, le préavis et le rythme lus sur un contrat d'abonnement.
+  final SubscriptionContract? subscriptionContract;
 
   /// Essai, préavis, salaire et durée d'un contrat de travail ; null sinon.
   final WorkContract? workContract;
@@ -541,6 +554,9 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
       _ => null,
     },
     workContract: vKind == PaperKind.employmentContract ? readWorkContract(pText) : null,
+    subscriptionContract: vKind == PaperKind.subscriptionContract
+        ? readSubscriptionContract(pText)
+        : null,
     payslipJob: switch (vKind) {
       PaperKind.payslip when vPeriod != null => readPayslipJob(pText, vPeriod),
       PaperKind.employmentContract => readContractJob(pText),

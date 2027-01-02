@@ -1,5 +1,6 @@
 import '../logic/bill_coherence.dart';
 import '../logic/energy_cheque.dart';
+import '../logic/contract_reader.dart';
 import '../logic/item.dart';
 import '../logic/due.dart';
 import '../logic/payslip_job.dart';
@@ -50,6 +51,7 @@ enum PaperFill {
   homeInsurance,
   productSheet,
   contract,
+  subscriptionContract,
   workContract,
   rentPayment,
   pension,
@@ -479,6 +481,18 @@ Future<Set<PaperFill>> fillFromPaper({
       rDone.add(PaperFill.pension);
     }
   }
+  final vContract = pReading.subscriptionContract;
+  if (pItems != null && pPaper.kind == PaperKind.subscriptionContract && vContract != null) {
+    final vMatch = matchSubscriptionByVendor(pItems.allItems, vContract.vendor);
+    if (vMatch != null) {
+      final vUpdated = _withContract(vMatch, vContract.guess);
+      if (vUpdated != null) {
+        await pItems.save(vUpdated);
+        pUndo?.add(() => pItems.save(vMatch));
+        rDone.add(PaperFill.subscriptionContract);
+      }
+    }
+  }
   final vBill = pReading.invoice;
   if (pItems != null && vBill != null && pReading.homeInsurance == null) {
     final vMatch = matchSubscriptionByVendor(pItems.allItems, vBill.vendor!);
@@ -863,4 +877,24 @@ Future<void> _checkBill(
       }
     }
   }
+}
+
+/// L'abonnement [pItem] complété par ce que dit son contrat : le préavis et le rythme s'ajoutent,
+/// la référence seulement quand l'abonnement n'en a pas. Ce qui est déjà saisi reste. Null quand
+/// le contrat n'apporte rien de nouveau.
+JalonItem? _withContract(JalonItem pItem, ContractGuess pGuess) {
+  BillingPeriod? vPeriod;
+  for (final vOne in BillingPeriod.values) {
+    if (vOne.months == pGuess.periodMonths) {
+      vPeriod = vOne;
+    }
+  }
+  final vNotice = pItem.noticeDays == null ? pGuess.noticeDays : null;
+  final vNewPeriod = pItem.period == null ? vPeriod : null;
+  final vReference = pItem.reference.isEmpty ? pGuess.reference : null;
+  if (vNotice == null && vNewPeriod == null && vReference == null) {
+    return null;
+  }
+
+  return pItem.copyWith(noticeDays: vNotice, period: vNewPeriod, reference: vReference);
 }
