@@ -5,6 +5,7 @@
 ### Ajouté
 
 - Fiche personne : une page par personne (bouton « Fiche » dans la liste des fiches) avec ses coordonnées à recopier d'un geste, le nombre de ses papiers avec accès à son dossier et ses démarches à faire.
+- « Voyages » : une carte par voyage avec compte à rebours, feu des préparatifs, total dépensé et à payer ; liste « avant de partir » adaptée à la destination (France, Europe, plus loin) ; factures du voyage avec partage entre voyageurs façon Tricount (qui rembourse qui).
 - « Papiers » : un seul bouton fiche (démarche, ordonnance, ajouter un proche) remplace les boutons qui encombraient l'écran, et les dossiers deviennent des cartes avec une pastille d'initiale colorée.
 - « Retraite » : âge légal, trimestres et date de départ de ta génération d'après ta naissance (règle avec la suspension de la réforme), années avant la retraite remplies toutes seules, démarches à cocher (compte, relevé de carrière, simulation, demande dès six mois avant) avec les liens officiels ouverts à ta demande.
 - « Relevés » : une barre avec « Relevé 3 sur 8 » pendant la relecture des relevés rangés, et une frise de mois (vert : relevé présent, gris : manquant) pour n'analyser qu'un ou plusieurs mois, ou « Tout ».

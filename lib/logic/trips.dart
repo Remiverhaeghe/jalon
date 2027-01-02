@@ -7,9 +7,22 @@ import 'identity_documents.dart';
 import 'item.dart';
 import 'papers.dart';
 import 'profiles.dart';
+import 'trip_plan.dart';
 
 /// Ce qu'on vérifie avant de partir.
-enum TripCheck { insurance, healthCard, visa, mailProxy, subscriptions, medication }
+enum TripCheck {
+  insurance,
+  healthCard,
+  visa,
+  mailProxy,
+  subscriptions,
+  medication,
+  bookings,
+  luggage,
+  bankCard,
+  vaccines,
+  adapter,
+}
 
 class Trip {
   const Trip({
@@ -19,6 +32,7 @@ class Trip {
     required this.end,
     this.travellers = const [Profile.meId],
     this.done = const [],
+    this.expenses = const [],
   });
 
   final String id;
@@ -32,8 +46,14 @@ class Trip {
   /// Points de la liste « avant de partir » déjà faits (noms de [TripCheck]).
   final List<String> done;
 
+  /// Dépenses et réservations du voyage, pour le total et le partage entre voyageurs.
+  final List<TripExpense> expenses;
+
   /// Nombre de points faits sur [TripCheck.values].
   int get doneCount => TripCheck.values.where((vCheck) => done.contains(vCheck.name)).length;
+
+  /// Nombre de points faits parmi [pChecks].
+  int doneAmong(List<TripCheck> pChecks) => pChecks.where(isDone).length;
 
   bool isDone(TripCheck pCheck) => done.contains(pCheck.name);
 
@@ -43,6 +63,7 @@ class Trip {
     DateTime? end,
     List<String>? travellers,
     List<String>? done,
+    List<TripExpense>? expenses,
   }) => Trip(
     id: id,
     destination: destination ?? this.destination,
@@ -50,6 +71,7 @@ class Trip {
     end: end ?? this.end,
     travellers: travellers ?? this.travellers,
     done: done ?? this.done,
+    expenses: expenses ?? this.expenses,
   );
 
   /// Jours avant le départ ; négatif une fois parti.
@@ -70,6 +92,7 @@ class Trip {
     'end': dateToJson(end),
     'travellers': travellers,
     if (done.isNotEmpty) 'done': done,
+    if (expenses.isNotEmpty) 'expenses': [for (final vOne in expenses) vOne.toJson()],
   };
 
   static Trip? fromJson(Object? pJson) {
@@ -82,6 +105,7 @@ class Trip {
     final vEnd = dateFromJson(pJson['end']);
     final vTravellers = pJson['travellers'];
     final vDone = pJson['done'];
+    final vExpenses = pJson['expenses'];
     if (vId is! String ||
         vDestination is! String ||
         vDestination.trim().isEmpty ||
@@ -103,6 +127,12 @@ class Trip {
           ? [
               for (final vName in vDone.whereType<String>())
                 if (TripCheck.values.any((vCheck) => vCheck.name == vName)) vName,
+            ]
+          : const [],
+      expenses: vExpenses is List
+          ? [
+              for (final vRaw in vExpenses)
+                if (TripExpense.fromJson(vRaw) case final TripExpense vOne) vOne,
             ]
           : const [],
     );
