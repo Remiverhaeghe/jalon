@@ -12,6 +12,7 @@ import 'loan_contract_reader.dart';
 import 'loan_schedule_reader.dart';
 import 'life_insurance_costs_reader.dart';
 import 'life_insurance_reader.dart';
+import 'car_paper_reader.dart';
 import 'paper_contact.dart';
 import 'paper_person.dart';
 import 'papers.dart';
@@ -28,6 +29,7 @@ import 'statement_findings.dart';
 import 'statement_pdf.dart' show BalanceCheck, checkLayoutBalances;
 import 'statement_text.dart';
 import 'rent_receipt_reader.dart';
+import 'savings_statement_reader.dart';
 import 'bill_coherence.dart';
 import 'energy_cheque_reader.dart';
 import 'pension_reader.dart';
@@ -111,6 +113,22 @@ const paperKeywords = <PaperKind, List<String>>{
     'contrat de credit',
     'capital restant du',
   ],
+  PaperKind.carPaper: [
+    "certificat d'immatriculation",
+    'carte grise',
+    'controle technique',
+    'proces-verbal de controle',
+  ],
+  PaperKind.savingsStatement: [
+    'epargne salariale',
+    "plan d'epargne entreprise",
+    "plan d'epargne retraite",
+    'perco',
+    'pereco',
+    'releve de portefeuille',
+    "plan d'epargne en actions",
+    'compte-titres',
+  ],
   PaperKind.pensionStatement: [
     'estimation retraite',
     'info retraite',
@@ -183,6 +201,8 @@ class PaperReading {
     this.period,
     this.folderId,
     this.person,
+    this.carPaper,
+    this.savings,
     this.people = const [],
     this.contact,
     this.tax,
@@ -251,6 +271,12 @@ class PaperReading {
   /// Nom de la personne lu sur le papier quand aucun dossier ne porte son nom ; sert à proposer d'en
   /// créer un.
   final String? person;
+
+  /// Carte grise ou contrôle technique : première immatriculation, énergie, nom, date du contrôle.
+  final CarPaper? carPaper;
+
+  /// Relevé de PEA, compte-titres, PEE, PERCO ou PER : produit, valeur totale et date.
+  final SavingsStatement? savings;
 
   /// Les noms lus (deux au plus) : un papier à deux noms se range chez les deux personnes.
   final List<String> people;
@@ -436,9 +462,21 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
   final vSheet = readProductSheet(pText);
   final vRead = readPaperKind(vPlain);
   final vIsLoan = readLoanSchedule(pText) != null || readLoanContract(pText) != null;
+  final vCar = readCarPaper(pText);
+  final vSavings = readSavingsStatement(pText);
+  final vUnsure = vRead == null || vRead == PaperKind.other;
   final vKind = vSheet != null
       ? PaperKind.investmentSheet
-      : (vIsLoan && (vRead == null || vRead == PaperKind.other) ? PaperKind.loan : vRead);
+      : (vIsLoan && vUnsure
+            ? PaperKind.loan
+            : (vCar != null && vUnsure
+                  ? PaperKind.carPaper
+                  : (vSavings != null &&
+                      (vUnsure ||
+                          vRead == PaperKind.savingsStatement ||
+                          vRead == PaperKind.bankStatement)
+                        ? PaperKind.savingsStatement
+                        : vRead)));
   final vPeriod = readPaperPeriod(vPlain);
   final vFolderId = readPaperFolder(vPlain, pFolders);
 
@@ -447,6 +485,8 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     period: vPeriod == null || vKind == null ? vPeriod : periodOf(vPeriod, vKind.cadence),
     folderId: vFolderId,
     person: vFolderId == null ? readPaperPerson(pText) : null,
+    carPaper: vKind == PaperKind.carPaper ? vCar : null,
+    savings: vKind == PaperKind.savingsStatement ? vSavings : null,
     people: readPaperPeople(pText),
     contact: switch (readPaperContact(pText)) {
       final PaperContact vContact when !vContact.isEmpty => vContact,

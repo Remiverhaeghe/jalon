@@ -831,4 +831,71 @@ Vous serez remboursé par virement le 20/08/2026
     await runUndo(vUndo);
     expect(vSetup.papers.todosFor(vSetup.folder.id), isEmpty);
   });
+
+  test('une carte grise crée la voiture de la personne, un contrôle technique la met à jour', () async {
+    final vSetup = await _setup();
+    const vCard =
+        "Certificat d'immatriculation\nB Date de 1ère immatriculation du véhicule 15/03/2018\n"
+        'D.1 Marque MARQUE-TEST\nD.3 Dénomination commerciale MODELE UN\n'
+        "P.3 Type de carburant ou source d'énergie ES\n";
+    final vUndo = <Future<void> Function()>[];
+
+    final vFirst = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pPaper: vSetup.paper(PaperKind.carPaper),
+      pReading: readPaper(vCard, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    expect(vFirst, contains(PaperFill.car));
+    final vCar = vSetup.settings.cars.single;
+    expect(vCar.ownerId, 'marc');
+    expect(vCar.firstRegistration, DateTime(2018, 3, 15));
+
+    final vSecond = await vSetup.fill(
+      PaperKind.carPaper,
+      'Procès-verbal de contrôle technique\nDate du contrôle : 10/06/2025',
+    );
+    expect(vSecond, contains(PaperFill.car));
+    expect(vSetup.settings.cars.single.lastInspection, DateTime(2025, 6, 10));
+
+    // Le même contrôle relu ne change plus rien
+    expect(
+      await vSetup.fill(
+        PaperKind.carPaper,
+        'Procès-verbal de contrôle technique\nDate du contrôle : 10/06/2025',
+      ),
+      isNot(contains(PaperFill.car)),
+    );
+
+    await runUndo(vUndo);
+    expect(vSetup.settings.cars, isEmpty);
+  });
+
+  test('un relevé de PEE crée le placement, un relevé plus récent le met à jour', () async {
+    final vSetup = await _setup();
+
+    final vFirst = await vSetup.fill(
+      PaperKind.savingsStatement,
+      'Relevé de compte PEE\nSituation au 30/06/2026\nTotal de votre épargne : 1 000,00 €',
+    );
+    expect(vFirst, contains(PaperFill.savings));
+    expect(vSetup.settings.holdings.single.name, 'PEE');
+    expect(vSetup.settings.holdings.single.cents, 100000);
+
+    await vSetup.fill(
+      PaperKind.savingsStatement,
+      'Relevé de compte PEE\nSituation au 31/12/2026\nTotal de votre épargne : 1 200,00 €',
+    );
+    expect(vSetup.settings.holdings.single.cents, 120000);
+
+    // Un relevé plus ancien ne reprend pas la main
+    await vSetup.fill(
+      PaperKind.savingsStatement,
+      'Relevé de compte PEE\nSituation au 30/06/2026\nTotal de votre épargne : 900,00 €',
+    );
+    expect(vSetup.settings.holdings.single.cents, 120000);
+  });
 }

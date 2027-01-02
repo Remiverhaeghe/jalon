@@ -70,7 +70,7 @@ class HouseScreen extends StatelessWidget {
             pKey: const Key('house-car'),
             pIcon: Icons.directions_car_outlined,
             pTitle: vTexts.carLogTitle,
-            pBuilder: (_) => CarLogScreen(items: items, settings: vSettings),
+            pBuilder: (_) => CarLogScreen(items: items, settings: vSettings, papers: papers),
           ),
           _tile(
             pContext,

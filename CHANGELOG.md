@@ -4,6 +4,8 @@
 
 ### Ajouté
 
+- Voiture : une carte grise importée crée la voiture de la personne (première immatriculation, énergie, marque et modèle) et un procès-verbal de contrôle technique met à jour le dernier contrôle, avec « Annuler » ; les papiers de voiture gardés s'affichent en haut du carnet d'entretien.
+- Patrimoine : un relevé de PEA, de compte-titres, de PEE, de PERCO ou de PER crée le placement ou met sa valeur à jour (un relevé plus ancien ne reprend pas la main) ; les relevés gardés s'affichent en haut du patrimoine.
 - Crédits : un prélèvement de crédit vu sur plusieurs mois de relevés, sans crédit suivi en face (« Un prélèvement de crédit de 512 € par mois est vu sur vos relevés »), s'annonce en tête de l'écran avec un bouton pour importer le tableau d'amortissement.
 - Bulletins : la part du SMIC écrite sur le bulletin (« 124,5 % SMIC ») se lit et s'affiche dans « Mon emploi ».
 - Crédits : un tableau d'amortissement ou un contrat de prêt importé est maintenant rangé comme « Crédit » (dans l'arborescence « Argent », gardé sans limite) et se retrouve en pastilles en haut de l'écran Crédits.
