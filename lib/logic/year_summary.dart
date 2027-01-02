@@ -27,7 +27,12 @@ class YearSummary {
   final int billsToCheck;
 }
 
-const _billKinds = {PaperKind.energyBill, PaperKind.phoneBill, PaperKind.insuranceCertificate};
+const _billKinds = {
+  PaperKind.energyBill,
+  PaperKind.phoneBill,
+  PaperKind.insuranceCertificate,
+  PaperKind.carInsurance,
+};
 
 /// Résume l'année [pYear] : papiers dont la période tombe dans l'année, bulletins de l'année et
 /// factures contrôlées. Les montants absents comptent pour zéro.

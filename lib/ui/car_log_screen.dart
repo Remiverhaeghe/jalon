@@ -94,7 +94,10 @@ class _CarLogScreenState extends State<CarLogScreen> {
               ? null
               : Padding(
                   padding: const EdgeInsets.all(8),
-                  child: PaperShelf(papers: widget.papers!, kinds: const {PaperKind.carPaper}),
+                  child: PaperShelf(
+                    papers: widget.papers!,
+                    kinds: const {PaperKind.carPaper, PaperKind.carInsurance},
+                  ),
                 );
           if (vGroups.isEmpty) {
             return Column(

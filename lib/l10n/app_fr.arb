@@ -776,6 +776,7 @@
   "paperKindSubscriptionContract": "Contrat d'abonnement",
   "paperKindLoan": "Crédit",
   "paperKindCar": "Voiture",
+  "paperKindCarInsurance": "Assurance auto",
   "paperKindSavings": "Épargne",
   "paperKindEmploymentContract": "Contrat de travail",
   "paperKindIdentity": "Pièce d'identité",

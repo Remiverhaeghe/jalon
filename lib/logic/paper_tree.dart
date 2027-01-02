@@ -22,6 +22,7 @@ PaperCategory paperCategory(PaperKind pKind) => switch (pKind) {
   PaperKind.phoneBill ||
   PaperKind.energyCheque ||
   PaperKind.carPaper ||
+  PaperKind.carInsurance ||
   PaperKind.subscriptionContract ||
   PaperKind.insuranceCertificate => PaperCategory.home,
   PaperKind.taxNotice => PaperCategory.tax,

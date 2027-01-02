@@ -741,6 +741,7 @@
   "paperKindSubscriptionContract": "Subscription contract",
   "paperKindLoan": "Loan",
   "paperKindCar": "Car",
+  "paperKindCarInsurance": "Car insurance",
   "paperKindSavings": "Savings",
   "paperKindEmploymentContract": "Employment contract",
   "paperKindIdentity": "ID document",

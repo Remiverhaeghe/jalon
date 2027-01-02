@@ -123,6 +123,14 @@ const paperKeywords = <PaperKind, List<String>>{
     'contrat de credit',
     'capital restant du',
   ],
+  PaperKind.carInsurance: [
+    "attestation d'assurance automobile",
+    'assurance automobile',
+    'assurance auto',
+    'carte verte',
+    'vehicule assure',
+    'responsabilite civile automobile',
+  ],
   PaperKind.carPaper: [
     "certificat d'immatriculation",
     'carte grise',
@@ -469,7 +477,12 @@ String? readPaperFolder(String pPlain, List<PaperFolder> pFolders) {
   return vTie ? null : rId;
 }
 
-const _billKinds = {PaperKind.energyBill, PaperKind.phoneBill, PaperKind.insuranceCertificate};
+const _billKinds = {
+  PaperKind.energyBill,
+  PaperKind.phoneBill,
+  PaperKind.insuranceCertificate,
+  PaperKind.carInsurance,
+};
 
 InvoiceGuess? _billOf(String pText) {
   final vGuess = readInvoice(pText, DateTime(2100));

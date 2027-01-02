@@ -24,6 +24,7 @@ String paperKindLabel(AppLocalizations pTexts, PaperKind pKind) => switch (pKind
   PaperKind.loan => pTexts.paperKindLoan,
   PaperKind.subscriptionContract => pTexts.paperKindSubscriptionContract,
   PaperKind.carPaper => pTexts.paperKindCar,
+  PaperKind.carInsurance => pTexts.paperKindCarInsurance,
   PaperKind.savingsStatement => pTexts.paperKindSavings,
   PaperKind.other => pTexts.paperKindOther,
 };

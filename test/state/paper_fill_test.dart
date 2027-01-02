@@ -902,6 +902,39 @@ Vous serez remboursé par virement le 20/08/2026
     expect(vSetup.settings.holdings.single.cents, 120000);
   });
 
+  test('une attestation d\'assurance auto crée un abonnement annuel, annulable', () async {
+    final vSetup = await _setup();
+    final vItems = ItemsController(MemoryItemStore([]), clock: () => DateTime(2026, 12, 6));
+    await vItems.load();
+    final vUndo = <Future<void> Function()>[];
+    const vText = '''
+Assureur Exemple
+Attestation d'assurance automobile
+Facture du 05/11/2026
+Net à payer 480,00 €
+''';
+
+    final vDone = await fillFromPaper(
+      pSettings: vSetup.settings,
+      pPapers: vSetup.papers,
+      pItems: vItems,
+      pPaper: vSetup.paper(PaperKind.carInsurance),
+      pReading: readPaper(vText, vSetup.papers.folders),
+      pFolders: vSetup.papers.folders,
+      pUndo: vUndo,
+    );
+
+    expect(vDone, contains(PaperFill.invoiceItem));
+    expect(vItems.allItems.single.period, BillingPeriod.yearly);
+    expect(vItems.allItems.single.renewal, DateTime(2027, 11, 5));
+
+    for (final vBack in vUndo.reversed) {
+      await vBack();
+    }
+
+    expect(vItems.allItems, isEmpty);
+  });
+
   test(
     'un contrat d\'abonnement complète le préavis et le rythme, et annuler les retire',
     () async {

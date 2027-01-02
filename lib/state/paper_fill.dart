@@ -522,7 +522,8 @@ Future<Set<PaperFill>> fillFromPaper({
       }
     }
     if (vMatch == null && vBill.date != null) {
-      final vYearly = pPaper.kind == PaperKind.insuranceCertificate;
+      final vYearly =
+          pPaper.kind == PaperKind.insuranceCertificate || pPaper.kind == PaperKind.carInsurance;
       final vDate = vBill.date!;
       final vNext = vYearly
           ? DateTime(vDate.year + 1, vDate.month, vDate.day)
@@ -779,7 +780,12 @@ Future<bool> _fillJob(
   return true;
 }
 
-const _checkedKinds = {PaperKind.energyBill, PaperKind.phoneBill, PaperKind.insuranceCertificate};
+const _checkedKinds = {
+  PaperKind.energyBill,
+  PaperKind.phoneBill,
+  PaperKind.insuranceCertificate,
+  PaperKind.carInsurance,
+};
 
 /// Une facture d'énergie rangée : la déduction du chèque énergie s'ajoute au suivi, un chèque
 /// attendu mais absent ou un total faux ouvre un à-faire, et une facture sans défaut le dit.

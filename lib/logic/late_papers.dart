@@ -48,6 +48,7 @@ class StalePaper {
 const _staleAfterYears = {
   PaperKind.taxNotice: 2,
   PaperKind.insuranceCertificate: 1,
+  PaperKind.carInsurance: 1,
   PaperKind.lifeInsurance: 1,
   PaperKind.pensionStatement: 1,
 };
