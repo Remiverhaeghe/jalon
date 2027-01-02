@@ -16,12 +16,13 @@ void main() {
     await pTester.pumpWidget(localized(JobScreen(settings: vSettings, now: fixedNow)));
 
     expect(find.text('Mon emploi'), findsWidgets);
-    expect(find.byKey(const Key('job-overview')), findsOneWidget);
-    expect(find.text('Développeuse exemple'), findsNothing);
+    expect(find.byKey(const Key('job-empty')), findsOneWidget);
+    expect(find.byKey(const Key('job-overview')), findsNothing);
 
     await vSettings.setJob('', JobFacts(asOf: DateTime(2026, 3), title: 'Développeuse exemple'));
     await pTester.pumpAndSettle();
 
-    expect(find.text('Développeuse exemple'), findsOneWidget);
+    expect(find.byKey(const Key('job-overview')), findsOneWidget);
+    expect(find.byKey(const Key('job-empty')), findsNothing);
   });
 }
