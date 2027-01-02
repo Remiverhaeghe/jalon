@@ -6,6 +6,8 @@
 
 - Voiture : une carte grise importée crée la voiture de la personne (première immatriculation, énergie, marque et modèle) et un procès-verbal de contrôle technique met à jour le dernier contrôle, avec « Annuler » ; les papiers de voiture gardés s'affichent en haut du carnet d'entretien.
 - Patrimoine : un relevé de PEA, de compte-titres, de PEE, de PERCO ou de PER crée le placement ou met sa valeur à jour (un relevé plus ancien ne reprend pas la main) ; les relevés gardés s'affichent en haut du patrimoine.
+- Tri des documents : seuls « moi » et les proches servent à classer un papier. Une conseillère de banque, un locataire, un bailleur ou un notaire lu sur un papier (mot de rôle autour du nom, ou nom inconnu sur une quittance de loyer) n'a plus ni dossier ni profil : le papier reste chez la personne affichée et une fiche contact se crée, avec son lien (banque, locataire, bailleur, professionnel).
+- Proches : « Ajouter un proche » demande le nom, le prénom et le lien (conjoint, enfant, frère ou sœur, parent, autre) ; un proche créé avant garde son nom entier. Sur une fiche de la famille, un bouton « Ajouter aux proches » la fait entrer dans les profils d'un geste.
 - Crédits : un prélèvement de crédit vu sur plusieurs mois de relevés, sans crédit suivi en face (« Un prélèvement de crédit de 512 € par mois est vu sur vos relevés »), s'annonce en tête de l'écran avec un bouton pour importer le tableau d'amortissement.
 - Bulletins : la part du SMIC écrite sur le bulletin (« 124,5 % SMIC ») se lit et s'affiche dans « Mon emploi ».
 - Crédits : un tableau d'amortissement ou un contrat de prêt importé est maintenant rangé comme « Crédit » (dans l'arborescence « Argent », gardé sans limite) et se retrouve en pastilles en haut de l'écran Crédits.

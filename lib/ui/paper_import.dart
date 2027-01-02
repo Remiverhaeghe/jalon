@@ -7,6 +7,7 @@ import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
 import '../logic/income_tax_settlement.dart';
 import '../logic/paper_contact.dart';
+import '../logic/people.dart';
 import '../logic/paper_reader.dart';
 import '../logic/property_tax_reader.dart';
 import '../logic/money.dart';
@@ -605,11 +606,14 @@ Future<void> fillContact(
   SettingsController pSettings,
   String Function() pNewId,
   String pName,
-  PaperContact pContact,
-) async {
+  PaperContact pContact, {
+  PersonRole pRole = PersonRole.other,
+}) async {
   final vPerson = personNamed(pSettings.people, pName);
   await pSettings.setPerson(
-    vPerson == null ? newPerson(pNewId(), pName, pContact) : completePerson(vPerson, pContact),
+    vPerson == null
+        ? newPerson(pNewId(), pName, pContact, pRole: pRole)
+        : completePerson(vPerson, pContact),
   );
 }
 

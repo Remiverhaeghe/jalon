@@ -326,4 +326,23 @@ void main() {
 
     expect(vLink.sent.keys.single, startsWith('jalon-sauvegarde-hebdo-'));
   });
+
+  testWidgets('la conseillère lue sur un papier ne crée pas de dossier : il reste chez moi', (
+    pTester,
+  ) async {
+    final vProofs = MemoryProofStore()
+      ..batch.add('a.pdf')
+      ..text =
+          'Bulletin de salaire, période du 01/11/2026\nVotre conseillère\n'
+          'Madame LÉA FICTIVE\n1 rue Demo';
+    final vPapers = await _open(pTester, vProofs, const [
+      PaperFolder(id: 'p', name: 'Autre personne'),
+    ]);
+
+    await pTester.tap(find.byKey(const Key('batch-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vPapers.folders.map((pFolder) => pFolder.name), ['Autre personne']);
+    expect(vPapers.data.papers.single.folderId, 'p');
+  });
 }
