@@ -24,3 +24,15 @@ extension RetirementStepsSettings on SettingsController {
     return setRawSetting('retirementSteps', vSteps.toList()..sort());
   }
 }
+
+/// Les trimestres validés lus sur le relevé de carrière (clé `retirementQuarters`).
+extension RetirementQuartersSettings on SettingsController {
+  int? get retirementQuarters {
+    final vRaw = rawSetting('retirementQuarters');
+
+    return vRaw is int && vRaw > 0 ? vRaw : null;
+  }
+
+  Future<void> setRetirementQuarters(int? pQuarters) =>
+      setRawSetting('retirementQuarters', pQuarters);
+}

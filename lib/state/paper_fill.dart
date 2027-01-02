@@ -471,6 +471,14 @@ Future<Set<PaperFill>> fillFromPaper({
       rDone.add(PaperFill.pension);
     }
   }
+  if (vPension?.quarters case final int vQuarters) {
+    final vOldQuarters = pSettings.retirementQuarters;
+    if (vQuarters != vOldQuarters) {
+      await pSettings.setRetirementQuarters(vQuarters);
+      pUndo?.add(() => pSettings.setRetirementQuarters(vOldQuarters));
+      rDone.add(PaperFill.pension);
+    }
+  }
   final vBill = pReading.invoice;
   if (pItems != null && vBill != null && pReading.homeInsurance == null) {
     final vMatch = matchSubscriptionByVendor(pItems.allItems, vBill.vendor!);
