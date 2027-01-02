@@ -12,7 +12,6 @@ import '../logic/pdf_failure.dart';
 import '../logic/secret_box.dart';
 import '../logic/papers.dart';
 import '../logic/proof_kind.dart';
-import '../logic/budget_alert.dart';
 import '../logic/statement.dart';
 import '../logic/statement_accounts.dart';
 import '../logic/statement_bank.dart';
@@ -42,11 +41,14 @@ import '../storage/text_clipboard.dart';
 import 'import_progress.dart';
 import 'passphrase_dialog.dart';
 import 'statements_stored_note.dart';
+import 'statement_budget_alerts.dart';
 import 'statement_log.dart';
+import 'statement_month_strip.dart';
 import 'letters_screen.dart';
 import 'pc_box_picker.dart';
 import 'pc_bridge_dialog.dart';
 import '../logic/statement_indicators.dart';
+import '../logic/statement_months.dart';
 import '../logic/statement_insights.dart';
 import 'category_donut.dart';
 import 'statements_accounts_section.dart';
@@ -170,6 +172,9 @@ class _StatementsScreenState extends State<StatementsScreen> {
   final _added = <String>{};
   var _loadingStored = false;
   var _storedCount = 0;
+  var _storedDone = 0;
+  var _storedTotal = 0;
+  final _months = <DateTime>{};
 
   bool _isPdf(Uint8List pBytes) => isPdfBytes(pBytes);
 
@@ -196,34 +201,11 @@ class _StatementsScreenState extends State<StatementsScreen> {
   /// relus par reconnaissance de texte (trop long à l'ouverture).
   static const _storedMax = 24;
 
-  /// Garde pour l'accueil les plafonds atteints le dernier mois lu des relevés rangés.
-  void _publishBudgetAlerts() {
-    final vSettings = widget.settings;
-    final vLines = splitTransfers(
-      mergeStatements(_sources),
-      pOverrides: vSettings?.statementRules ?? const {},
-    ).kept;
-    if (vSettings == null || vLines.isEmpty) {
-      return;
-    }
-    final vMonth = monthOf(
-      vLines.map((pLine) => pLine.date).reduce((pA, pB) => pA.isAfter(pB) ? pA : pB),
-    );
-    fireAndLog(
-      'alertes de budget',
-      vSettings.setBudgetAlerts(
-        budgetAlertsOf(
-          budgetStatuses(
-            vLines,
-            vSettings.statementBudgets,
-            vMonth,
-            pOverrides: vSettings.statementRules,
-          ),
-          vMonth,
-        ),
-      ),
-    );
-  }
+  void _setMonths(Set<DateTime> pMonths) => setState(() {
+    _months
+      ..clear()
+      ..addAll(pMonths);
+  });
 
   /// « Société Générale · Compte courant 00012345678 » : la banque et le compte du relevé rangé.
   String _accountLabel(Paper pPaper) {
@@ -247,9 +229,17 @@ class _StatementsScreenState extends State<StatementsScreen> {
         for (final vPaper in vPapers.papersFor(vFolder.id))
           if (vPaper.kind == PaperKind.bankStatement && vPaper.proof != null) vPaper,
     ]..sort((pA, pB) => pB.period.compareTo(pA.period));
-    setState(() => _loadingStored = true);
+    final vTake = vStatements.take(_storedMax).toList();
+    setState(() {
+      _loadingStored = true;
+      _storedTotal = vTake.length;
+    });
     var vRead = 0;
-    for (final vPaper in vStatements.take(_storedMax)) {
+    for (final vPaper in vTake) {
+      if (!mounted) {
+        return;
+      }
+      setState(() => _storedDone++);
       final vBytes = await vStore.read(vPaper.proof!);
       if (!mounted) {
         return;
@@ -264,7 +254,7 @@ class _StatementsScreenState extends State<StatementsScreen> {
       }
     }
     if (mounted) {
-      _publishBudgetAlerts();
+      publishStatementBudgetAlerts(widget.settings, _sources);
       setState(() {
         _loadingStored = false;
         _storedCount = vRead;
@@ -839,7 +829,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
       mergeStatements(_sources),
       pOverrides: widget.settings?.statementRules ?? const {},
     );
-    final vLines = vSplit.kept;
+    final vAllLines = vSplit.kept;
+    final vLines = linesOfMonths(vAllLines, _months);
 
     return Scaffold(
       appBar: AppBar(
@@ -883,6 +874,8 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 papers: widget.papers!,
                 loading: _loadingStored,
                 count: _storedCount,
+                done: _storedDone,
+                total: _storedTotal,
               ),
             if (!(widget.collapseDetail && vLines.isNotEmpty)) ...[
               ExpandableText(vTexts.statementsIntro),
@@ -941,6 +934,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
             ),
             if (_message != null)
               Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
+            if (statementMonths(vAllLines).length > 1)
+              StatementMonthStrip(
+                months: statementMonths(vAllLines),
+                selected: _months,
+                onChanged: _setMonths,
+              ),
             if (_scanned)
               Padding(
                 key: const Key('statements-scanned'),
