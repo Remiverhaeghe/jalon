@@ -21,6 +21,7 @@ import 'child_vaccines_action.dart';
 import 'retention_section.dart';
 import 'classeur_import_dialog.dart';
 import 'folder_card.dart';
+import 'identity_timeline_screen.dart';
 import 'folder_screen.dart';
 import 'paper_import.dart';
 import 'papers_dashboard.dart';
@@ -372,6 +373,23 @@ class PapersScreen extends StatelessWidget {
                     vF.id,
                 },
                 now: papers.now,
+              ),
+            ),
+          ),
+        ),
+        IconButton.filledTonal(
+          key: const Key('open-identity-timeline'),
+          icon: const Icon(Icons.hourglass_bottom_outlined),
+          tooltip: pTexts.identityTimelineOpen,
+          onPressed: () => Navigator.of(pContext).push(
+            MaterialPageRoute<void>(
+              builder: (_) => IdentityTimelineScreen(
+                papers: papers,
+                settings: settings,
+                folderIds: {
+                  for (final vF in papers.foldersOfView(items?.view ?? const ProfileView.all()))
+                    vF.id,
+                },
               ),
             ),
           ),

@@ -11,6 +11,7 @@ import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/text_clipboard.dart';
 import 'folder_screen.dart';
+import 'person_sheet_screen.dart';
 import 'savs_screen.dart';
 import 'vault_screen.dart';
 import 'borne_mark.dart';
@@ -213,6 +214,21 @@ class _PeopleScreenState extends State<PeopleScreen> {
                     onTap: () => _edit(vPerson),
                     trailing: Wrap(
                       children: [
+                        IconButton(
+                          key: Key('person-sheet-open-${vPerson.id}'),
+                          tooltip: vTexts.personSheetOpen,
+                          icon: const Icon(Icons.badge_outlined),
+                          onPressed: () => Navigator.of(pContext).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => PersonSheetScreen(
+                                person: vPerson,
+                                settings: widget.settings,
+                                papers: widget.papers,
+                                clipboard: widget.clipboard,
+                              ),
+                            ),
+                          ),
+                        ),
                         if (widget.papers case final PapersController vPapers
                             when folderOfPerson(vPapers.folders, vPerson) != null)
                           IconButton(
