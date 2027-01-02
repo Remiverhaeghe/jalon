@@ -110,4 +110,45 @@ void main() {
     expect(vProfile.relation, ProfileRelation.sibling);
     expect(find.byKey(const Key('person-promote-s')), findsNothing);
   });
+
+  testWidgets('les alertes signalent un contact sans téléphone et un dossier sans fiche', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setPerson(
+      const Person(id: 'b', role: PersonRole.banker, lastName: 'Fictive', firstName: 'Léa'),
+    );
+    final vPapers = PapersController(
+      MemoryPaperStore(
+        const PaperData(
+          folders: [PaperFolder(id: 'f', name: 'Marc Fictif', ownerId: 'p2')],
+        ),
+      ),
+    );
+    await vPapers.load();
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(
+      localized(PeopleScreen(settings: vSettings, papers: vPapers, newId: () => 'n1')),
+    );
+
+    expect(find.byKey(const Key('people-alerts')), findsOneWidget);
+    expect(find.text('Léa FICTIVE : pas de téléphone'), findsOneWidget);
+    expect(find.text('Dossier « Marc Fictif » sans fiche'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('people-alert-folder-f')));
+    await pTester.pumpAndSettle();
+
+    expect(find.byKey(const Key('person-save')), findsOneWidget);
+  });
+
+  testWidgets('sans manque, aucune alerte n\'est affichée', (pTester) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await pTester.pumpWidget(localized(PeopleScreen(settings: vSettings)));
+
+    expect(find.byKey(const Key('people-alerts')), findsNothing);
+  });
 }

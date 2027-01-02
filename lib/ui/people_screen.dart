@@ -5,6 +5,7 @@ import '../logic/due.dart';
 import '../logic/paper_contact.dart';
 import '../logic/owner_match.dart';
 import '../logic/people.dart';
+import '../logic/people_alerts.dart';
 import '../logic/profiles.dart';
 import '../logic/savs_form.dart';
 import '../state/papers_controller.dart';
@@ -121,6 +122,53 @@ class _PeopleScreenState extends State<PeopleScreen> {
     );
   }
 
+  /// Ouvre une fiche préremplie avec le nom du dossier [pName] : le premier mot est le prénom.
+  Future<void> _createFor(String pName) {
+    final vWords = pName.trim().split(RegExp(r'\s+'));
+    final vId = (widget.newId ?? () => DateTime.now().microsecondsSinceEpoch.toString())();
+
+    return _edit(
+      Person(
+        id: vId,
+        role: PersonRole.family,
+        firstName: vWords.first,
+        lastName: vWords.skip(1).join(' '),
+      ),
+    );
+  }
+
+  Widget _alerts(AppLocalizations pTexts, List<PeopleAlert> pAlerts) {
+    return Card(
+      key: const Key('people-alerts'),
+      child: Column(
+        children: [
+          for (final vAlert in pAlerts)
+            ListTile(
+              key: Key(
+                vAlert.kind == PeopleAlertKind.folderNoPerson
+                    ? 'people-alert-folder-${vAlert.id}'
+                    : 'people-alert-phone-${vAlert.id}',
+              ),
+              leading: Icon(
+                vAlert.kind == PeopleAlertKind.folderNoPerson
+                    ? Icons.person_add_alt
+                    : Icons.phone_disabled_outlined,
+                color: Colors.orange.shade800,
+              ),
+              title: Text(
+                vAlert.kind == PeopleAlertKind.folderNoPerson
+                    ? pTexts.peopleAlertNoPerson(vAlert.name)
+                    : pTexts.peopleAlertNoPhone(vAlert.name),
+              ),
+              onTap: () => vAlert.kind == PeopleAlertKind.folderNoPerson
+                  ? _createFor(vAlert.name)
+                  : _edit(widget.settings.people.where((pOne) => pOne.id == vAlert.id).first),
+            ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _copy(Person pPerson) async {
     final vTexts = AppLocalizations.of(context);
     final vMessenger = ScaffoldMessenger.of(context);
@@ -174,10 +222,12 @@ class _PeopleScreenState extends State<PeopleScreen> {
         listenable: widget.settings,
         builder: (pBuilder, _) {
           final vPeople = sortedPeople(widget.settings.people);
+          final vAlerts = peopleAlerts(vPeople, widget.papers?.folders ?? const []);
 
           return ListView(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 96),
             children: [
+              if (vAlerts.isNotEmpty) _alerts(vTexts, vAlerts),
               if (vPeople.isEmpty)
                 EmptyNote(
                   text: vTexts.peopleEmpty,
