@@ -25,6 +25,7 @@ void main() {
       expect(find.byKey(const Key('money-net')), findsOneWidget);
       expect(find.byKey(const Key('money-debt')), findsOneWidget);
       expect(find.byKey(const Key('money-goal')), findsNothing);
+      expect(find.byKey(const Key('job-overview')), findsNothing);
       expect(find.text('Pas encore de prévision'), findsOneWidget);
     },
   );

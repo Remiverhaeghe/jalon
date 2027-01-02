@@ -6,20 +6,16 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/money.dart';
 import '../logic/money_overview.dart';
 import '../logic/net_worth.dart';
-import '../logic/profiles.dart';
 import '../logic/year_costs.dart';
 import '../state/holding_costs_store.dart';
 import '../state/holdings_store.dart';
-import '../state/job_store.dart';
 import '../state/loans_store.dart';
 import '../state/money_overview_store.dart';
 import '../state/papers_controller.dart';
 import '../state/placement_store.dart';
 import '../state/settings_controller.dart';
-import '../storage/pc_bridge_store.dart';
 import 'advances_screen.dart';
 import 'holdings_screen.dart';
-import 'job_overview_card.dart';
 import 'loans_screen.dart';
 import '../net/quote_link_default.dart';
 import 'placement_screen.dart';
@@ -63,7 +59,7 @@ class _RingPainter extends CustomPainter {
       pOld.progress != progress || pOld.color != color || pOld.track != track;
 }
 
-/// « Mon argent » : un anneau avec le patrimoine net, puis une grille de tuiles colorées, chacune
+/// « Ma situation » : un anneau avec le patrimoine net, puis une grille de tuiles colorées, chacune
 /// avec sa pastille d'icône, sa valeur en grand et son feu quand elle en a un.
 class MoneyOverviewScreen extends StatelessWidget {
   const MoneyOverviewScreen({
@@ -71,13 +67,11 @@ class MoneyOverviewScreen extends StatelessWidget {
     required this.settings,
     required this.now,
     this.papers,
-    this.pcBridge,
   });
 
   final SettingsController settings;
   final DateTime now;
   final PapersController? papers;
-  final PcBridgeStore? pcBridge;
 
   Widget _hero(
     BuildContext pContext,
@@ -393,15 +387,6 @@ class MoneyOverviewScreen extends StatelessWidget {
                 () => open(() => HoldingsScreen(settings: settings, now: now)),
               ),
               const SizedBox(height: 12),
-              JobOverviewCard(
-                settings: settings,
-                ownerId: ownerForNew(settings.profileView),
-                slips: inView(settings.payslips, settings.profileView, (pSlip) => pSlip.ownerId),
-                now: now,
-                job: settings.jobOf(ownerForNew(settings.profileView)),
-                papers: papers,
-                pcBridge: pcBridge,
-              ),
               LayoutBuilder(
                 builder: (pContext, pBox) {
                   final vWidth = pBox.maxWidth >= 340 ? (pBox.maxWidth - 12) / 2 : pBox.maxWidth;

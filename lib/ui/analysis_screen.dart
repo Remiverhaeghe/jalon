@@ -10,6 +10,7 @@ import '../storage/pc_bridge_store.dart';
 import '../state/settings_controller.dart';
 import '../storage/proof_store.dart';
 import 'holdings_screen.dart';
+import 'job_screen.dart';
 import 'loans_screen.dart';
 import 'money_overview_screen.dart';
 import 'profile_picker.dart';
@@ -109,6 +110,19 @@ class AnalysisScreen extends StatelessWidget {
           if (vSettings != null)
             _tile(
               pContext,
+              pKey: const Key('money-job'),
+              pIcon: Icons.work_outline,
+              pTitle: vTexts.jobOverviewTitle,
+              pBuilder: (_) => JobScreen(
+                settings: vSettings,
+                now: items.now,
+                papers: papers,
+                pcBridge: pcBridge,
+              ),
+            ),
+          if (vSettings != null)
+            _tile(
+              pContext,
               pKey: const Key('money-overview'),
               pIcon: Icons.account_balance_wallet_outlined,
               pTitle: vTexts.moneyOverviewTitle,
@@ -116,7 +130,6 @@ class AnalysisScreen extends StatelessWidget {
                 settings: vSettings,
                 now: items.now,
                 papers: papers,
-                pcBridge: pcBridge,
               ),
             ),
           if (vSettings != null) _yearWheel(pContext, vSettings),

@@ -1180,7 +1180,7 @@
   "loansOpen": "Crédits",
   "loansAdd": "Ajouter un crédit",
   "loansEmpty": "Aucun crédit suivi.",
-  "moneyOverviewTitle": "Mon argent",
+  "moneyOverviewTitle": "Ma situation",
   "moneyOverviewAllGood": "Tout est en ordre",
   "moneyOverviewPoints": "{count, plural, =1{1 point à regarder} other{{count} points à regarder}}",
   "@moneyOverviewPoints": {"placeholders": {"count": {"type": "int"}}},

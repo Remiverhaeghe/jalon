@@ -40,7 +40,7 @@ void main() {
     expect(find.byKey(const Key('home-month-cap')), findsNothing);
   });
 
-  testWidgets('un appui sur la carte ouvre « Mon argent »', (pTester) async {
+  testWidgets('un appui sur la carte ouvre « Ma situation »', (pTester) async {
     final vSettings = SettingsController(MemorySettingsStore());
     await vSettings.load();
     await vSettings.setRawSetting(
@@ -58,7 +58,7 @@ void main() {
     await pTester.tap(find.byKey(const Key('home-month-cap')));
     await pTester.pumpAndSettle();
 
-    expect(find.text('Mon argent'), findsWidgets);
+    expect(find.text('Ma situation'), findsWidgets);
     expect(find.byKey(const Key('money-cap')), findsOneWidget);
   });
 }
