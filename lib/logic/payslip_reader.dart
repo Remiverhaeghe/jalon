@@ -63,6 +63,7 @@ PayslipFacts? readPayslip(String pText, DateTime pPeriod, {String pOwnerId = ''}
     netBeforeTaxCents: _netBeforeTax(vLines),
     activityPercent: _activityPercent(vLines),
     withholdingPermille: _withholdingPermille(vLines),
+    smicPercent: _smicPercent(vLines),
     yearGrossCents: vYear?.gross,
     yearTaxableCents: vYear?.taxable,
   );
@@ -124,6 +125,22 @@ final _activityWords = RegExp(
   r'(?:temps partiel|taux d activite|taux d occupation|quotite(?: de travail)?|temps de travail)'
   r'[^\n%\d]{0,30}(\d{2,3})(?:[.,]\d+)?\s*%',
 );
+
+final _smicBefore = RegExp(r'(\d{2,3}(?:[.,]\d{1,2})?)\s*%\s*(?:du\s+)?smic\b');
+final _smicAfter = RegExp(r'%\s*(?:du\s+)?smic\b\D{0,15}?(\d{2,3}(?:[.,]\d{1,2})?)');
+
+/// La part du SMIC écrite sur le bulletin (« 124,50 % SMIC »), de 10 à 400 ; null sinon.
+int? _smicPercent(List<String> pLines) {
+  for (final vLine in pLines) {
+    final vMatch = _smicBefore.firstMatch(vLine) ?? _smicAfter.firstMatch(vLine);
+    final vValue = vMatch == null ? null : double.tryParse(vMatch.group(1)!.replaceAll(',', '.'));
+    if (vValue != null && vValue >= 10 && vValue <= 400) {
+      return vValue.round();
+    }
+  }
+
+  return null;
+}
 
 final _contractHours = RegExp(
   r'horaire (?:mensuel )?(?:du )?(?:contrat|contractuel)[^\d\n]{0,30}(\d{2,3}(?:[.,]\d{1,2})?)',

@@ -24,6 +24,7 @@ Map<String, Object?> payslipToJson(PayslipFacts pSlip) => {
   if (pSlip.netBeforeTaxCents != null) 'netBeforeTax': pSlip.netBeforeTaxCents,
   if (pSlip.activityPercent != null) 'activity': pSlip.activityPercent,
   if (pSlip.withholdingPermille != null) 'withholding': pSlip.withholdingPermille,
+  if (pSlip.smicPercent != null) 'smic': pSlip.smicPercent,
 };
 
 /// Relit un bulletin ; null quand le mois est illisible.
@@ -58,6 +59,7 @@ PayslipFacts? payslipFromJson(Object? pJson) {
     netBeforeTaxCents: number('netBeforeTax'),
     activityPercent: number('activity'),
     withholdingPermille: number('withholding'),
+    smicPercent: number('smic'),
     ownerId: pJson['owner'] is String ? pJson['owner']! as String : '',
   );
 }

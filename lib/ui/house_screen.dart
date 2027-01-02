@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/papers.dart';
+import '../logic/profiles.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
@@ -11,6 +13,7 @@ import 'incidents_screen.dart';
 import 'meters_screen.dart';
 import 'rental_screen.dart';
 import 'move_screen.dart';
+import 'paper_shelf.dart';
 import 'profile_picker.dart';
 import 'trips_screen.dart';
 import 'warranty_year_screen.dart';
@@ -48,6 +51,20 @@ class HouseScreen extends StatelessWidget {
       body: ListView(
         children: [
           if (vSettings != null) ProfilePicker(settings: vSettings, items: items, papers: papers),
+          if (papers != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: PaperShelf(
+                papers: papers!,
+                view: vSettings?.profileView ?? const ProfileView.all(),
+                kinds: const {
+                  PaperKind.rentReceipt,
+                  PaperKind.energyBill,
+                  PaperKind.phoneBill,
+                  PaperKind.insuranceCertificate,
+                },
+              ),
+            ),
           _tile(
             pContext,
             pKey: const Key('house-car'),
