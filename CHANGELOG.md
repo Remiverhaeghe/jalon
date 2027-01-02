@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Accueil : une carte « À renouveler dans l'année » avec deux pastilles chiffrées (ce mois-ci en rouge, dans les trois mois en orange) ouvre la frise des renouvellements ; elle n'apparaît que quand quelque chose presse.
 - Abonnements : un nouveau papier « Contrat d'abonnement » se reconnaît à l'import et complète tout seul l'abonnement du même fournisseur (préavis, rythme de paiement, référence, sans toucher à ce qui est déjà saisi, avec « Annuler »). L'étagère des contrats s'affiche sous le filtre « Abonnements » de l'accueil.
 - Bilans : un écran « À renouveler dans l'année » classe par urgence (feu rouge, orange, vert) les renouvellements, préavis, fins de garantie, fins de promotion et fins de vie, avec la démarche à faire et les jours qui restent.
 - Voyages : un « Mode départ » par voyage, lisible hors ligne, avec les pièces d'identité des voyageurs, les réservations (à payer d'abord) et les numéros utiles selon la zone, qu'un geste recopie.

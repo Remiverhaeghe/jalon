@@ -57,6 +57,7 @@ import 'home_menu_bar.dart';
 import 'incidents_screen.dart';
 import 'claims_screen.dart';
 import 'meters_screen.dart';
+import 'renewal_home_card.dart';
 import 'storage_alert_card.dart';
 import '../storage/proof_store.dart';
 
@@ -578,6 +579,7 @@ class _BodyState extends State<_Body> {
           WeekHomeCard(items: items),
           BudgetHomeCard(items: items, settings: null),
         ],
+        RenewalHomeCard(items: items),
         if (widget.papers case final PapersController vPapers) ...[
           const SizedBox(height: 8),
           MissingStatementsCard(papers: vPapers, items: items),
