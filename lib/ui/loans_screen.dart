@@ -16,6 +16,7 @@ import '../state/settings_controller.dart';
 import '../storage/pc_bridge_store.dart';
 import 'borne_mark.dart';
 import 'borrowing_card.dart';
+import 'loan_debits_card.dart';
 import 'paper_import.dart';
 import 'paper_shelf.dart';
 
@@ -180,6 +181,12 @@ class LoansScreen extends StatelessWidget {
                     view: settings.profileView,
                     kinds: const {PaperKind.loan},
                   ),
+                ),
+              if (papers != null)
+                LoanDebitsCard(
+                  papers: papers!,
+                  loans: vAll,
+                  onImport: () => _add(pContext),
                 ),
               if (vAll.isEmpty)
                 EmptyNote(

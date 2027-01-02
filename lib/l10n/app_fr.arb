@@ -1184,6 +1184,8 @@
   "loansAddImport": "Importer un tableau ou un contrat",
   "loansAddImportHint": "Le crédit se remplit tout seul d'après le document",
   "loansAddManual": "Saisir à la main",
+  "loanDebitsTitle": "Un prélèvement de crédit de {amount} par mois est vu sur vos relevés",
+  "@loanDebitsTitle": {"placeholders": {"amount": {"type": "String"}}},
   "loansEmpty": "Aucun crédit suivi.",
   "moneyOverviewTitle": "Ma situation",
   "moneyOverviewAllGood": "Tout est en ordre",

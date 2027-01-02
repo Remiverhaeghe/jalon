@@ -1148,6 +1148,8 @@
   "loansAddImport": "Import a schedule or contract",
   "loansAddImportHint": "The loan fills itself from the document",
   "loansAddManual": "Enter by hand",
+  "loanDebitsTitle": "A loan debit of {amount} a month shows on your statements",
+  "@loanDebitsTitle": {"placeholders": {"amount": {"type": "String"}}},
   "loansEmpty": "No loan followed.",
   "holdingsOpen": "Net worth",
   "moneyOverviewTitle": "My situation",
