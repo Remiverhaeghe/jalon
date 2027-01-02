@@ -183,11 +183,7 @@ class LoansScreen extends StatelessWidget {
                   ),
                 ),
               if (papers != null)
-                LoanDebitsCard(
-                  papers: papers!,
-                  loans: vAll,
-                  onImport: () => _add(pContext),
-                ),
+                LoanDebitsCard(papers: papers!, loans: vAll, onImport: () => _add(pContext)),
               if (vAll.isEmpty)
                 EmptyNote(
                   text: vTexts.loansEmpty,
