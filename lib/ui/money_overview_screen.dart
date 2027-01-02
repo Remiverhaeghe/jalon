@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/market_savings.dart';
 import '../logic/money.dart';
 import '../logic/money_overview.dart';
 import '../logic/net_worth.dart';
@@ -17,6 +18,7 @@ import '../state/settings_controller.dart';
 import 'advances_screen.dart';
 import 'holdings_screen.dart';
 import 'loans_screen.dart';
+import 'market_savings_screen.dart';
 import '../net/quote_link_default.dart';
 import 'placement_screen.dart';
 import 'real_worth_screen.dart';
@@ -291,6 +293,7 @@ class MoneyOverviewScreen extends StatelessWidget {
             pBankCents: 0,
             pYear: now.year,
           );
+          final vMarket = marketSavings(settings.holdings, now);
           final vTiles = <Widget>[
             _tile(
               pContext,
@@ -368,6 +371,17 @@ class MoneyOverviewScreen extends StatelessWidget {
                 pTitle: vTexts.moneyOverviewHeld,
                 pValue: vMoney(vOne.heldCents),
                 pOnTap: () => open(() => AdvancesScreen(settings: settings, now: now)),
+              ),
+            if (!vMarket.isEmpty)
+              _tile(
+                pContext,
+                pKey: const Key('money-market'),
+                pLight: vMarket.light,
+                pIcon: Icons.show_chart,
+                pColor: vColors.upkeep,
+                pTitle: vTexts.moneyOverviewMarket,
+                pValue: vMoney(vMarket.totalCents),
+                pOnTap: () => open(() => MarketSavingsScreen(settings: settings, now: now)),
               ),
           ];
 

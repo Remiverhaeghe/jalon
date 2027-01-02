@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Ma situation : une tuile « Épargne salariale et bourse » avec le total de ce qui est placé (PEE, PER, PEA, compte-titres) et un feu ; son écran donne un feu par produit selon l'âge de sa dernière valeur (vert jusqu'à trois mois, orange jusqu'à six mois ou sans date, rouge au-delà).
 - Retraite : les trimestres validés se lisent sur le relevé de carrière avec un feu « où j'en suis » (vert, orange à huit trimestres ou moins de retard, rouge), l'échéance « Demander ma retraite » se range dans les démarches six mois avant le départ, et une comparaison montre la pension à l'âge légal (avec décote de 1,25 % par trimestre manquant) et à 67 ans.
 - « Relevés » : un bilan à la fin d'un import de plusieurs fichiers (lus, doublons, ignorés), une alerte quand un mois manque au milieu de la frise, et la comparaison côte à côte de deux mois choisis, famille par famille, avec l'écart.
 - « Voyages » : une carte par voyage avec compte à rebours, feu des préparatifs, total dépensé et à payer ; liste « avant de partir » adaptée à la destination (France, Europe, plus loin) ; factures du voyage avec partage entre voyageurs façon Tricount (qui rembourse qui).
