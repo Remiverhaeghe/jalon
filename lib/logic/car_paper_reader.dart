@@ -54,7 +54,9 @@ String _title(String pWords) => pWords
 /// ni l'un ni l'autre ou que rien de sûr ne se lit.
 CarPaper? readCarPaper(String pText) {
   final vFolded = foldKeepingLayout(pText);
-  final vIsRegistration = RegExp(r'certificat\s+d.?immatriculation|carte\s+grise').hasMatch(vFolded);
+  final vIsRegistration = RegExp(
+    r'certificat\s+d.?immatriculation|carte\s+grise',
+  ).hasMatch(vFolded);
   final vIsInspection = RegExp(r'controle\s+technique').hasMatch(vFolded);
   if (!vIsRegistration && !vIsInspection) {
     return null;
