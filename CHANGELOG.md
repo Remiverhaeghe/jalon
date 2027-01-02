@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Bilans : un écran « À renouveler dans l'année » classe par urgence (feu rouge, orange, vert) les renouvellements, préavis, fins de garantie, fins de promotion et fins de vie, avec la démarche à faire et les jours qui restent.
 - « Voyages » : une carte par voyage avec compte à rebours, feu des préparatifs, total dépensé et à payer ; liste « avant de partir » adaptée à la destination (France, Europe, plus loin) ; factures du voyage avec partage entre voyageurs façon Tricount (qui rembourse qui).
 - « Papiers » : un seul bouton fiche (démarche, ordonnance, ajouter un proche) remplace les boutons qui encombraient l'écran, et les dossiers deviennent des cartes avec une pastille d'initiale colorée.
 - « Retraite » : âge légal, trimestres et date de départ de ta génération d'après ta naissance (règle avec la suspension de la réforme), années avant la retraite remplies toutes seules, démarches à cocher (compte, relevé de carrière, simulation, demande dès six mois avant) avec les liens officiels ouverts à ta demande.
