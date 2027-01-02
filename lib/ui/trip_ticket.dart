@@ -63,7 +63,10 @@ Future<bool> showTripTicket(BuildContext pContext, ProofStore pStore, TripExpens
           onPressed: () => Navigator.pop(pDialog, true),
           child: Text(vTexts.tripTicketRemove),
         ),
-        TextButton(onPressed: () => Navigator.pop(pDialog, false), child: Text(vTexts.tripTicketClose)),
+        TextButton(
+          onPressed: () => Navigator.pop(pDialog, false),
+          child: Text(vTexts.tripTicketClose),
+        ),
       ],
     ),
   );

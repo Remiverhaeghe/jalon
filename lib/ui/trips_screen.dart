@@ -310,8 +310,7 @@ class TripsScreen extends StatelessWidget {
                       icon: const Icon(Icons.receipt_long_outlined),
                       onPressed: () => Navigator.of(pContext).push(
                         MaterialPageRoute<void>(
-                          builder: (_) =>
-                              TripBillsScreen(
+                          builder: (_) => TripBillsScreen(
                             settings: settings,
                             tripId: pTrip.id,
                             now: now,
