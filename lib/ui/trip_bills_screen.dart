@@ -6,6 +6,8 @@ import '../logic/profiles.dart';
 import '../logic/trip_plan.dart';
 import '../logic/trips.dart';
 import '../state/settings_controller.dart';
+import '../storage/proof_store.dart';
+import 'trip_ticket.dart';
 
 /// Les factures d'un voyage : ce qui est dépensé, ce qui reste à payer, et qui doit combien à qui
 /// entre les voyageurs (comme Tricount, sur le téléphone seulement).
@@ -15,11 +17,15 @@ class TripBillsScreen extends StatelessWidget {
     required this.settings,
     required this.tripId,
     required this.now,
+    this.proofs,
   });
 
   final SettingsController settings;
   final String tripId;
   final DateTime Function() now;
+
+  /// Pièces jointes chiffrées, pour garder le ticket d'une dépense ; sans elles, pas de bouton.
+  final ProofStore? proofs;
 
   String _nameOf(AppLocalizations pTexts, String pId) {
     if (pId == Profile.meId) {
@@ -41,6 +47,29 @@ class TripBillsScreen extends StatelessWidget {
     if (vExpense != null) {
       await settings.setTrip(pTrip.copyWith(expenses: [...pTrip.expenses, vExpense]));
     }
+  }
+
+  Future<void> _ticket(BuildContext pContext, Trip pTrip, TripExpense pOne) async {
+    final vStore = proofs;
+    if (vStore == null) {
+      return;
+    }
+    if (pOne.proof == null) {
+      final vWith = await attachTripTicket(pContext, vStore, pOne);
+      if (vWith != null) {
+        await _change(pTrip, pOne.id, vWith);
+      }
+    } else if (await showTripTicket(pContext, vStore, pOne)) {
+      await _change(pTrip, pOne.id, pOne.withProof(null));
+    }
+  }
+
+  Future<void> _delete(Trip pTrip, TripExpense pOne) async {
+    final vProof = pOne.proof;
+    if (vProof != null) {
+      await proofs?.remove(vProof);
+    }
+    await _change(pTrip, pOne.id, null);
   }
 
   Future<void> _change(Trip pTrip, String pId, TripExpense? pNew) => settings.setTrip(
@@ -124,6 +153,19 @@ class TripBillsScreen extends StatelessWidget {
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (proofs != null)
+                        IconButton(
+                          key: Key('trip-expense-ticket-${vOne.id}'),
+                          tooltip: vOne.proof == null
+                              ? vTexts.tripTicketAttach
+                              : vTexts.tripTicketView,
+                          icon: Icon(
+                            vOne.proof == null
+                                ? Icons.add_a_photo_outlined
+                                : Icons.receipt_long_outlined,
+                          ),
+                          onPressed: () => _ticket(pContext, vTrip, vOne),
+                        ),
                       if (vOne.planned)
                         IconButton(
                           key: Key('trip-expense-pay-${vOne.id}'),
@@ -135,7 +177,7 @@ class TripBillsScreen extends StatelessWidget {
                         key: Key('trip-expense-delete-${vOne.id}'),
                         tooltip: vTexts.tripExpenseDelete,
                         icon: const Icon(Icons.delete_outline),
-                        onPressed: () => _change(vTrip, vOne.id, null),
+                        onPressed: () => _delete(vTrip, vOne),
                       ),
                     ],
                   ),

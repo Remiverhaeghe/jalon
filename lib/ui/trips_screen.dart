@@ -311,7 +311,12 @@ class TripsScreen extends StatelessWidget {
                       onPressed: () => Navigator.of(pContext).push(
                         MaterialPageRoute<void>(
                           builder: (_) =>
-                              TripBillsScreen(settings: settings, tripId: pTrip.id, now: now),
+                              TripBillsScreen(
+                            settings: settings,
+                            tripId: pTrip.id,
+                            now: now,
+                            proofs: papers?.proofs,
+                          ),
                         ),
                       ),
                     ),
