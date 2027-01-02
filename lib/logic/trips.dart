@@ -33,6 +33,7 @@ class Trip {
     this.travellers = const [Profile.meId],
     this.done = const [],
     this.expenses = const [],
+    this.repayments = const [],
   });
 
   final String id;
@@ -49,6 +50,9 @@ class Trip {
   /// Dépenses et réservations du voyage, pour le total et le partage entre voyageurs.
   final List<TripExpense> expenses;
 
+  /// Remboursements déjà faits entre voyageurs, qui réduisent ce qui reste à rendre.
+  final List<TripRepayment> repayments;
+
   /// Nombre de points faits sur [TripCheck.values].
   int get doneCount => TripCheck.values.where((vCheck) => done.contains(vCheck.name)).length;
 
@@ -64,6 +68,7 @@ class Trip {
     List<String>? travellers,
     List<String>? done,
     List<TripExpense>? expenses,
+    List<TripRepayment>? repayments,
   }) => Trip(
     id: id,
     destination: destination ?? this.destination,
@@ -72,6 +77,7 @@ class Trip {
     travellers: travellers ?? this.travellers,
     done: done ?? this.done,
     expenses: expenses ?? this.expenses,
+    repayments: repayments ?? this.repayments,
   );
 
   /// Jours avant le départ ; négatif une fois parti.
@@ -93,6 +99,7 @@ class Trip {
     'travellers': travellers,
     if (done.isNotEmpty) 'done': done,
     if (expenses.isNotEmpty) 'expenses': [for (final vOne in expenses) vOne.toJson()],
+    if (repayments.isNotEmpty) 'repayments': [for (final vOne in repayments) vOne.toJson()],
   };
 
   static Trip? fromJson(Object? pJson) {
@@ -106,6 +113,7 @@ class Trip {
     final vTravellers = pJson['travellers'];
     final vDone = pJson['done'];
     final vExpenses = pJson['expenses'];
+    final vRepayments = pJson['repayments'];
     if (vId is! String ||
         vDestination is! String ||
         vDestination.trim().isEmpty ||
@@ -133,6 +141,12 @@ class Trip {
           ? [
               for (final vRaw in vExpenses)
                 if (TripExpense.fromJson(vRaw) case final TripExpense vOne) vOne,
+            ]
+          : const [],
+      repayments: vRepayments is List
+          ? [
+              for (final vRaw in vRepayments)
+                if (TripRepayment.fromJson(vRaw) case final TripRepayment vOne) vOne,
             ]
           : const [],
     );

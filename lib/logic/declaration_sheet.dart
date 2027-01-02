@@ -4,6 +4,7 @@
 /// Ce sont des aides au calcul, pas un conseil fiscal.
 library;
 
+import 'payslips.dart';
 import 'rental.dart';
 import 'rental_tax.dart';
 import 'tax_receipts.dart';
@@ -13,6 +14,7 @@ enum DeclarationForm { f2044, f2042, f2042c }
 
 /// Ce que la case représente : sert à choisir le libellé dans la langue de l'appli.
 enum DeclarationBoxKind {
+  salaries,
   line211,
   line221,
   line222,
@@ -48,8 +50,9 @@ class DeclarationBox {
 List<DeclarationBox> declarationBoxes(
   RentalData pRental,
   Iterable<TaxReceipt> pReceipts,
-  int pYear,
-) {
+  int pYear, {
+  int pSalaryCents = 0,
+}) {
   final rBoxes = <DeclarationBox>[];
   void add(DeclarationForm pForm, String pCode, DeclarationBoxKind pKind, int pCents) {
     if (pCents != 0) {
@@ -57,6 +60,7 @@ List<DeclarationBox> declarationBoxes(
     }
   }
 
+  add(DeclarationForm.f2042, '1AJ', DeclarationBoxKind.salaries, pSalaryCents);
   if (pRental.units.any((pUnit) => pUnit.kind == RentalKind.unfurnished)) {
     final vFoncier = foncierReturn(pRental, pYear);
     add(DeclarationForm.f2044, '211', DeclarationBoxKind.line211, vFoncier.rents);
@@ -91,4 +95,19 @@ List<DeclarationBox> declarationBoxes(
   }
 
   return rBoxes;
+}
+
+/// Les salaires de l'année [pYear] pour la case 1AJ : le net imposable cumulé lu sur le dernier
+/// bulletin de l'année (celui de décembre quand il est là), 0 sans bulletin lu.
+int declaredSalaryCents(Iterable<PayslipFacts> pPayslips, int pYear) {
+  PayslipFacts? vLast;
+  for (final vOne in pPayslips) {
+    if (vOne.period.year == pYear &&
+        (vOne.yearTaxableCents ?? 0) > 0 &&
+        (vLast == null || vOne.period.isAfter(vLast.period))) {
+      vLast = vOne;
+    }
+  }
+
+  return vLast?.yearTaxableCents ?? 0;
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jalon/logic/identity_documents.dart';
 import 'package:jalon/logic/profiles.dart';
+import 'package:jalon/logic/trip_plan.dart';
 import 'package:jalon/logic/trips.dart';
 import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/item_store.dart';
@@ -174,5 +175,32 @@ void main() {
     await pTester.tap(find.byKey(Key('trip-expense-delete-$vId')));
     await pTester.pumpAndSettle();
     expect(vSettings.trips.single.expenses, hasLength(1));
+
+    await pTester.tap(find.byKey(const Key('trip-expense-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('trip-expense-label')), 'Musée');
+    await pTester.enterText(find.byKey(const Key('trip-expense-amount')), '100');
+    await pTester.enterText(find.byKey(const Key('trip-expense-currency')), 'usd');
+    await pTester.tap(find.byKey(const Key('trip-expense-save')));
+    await pTester.pump();
+    expect(find.byKey(const Key('trip-expense-invalid')), findsOneWidget);
+
+    await pTester.enterText(find.byKey(const Key('trip-expense-rate')), '0,9');
+    await pTester.tap(find.byKey(const Key('trip-expense-save')));
+    await pTester.pumpAndSettle();
+    final vForeign = vSettings.trips.single.expenses.last;
+    expect(vForeign.currency, 'USD');
+    expect(vForeign.cents, 9000);
+    expect(find.textContaining('100.00 USD'), findsOneWidget);
+
+    final vMove = tripSettlements(vSettings.trips.single).first;
+    await pTester.tap(find.byKey(Key('trip-repaid-${vMove.from}-${vMove.to}')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.trips.single.repayments, hasLength(1));
+    expect(find.byKey(const Key('trip-repayment-0')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('trip-repayment-delete-0')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.trips.single.repayments, isEmpty);
   });
 }
