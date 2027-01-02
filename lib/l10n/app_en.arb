@@ -1731,6 +1731,7 @@
   "tplPetDewormer": "Pet dewormer",
   "tplPetFleaTick": "Flea and tick treatment",
   "tplVetCheckup": "Vet visit",
+  "personActionsOpen": "Procedure, prescription, relative",
   "procTitle": "Standard procedure",
   "procMdphRenewal": "MDPH renewal",
   "procMutualChange": "Change of health insurer",

@@ -1767,6 +1767,7 @@
   "tplPetDewormer": "Vermifuge de l'animal",
   "tplPetFleaTick": "Antipuce et anti-tique",
   "tplVetCheckup": "Visite chez le vétérinaire",
+  "personActionsOpen": "Démarche, ordonnance, proche",
   "procTitle": "Démarche type",
   "procMdphRenewal": "Renouvellement MDPH",
   "procMutualChange": "Changement de mutuelle",
