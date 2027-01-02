@@ -144,7 +144,7 @@ class RetirementGuide extends StatelessWidget {
               ),
             ],
           ),
-          if (vQuarters != null && vYears != null)
+          if (vQuarters != null && vOutlook != null)
             ListTile(
               key: const Key('retirement-quarters'),
               contentPadding: EdgeInsets.zero,
@@ -157,7 +157,7 @@ class RetirementGuide extends StatelessWidget {
                   QuartersLight.bad => Theme.of(pContext).colorScheme.error,
                 },
               ),
-              title: Text(vTexts.retirementQuartersProgress(vQuarters!, vRule.quarters)),
+              title: Text(vTexts.retirementQuartersProgress(vQuarters, vRule.quarters)),
               subtitle: Text(vTexts.retirementQuartersProjected(vOutlook.projected)),
             ),
           if (vPlan != null && vOutlook != null && vOutlook.missing > 0)
