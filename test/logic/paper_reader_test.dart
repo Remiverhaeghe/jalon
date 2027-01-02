@@ -114,4 +114,15 @@ void main() {
     expect(vReading.personKind, ContactKind.banker);
     expect(readPaper('Relevé de compte nouveau solde', const []).personKind, isNull);
   });
+
+  test('les coordonnées et les rôles de plusieurs noms se lisent à part', () {
+    final vReading = readPaper(
+      'Relevé de compte nouveau solde\nMonsieur PAUL FICTIF\nVotre conseillère\n'
+      'Madame LÉA EXEMPLE\nTél : 01 02 03 04 05',
+      const [],
+    );
+
+    expect(vReading.peopleKinds.values, [ContactKind.banker]);
+    expect(vReading.personContact, isNull);
+  });
 }

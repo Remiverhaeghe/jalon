@@ -9,6 +9,8 @@ import 'package:jalon/state/items_controller.dart';
 import 'package:jalon/storage/item_store.dart';
 import 'package:jalon/storage/weekly_send_store.dart';
 import 'package:jalon/state/papers_controller.dart';
+import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/pc_bridge_store.dart';
 import 'package:jalon/ui/papers_screen.dart';
@@ -22,8 +24,9 @@ final _now = DateTime(2026, 12, 20, 9);
 Future<PapersController> _open(
   WidgetTester pTester,
   MemoryProofStore pProofs,
-  List<PaperFolder> pFolders,
-) async {
+  List<PaperFolder> pFolders, {
+  SettingsController? pSettings,
+}) async {
   final vPapers = PapersController(
     MemoryPaperStore(PaperData(folders: pFolders)),
     proofs: pProofs,
@@ -34,7 +37,7 @@ Future<PapersController> _open(
   pTester.view.devicePixelRatio = 1;
   addTearDown(pTester.view.reset);
   await initializeDateFormatting('fr');
-  await pTester.pumpWidget(localized(PapersScreen(papers: vPapers)));
+  await pTester.pumpWidget(localized(PapersScreen(papers: vPapers, settings: pSettings)));
   await pTester.tap(find.byKey(const Key('import-paper')));
   await pTester.pumpAndSettle();
   await pTester.tap(find.byKey(const Key('import-pdfs')));
@@ -343,6 +346,36 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(vPapers.folders.map((pFolder) => pFolder.name), ['Autre personne']);
+    expect(vPapers.data.papers.single.folderId, 'p');
+  });
+
+  testWidgets('« Ce n\'est pas un titulaire » retire le dossier créé d\'office et garde la fiche', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setMyName('Alice Exemple');
+    final vProofs = MemoryProofStore()
+      ..batch.add('a.pdf')
+      ..text = 'Bulletin de salaire, période du 01/11/2026\nMonsieur MARC FICTIF\n1 rue Demo';
+    final vPapers = await _open(pTester, vProofs, const [
+      PaperFolder(id: 'p', name: 'Autre personne'),
+    ], pSettings: vSettings);
+
+    expect(vPapers.folders.any((pFolder) => pFolder.name == 'Marc Fictif'), isTrue);
+    expect(vSettings.profiles, hasLength(1));
+
+    await pTester.tap(find.byKey(const Key('batch-contact-0')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.profiles, isEmpty);
+    expect(vPapers.folders.map((pFolder) => pFolder.name), ['Autre personne']);
+    expect(vSettings.people.single.displayName, 'Marc FICTIF');
+    expect(find.byKey(const Key('batch-contact-0')), findsNothing);
+
+    await pTester.tap(find.byKey(const Key('batch-save')));
+    await pTester.pumpAndSettle();
+
     expect(vPapers.data.papers.single.folderId, 'p');
   });
 }

@@ -5,6 +5,7 @@
 /// (téléphone, e-mail, siège) ne sont jamais lues.
 library;
 
+import 'owner_match.dart';
 import 'papers.dart';
 import 'people.dart';
 
@@ -172,6 +173,38 @@ PaperContact readPaperContact(String pText) {
     mobile: vMobile ? vPhone : '',
     email: _ownEmail.firstMatch(pText)?[1] ?? '',
   );
+}
+
+final _anyPhone = RegExp(r'(?<!\d)((?:\+33|0033|0)[ \t.]?[1-9](?:[ \t.]?\d{2}){4})(?!\d)');
+final _anyEmail = RegExp(r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}');
+
+/// Téléphone et e-mail d'une personne qui n'est pas du foyer (conseillère, notaire…), lus sur les
+/// lignes de son nom (la sienne, une avant, trois après) : ce sont les siens, pas ceux de
+/// l'établissement. Vide quand le nom n'est pas sur une ligne ou que rien ne le suit.
+PaperContact readNearbyContact(String pText, String pName) {
+  final vWords = nameWords(pName);
+  final vLines = pText.split(RegExp(r'\r?\n'));
+  for (var vAt = 0; vAt < vLines.length; vAt++) {
+    if (vWords.isEmpty || !nameWords(vLines[vAt]).containsAll(vWords)) {
+      continue;
+    }
+    final vFrom = vAt > 0 ? vAt - 1 : 0;
+    final vTo = vAt + 4 < vLines.length ? vAt + 4 : vLines.length;
+    final vWindow = vLines.sublist(vFrom, vTo).join('\n');
+    final vPhone = switch (_anyPhone.firstMatch(vWindow)) {
+      final RegExpMatch vMatch => _formatPhone(vMatch[1]!),
+      null => '',
+    };
+    final vMobile = vPhone.startsWith('06') || vPhone.startsWith('07');
+
+    return PaperContact(
+      phone: vMobile ? '' : vPhone,
+      mobile: vMobile ? vPhone : '',
+      email: _anyEmail.firstMatch(vWindow)?[0] ?? '',
+    );
+  }
+
+  return const PaperContact();
 }
 
 /// Fiche [pPerson] complétée par [pContact] : seuls les champs vides se remplissent, rien de saisi

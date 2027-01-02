@@ -10,7 +10,9 @@ import '../logic/savs_form.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/text_clipboard.dart';
+import 'contacts_screen.dart';
 import 'folder_screen.dart';
+import 'person_dialog.dart';
 import 'savs_screen.dart';
 import 'vault_screen.dart';
 import 'borne_mark.dart';
@@ -76,7 +78,7 @@ class _PeopleScreenState extends State<PeopleScreen> {
   Future<void> _edit(Person? pPerson) async {
     final vPerson = await showDialog<Person>(
       context: context,
-      builder: (_) => _PersonDialog(
+      builder: (_) => PersonDialog(
         person: pPerson,
         id:
             pPerson?.id ??
@@ -135,6 +137,16 @@ class _PeopleScreenState extends State<PeopleScreen> {
       appBar: AppBar(
         title: Text(vTexts.peopleTitle),
         actions: [
+          IconButton(
+            key: const Key('open-contacts'),
+            tooltip: vTexts.contactsTitle,
+            icon: const Icon(Icons.contacts_outlined),
+            onPressed: () => Navigator.of(pContext).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ContactsScreen(settings: widget.settings, newId: widget.newId),
+              ),
+            ),
+          ),
           IconButton(
             key: const Key('open-savs'),
             tooltip: vTexts.savsOpen,
@@ -258,120 +270,6 @@ class _PeopleScreenState extends State<PeopleScreen> {
           );
         },
       ),
-    );
-  }
-}
-
-class _PersonDialog extends StatefulWidget {
-  const _PersonDialog({required this.person, required this.id});
-
-  final Person? person;
-  final String id;
-
-  @override
-  State<_PersonDialog> createState() => _PersonDialogState();
-}
-
-class _PersonDialogState extends State<_PersonDialog> {
-  late PersonRole _role = widget.person?.role ?? PersonRole.parent;
-  late final _last = TextEditingController(text: widget.person?.lastName);
-  late final _first = TextEditingController(text: widget.person?.firstName);
-  late final _birth = TextEditingController(
-    text: widget.person?.birthDate == null ? '' : formatFrenchDate(widget.person!.birthDate!),
-  );
-  late final _place = TextEditingController(text: widget.person?.birthPlace);
-  late final _address = TextEditingController(text: widget.person?.address);
-  late final _phone = TextEditingController(text: widget.person?.phone);
-  late final _mobile = TextEditingController(text: widget.person?.mobile);
-  late final _email = TextEditingController(text: widget.person?.email);
-
-  @override
-  void dispose() {
-    _last.dispose();
-    _first.dispose();
-    _birth.dispose();
-    _place.dispose();
-    _address.dispose();
-    _phone.dispose();
-    _mobile.dispose();
-    _email.dispose();
-    super.dispose();
-  }
-
-  Widget _field(
-    String pKey,
-    TextEditingController pController,
-    String pLabel, {
-    int lines = 1,
-    String? hint,
-  }) => TextField(
-    key: Key(pKey),
-    controller: pController,
-    maxLines: lines,
-    decoration: InputDecoration(labelText: pLabel, helperText: hint),
-  );
-
-  void _save() {
-    Navigator.of(context).pop(
-      Person(
-        id: widget.id,
-        role: _role,
-        lastName: _last.text.trim(),
-        firstName: _first.text.trim(),
-        birthDate: parseFrenchDate(_birth.text),
-        birthPlace: _place.text.trim(),
-        address: _address.text.trim(),
-        phone: _phone.text.trim(),
-        mobile: _mobile.text.trim(),
-        email: _email.text.trim(),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext pContext) {
-    final vTexts = AppLocalizations.of(pContext);
-
-    return AlertDialog(
-      title: Text(vTexts.peopleAdd),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            DropdownButtonFormField<PersonRole>(
-              key: const Key('person-role'),
-              initialValue: _role,
-              decoration: InputDecoration(labelText: vTexts.peopleRole),
-              items: [
-                for (final vRole in PersonRole.values)
-                  DropdownMenuItem(value: vRole, child: Text(personRoleLabel(vTexts, vRole))),
-              ],
-              onChanged: (pRole) => setState(() => _role = pRole ?? _role),
-            ),
-            _field('person-last', _last, vTexts.peopleLastName),
-            _field('person-first', _first, vTexts.peopleFirstName),
-            _field(
-              'person-birth',
-              _birth,
-              vTexts.peopleBirthDate,
-              hint: vTexts.peopleBirthDateHint,
-            ),
-            _field('person-place', _place, vTexts.peopleBirthPlace),
-            _field('person-address', _address, vTexts.peopleAddress, lines: 2),
-            _field('person-phone', _phone, vTexts.peoplePhone),
-            _field('person-mobile', _mobile, vTexts.peopleMobile),
-            _field('person-email', _email, vTexts.peopleEmail),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(pContext).pop(), child: Text(vTexts.peopleCancel)),
-        FilledButton(
-          key: const Key('person-save'),
-          onPressed: _save,
-          child: Text(vTexts.peopleSave),
-        ),
-      ],
     );
   }
 }

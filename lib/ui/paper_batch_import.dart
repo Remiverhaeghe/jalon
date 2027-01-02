@@ -37,6 +37,9 @@ class _Row {
   /// Choix (ou correction) de l'utilisateur ; null tant que rien n'est confirmé.
   Paper? paper;
   bool selected = true;
+
+  /// Vrai quand l'utilisateur a dit que la personne lue n'est pas un titulaire.
+  bool contact = false;
 }
 
 /// Le papier d'une ligne rangé dans le dossier [pFolder] : la sorte et le mois lus, sinon « autre »
@@ -103,13 +106,14 @@ Future<List<Profile>> _autoFolders(
           );
         }
       } else if (pSettings != null) {
-        // Un contact (conseillère, locataire…) : une fiche sans coordonnées, qui ne trie rien.
-        // L'adresse lue sous la salutation est celle du destinataire, pas la sienne.
+        // Un contact (conseillère, locataire…) : une fiche qui ne trie rien, avec seulement le
+        // téléphone et l'e-mail lus à côté de son nom (l'adresse sous la salutation est celle du
+        // destinataire, pas la sienne).
         await fillContact(
           pSettings,
           pPapers.newId,
           vName,
-          const PaperContact(),
+          vRow.reading.personContact ?? const PaperContact(),
           pRole: personRoleOf(vFiling.contact!),
         );
       }
@@ -184,6 +188,18 @@ Future<List<Profile>> _fileTwins(
         continue;
       }
       if (vMatch.kind == OwnerKind.unknown && sameName(vName, vHere.name)) {
+        continue;
+      }
+      final vContactKind = vRow.reading.peopleKinds[vName];
+      if (vMatch.kind == OwnerKind.unknown && vContactKind != null) {
+        // Un contact n'a ni dossier ni proche : seule sa fiche se crée
+        await fillContact(
+          pSettings,
+          pPapers.newId,
+          vName,
+          const PaperContact(),
+          pRole: personRoleOf(vContactKind),
+        );
         continue;
       }
       var vOwner = vMatch.ownerId;
@@ -484,6 +500,51 @@ class _BatchDialogState extends State<_BatchDialog> {
     });
   }
 
+  /// La personne lue sur la ligne n'est pas un titulaire : sa fiche contact se crée, le dossier et
+  /// le proche créés d'office pour elle s'en vont (rien n'y est encore rangé) et le papier va chez
+  /// « moi ».
+  Future<void> _makeContact(_Row pRow) async {
+    final vName = pRow.reading.person;
+    final vSettings = widget.settings;
+    if (vName == null || vSettings == null) {
+      return;
+    }
+    final vPapers = widget.papers;
+    final vOld = pRow.paper == null
+        ? null
+        : vPapers.folders.where((pFolder) => pFolder.id == pRow.paper!.folderId).firstOrNull;
+    await fillContact(
+      vSettings,
+      vPapers.newId,
+      vName,
+      pRow.reading.personContact ?? const PaperContact(),
+      pRole: personRoleOf(pRow.reading.personKind ?? ContactKind.professional),
+    );
+    final vMine = vPapers.folders
+        .where((pFolder) => pFolder.ownerId == Profile.meId && pFolder.id != vOld?.id)
+        .firstOrNull;
+    if (vOld != null && vMine != null && sameName(vOld.name, vName)) {
+      final vOthers = widget.rows.where(
+        (pOther) => pOther != pRow && pOther.paper?.folderId == vOld.id,
+      );
+      if (vOthers.isEmpty && vPapers.papersFor(vOld.id).isEmpty) {
+        if (vOld.ownerId != Profile.meId) {
+          await vSettings.removeProfile(vOld.ownerId);
+        }
+        await vPapers.removeFolder(vOld.id);
+      }
+    }
+    final vTarget =
+        vMine ??
+        (vOld != null && vOld.ownerId == Profile.meId ? vOld : null) ??
+        vPapers.folders.where((pFolder) => pFolder.ownerId == Profile.meId).firstOrNull;
+    setState(() {
+      pRow.contact = true;
+      pRow.paper = vTarget == null ? null : _paperFor(pRow, vTarget.id, vPapers.now);
+      pRow.selected = vTarget != null;
+    });
+  }
+
   Future<void> _edit(_Row pRow) async {
     final vPaper = await askPaperImport(
       context,
@@ -542,11 +603,23 @@ class _BatchDialogState extends State<_BatchDialog> {
                         ' · ${widget.papers.folders.firstWhere((pFolder) => pFolder.id == vRow.paper!.folderId).name}'
                         '${_already(vRow.paper!) ? ' · ${vTexts.importManyDuplicate}' : ''}',
                       ),
-                secondary: IconButton(
-                  key: Key('batch-edit-$vAt'),
-                  icon: const Icon(Icons.edit_outlined),
-                  tooltip: vTexts.importManyEdit,
-                  onPressed: () => _edit(vRow),
+                secondary: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (vRow.reading.person != null && !vRow.contact && widget.settings != null)
+                      IconButton(
+                        key: Key('batch-contact-$vAt'),
+                        icon: const Icon(Icons.support_agent_outlined),
+                        tooltip: vTexts.importManyNotHolder,
+                        onPressed: () => _makeContact(vRow),
+                      ),
+                    IconButton(
+                      key: Key('batch-edit-$vAt'),
+                      icon: const Icon(Icons.edit_outlined),
+                      tooltip: vTexts.importManyEdit,
+                      onPressed: () => _edit(vRow),
+                    ),
+                  ],
                 ),
               ),
           ],
