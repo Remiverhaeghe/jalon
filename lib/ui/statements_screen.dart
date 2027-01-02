@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../logic/activity_log.dart';
 import '../logic/fire_and_log.dart';
+import '../logic/import_tally.dart';
 import '../logic/income_forecast.dart';
 import '../logic/key_figures.dart';
 import '../logic/pdf_failure.dart';
@@ -19,7 +20,6 @@ import '../logic/statement_csv.dart';
 import '../logic/statement_item.dart';
 import '../logic/statement_pack.dart';
 import '../logic/statement_read.dart';
-import '../logic/weekly_send.dart';
 import '../logic/statement_pdf.dart';
 import '../logic/statement_guard.dart';
 import '../logic/statement_recurring.dart';
@@ -43,8 +43,8 @@ import 'passphrase_dialog.dart';
 import 'statements_stored_note.dart';
 import 'statement_budget_alerts.dart';
 import 'statement_log.dart';
+import 'statement_month_compare.dart';
 import 'statement_month_strip.dart';
-import 'letters_screen.dart';
 import 'pc_box_picker.dart';
 import 'pc_bridge_dialog.dart';
 import '../logic/statement_indicators.dart';
@@ -76,7 +76,7 @@ import 'statements_trend_sections.dart';
 import 'statements_rent_section.dart';
 import 'statements_sections.dart';
 import 'paper_batch_import.dart';
-import 'statement_action_tile.dart';
+import 'statement_actions_row.dart';
 import 'statement_figure_tiles.dart';
 import 'expandable_text.dart';
 import 'plain_expansion.dart';
@@ -274,18 +274,37 @@ class _StatementsScreenState extends State<StatementsScreen> {
     }
     final vHadLines = mergeStatements(_sources).isNotEmpty;
     var vReadAny = vHadLines;
+    final vTally = ImportTally();
     await withImportProgress(context, (pProgress) async {
       for (var vAt = 0; vAt < vFiles.length; vAt++) {
         pProgress.report(vAt + 1, vFiles.length);
         if (_isPhoto(vFiles[vAt])) {
           continue;
         }
+        final vBefore = (_sources.length, mergeStatements(_sources).length);
         await _load(pTexts, vFiles[vAt], pAppend: vReadAny);
         vReadAny = true;
+        vTally.note(
+          sourcesBefore: vBefore.$1,
+          sourcesAfter: _sources.length,
+          linesBefore: vBefore.$2,
+          linesAfter: mergeStatements(_sources).length,
+        );
       }
     });
+    if (mounted && vTally.total > 1) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_tallyText(pTexts, vTally))));
+    }
     await _filePapers(vFiles);
   }
+
+  String _tallyText(AppLocalizations pTexts, ImportTally pTally) => [
+    pTexts.statementsTallyRead(pTally.read),
+    if (pTally.duplicates > 0) pTexts.statementsTallyDuplicates(pTally.duplicates),
+    if (pTally.ignored > 0) pTexts.statementsTallyIgnored(pTally.ignored),
+  ].join(' · ');
 
   /// Une photo n'est pas un relevé à lire en CSV : elle va au classement des papiers, qui la lit.
   bool _isPhoto(Uint8List pBytes) {
@@ -881,56 +900,15 @@ class _StatementsScreenState extends State<StatementsScreen> {
               ExpandableText(vTexts.statementsIntro),
               const SizedBox(height: 12),
             ],
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: StatementActionTile(
-                    tileKey: const Key('statements-pick'),
-                    icon: Icons.upload_file_outlined,
-                    label: vTexts.statementsChoose,
-                    filled: true,
-                    onTap: () => _chooseAny(vTexts),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: StatementActionTile(
-                    tileKey: const Key('statements-photos'),
-                    icon: Icons.photo_library_outlined,
-                    label: vTexts.proofGallery,
-                    onTap: _choosePhotos,
-                  ),
-                ),
-                if (widget.pcBridge != null) ...[
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: StatementActionTile(
-                      tileKey: const Key('statements-from-pc'),
-                      icon: Icons.computer_outlined,
-                      label: vTexts.statementsFromPc,
-                      badge: _pcWaiting != null && _pcWaiting! > 0 ? '${_pcWaiting!}' : null,
-                      light: fetchLevelOf(_lastFetch, widget.items.now),
-                      onTap: () => _fromPc(vTexts),
-                      onCheck: () => _checkPc(vTexts),
-                      checkTooltip: vTexts.pcBoxCheck,
-                    ),
-                  ),
-                ],
-                const SizedBox(width: 8),
-                Expanded(
-                  child: StatementActionTile(
-                    tileKey: const Key('letters-open'),
-                    icon: Icons.mail_outline,
-                    label: vTexts.lettersOpen,
-                    onTap: () => Navigator.of(pContext).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => LettersScreen(today: widget.items.now),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            StatementActionsRow(
+              onPick: () => _chooseAny(vTexts),
+              onPhotos: _choosePhotos,
+              hasPc: widget.pcBridge != null,
+              pcWaiting: _pcWaiting,
+              lastFetch: _lastFetch,
+              now: widget.items.now,
+              onFromPc: () => _fromPc(vTexts),
+              onCheckPc: () => _checkPc(vTexts),
             ),
             if (_message != null)
               Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
@@ -939,6 +917,12 @@ class _StatementsScreenState extends State<StatementsScreen> {
                 months: statementMonths(vAllLines),
                 selected: _months,
                 onChanged: _setMonths,
+              ),
+            if (_months.length == 2)
+              StatementMonthCompare.of(
+                lines: vAllLines,
+                months: _months,
+                rules: widget.settings?.statementRules ?? const {},
               ),
             if (_scanned)
               Padding(
