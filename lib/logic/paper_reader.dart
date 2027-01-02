@@ -279,6 +279,7 @@ class PaperReading {
 
   /// Relevé de PEA, compte-titres, PEE, PERCO ou PER : produit, valeur totale et date.
   final SavingsStatement? savings;
+
   /// Rôle de [person] quand le papier dit que ce n'est pas quelqu'un du foyer (conseillère de la
   /// banque, locataire, notaire) : elle a une fiche contact, jamais un dossier ni un profil.
   final ContactKind? personKind;
