@@ -117,12 +117,13 @@ void main() {
 
   test('les coordonnées et les rôles de plusieurs noms se lisent à part', () {
     final vReading = readPaper(
-      'Relevé de compte nouveau solde\nMonsieur PAUL FICTIF\nVotre conseillère\n'
-      'Madame LÉA EXEMPLE\nTél : 01 02 03 04 05',
+      'Relevé de compte nouveau solde\nVotre conseillère\nMadame LÉA EXEMPLE\n'
+      'Tél : 01 02 03 04 05\nMonsieur PAUL FICTIF',
       const [],
     );
 
     expect(vReading.peopleKinds.values, [ContactKind.banker]);
-    expect(vReading.personContact, isNull);
+    expect(vReading.personKind, ContactKind.banker);
+    expect(vReading.personContact?.phone, '01 02 03 04 05');
   });
 }

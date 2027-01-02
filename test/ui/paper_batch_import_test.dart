@@ -361,6 +361,7 @@ void main() {
       ..text = 'Bulletin de salaire, période du 01/11/2026\nMonsieur MARC FICTIF\n1 rue Demo';
     final vPapers = await _open(pTester, vProofs, const [
       PaperFolder(id: 'p', name: 'Autre personne'),
+      PaperFolder(id: 'q', name: 'Troisième nom'),
     ], pSettings: vSettings);
 
     expect(vPapers.folders.any((pFolder) => pFolder.name == 'Marc Fictif'), isTrue);
@@ -370,7 +371,7 @@ void main() {
     await pTester.pumpAndSettle();
 
     expect(vSettings.profiles, isEmpty);
-    expect(vPapers.folders.map((pFolder) => pFolder.name), ['Autre personne']);
+    expect(vPapers.folders.map((pFolder) => pFolder.name), ['Autre personne', 'Troisième nom']);
     expect(vSettings.people.single.displayName, 'Marc FICTIF');
     expect(find.byKey(const Key('batch-contact-0')), findsNothing);
 
