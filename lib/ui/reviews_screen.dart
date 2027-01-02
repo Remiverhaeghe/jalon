@@ -21,6 +21,7 @@ import 'inventory_screen.dart';
 import 'key_tiles.dart';
 import 'cancel_sim_screen.dart';
 import 'renegotiate_screen.dart';
+import 'renewal_timeline_screen.dart';
 import 'rental_screen.dart';
 import 'reviews_money_section.dart';
 import 'shopping_screen.dart';
@@ -267,6 +268,14 @@ class ReviewsScreen extends StatelessWidget {
             title: Text(vTexts.incompleteTitle),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(builder: (_) => IncompleteScreen(items: items)),
+            ),
+          ),
+          ListTile(
+            key: const Key('review-renewals'),
+            leading: const Icon(Icons.event_repeat_outlined),
+            title: Text(vTexts.renewalTitle),
+            onTap: () => vNavigator.push(
+              MaterialPageRoute<void>(builder: (_) => RenewalTimelineScreen(items: items)),
             ),
           ),
         ],

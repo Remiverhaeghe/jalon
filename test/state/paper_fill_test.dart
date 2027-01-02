@@ -934,4 +934,45 @@ Net à payer 480,00 €
 
     expect(vItems.allItems, isEmpty);
   });
+
+  test(
+    'un contrat d\'abonnement complète le préavis et le rythme, et annuler les retire',
+    () async {
+      final vSetup = await _setup();
+      final vItems = ItemsController(
+        MemoryItemStore([sampleSubscription(pName: 'Orange Exemple')]),
+        clock: () => DateTime(2026, 12, 6),
+      );
+      await vItems.load();
+      final vUndo = <Future<void> Function()>[];
+      const vText = '''
+Orange Exemple SAS
+Contrat d'abonnement
+Durée d'engagement de 12 mois, reconduction tacite
+Résiliation avec un préavis de 1 mois
+''';
+      final vReading = readPaper(vText, vSetup.papers.folders);
+
+      expect(vReading.kind, PaperKind.subscriptionContract);
+
+      final vDone = await fillFromPaper(
+        pSettings: vSetup.settings,
+        pPapers: vSetup.papers,
+        pItems: vItems,
+        pPaper: vSetup.paper(PaperKind.subscriptionContract),
+        pReading: vReading,
+        pFolders: vSetup.papers.folders,
+        pUndo: vUndo,
+      );
+
+      expect(vDone, contains(PaperFill.subscriptionContract));
+      expect(vItems.allItems.single.noticeDays, 30);
+
+      for (final vBack in vUndo.reversed) {
+        await vBack();
+      }
+
+      expect(vItems.allItems.single.noticeDays, isNull);
+    },
+  );
 }
