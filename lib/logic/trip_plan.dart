@@ -120,6 +120,8 @@ class TripExpense {
     required this.cents,
     this.paidBy = '',
     this.planned = false,
+    this.currency = '',
+    this.foreignCents = 0,
   });
 
   final String id;
@@ -130,12 +132,20 @@ class TripExpense {
   final String paidBy;
   final bool planned;
 
+  /// Le code de la devise quand la dépense est en devise étrangère (« USD »), vide pour l'euro.
+  final String currency;
+
+  /// Le montant dans cette devise, en centièmes ; [cents] en est la conversion en euros.
+  final int foreignCents;
+
   TripExpense copyWith({String? label, int? cents, String? paidBy, bool? planned}) => TripExpense(
     id: id,
     label: label ?? this.label,
     cents: cents ?? this.cents,
     paidBy: paidBy ?? this.paidBy,
     planned: planned ?? this.planned,
+    currency: currency,
+    foreignCents: foreignCents,
   );
 
   Map<String, Object?> toJson() => {
@@ -144,6 +154,8 @@ class TripExpense {
     'cents': cents,
     'paidBy': paidBy,
     if (planned) 'planned': true,
+    if (currency.isNotEmpty) 'cur': currency,
+    if (currency.isNotEmpty) 'fc': foreignCents,
   };
 
   static TripExpense? fromJson(Object? pJson) {
@@ -164,7 +176,44 @@ class TripExpense {
       cents: vCents,
       paidBy: vPaidBy is String ? vPaidBy : '',
       planned: pJson['planned'] == true,
+      currency: pJson['cur'] is String ? pJson['cur']! as String : '',
+      foreignCents: pJson['fc'] is int ? pJson['fc']! as int : 0,
     );
+  }
+}
+
+/// Un taux saisi (« 1,08 » euro pour une unité de devise) ; null s'il n'est pas un nombre positif.
+double? parseRate(String pText) {
+  final vRate = double.tryParse(pText.trim().replaceAll(',', '.'));
+
+  return vRate == null || vRate <= 0 ? null : vRate;
+}
+
+/// Un montant en devise étrangère (en centièmes) converti en centimes d'euro au taux [pRate].
+int convertToCents(int pForeignCents, double pRate) => (pForeignCents * pRate).round();
+
+/// Un remboursement déjà fait : [from] a rendu [cents] à [to].
+class TripRepayment {
+  const TripRepayment({required this.from, required this.to, required this.cents});
+
+  final String from;
+  final String to;
+  final int cents;
+
+  Map<String, Object?> toJson() => {'from': from, 'to': to, 'cents': cents};
+
+  static TripRepayment? fromJson(Object? pJson) {
+    if (pJson is! Map<String, Object?>) {
+      return null;
+    }
+    final vFrom = pJson['from'];
+    final vTo = pJson['to'];
+    final vCents = pJson['cents'];
+    if (vFrom is! String || vTo is! String || vCents is! int || vCents <= 0) {
+      return null;
+    }
+
+    return TripRepayment(from: vFrom, to: vTo, cents: vCents);
   }
 }
 
@@ -189,6 +238,13 @@ Map<String, int> tripBalances(Trip pTrip) {
     for (var vAt = 0; vAt < vWho.length; vAt++) {
       final vPart = vShare + (vAt < vRest ? 1 : 0);
       vBalances[vWho[vAt]] = vBalances[vWho[vAt]]! - vPart;
+    }
+  }
+
+  for (final vPaid in pTrip.repayments) {
+    if (vBalances.containsKey(vPaid.from) && vBalances.containsKey(vPaid.to)) {
+      vBalances[vPaid.from] = vBalances[vPaid.from]! + vPaid.cents;
+      vBalances[vPaid.to] = vBalances[vPaid.to]! - vPaid.cents;
     }
   }
 

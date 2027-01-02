@@ -587,6 +587,15 @@ void main() {
     await _open(pTester, () async => _bytes(_csv()), pSettings: vSettings);
     await pTester.tap(find.byKey(const Key('statements-pick')));
     await pTester.pumpAndSettle();
+    await pTester.scrollUntilVisible(
+      find.byKey(const Key('category-row-groceries')),
+      300,
+      scrollable: find
+          .byWidgetPredicate(
+            (pWidget) => pWidget is Scrollable && pWidget.axisDirection == AxisDirection.down,
+          )
+          .first,
+    );
     await pTester.tap(find.byKey(const Key('category-row-groceries')));
     await pTester.pumpAndSettle();
     await pTester.enterText(find.byKey(const Key('budget-field')), '30');

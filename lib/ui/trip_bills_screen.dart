@@ -113,7 +113,14 @@ class TripBillsScreen extends StatelessWidget {
                   contentPadding: EdgeInsets.zero,
                   leading: Icon(vOne.planned ? Icons.schedule : Icons.check_circle_outline),
                   title: Text(vOne.label),
-                  subtitle: Text('${money(vOne.cents)} · ${_nameOf(vTexts, vOne.paidBy)}'),
+                  subtitle: Text(
+                    [
+                      money(vOne.cents),
+                      if (vOne.currency.isNotEmpty)
+                        '${(vOne.foreignCents / 100).toStringAsFixed(2)} ${vOne.currency}',
+                      _nameOf(vTexts, vOne.paidBy),
+                    ].join(' · '),
+                  ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -152,6 +159,45 @@ class TripBillsScreen extends StatelessWidget {
                         _nameOf(vTexts, vMove.from),
                         _nameOf(vTexts, vMove.to),
                         money(vMove.cents),
+                      ),
+                    ),
+                    trailing: IconButton(
+                      key: Key('trip-repaid-${vMove.from}-${vMove.to}'),
+                      tooltip: vTexts.tripRepaid,
+                      icon: const Icon(Icons.task_alt),
+                      onPressed: () => settings.setTrip(
+                        vTrip.copyWith(
+                          repayments: [
+                            ...vTrip.repayments,
+                            TripRepayment(from: vMove.from, to: vMove.to, cents: vMove.cents),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                for (final (vAt, vPaid) in vTrip.repayments.indexed)
+                  ListTile(
+                    key: Key('trip-repayment-$vAt'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.check_circle_outline),
+                    title: Text(
+                      vTexts.tripRepaidLine(
+                        _nameOf(vTexts, vPaid.from),
+                        _nameOf(vTexts, vPaid.to),
+                        money(vPaid.cents),
+                      ),
+                    ),
+                    trailing: IconButton(
+                      key: Key('trip-repayment-delete-$vAt'),
+                      tooltip: vTexts.tripRepaidUndo,
+                      icon: const Icon(Icons.undo),
+                      onPressed: () => settings.setTrip(
+                        vTrip.copyWith(
+                          repayments: [
+                            for (final (vIndex, vOther) in vTrip.repayments.indexed)
+                              if (vIndex != vAt) vOther,
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -201,6 +247,8 @@ class _ExpenseDialog extends StatefulWidget {
 class _ExpenseDialogState extends State<_ExpenseDialog> {
   final _label = TextEditingController();
   final _amount = TextEditingController();
+  final _currency = TextEditingController();
+  final _rate = TextEditingController();
   late String _paidBy = widget.trip.travellers.first;
   var _planned = false;
   var _invalid = false;
@@ -209,12 +257,17 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
   void dispose() {
     _label.dispose();
     _amount.dispose();
+    _currency.dispose();
+    _rate.dispose();
     super.dispose();
   }
 
   void _save() {
-    final vCents = parseCents(_amount.text);
+    final vTyped = parseCents(_amount.text);
     final vLabel = _label.text.trim();
+    final vCurrency = _currency.text.trim().toUpperCase();
+    final vRate = vCurrency.isEmpty ? 1.0 : parseRate(_rate.text);
+    final vCents = vTyped == null || vRate == null ? null : convertToCents(vTyped, vRate);
     if (vLabel.isEmpty || vCents == null || vCents <= 0) {
       setState(() => _invalid = true);
 
@@ -227,6 +280,8 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
         cents: vCents,
         paidBy: _paidBy,
         planned: _planned,
+        currency: vCurrency,
+        foreignCents: vCurrency.isEmpty ? 0 : vTyped!,
       ),
     );
   }
@@ -252,6 +307,27 @@ class _ExpenseDialogState extends State<_ExpenseDialog> {
               controller: _amount,
               keyboardType: TextInputType.number,
               decoration: InputDecoration(labelText: vTexts.tripExpenseAmount),
+            ),
+            Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    key: const Key('trip-expense-currency'),
+                    controller: _currency,
+                    textCapitalization: TextCapitalization.characters,
+                    decoration: InputDecoration(labelText: vTexts.tripExpenseCurrency),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: TextField(
+                    key: const Key('trip-expense-rate'),
+                    controller: _rate,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(labelText: vTexts.tripExpenseRate),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 12),
             Text(vTexts.tripExpensePaidBy),

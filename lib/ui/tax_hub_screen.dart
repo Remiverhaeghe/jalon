@@ -90,10 +90,16 @@ class TaxHubScreen extends StatelessWidget {
         if (vReceipt.date.year == vYear) vReceipt,
     ]..sort((pA, pB) => pA.date.compareTo(pB.date));
     final vDate = DateFormat.yMd(vLanguage);
+    final vBoxes = declarationBoxes(
+      settings.rental,
+      vReceipts,
+      vYear,
+      pSalaryCents: declaredSalaryCents(settings.payslips, vYear),
+    );
     final vBytes = await buildAccountingPdf(
       pTitle: vTexts.declPdfTitle(vYear),
       pLines: [
-        ...declarationPdfLines(vTexts, declarationBoxes(settings.rental, vReceipts, vYear), money),
+        ...declarationPdfLines(vTexts, vBoxes, money),
         if (vYearReceipts.isNotEmpty) '# ${vTexts.receiptsOfYear(vYear)}',
         for (final vReceipt in vYearReceipts)
           '${vDate.format(vReceipt.date)} - ${receiptKindLabel(vTexts, vReceipt.kind)}'

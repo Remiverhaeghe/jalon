@@ -13,6 +13,7 @@ import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
 import 'trip_bills_screen.dart';
+import 'trip_departure_screen.dart';
 
 /// Voyages : destination, dates, voyageurs, et les soucis de pièce d'identité à régler avant de partir.
 class TripsScreen extends StatelessWidget {
@@ -311,6 +312,20 @@ class TripsScreen extends StatelessWidget {
                         MaterialPageRoute<void>(
                           builder: (_) =>
                               TripBillsScreen(settings: settings, tripId: pTrip.id, now: now),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      key: Key('trip-departure-${pTrip.id}'),
+                      tooltip: pTexts.departureOpen,
+                      icon: const Icon(Icons.flight_takeoff),
+                      onPressed: () => Navigator.of(pContext).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => TripDepartureScreen(
+                            settings: settings,
+                            tripId: pTrip.id,
+                            papers: papers,
+                          ),
                         ),
                       ),
                     ),
