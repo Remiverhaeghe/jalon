@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../l10n/gen/app_localizations.dart';
 import '../logic/euro_amount.dart';
+import '../logic/lep_right.dart';
 import '../logic/money.dart';
 import '../logic/placement.dart';
 import '../logic/placement_guess.dart';
@@ -14,6 +15,7 @@ import '../state/holdings_store.dart';
 import '../state/papers_controller.dart';
 import '../state/placement_store.dart';
 import '../state/settings_controller.dart';
+import '../state/tax_notice_settings.dart';
 
 String _productLabel(AppLocalizations pTexts, SavingsProduct pProduct) => switch (pProduct) {
   SavingsProduct.livretA => pTexts.placementLivretA,
@@ -178,6 +180,36 @@ class _PlacementScreenState extends State<PlacementScreen> {
     return precaution(vAvailable, settings.placementSpentCents);
   }
 
+  LepRight _lepRight() =>
+      lepRightOf(pIncomeCents: settings.taxIncomeCents, pParts: settings.taxParts);
+
+  /// Le droit au LEP lu sur l'avis d'impôt (pastille verte ou rouge) ; le réglage à la main ne sert
+  /// que tant que l'avis n'est pas lu.
+  Widget _lepTile(AppLocalizations pTexts, String Function(int pCents) pMoney) {
+    final vRight = _lepRight();
+    if (vRight == LepRight.unknown) {
+      return SwitchListTile(
+        key: const Key('placement-lep'),
+        value: settings.placementLep,
+        title: Text(pTexts.placementLepRight),
+        onChanged: settings.setPlacementLep,
+      );
+    }
+    final vYes = vRight == LepRight.yes;
+    final vIncome = pMoney(settings.taxIncomeCents);
+    final vCeiling = pMoney(lepCeilingCents(settings.taxParts));
+
+    return ListTile(
+      key: const Key('placement-lep-auto'),
+      leading: Icon(
+        vYes ? Icons.check_circle_outline : Icons.cancel_outlined,
+        color: vYes ? Colors.green : Colors.redAccent,
+      ),
+      title: Text(vYes ? pTexts.placementLepYes : pTexts.placementLepNo),
+      subtitle: Text(pTexts.placementLepFigures(vIncome, vCeiling)),
+    );
+  }
+
   @override
   Widget build(BuildContext pContext) {
     final vTexts = AppLocalizations.of(pContext);
@@ -198,7 +230,9 @@ class _PlacementScreenState extends State<PlacementScreen> {
                   pMonthlySpentCents: settings.placementSpentCents,
                   pHeld: _held(),
                   pRates: vRates,
-                  pLepEligible: settings.placementLep,
+                  pLepEligible: _lepRight() == LepRight.unknown
+                      ? settings.placementLep
+                      : _lepRight() == LepRight.yes,
                   pLongTerm: settings.placementLongTerm,
                 );
 
@@ -260,12 +294,7 @@ class _PlacementScreenState extends State<PlacementScreen> {
                   }
                 },
               ),
-              SwitchListTile(
-                key: const Key('placement-lep'),
-                value: settings.placementLep,
-                title: Text(vTexts.placementLepRight),
-                onChanged: settings.setPlacementLep,
-              ),
+              _lepTile(vTexts, vMoney),
               SwitchListTile(
                 key: const Key('placement-long'),
                 value: settings.placementLongTerm,

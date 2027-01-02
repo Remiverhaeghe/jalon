@@ -12,6 +12,7 @@ import 'loan_contract_reader.dart';
 import 'loan_schedule_reader.dart';
 import 'life_insurance_costs_reader.dart';
 import 'life_insurance_reader.dart';
+import 'car_paper_reader.dart';
 import 'contact_role.dart';
 import 'paper_contact.dart';
 import 'paper_person.dart';
@@ -29,6 +30,7 @@ import 'statement_findings.dart';
 import 'statement_pdf.dart' show BalanceCheck, checkLayoutBalances;
 import 'statement_text.dart';
 import 'rent_receipt_reader.dart';
+import 'savings_statement_reader.dart';
 import 'bill_coherence.dart';
 import 'energy_cheque_reader.dart';
 import 'pension_reader.dart';
@@ -112,6 +114,22 @@ const paperKeywords = <PaperKind, List<String>>{
     'contrat de credit',
     'capital restant du',
   ],
+  PaperKind.carPaper: [
+    "certificat d'immatriculation",
+    'carte grise',
+    'controle technique',
+    'proces-verbal de controle',
+  ],
+  PaperKind.savingsStatement: [
+    'epargne salariale',
+    "plan d'epargne entreprise",
+    "plan d'epargne retraite",
+    'perco',
+    'pereco',
+    'releve de portefeuille',
+    "plan d'epargne en actions",
+    'compte-titres',
+  ],
   PaperKind.pensionStatement: [
     'estimation retraite',
     'info retraite',
@@ -184,6 +202,8 @@ class PaperReading {
     this.period,
     this.folderId,
     this.person,
+    this.carPaper,
+    this.savings,
     this.personKind,
     this.people = const [],
     this.contact,
@@ -253,6 +273,12 @@ class PaperReading {
   /// Nom de la personne lu sur le papier quand aucun dossier ne porte son nom ; sert à proposer d'en
   /// créer un.
   final String? person;
+
+  /// Carte grise ou contrôle technique : première immatriculation, énergie, nom, date du contrôle.
+  final CarPaper? carPaper;
+
+  /// Relevé de PEA, compte-titres, PEE, PERCO ou PER : produit, valeur totale et date.
+  final SavingsStatement? savings;
 
   /// Rôle de [person] quand le papier dit que ce n'est pas quelqu'un du foyer (conseillère de la
   /// banque, locataire, notaire) : elle a une fiche contact, jamais un dossier ni un profil.
@@ -442,9 +468,21 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
   final vSheet = readProductSheet(pText);
   final vRead = readPaperKind(vPlain);
   final vIsLoan = readLoanSchedule(pText) != null || readLoanContract(pText) != null;
+  final vCar = readCarPaper(pText);
+  final vSavings = readSavingsStatement(pText);
+  final vUnsure = vRead == null || vRead == PaperKind.other;
   final vKind = vSheet != null
       ? PaperKind.investmentSheet
-      : (vIsLoan && (vRead == null || vRead == PaperKind.other) ? PaperKind.loan : vRead);
+      : (vIsLoan && vUnsure
+            ? PaperKind.loan
+            : (vCar != null && vUnsure
+                  ? PaperKind.carPaper
+                  : (vSavings != null &&
+                            (vUnsure ||
+                                vRead == PaperKind.savingsStatement ||
+                                vRead == PaperKind.bankStatement)
+                        ? PaperKind.savingsStatement
+                        : vRead)));
   final vPeriod = readPaperPeriod(vPlain);
   final vFolderId = readPaperFolder(vPlain, pFolders);
   final vPerson = vFolderId == null ? readPaperPerson(pText) : null;
@@ -453,6 +491,8 @@ PaperReading readPaper(String pText, List<PaperFolder> pFolders) {
     kind: vKind,
     period: vPeriod == null || vKind == null ? vPeriod : periodOf(vPeriod, vKind.cadence),
     folderId: vFolderId,
+    carPaper: vKind == PaperKind.carPaper ? vCar : null,
+    savings: vKind == PaperKind.savingsStatement ? vSavings : null,
     person: vPerson,
     personKind: vPerson == null
         ? null

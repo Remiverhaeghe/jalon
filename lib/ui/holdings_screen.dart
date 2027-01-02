@@ -174,7 +174,11 @@ class HoldingsScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(8),
                   child: PaperShelf(
                     papers: papers!,
-                    kinds: const {PaperKind.lifeInsurance, PaperKind.investmentSheet},
+                    kinds: const {
+                      PaperKind.lifeInsurance,
+                      PaperKind.investmentSheet,
+                      PaperKind.savingsStatement,
+                    },
                   ),
                 ),
               ProductSheetsSection(settings: settings, now: now),

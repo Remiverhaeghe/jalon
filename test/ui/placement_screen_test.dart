@@ -6,6 +6,7 @@ import 'package:jalon/logic/statement.dart';
 import 'package:jalon/state/holdings_store.dart';
 import 'package:jalon/state/placement_store.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/state/tax_notice_settings.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/placement_screen.dart';
 
@@ -45,6 +46,23 @@ void main() {
     expect(find.byKey(const Key('placement-line-livretA')), findsOneWidget);
     expect(find.byKey(const Key('placement-line-lep')), findsNothing);
     expect(find.byKey(const Key('placement-gain')), findsOneWidget);
+  });
+
+  testWidgets('l\'avis d\'impôt dit seul si on a droit au LEP', (pTester) async {
+    final vSettings = await _settings();
+    await vSettings.setAccountBalance(500000);
+    await vSettings.setTaxNotice(pIncomeCents: 2000000, pParts: 1);
+    await pTester.pumpWidget(localized(PlacementScreen(settings: vSettings)));
+
+    expect(find.byKey(const Key('placement-lep')), findsNothing);
+    expect(find.text('Droit au LEP : oui'), findsOneWidget);
+    expect(find.byKey(const Key('placement-line-lep')), findsOneWidget);
+
+    await vSettings.setTaxNotice(pIncomeCents: 3000000, pParts: 1);
+    await pTester.pump();
+
+    expect(find.text('Pas de droit au LEP'), findsOneWidget);
+    expect(find.byKey(const Key('placement-line-lep')), findsNothing);
   });
 
   testWidgets('le droit au LEP fait passer le LEP en premier', (pTester) async {

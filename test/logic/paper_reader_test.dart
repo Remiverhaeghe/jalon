@@ -127,4 +127,20 @@ void main() {
 
     expect(readPaper(vText, const []).kind, PaperKind.loan);
   });
+
+  test('une carte grise et un relevé de PEE prennent leur sorte de papier', () {
+    final vCar = readPaper(
+      "Certificat d'immatriculation\nB Date de 1ère immatriculation du véhicule 15/03/2018",
+      vFolders,
+    );
+    final vPee = readPaper(
+      'Relevé de compte PEE\nSituation au 30/06/2026\nTotal de votre épargne : 1 000,00 €',
+      vFolders,
+    );
+
+    expect(vCar.kind, PaperKind.carPaper);
+    expect(vCar.carPaper!.firstRegistration, DateTime(2018, 3, 15));
+    expect(vPee.kind, PaperKind.savingsStatement);
+    expect(vPee.savings!.cents, 100000);
+  });
 }

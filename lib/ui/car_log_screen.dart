@@ -6,11 +6,14 @@ import '../logic/due.dart';
 import '../logic/car_log.dart';
 import '../logic/money.dart';
 import '../logic/text_pdf.dart';
+import '../logic/papers.dart';
 import '../state/items_controller.dart';
+import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import '../storage/file_sharer.dart';
 import 'borne_mark.dart';
 import 'car_screen.dart';
+import 'paper_shelf.dart';
 
 /// Une ligne du carnet en texte : « 12 mars 2026 : Vidange, 85 000 km, 120,00 € ».
 String logLine(AppLocalizations pTexts, String pLanguage, LogEntry pEntry) {
@@ -30,10 +33,14 @@ class CarLogScreen extends StatefulWidget {
     super.key,
     required this.items,
     this.settings,
+    this.papers,
     this.sharer = const SystemFileSharer(),
   });
 
   final ItemsController items;
+
+  /// Papiers, pour montrer en haut la carte grise et les contrôles techniques gardés.
+  final PapersController? papers;
 
   /// Réglages, où vivent les voitures ; sans eux, pas de bouton des voitures.
   final SettingsController? settings;
@@ -83,11 +90,24 @@ class _CarLogScreenState extends State<CarLogScreen> {
         listenable: widget.items,
         builder: (pBuilder, _) {
           final vGroups = groupsWithUpkeep(widget.items.items);
+          final vShelf = widget.papers == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: PaperShelf(papers: widget.papers!, kinds: const {PaperKind.carPaper}),
+                );
           if (vGroups.isEmpty) {
-            return EmptyNote(
-              text: vTexts.carLogEmpty,
-              icon: Icons.directions_car_outlined,
-              family: DueFamily.upkeep,
+            return Column(
+              children: [
+                ?vShelf,
+                Expanded(
+                  child: EmptyNote(
+                    text: vTexts.carLogEmpty,
+                    icon: Icons.directions_car_outlined,
+                    family: DueFamily.upkeep,
+                  ),
+                ),
+              ],
             );
           }
           final vGroup = vGroups.contains(_group) ? _group! : vGroups.first;
@@ -96,6 +116,7 @@ class _CarLogScreenState extends State<CarLogScreen> {
           return ListView(
             padding: const EdgeInsets.all(8),
             children: [
+              ?vShelf,
               Wrap(
                 spacing: 8,
                 children: [
