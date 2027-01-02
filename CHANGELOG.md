@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Pièces d'identité : une frise « pièces à renouveler » pour tout le foyer (bouton dans Papiers), avec un feu par pièce (expirée, à renouveler, valable) et le nombre de jours, de la plus pressée à la moins pressée.
 - « Papiers » : un seul bouton fiche (démarche, ordonnance, ajouter un proche) remplace les boutons qui encombraient l'écran, et les dossiers deviennent des cartes avec une pastille d'initiale colorée.
 - Tri des documents : seuls « moi » et les proches servent à classer un papier. Une conseillère de banque, un locataire, un bailleur ou un notaire lu sur un papier (mot de rôle autour du nom, ou nom inconnu sur une quittance de loyer) n'a plus ni dossier ni profil : le papier reste chez la personne affichée et une fiche contact se crée, avec son lien (banque, locataire, bailleur, professionnel).
 - Proches : « Ajouter un proche » demande le nom, le prénom et le lien (conjoint, enfant, frère ou sœur, parent, autre) ; un proche créé avant garde son nom entier. Sur une fiche de la famille, un bouton « Ajouter aux proches » la fait entrer dans les profils d'un geste.
