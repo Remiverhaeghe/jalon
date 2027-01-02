@@ -208,14 +208,6 @@ class ReviewsScreen extends StatelessWidget {
               ),
             ),
           ListTile(
-            key: const Key('review-renewals'),
-            leading: const Icon(Icons.event_repeat_outlined),
-            title: Text(vTexts.renewalTitle),
-            onTap: () => vNavigator.push(
-              MaterialPageRoute<void>(builder: (_) => RenewalTimelineScreen(items: items)),
-            ),
-          ),
-          ListTile(
             key: const Key('review-renegotiate'),
             leading: const Icon(Icons.price_change_outlined),
             title: Text(vTexts.renegotiateTitle),
@@ -276,6 +268,14 @@ class ReviewsScreen extends StatelessWidget {
             title: Text(vTexts.incompleteTitle),
             onTap: () => vNavigator.push(
               MaterialPageRoute<void>(builder: (_) => IncompleteScreen(items: items)),
+            ),
+          ),
+          ListTile(
+            key: const Key('review-renewals'),
+            leading: const Icon(Icons.event_repeat_outlined),
+            title: Text(vTexts.renewalTitle),
+            onTap: () => vNavigator.push(
+              MaterialPageRoute<void>(builder: (_) => RenewalTimelineScreen(items: items)),
             ),
           ),
         ],
