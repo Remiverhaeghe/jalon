@@ -6,7 +6,10 @@ import '../logic/statement_transfers.dart';
 import '../state/settings_controller.dart';
 
 /// Garde pour l'accueil les plafonds atteints le dernier mois lu des relevés rangés.
-void publishStatementBudgetAlerts(SettingsController? pSettings, List<List<StatementLine>> pSources) {
+void publishStatementBudgetAlerts(
+  SettingsController? pSettings,
+  List<List<StatementLine>> pSources,
+) {
   final vLines = splitTransfers(
     mergeStatements(pSources),
     pOverrides: pSettings?.statementRules ?? const {},
