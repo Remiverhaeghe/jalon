@@ -5,6 +5,7 @@
 ### Ajouté
 
 - Pièces d'identité : une frise « pièces à renouveler » pour tout le foyer (bouton dans Papiers), avec un feu par pièce (expirée, à renouveler, valable) et le nombre de jours, de la plus pressée à la moins pressée.
+- « Voyages » : une carte par voyage avec compte à rebours, feu des préparatifs, total dépensé et à payer ; liste « avant de partir » adaptée à la destination (France, Europe, plus loin) ; factures du voyage avec partage entre voyageurs façon Tricount (qui rembourse qui).
 - « Papiers » : un seul bouton fiche (démarche, ordonnance, ajouter un proche) remplace les boutons qui encombraient l'écran, et les dossiers deviennent des cartes avec une pastille d'initiale colorée.
 - « Retraite » : âge légal, trimestres et date de départ de ta génération d'après ta naissance (règle avec la suspension de la réforme), années avant la retraite remplies toutes seules, démarches à cocher (compte, relevé de carrière, simulation, demande dès six mois avant) avec les liens officiels ouverts à ta demande.
 - « Relevés » : une barre avec « Relevé 3 sur 8 » pendant la relecture des relevés rangés, et une frise de mois (vert : relevé présent, gris : manquant) pour n'analyser qu'un ou plusieurs mois, ou « Tout ».

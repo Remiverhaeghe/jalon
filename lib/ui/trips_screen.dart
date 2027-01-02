@@ -4,12 +4,15 @@ import '../l10n/gen/app_localizations.dart';
 import '../logic/due.dart';
 import '../logic/item.dart';
 import '../logic/people.dart' show formatFrenchDate, parseFrenchDate;
+import '../logic/money.dart';
 import '../logic/profiles.dart';
+import '../logic/trip_plan.dart';
 import '../logic/trips.dart';
 import '../state/items_controller.dart';
 import '../state/papers_controller.dart';
 import '../state/settings_controller.dart';
 import 'borne_mark.dart';
+import 'trip_bills_screen.dart';
 
 /// Voyages : destination, dates, voyageurs, et les soucis de pièce d'identité à régler avant de partir.
 class TripsScreen extends StatelessWidget {
@@ -64,6 +67,11 @@ class TripsScreen extends StatelessWidget {
     TripCheck.mailProxy => pTexts.tripCheckMail,
     TripCheck.subscriptions => pTexts.tripCheckSubscriptions,
     TripCheck.medication => pTexts.tripCheckMedication,
+    TripCheck.bookings => pTexts.tripCheckBookings,
+    TripCheck.luggage => pTexts.tripCheckLuggage,
+    TripCheck.bankCard => pTexts.tripCheckBankCard,
+    TripCheck.vaccines => pTexts.tripCheckVaccines,
+    TripCheck.adapter => pTexts.tripCheckAdapter,
   };
 
   /// Liste « avant de partir » : chaque case cochée est gardée tout de suite.
@@ -81,7 +89,7 @@ class TripsScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                for (final vCheck in TripCheck.values)
+                for (final vCheck in tripChecksFor(tripZoneOf(vTrip.destination)))
                   CheckboxListTile(
                     key: Key('trip-check-${vCheck.name}'),
                     value: vTrip.isDone(vCheck),
@@ -179,55 +187,145 @@ class TripsScreen extends StatelessWidget {
 
   Widget _tile(BuildContext pContext, AppLocalizations pTexts, Trip pTrip, DateTime pNow) {
     final vDays = pTrip.daysToGo(pNow);
-    final vWhen = pTrip.isOver(pNow)
+    final vOver = pTrip.isOver(pNow);
+    final vWhen = vOver
         ? pTexts.tripOver
         : vDays > 0
         ? pTexts.tripIn(vDays)
         : pTexts.tripNow;
-    final vAlerts = papers == null || pTrip.isOver(pNow)
+    final vAlerts = papers == null || vOver
         ? const <TripAlert>[]
         : tripAlerts(pTrip, papers!.folders, papers!.data.identities);
+    final vChecks = tripChecksFor(tripZoneOf(pTrip.destination));
+    final vDone = pTrip.doneAmong(vChecks);
+    final vScheme = Theme.of(pContext).colorScheme;
+    final vLanguage = Localizations.localeOf(pContext).languageCode;
+    String money(int pCents) => formatMoney(pCents, pLanguage: vLanguage);
+    final vLight = vDone == vChecks.length
+        ? Colors.green.shade400
+        : vDone > 0
+        ? Colors.amber.shade600
+        : vScheme.outline;
 
-    return ListTile(
-      key: Key('trip-${pTrip.id}'),
-      leading: const Icon(Icons.luggage_outlined),
-      title: Text(pTrip.destination),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '${formatFrenchDate(pTrip.start)} → ${formatFrenchDate(pTrip.end)} · $vWhen · '
-            '${pTrip.travellers.map((vId) => _nameOf(pTexts, vId)).join(', ')}',
+    return Card(
+      margin: const EdgeInsets.fromLTRB(8, 6, 8, 6),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: Key('trip-${pTrip.id}'),
+        onTap: () => _edit(pContext, pTrip),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  CircleAvatar(
+                    backgroundColor: vScheme.primaryContainer,
+                    child: Icon(Icons.luggage_outlined, color: vScheme.onPrimaryContainer),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(pTrip.destination, style: Theme.of(pContext).textTheme.titleMedium),
+                        Text('${formatFrenchDate(pTrip.start)} → ${formatFrenchDate(pTrip.end)}'),
+                      ],
+                    ),
+                  ),
+                  Chip(
+                    key: Key('trip-when-${pTrip.id}'),
+                    avatar: const Icon(Icons.timer_outlined, size: 16),
+                    label: Text(vWhen),
+                    visualDensity: VisualDensity.compact,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 16,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.circle,
+                        size: 14,
+                        color: vLight,
+                        key: Key('trip-light-${pTrip.id}'),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(pTexts.tripChecklistOpen(vDone, vChecks.length)),
+                    ],
+                  ),
+                  if (pTrip.expenses.isNotEmpty)
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.receipt_long_outlined, size: 16),
+                        const SizedBox(width: 6),
+                        Text(
+                          '${pTexts.tripSpent} ${money(tripSpentCents(pTrip))}'
+                          ' · ${pTexts.tripToPay} ${money(tripToPayCents(pTrip))}',
+                        ),
+                      ],
+                    ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.groups_outlined, size: 16),
+                      const SizedBox(width: 6),
+                      Text(pTrip.travellers.map((vId) => _nameOf(pTexts, vId)).join(', ')),
+                    ],
+                  ),
+                ],
+              ),
+              for (final vAlert in vAlerts)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    _alertText(pTexts, vAlert),
+                    key: Key('trip-alert-${pTrip.id}-${vAlert.travellerId}'),
+                    style: TextStyle(color: vScheme.error),
+                  ),
+                ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      key: Key('trip-checklist-${pTrip.id}'),
+                      tooltip: pTexts.tripChecklistOpen(vDone, vChecks.length),
+                      icon: const Icon(Icons.checklist),
+                      onPressed: () => _checklist(pContext, pTrip),
+                    ),
+                    IconButton(
+                      key: Key('trip-bills-${pTrip.id}'),
+                      tooltip: pTexts.tripBills,
+                      icon: const Icon(Icons.receipt_long_outlined),
+                      onPressed: () => Navigator.of(pContext).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              TripBillsScreen(settings: settings, tripId: pTrip.id, now: now),
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      key: Key('trip-delete-${pTrip.id}'),
+                      tooltip: pTexts.tripDelete,
+                      icon: const Icon(Icons.delete_outline),
+                      onPressed: () => settings.removeTrip(pTrip.id),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          for (final vAlert in vAlerts)
-            Text(
-              _alertText(pTexts, vAlert),
-              key: Key('trip-alert-${pTrip.id}-${vAlert.travellerId}'),
-              style: TextStyle(color: Theme.of(pContext).colorScheme.error),
-            ),
-        ],
-      ),
-      isThreeLine: vAlerts.isNotEmpty,
-      onTap: () => _edit(pContext, pTrip),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            key: Key('trip-checklist-${pTrip.id}'),
-            tooltip: pTexts.tripChecklistOpen(pTrip.doneCount, TripCheck.values.length),
-            icon: Badge(
-              label: Text('${pTrip.doneCount}/${TripCheck.values.length}'),
-              child: const Icon(Icons.checklist),
-            ),
-            onPressed: () => _checklist(pContext, pTrip),
-          ),
-          IconButton(
-            key: Key('trip-delete-${pTrip.id}'),
-            tooltip: pTexts.tripDelete,
-            icon: const Icon(Icons.delete_outline),
-            onPressed: () => settings.removeTrip(pTrip.id),
-          ),
-        ],
+        ),
       ),
     );
   }

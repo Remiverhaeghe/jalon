@@ -79,7 +79,7 @@ void main() {
     await pTester.pumpAndSettle();
     await pTester.tap(find.text('Fermer'));
     await pTester.pumpAndSettle();
-    expect(find.text('1/6'), findsOneWidget);
+    expect(find.text('Avant de partir : 1 sur 9'), findsOneWidget);
 
     await pTester.tap(find.byKey(Key('trip-delete-${vTrip.id}')));
     await pTester.pump();
@@ -117,5 +117,62 @@ void main() {
 
     expect(vItems.byId('a')!.pausedUntil, DateTime(2027, 3, 17));
     expect(vItems.byId('b')!.pausedUntil, isNull);
+  });
+
+  testWidgets('les factures du voyage : total, à payer et partage entre voyageurs', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    await vSettings.setProfile(const Profile(id: 'lea', name: 'Léa'));
+    await vSettings.setTrip(
+      Trip(
+        id: 't',
+        destination: 'Voyage en Italie',
+        start: DateTime(2027, 3, 10),
+        end: DateTime(2027, 3, 17),
+        travellers: const ['', 'lea'],
+      ),
+    );
+    pTester.view.physicalSize = const Size(800, 3200);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await pTester.pumpWidget(localized(TripsScreen(settings: vSettings, now: () => fixedNow)));
+
+    expect(find.byKey(const Key('trip-light-t')), findsOneWidget);
+    await pTester.tap(find.byKey(const Key('trip-bills-t')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('trip-expense-add')));
+    await pTester.pumpAndSettle();
+    await pTester.tap(find.byKey(const Key('trip-expense-save')));
+    await pTester.pump();
+    expect(find.byKey(const Key('trip-expense-invalid')), findsOneWidget);
+
+    await pTester.enterText(find.byKey(const Key('trip-expense-label')), 'Vols');
+    await pTester.enterText(find.byKey(const Key('trip-expense-amount')), '200');
+    await pTester.tap(find.byKey(const Key('trip-paid-lea')));
+    await pTester.tap(find.byKey(const Key('trip-expense-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.trips.single.expenses.single.cents, 20000);
+    expect(find.byKey(const Key('trip-share--lea')), findsOneWidget);
+    expect(find.textContaining('Moi rembourse Léa'), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('trip-expense-add')));
+    await pTester.pumpAndSettle();
+    await pTester.enterText(find.byKey(const Key('trip-expense-label')), 'Hôtel');
+    await pTester.enterText(find.byKey(const Key('trip-expense-amount')), '300');
+    await pTester.tap(find.byKey(const Key('trip-expense-planned')));
+    await pTester.tap(find.byKey(const Key('trip-expense-save')));
+    await pTester.pumpAndSettle();
+
+    expect(vSettings.trips.single.expenses.last.planned, isTrue);
+    final vId = vSettings.trips.single.expenses.last.id;
+    await pTester.tap(find.byKey(Key('trip-expense-pay-$vId')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.trips.single.expenses.last.planned, isFalse);
+    await pTester.tap(find.byKey(Key('trip-expense-delete-$vId')));
+    await pTester.pumpAndSettle();
+    expect(vSettings.trips.single.expenses, hasLength(1));
   });
 }
