@@ -39,9 +39,7 @@ class MarketSavingsScreen extends StatelessWidget {
             fit: BoxFit.scaleDown,
             child: Text(
               pValue,
-              style: Theme.of(
-                pContext,
-              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+              style: Theme.of(pContext).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
             ),
           ),
           Text(
