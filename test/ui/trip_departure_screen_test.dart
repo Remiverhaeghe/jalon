@@ -34,7 +34,11 @@ void main() {
   ) async {
     final vSettings = await settingsFor('Voyage en Italie');
     final vPapers = PapersController(
-      MemoryPaperStore(const PaperData(folders: [PaperFolder(id: 'f', name: 'Moi')])),
+      MemoryPaperStore(
+        const PaperData(
+          folders: [PaperFolder(id: 'f', name: 'Moi')],
+        ),
+      ),
     );
     await vPapers.load();
     final vClipboard = MemoryClipboard();
@@ -62,7 +66,9 @@ void main() {
     expect(vClipboard.text, '112');
   });
 
-  testWidgets('hors d\'Europe, pas de numéro commun ; sans papiers, pas d\'alerte', (pTester) async {
+  testWidgets('hors d\'Europe, pas de numéro commun ; sans papiers, pas d\'alerte', (
+    pTester,
+  ) async {
     final vSettings = await settingsFor('Voyage à Tokyo');
     await pTester.pumpWidget(localized(TripDepartureScreen(settings: vSettings, tripId: 't')));
 
