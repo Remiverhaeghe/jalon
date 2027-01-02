@@ -43,11 +43,13 @@ import 'passphrase_dialog.dart';
 import 'statements_stored_note.dart';
 import 'statement_budget_alerts.dart';
 import 'statement_log.dart';
+import 'month_report_card.dart';
 import 'statement_month_compare.dart';
 import 'statement_month_strip.dart';
 import 'pc_box_picker.dart';
 import 'pc_bridge_dialog.dart';
 import '../logic/statement_indicators.dart';
+import '../logic/month_report.dart';
 import '../logic/statement_months.dart';
 import '../logic/statement_insights.dart';
 import 'category_donut.dart';
@@ -912,6 +914,9 @@ class _StatementsScreenState extends State<StatementsScreen> {
             ),
             if (_message != null)
               Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!)),
+            if (monthReport(vAllLines, pOverrides: widget.settings?.statementRules ?? const {})
+                case final MonthReport vReport)
+              MonthReportCard(report: vReport),
             if (statementMonths(vAllLines).length > 1)
               StatementMonthStrip(
                 months: statementMonths(vAllLines),
