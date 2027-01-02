@@ -34,7 +34,7 @@ class TripBillsScreen extends StatelessWidget {
       context: pContext,
       builder: (pDialog) => _ExpenseDialog(
         trip: pTrip,
-        newId: now().microsecondsSinceEpoch.toString(),
+        newId: '${now().microsecondsSinceEpoch}-${pTrip.expenses.length}',
         nameOf: (pId) => _nameOf(AppLocalizations.of(pDialog), pId),
       ),
     );
