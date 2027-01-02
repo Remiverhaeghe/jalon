@@ -18,6 +18,35 @@ void main() {
       expect(profilesFromJson(profilesToJson([vFrere])).single.id, 'frere');
     });
 
+    test('un proche saisi en deux champs garde nom, prénom et lien', () {
+      final vNamed = Profile.named(
+        id: 'a',
+        lastName: ' Exemple ',
+        firstName: 'Camille',
+        relation: ProfileRelation.sibling,
+      );
+
+      expect(vNamed.name, 'Camille Exemple');
+      final vBack = Profile.fromJson(vNamed.toJson())!;
+      expect(vBack.lastName, 'Exemple');
+      expect(vBack.firstName, 'Camille');
+      expect(vBack.relation, ProfileRelation.sibling);
+    });
+
+    test('un proche d\'avant les deux champs se relit sans nom, prénom ni lien', () {
+      final vOld = Profile.fromJson({'id': 'a', 'name': 'Mon frère'})!;
+
+      expect(vOld.name, 'Mon frère');
+      expect(vOld.lastName, isEmpty);
+      expect(vOld.relation, isNull);
+      expect(Profile.fromJson({'id': 'a', 'name': 'x', 'relation': 'inconnu'})!.relation, isNull);
+      expect(vOld.toJson().containsKey('relation'), isFalse);
+    });
+
+    test('un prénom seul suffit au nom', () {
+      expect(Profile.named(id: 'a', lastName: '', firstName: 'Papa').name, 'Papa');
+    });
+
     test('une entrée inutilisable est ignorée', () {
       expect(Profile.fromJson('x'), isNull);
       expect(Profile.fromJson({'id': '', 'name': 'a'}), isNull);
