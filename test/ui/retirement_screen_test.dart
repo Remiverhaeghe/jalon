@@ -132,7 +132,7 @@ void main() {
     expect(find.byKey(const Key('retirement-quarters-good')), findsOneWidget);
     expect(find.byKey(const Key('retirement-compare')), findsNothing);
 
-    await vSettings.setRetirementQuarters(10);
+    await vSettings.setRetirementQuarters(56);
     await pTester.pump();
     expect(find.byKey(const Key('retirement-quarters-watch')), findsOneWidget);
     expect(find.byKey(const Key('retirement-compare')), findsOneWidget);
