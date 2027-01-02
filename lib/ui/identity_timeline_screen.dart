@@ -13,12 +13,7 @@ import 'paper_text.dart' show identityKindText;
 /// Ce qui expire dans l'année pour tout le foyer : une carte par pièce, du plus pressé au moins
 /// pressé, avec un feu (expirée, à renouveler, valable) et le nombre de jours.
 class IdentityTimelineScreen extends StatelessWidget {
-  const IdentityTimelineScreen({
-    super.key,
-    required this.papers,
-    this.settings,
-    this.folderIds,
-  });
+  const IdentityTimelineScreen({super.key, required this.papers, this.settings, this.folderIds});
 
   final PapersController papers;
   final SettingsController? settings;
