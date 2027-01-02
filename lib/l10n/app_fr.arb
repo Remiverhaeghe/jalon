@@ -2833,6 +2833,8 @@
   "jobEditEntered": "Date d'entrée (jj/mm/aaaa)",
   "jobEditDateError": "Date non valide",
   "jobGross": "Brut",
+  "jobSmicPercent": "{percent} % du SMIC",
+  "@jobSmicPercent": {"placeholders": {"percent": {"type": "int"}}},
   "simTitle": "Et si je travaillais à…",
   "simNoData": "Il faut un bulletin avec le brut pour simuler.",
   "simNet": "Net estimé",

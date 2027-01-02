@@ -211,4 +211,19 @@ Horaire contrat : 300.00 h
     expect(readPayslip(vText, DateTime(2026, 3))?.activityPercent, 100);
     expect(readPayslip(vOut, DateTime(2026, 3))?.activityPercent, isNull);
   });
+
+  test('la part du SMIC écrite sur le bulletin se lit', () {
+    const vBefore = '''
+1500   Salaire de base TH        121.33    0.500    1.00000       60.00
+Rémunération : 124,50 % SMIC
+''';
+    const vAfter = '''
+1500   Salaire de base TH        121.33    0.500    1.00000       60.00
+% SMIC : 98,4
+''';
+
+    expect(readPayslip(vBefore, DateTime(2026, 3))?.smicPercent, 125);
+    expect(readPayslip(vAfter, DateTime(2026, 3))?.smicPercent, 98);
+    expect(readPayslip('Salaire de base 1 000,00', DateTime(2026, 3))?.smicPercent, isNull);
+  });
 }

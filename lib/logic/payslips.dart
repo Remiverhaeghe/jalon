@@ -23,6 +23,7 @@ class PayslipFacts {
     this.netBeforeTaxCents,
     this.activityPercent,
     this.withholdingPermille,
+    this.smicPercent,
   });
 
   /// Mois du bulletin, ramené au 1er du mois.
@@ -73,6 +74,9 @@ class PayslipFacts {
   /// Taux de prélèvement à la source écrit sur le bulletin, en pour mille (43 pour 4,3 %).
   final int? withholdingPermille;
 
+  /// Part du SMIC écrite sur le bulletin (« % SMIC »), en pour cent arrondi ; null quand absente.
+  final int? smicPercent;
+
   /// Le même bulletin, rangé chez [pOwnerId].
   PayslipFacts withOwner(String pOwnerId) => PayslipFacts(
     period: period,
@@ -96,6 +100,7 @@ class PayslipFacts {
     netBeforeTaxCents: netBeforeTaxCents,
     activityPercent: activityPercent,
     withholdingPermille: withholdingPermille,
+    smicPercent: smicPercent,
   );
 }
 

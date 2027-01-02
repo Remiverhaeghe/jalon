@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Bulletins : la part du SMIC écrite sur le bulletin (« 124,5 % SMIC ») se lit et s'affiche dans « Mon emploi ».
 - Crédits : un tableau d'amortissement ou un contrat de prêt importé est maintenant rangé comme « Crédit » (dans l'arborescence « Argent », gardé sans limite) et se retrouve en pastilles en haut de l'écran Crédits.
 - Maison : les quittances, factures d'énergie et de téléphone et attestations d'assurance se retrouvent en pastilles en haut de l'onglet Maison.
 - Crédits : un bouton « Importer un tableau ou un contrat » en tête de l'écran et dans « Ajouter un crédit » : le crédit se remplit tout seul d'après le tableau d'amortissement ou le contrat (avec « Annuler »), la saisie à la main reste en secours.

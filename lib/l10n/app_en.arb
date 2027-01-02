@@ -2765,6 +2765,8 @@
   "jobEditEntered": "Start date (dd/mm/yyyy)",
   "jobEditDateError": "Invalid date",
   "jobGross": "Gross",
+  "jobSmicPercent": "{percent} % of the minimum wage",
+  "@jobSmicPercent": {"placeholders": {"percent": {"type": "int"}}},
   "simTitle": "What if I worked…",
   "simNoData": "A payslip with the gross pay is needed to simulate.",
   "simNet": "Estimated net",

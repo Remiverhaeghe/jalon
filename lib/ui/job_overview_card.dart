@@ -343,6 +343,15 @@ class JobOverviewCard extends StatelessWidget {
               const SizedBox(height: 12),
               _line(pContext, 'job-ov-grade', Icons.badge_outlined, vGrade),
             ],
+            if (vLast?.smicPercent != null) ...[
+              const SizedBox(height: 12),
+              _line(
+                pContext,
+                'job-ov-smic',
+                Icons.percent,
+                vTexts.jobSmicPercent(vLast!.smicPercent!),
+              ),
+            ],
             if (vJob?.convention != null)
               Row(
                 key: const Key('job-ov-convention'),
