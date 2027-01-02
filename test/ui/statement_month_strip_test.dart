@@ -25,6 +25,8 @@ void main() {
     );
 
     expect(find.byKey(const Key('statements-month-2026-2')), findsOneWidget);
+    expect(find.byKey(const Key('statements-months-missing')), findsOneWidget);
+    expect(find.text('Relevé manquant : févr. 26'), findsOneWidget);
     await pTester.tap(find.byKey(const Key('statements-month-2026-2')), warnIfMissed: false);
     expect(vChosen, isNull);
 
