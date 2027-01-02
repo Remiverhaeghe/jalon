@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Documents gardés : « Mon emploi », « Relevés », le patrimoine, la retraite et les impôts montrent en haut leurs propres documents (bulletins et contrat, relevés, assurances vie, relevés de retraite, avis d'impôt) en pastilles à ouvrir d'un toucher, en plus du dossier Papiers.
 - Onglet Argent : « Mon emploi » a sa propre entrée, en premier : le poste, la convention, le taux d'activité et les bulletins s'y affichent en visuel et se mettent à jour dès qu'un bulletin est importé.
 - Contrôle de paie : l'horaire mensuel du contrat écrit sur le bulletin (« Horaire contrat : 121,33 h ») donne le taux d'activité quand aucun pourcentage n'y est écrit.
 - Chèque énergie : le montant se lit aussi quand le courrier l'écrit « d'un montant de 150 euros » ou « montant total : 87,50 € ».

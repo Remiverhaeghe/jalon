@@ -44,6 +44,7 @@
   "addItem": "Ajouter",
   "calendarTitle": "Calendrier",
   "papersTitle": "Papiers",
+  "shelfTitle": "Documents gardés",
   "papersEmpty": "Aucun dossier. Crée-en un par personne dont tu tiens les papiers.",
   "dashboardMissing": "Papiers manquants",
   "dashboardTodos": "À-faire ouverts",

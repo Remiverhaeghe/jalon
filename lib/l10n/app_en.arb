@@ -44,6 +44,7 @@
   "addItem": "Add",
   "calendarTitle": "Calendar",
   "papersTitle": "Papers",
+  "shelfTitle": "Kept documents",
   "papersEmpty": "No folder yet. Create one for each person whose papers you keep.",
   "dashboardMissing": "Missing papers",
   "dashboardTodos": "Open to-dos",

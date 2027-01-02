@@ -41,6 +41,7 @@ import '../storage/pdf_text.dart';
 import '../storage/text_clipboard.dart';
 import 'import_progress.dart';
 import 'passphrase_dialog.dart';
+import 'statements_stored_note.dart';
 import 'statement_log.dart';
 import 'letters_screen.dart';
 import 'pc_box_picker.dart';
@@ -878,16 +879,10 @@ class _StatementsScreenState extends State<StatementsScreen> {
           padding: const EdgeInsets.all(16),
           children: [
             if (widget.papers != null)
-              Padding(
-                key: const Key('statements-stored'),
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _loadingStored
-                    ? const LinearProgressIndicator()
-                    : Text(
-                        _storedCount == 0
-                            ? vTexts.statementsStoredNone
-                            : vTexts.statementsStoredCount(_storedCount),
-                      ),
+              StatementsStoredNote(
+                papers: widget.papers!,
+                loading: _loadingStored,
+                count: _storedCount,
               ),
             if (!(widget.collapseDetail && vLines.isNotEmpty)) ...[
               ExpandableText(vTexts.statementsIntro),

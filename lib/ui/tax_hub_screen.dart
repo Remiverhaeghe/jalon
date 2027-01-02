@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../l10n/gen/app_localizations.dart';
+import '../logic/papers.dart';
+import '../state/papers_controller.dart';
+import 'paper_shelf.dart';
 import '../logic/accounting_pdf.dart';
 import '../logic/declaration_checklist.dart';
 import '../logic/declaration_gaps.dart';
@@ -30,12 +33,14 @@ class TaxHubScreen extends StatelessWidget {
     required this.settings,
     this.readPhoto,
     this.sharer = const SystemFileSharer(),
+    this.papers,
   });
 
   final ItemsController items;
   final SettingsController settings;
   final Future<String?> Function()? readPhoto;
   final FileSharer sharer;
+  final PapersController? papers;
 
   Future<void> _push(BuildContext pContext, Widget pScreen) =>
       Navigator.of(pContext).push(MaterialPageRoute<void>(builder: (_) => pScreen));
@@ -127,6 +132,11 @@ class TaxHubScreen extends StatelessWidget {
 
           return ListView(
             children: [
+              if (papers != null)
+                Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: PaperShelf(papers: papers!, kinds: const {PaperKind.taxNotice}),
+                ),
               if (vDays <= 60)
                 ListTile(
                   key: const Key('tax-deadline'),

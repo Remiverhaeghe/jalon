@@ -167,7 +167,7 @@ class AnalysisScreen extends StatelessWidget {
               pKey: const Key('money-holdings'),
               pIcon: Icons.savings_outlined,
               pTitle: vTexts.holdingsTitle,
-              pBuilder: (_) => HoldingsScreen(settings: vSettings, now: items.now),
+              pBuilder: (_) => HoldingsScreen(settings: vSettings, now: items.now, papers: papers),
             ),
             _tile(
               pContext,
@@ -181,7 +181,7 @@ class AnalysisScreen extends StatelessWidget {
               pKey: const Key('money-retirement'),
               pIcon: Icons.elderly_outlined,
               pTitle: vTexts.retirementTitle,
-              pBuilder: (_) => RetirementScreen(settings: vSettings),
+              pBuilder: (_) => RetirementScreen(settings: vSettings, papers: papers),
             ),
             _tile(
               pContext,
@@ -191,6 +191,7 @@ class AnalysisScreen extends StatelessWidget {
               pBuilder: (_) => TaxHubScreen(
                 items: items,
                 settings: vSettings,
+                papers: papers,
                 readPhoto: switch (items.proofs) {
                   final ProofStore vProofs => () => vProofs.readPhoto(ProofSource.camera),
                   null => null,
