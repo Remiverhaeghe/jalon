@@ -886,6 +886,7 @@
   "@insightsTitle": {"placeholders": {"month": {"type": "String"}}},
   "insightsBiggest": "Biggest expenses of the month",
   "insightsUnusual": "Unusual payments for their merchant",
+  "statementsMonthsAll": "All",
   "statementsStoredNone": "No statement filed in the paper folders yet: add one, or choose a file.",
   "statementsStoredCount": "{count, plural, one{1 filed statement read} other{{count} filed statements read}}",
   "@statementsStoredCount": {"placeholders": {"count": {"type": "int"}}},
