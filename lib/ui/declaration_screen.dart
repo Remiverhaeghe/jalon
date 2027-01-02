@@ -15,6 +15,7 @@ import 'expandable_text.dart';
 
 /// Libellé d'une case, dans la langue de l'appli.
 String declarationBoxLabel(AppLocalizations pTexts, DeclarationBoxKind pKind) => switch (pKind) {
+  DeclarationBoxKind.salaries => pTexts.declSalaries,
   DeclarationBoxKind.line211 => pTexts.rentalLine211,
   DeclarationBoxKind.line221 => pTexts.rentalLine221,
   DeclarationBoxKind.line222 => pTexts.rentalLine222,
@@ -124,8 +125,12 @@ class DeclarationScreen extends StatefulWidget {
 class _DeclarationScreenState extends State<DeclarationScreen> {
   late int _year = widget.clock().year;
 
-  List<DeclarationBox> get _boxes =>
-      declarationBoxes(widget.settings.rental, widget.settings.taxReceipts, _year);
+  List<DeclarationBox> get _boxes => declarationBoxes(
+    widget.settings.rental,
+    widget.settings.taxReceipts,
+    _year,
+    pSalaryCents: declaredSalaryCents(widget.settings.payslips, _year),
+  );
 
   YearTaxSummary get _summary => yearTaxSummary(
     widget.settings.rental,

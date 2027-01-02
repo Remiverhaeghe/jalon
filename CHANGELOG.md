@@ -5,6 +5,12 @@
 ### Ajouté
 
 - Proches : ajouter un proche depuis l'accueil crée aussi tout seul son dossier de papiers à son nom et sa fiche contact préremplie (nom, prénom, naissance, lien), sans doublon ni rien écraser.
+- Abonnements : un nouveau papier « Contrat d'abonnement » se reconnaît à l'import et complète tout seul l'abonnement du même fournisseur (préavis, rythme de paiement, référence, sans toucher à ce qui est déjà saisi, avec « Annuler »). L'étagère des contrats s'affiche sous le filtre « Abonnements » de l'accueil.
+- Bilans : un écran « À renouveler dans l'année » classe par urgence (feu rouge, orange, vert) les renouvellements, préavis, fins de garantie, fins de promotion et fins de vie, avec la démarche à faire et les jours qui restent.
+- Voyages : un « Mode départ » par voyage, lisible hors ligne, avec les pièces d'identité des voyageurs, les réservations (à payer d'abord) et les numéros utiles selon la zone, qu'un geste recopie.
+- Impôts : l'aide à la déclaration préremplit la case 1AJ des salaires avec le net imposable cumulé lu sur le dernier bulletin de l'année, au même endroit que les loyers et les reçus.
+- Voyages : une dépense peut être saisie en devise étrangère avec le taux du jour (le montant d'origine reste affiché), et chaque remboursement du partage se coche « Remboursé » pour ne plus laisser que ce qui reste à rendre.
+- « Relevés » : un bilan du dernier mois lu en quatre pastilles (ce qui reste avec son feu, l'écart des dépenses avec le mois d'avant, ce qui est mis de côté, les abonnements dont le prix a bougé), sans rien saisir.
 - Pièces d'identité : une frise « pièces à renouveler » pour tout le foyer (bouton dans Papiers), avec un feu par pièce (expirée, à renouveler, valable) et le nombre de jours, de la plus pressée à la moins pressée.
 - Fiche personne : une page par personne (bouton « Fiche » dans la liste des fiches) avec ses coordonnées à recopier d'un geste, le nombre de ses papiers avec accès à son dossier et ses démarches à faire.
 - Retraite : les trimestres validés se lisent sur le relevé de carrière avec un feu « où j'en suis » (vert, orange à huit trimestres ou moins de retard, rouge), l'échéance « Demander ma retraite » se range dans les démarches six mois avant le départ, et une comparaison montre la pension à l'âge légal (avec décote de 1,25 % par trimestre manquant) et à 67 ans.
