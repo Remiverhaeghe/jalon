@@ -29,4 +29,21 @@ void main() {
     expect(vDeparture, DateTime(2054, 5, 20));
     expect(retirementRequestFrom(vDeparture), DateTime(2053, 11, 20));
   });
+
+  test('les trimestres au départ, le feu et la pension à 67 ans', () {
+    final vGood = quartersOutlook(have: 150, need: 172, yearsLeft: 10);
+    final vWatch = quartersOutlook(have: 120, need: 172, yearsLeft: 11);
+    final vBad = quartersOutlook(have: 100, need: 172, yearsLeft: 10);
+
+    expect(vGood.light, QuartersLight.good);
+    expect(vGood.missing, 0);
+    expect(vWatch.missing, 8);
+    expect(vWatch.light, QuartersLight.watch);
+    expect(vBad.missing, 32);
+    expect(vBad.light, QuartersLight.bad);
+    expect(decoteBp(4), 500);
+    expect(decoteBp(32), 2500);
+    expect(pensionAtFullRate(90000, 4), 94737);
+    expect(pensionAtFullRate(90000, 0), 90000);
+  });
 }

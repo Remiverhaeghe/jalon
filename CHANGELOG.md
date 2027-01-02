@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Retraite : les trimestres validés se lisent sur le relevé de carrière avec un feu « où j'en suis » (vert, orange à huit trimestres ou moins de retard, rouge), l'échéance « Demander ma retraite » se range dans les démarches six mois avant le départ, et une comparaison montre la pension à l'âge légal (avec décote de 1,25 % par trimestre manquant) et à 67 ans.
 - « Retraite » : âge légal, trimestres et date de départ de ta génération d'après ta naissance (règle avec la suspension de la réforme), années avant la retraite remplies toutes seules, démarches à cocher (compte, relevé de carrière, simulation, demande dès six mois avant) avec les liens officiels ouverts à ta demande.
 - « Relevés » : une barre avec « Relevé 3 sur 8 » pendant la relecture des relevés rangés, et une frise de mois (vert : relevé présent, gris : manquant) pour n'analyser qu'un ou plusieurs mois, ou « Tout ».
 - « Où placer mon argent » : le droit au LEP se déduit tout seul du revenu fiscal de référence et des parts lus sur l'avis d'impôt (plafonds 2026, pastille verte ou rouge) ; le réglage à la main ne reste que tant que l'avis n'est pas lu. Le manifeste déclare les liens https pour que « Mes droits » ouvre le navigateur.

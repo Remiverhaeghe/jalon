@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:jalon/logic/people.dart';
+import 'package:jalon/logic/retirement.dart';
+import 'package:jalon/state/papers_controller.dart';
 import 'package:jalon/state/retirement_store.dart';
 import 'package:jalon/state/settings_controller.dart';
+import 'package:jalon/storage/paper_store.dart';
 import 'package:jalon/storage/settings_store.dart';
 import 'package:jalon/ui/retirement_screen.dart';
 
@@ -103,5 +106,40 @@ void main() {
 
     expect(find.byKey(const Key('retirement-no-birth')), findsOneWidget);
     expect(find.byKey(const Key('retirement-rule')), findsNothing);
+  });
+
+  testWidgets('les trimestres donnent un feu, la comparaison à 67 ans et l\'échéance', (
+    pTester,
+  ) async {
+    final vSettings = SettingsController(MemorySettingsStore());
+    await vSettings.load();
+    pTester.view.physicalSize = const Size(800, 3600);
+    pTester.view.devicePixelRatio = 1;
+    addTearDown(pTester.view.reset);
+    await vSettings.setPerson(
+      Person(id: 'me', role: PersonRole.concerned, birthDate: DateTime(1990, 5, 20)),
+    );
+    await vSettings.setRetirementQuarters(100);
+    await vSettings.setRetirementPlan(
+      const RetirementPlan(incomeCents: 300000, pensionCents: 90000, yearsLeft: 27),
+    );
+    final vPapers = PapersController(MemoryPaperStore(), clock: () => DateTime(2027, 1, 2));
+    await vPapers.load();
+    await pTester.pumpWidget(
+      localized(RetirementScreen(settings: vSettings, papers: vPapers, now: DateTime(2027, 1, 2))),
+    );
+
+    expect(find.byKey(const Key('retirement-quarters-good')), findsOneWidget);
+    expect(find.byKey(const Key('retirement-compare')), findsNothing);
+
+    await vSettings.setRetirementQuarters(10);
+    await pTester.pump();
+    expect(find.byKey(const Key('retirement-quarters-watch')), findsOneWidget);
+    expect(find.byKey(const Key('retirement-compare')), findsOneWidget);
+
+    await pTester.tap(find.byKey(const Key('retirement-add-due')));
+    await pTester.pumpAndSettle();
+    expect(vPapers.data.todos.single.title, 'Demander ma retraite');
+    expect(vPapers.data.todos.single.due, DateTime(2053, 11, 20));
   });
 }
