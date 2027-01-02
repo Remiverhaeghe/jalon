@@ -53,9 +53,8 @@ class StatementMonthStrip extends StatelessWidget {
                   showCheckmark: false,
                   selectedColor: vScheme.primaryContainer,
                   onSelected: vPresent.contains(vMonth)
-                      ? (pOn) => onChanged(
-                          pOn ? {...selected, vMonth} : ({...selected}..remove(vMonth)),
-                        )
+                      ? (pOn) =>
+                            onChanged(pOn ? {...selected, vMonth} : ({...selected}..remove(vMonth)))
                       : null,
                 ),
               ),
