@@ -1,0 +1,716 @@
+[
+ {
+  "id": "001-aujourd-hui",
+  "title": "Aujourd'hui",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "002-ajouter-un-proche",
+  "title": "Ajouter un proche",
+  "parent": "001-aujourd-hui",
+  "kind": "modal",
+  "tap": [
+   0.2711867226494683,
+   0.08846153846153847,
+   0.4576265547010634,
+   0.04871794871794872
+  ]
+ },
+ {
+  "id": "003-abonnement-exemple",
+  "title": "Abonnement exemple",
+  "parent": "001-aujourd-hui",
+  "kind": "page"
+ },
+ {
+  "id": "004-nouveau-prix",
+  "title": "Nouveau prix",
+  "parent": "003-abonnement-exemple",
+  "kind": "modal",
+  "tap": [
+   0.1111111111111111,
+   0.8179487179487179,
+   0.13333333333333333,
+   0.06153846153846154
+  ]
+ },
+ {
+  "id": "005-fin-de-promotion",
+  "title": "Fin de promotion",
+  "parent": "003-abonnement-exemple",
+  "kind": "modal",
+  "tap": [
+   0.2722222222222222,
+   0.8179487179487179,
+   0.13333333333333333,
+   0.06153846153846154
+  ]
+ },
+ {
+  "id": "006-reprise-des-paiements-le",
+  "title": "Reprise des paiements le",
+  "parent": "003-abonnement-exemple",
+  "kind": "modal",
+  "tap": [
+   0.43333333333333335,
+   0.8179487179487179,
+   0.13333333333333333,
+   0.06153846153846154
+  ]
+ },
+ {
+  "id": "007-demain",
+  "title": "Demain",
+  "parent": "003-abonnement-exemple",
+  "kind": "modal",
+  "tap": [
+   0.5944444444444444,
+   0.8179487179487179,
+   0.13333333333333333,
+   0.06153846153846154
+  ]
+ },
+ {
+  "id": "008-modifier-l-abonnement",
+  "title": "Modifier l'abonnement",
+  "parent": "003-abonnement-exemple",
+  "kind": "page"
+ },
+ {
+  "id": "009-selectionner-une-date",
+  "title": "Sélectionner une date",
+  "parent": "008-modifier-l-abonnement",
+  "kind": "modal",
+  "tap": [
+   0.6216009775797526,
+   0.38461538461538464,
+   0.33395457797580297,
+   0.06153846153846154
+  ]
+ },
+ {
+  "id": "010-bien-demarrer",
+  "title": "Bien démarrer",
+  "parent": "008-modifier-l-abonnement",
+  "kind": "page"
+ },
+ {
+  "id": "011-alex-exemple",
+  "title": "Alex Exemple",
+  "parent": "008-modifier-l-abonnement",
+  "kind": "page"
+ },
+ {
+  "id": "012-appareil-exemple",
+  "title": "Appareil exemple",
+  "parent": "008-modifier-l-abonnement",
+  "kind": "page"
+ },
+ {
+  "id": "013-que-veux-tu-suivre",
+  "title": "Que veux-tu suivre ?",
+  "parent": "008-modifier-l-abonnement",
+  "kind": "modal",
+  "tap": [
+   0.6389171494377984,
+   0.8051282051282052,
+   0.3166384061177572,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "014-argent",
+  "title": "Argent",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "015-mon-emploi",
+  "title": "Mon emploi",
+  "parent": "014-argent",
+  "kind": "page"
+ },
+ {
+  "id": "016-et-si-je-travaillais-a",
+  "title": "Et si je travaillais à…",
+  "parent": "015-mon-emploi",
+  "kind": "page"
+ },
+ {
+  "id": "017-mes-droits",
+  "title": "Mes droits",
+  "parent": "015-mon-emploi",
+  "kind": "page"
+ },
+ {
+  "id": "018-conges",
+  "title": "Congés",
+  "parent": "015-mon-emploi",
+  "kind": "page"
+ },
+ {
+  "id": "019-demander-une-augmentation",
+  "title": "Demander une augmentation",
+  "parent": "015-mon-emploi",
+  "kind": "page"
+ },
+ {
+  "id": "020-et-si-j-allais-ailleurs",
+  "title": "Et si j'allais ailleurs…",
+  "parent": "015-mon-emploi",
+  "kind": "page"
+ },
+ {
+  "id": "021-controle-de-paie",
+  "title": "Contrôle de paie",
+  "parent": "015-mon-emploi",
+  "kind": "page"
+ },
+ {
+  "id": "022-corriger-mon-poste",
+  "title": "Corriger mon poste",
+  "parent": "021-controle-de-paie",
+  "kind": "modal",
+  "tap": [
+   0.8,
+   0.07179487179487179,
+   0.13333333333333333,
+   0.06153846153846154
+  ]
+ },
+ {
+  "id": "023-ajouter-un-bulletin",
+  "title": "Ajouter un bulletin",
+  "parent": "021-controle-de-paie",
+  "kind": "modal",
+  "tap": [
+   0.4514456219143338,
+   0.8461538461538461,
+   0.5041099336412218,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "024-ma-situation",
+  "title": "Ma situation",
+  "parent": "014-argent",
+  "kind": "page"
+ },
+ {
+  "id": "025-patrimoine",
+  "title": "Patrimoine",
+  "parent": "024-ma-situation",
+  "kind": "page"
+ },
+ {
+  "id": "026-ajouter-un-compte",
+  "title": "Ajouter un compte",
+  "parent": "025-patrimoine",
+  "kind": "modal",
+  "tap": [
+   0.4481512705485026,
+   0.8461538461538461,
+   0.5074042850070529,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "027-ou-placer-mon-argent",
+  "title": "Où placer mon argent",
+  "parent": "024-ma-situation",
+  "kind": "page"
+ },
+ {
+  "id": "028-livret-a",
+  "title": "Livret A",
+  "parent": "027-ou-placer-mon-argent",
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.5487179487179488,
+   0.9111111111111111,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "029-ldds",
+  "title": "LDDS",
+  "parent": "027-ou-placer-mon-argent",
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.6205128205128205,
+   0.9111111111111111,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "030-lep",
+  "title": "LEP",
+  "parent": "027-ou-placer-mon-argent",
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.6923076923076923,
+   0.9111111111111111,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "031-pel",
+  "title": "PEL",
+  "parent": "027-ou-placer-mon-argent",
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.764102564102564,
+   0.9111111111111111,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "032-assurance-vie-fonds-euros",
+  "title": "Assurance vie (fonds euros)",
+  "parent": "027-ou-placer-mon-argent",
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.8358974358974359,
+   0.9111111111111111,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "033-ce-que-j-ai-vraiment",
+  "title": "Ce que j'ai vraiment",
+  "parent": "024-ma-situation",
+  "kind": "page"
+ },
+ {
+  "id": "034-cle-du-service-de-cours",
+  "title": "Clé du service de cours",
+  "parent": "033-ce-que-j-ai-vraiment",
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.31794871794871793,
+   0.9111111111111111,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "035-ce-que-ca-me-coute-2026",
+  "title": "Ce que ça me coûte 2026",
+  "parent": "024-ma-situation",
+  "kind": "page"
+ },
+ {
+  "id": "036-credits",
+  "title": "Crédits",
+  "parent": "024-ma-situation",
+  "kind": "page"
+ },
+ {
+  "id": "037-credit-exemple",
+  "title": "Crédit exemple",
+  "parent": "036-credits",
+  "kind": "modal",
+  "tap": [
+   0.022222222222222223,
+   0.08205128205128205,
+   0.9555555555555556,
+   0.15897435897435896
+  ]
+ },
+ {
+  "id": "038-ajouter-un-credit",
+  "title": "Ajouter un crédit",
+  "parent": "036-credits",
+  "kind": "modal",
+  "tap": [
+   0.47735663519965277,
+   0.8461538461538461,
+   0.4781989203559028,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "039-budget-de-l-annee",
+  "title": "Budget de l'année",
+  "parent": "014-argent",
+  "kind": "page"
+ },
+ {
+  "id": "040-acompte-d-impot",
+  "title": "Acompte d'impôt",
+  "parent": "039-budget-de-l-annee",
+  "kind": "modal",
+  "tap": [
+   0.022222222222222223,
+   0.14358974358974358,
+   0.9555555555555556,
+   0.09358974358974359
+  ]
+ },
+ {
+  "id": "041-bilans",
+  "title": "Bilans",
+  "parent": "014-argent",
+  "kind": "page"
+ },
+ {
+  "id": "042-carnet-d-entretien",
+  "title": "Carnet d'entretien",
+  "parent": "041-bilans",
+  "kind": "page"
+ },
+ {
+  "id": "043-ce-que-ma-maison-coute",
+  "title": "Ce que ma maison coûte",
+  "parent": "041-bilans",
+  "kind": "page"
+ },
+ {
+  "id": "044-ajouter-un-travaux-a-prevoir",
+  "title": "Ajouter un travaux à prévoir",
+  "parent": "043-ce-que-ma-maison-coute",
+  "kind": "modal",
+  "tap": [
+   0.29245728386773,
+   0.8461538461538461,
+   0.6630982716878255,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "045-impots-du-foyer",
+  "title": "Impôts du foyer",
+  "parent": "041-bilans",
+  "kind": "page"
+ },
+ {
+  "id": "046-logements-loues",
+  "title": "Logements loués",
+  "parent": "041-bilans",
+  "kind": "page"
+ },
+ {
+  "id": "047-ajouter-un-logement",
+  "title": "Ajouter un logement",
+  "parent": "046-logements-loues",
+  "kind": "modal",
+  "tap": [
+   0.41718468136257597,
+   0.8205128205128205,
+   0.5383708741929796,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "048-contrats-a-regarder",
+  "title": "Contrats à regarder",
+  "parent": "041-bilans",
+  "kind": "page"
+ },
+ {
+  "id": "049-assurance-exemple",
+  "title": "Assurance exemple",
+  "parent": "048-contrats-a-regarder",
+  "kind": "page"
+ },
+ {
+  "id": "050-et-si-je-resilie",
+  "title": "Et si je résilie ?",
+  "parent": "041-bilans",
+  "kind": "page"
+ },
+ {
+  "id": "051-courses-de-l-entretien",
+  "title": "Courses de l'entretien",
+  "parent": "041-bilans",
+  "kind": "page"
+ },
+ {
+  "id": "052-ce-que-coutent-mes-contrats",
+  "title": "Ce que coûtent mes contrats",
+  "parent": "041-bilans",
+  "kind": "page"
+ },
+ {
+  "id": "053-mes-appareils",
+  "title": "Mes appareils",
+  "parent": "041-bilans",
+  "kind": "page"
+ },
+ {
+  "id": "054-visite-guidee",
+  "title": "Visite guidée",
+  "parent": "041-bilans",
+  "kind": "page"
+ },
+ {
+  "id": "055-a-completer",
+  "title": "À compléter",
+  "parent": "041-bilans",
+  "kind": "page"
+ },
+ {
+  "id": "056-releves",
+  "title": "Relevés",
+  "parent": "014-argent",
+  "kind": "page"
+ },
+ {
+  "id": "057-courriers-types",
+  "title": "Courriers types",
+  "parent": "056-releves",
+  "kind": "page"
+ },
+ {
+  "id": "058-retraite",
+  "title": "Retraite",
+  "parent": "014-argent",
+  "kind": "page"
+ },
+ {
+  "id": "059-papiers",
+  "title": "Papiers",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "060-resume-2-026",
+  "title": "Résumé 2 026",
+  "parent": "059-papiers",
+  "kind": "page"
+ },
+ {
+  "id": "061-demarche-type",
+  "title": "Démarche type",
+  "parent": "059-papiers",
+  "kind": "modal",
+  "tap": [
+   0.43333333333333335,
+   0.15384615384615385,
+   0.13333333333333333,
+   0.06153846153846154
+  ]
+ },
+ {
+  "id": "062-les-proches",
+  "title": "Les proches",
+  "parent": "059-papiers",
+  "kind": "page"
+ },
+ {
+  "id": "063-ajouter-une-personne",
+  "title": "Ajouter une personne",
+  "parent": "062-les-proches",
+  "kind": "modal",
+  "tap": [
+   0.3973070356580946,
+   0.9076923076923077,
+   0.5582485198974609,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "064-mon-ordonnance",
+  "title": "Mon ordonnance",
+  "parent": "059-papiers",
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.23076923076923078,
+   0.46850448184543186,
+   0.06153846153846154
+  ]
+ },
+ {
+  "id": "065-maison",
+  "title": "Maison",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "066-compteurs-de-la-maison",
+  "title": "Compteurs de la maison",
+  "parent": "065-maison",
+  "kind": "page"
+ },
+ {
+  "id": "067-ajouter-un-compteur",
+  "title": "Ajouter un compteur",
+  "parent": "066-compteurs-de-la-maison",
+  "kind": "modal",
+  "tap": [
+   0.41224583519829644,
+   0.9076923076923077,
+   0.5433097203572591,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "068-sinistres",
+  "title": "Sinistres",
+  "parent": "065-maison",
+  "kind": "page"
+ },
+ {
+  "id": "069-noter-un-sinistre",
+  "title": "Noter un sinistre",
+  "parent": "068-sinistres",
+  "kind": "modal",
+  "tap": [
+   0.47976773579915366,
+   0.9076923076923077,
+   0.4757878197564019,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "070-remboursements-de-sante",
+  "title": "Remboursements de santé",
+  "parent": "065-maison",
+  "kind": "page"
+ },
+ {
+  "id": "071-noter-un-soin",
+  "title": "Noter un soin",
+  "parent": "070-remboursements-de-sante",
+  "kind": "modal",
+  "tap": [
+   0.5374230702718099,
+   0.9076923076923077,
+   0.41813248528374564,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "072-voyages",
+  "title": "Voyages",
+  "parent": "065-maison",
+  "kind": "page"
+ },
+ {
+  "id": "073-ajouter-un-voyage",
+  "title": "Ajouter un voyage",
+  "parent": "072-voyages",
+  "kind": "modal",
+  "tap": [
+   0.4597401089138455,
+   0.9076923076923077,
+   0.49581544664171007,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "074-demenagement",
+  "title": "Déménagement",
+  "parent": "065-maison",
+  "kind": "page"
+ },
+ {
+  "id": "075-garanties-de-l-annee",
+  "title": "Garanties de l'année",
+  "parent": "065-maison",
+  "kind": "page"
+ },
+ {
+  "id": "076-plus",
+  "title": "Plus",
+  "parent": "",
+  "kind": "tab"
+ },
+ {
+  "id": "077-chercher-dans-les-elements-dossiers-papiers-a-faire-depenses-de-logement-et-recus",
+  "title": "Chercher dans les éléments, dossiers, papiers, à-faire, dépenses de logement et reçus",
+  "parent": "076-plus",
+  "kind": "page"
+ },
+ {
+  "id": "078-ce-que-l-appli-garde",
+  "title": "Ce que l'appli garde",
+  "parent": "076-plus",
+  "kind": "page"
+ },
+ {
+  "id": "079-parametres",
+  "title": "Paramètres",
+  "parent": "076-plus",
+  "kind": "page"
+ },
+ {
+  "id": "080-apparence",
+  "title": "Apparence",
+  "parent": "079-parametres",
+  "kind": "modal",
+  "tap": [
+   0.0,
+   0.12307692307692308,
+   1.0,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "081-verrou-de-l-appli",
+  "title": "Verrou de l'appli",
+  "parent": "079-parametres",
+  "kind": "modal",
+  "tap": [
+   0.0,
+   0.17435897435897435,
+   1.0,
+   0.07179487179487179
+  ]
+ },
+ {
+  "id": "082-journal-de-l-appli",
+  "title": "Journal de l'appli",
+  "parent": "079-parametres",
+  "kind": "page"
+ },
+ {
+  "id": "083-sauvegarde",
+  "title": "Sauvegarde",
+  "parent": "079-parametres",
+  "kind": "page"
+ },
+ {
+  "id": "084-mot-de-passe-de-la-sauvegarde",
+  "title": "Mot de passe de la sauvegarde",
+  "parent": "083-sauvegarde",
+  "kind": "modal",
+  "tap": [
+   0.044444444444444446,
+   0.23076923076923078,
+   0.9111111111111111,
+   0.06153846153846154
+  ]
+ },
+ {
+  "id": "085-sante-de-l-appli",
+  "title": "Santé de l'appli",
+  "parent": "079-parametres",
+  "kind": "page"
+ },
+ {
+  "id": "086-espace-utilise",
+  "title": "Espace utilisé",
+  "parent": "085-sante-de-l-appli",
+  "kind": "page"
+ },
+ {
+  "id": "087-mentions-legales",
+  "title": "Mentions légales",
+  "parent": "079-parametres",
+  "kind": "page"
+ },
+ {
+  "id": "088-licences",
+  "title": "Licences",
+  "parent": "079-parametres",
+  "kind": "page"
+ }
+]
