@@ -217,12 +217,7 @@ Person newPerson(
   final vWords = pName.trim().split(RegExp(r'[ \t]+'));
 
   return completePerson(
-    Person(
-      id: pId,
-      role: pRole,
-      firstName: vWords.first,
-      lastName: vWords.skip(1).join(' '),
-    ),
+    Person(id: pId, role: pRole, firstName: vWords.first, lastName: vWords.skip(1).join(' ')),
     pContact,
   );
 }
