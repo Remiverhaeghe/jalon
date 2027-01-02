@@ -20,7 +20,8 @@ void main() {
   });
 
   test('un procès-verbal de contrôle technique donne la date du contrôle', () {
-    const vText = 'PROCÈS-VERBAL DE CONTRÔLE TECHNIQUE\nDate du contrôle : 10/06/2025\nRésultat : A';
+    const vText =
+        'PROCÈS-VERBAL DE CONTRÔLE TECHNIQUE\nDate du contrôle : 10/06/2025\nRésultat : A';
 
     final vRead = readCarPaper(vText)!;
 
