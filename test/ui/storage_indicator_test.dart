@@ -37,13 +37,9 @@ void main() {
     expect(find.byKey(const Key('storage-light-low')), findsOneWidget);
   });
 
-  testWidgets('sans espace libre connu, seul l\'espace utilisé est dit, feu vert', (
-    pTester,
-  ) async {
+  testWidgets('sans espace libre connu, seul l\'espace utilisé est dit, feu vert', (pTester) async {
     await pTester.pumpWidget(
-      localized(
-        const StorageIndicator(probe: _FakeProbe(DiskSpace(usedBytes: 3 * vMega))),
-      ),
+      localized(const StorageIndicator(probe: _FakeProbe(DiskSpace(usedBytes: 3 * vMega)))),
     );
     await pTester.pump();
 
