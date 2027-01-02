@@ -83,7 +83,7 @@ void main() {
     expect(vPapers.folderById('a')!.ownerId, 'frere');
   });
 
-  testWidgets('l\'ordonnance d\'un adulte va dans son dossier, le bouton n'est plus sur l'écran', (
+  testWidgets('l\'ordonnance d\'un adulte va dans son dossier, le bouton a quitté l\'écran', (
     pTester,
   ) async {
     final (vPapers, vItems, _) = await open(pTester);
