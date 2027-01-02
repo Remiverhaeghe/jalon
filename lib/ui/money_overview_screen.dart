@@ -62,12 +62,7 @@ class _RingPainter extends CustomPainter {
 /// « Ma situation » : un anneau avec le patrimoine net, puis une grille de tuiles colorées, chacune
 /// avec sa pastille d'icône, sa valeur en grand et son feu quand elle en a un.
 class MoneyOverviewScreen extends StatelessWidget {
-  const MoneyOverviewScreen({
-    super.key,
-    required this.settings,
-    required this.now,
-    this.papers,
-  });
+  const MoneyOverviewScreen({super.key, required this.settings, required this.now, this.papers});
 
   final SettingsController settings;
   final DateTime now;
