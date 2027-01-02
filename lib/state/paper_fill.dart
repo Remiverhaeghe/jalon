@@ -24,6 +24,7 @@ import 'work_contract_store.dart';
 import 'papers_controller.dart';
 import 'search_reminder.dart';
 import 'settings_controller.dart';
+import 'car_savings_fill.dart';
 import 'loan_fill.dart';
 import 'tax_sheet_apply.dart';
 import 'product_sheets_store.dart';
@@ -58,6 +59,8 @@ enum PaperFill {
   statementDebits,
   statementEmployer,
   accountHolding,
+  car,
+  savings,
 }
 
 /// Reprend ce que dit [pReading] du papier [pPaper] rangé : un avis d'impôt va au suivi des avis,
@@ -231,6 +234,27 @@ Future<Set<PaperFill>> fillFromPaper({
         }
       });
       rDone.add(PaperFill.bill);
+    }
+  }
+  final vCarPaper = pReading.carPaper;
+  final vSavings = pReading.savings;
+  if ((vCarPaper != null && pPaper.kind == PaperKind.carPaper) ||
+      (vSavings != null && pPaper.kind == PaperKind.savingsStatement)) {
+    final vOwner =
+        pFolders
+            .where((pFolder) => pFolder.id == pPaper.folderId)
+            .map((pFolder) => pFolder.ownerId)
+            .firstOrNull ??
+        '';
+    if (vCarPaper != null &&
+        pPaper.kind == PaperKind.carPaper &&
+        await fillCar(pSettings, vCarPaper, vOwner, pPapers.newId(), pUndo)) {
+      rDone.add(PaperFill.car);
+    }
+    if (vSavings != null &&
+        pPaper.kind == PaperKind.savingsStatement &&
+        await fillSavings(pSettings, vSavings, vOwner, pPapers.newId(), pPapers.now, pUndo)) {
+      rDone.add(PaperFill.savings);
     }
   }
   final vSchedule = pReading.loan;
