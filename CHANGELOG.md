@@ -4,6 +4,7 @@
 
 ### Ajouté
 
+- Bilans : un écran « À renouveler dans l'année » classe par urgence (feu rouge, orange, vert) les renouvellements, préavis, fins de garantie, fins de promotion et fins de vie, avec la démarche à faire et les jours qui restent.
 - Voyages : un « Mode départ » par voyage, lisible hors ligne, avec les pièces d'identité des voyageurs, les réservations (à payer d'abord) et les numéros utiles selon la zone, qu'un geste recopie.
 - Impôts : l'aide à la déclaration préremplit la case 1AJ des salaires avec le net imposable cumulé lu sur le dernier bulletin de l'année, au même endroit que les loyers et les reçus.
 - Voyages : une dépense peut être saisie en devise étrangère avec le taux du jour (le montant d'origine reste affiché), et chaque remboursement du partage se coche « Remboursé » pour ne plus laisser que ce qui reste à rendre.
